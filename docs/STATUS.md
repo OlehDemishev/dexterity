@@ -5,11 +5,10 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #5 Trigger recording (PR #16): review fixes in progress
+- #19 Tap zones (asked by Oleh): 4-finger tap on the upper 40% quits, on the rest minimizes; quarters too
 
 **Next:**
-- #6 Rule editor (after #5)
-- #19 Tap zones: 4-finger tap on the upper half quits, on the lower half minimizes (asked by Oleh)
+- #6 Rule editor (unblocked by #5)
 - #7 System gesture conflicts, #9 Sparkle, #10 Crash reports
 - #4 Touch fixtures from real fingers
 
@@ -18,6 +17,16 @@
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Trigger recording (branch `issue/5-trigger-recording`)
+
+Done: `startTriggerRecording` / `cancelTriggerRecording`. The next gesture or key combo goes to the caller through
+`onTriggerRecordingFinished` instead of firing a rule; plain Esc cancels, 10 s timeout. Recorded keys never reach
+status or logs, and http and url may not record (ADR-0015). Reconfiguring the arbiter mid-gesture now stays silent
+until all fingers lift.
+Checked: `./scripts/check.sh`, 135 tests, 5 runs in a row; Gemini cross-review + orchestrator review found two races,
+both fixed with tests; CI on PR #16.
+Left: not tried on real hardware, there is no UI for it until the rule editor (#6).
 
 ## 2026-12-17 — HUD crash (branch `issue/17-hud-crash`)
 

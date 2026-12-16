@@ -14,6 +14,8 @@ struct EngineDependencies {
     var requestAccessibility: () -> Void
     /// Opening Dexterity at login (SMAppService). Tests pass a fake, so they never register a real login item.
     var loginItem: LoginItemControlling
+    /// How long a trigger recording waits before it times out (#5). Tests make it short.
+    var triggerRecordingTimeout: TimeInterval = TriggerRecording.defaultTimeout
 
     static let live = EngineDependencies(
         makeModules: { [TrackpadModule(), KeyboardModule(), WindowsModule()] },
@@ -39,6 +41,9 @@ protocol TouchSourceModule: DexterityModule {
     func startRecording(label: String?)
     func stopRecording() -> TouchRecording?
     func restartDevices()
+    /// Arm every recordable trigger instead of only those with rules (#5). Called on the main thread;
+    /// kept while the module is stopped, so a module started mid-recording arms the right set.
+    func setTriggerRecording(_ active: Bool)
 }
 
 /// A module with a keyboard event tap whose state the engine shows in its status.

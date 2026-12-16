@@ -24,6 +24,10 @@ public enum Command: Codable, Hashable, Sendable {
     case startTouchRecording(label: String?)
     case stopTouchRecording
     case setLaunchAtLogin(enabled: Bool)
+    /// Record the next gesture or key combo instead of firing a rule (#5). The outcome arrives through
+    /// `Engine.onTriggerRecordingFinished`, never in a CommandResult or status (ADR-0015).
+    case startTriggerRecording
+    case cancelTriggerRecording
 
     /// How dangerous the command is. Transports have a ceiling (ADR-0016).
     public var risk: RiskLevel {
@@ -38,7 +42,7 @@ public enum Command: Codable, Hashable, Sendable {
             return rule.executesCode ? .execute : .modify
         case .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings,
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
-             .setLaunchAtLogin:
+             .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording:
             return .modify
         }
     }
@@ -61,6 +65,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .startTouchRecording: return "Start touch recording"
         case .stopTouchRecording: return "Stop touch recording"
         case .setLaunchAtLogin(let enabled): return enabled ? "Open Dexterity at login" : "Do not open Dexterity at login"
+        case .startTriggerRecording: return "Record the next gesture or key combo"
+        case .cancelTriggerRecording: return "Cancel trigger recording"
         }
     }
 }
@@ -100,6 +106,9 @@ public enum Transport: String, Codable, Sendable {
             return .deny
         case .http:
             // Off by default, localhost + token when on. Never arbitrary code.
+            // Never trigger recording either: it hands over the next key press, so a local process
+            // could read the keyboard one key at a time (ADR-0015).
+            if case .startTriggerRecording = command { return .deny }
             return risk <= .modify ? .allow : .deny
         case .mcp:
             // Reading is free; anything that changes or runs needs the user's yes.
@@ -148,6 +157,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var trackpadDevices: Int
     public var keyboardTapActive: Bool
     public var recordingTouches: Bool
+    /// A trigger recording is in progress. Only this flag: what was recorded never appears in status.
+    public var recordingTrigger: Bool
     public var lastEvent: String
     public var configError: String?
     /// Read from the system on every status refresh (SMAppService is the source of truth).
@@ -159,6 +170,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         trackpadDevices: Int = 0,
         keyboardTapActive: Bool = false,
         recordingTouches: Bool = false,
+        recordingTrigger: Bool = false,
         lastEvent: String = "—",
         configError: String? = nil,
         launchAtLogin: LaunchAtLoginState = .disabled
@@ -168,6 +180,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.trackpadDevices = trackpadDevices
         self.keyboardTapActive = keyboardTapActive
         self.recordingTouches = recordingTouches
+        self.recordingTrigger = recordingTrigger
         self.lastEvent = lastEvent
         self.configError = configError
         self.launchAtLogin = launchAtLogin

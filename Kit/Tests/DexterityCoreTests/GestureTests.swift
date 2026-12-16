@@ -197,6 +197,30 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Command.setLaunchAtLogin(enabled: false).summary, "Do not open Dexterity at login")
     }
 
+    // Trigger recording (#5): it hands over the next key press (ADR-0015).
+    func testRecordingCommandsAreModifyRisk() {
+        XCTAssertEqual(Command.startTriggerRecording.risk, .modify)
+        XCTAssertEqual(Command.cancelTriggerRecording.risk, .modify)
+    }
+
+    func testStartRecordingPolicyOnEveryTransport() {
+        let start = Command.startTriggerRecording
+        XCTAssertEqual(Transport.ui.decision(for: start), .allow)
+        XCTAssertEqual(Transport.cli.decision(for: start), .allow)
+        XCTAssertEqual(Transport.url.decision(for: start), .deny)
+        XCTAssertEqual(Transport.http.decision(for: start), .deny, "would let a local process read keys")
+        XCTAssertEqual(Transport.mcp.decision(for: start), .confirm)
+    }
+
+    func testCancelRecordingPolicyOnEveryTransport() {
+        let cancel = Command.cancelTriggerRecording
+        XCTAssertEqual(Transport.ui.decision(for: cancel), .allow)
+        XCTAssertEqual(Transport.cli.decision(for: cancel), .allow)
+        XCTAssertEqual(Transport.url.decision(for: cancel), .deny)
+        XCTAssertEqual(Transport.http.decision(for: cancel), .allow, "cancelling reveals nothing")
+        XCTAssertEqual(Transport.mcp.decision(for: cancel), .confirm)
+    }
+
     func testCommandsRoundTripAsJSON() throws {
         let commands: [Command] = [
             .getStatus,
