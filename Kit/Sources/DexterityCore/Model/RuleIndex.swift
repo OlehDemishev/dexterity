@@ -28,10 +28,22 @@ public final class RuleIndex: @unchecked Sendable {
 
     public static let empty = RuleIndex(rules: [], excludedApps: [])
 
+    /// The rule to run for `trigger` in the front app, or nil.
+    ///
+    /// A zoned tap is tried from the most specific zone to the least (`Trigger.lessSpecific`): quarter,
+    /// then its upper or lower part, then the whole trackpad. Each level applies the app filters, so if no quarter rule
+    /// applies in the front app the part rule is tried, and so on. At most one rule is returned.
+    /// No allocation: the chain is at most three dictionary lookups.
     public func match(_ trigger: Trigger, frontBundleID: String?) -> Rule? {
         if let frontBundleID, excludedApps.contains(frontBundleID) { return nil }
-        guard let candidates = byTrigger[trigger] else { return nil }
-        return candidates.first { $0.applies(toBundleID: frontBundleID) }
+        var candidate: Trigger? = trigger
+        while let current = candidate {
+            if let rule = byTrigger[current]?.first(where: { $0.applies(toBundleID: frontBundleID) }) {
+                return rule
+            }
+            candidate = current.lessSpecific
+        }
+        return nil
     }
 
     public func activeTriggers(forModule moduleID: String) -> Set<Trigger> {

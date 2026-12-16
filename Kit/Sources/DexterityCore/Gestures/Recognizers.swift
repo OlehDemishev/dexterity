@@ -70,22 +70,40 @@ final class SessionTracker {
 }
 
 /// N-finger tap: N fingers touch briefly and lift without moving. Decides on lift.
+///
+/// Zones (#19): where the tap was is the average position of the fingers in the first frame in which
+/// all N of them are down (the landing). Later frames only jitter, and on lift the fingers leave one by
+/// one, so the landing is the stable moment. `invertY` is applied as in SwipeRecognizer: with it on, the
+/// device's Y grows downwards and is flipped to 0 at the bottom.
+/// The recognizer reports the zone only as precisely as some rule needs (`zonePrecision`): with only
+/// whole-trackpad rules it reports no zone, so recordings and trigger recording stay zoneless.
 public final class TapRecognizer: GestureRecognizer {
     public let fingers: Int
+    public let zonePrecision: TapZone.Precision
     public var settings: GestureSettings
     public private(set) var state: RecognizerState = .possible
     public var id: String { "tap.\(fingers)" }
     public var priority: Int { 30 }
     private let tracker = SessionTracker()
 
-    public init(fingers: Int, settings: GestureSettings) {
+    public init(fingers: Int, zonePrecision: TapZone.Precision = .none, settings: GestureSettings) {
         self.fingers = fingers
+        self.zonePrecision = zonePrecision
         self.settings = settings
     }
 
     public func begin(at frame: TouchFrame) {
         state = .possible
         tracker.begin(at: frame)
+    }
+
+    /// The landing position: the tracker restarts its start centroid whenever more fingers land, so once
+    /// all N are down it holds the centroid of the first frame with N fingers.
+    private var landingZone: TapZone? {
+        guard zonePrecision != .none else { return nil }
+        let landing = tracker.startCentroid
+        let y = settings.invertY ? 1 - landing.y : landing.y
+        return TapZone.zone(x: landing.x, y: y, precision: zonePrecision)
     }
 
     public func update(with frame: TouchFrame) {
@@ -103,7 +121,7 @@ public final class TapRecognizer: GestureRecognizer {
         if tracker.maxFingers == fingers,
            timestamp - tracker.startTime <= settings.tapMaxDuration,
            tracker.displacement(invertY: false).distance <= settings.tapMaxMovement {
-            state = .recognized(.trackpadTap(fingers: fingers))
+            state = .recognized(.trackpadTap(fingers: fingers, zone: landingZone))
         } else {
             state = .failed
         }

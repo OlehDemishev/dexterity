@@ -103,7 +103,7 @@ enum WindowManager {
     }
 }
 
-/// The windows module: window snapping actions (ADR-0002). Step 4 adds layouts, Alt-Tab, Dock previews.
+/// The windows module: window snapping and minimizing actions (ADR-0002). Step 4 adds layouts, Alt-Tab, Dock previews.
 final class WindowsModule: DexterityModule {
     let id = "windows"
     let title = "Windows"
@@ -125,12 +125,21 @@ final class WindowsModule: DexterityModule {
 
 final class WindowActionHandler: ActionHandler {
     func handles(_ action: Action) -> Bool {
-        if case .snapWindow = action { return true }
-        return false
+        switch action {
+        case .snapWindow, .minimizeFrontWindow: return true
+        default: return false
+        }
     }
 
     func perform(_ action: Action) {
-        guard case .snapWindow(let position) = action else { return }
-        onMain { WindowManager.snapFocusedWindow(to: position) }
+        switch action {
+        case .snapWindow(let position):
+            onMain { WindowManager.snapFocusedWindow(to: position) }
+        case .minimizeFrontWindow:
+            // Not wrapped in onMain: AX calls to another app stay on the actions queue (WindowMinimizer).
+            WindowMinimizer.minimizeFrontWindow()
+        default:
+            break
+        }
     }
 }

@@ -5,6 +5,8 @@ import Foundation
 /// Rules:
 /// 1. Only recognizers for triggers that have enabled rules exist (`configure(activeTriggers:)`).
 ///    No rule for a 3-finger tap → no 3-finger tap recognizer → nothing waits for it.
+///    A tap recognizer is armed for a finger count if any rule uses it, with or without a zone, and
+///    reports the zone as precisely as the most precise of those rules needs (#19).
 /// 2. The first recognizer to reach `.recognized` wins the session; all others fail until the lift.
 ///    On a tie within one frame, the lower `priority` wins.
 /// 3. A session ends when all fingers lift. Recognizers that decide on lift (tap) decide then.
@@ -30,13 +32,14 @@ public final class GestureArbiter {
     /// Rebuild recognizers for the triggers that have rules.
     public func configure(activeTriggers: Set<Trigger>, settings: GestureSettings) {
         self.settings = settings
-        var taps = Set<Int>()
+        // Fingers → how precisely the tap's zone is needed: the most precise zone any rule uses (#19).
+        var taps: [Int: TapZone.Precision] = [:]
         var swipes: [Int: Set<SwipeDirection>] = [:]
         var pinches: [Int: Set<PinchDirection>] = [:]
         for trigger in activeTriggers {
             switch trigger {
-            case .trackpadTap(let fingers):
-                taps.insert(fingers)
+            case .trackpadTap(let fingers, let zone):
+                taps[fingers] = max(taps[fingers] ?? .none, zone?.precision ?? .none)
             case .trackpadSwipe(let fingers, let direction):
                 swipes[fingers, default: []].insert(direction)
             case .trackpadPinch(let fingers, let direction):
@@ -46,7 +49,7 @@ public final class GestureArbiter {
             }
         }
         var built: [GestureRecognizer] = []
-        built += taps.sorted().map { TapRecognizer(fingers: $0, settings: settings) }
+        built += taps.keys.sorted().map { TapRecognizer(fingers: $0, zonePrecision: taps[$0] ?? .none, settings: settings) }
         built += swipes.keys.sorted().map { SwipeRecognizer(fingers: $0, directions: swipes[$0] ?? [], settings: settings) }
         built += pinches.keys.sorted().map { PinchRecognizer(fingers: $0, directions: pinches[$0] ?? [], settings: settings) }
         recognizers = built.sorted { $0.priority < $1.priority }
