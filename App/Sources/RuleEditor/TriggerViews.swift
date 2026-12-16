@@ -1,0 +1,156 @@
+import SwiftUI
+import DexterityCore
+
+/// "When": the trigger, picked from a searchable list or recorded.
+struct TriggerField: View {
+    @EnvironmentObject var editor: RuleEditorModel
+    let ruleID: UUID
+    @Binding var trigger: Trigger?
+
+    @State private var showPicker = false
+
+    private var target: RuleEditorSession.RecordingTarget { .trigger(ruleID: ruleID) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Button {
+                    showPicker = true
+                } label: {
+                    if let trigger {
+                        Label(trigger.title, systemImage: TriggerCatalog.symbol(for: trigger))
+                    } else {
+                        Label("Choose Trigger…", systemImage: "hand.tap")
+                    }
+                }
+                .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                    TriggerPicker { picked in
+                        // A pick replaces whatever was being recorded for this trigger.
+                        if editor.isRecording(target) { editor.cancelRecording(silently: true) }
+                        trigger = picked
+                        showPicker = false
+                    } record: {
+                        showPicker = false
+                        editor.startRecording(target)
+                    }
+                }
+                .help("Pick a gesture from the list")
+
+                Spacer()
+
+                if !editor.isRecording(target) {
+                    Button {
+                        editor.startRecording(target)
+                    } label: {
+                        Label("Record", systemImage: "record.circle")
+                    }
+                    .help("Do the gesture or press the key combo instead of picking it")
+                }
+            }
+
+            // Where on the trackpad a tap counts (#19). A recorded tap arrives without a zone: whole trackpad.
+            if let tap = trigger, tap.acceptsTapZone {
+                Picker("Where", selection: Binding(
+                    get: { tap.tapZone },
+                    set: { trigger = tap.withTapZone($0) }
+                )) {
+                    ForEach(TriggerCatalog.tapZoneChoices, id: \.self) { zone in
+                        Text(TriggerCatalog.tapZoneTitle(zone)).tag(zone)
+                        if zone == nil || zone == .lower { Divider() }
+                    }
+                }
+                .help("A tap in a smaller zone wins over a tap rule for a larger one")
+            }
+
+            if editor.isRecording(target) {
+                RecordingStatus(prompt: "Do a gesture on the trackpad or press a key combo.")
+            } else if let notice = editor.notice(for: target) {
+                Label(notice, systemImage: "info.circle")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// While a recording runs: what to do, how long is left, and how to cancel.
+struct RecordingStatus: View {
+    @EnvironmentObject var editor: RuleEditorModel
+    let prompt: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(prompt)
+                TimelineView(.periodic(from: editor.recordingStarted, by: 1)) { context in
+                    let left = max(0, Int((TriggerRecording.defaultTimeout - context.date.timeIntervalSince(editor.recordingStarted)).rounded(.up)))
+                    Text("Recording… \(left) s left. Press Esc to cancel.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+            }
+            // One element for the texts, read once: the countdown changes every second and is not read.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(prompt) Recording for up to \(Int(TriggerRecording.defaultTimeout)) seconds. Press Escape to cancel.")
+            Spacer()
+            // Esc normally reaches the engine and cancels there; this button also works without the keyboard module.
+            Button("Cancel") { editor.cancelRecording() }
+                .keyboardShortcut(.cancelAction)
+        }
+        .padding(8)
+        .background(.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+/// The searchable trigger list. Return picks the first match.
+private struct TriggerPicker: View {
+    let pick: (Trigger) -> Void
+    let record: () -> Void
+
+    @State private var query = ""
+
+    var body: some View {
+        let results = TriggerCatalog.search(query)
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("Search gestures", text: $query)
+                .textFieldStyle(.roundedBorder)
+                .onSubmit { if let first = results.first { pick(first.trigger) } }
+
+            List {
+                ForEach(TriggerCatalog.Group.allCases, id: \.self) { group in
+                    let entries = results.filter { $0.group == group }
+                    if !entries.isEmpty {
+                        Section(group.title) {
+                            ForEach(entries) { entry in
+                                Button {
+                                    pick(entry.trigger)
+                                } label: {
+                                    Label(entry.title, systemImage: entry.symbol)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+                Section("Keyboard") {
+                    Button {
+                        record()
+                    } label: {
+                        Label("Record a key combo…", systemImage: "keyboard")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .listStyle(.inset)
+        }
+        .padding(10)
+        .frame(width: 300, height: 380)
+    }
+}

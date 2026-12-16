@@ -40,10 +40,10 @@ public enum Action: Codable, Hashable, Sendable {
         case .openURL(let url): return "Open \(url)"
         case .runShell: return "Run shell command"
         case .runAppleScript: return "Run AppleScript"
-        case .snapWindow(let position): return "Window: \(position.rawValue)"
-        case .system(let command): return command.rawValue
+        case .snapWindow(let position): return position.actionTitle
+        case .system(let command): return command.title
         case .showHUD(let text): return "Show “\(text)”"
-        case .delay(let seconds): return "Wait \(seconds) s"
+        case .delay(let seconds): return "Wait \(String(format: "%g", seconds)) s"
         }
     }
 

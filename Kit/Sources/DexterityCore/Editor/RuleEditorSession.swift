@@ -1,0 +1,214 @@
+import Foundation
+
+/// The rule editor's state (#6) without any UI: the saved rules as the engine reports them, plus the drafts
+/// the user has opened.
+///
+/// Outside edits (the file watcher reloads the rules while a draft is open) are resolved like this:
+/// - a draft without changes follows the saved rule silently;
+/// - a draft that now says the same as the saved rule becomes clean (this is also how our own save lands);
+/// - a draft with changes is never overwritten. It shows `.changedElsewhere` or `.deletedElsewhere`, and
+///   the user either saves it (their version wins, they were told) or discards it (the saved one wins).
+public struct RuleEditorSession: Sendable {
+    public enum DraftState: Hashable, Sendable {
+        /// No unsaved changes.
+        case clean
+        /// Unsaved changes on top of the saved rule.
+        case modified
+        /// Never saved.
+        case new
+        /// Unsaved changes, and the saved rule changed outside the editor since editing began.
+        case changedElsewhere
+        /// Unsaved changes, and the saved rule was deleted outside the editor.
+        case deletedElsewhere
+
+        public var hasUnsavedChanges: Bool { self != .clean }
+    }
+
+    /// One row of the rule list.
+    public struct Row: Identifiable, Hashable, Sendable {
+        public var draft: RuleDraft
+        public var state: DraftState
+        public var id: UUID { draft.id }
+    }
+
+    private struct Edit: Hashable, Sendable {
+        var draft: RuleDraft
+        /// The saved rule the draft started from, or last matched. nil for a new rule.
+        var base: Rule?
+    }
+
+    public private(set) var rules: [Rule]
+    private var edits: [UUID: Edit] = [:]
+    /// Drafts without a saved rule, listed after the saved rules in this order: new drafts, and drafts
+    /// with changes whose rule was deleted outside the editor (so their edits stay reachable).
+    private var newIDs: [UUID] = []
+
+    public init(rules: [Rule] = []) {
+        self.rules = rules
+    }
+
+    // MARK: - Reading
+
+    public func savedRule(_ id: UUID) -> Rule? {
+        rules.first { $0.id == id }
+    }
+
+    /// The draft to show for `id`: the open one, or a fresh one of the saved rule.
+    public func draft(for id: UUID) -> RuleDraft? {
+        if let edit = edits[id] { return edit.draft }
+        return savedRule(id).map(RuleDraft.init(rule:))
+    }
+
+    public func state(of id: UUID) -> DraftState? {
+        guard let edit = edits[id] else { return savedRule(id) == nil ? nil : .clean }
+        let current = savedRule(id)
+        guard let base = edit.base else { return current == nil ? .new : .changedElsewhere }
+        if edit.draft.sameContent(as: base) && current == base { return .clean }
+        guard let current else { return .deletedElsewhere }
+        if current != base { return .changedElsewhere }
+        return .modified
+    }
+
+    /// Saved rules in file order, then new drafts.
+    public var rows: [Row] {
+        let saved = rules.map { rule in
+            Row(draft: draft(for: rule.id) ?? RuleDraft(rule: rule), state: state(of: rule.id) ?? .clean)
+        }
+        let fresh = newIDs.compactMap { id -> Row? in
+            guard let edit = edits[id], savedRule(id) == nil else { return nil }
+            return Row(draft: edit.draft, state: state(of: id) ?? .new)
+        }
+        return saved + fresh
+    }
+
+    public var hasUnsavedChanges: Bool {
+        edits.keys.contains { state(of: $0)?.hasUnsavedChanges == true }
+    }
+
+    // MARK: - Editing
+
+    /// Stores an edited draft.
+    public mutating func setDraft(_ draft: RuleDraft) {
+        if var edit = edits[draft.id] {
+            edit.draft = draft
+            edits[draft.id] = edit
+        } else {
+            edits[draft.id] = Edit(draft: draft, base: savedRule(draft.id))
+        }
+    }
+
+    public mutating func updateDraft(_ id: UUID, _ change: (inout RuleDraft) -> Void) {
+        guard var draft = draft(for: id) else { return }
+        change(&draft)
+        setDraft(draft)
+    }
+
+    /// Starts a new, unsaved rule and returns its id.
+    @discardableResult
+    public mutating func newDraft(_ draft: RuleDraft = RuleDraft()) -> UUID {
+        edits[draft.id] = Edit(draft: draft, base: nil)
+        newIDs.append(draft.id)
+        return draft.id
+    }
+
+    /// Drops unsaved changes: the saved rule shows again; a new rule disappears.
+    public mutating func discardChanges(_ id: UUID) {
+        edits[id] = nil
+        newIDs.removeAll { $0 == id }
+    }
+
+    /// The enabled switch in the list was flipped (and a command sent). Moves the draft and its base
+    /// along, so the coming reload is not mistaken for an outside change.
+    public mutating func noteEnabledChange(_ id: UUID, enabled: Bool) {
+        guard var edit = edits[id] else { return }
+        edit.draft.enabled = enabled
+        edit.base?.enabled = enabled
+        edits[id] = edit
+    }
+
+    // MARK: - Saved rules from the engine
+
+    /// New saved rules from the engine: after our own command or an outside edit of the file.
+    public mutating func update(rules newRules: [Rule]) {
+        rules = newRules
+        for (id, edit) in edits {
+            let current = savedRule(id)
+            if let current, edit.draft.sameContent(as: current) {
+                // Saved as the draft says (our own save, or the same edit made elsewhere): clean.
+                // Keep the draft itself so its action identities, and the UI's focus, survive.
+                edits[id]?.base = current
+                newIDs.removeAll { $0 == id }
+            } else if current == nil, edit.base != nil, !edit.draft.sameContent(as: edit.base) {
+                // Deleted elsewhere while the draft has changes: keep listing it.
+                if !newIDs.contains(id) { newIDs.append(id) }
+            } else if let base = edit.base, edit.draft.sameContent(as: base) {
+                // No changes of ours: follow the file.
+                if let current {
+                    edits[id] = Edit(draft: RuleDraft(rule: current), base: current)
+                } else {
+                    edits[id] = nil
+                }
+            }
+            // Otherwise the draft has changes: keep them; `state` reports any outside change.
+        }
+    }
+
+    // MARK: - Recording
+
+    /// What a trigger recording was started for.
+    public enum RecordingTarget: Hashable, Sendable {
+        /// The rule's trigger.
+        case trigger(ruleID: UUID)
+        /// The keys of a "Press keys" action.
+        case keys(ruleID: UUID, actionID: UUID)
+
+        public var ruleID: UUID {
+            switch self {
+            case .trigger(let id), .keys(let id, _): return id
+            }
+        }
+    }
+
+    /// What the editor tells the user after a recording that did not set anything.
+    /// Never contains the recorded keys (ADR-0015).
+    public enum RecordingNotice: Hashable, Sendable {
+        case cancelled
+        case timedOut(seconds: Int)
+        case notAKeyCombo
+
+        public var message: String {
+            switch self {
+            case .cancelled: return "Recording cancelled."
+            case .timedOut(let seconds): return "Nothing was recorded in \(seconds) seconds. Try again."
+            case .notAKeyCombo: return "That was a gesture. Record a key combo to press."
+            }
+        }
+    }
+
+    /// Applies a finished recording to its target. Returns a notice to show, or nil if the draft
+    /// changed (or is gone, in which case there is nothing to say).
+    @discardableResult
+    public mutating func apply(
+        _ outcome: TriggerRecordingOutcome,
+        to target: RecordingTarget,
+        timeout: TimeInterval = TriggerRecording.defaultTimeout
+    ) -> RecordingNotice? {
+        switch outcome {
+        case .cancelled:
+            return .cancelled
+        case .timedOut:
+            return .timedOut(seconds: Int(timeout.rounded()))
+        case .recorded(let trigger):
+            guard draft(for: target.ruleID) != nil else { return nil }
+            switch target {
+            case .trigger(let ruleID):
+                updateDraft(ruleID) { $0.trigger = trigger }
+                return nil
+            case .keys(let ruleID, let actionID):
+                guard case .keyboardShortcut(let combo) = trigger else { return .notAKeyCombo }
+                updateDraft(ruleID) { draft in draft.updateAction(id: actionID) { $0.withKeyCombo(combo) } }
+                return nil
+            }
+        }
+    }
+}

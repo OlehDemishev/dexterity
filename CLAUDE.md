@@ -23,11 +23,14 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 ```
 project.yml                 XcodeGen spec of the app (ADR-0020)
 App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the engine ONLY via commands.
+  RuleEditor/               Rules window (#6): thin views + RuleEditorModel; installed-apps scan
 Kit/                        Swift package
   Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
   Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested
     Model/                  Trigger (+ TapZone), Action, Rule, RuleIndex, config file types + migrations
     Commands/               Command, RiskLevel, Transport policy, CommandResult (ADR-0003, 0016)
+    Editor/                 rule editor logic (ADR-0017): RuleDraft, validation, warnings, search,
+                            trigger/action/app catalogues, RuleEditorSession (outside edits, recording)
     Gestures/               TouchFrame, recognizers, GestureArbiter, TouchRecording (ADR-0005, 0007)
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
   Sources/DexterityEngine/  the engine
