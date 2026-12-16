@@ -56,7 +56,7 @@ enum HUD {
     /// A SwiftUI material blends the whole background into one flat colour here and looks opaque.
     private static func makeCapsule(around content: NSView) -> NSView {
         let frame = content.frame
-        let radius = frame.height / 2
+        let radius = min(frame.width, frame.height) / 2
         // CI may still build with an SDK that has no NSGlassEffectView.
         #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
@@ -71,13 +71,11 @@ enum HUD {
         blur.blendingMode = .behindWindow
         // The panel is never the active window; without this the blur would be drawn as inactive.
         blur.state = .active
-        let mask = NSImage(size: NSSize(width: radius * 2 + 1, height: frame.height), flipped: false) { rect in
+        let mask = NSImage(size: frame.size, flipped: false) { rect in
             NSColor.black.setFill()
             NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
             return true
         }
-        mask.capInsets = NSEdgeInsets(top: 0, left: radius, bottom: 0, right: radius)
-        mask.resizingMode = .stretch
         blur.maskImage = mask
         blur.addSubview(content)
         return blur
