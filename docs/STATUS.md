@@ -1,21 +1,32 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 1 — Foundation: engine under test, first features in review
+**Stage:** Step 1 — Foundation: runs on real hardware, first features landing
 **Updated:** 2026-12-17
 
 **Now:**
-- #8 Launch at login (PR #14): reviewed, waiting for engine tests on top of #3
+- #17 HUD crash found in the hardware check: reproduced, fix in progress
+- #5 Trigger recording (PR #16): in review
 
 **Next:**
-- #5 Trigger recording (unblocks #6 Rule editor)
+- #6 Rule editor (after #5)
 - #7 System gesture conflicts, #9 Sparkle, #10 Crash reports
-- #2 First run on real hardware, then #4 Touch fixtures
+- #4 Touch fixtures from real fingers
 
 **Needs Oleh:**
-- #2: say when to launch the app for the trackpad and keyboard checks (signed build works)
+- #2: confirm the HUD no longer crashes once #17 is fixed
+- #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Launch at login (branch `issue/8-launch-at-login`)
+
+Done: "Open Dexterity at login" in a new General settings tab, through `Command.setLaunchAtLogin`. Turned on once
+after Accessibility is first granted (not in Debug builds) and never again after the user chooses. `getStatus` is now
+a pure read. Hardware check #2 by Oleh on the Mac mini with a Magic Trackpad: gestures, window shortcuts, Pause,
+Accessibility after a rebuild and swipe direction all work; it also exposed the HUD crash #17.
+Checked: `./scripts/check.sh`, 101 tests, 3 runs in a row; Gemini cross-review + orchestrator review; CI on PR #14.
+Left: nothing has run against the real SMAppService yet; needs a Release or beta build.
 
 ## 2026-12-17 — Engine tests (branch `issue/3-engine-tests`)
 
