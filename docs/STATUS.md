@@ -5,19 +5,28 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #17 HUD crash found in the hardware check: reproduced, fix in progress
-- #5 Trigger recording (PR #16): in review
+- #5 Trigger recording (PR #16): review fixes in progress
 
 **Next:**
 - #6 Rule editor (after #5)
+- #19 Tap zones: 4-finger tap on the upper half quits, on the lower half minimizes (asked by Oleh)
 - #7 System gesture conflicts, #9 Sparkle, #10 Crash reports
 - #4 Touch fixtures from real fingers
 
 **Needs Oleh:**
-- #2: confirm the HUD no longer crashes once #17 is fixed
+- #2: confirm on the Mac that the HUD shows and the app no longer crashes
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — HUD crash (branch `issue/17-hud-crash`)
+
+Done: the HUD no longer crashes the app. `NSHostingView` was the panel's `contentView`, so SwiftUI resized the
+window during layout and AppKit threw; it now sits in a plain container view and adds no size constraints.
+From the Gemini review: an old fade-out can no longer hide a newer text, sizes are whole points, one line of text.
+Checked: `./scripts/check.sh` (101 tests); a standalone stress app with the same `HUD.swift` crashed in every run
+before the fix and survived 321, 81 and 12 shows at 0.05, 0.2 and 1.4 s intervals after it.
+Left: no automated test (the app target has no tests); Oleh's check on the Mac (issue #2).
 
 ## 2026-12-17 — Launch at login (branch `issue/8-launch-at-login`)
 
