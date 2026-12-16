@@ -1,22 +1,20 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 1 — Foundation: skeleton builds, GitHub repository not created yet
+**Stage:** Step 1 — Foundation: builds, CI green, step-1 issues on GitHub
 **Updated:** 2026-12-16
 
 **Now:**
-- `fix/make-it-build` (issue 1 of step 1): build verified green, CI workflow added; waiting for the GitHub repo
+- Issue #1 done (PR #13); next pick from the `ready` step-1 issues
 
 **Next:**
-- Create the public GitHub repo and push `main` + `fix/make-it-build`, open the PR for issue 1
-- Create labels, milestones and the step-1 issues from `docs/plan/step-1.md`
-- Issue 2: first run on real hardware (`make run`, needs `DEXTERITY_TEAM_ID`)
-- Issues 3, 5, 7, 8, 9, 10 in parallel via Opus
+- #3 Engine tests, #5 Trigger recording (unblocks #6), #8 Launch at login, #9 Sparkle, #10 Crash reports, #7 Conflicts
+- #2 First run on real hardware — needs Oleh at the trackpad
 
 **Needs Oleh:**
-- OK to create the public repo `dexterity` on GitHub (SETUP-ru step 4)
-- Decide merge policy: ADR-0023 / global CLAUDE.md (agent merges) vs ~/Projects/CLAUDE.md (Oleh merges)
-- `DEXTERITY_TEAM_ID` in `~/.zshrc`; SSH host `air` for the MacBook Air
+- Gemini CLI 0.73 fails: "client no longer supported for Gemini Code Assist for individuals" — cross-review is down; fix auth (GOOGLE_CLOUD_PROJECT) or pick another reviewer
+- `export DEXTERITY_TEAM_ID=…` in `~/.zshrc` (needed for `make run`, issue #2)
+- SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
 
 ## 2026-12-16 — Make it build (branch `fix/make-it-build`)
@@ -27,4 +25,7 @@ The skeleton needed no compile fixes.
 Checked: clean `./scripts/check.sh` (Kit `.build` and generated project removed first): Kit build, 24 XCTest
 tests green, `xcodegen generate`, unsigned app build — all green locally (Xcode 27.2, Swift 6.4.2). No compiler
 warnings. CI not run yet: no GitHub repository.
-Left: CI on GitHub (Xcode on `macos-15` is older than the local one); app not launched yet (issue 2).
+Also: created the public repo OlehDemishev/dexterity (Oleh's OK), labels, 7 milestones, step-1 issues #1–#11,
+pinned "Status" issue #12, PR #13. Oleh decided: the agent merges after review + green CI (ADR-0023).
+CI on GitHub (`macos-15`): green in 1m58s.
+Left: Gemini cross-review not done (CLI broken, see Needs Oleh); app not launched yet (issue #2).
