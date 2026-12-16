@@ -1,7 +1,8 @@
 import Foundation
 import DexterityCore
 
-/// What the engine needs from the real Mac: modules, action handlers and the Accessibility permission.
+/// What the engine needs from the real Mac: modules, action handlers, the Accessibility permission
+/// and the login item.
 /// `live` is what the app uses. Tests pass fakes, so they never open devices, install event taps,
 /// ask for permissions or perform real actions.
 struct EngineDependencies {
@@ -11,6 +12,8 @@ struct EngineDependencies {
     var makeActionHandlers: (_ showHUD: @escaping (String) -> Void) -> [ActionHandler]
     var isAccessibilityTrusted: () -> Bool
     var requestAccessibility: () -> Void
+    /// Opening Dexterity at login (SMAppService). Tests pass a fake, so they never register a real login item.
+    var loginItem: LoginItemControlling
 
     static let live = EngineDependencies(
         makeModules: { [TrackpadModule(), KeyboardModule(), WindowsModule()] },
@@ -24,7 +27,8 @@ struct EngineDependencies {
             ]
         },
         isAccessibilityTrusted: { Permissions.isAccessibilityTrusted },
-        requestAccessibility: { Permissions.requestAccessibility() }
+        requestAccessibility: { Permissions.requestAccessibility() },
+        loginItem: SystemLoginItem()
     )
 }
 

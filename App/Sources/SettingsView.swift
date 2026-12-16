@@ -7,6 +7,8 @@ struct SettingsView: View {
 
     var body: some View {
         TabView {
+            GeneralTab()
+                .tabItem { Label("General", systemImage: "gearshape") }
             RulesTab()
                 .tabItem { Label("Rules", systemImage: "list.bullet") }
             ModulesTab()
@@ -18,6 +20,54 @@ struct SettingsView: View {
         }
         .frame(width: 680, height: 480)
         .onAppear { NSApp.activate(ignoringOtherApps: true) }
+    }
+}
+
+// MARK: - General
+
+private struct GeneralTab: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        let state = model.status.launchAtLogin
+        Form {
+            Section("Startup") {
+                Toggle("Open Dexterity at login", isOn: Binding(
+                    get: { state.isOn },
+                    set: { model.setLaunchAtLogin($0) }
+                ))
+                switch state {
+                case .requiresApproval:
+                    Text("macOS needs your approval: turn Dexterity on in System Settings → General → Login Items.")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                    Button("Open Login Items Settings") { model.openLoginItemsSettings() }
+                case .enabled, .disabled, .unavailable:
+                    Text("You can also change this in System Settings → General → Login Items.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if let message = model.message {
+                Section {
+                    HStack(alignment: .top) {
+                        Image(systemName: "info.circle")
+                            .foregroundStyle(.secondary)
+                        Text(message)
+                            .textSelection(.enabled)
+                        Spacer()
+                        Button("Dismiss") { model.message = nil }
+                    }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        // On open and when switching back to this tab.
+        .onAppear { model.refreshStatus() }
+        // After approving or removing the item in System Settings and coming back.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refreshStatus()
+        }
     }
 }
 

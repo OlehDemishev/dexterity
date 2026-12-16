@@ -56,23 +56,29 @@ public struct AppSettings: Codable, Hashable, Sendable {
     /// Bundle IDs where Dexterity does nothing at all (games, remote desktop).
     public var excludedApps: [String]
     public var gestures: GestureSettings
+    /// True once launch at login was turned on by default after the first successful setup
+    /// (LaunchAtLoginDefault), or once the user chose for themselves. Never auto-enabled again after that.
+    /// The on/off state itself is not stored here: the system owns it.
+    public var launchAtLoginDefaultApplied: Bool
 
     public init(
         schemaVersion: Int = ConfigSchema.currentVersion,
         activeProfile: String = "default",
         showHUD: Bool = true,
         excludedApps: [String] = [],
-        gestures: GestureSettings = GestureSettings()
+        gestures: GestureSettings = GestureSettings(),
+        launchAtLoginDefaultApplied: Bool = false
     ) {
         self.schemaVersion = schemaVersion
         self.activeProfile = activeProfile
         self.showHUD = showHUD
         self.excludedApps = excludedApps
         self.gestures = gestures
+        self.launchAtLoginDefaultApplied = launchAtLoginDefaultApplied
     }
 
     enum CodingKeys: String, CodingKey {
-        case schemaVersion, activeProfile, showHUD, excludedApps, gestures
+        case schemaVersion, activeProfile, showHUD, excludedApps, gestures, launchAtLoginDefaultApplied
     }
 
     public init(from decoder: Decoder) throws {
@@ -82,6 +88,8 @@ public struct AppSettings: Codable, Hashable, Sendable {
         showHUD = try c.decodeIfPresent(Bool.self, forKey: .showHUD) ?? true
         excludedApps = try c.decodeIfPresent([String].self, forKey: .excludedApps) ?? []
         gestures = try c.decodeIfPresent(GestureSettings.self, forKey: .gestures) ?? GestureSettings()
+        // Added after schema version 1 as an optional key: a missing key means "not yet applied".
+        launchAtLoginDefaultApplied = try c.decodeIfPresent(Bool.self, forKey: .launchAtLoginDefaultApplied) ?? false
     }
 }
 

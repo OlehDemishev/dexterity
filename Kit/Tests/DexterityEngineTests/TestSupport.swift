@@ -134,6 +134,33 @@ final class FakePermissions {
     func request() { requests += 1 }
 }
 
+/// The login item as the fake engine sees it. Never reaches SMAppService.
+final class FakeLoginItem: LoginItemControlling {
+    struct Failure: LocalizedError {
+        var errorDescription: String? { "The operation could not be completed" }
+    }
+
+    var state: LaunchAtLoginState
+    var registerFails = false
+    var unregisterFails = false
+    private(set) var registerCount = 0
+    private(set) var unregisterCount = 0
+
+    init(state: LaunchAtLoginState = .disabled) { self.state = state }
+
+    func register() throws {
+        registerCount += 1
+        if registerFails { throw Failure() }
+        state = .enabled
+    }
+
+    func unregister() throws {
+        unregisterCount += 1
+        if unregisterFails { throw Failure() }
+        state = .disabled
+    }
+}
+
 /// An engine wired to fakes in a temp folder.
 final class EngineHarness {
     let root: URL
@@ -144,11 +171,20 @@ final class EngineHarness {
     let windows = FakeModule(id: "windows")
     let handler = RecordingActionHandler()
     let permissions: FakePermissions
+    let loginItem: FakeLoginItem
     let engine: Engine
 
-    init(accessibilityTrusted: Bool = true, withTouchModule: Bool = true) {
-        root = makeTempRoot()
-        store = makeStore(root: root, clock: clock)
+    /// - Parameter root: reuse an existing config folder, to simulate the next launch.
+    init(
+        accessibilityTrusted: Bool = true,
+        withTouchModule: Bool = true,
+        loginItem: FakeLoginItem = FakeLoginItem(),
+        autoEnableLaunchAtLogin: Bool = false,
+        root: URL? = nil
+    ) {
+        self.root = root ?? makeTempRoot()
+        self.loginItem = loginItem
+        store = makeStore(root: self.root, clock: clock)
         permissions = FakePermissions(trusted: accessibilityTrusted)
         let modules: [DexterityModule] = withTouchModule ? [trackpad, keyboard, windows] : [keyboard, windows]
         let handler = self.handler
@@ -158,8 +194,9 @@ final class EngineHarness {
             // The real HUD handler only calls back into the engine; everything else is recorded.
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD), handler] },
             isAccessibilityTrusted: { permissions.trusted },
-            requestAccessibility: { permissions.request() }
-        ))
+            requestAccessibility: { permissions.request() },
+            loginItem: loginItem
+        ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 
     func tearDown() {

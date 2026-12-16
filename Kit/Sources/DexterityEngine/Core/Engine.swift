@@ -34,19 +34,26 @@ public final class Engine {
     private var keyboard: KeyTapModule? { modules.lazy.compactMap { $0 as? KeyTapModule }.first }
     private var moduleSettings: [String: ModuleSettings] = [:]
 
+    private let loginItem: LoginItemControlling
+    private let autoEnableLaunchAtLogin: Bool
+
     private var permissionTimer: Timer?
     private var wakeObserver: NSObjectProtocol?
     private var started = false
 
-    public convenience init(store: ConfigFolderStore = ConfigFolderStore()) {
-        self.init(store: store, dependencies: .live)
+    /// - Parameter autoEnableLaunchAtLogin: turn launch at login on once after the first successful setup.
+    ///   The app passes false in Debug builds, so `make run` never registers a build product.
+    public convenience init(store: ConfigFolderStore = ConfigFolderStore(), autoEnableLaunchAtLogin: Bool = false) {
+        self.init(store: store, dependencies: .live, autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 
-    /// Tests inject fake modules, handlers and permissions here.
-    init(store: ConfigFolderStore, dependencies: EngineDependencies) {
+    /// Tests inject fake modules, handlers, permissions and the login item here.
+    init(store: ConfigFolderStore, dependencies: EngineDependencies, autoEnableLaunchAtLogin: Bool = false) {
         self.store = store
         self.dependencies = dependencies
         self.modules = dependencies.makeModules()
+        self.loginItem = dependencies.loginItem
+        self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
     }
 
     // MARK: - Lifecycle
@@ -72,6 +79,7 @@ public final class Engine {
             dependencies.requestAccessibility()
             pollPermissions()
         }
+        applyLaunchAtLoginDefault()
         refreshStatus()
     }
 
@@ -101,6 +109,9 @@ public final class Engine {
 
         switch command {
         case .getStatus:
+            // Launch at login can change in System Settings at any time: read it fresh.
+            // A read: update the fields, but do not publish (observers may ask for the status).
+            updateStatusFields()
             return .status(status)
 
         case .listRules:
@@ -199,6 +210,16 @@ public final class Engine {
             } catch {
                 return .failed(message: error.localizedDescription)
             }
+
+        case .setLaunchAtLogin(let enabled):
+            defer { refreshStatus() }
+            let result = setLaunchAtLogin(enabled)
+            // The user chose: the first-setup default must never override it later. A failed attempt to
+            // turn it on is not a choice, so the default can still apply after setup.
+            if !enabled || result == .ok {
+                markLaunchAtLoginDefaultApplied()
+            }
+            return result
         }
     }
 
@@ -324,16 +345,66 @@ public final class Engine {
             }
             self.rebuildIndex()
             self.updateActionHandlers()
+            self.applyLaunchAtLoginDefault()
             self.refreshStatus()
         }
     }
 
+    // MARK: - Launch at login (issue #8)
+
+    private func setLaunchAtLogin(_ enabled: Bool) -> CommandResult {
+        let current = loginItem.state
+        do {
+            if enabled && !current.isOn {
+                try loginItem.register()
+            } else if !enabled && current.isOn {
+                try loginItem.unregister()
+            }
+            return .ok
+        } catch {
+            return .failed(message: "Could not change Open at Login: \(error.localizedDescription)")
+        }
+    }
+
+    /// Turns launch at login on once, after the first successful setup (LaunchAtLoginDefault).
+    private func applyLaunchAtLoginDefault() {
+        let decision = LaunchAtLoginDefault.decide(
+            alreadyApplied: settings.launchAtLoginDefaultApplied,
+            accessibilityGranted: dependencies.isAccessibilityTrusted(),
+            autoEnableAllowed: autoEnableLaunchAtLogin,
+            current: loginItem.state
+        )
+        switch decision {
+        case .wait:
+            return
+        case .markApplied:
+            markLaunchAtLoginDefaultApplied()
+        case .enable:
+            // Remembered even if registering fails, so a broken setup does not retry on every launch.
+            markLaunchAtLoginDefaultApplied()
+            if case .failed(let message) = setLaunchAtLogin(true) {
+                NSLog("Dexterity: \(message)")
+            }
+        }
+    }
+
+    private func markLaunchAtLoginDefaultApplied() {
+        guard !settings.launchAtLoginDefaultApplied else { return }
+        settings.launchAtLoginDefaultApplied = true
+        store.save(settings)
+    }
+
     private func refreshStatus() {
+        updateStatusFields()
+        publish()
+    }
+
+    private func updateStatusFields() {
         status.paused = paused.value
         status.accessibilityGranted = dependencies.isAccessibilityTrusted()
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         status.keyboardTapActive = keyboard?.tapActive ?? false
-        publish()
+        status.launchAtLogin = loginItem.state
     }
 
     private func publish() {
