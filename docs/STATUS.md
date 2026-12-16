@@ -5,19 +5,27 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #6 Rule editor
+- #21 One unknown rule must not reset the whole rules file
 
 **Next:**
-- #21 One unknown rule must not reset the whole rules file
 - #23 Window snapping: Accessibility calls off the main thread
 - #7 System gesture conflicts, #9 Sparkle, #10 Crash reports
-- #4 Touch fixtures from real fingers
+- #4 Touch fixtures from real fingers (needs about 15 minutes of Oleh)
 
 **Needs Oleh:**
-- #2: confirm on the Mac that the HUD shows and the app no longer crashes
+- #6: try the rule editor on the Mac (steps in PR #24)
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Rule editor (branch `issue/6-rule-editor`)
+
+Done: a Rules window. Rules read as sentences; trigger picked from a list or recorded, tap zones, apps with icons,
+actions with parameters, JSON view, conflict warnings. Edits are drafts until saved, and an outside change to the file
+never overwrites them. Every change goes through existing commands.
+Checked: `./scripts/check.sh`, 228 tests, 3 runs in a row; window rendered in an isolated harness in light and dark
+mode; Gemini cross-review + orchestrator review; CI on PR #24.
+Left: not used by hand yet: recording on the trackpad, popovers, keyboard navigation, VoiceOver.
 
 ## 2026-12-17 — Tap zones and Minimize window (branch `issue/19-tap-zones`)
 
