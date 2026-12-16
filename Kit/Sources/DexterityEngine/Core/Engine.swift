@@ -322,7 +322,10 @@ public final class Engine {
             if case .keyboardShortcut(let combo) = trigger, combo == TriggerRecording.cancelKey {
                 outcome = .cancelled
             } else {
-                outcome = .recorded(trigger)
+                // A tap is recorded without its zone (#19); the rule editor offers the zone. While
+                // recording the trackpad arms zoneless taps only, but a tap recognized just before
+                // that reconfiguration reached the input thread may still carry one.
+                outcome = .recorded(trigger.withoutZone)
             }
             guard triggerRecording.claim(outcome: outcome) != nil else {
                 // Lost the race to cancel, the timeout or a new recording: look again.
@@ -339,6 +342,8 @@ public final class Engine {
     // MARK: - Firing (input thread)
 
     /// Called by modules on the input thread. Must be fast: reads snapshots, queues actions, returns.
+    /// A zoned tap falls back to less specific rules inside `RuleIndex.match`, so one tap fires at most
+    /// one rule and an unmatched tap is reported once, with the zone it landed in.
     private func fire(_ trigger: Trigger, reportUnmatched: Bool) -> Bool {
         if let recorded = recordIfRecording(trigger) { return recorded }
         if paused.value { return false }

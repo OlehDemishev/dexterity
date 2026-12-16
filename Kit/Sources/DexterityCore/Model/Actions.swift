@@ -16,6 +16,8 @@ public enum Action: Codable, Hashable, Sendable {
     case forceQuitFrontApp
     case hideFrontApp
     case closeFrontWindow
+    /// The front window of the front app goes to the Dock, through Accessibility (not Cmd-M).
+    case minimizeFrontWindow
     case sendShortcut(combo: KeyCombo)
     case openApp(bundleID: String)
     case openURL(url: String)
@@ -32,6 +34,7 @@ public enum Action: Codable, Hashable, Sendable {
         case .forceQuitFrontApp: return "Force quit app"
         case .hideFrontApp: return "Hide app"
         case .closeFrontWindow: return "Close window"
+        case .minimizeFrontWindow: return "Minimize window"
         case .sendShortcut(let combo): return "Press \(combo.title)"
         case .openApp(let bundleID): return "Open \(bundleID)"
         case .openURL(let url): return "Open \(url)"

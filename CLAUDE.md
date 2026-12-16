@@ -26,7 +26,7 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
 Kit/                        Swift package
   Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
   Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested
-    Model/                  Trigger, Action, Rule, RuleIndex, config file types + migrations
+    Model/                  Trigger (+ TapZone), Action, Rule, RuleIndex, config file types + migrations
     Commands/               Command, RiskLevel, Transport policy, CommandResult (ADR-0003, 0016)
     Gestures/               TouchFrame, recognizers, GestureArbiter, TouchRecording (ADR-0005, 0007)
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap

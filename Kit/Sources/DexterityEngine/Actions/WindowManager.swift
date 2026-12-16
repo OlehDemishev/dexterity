@@ -18,6 +18,30 @@ enum WindowManager {
         setFrame(target(for: position, in: visible, current: current), of: window)
     }
 
+    /// Sends the front window of the front app to the Dock by setting AXMinimized (#19). Not Cmd-M:
+    /// apps can remap it. The focused window, or the main window if none is focused. No window, or one
+    /// that cannot be minimized (a panel, a full-screen window): nothing happens. Logs never contain
+    /// window titles or app names (ADR-0015).
+    static func minimizeFrontWindow() {
+        guard let app = NSWorkspace.shared.frontmostApplication else { return }
+        let axApp = AXUIElementCreateApplication(app.processIdentifier)
+        guard let window = element(axApp, kAXFocusedWindowAttribute) ?? element(axApp, kAXMainWindowAttribute) else {
+            NSLog("Dexterity: minimize window: the front app has no window")
+            return
+        }
+        var settable = DarwinBoolean(false)
+        guard AXUIElementIsAttributeSettable(window, kAXMinimizedAttribute as CFString, &settable) == .success,
+              settable.boolValue
+        else {
+            NSLog("Dexterity: minimize window: the front window cannot be minimized")
+            return
+        }
+        let result = AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
+        if result != .success {
+            NSLog("Dexterity: minimize window failed: AX error \(result.rawValue)")
+        }
+    }
+
     // MARK: - Geometry
 
     private static func target(for position: SnapPosition, in v: CGRect, current: CGRect?) -> CGRect {
@@ -103,7 +127,7 @@ enum WindowManager {
     }
 }
 
-/// The windows module: window snapping actions (ADR-0002). Step 4 adds layouts, Alt-Tab, Dock previews.
+/// The windows module: window snapping and minimizing actions (ADR-0002). Step 4 adds layouts, Alt-Tab, Dock previews.
 final class WindowsModule: DexterityModule {
     let id = "windows"
     let title = "Windows"
@@ -125,12 +149,20 @@ final class WindowsModule: DexterityModule {
 
 final class WindowActionHandler: ActionHandler {
     func handles(_ action: Action) -> Bool {
-        if case .snapWindow = action { return true }
-        return false
+        switch action {
+        case .snapWindow, .minimizeFrontWindow: return true
+        default: return false
+        }
     }
 
     func perform(_ action: Action) {
-        guard case .snapWindow(let position) = action else { return }
-        onMain { WindowManager.snapFocusedWindow(to: position) }
+        switch action {
+        case .snapWindow(let position):
+            onMain { WindowManager.snapFocusedWindow(to: position) }
+        case .minimizeFrontWindow:
+            onMain { WindowManager.minimizeFrontWindow() }
+        default:
+            break
+        }
     }
 }
