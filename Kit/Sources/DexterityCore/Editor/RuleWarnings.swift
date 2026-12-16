@@ -26,7 +26,9 @@ public enum RuleWarnings {
     /// Warnings for `draft` against the saved `rules` (the draft's own saved version is skipped).
     public static func check(_ draft: RuleDraft, against rules: [Rule]) -> [RuleWarning] {
         var list: [RuleWarning] = []
-        if let trigger = draft.trigger {
+        // "Only in" with no app yet works nowhere: nothing to collide with until an app is chosen.
+        let worksSomewhere = !(draft.scope == .onlyIn && draft.apps.isEmpty)
+        if let trigger = draft.trigger, worksSomewhere {
             let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
             for rule in conflicting(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
                 list.append(.sameTrigger(ruleID: rule.id, ruleName: rule.name))

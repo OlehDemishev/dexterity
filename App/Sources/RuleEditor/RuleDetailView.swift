@@ -20,7 +20,7 @@ struct RuleDetailView: View {
                 OutsideChangeBanner(ruleID: ruleID, state: state)
 
                 Section {
-                    TextField("Name", text: binding.name, prompt: Text(draft.effectiveName))
+                    TextField("Name", text: binding.name, prompt: Text(editor.displayName(ruleID)))
                     Toggle("Enabled", isOn: binding.enabled)
                 }
 
@@ -45,7 +45,7 @@ struct RuleDetailView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
         }
-        .navigationTitle(draft.effectiveName)
+        .navigationTitle(editor.displayName(ruleID))
         .navigationSubtitle(editor.sentence(draft).text)
         .sheet(isPresented: $showJSON) {
             RuleJSONView(draft: draft, saved: editor.session.savedRule(ruleID), state: state)
@@ -66,7 +66,12 @@ struct RuleDetailView: View {
                     .disabled(!state.hasUnsavedChanges)
                     .help("Go back to the saved rule")
             }
-            Button("Save") { editor.save(ruleID) }
+            Button("Save") {
+                // End editing first, so a field that commits on focus loss (the wait seconds) is in the
+                // draft before it is saved; then save on the next turn of the run loop.
+                NSApp.keyWindow?.makeFirstResponder(nil)
+                DispatchQueue.main.async { editor.save(ruleID) }
+            }
                 .keyboardShortcut("s", modifiers: .command)
                 .buttonStyle(.borderedProminent)
                 .disabled(!draft.canSave || !state.hasUnsavedChanges)

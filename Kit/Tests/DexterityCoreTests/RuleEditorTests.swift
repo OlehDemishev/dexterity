@@ -108,6 +108,41 @@ final class ActionCatalogTests: XCTestCase {
         XCTAssertNil(ActionCatalog.problem(in: .sendShortcut(combo: KeyCombo(key: "k", modifiers: [.cmd]))))
     }
 
+    func testReadableTitles() {
+        let expected: [SnapPosition: String] = [
+            .leftHalf: "Window left half", .rightHalf: "Window right half",
+            .topHalf: "Window top half", .bottomHalf: "Window bottom half",
+            .topLeft: "Window top left quarter", .topRight: "Window top right quarter",
+            .bottomLeft: "Window bottom left quarter", .bottomRight: "Window bottom right quarter",
+            .maximize: "Maximize window", .center: "Center window"
+        ]
+        XCTAssertEqual(Set(expected.keys), Set(SnapPosition.allCases), "every position has a title")
+        for position in SnapPosition.allCases {
+            XCTAssertEqual(Action.snapWindow(position: position).title, expected[position])
+        }
+        XCTAssertEqual(Action.system(command: .missionControl).title, "Mission Control")
+        XCTAssertEqual(Action.delay(seconds: 0.5).title, "Wait 0.5 s")
+    }
+
+    func testTitlesDoNotChangeTheJSON() throws {
+        let data = try JSONEncoder().encode(Action.snapWindow(position: .leftHalf))
+        XCTAssertEqual(String(decoding: data, as: UTF8.self), #"{"snapWindow":{"position":"leftHalf"}}"#)
+    }
+
+    func testDelayIsRoundedToHundredths() {
+        var action = Action.delay(seconds: 0.2)
+        action = action.withSeconds((action.seconds ?? 0) + 0.1)
+        XCTAssertEqual(action.seconds, 0.3)
+        XCTAssertEqual(Action.delay(seconds: 1).withSeconds(1.23456).seconds, 1.23)
+    }
+
+    func testLinksAndBundleIDsAreSavedTrimmedScriptsAsTyped() {
+        XCTAssertEqual(Action.openURL(url: "  https://example.com \n").trimmedForSaving, .openURL(url: "https://example.com"))
+        XCTAssertEqual(Action.openApp(bundleID: " com.apple.Safari ").trimmedForSaving, .openApp(bundleID: "com.apple.Safari"))
+        XCTAssertEqual(Action.runShell(command: "  echo hi\n").trimmedForSaving, .runShell(command: "  echo hi\n"))
+        XCTAssertEqual(Action.runAppleScript(source: " beep ").trimmedForSaving, .runAppleScript(source: " beep "))
+    }
+
     func testParameterAccessors() {
         XCTAssertEqual(Action.openApp(bundleID: "").withTextParameter("com.apple.Safari"), .openApp(bundleID: "com.apple.Safari"))
         XCTAssertEqual(Action.showHUD(text: "a").textParameter, "a")
@@ -139,6 +174,22 @@ final class AppCatalogTests: XCTestCase {
         XCTAssertEqual(catalog.displayName(for: "com.apple.safari"), "Safari", "bundle IDs are case-insensitive")
         XCTAssertEqual(catalog.displayName(for: "com.gone.App"), "com.gone.App")
         XCTAssertFalse(catalog.isInstalled("com.gone.App"))
+    }
+
+    func testMissingAndAdding() {
+        XCTAssertEqual(catalog.missing(["com.apple.safari", "com.new.App", "COM.NEW.APP", ""]), ["com.new.App"])
+        let more = catalog.adding([InstalledApp(bundleID: "com.new.App", name: "New"),
+                                   InstalledApp(bundleID: "com.apple.Safari", name: "Other Safari")])
+        XCTAssertEqual(more.displayName(for: "com.new.app"), "New")
+        XCTAssertEqual(more.displayName(for: "com.apple.Safari"), "Safari", "known apps stay as they are")
+    }
+
+    func testBundleIDsInRules() {
+        let rules = [
+            Rule(name: "a", trigger: .trackpadTap(fingers: 3), onlyInApps: ["x"], exceptApps: ["y"], actions: [.openApp(bundleID: " z ")]),
+            Rule(name: "b", trigger: .trackpadTap(fingers: 4), actions: [.quitFrontApp])
+        ]
+        XCTAssertEqual(AppCatalog.bundleIDs(in: rules), ["x", "y", "z"])
     }
 
     func testSearchByNameOrBundleIDLeavingOutChosen() {
@@ -189,6 +240,30 @@ final class RuleDraftTests: XCTestCase {
         XCTAssertEqual(draft.apps, ["a"])
         XCTAssertEqual(draft.rule?.onlyInApps, ["a"])
         XCTAssertNil(draft.rule?.exceptApps)
+    }
+
+    func testExceptIsSubtractedIgnoringCase() {
+        let rule = Rule(name: "r", trigger: .trackpadTap(fingers: 3), onlyInApps: ["com.A", "b"], exceptApps: ["COM.a"], actions: [.hideFrontApp])
+        XCTAssertEqual(RuleDraft(rule: rule).apps, ["b"])
+    }
+
+    func testSavesWhatWasValidated() {
+        var draft = RuleDraft(trigger: .trackpadTap(fingers: 3))
+        draft.actions = [DraftAction(action: .openURL(url: " https://example.com ")),
+                         DraftAction(action: .runShell(command: " ls "))]
+        XCTAssertEqual(draft.rule?.actions, [.openURL(url: "https://example.com"), .runShell(command: " ls ")])
+        // The saved, trimmed rule counts as the same content, so the draft is clean after saving.
+        XCTAssertTrue(draft.sameContent(as: draft.rule))
+    }
+
+    func testDisplayName() {
+        var draft = RuleDraft()
+        XCTAssertEqual(draft.displayName(isNew: true), "New rule")
+        draft.addAction(.hideFrontApp)
+        XCTAssertEqual(draft.displayName(isNew: true), "New rule", "nothing typed yet")
+        XCTAssertEqual(draft.displayName(isNew: false), "Hide app")
+        draft.name = "Mine"
+        XCTAssertEqual(draft.displayName(isNew: true), "Mine")
     }
 
     func testNewDraftExplainsWhatIsMissing() {
@@ -354,6 +429,15 @@ final class RuleWarningsTests: XCTestCase {
         XCTAssertEqual(conflicts(draft(only: ["a", "b"]), [rule("r", only: ["a", "b"], except: ["a", "b"])]), [])
     }
 
+    func testNoConflictWhileOnlyInHasNoApps() {
+        var d = draft()
+        d.scope = .onlyIn
+        d.apps = []
+        XCTAssertEqual(conflicts(d, [rule("a")]), [])
+        d.apps = ["x"]
+        XCTAssertEqual(conflicts(d, [rule("a")]), ["a"])
+    }
+
     func testPlainKeyAndCodeWarnings() {
         let plain = draft(trigger: .keyboardShortcut(combo: KeyCombo(key: "a", modifiers: [.shift])))
         XCTAssertTrue(RuleWarnings.check(plain, against: []).contains(.plainKey))
@@ -439,7 +523,23 @@ final class RuleEditorSessionTests: XCTestCase {
         session.update(rules: [])
         XCTAssertEqual(session.state(of: base.id), .deletedElsewhere)
         XCTAssertNil(session.state(of: other.id), "an unchanged draft goes with its rule")
-        XCTAssertEqual(session.rows.map(\.id), [], "a deleted rule is not listed")
+        XCTAssertEqual(session.rows.map(\.id), [base.id], "the changed draft stays reachable; the unchanged one goes")
+        XCTAssertEqual(session.rows.first?.state, .deletedElsewhere)
+
+        // Saving it again brings the rule back as a saved one, listed once.
+        session.update(rules: [other, session.draft(for: base.id)!.rule!])
+        XCTAssertEqual(session.rows.map(\.id), [other.id, base.id])
+        XCTAssertEqual(session.state(of: base.id), .clean)
+    }
+
+    func testDeletedElsewhereDraftsFollowTheSavedRulesInOrder() {
+        var session = RuleEditorSession(rules: [base, other])
+        let fresh = session.newDraft()
+        edited(&session)
+        session.update(rules: [other])
+        XCTAssertEqual(session.rows.map(\.id), [other.id, fresh, base.id])
+        session.discardChanges(base.id)
+        XCTAssertEqual(session.rows.map(\.id), [other.id, fresh])
     }
 
     func testOwnSaveLandsClean() {

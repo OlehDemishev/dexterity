@@ -77,7 +77,8 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         let apps: [String]
         if !only.isEmpty {
             scope = .onlyIn
-            apps = only.filter { !except.contains($0) }
+            let skipped = Set(except.map { $0.lowercased() })
+            apps = only.filter { !skipped.contains($0.lowercased()) }
         } else if !except.isEmpty {
             scope = .except
             apps = except
@@ -196,9 +197,15 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
             trigger: trigger,
             onlyInApps: onlyInApps,
             exceptApps: exceptApps,
-            actions: actions.map(\.action),
+            actions: actions.map(\.action.trimmedForSaving),
             allowExternalRun: allowExternalRun
         )
+    }
+
+    /// The name shown in the list, the title bar and the name field's placeholder: "New rule" for a new
+    /// draft with no name typed, otherwise the name that would be saved.
+    public func displayName(isNew: Bool) -> String {
+        isNew && name.trimmed.isEmpty ? "New rule" : effectiveName
     }
 
     /// Whether the draft says the same as `rule` (action identities and the hidden app list of
@@ -211,7 +218,7 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
     private var normalized: RuleDraft {
         var copy = self
         copy.name = effectiveName
-        copy.actions = actions.map { DraftAction(id: Self.zeroID, action: $0.action) }
+        copy.actions = actions.map { DraftAction(id: Self.zeroID, action: $0.action.trimmedForSaving) }
         if scope == .anyApp || (scope == .except && apps.isEmpty) {
             copy.scope = .anyApp
             copy.apps = []

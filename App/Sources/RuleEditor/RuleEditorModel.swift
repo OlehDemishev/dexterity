@@ -13,6 +13,10 @@ final class RuleEditorModel: ObservableObject {
     @Published private(set) var recordingStarted = Date()
     /// The last recording's notice (cancelled, timed out, wrong kind), shown next to what it was for.
     @Published private(set) var notice: (target: RuleEditorSession.RecordingTarget, message: String)?
+    /// A command that failed (save, delete, switch, duplicate), shown at the top of the Rules window.
+    @Published var failure: String?
+    /// The Rules window is in front and the app is active. See `windowActivityChanged`.
+    private var windowActive = true
 
     let apps = InstalledApps()
 
@@ -28,6 +32,7 @@ final class RuleEditorModel: ObservableObject {
                 guard let self else { return }
                 self.session.update(rules: rules)
                 self.cancelRecordingIfPointless()
+                self.apps.resolve(AppCatalog.bundleIDs(in: rules))
             }
             .store(in: &cancellables)
         app.onTriggerRecordingFinished = { [weak self] outcome in
@@ -53,6 +58,8 @@ final class RuleEditorModel: ObservableObject {
                 // Never resurrect a draft that was deleted or discarded meanwhile.
                 guard let self, self.session.draft(for: id) != nil else { return }
                 self.session.setDraft(draft)
+                // Removing a "Press keys" action must not leave its recording running.
+                self.cancelRecordingIfPointless()
             }
         )
     }
@@ -78,10 +85,17 @@ final class RuleEditorModel: ObservableObject {
         selection = session.newDraft()
     }
 
+    func displayName(_ id: UUID) -> String {
+        session.draft(for: id)?.displayName(isNew: state(id) == .new) ?? ""
+    }
+
     func save(_ id: UUID) {
+        // What is being recorded would land after the save, unsaved: stop it first.
+        if recording?.ruleID == id { cancelRecording(silently: true) }
         guard let rule = session.draft(for: id)?.rule else { return }
         // The engine saves the file and reports the new rules; the session then sees the draft is clean.
-        app.run(.upsertRule(rule: rule))
+        // On failure nothing was saved: the draft keeps its changes.
+        report(app.run(.upsertRule(rule: rule)), doing: "Could not save the rule")
     }
 
     func discardChanges(_ id: UUID) {
@@ -95,7 +109,8 @@ final class RuleEditorModel: ObservableObject {
         if recording?.ruleID == id { cancelRecording(silently: true) }
         let rows = session.rows.map(\.id)
         if session.savedRule(id) != nil {
-            app.run(.deleteRule(id: id))
+            // A failed delete keeps the rule and its unsaved edits.
+            guard report(app.run(.deleteRule(id: id)), doing: "Could not delete the rule") else { return }
         }
         session.discardChanges(id)
         if selection == id, let index = rows.firstIndex(of: id) {
@@ -107,8 +122,10 @@ final class RuleEditorModel: ObservableObject {
     /// Saves a copy, switched off, and selects it. A copy of an incomplete draft stays an unsaved draft.
     func duplicate(_ id: UUID) {
         guard let copy = session.draft(for: id)?.duplicated() else { return }
-        if let rule = copy.rule, case .ok = app.run(.upsertRule(rule: rule)) {
-            selection = copy.id
+        if let rule = copy.rule {
+            if report(app.run(.upsertRule(rule: rule)), doing: "Could not duplicate the rule") {
+                selection = copy.id
+            }
         } else {
             selection = session.newDraft(copy)
         }
@@ -117,11 +134,32 @@ final class RuleEditorModel: ObservableObject {
     /// The switch in the rule list: a saved rule changes at once, a new one only in its draft.
     func setEnabled(_ id: UUID, _ enabled: Bool) {
         if session.savedRule(id) != nil {
+            // Noted before the command: its reload must not look like an outside change. Undone on failure.
             session.noteEnabledChange(id, enabled: enabled)
-            app.run(.setRuleEnabled(id: id, enabled: enabled))
+            if !report(app.run(.setRuleEnabled(id: id, enabled: enabled)),
+                       doing: enabled ? "Could not turn the rule on" : "Could not turn the rule off") {
+                session.noteEnabledChange(id, enabled: !enabled)
+            }
         } else {
             update(id) { $0.enabled = enabled }
         }
+    }
+
+    /// True if the command succeeded; otherwise shows why in the Rules window.
+    @discardableResult
+    private func report(_ result: CommandResult, doing what: String) -> Bool {
+        switch result {
+        case .ok:
+            failure = nil
+            return true
+        case .failed(let message), .denied(let message):
+            failure = "\(what): \(message)"
+        case .needsConfirmation(let summary):
+            failure = "\(what): needs confirmation (\(summary))"
+        default:
+            failure = "\(what)."
+        }
+        return false
     }
 
     // MARK: - Recording (#5)
@@ -145,6 +183,21 @@ final class RuleEditorModel: ObservableObject {
         silentCancel = silently
         app.run(.cancelTriggerRecording)
         silentCancel = false
+        // The engine reports synchronously on cancel. If it had nothing to report, do not stay stuck.
+        recording = nil
+    }
+
+    /// The Rules window became key or stopped being key (app inactive, window minimized, another
+    /// window in front). A recording is cancelled if this lasts: it must not take a key meant for
+    /// another app. Not at once: a recorded swipe may itself open Mission Control or switch Spaces, and
+    /// the recording must get that gesture first.
+    func windowActivityChanged(active: Bool) {
+        windowActive = active
+        guard !active, recording != nil else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self, !self.windowActive, self.recording != nil else { return }
+            self.cancelRecording()
+        }
     }
 
     func isRecording(_ target: RuleEditorSession.RecordingTarget) -> Bool {

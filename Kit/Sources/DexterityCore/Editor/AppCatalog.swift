@@ -53,6 +53,33 @@ public struct AppCatalog: Sendable {
         app(bundleID: bundleID) != nil
     }
 
+    /// The catalogue with more apps (found later); apps already in it stay as they are.
+    public func adding(_ more: [InstalledApp]) -> AppCatalog {
+        AppCatalog(apps: apps + more)
+    }
+
+    /// Of `bundleIDs`, the ones not in the catalogue, each once.
+    public func missing(_ bundleIDs: [String]) -> [String] {
+        var seen = Set<String>()
+        return bundleIDs.filter { id in
+            let key = id.lowercased()
+            guard !id.isEmpty, !isInstalled(id), !seen.contains(key) else { return false }
+            seen.insert(key)
+            return true
+        }
+    }
+
+    /// Every bundle ID the rules refer to: their app lists and "Open app" actions.
+    public static func bundleIDs(in rules: [Rule]) -> [String] {
+        rules.flatMap { rule -> [String] in
+            let opened = rule.actions.compactMap { action -> String? in
+                if case .openApp(let id) = action { return id.trimmed }
+                return nil
+            }
+            return (rule.onlyInApps ?? []) + (rule.exceptApps ?? []) + opened
+        }
+    }
+
     /// Apps matching `query` by name or bundle ID, leaving out `excluding` (already chosen ones).
     public func search(_ query: String, excluding: Set<String> = []) -> [InstalledApp] {
         let skip = Set(excluding.map { $0.lowercased() })

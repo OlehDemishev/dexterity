@@ -25,6 +25,8 @@ struct TriggerField: View {
                 }
                 .popover(isPresented: $showPicker, arrowEdge: .bottom) {
                     TriggerPicker { picked in
+                        // A pick replaces whatever was being recorded for this trigger.
+                        if editor.isRecording(target) { editor.cancelRecording(silently: true) }
                         trigger = picked
                         showPicker = false
                     } record: {
@@ -90,6 +92,9 @@ struct RecordingStatus: View {
                         .monospacedDigit()
                 }
             }
+            // One element for the texts, read once: the countdown changes every second and is not read.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(prompt) Recording for up to \(Int(TriggerRecording.defaultTimeout)) seconds. Press Escape to cancel.")
             Spacer()
             // Esc normally reaches the engine and cancels there; this button also works without the keyboard module.
             Button("Cancel") { editor.cancelRecording() }
@@ -97,7 +102,6 @@ struct RecordingStatus: View {
         }
         .padding(8)
         .background(.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
-        .accessibilityElement(children: .combine)
     }
 }
 

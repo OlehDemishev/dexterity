@@ -89,7 +89,8 @@ private struct AppPickerContent: View {
     /// A typed bundle ID ("com.example.app") that is not in the list can still be added.
     private var typedBundleID: String? {
         let text = query.trimmingCharacters(in: .whitespaces)
-        guard text.contains("."), !text.contains(" "), !apps.catalog.isInstalled(text) else { return nil }
+        guard text.contains("."), !text.contains(" "), !apps.catalog.isInstalled(text),
+              !excluding.contains(where: { $0.caseInsensitiveCompare(text) == .orderedSame }) else { return nil }
         return text
     }
 

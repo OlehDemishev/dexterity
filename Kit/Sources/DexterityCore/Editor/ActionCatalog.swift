@@ -196,7 +196,7 @@ public enum ActionCatalog {
         case .delay(let seconds):
             return (minDelay...maxDelay).contains(seconds)
                 ? nil
-                : "Wait between \(minDelay.formatted()) and \(Int(maxDelay)) seconds"
+                : "Wait between \(String(format: "%g", minDelay)) and \(Int(maxDelay)) seconds"
         default:
             return nil
         }
@@ -254,8 +254,9 @@ extension Action {
         return nil
     }
 
+    /// Rounded to hundredths, so stepping by 0.1 never writes 0.30000000000000004 to the file.
     public func withSeconds(_ seconds: Double) -> Action {
-        if case .delay = self { return .delay(seconds: seconds) }
+        if case .delay = self { return .delay(seconds: (seconds * 100).rounded() / 100) }
         return self
     }
 
@@ -290,7 +291,28 @@ extension Action {
     }
 }
 
+extension Action {
+    /// The action as saved: a link and a bundle ID lose surrounding spaces (they are validated trimmed).
+    /// Shell commands, AppleScript and HUD text are kept exactly as typed.
+    public var trimmedForSaving: Action {
+        switch self {
+        case .openURL(let url): return .openURL(url: url.trimmed)
+        case .openApp(let bundleID): return .openApp(bundleID: bundleID.trimmed)
+        default: return self
+        }
+    }
+}
+
 extension SnapPosition {
+    /// In action titles and rule sentences: "Window left half", "Maximize window".
+    public var actionTitle: String {
+        switch self {
+        case .maximize: return "Maximize window"
+        case .center: return "Center window"
+        default: return "Window " + title.lowercased()
+        }
+    }
+
     public var title: String {
         switch self {
         case .leftHalf: return "Left half"

@@ -39,7 +39,8 @@ public struct RuleEditorSession: Sendable {
 
     public private(set) var rules: [Rule]
     private var edits: [UUID: Edit] = [:]
-    /// New, never saved drafts, in the order they were made.
+    /// Drafts without a saved rule, listed after the saved rules in this order: new drafts, and drafts
+    /// with changes whose rule was deleted outside the editor (so their edits stay reachable).
     private var newIDs: [UUID] = []
 
     public init(rules: [Rule] = []) {
@@ -137,6 +138,9 @@ public struct RuleEditorSession: Sendable {
                 // Keep the draft itself so its action identities, and the UI's focus, survive.
                 edits[id]?.base = current
                 newIDs.removeAll { $0 == id }
+            } else if current == nil, edit.base != nil, !edit.draft.sameContent(as: edit.base) {
+                // Deleted elsewhere while the draft has changes: keep listing it.
+                if !newIDs.contains(id) { newIDs.append(id) }
             } else if let base = edit.base, edit.draft.sameContent(as: base) {
                 // No changes of ours: follow the file.
                 if let current {

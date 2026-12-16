@@ -8,62 +8,69 @@ final class InstalledApps: ObservableObject {
     @Published private(set) var catalog = AppCatalog.empty
     @Published private(set) var isScanning = false
 
-    private var scanned = false
     private let icons = NSCache<NSString, NSImage>()
+    /// Bundle IDs already looked up through Launch Services without success, until the next scan.
+    private var notFound = Set<String>()
 
     /// Folders scanned for .app bundles, preferred first (a duplicate bundle ID keeps the first copy).
-    /// One level of subfolders is searched too (for example /Applications/Setapp).
+    /// One level of subfolders is searched too (/Applications/Utilities, /System/Applications/Utilities,
+    /// /Applications/Setapp).
     private static var folders: [URL] {
-        let fm = FileManager.default
-        var urls = [
-            URL(fileURLWithPath: "/Applications"),
-            URL(fileURLWithPath: "/System/Applications"),
-            URL(fileURLWithPath: "/System/Applications/Utilities")
-        ]
-        urls += fm.urls(for: .applicationDirectory, in: .userDomainMask)
-        return urls
+        [URL(fileURLWithPath: "/Applications"), URL(fileURLWithPath: "/System/Applications")]
+            + FileManager.default.urls(for: .applicationDirectory, in: .userDomainMask)
     }
 
-    /// Scans once per launch. `extraBundleIDs`: IDs used in rules, looked up by bundle ID if they are not
-    /// in the usual folders (Finder lives in /System/Library/CoreServices, for example).
-    func scanIfNeeded(extraBundleIDs: [String]) {
-        guard !scanned else { return }
-        scanned = true
+    /// Scans the app folders on a background queue. Called each time the Rules window opens, so an app
+    /// installed meanwhile shows up. `extraBundleIDs`: IDs used in rules, looked up by bundle ID on main
+    /// after the scan if they are not in the usual folders (Finder lives in /System/Library/CoreServices).
+    func scan(extraBundleIDs: [String]) {
+        guard !isScanning else { return }
         isScanning = true
-        // Running apps are read here on main; NSRunningApplication is cheap and main-friendly.
+        // Running apps are read here on main (AppKit only on main, CLAUDE.md rule 1).
         let running = NSWorkspace.shared.runningApplications
             .filter { $0.activationPolicy == .regular }
             .compactMap { app -> InstalledApp? in
                 guard let id = app.bundleIdentifier else { return nil }
                 return InstalledApp(bundleID: id, name: app.localizedName ?? id, path: app.bundleURL?.path)
             }
+        // Plain file system work only on the background queue: FileManager and Bundle.
         DispatchQueue.global(qos: .userInitiated).async {
-            var found = Self.scan(Self.folders)
-            found += running
-            let known = Set(found.map { $0.bundleID.lowercased() })
-            for id in Set(extraBundleIDs + ["com.apple.finder"]) where !known.contains(id.lowercased()) {
-                if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id), let app = Self.app(at: url) {
-                    found.append(app)
-                }
-            }
-            let catalog = AppCatalog(apps: found)
+            let found = Self.scan(Self.folders) + running
             DispatchQueue.main.async {
-                self.catalog = catalog
+                self.catalog = AppCatalog(apps: found)
+                self.notFound = []
+                self.icons.removeAllObjects()
                 self.isScanning = false
+                self.resolve(extraBundleIDs + ["com.apple.finder"])
             }
         }
     }
 
+    /// Looks up bundle IDs that are not in the catalogue through Launch Services. Main thread; each ID
+    /// is tried once per scan, so this is cheap to call whenever the rules change.
+    func resolve(_ bundleIDs: [String]) {
+        guard !isScanning, !catalog.apps.isEmpty else { return }
+        let missing = catalog.missing(bundleIDs).filter { !notFound.contains($0.lowercased()) }
+        guard !missing.isEmpty else { return }
+        var found: [InstalledApp] = []
+        for id in missing {
+            if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id), let app = Self.app(at: url) {
+                found.append(app)
+            } else {
+                notFound.insert(id.lowercased())
+            }
+        }
+        if !found.isEmpty { catalog = catalog.adding(found) }
+    }
+
     func icon(for bundleID: String) -> NSImage {
         if let cached = icons.object(forKey: bundleID as NSString) { return cached }
-        let image: NSImage
-        if let path = catalog.app(bundleID: bundleID)?.path {
-            image = NSWorkspace.shared.icon(forFile: path)
-        } else {
-            image = NSWorkspace.shared.icon(for: .applicationBundle)
+        guard let path = catalog.app(bundleID: bundleID)?.path else {
+            // Not cached: the app may still be found, and must then get its own icon.
+            return NSWorkspace.shared.icon(for: .applicationBundle)
         }
-        // Not cached until the scan is done: an app found later must get its own icon.
-        if !isScanning && !catalog.apps.isEmpty { icons.setObject(image, forKey: bundleID as NSString) }
+        let image = NSWorkspace.shared.icon(forFile: path)
+        icons.setObject(image, forKey: bundleID as NSString)
         return image
     }
 
