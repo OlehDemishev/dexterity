@@ -376,6 +376,8 @@ public final class Engine {
             moduleSettings[module.id] = store.loadModuleSettings(id: module.id)
         }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
+        // Unreadable rules are not in `ruleFile.rules`, so no index and no transport can run them (#21).
+        status.unreadableRules = ruleFile.unreadableRules.map(\.summary)
     }
 
     private func reload() {

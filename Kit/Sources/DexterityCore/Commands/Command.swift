@@ -161,6 +161,9 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var recordingTrigger: Bool
     public var lastEvent: String
     public var configError: String?
+    /// One line per rule in the active rules file that could not be read and is off (#21), e.g.
+    /// `Rule 3 “Quit”: trigger.trackpadTap.zone: unknown value`. Names and coding keys only (ADR-0015).
+    public var unreadableRules: [String]
     /// Read from the system on every status refresh (SMAppService is the source of truth).
     public var launchAtLogin: LaunchAtLoginState
 
@@ -173,6 +176,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         recordingTrigger: Bool = false,
         lastEvent: String = "—",
         configError: String? = nil,
+        unreadableRules: [String] = [],
         launchAtLogin: LaunchAtLoginState = .disabled
     ) {
         self.paused = paused
@@ -183,6 +187,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.recordingTrigger = recordingTrigger
         self.lastEvent = lastEvent
         self.configError = configError
+        self.unreadableRules = unreadableRules
         self.launchAtLogin = launchAtLogin
     }
 }
