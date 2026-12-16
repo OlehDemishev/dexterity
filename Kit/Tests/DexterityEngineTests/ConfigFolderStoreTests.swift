@@ -150,6 +150,26 @@ final class ConfigFolderStoreTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: store.ruleFileURL("default")), before)
     }
 
+    func testANumberNoTypeCanHoldBreaksOnlyItsRule() throws {
+        // JSONSerialization rejects 1e400 for the whole file; the store must not use it to read the version.
+        let text = mixedRules.replacingOccurrences(of: #"{"name": "No trigger", "actions": []}"#,
+                                                   with: #"{"name": "Huge", "actions": [{"delay": {"seconds": 1e400}}]}"#)
+        try writeText(text, to: store.ruleFileURL("default"))
+        store.beginLoad()
+        let loaded = store.loadRules(profile: "default")
+        XCTAssertEqual(loaded.rules.map(\.name), ["Mine"])
+        XCTAssertEqual(loaded.unreadableRules.map(\.name), ["Huge", "Future"])
+        XCTAssertEqual(store.errors, [])
+        XCTAssertEqual(try backups(prefix: "broken-"), [])
+
+        // Saving leaves out the rule it cannot write; the backup taken first still has it.
+        store.save(loaded)
+        XCTAssertEqual(try savedRuleNames(), ["Mine", "Future"])
+        let backup = try backups(prefix: "default-")
+        XCTAssertEqual(backup.count, 1)
+        XCTAssertEqual(try String(contentsOf: store.backupsDirectory.appendingPathComponent(backup[0]), encoding: .utf8), text)
+    }
+
     func testNewerSchemaVersionIsReadAsIsAndKept() throws {
         // A file from a newer version is not migrated (there is no way down): it is read with today's
         // types, rule by rule, and its schemaVersion is written back unchanged.

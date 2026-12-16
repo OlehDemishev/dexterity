@@ -376,8 +376,7 @@ public final class Engine {
             moduleSettings[module.id] = store.loadModuleSettings(id: module.id)
         }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
-        // Unreadable rules are not in `ruleFile.rules`, so no index and no transport can run them (#21).
-        status.unreadableRules = ruleFile.unreadableRules.map(\.summary)
+        unreadableRulesChanged(saved: false)
     }
 
     private func reload() {
@@ -396,8 +395,20 @@ public final class Engine {
 
     private func saveRulesAndRebuild() {
         store.save(ruleFile)
+        unreadableRulesChanged(saved: true)
         rebuildIndex()
         refreshStatus()
+    }
+
+    /// Call whenever `ruleFile` was loaded or saved. Unreadable rules are not in `ruleFile.rules`, so no
+    /// index and no transport can run them (#21); the status lists them where they are in the file.
+    private func unreadableRulesChanged(saved: Bool) {
+        if saved {
+            // Deleting, adding or moving rules moves them in the file; rules that could not be written
+            // back are no longer there.
+            ruleFile.unreadableRules = ruleFile.unreadableRulesAsSaved
+        }
+        status.unreadableRules = ruleFile.unreadableRules.map(\.summary)
     }
 
     private func rebuildIndex() {

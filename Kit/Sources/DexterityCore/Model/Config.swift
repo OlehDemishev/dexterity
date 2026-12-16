@@ -159,7 +159,7 @@ public struct RuleFile: Codable, Hashable, Sendable {
             case .success(let rule):
                 rules.append(rule)
             case .failure(let error):
-                unreadableRules.append(UnreadableRule(position: position, json: slot.json, error: error, slotPath: slotPath))
+                unreadableRules.append(UnreadableRule(position: position, slot: slot, error: error, slotPath: slotPath))
             }
         }
     }
@@ -182,17 +182,39 @@ public struct RuleFile: Codable, Hashable, Sendable {
         case raw(RawJSON)
     }
 
-    /// Readable rules in their order, with each unreadable rule put back at its original index (or at
-    /// the end, if fewer rules are left). Without edits this is exactly the order of the file.
+    /// Readable rules in their order, with each unreadable rule put back at its index (or after the last
+    /// rule, if fewer are left). Without edits this is exactly the order of the file. Unreadable rules
+    /// keep their order among themselves, also when several land at the same index.
     private var mergedRules: [Element] {
-        var result = rules.map(Element.rule)
+        mergedLayout.map { $0.element }
+    }
+
+    /// The merged list, and for each saved unreadable rule its index in `unreadableRules`.
+    private var mergedLayout: [(element: Element, unreadable: Int?)] {
+        var result: [(element: Element, unreadable: Int?)] = rules.map { (.rule($0), nil) }
         let ordered = unreadableRules.enumerated().sorted {
             ($0.element.position, $0.offset) < ($1.element.position, $1.offset)
         }
-        for (_, unreadable) in ordered {
-            result.insert(.raw(unreadable.json), at: min(max(unreadable.position, 0), result.count))
+        var lastInsert = -1
+        for (offset, unreadable) in ordered {
+            // Rules with no JSON to write (see `UnreadableRule.json`) are left out.
+            guard let json = unreadable.json else { continue }
+            let index = max(min(max(unreadable.position, 0), result.count), lastInsert + 1)
+            result.insert((.raw(json), offset), at: index)
+            lastInsert = index
         }
         return result
+    }
+
+    /// The unreadable rules as `encode` writes them: with the index each has in the saved file, in file
+    /// order, without those that cannot be written back. Reading the saved file gives exactly these.
+    public var unreadableRulesAsSaved: [UnreadableRule] {
+        mergedLayout.enumerated().compactMap { index, item in
+            guard let offset = item.unreadable else { return nil }
+            var rule = unreadableRules[offset]
+            rule.position = index
+            return rule
+        }
     }
 
     private struct IndexKey: CodingKey {

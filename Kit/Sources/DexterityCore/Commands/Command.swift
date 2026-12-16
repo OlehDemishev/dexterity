@@ -162,7 +162,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var lastEvent: String
     public var configError: String?
     /// One line per rule in the active rules file that could not be read and is off (#21), e.g.
-    /// `Rule 3 “Quit”: trigger.trackpadTap.zone: unknown value`. Names and coding keys only (ADR-0015).
+    /// `Rule 3 “Quit”: trigger.trackpadTap.zone: unknown or invalid value`, at the rule's index in the
+    /// file as last loaded or saved. Names and coding keys only (ADR-0015).
     public var unreadableRules: [String]
     /// Read from the system on every status refresh (SMAppService is the source of truth).
     public var launchAtLogin: LaunchAtLoginState

@@ -111,6 +111,69 @@ final class UnreadableRuleTests: XCTestCase {
         XCTAssertEqual(decoded.unreadableRules[0].name?.count, 61)
     }
 
+    func testNamesAreOneLineAndBlankIsNoName() throws {
+        let decoded = try decode(file([
+            #"{"name": "  Quit\napp\t\u0007now\r\n ", "actions": []}"#,
+            #"{"name": "   ", "actions": []}"#,
+            #"{"name": "\n\u0000", "actions": []}"#,
+            #"{"name": 5, "actions": []}"#
+        ]))
+        XCTAssertEqual(decoded.unreadableRules.map(\.name), ["Quit app now", nil, nil, nil])
+        XCTAssertEqual(decoded.unreadableRules.map(\.summary), [
+            "Rule 1 “Quit app now”: trigger: missing",
+            "Rule 2: trigger: missing",
+            "Rule 3: trigger: missing",
+            "Rule 4: name: unknown or invalid value"
+        ])
+    }
+
+    // MARK: - Numbers and odd elements
+
+    func testNumbersKeepTheirValue() throws {
+        let numbers = #"{"name": "N", "trigger": {"futureTrigger": {"min": \#(Int.min), "max": \#(Int.max), "umax": \#(UInt64.max), "one": 1.0, "half": 0.5}}, "actions": []}"#
+        let decoded = try decode(file([numbers]))
+        guard case .object(let rule)? = decoded.unreadableRules.first?.json,
+              case .object(let trigger)? = rule["trigger"],
+              case .object(let values)? = trigger["futureTrigger"] else { return XCTFail("not kept") }
+        XCTAssertEqual(values["min"], .int(Int.min))
+        XCTAssertEqual(values["max"], .int(Int.max))
+        XCTAssertEqual(values["umax"], .uint(UInt64.max), "not rounded through Double")
+        // JSONDecoder does not tell 1.0 from 1: it is written back as 1, the same JSON number.
+        XCTAssertEqual(values["one"], .int(1))
+        XCTAssertEqual(values["half"], .double(0.5))
+
+        let saved = String(decoding: try JSONEncoder().encode(decoded), as: UTF8.self)
+        XCTAssertTrue(saved.contains("\(UInt64.max)"), saved)
+        XCTAssertTrue(saved.contains("\(Int.min)"), saved)
+        XCTAssertEqual(try json(decoded), try json(file([numbers])))
+    }
+
+    func testNullBoolAndArrayElementsAreKept() throws {
+        let original = file(["null", "true", "[1, \"two\", null]", good(idA, "A")])
+        let decoded = try decode(original)
+        XCTAssertEqual(decoded.rules.map(\.name), ["A"])
+        XCTAssertEqual(decoded.unreadableRules.map(\.position), [0, 1, 2])
+        XCTAssertEqual(decoded.unreadableRules.map(\.json), [.null, .bool(true), .array([.int(1), .string("two"), .null])])
+        XCTAssertEqual(try json(decoded), try json(original))
+    }
+
+    func testANumberNoTypeCanHoldDoesNotBreakTheFile() throws {
+        // 1e400 fits no Swift number. The rule is skipped like any other; it cannot be written back, so
+        // the status says it is left out on save (the backup before every save keeps it, ADR-0004).
+        let huge = #"{"name": "Huge", "trigger": {"trackpadTap": {"fingers": 4}}, "actions": [{"delay": {"seconds": 1e400}}]}"#
+        let decoded = try decode(file([good(idA, "A"), huge, futureZone]))
+        XCTAssertEqual(decoded.rules.map(\.name), ["A"])
+        XCTAssertEqual(decoded.unreadableRules.map(\.name), ["Huge", "Future"])
+        XCTAssertNil(decoded.unreadableRules[0].json)
+        XCTAssertTrue(decoded.unreadableRules[0].summary.hasPrefix("Rule 2 “Huge”: "), decoded.unreadableRules[0].summary)
+        XCTAssertTrue(decoded.unreadableRules[0].reason.hasSuffix("left out when the file is saved"))
+        XCTAssertFalse(decoded.unreadableRules[0].summary.contains("1e400"))
+
+        XCTAssertEqual(rulesArray(try json(decoded)).map(name), ["A", "Future"])
+        XCTAssertEqual(decoded.unreadableRulesAsSaved.map(\.name), ["Future"])
+        XCTAssertEqual(decoded.unreadableRulesAsSaved.map(\.position), [1])
+    }
+
     // MARK: - Whole-file failures stay as they were (ADR-0004)
 
     func testAFileWithoutUsableStructureStillFailsAsAWhole() {
@@ -168,6 +231,38 @@ final class UnreadableRuleTests: XCTestCase {
         // Delete all readable rules: the unreadable one is still saved.
         decoded.rules = []
         XCTAssertEqual(rulesArray(try json(decoded)), [try json(futureZone)])
+    }
+
+    func testUnreadableRulesKeepTheirOrderAtTheSameIndex() throws {
+        // Several land past the end of a shorter list: each goes after the one before it.
+        var decoded = try decode(file([good(idA, "A"), good(idB, "B"), good(idC, "C"), "1", "2", "3"]))
+        decoded.rules = []
+        XCTAssertEqual(rulesArray(try json(decoded)), [.int(1), .int(2), .int(3)])
+        XCTAssertEqual(decoded.unreadableRulesAsSaved.map(\.position), [0, 1, 2])
+
+        // Equal positions, given in any order: kept in the order of `unreadableRules`.
+        let a = try decode(file([good(idA, "A"), good(idB, "B")])).rules
+        let same = RuleFile(profile: "default", rules: a, unreadableRules: [
+            UnreadableRule(position: 1, name: nil, reason: "r", json: .string("x")),
+            UnreadableRule(position: 5, name: nil, reason: "r", json: .string("z")),
+            UnreadableRule(position: 1, name: nil, reason: "r", json: .string("y"))
+        ])
+        XCTAssertEqual(rulesArray(try json(same)).map { name($0) ?? ($0 == .string("x") ? "x" : $0 == .string("y") ? "y" : "z") },
+                       ["A", "x", "y", "B", "z"])
+        XCTAssertEqual(same.unreadableRulesAsSaved.map(\.position), [1, 2, 4])
+    }
+
+    func testPositionsAsSavedFollowEdits() throws {
+        var decoded = try decode(file([good(idA, "A"), good(idB, "B"), futureZone, good(idC, "C")]))
+        XCTAssertEqual(decoded.unreadableRulesAsSaved.map(\.position), [2], "unchanged without edits")
+        decoded.rules.removeAll { $0.name != "C" }
+        XCTAssertEqual(rulesArray(try json(decoded)).map(name), ["C", "Future"])
+        let asSaved = decoded.unreadableRulesAsSaved
+        XCTAssertEqual(asSaved.map(\.position), [1])
+        XCTAssertEqual(asSaved.map(\.summary), ["Rule 2 “Future”: trigger.trackpadTap.zone: unknown or invalid value"])
+        // What the saved file reads back as.
+        let reread = try JSONDecoder().decode(RuleFile.self, from: JSONEncoder().encode(decoded))
+        XCTAssertEqual(reread.unreadableRules, asSaved)
     }
 
     func testDuplicateIDsAreKeptAsTheyWere() throws {

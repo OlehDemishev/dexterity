@@ -7,48 +7,69 @@ import Foundation
 /// Its JSON is kept as it was and written back when the file is saved, so nothing is lost and the rule
 /// works again once a version that understands it reads the file.
 public struct UnreadableRule: Hashable, Sendable {
-    /// Index in the file's `rules` array when it was read. Saving puts the rule back at this index, or
-    /// at the end if the file now has fewer rules.
+    /// Index in the file's `rules` array: where it was read, or, after a save, where it was written
+    /// (`RuleFile.unreadableRulesAsSaved`). Saving puts the rule back at this index, or after the last
+    /// rule if the file now has fewer rules.
     public var position: Int
-    /// The rule's `name`, if it has a readable one. Written by the user, never keys or script contents.
+    /// The rule's `name`, if it has a readable, non-blank one: one line, at most 60 characters. Written
+    /// by the user, never keys or script contents.
     public var name: String?
-    /// Where decoding failed and why, e.g. `trigger.trackpadTap.zone: unknown value`. Only coding keys
-    /// and a fixed description, never a value from the file (ADR-0015).
+    /// Where decoding failed and why, e.g. `trigger.trackpadTap.zone: unknown or invalid value`. Only
+    /// coding keys and a fixed description, never a value from the file (ADR-0015).
     public var reason: String
-    /// The rule exactly as it was in the file.
-    public var json: RawJSON
+    /// The rule exactly as it was in the file. nil only if it holds a number no Swift type can hold
+    /// (such as 1e400): such a rule cannot be written back and is left out when the file is saved; the
+    /// backup taken before every save (ADR-0004) still has it.
+    public var json: RawJSON?
 
-    public init(position: Int, name: String?, reason: String, json: RawJSON) {
+    public init(position: Int, name: String?, reason: String, json: RawJSON?) {
         self.position = position
         self.name = name
         self.reason = reason
         self.json = json
     }
 
-    /// One line for the status and the rule editor: `Rule 3 “Quit”: trigger.trackpadTap.zone: unknown value`.
+    /// One line for the status and the rule editor:
+    /// `Rule 3 “Quit”: trigger.trackpadTap.zone: unknown or invalid value`.
     public var summary: String {
         let label = name.map { "Rule \(position + 1) “\($0)”" } ?? "Rule \(position + 1)"
         return "\(label): \(reason)"
     }
 
     /// Reads one element of a rules array: the rule, or what is needed to keep it if it is unreadable.
+    /// Never throws, so one element can never make the whole file unreadable.
     struct Slot: Decodable {
         let result: Result<Rule, Error>
-        let json: RawJSON
+        let json: RawJSON?
+        let name: String?
+
+        private enum NameKey: String, CodingKey { case name }
 
         init(from decoder: Decoder) throws {
-            // Any valid JSON value decodes as RawJSON, so a slot itself never fails.
-            json = try RawJSON(from: decoder)
+            json = try? RawJSON(from: decoder)
+            name = try? decoder.container(keyedBy: NameKey.self).decodeIfPresent(String.self, forKey: .name)
             result = Result { try Rule(from: decoder) }
         }
     }
 
-    init(position: Int, json: RawJSON, error: Error, slotPath: [CodingKey]) {
-        var name: String?
-        if case .object(let object) = json, case .string(let value)? = object["name"] {
-            name = value.count > 60 ? String(value.prefix(60)) + "…" : value
+    init(position: Int, slot: Slot, error: Error, slotPath: [CodingKey]) {
+        var reason = Self.reason(for: error, below: slotPath)
+        if slot.json == nil {
+            reason += "; holds a number too large to keep, so it is left out when the file is saved"
         }
-        self.init(position: position, name: name, reason: Self.reason(for: error, below: slotPath), json: json)
+        self.init(position: position, name: Self.displayName(slot.name), reason: reason, json: slot.json)
+    }
+
+    /// One line: control characters and newlines become spaces, runs of spaces collapse, blank is no name.
+    static func displayName(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let words = raw.unicodeScalars
+            .map { CharacterSet.controlCharacters.contains($0) || CharacterSet.whitespacesAndNewlines.contains($0) ? " " : String($0) }
+            .joined()
+            .split(separator: " ", omittingEmptySubsequences: true)
+        let name = words.joined(separator: " ")
+        guard !name.isEmpty else { return nil }
+        return name.count > 60 ? String(name.prefix(60)) + "…" : name
     }
 
     /// Coding keys plus a fixed text per kind of error. The error's own description is not used: it can
@@ -85,6 +106,8 @@ public enum RawJSON: Hashable, Sendable, Codable {
     case null
     case bool(Bool)
     case int(Int)
+    /// Integers above `Int.max`, so they are not rounded through Double.
+    case uint(UInt64)
     case double(Double)
     case string(String)
     case array([RawJSON])
@@ -95,6 +118,7 @@ public enum RawJSON: Hashable, Sendable, Codable {
             if c.decodeNil() { self = .null; return }
             if let v = try? c.decode(Bool.self) { self = .bool(v); return }
             if let v = try? c.decode(Int.self) { self = .int(v); return }
+            if let v = try? c.decode(UInt64.self) { self = .uint(v); return }
             if let v = try? c.decode(Double.self) { self = .double(v); return }
             if let v = try? c.decode(String.self) { self = .string(v); return }
         }
@@ -119,6 +143,9 @@ public enum RawJSON: Hashable, Sendable, Codable {
             var c = encoder.singleValueContainer()
             try c.encode(v)
         case .int(let v):
+            var c = encoder.singleValueContainer()
+            try c.encode(v)
+        case .uint(let v):
             var c = encoder.singleValueContainer()
             try c.encode(v)
         case .double(let v):
