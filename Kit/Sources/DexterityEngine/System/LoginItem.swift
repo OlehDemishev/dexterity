@@ -2,8 +2,8 @@ import DexterityCore
 import ServiceManagement
 
 /// Opening Dexterity at login (issue #8). Behind a protocol so tests and CI never register a real
-/// login item; the engine gets `SystemLoginItem` by default.
-public protocol LoginItemControlling: AnyObject {
+/// login item; `EngineDependencies.live` uses `SystemLoginItem`.
+protocol LoginItemControlling: AnyObject {
     /// The current state, read from the system every time.
     var state: LaunchAtLoginState { get }
     func register() throws
@@ -11,10 +11,9 @@ public protocol LoginItemControlling: AnyObject {
 }
 
 /// `SMAppService.mainApp`: the app itself as a login item (macOS 13+).
-public final class SystemLoginItem: LoginItemControlling {
-    public init() {}
+final class SystemLoginItem: LoginItemControlling {
 
-    public var state: LaunchAtLoginState {
+    var state: LaunchAtLoginState {
         switch SMAppService.mainApp.status {
         case .enabled: return .enabled
         case .requiresApproval: return .requiresApproval
@@ -24,11 +23,11 @@ public final class SystemLoginItem: LoginItemControlling {
         }
     }
 
-    public func register() throws {
+    func register() throws {
         try SMAppService.mainApp.register()
     }
 
-    public func unregister() throws {
+    func unregister() throws {
         try SMAppService.mainApp.unregister()
     }
 }
