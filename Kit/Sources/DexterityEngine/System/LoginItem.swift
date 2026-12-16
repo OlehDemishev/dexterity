@@ -31,9 +31,4 @@ public final class SystemLoginItem: LoginItemControlling {
     public func unregister() throws {
         try SMAppService.mainApp.unregister()
     }
-
-    /// Opens System Settings → General → Login Items, where the user approves or removes the item.
-    public static func openSystemSettings() {
-        SMAppService.openSystemSettingsLoginItems()
-    }
 }

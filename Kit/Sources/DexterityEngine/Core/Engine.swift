@@ -110,7 +110,8 @@ public final class Engine {
         switch command {
         case .getStatus:
             // Launch at login can change in System Settings at any time: read it fresh.
-            refreshStatus()
+            // A read: update the fields, but do not publish (observers may ask for the status).
+            updateStatusFields()
             return .status(status)
 
         case .listRules:
@@ -211,10 +212,14 @@ public final class Engine {
             }
 
         case .setLaunchAtLogin(let enabled):
-            // The user chose: the first-setup default must never override it later.
-            markLaunchAtLoginDefaultApplied()
             defer { refreshStatus() }
-            return setLaunchAtLogin(enabled)
+            let result = setLaunchAtLogin(enabled)
+            // The user chose: the first-setup default must never override it later. A failed attempt to
+            // turn it on is not a choice, so the default can still apply after setup.
+            if !enabled || result == .ok {
+                markLaunchAtLoginDefaultApplied()
+            }
+            return result
         }
     }
 
@@ -390,12 +395,16 @@ public final class Engine {
     }
 
     private func refreshStatus() {
+        updateStatusFields()
+        publish()
+    }
+
+    private func updateStatusFields() {
         status.paused = paused.value
         status.accessibilityGranted = dependencies.isAccessibilityTrusted()
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         status.keyboardTapActive = keyboard?.tapActive ?? false
         status.launchAtLogin = loginItem.state
-        publish()
     }
 
     private func publish() {

@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import ServiceManagement
 import DexterityCore
 import DexterityEngine
 
@@ -74,8 +75,9 @@ final class AppModel: ObservableObject {
         run(.setLaunchAtLogin(enabled: enabled))
     }
 
+    /// Opens System Settings → General → Login Items, where the user approves or removes the item.
     func openLoginItemsSettings() {
-        SystemLoginItem.openSystemSettings()
+        SMAppService.openSystemSettingsLoginItems()
     }
 
     func toggleRecording() {

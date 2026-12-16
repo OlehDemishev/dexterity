@@ -19,10 +19,7 @@ struct SettingsView: View {
                 .tabItem { Label("Permissions", systemImage: "lock.shield") }
         }
         .frame(width: 680, height: 480)
-        .onAppear {
-            NSApp.activate(ignoringOtherApps: true)
-            model.refreshStatus()
-        }
+        .onAppear { NSApp.activate(ignoringOtherApps: true) }
     }
 }
 
@@ -65,7 +62,12 @@ private struct GeneralTab: View {
             }
         }
         .formStyle(.grouped)
+        // On open and when switching back to this tab.
         .onAppear { model.refreshStatus() }
+        // After approving or removing the item in System Settings and coming back.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refreshStatus()
+        }
     }
 }
 
