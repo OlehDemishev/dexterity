@@ -183,12 +183,28 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Command.upsertRule(rule: safe).risk, .modify)
     }
 
+    func testLaunchAtLoginIsModifyRisk() {
+        for enabled in [true, false] {
+            let command = Command.setLaunchAtLogin(enabled: enabled)
+            XCTAssertEqual(command.risk, .modify)
+            XCTAssertEqual(Transport.ui.decision(for: command), .allow)
+            XCTAssertEqual(Transport.cli.decision(for: command), .allow)
+            XCTAssertEqual(Transport.url.decision(for: command), .deny)
+            XCTAssertEqual(Transport.http.decision(for: command), .allow)
+            XCTAssertEqual(Transport.mcp.decision(for: command), .confirm)
+        }
+        XCTAssertEqual(Command.setLaunchAtLogin(enabled: true).summary, "Open Dexterity at login")
+        XCTAssertEqual(Command.setLaunchAtLogin(enabled: false).summary, "Do not open Dexterity at login")
+    }
+
     func testCommandsRoundTripAsJSON() throws {
         let commands: [Command] = [
             .getStatus,
             .runRule(name: "Quit app"),
             .upsertRule(rule: Rule(name: "x", trigger: .trackpadTap(fingers: 4), actions: [.quitFrontApp])),
-            .startTouchRecording(label: "4-finger taps")
+            .startTouchRecording(label: "4-finger taps"),
+            .setLaunchAtLogin(enabled: true),
+            .setLaunchAtLogin(enabled: false)
         ]
         for command in commands {
             let data = try JSONEncoder().encode(command)
@@ -232,6 +248,26 @@ final class FormatTests: XCTestCase {
     func testEmptySettingsDecodeToDefaults() throws {
         let settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
         XCTAssertEqual(settings, AppSettings())
+    }
+
+    func testSettingsWithoutLaunchAtLoginKeyDecode() throws {
+        // A config.json written before issue #8: the key is missing, so the default is not yet applied.
+        let json = """
+        { "schemaVersion": 1, "activeProfile": "work", "showHUD": false, "excludedApps": ["com.example.game"] }
+        """
+        let settings = try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8))
+        XCTAssertFalse(settings.launchAtLoginDefaultApplied)
+        XCTAssertEqual(settings.schemaVersion, 1)
+        XCTAssertEqual(settings.activeProfile, "work")
+        XCTAssertFalse(settings.showHUD)
+        XCTAssertEqual(settings.excludedApps, ["com.example.game"])
+    }
+
+    func testLaunchAtLoginFlagRoundTrips() throws {
+        let original = AppSettings(launchAtLoginDefaultApplied: true)
+        let decoded = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(original))
+        XCTAssertEqual(decoded, original)
+        XCTAssertTrue(decoded.launchAtLoginDefaultApplied)
     }
 
     func testKeyCodesRoundTrip() {

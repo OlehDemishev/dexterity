@@ -12,7 +12,17 @@ final class AppModel: ObservableObject {
     @Published private(set) var gestures = GestureSettings()
     @Published var message: String?
 
-    let engine = Engine()
+    let engine = Engine(autoEnableLaunchAtLogin: AppModel.autoEnableLaunchAtLogin)
+
+    /// Debug builds (`make run`) never turn launch at login on by themselves: the login item would point
+    /// at a build product. The toggle in Settings still works there.
+    private static var autoEnableLaunchAtLogin: Bool {
+        #if DEBUG
+        return false
+        #else
+        return true
+        #endif
+    }
 
     init() {
         engine.onStatusChange = { [weak self] status in
@@ -53,6 +63,19 @@ final class AppModel: ObservableObject {
 
     func setPaused(_ paused: Bool) {
         run(.setPaused(paused: paused))
+    }
+
+    /// Re-reads the status, including launch at login, which the user may have changed in System Settings.
+    func refreshStatus() {
+        if case .status(let fresh) = run(.getStatus) { status = fresh }
+    }
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        run(.setLaunchAtLogin(enabled: enabled))
+    }
+
+    func openLoginItemsSettings() {
+        SystemLoginItem.openSystemSettings()
     }
 
     func toggleRecording() {

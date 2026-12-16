@@ -23,6 +23,7 @@ public enum Command: Codable, Hashable, Sendable {
     case reloadConfig
     case startTouchRecording(label: String?)
     case stopTouchRecording
+    case setLaunchAtLogin(enabled: Bool)
 
     /// How dangerous the command is. Transports have a ceiling (ADR-0016).
     public var risk: RiskLevel {
@@ -36,7 +37,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .upsertRule(let rule):
             return rule.executesCode ? .execute : .modify
         case .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings,
-             .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording:
+             .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
+             .setLaunchAtLogin:
             return .modify
         }
     }
@@ -58,6 +60,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .reloadConfig: return "Reload configuration"
         case .startTouchRecording: return "Start touch recording"
         case .stopTouchRecording: return "Stop touch recording"
+        case .setLaunchAtLogin(let enabled): return enabled ? "Open Dexterity at login" : "Do not open Dexterity at login"
         }
     }
 }
@@ -147,6 +150,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var recordingTouches: Bool
     public var lastEvent: String
     public var configError: String?
+    /// Read from the system on every status refresh (SMAppService is the source of truth).
+    public var launchAtLogin: LaunchAtLoginState
 
     public init(
         paused: Bool = false,
@@ -155,7 +160,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         keyboardTapActive: Bool = false,
         recordingTouches: Bool = false,
         lastEvent: String = "—",
-        configError: String? = nil
+        configError: String? = nil,
+        launchAtLogin: LaunchAtLoginState = .disabled
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -164,6 +170,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.recordingTouches = recordingTouches
         self.lastEvent = lastEvent
         self.configError = configError
+        self.launchAtLogin = launchAtLogin
     }
 }
 
