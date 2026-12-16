@@ -12,4 +12,4 @@ Extends ADR-0004 for rules files. Rules are read one by one. A rule that cannot 
 
 ## Consequences
 
-A newer or hand-edited rules file degrades rule by rule instead of as a whole, and nothing is lost when an older version saves it. The rule editor shows skipped rules but cannot edit them; fixing one means editing the file or updating the app. Unknown keys in an otherwise readable rule are still ignored, as lenient decoding always did. So a future key that narrows a rule must bump schemaVersion or be part of a trigger or action case, because older versions ignore unknown keys.
+A newer or hand-edited rules file degrades rule by rule instead of as a whole, and nothing is lost when an older version saves it (the one exception is a rule holding a number too large for any type, such as 1e400: it stays only in the backup). The rule editor shows skipped rules but cannot edit them; fixing one means editing the file or updating the app. Unknown keys in an otherwise readable rule are still ignored, as lenient decoding always did. So a future key that narrows a rule must bump schemaVersion or be part of a trigger or action case, because older versions ignore unknown keys.

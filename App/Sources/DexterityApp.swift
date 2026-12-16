@@ -13,6 +13,15 @@ struct DexterityApp: App {
         }
         .menuBarExtraStyle(.window)
 
+        // The rule editor (#6). A SwiftUI scene, not a hand-made NSWindow (#17).
+        Window("Rules", id: RulesWindow.id) {
+            RulesWindow()
+                .environmentObject(model)
+                .environmentObject(model.editor)
+                .environmentObject(model.editor.apps)
+        }
+        .defaultSize(width: 920, height: 620)
+
         Settings {
             SettingsView()
                 .environmentObject(model)

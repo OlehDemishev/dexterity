@@ -4,6 +4,7 @@ import DexterityEngine
 /// The window under the menu bar icon.
 struct MenuView: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -49,6 +50,10 @@ struct MenuView: View {
             Divider()
 
             HStack {
+                Button("Rules…") {
+                    openWindow(id: RulesWindow.id)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
                 SettingsLink { Text("Settings…") }
                 Button(model.status.recordingTouches ? "Stop recording" : "Record touches") {
                     model.toggleRecording()

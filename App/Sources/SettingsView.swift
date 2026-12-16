@@ -75,46 +75,28 @@ private struct GeneralTab: View {
 
 private struct RulesTab: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            List {
-                ForEach(model.rules) { rule in
-                    HStack(alignment: .top, spacing: 10) {
-                        Toggle("", isOn: Binding(
-                            get: { rule.enabled },
-                            set: { model.run(.setRuleEnabled(id: rule.id, enabled: $0)) }
-                        ))
-                        .labelsHidden()
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(rule.name).font(.headline)
-                            // TODO (step 1): every bracketed part becomes a button with search + trigger recording.
-                            Text(rule.sentence)
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button(role: .destructive) {
-                            model.run(.deleteRule(id: rule.id))
-                        } label: {
-                            Image(systemName: "trash")
-                        }
-                        .buttonStyle(.borderless)
-                    }
-                    .padding(.vertical, 2)
+        Form {
+            Section {
+                LabeledContent("Rules", value: "\(model.rules.count), \(model.rules.filter(\.enabled).count) on")
+                Button("Open Rule Editor…") {
+                    openWindow(id: RulesWindow.id)
+                    NSApp.activate(ignoringOtherApps: true)
                 }
             }
-            HStack {
-                Text("The rule editor comes in step 1. Until then rules are edited in JSON; changes are picked up automatically.")
+            Section("Files") {
+                Text("Rules are also plain JSON files. Changes made there show up in the editor automatically.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Spacer()
-                Button("Open rules file") { model.openRulesFile() }
-                Button("Open config folder") { model.openConfigFolder() }
+                HStack {
+                    Button("Open Rules File") { model.openRulesFile() }
+                    Button("Open Config Folder") { model.openConfigFolder() }
+                }
             }
         }
-        .padding()
+        .formStyle(.grouped)
     }
 }
 
