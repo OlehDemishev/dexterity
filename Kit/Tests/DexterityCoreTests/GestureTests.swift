@@ -148,6 +148,34 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Transport.mcp.decision(for: shell), .confirm)
     }
 
+    func testWhichTransportsMayRunASavedRule() {
+        let plain = Rule(name: "p", trigger: .trackpadTap(fingers: 4), actions: [.hideFrontApp])
+        let code = Rule(name: "c", trigger: .trackpadTap(fingers: 5), actions: [.runShell(command: "echo hi")])
+        var plainLink = plain
+        plainLink.allowExternalRun = true
+        var codeLink = code
+        codeLink.allowExternalRun = true
+
+        for transport in [Transport.ui, .cli, .mcp] {
+            for rule in [plain, code, plainLink, codeLink] {
+                XCTAssertTrue(transport.mayRun(rule), "\(transport) \(rule.name)")
+            }
+        }
+        // url: only rules the user opened to links, code included (the user opted in).
+        XCTAssertFalse(Transport.url.mayRun(plain))
+        XCTAssertFalse(Transport.url.mayRun(code))
+        XCTAssertTrue(Transport.url.mayRun(plainLink))
+        XCTAssertTrue(Transport.url.mayRun(codeLink))
+        // http: never code, even with allowExternalRun.
+        XCTAssertTrue(Transport.http.mayRun(plain))
+        XCTAssertTrue(Transport.http.mayRun(plainLink))
+        XCTAssertFalse(Transport.http.mayRun(code))
+        XCTAssertFalse(Transport.http.mayRun(codeLink))
+        XCTAssertFalse(Transport.http.mayRun(
+            Rule(name: "a", trigger: .trackpadTap(fingers: 3), actions: [.hideFrontApp, .runAppleScript(source: "beep")])
+        ))
+    }
+
     func testSavingARuleThatRunsCodeIsExecuteRisk() {
         let rule = Rule(name: "s", trigger: .trackpadTap(fingers: 5), actions: [.runAppleScript(source: "beep")])
         XCTAssertEqual(Command.upsertRule(rule: rule).risk, .execute)

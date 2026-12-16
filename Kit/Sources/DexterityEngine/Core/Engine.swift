@@ -28,18 +28,25 @@ public final class Engine {
     private let index = Atomic<RuleIndex>(.empty)
     private let paused = Atomic<Bool>(false)
 
-    private let trackpad = TrackpadModule()
-    private let keyboard = KeyboardModule()
-    private let windows = WindowsModule()
-    private var modules: [DexterityModule] { [trackpad, keyboard, windows] }
+    private let dependencies: EngineDependencies
+    private let modules: [DexterityModule]
+    private var trackpad: TouchSourceModule? { modules.lazy.compactMap { $0 as? TouchSourceModule }.first }
+    private var keyboard: KeyTapModule? { modules.lazy.compactMap { $0 as? KeyTapModule }.first }
     private var moduleSettings: [String: ModuleSettings] = [:]
 
     private var permissionTimer: Timer?
     private var wakeObserver: NSObjectProtocol?
     private var started = false
 
-    public init(store: ConfigFolderStore = ConfigFolderStore()) {
+    public convenience init(store: ConfigFolderStore = ConfigFolderStore()) {
+        self.init(store: store, dependencies: .live)
+    }
+
+    /// Tests inject fake modules, handlers and permissions here.
+    init(store: ConfigFolderStore, dependencies: EngineDependencies) {
         self.store = store
+        self.dependencies = dependencies
+        self.modules = dependencies.makeModules()
     }
 
     // MARK: - Lifecycle
@@ -59,10 +66,10 @@ public final class Engine {
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            self?.trackpad.restartDevices()
+            self?.trackpad?.restartDevices()
         }
-        if !Permissions.isAccessibilityTrusted {
-            Permissions.requestAccessibility()
+        if !dependencies.isAccessibilityTrusted() {
+            dependencies.requestAccessibility()
             pollPermissions()
         }
         refreshStatus()
@@ -106,8 +113,10 @@ public final class Engine {
             guard let rule = ruleFile.rules.first(where: { $0.name == name }) else {
                 return .failed(message: "No rule named “\(name)”")
             }
-            if transport == .url && !rule.allowExternalRun {
-                return .denied(reason: "Rule “\(name)” is not allowed to run from links")
+            guard transport.mayRun(rule) else {
+                return .denied(reason: transport == .url
+                    ? "Rule “\(name)” is not allowed to run from links"
+                    : "\(transport.rawValue) may not run rule “\(name)”: it runs code")
             }
             executor.run(rule.actions)
             return .ok
@@ -172,6 +181,7 @@ public final class Engine {
             return .ok
 
         case .startTouchRecording(let label):
+            guard let trackpad else { return .failed(message: "No touch module") }
             trackpad.startRecording(label: label)
             status.recordingTouches = true
             publish()
@@ -180,7 +190,7 @@ public final class Engine {
         case .stopTouchRecording:
             status.recordingTouches = false
             publish()
-            guard let recording = trackpad.stopRecording() else {
+            guard let recording = trackpad?.stopRecording() else {
                 return .failed(message: "Nothing was recorded")
             }
             do {
@@ -280,13 +290,7 @@ public final class Engine {
     }
 
     private func updateActionHandlers() {
-        var handlers: [ActionHandler] = [
-            AppActionHandler(),
-            KeyActionHandler(),
-            ScriptActionHandler(),
-            SystemActionHandler(),
-            HUDActionHandler { [weak self] text in self?.onShowHUD?(text) }
-        ]
+        var handlers = dependencies.makeActionHandlers { [weak self] text in self?.onShowHUD?(text) }
         for module in modules where module.isRunning {
             handlers += module.actionHandlers
         }
@@ -312,7 +316,7 @@ public final class Engine {
                 timer.invalidate()
                 return
             }
-            guard Permissions.isAccessibilityTrusted else { return }
+            guard self.dependencies.isAccessibilityTrusted() else { return }
             timer.invalidate()
             // Start the modules that were waiting for Accessibility.
             for module in self.modules where !module.isRunning && (self.moduleSettings[module.id]?.enabled ?? true) {
@@ -326,9 +330,9 @@ public final class Engine {
 
     private func refreshStatus() {
         status.paused = paused.value
-        status.accessibilityGranted = Permissions.isAccessibilityTrusted
-        status.trackpadDevices = trackpad.deviceCount
-        status.keyboardTapActive = keyboard.tapActive
+        status.accessibilityGranted = dependencies.isAccessibilityTrusted()
+        status.trackpadDevices = trackpad?.deviceCount ?? 0
+        status.keyboardTapActive = keyboard?.tapActive ?? false
         publish()
     }
 

@@ -3,7 +3,7 @@ import DexterityCore
 
 /// Trackpad and Magic Mouse gestures (spec: "Trackpad and Magic Mouse").
 /// Frames arrive on the MultitouchSupport thread and are processed on the input thread (ADR-0006).
-final class TrackpadModule: DexterityModule {
+final class TrackpadModule: TouchSourceModule {
     let id = "trackpad"
     let title = "Trackpad & Magic Mouse"
     let requiredPermissions: [Permission] = []
@@ -83,7 +83,7 @@ final class TrackpadModule: DexterityModule {
 }
 
 /// Keyboard shortcuts and remaps (spec: "Keyboard"). Step 3 adds Hyper key, tap-hold, layers, snippets.
-final class KeyboardModule: DexterityModule {
+final class KeyboardModule: KeyTapModule {
     let id = "keyboard"
     let title = "Keyboard"
     let requiredPermissions: [Permission] = [.accessibility]

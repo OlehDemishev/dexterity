@@ -38,6 +38,7 @@ Kit/                        Swift package
     Input/                  MultitouchSource (dlopen), KeyEventTap, HIDRemapper (ADR-0008)
     Actions/                ActionExecutor + handlers, WindowManager
   Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl replayed on every run (ADR-0007)
+  Tests/DexterityEngineTests/ engine + config store with fakes (EngineDependencies), temp folders only
 ```
 
 Data flow: device → MultitouchSource / KeyEventTap → (input thread) module → GestureArbiter → Trigger →
