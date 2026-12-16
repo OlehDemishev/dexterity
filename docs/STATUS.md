@@ -6,9 +6,10 @@
 
 **Now:**
 - #6 Rule editor
-- #19 Tap zones (asked by Oleh): 4-finger tap on the upper 40% quits, on the rest minimizes; quarters too
 
 **Next:**
+- #21 One unknown rule must not reset the whole rules file
+- #23 Window snapping: Accessibility calls off the main thread
 - #7 System gesture conflicts, #9 Sparkle, #10 Crash reports
 - #4 Touch fixtures from real fingers
 
@@ -17,6 +18,14 @@
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Tap zones and Minimize window (branch `issue/19-tap-zones`)
+
+Done: a tap rule can have a zone: upper (top 40%), lower, or one of four quarters. The most specific rule that applies
+wins: quarter, then part, then the whole trackpad. Old rules are unchanged. New action "Minimize window", which
+makes its Accessibility calls off the main thread with a 1 s timeout.
+Checked: `./scripts/check.sh`, 170 tests, 3 runs in a row; Gemini cross-review + orchestrator review; CI on PR #20.
+Left: not tried on a real trackpad or with real windows yet; Oleh checks it with his two rules.
 
 ## 2026-12-17 — Translucent HUD (branch `fix/hud-translucent`)
 
