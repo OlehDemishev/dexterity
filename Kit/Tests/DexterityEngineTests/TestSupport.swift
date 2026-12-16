@@ -1,0 +1,153 @@
+import XCTest
+import DexterityCore
+@testable import DexterityEngine
+
+/// A fresh config folder in the temp directory. Never the real ~/Library/Application Support/Dexterity.
+func makeTempRoot() -> URL {
+    let url = FileManager.default.temporaryDirectory
+        .appendingPathComponent("DexterityEngineTests-\(UUID().uuidString)", isDirectory: true)
+    try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    return url
+}
+
+func writeText(_ text: String, to url: URL) throws {
+    try Data(text.utf8).write(to: url, options: .atomic)
+}
+
+/// Collects actions instead of performing them. Called on the actions queue.
+final class RecordingActionHandler: ActionHandler {
+    private let lock = NSLock()
+    private var storage: [Action] = []
+    private var waiters: [(Action, XCTestExpectation)] = []
+
+    var performed: [Action] {
+        lock.lock()
+        defer { lock.unlock() }
+        return storage
+    }
+
+    /// Returns what was performed so far and forgets it.
+    func take() -> [Action] {
+        lock.lock()
+        defer { lock.unlock() }
+        let taken = storage
+        storage = []
+        return taken
+    }
+
+    /// An expectation fulfilled when `action` is performed.
+    func expectation(for action: Action, in testCase: XCTestCase) -> XCTestExpectation {
+        let expectation = testCase.expectation(description: "performed \(action.title)")
+        lock.lock()
+        waiters.append((action, expectation))
+        lock.unlock()
+        return expectation
+    }
+
+    func handles(_ action: Action) -> Bool { true }
+
+    func perform(_ action: Action) {
+        lock.lock()
+        storage.append(action)
+        let matched = waiters.filter { $0.0 == action }.map(\.1)
+        waiters.removeAll { $0.0 == action }
+        lock.unlock()
+        matched.forEach { $0.fulfill() }
+    }
+}
+
+/// A module that holds no hooks, threads or devices. Remembers what the engine told it.
+class FakeModule: DexterityModule {
+    let id: String
+    let title: String
+    let requiredPermissions: [Permission] = []
+    private(set) var isRunning = false
+    private(set) var context: ModuleContext?
+    private(set) var startCount = 0
+    private(set) var lastIndex: RuleIndex?
+    private(set) var lastSettings: AppSettings?
+
+    init(id: String) {
+        self.id = id
+        self.title = id.capitalized
+    }
+
+    func start(context: ModuleContext) -> Bool {
+        self.context = context
+        startCount += 1
+        isRunning = true
+        return true
+    }
+
+    func stop() {
+        isRunning = false
+    }
+
+    func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {
+        lastIndex = index
+        lastSettings = settings
+    }
+}
+
+final class FakeTrackpadModule: FakeModule, TouchSourceModule {
+    var deviceCount = 2
+    private(set) var recordingLabel: String??
+    private(set) var restartCount = 0
+    /// What `stopRecording` returns.
+    var recordingToReturn: TouchRecording?
+
+    init() { super.init(id: "trackpad") }
+
+    func startRecording(label: String?) { recordingLabel = .some(label) }
+    func stopRecording() -> TouchRecording? { recordingToReturn }
+    func restartDevices() { restartCount += 1 }
+}
+
+final class FakeKeyboardModule: FakeModule, KeyTapModule {
+    var tapActive = true
+
+    init() { super.init(id: "keyboard") }
+}
+
+/// The Accessibility permission as the fake engine sees it.
+final class FakePermissions {
+    var trusted: Bool
+    private(set) var requests = 0
+
+    init(trusted: Bool) { self.trusted = trusted }
+
+    func request() { requests += 1 }
+}
+
+/// An engine wired to fakes in a temp folder.
+final class EngineHarness {
+    let root: URL
+    let store: ConfigFolderStore
+    let trackpad = FakeTrackpadModule()
+    let keyboard = FakeKeyboardModule()
+    let windows = FakeModule(id: "windows")
+    let handler = RecordingActionHandler()
+    let permissions: FakePermissions
+    let engine: Engine
+
+    init(accessibilityTrusted: Bool = true) {
+        root = makeTempRoot()
+        store = ConfigFolderStore(root: root)
+        permissions = FakePermissions(trusted: accessibilityTrusted)
+        let modules: [DexterityModule] = [trackpad, keyboard, windows]
+        let handler = self.handler
+        let permissions = self.permissions
+        engine = Engine(store: store, dependencies: EngineDependencies(
+            makeModules: { modules },
+            // The real HUD handler only calls back into the engine; everything else is recorded.
+            makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD), handler] },
+            isAccessibilityTrusted: { permissions.trusted },
+            requestAccessibility: { permissions.request() }
+        ))
+    }
+
+    func tearDown() {
+        engine.stop()
+        try? FileManager.default.removeItem(at: root)
+    }
+}

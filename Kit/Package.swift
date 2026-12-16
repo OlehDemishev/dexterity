@@ -31,6 +31,13 @@ let package = Package(
             dependencies: ["DexterityCore"],
             path: "Tests/DexterityCoreTests",
             resources: [.copy("Fixtures")]
+        ),
+
+        // Engine tests with fake modules and handlers, config in a temp folder: safe on any Mac and on CI.
+        .testTarget(
+            name: "DexterityEngineTests",
+            dependencies: ["DexterityEngine", "DexterityCore"],
+            path: "Tests/DexterityEngineTests"
         )
     ]
 )

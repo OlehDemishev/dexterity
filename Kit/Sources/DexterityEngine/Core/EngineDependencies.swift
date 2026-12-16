@@ -1,0 +1,43 @@
+import Foundation
+import DexterityCore
+
+/// What the engine needs from the real Mac: modules, action handlers and the Accessibility permission.
+/// `live` is what the app uses. Tests pass fakes, so they never open devices, install event taps,
+/// ask for permissions or perform real actions.
+struct EngineDependencies {
+    /// Creates the modules once, when the engine is created.
+    var makeModules: () -> [DexterityModule]
+    /// The engine's own action handlers. Running modules add theirs (ADR-0002).
+    var makeActionHandlers: (_ showHUD: @escaping (String) -> Void) -> [ActionHandler]
+    var isAccessibilityTrusted: () -> Bool
+    var requestAccessibility: () -> Void
+
+    static let live = EngineDependencies(
+        makeModules: { [TrackpadModule(), KeyboardModule(), WindowsModule()] },
+        makeActionHandlers: { showHUD in
+            [
+                AppActionHandler(),
+                KeyActionHandler(),
+                ScriptActionHandler(),
+                SystemActionHandler(),
+                HUDActionHandler(show: showHUD)
+            ]
+        },
+        isAccessibilityTrusted: { Permissions.isAccessibilityTrusted },
+        requestAccessibility: { Permissions.requestAccessibility() }
+    )
+}
+
+/// A module that reads multitouch devices and can record touches (ADR-0007). The engine talks to it
+/// for status, recording and waking from sleep.
+protocol TouchSourceModule: DexterityModule {
+    var deviceCount: Int { get }
+    func startRecording(label: String?)
+    func stopRecording() -> TouchRecording?
+    func restartDevices()
+}
+
+/// A module with a keyboard event tap whose state the engine shows in its status.
+protocol KeyTapModule: DexterityModule {
+    var tapActive: Bool { get }
+}

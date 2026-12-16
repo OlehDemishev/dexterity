@@ -147,8 +147,14 @@ public final class ConfigFolderStore {
     private func pruneBackups(prefix: String) {
         let fm = FileManager.default
         guard let files = try? fm.contentsOfDirectory(at: backupsDirectory, includingPropertiesForKeys: [.creationDateKey]) else { return }
+        // "<prefix>-yyyyMMdd-HHmmss-SSS.json" exactly, so pruning "work" never touches "work-old" backups.
         let mine = files
-            .filter { $0.lastPathComponent.hasPrefix(prefix + "-") }
+            .filter { url in
+                let name = url.lastPathComponent
+                guard name.hasPrefix(prefix + "-"), name.hasSuffix(".json") else { return false }
+                let stamp = name.dropFirst(prefix.count + 1).dropLast(".json".count)
+                return stamp.count == 19 && stamp.allSatisfy { $0.isASCII && ($0.isNumber || $0 == "-") }
+            }
             .sorted { $0.lastPathComponent > $1.lastPathComponent }
         for old in mine.dropFirst(maxBackupsPerFile) {
             try? fm.removeItem(at: old)
