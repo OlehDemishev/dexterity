@@ -1,20 +1,32 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 1 — Foundation: builds, CI green, step-1 issues on GitHub
-**Updated:** 2026-12-16
+**Stage:** Step 1 — Foundation: engine under test, first features in review
+**Updated:** 2026-12-17
 
 **Now:**
-- Issue #1 done (PR #13); next pick from the `ready` step-1 issues
+- #8 Launch at login (PR #14): reviewed, waiting for engine tests on top of #3
 
 **Next:**
-- #3 Engine tests, #5 Trigger recording (unblocks #6), #8 Launch at login, #9 Sparkle, #10 Crash reports, #7 Conflicts
-- #2 First run on real hardware — needs Oleh at the trackpad
+- #5 Trigger recording (unblocks #6 Rule editor)
+- #7 System gesture conflicts, #9 Sparkle, #10 Crash reports
+- #2 First run on real hardware, then #4 Touch fixtures
 
 **Needs Oleh:**
-- `export DEXTERITY_TEAM_ID=…` in `~/.zshrc` (needed for `make run`, issue #2)
+- #2: say when to launch the app for the trackpad and keyboard checks (signed build works)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Engine tests (branch `issue/3-engine-tests`)
+
+Done: new `DexterityEngineTests` target (53 tests) with fake modules, handlers and permissions; the engine takes
+them through `EngineDependencies`. Bugs fixed: http could run code through a saved rule (ADR-0016, now
+`Transport.mayRun`); pruning backups of one profile could delete those of another (`work` / `work-old`);
+touch recording reported success with no touch module. `DEXTERITY_TEAM_ID` added to the owner's shell, signed
+Debug build verified.
+Checked: `./scripts/check.sh`, 78 tests, 5 runs in a row; Gemini cross-review + orchestrator review; CI on PR #15.
+Left: real modules, permission polling and wake from sleep are only covered by hand (issue #2); two writes of one
+file within a millisecond keep only one backup.
 
 ## 2026-12-16 — Make it build (branch `fix/make-it-build`)
 
