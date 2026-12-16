@@ -16,7 +16,7 @@ public enum TapZone: String, Codable, CaseIterable, Hashable, Sendable {
     case topLeft, topRight, bottomLeft, bottomRight
 
     /// The line between the upper and the lower part, in normalized units with 0 at the bottom (after
-    /// `invertY`). A point exactly on the line counts as upper.
+    /// `invertY`). A point exactly on the line counts as lower, the harmless side.
     ///
     /// Not the middle, on purpose: the upper part is the top 40 %, the lower part the other 60 %. The
     /// owner's upper tap quits the app and the lower one only minimizes it, so a tap near the middle must
@@ -54,7 +54,7 @@ public enum TapZone: String, Codable, CaseIterable, Hashable, Sendable {
 
     /// The zone of a point at `precision`. `y` must already have 0 at the bottom (invertY applied).
     public static func zone(x: Double, y: Double, precision: Precision) -> TapZone? {
-        let upper = y >= splitY
+        let upper = y > splitY
         switch precision {
         case .none:
             return nil

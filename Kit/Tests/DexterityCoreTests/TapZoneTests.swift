@@ -48,12 +48,12 @@ final class TapZoneTests: XCTestCase {
         let x = TapZone.splitX
         XCTAssertEqual(TapZone.zone(x: 0.2, y: y + eps, precision: .part), .upper)
         XCTAssertEqual(TapZone.zone(x: 0.2, y: y - eps, precision: .part), .lower)
-        XCTAssertEqual(TapZone.zone(x: 0.2, y: y, precision: .part), .upper, "on the line counts as upper")
+        XCTAssertEqual(TapZone.zone(x: 0.2, y: y, precision: .part), .lower, "on the line counts as lower, the harmless side")
         XCTAssertEqual(TapZone.zone(x: x - eps, y: y + eps, precision: .quarter), .topLeft)
         XCTAssertEqual(TapZone.zone(x: x + eps, y: y + eps, precision: .quarter), .topRight)
         XCTAssertEqual(TapZone.zone(x: x - eps, y: y - eps, precision: .quarter), .bottomLeft)
         XCTAssertEqual(TapZone.zone(x: x + eps, y: y - eps, precision: .quarter), .bottomRight)
-        XCTAssertEqual(TapZone.zone(x: x, y: y, precision: .quarter), .topRight, "on both lines: upper and right")
+        XCTAssertEqual(TapZone.zone(x: x, y: y, precision: .quarter), .bottomRight, "on both lines: lower and right")
         XCTAssertNil(TapZone.zone(x: 0.1, y: 0.9, precision: .none))
     }
 
@@ -171,6 +171,7 @@ final class TapZoneTests: XCTestCase {
         XCTAssertEqual(tap(arbiter(triggers), at: 0.3, TapZone.splitY + eps), [tap4(.upper)])
         XCTAssertEqual(tap(arbiter(triggers), at: 0.3, TapZone.splitY - eps), [tap4(.lower)])
         XCTAssertEqual(tap(arbiter(triggers), at: 0.5, 0.5), [tap4(.lower)], "the middle is lower")
+        XCTAssertEqual(tap(arbiter(triggers), at: 0.3, TapZone.splitY), [tap4(.lower)], "on the line is lower")
     }
 
     func testOneZonedRuleArmsTheFingerCountAndGivesTheZoneEverywhere() {
@@ -221,6 +222,25 @@ final class TapZoneTests: XCTestCase {
         XCTAssertEqual(fired, [tap4(.upper)])
     }
 
+    func testAFingerBouncingDoesNotMoveTheLanding() {
+        // 4 fingers land in the upper part, one lifts, and it lands again lower down (4 → 3 → 4), all
+        // within the tap's movement limit: the landing stays where the four first came down.
+        let a = arbiter([tap4(.upper), tap4(.lower)])
+        let y = TapZone.splitY
+        let landed = fingers(4, at: 0.3, y + 0.01)
+        var bounced = landed
+        bounced[3].y = y - 0.08
+        let fired = run(a, [
+            (0.00, landed),
+            (0.04, Array(landed.prefix(3))),
+            (0.08, bounced),
+            (0.12, [])
+        ])
+        XCTAssertEqual(fired, [tap4(.upper)])
+        // Sanity: the bounced frame alone lies in the lower part.
+        XCTAssertLessThan(TouchFrame(timestamp: 0, touches: bounced).centroid.y, y)
+    }
+
     // MARK: - Matching: quarter > part > whole, app filters at each level
 
     func testMostSpecificRuleWins() {
@@ -261,8 +281,17 @@ final class TapZoneTests: XCTestCase {
             Rule(name: "whole in Safari", trigger: tap4(nil), onlyInApps: ["com.apple.Safari"], actions: [.closeFrontWindow])
         ], excludedApps: [])
         XCTAssertEqual(index.match(tap4(.upper), frontBundleID: "com.apple.Safari")?.name, "upper in Safari")
-        XCTAssertEqual(index.match(tap4(.upper), frontBundleID: "com.apple.Mail")?.name, "upper",
-                       "a zone rule beats a whole-trackpad rule, even an app-specific one")
+        XCTAssertEqual(index.match(tap4(.upper), frontBundleID: "com.apple.Mail")?.name, "upper")
+
+        // Across levels the zone decides, not app-specificity: an any-app upper rule beats a Safari-only
+        // whole-trackpad rule while Safari is in front.
+        let acrossLevels = RuleIndex(rules: [
+            Rule(name: "upper", trigger: tap4(.upper), actions: [.quitFrontApp]),
+            Rule(name: "whole in Safari", trigger: tap4(nil), onlyInApps: ["com.apple.Safari"], actions: [.closeFrontWindow])
+        ], excludedApps: [])
+        XCTAssertEqual(acrossLevels.match(tap4(.upper), frontBundleID: "com.apple.Safari")?.name, "upper")
+        XCTAssertEqual(acrossLevels.match(tap4(.topLeft), frontBundleID: "com.apple.Safari")?.name, "upper")
+        XCTAssertEqual(acrossLevels.match(tap4(.lower), frontBundleID: "com.apple.Safari")?.name, "whole in Safari")
     }
 
     func testActiveTriggersKeepZones() {

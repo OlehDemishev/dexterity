@@ -3,6 +3,8 @@ import DexterityCore
 
 /// Performs one kind of action. Modules contribute handlers (ADR-0002).
 /// `perform` is called on the actions queue; use `onMain` for AppKit work.
+/// Keep calls into other processes (Accessibility) off main, with a timeout: a hung app must not freeze
+/// the UI (see WindowMinimizer). `onMain` is `main.sync`; that is safe because main never waits on this queue.
 public protocol ActionHandler: AnyObject {
     func handles(_ action: Action) -> Bool
     func perform(_ action: Action)
