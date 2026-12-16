@@ -22,7 +22,7 @@ enum HUD {
         host.sizingOptions = []
         host.frame = NSRect(origin: .zero, size: size)
         let container = NSView(frame: host.frame)
-        container.addSubview(host)
+        container.addSubview(makeCapsule(around: host))
         panel.contentView = container
         panel.setContentSize(size)
 
@@ -52,6 +52,37 @@ enum HUD {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9, execute: work)
     }
 
+    /// A translucent capsule: Liquid Glass on macOS 26 and later, a blur of what is behind the window before.
+    /// A SwiftUI material blends the whole background into one flat colour here and looks opaque.
+    private static func makeCapsule(around content: NSView) -> NSView {
+        let frame = content.frame
+        let radius = frame.height / 2
+        // CI may still build with an SDK that has no NSGlassEffectView.
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            let glass = NSGlassEffectView(frame: frame)
+            glass.cornerRadius = radius
+            glass.contentView = content
+            return glass
+        }
+        #endif
+        let blur = NSVisualEffectView(frame: frame)
+        blur.material = .hudWindow
+        blur.blendingMode = .behindWindow
+        // The panel is never the active window; without this the blur would be drawn as inactive.
+        blur.state = .active
+        let mask = NSImage(size: NSSize(width: radius * 2 + 1, height: frame.height), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            return true
+        }
+        mask.capInsets = NSEdgeInsets(top: 0, left: radius, bottom: 0, right: radius)
+        mask.resizingMode = .stretch
+        blur.maskImage = mask
+        blur.addSubview(content)
+        return blur
+    }
+
     private static func makePanel() -> NSPanel {
         let panel = NSPanel(
             contentRect: .zero,
@@ -78,6 +109,5 @@ private struct HUDView: View {
             .font(.system(size: 15, weight: .semibold))
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
-            .background(.ultraThinMaterial, in: Capsule())
     }
 }
