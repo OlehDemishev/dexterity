@@ -113,8 +113,10 @@ public final class Engine {
             guard let rule = ruleFile.rules.first(where: { $0.name == name }) else {
                 return .failed(message: "No rule named “\(name)”")
             }
-            if transport == .url && !rule.allowExternalRun {
-                return .denied(reason: "Rule “\(name)” is not allowed to run from links")
+            guard transport.mayRun(rule) else {
+                return .denied(reason: transport == .url
+                    ? "Rule “\(name)” is not allowed to run from links"
+                    : "\(transport.rawValue) may not run rule “\(name)”: it runs code")
             }
             executor.run(rule.actions)
             return .ok
@@ -179,7 +181,8 @@ public final class Engine {
             return .ok
 
         case .startTouchRecording(let label):
-            trackpad?.startRecording(label: label)
+            guard let trackpad else { return .failed(message: "No touch module") }
+            trackpad.startRecording(label: label)
             status.recordingTouches = true
             publish()
             return .ok

@@ -10,6 +10,21 @@ func makeTempRoot() -> URL {
     return url
 }
 
+/// A clock that moves only when a test moves it. Used on the main thread only.
+final class TestClock {
+    private(set) var now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+
+    func advance(_ seconds: TimeInterval) {
+        now += seconds
+    }
+}
+
+/// A store in a temp folder on a test clock. While the clock stands still, every file event counts as
+/// our own write, however late it arrives; advance the clock past the quiet period for outside edits.
+func makeStore(root: URL, clock: TestClock) -> ConfigFolderStore {
+    ConfigFolderStore(root: root, quietPeriod: 1.0, debounce: 0.05, now: { clock.now })
+}
+
 func writeText(_ text: String, to url: URL) throws {
     try Data(text.utf8).write(to: url, options: .atomic)
 }
@@ -122,6 +137,7 @@ final class FakePermissions {
 /// An engine wired to fakes in a temp folder.
 final class EngineHarness {
     let root: URL
+    let clock = TestClock()
     let store: ConfigFolderStore
     let trackpad = FakeTrackpadModule()
     let keyboard = FakeKeyboardModule()
@@ -130,11 +146,11 @@ final class EngineHarness {
     let permissions: FakePermissions
     let engine: Engine
 
-    init(accessibilityTrusted: Bool = true) {
+    init(accessibilityTrusted: Bool = true, withTouchModule: Bool = true) {
         root = makeTempRoot()
-        store = ConfigFolderStore(root: root)
+        store = makeStore(root: root, clock: clock)
         permissions = FakePermissions(trusted: accessibilityTrusted)
-        let modules: [DexterityModule] = [trackpad, keyboard, windows]
+        let modules: [DexterityModule] = withTouchModule ? [trackpad, keyboard, windows] : [keyboard, windows]
         let handler = self.handler
         let permissions = self.permissions
         engine = Engine(store: store, dependencies: EngineDependencies(

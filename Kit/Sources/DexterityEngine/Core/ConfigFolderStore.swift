@@ -16,8 +16,21 @@ public final class ConfigFolderStore {
     private var watchers: [DispatchSourceFileSystemObject] = []
     private var lastOwnWrite = Date.distantPast
     private let maxBackupsPerFile = 20
+    /// File events this soon after our own write are ours, not someone else's.
+    private let quietPeriod: TimeInterval
+    /// Several events in a row (an editor's save, a git checkout) become one callback.
+    private let debounce: TimeInterval
+    private let now: () -> Date
 
-    public init(root: URL? = nil) {
+    public convenience init(root: URL? = nil) {
+        self.init(root: root, quietPeriod: 1.0, debounce: 0.3, now: Date.init)
+    }
+
+    /// Tests inject the timing and the clock.
+    init(root: URL?, quietPeriod: TimeInterval, debounce: TimeInterval, now: @escaping () -> Date) {
+        self.quietPeriod = quietPeriod
+        self.debounce = debounce
+        self.now = now
         if let root {
             self.root = root
         } else {
@@ -69,7 +82,7 @@ public final class ConfigFolderStore {
     public func saveRecording(_ recording: TouchRecording) throws -> URL {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
-        let stamp = formatter.string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let stamp = formatter.string(from: now()).replacingOccurrences(of: ":", with: "-")
         let url = recordingsDirectory.appendingPathComponent("\(stamp).dexterity-touches.jsonl")
         try recording.encoded().write(to: url, atomically: true, encoding: .utf8)
         return url
@@ -87,11 +100,11 @@ public final class ConfigFolderStore {
             guard fd >= 0 else { continue }
             let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename, .delete], queue: .main)
             source.setEventHandler { [weak self] in
-                guard let self, Date().timeIntervalSince(self.lastOwnWrite) > 1.0 else { return }
+                guard let self, self.now().timeIntervalSince(self.lastOwnWrite) > self.quietPeriod else { return }
                 pending?.cancel()
                 let work = DispatchWorkItem(block: onChange)
                 pending = work
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: work)
+                DispatchQueue.main.asyncAfter(deadline: .now() + self.debounce, execute: work)
             }
             source.setCancelHandler { close(fd) }
             source.resume()
@@ -137,7 +150,7 @@ public final class ConfigFolderStore {
             }
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-            lastOwnWrite = Date()
+            lastOwnWrite = now()
             try encoder.encode(value).write(to: url, options: .atomic)
         } catch {
             errors.append("Could not save \(url.lastPathComponent): \(error.localizedDescription)")
@@ -165,6 +178,6 @@ public final class ConfigFolderStore {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        return formatter.string(from: Date())
+        return formatter.string(from: now())
     }
 }

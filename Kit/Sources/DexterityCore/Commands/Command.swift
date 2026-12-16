@@ -103,6 +103,24 @@ public enum Transport: String, Codable, Sendable {
             return risk == .read ? .allow : .confirm
         }
     }
+
+    /// Whether this transport may run a saved rule, after `decision(for: .runRule)` let the command in.
+    /// `runRule` itself is only `.run` risk, so the rule's own actions decide (ADR-0016).
+    public func mayRun(_ rule: Rule) -> Bool {
+        switch self {
+        case .ui, .cli:
+            return true
+        case .url:
+            // The user opted in per rule, code included.
+            return rule.allowExternalRun
+        case .http:
+            // Never code, not even through a saved rule.
+            return !rule.executesCode
+        case .mcp:
+            // `decision(for:)` already required the user's confirmation.
+            return true
+        }
+    }
 }
 
 public struct ModuleInfo: Codable, Hashable, Sendable {

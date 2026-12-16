@@ -211,6 +211,13 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(h.trackpad.context?.fire(r.trigger), false)
     }
 
+    func testDeleteUnknownRuleChangesNothing() throws {
+        let before = rules()
+        XCTAssertEqual(engine.execute(.deleteRule(id: UUID()), from: .ui), .ok)
+        XCTAssertEqual(rules(), before)
+        XCTAssertEqual(try rulesOnDisk().rules, before)
+    }
+
     func testSetRuleEnabled() throws {
         let r = rule("Toggle")
         engine.execute(.upsertRule(rule: r), from: .ui)
@@ -289,17 +296,13 @@ final class EngineTests: XCTestCase {
         let r = rule("Written by an agent")
         let data = try JSONEncoder().encode(RuleFile(profile: "default", rules: [r]))
         let reloaded = expectation(description: "rules reloaded")
-        var outsideEditDone = false
-        engine.onStatusChange = { [weak self] _ in
-            guard outsideEditDone, self?.h.engine.ruleFile.rules == [r] else { return }
-            reloaded.fulfill()
-            self?.h.engine.onStatusChange = nil
+        reloaded.assertForOverFulfill = false
+        // Weak engine: a late callback after tearDown must not touch the harness.
+        engine.onStatusChange = { [weak engine] _ in
+            if engine?.ruleFile.rules == [r] { reloaded.fulfill() }
         }
-        // Past the store's 1 s quiet period after the engine's own writes at start.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [h] in
-            outsideEditDone = true
-            try? data.write(to: h!.store.ruleFileURL("default"), options: .atomic)
-        }
+        h.clock.advance(10) // past the quiet period after the engine's own writes at start
+        try data.write(to: h.store.ruleFileURL("default"), options: .atomic)
         wait(for: [reloaded], timeout: 10)
     }
 
@@ -325,6 +328,27 @@ final class EngineTests: XCTestCase {
         h.trackpad.recordingToReturn = nil
         XCTAssertEqual(engine.execute(.stopTouchRecording, from: .ui), .failed(message: "Nothing was recorded"))
         XCTAssertFalse(status().recordingTouches)
+    }
+
+    func testTouchRecordingWithoutATouchModuleFails() {
+        let harness = EngineHarness(withTouchModule: false)
+        defer { harness.tearDown() }
+        harness.engine.start()
+
+        XCTAssertEqual(harness.engine.execute(.startTouchRecording(label: "x"), from: .ui), .failed(message: "No touch module"))
+        XCTAssertFalse(harness.engine.status.recordingTouches)
+        XCTAssertEqual(harness.engine.execute(.stopTouchRecording, from: .ui), .failed(message: "Nothing was recorded"))
+        XCTAssertEqual(harness.engine.status.trackpadDevices, 0)
+    }
+
+    // MARK: - Stop
+
+    func testStopStopsEveryModule() {
+        XCTAssertTrue([h.trackpad, h.keyboard, h.windows].allSatisfy(\.isRunning))
+        engine.stop()
+        XCTAssertFalse(h.trackpad.isRunning)
+        XCTAssertFalse(h.keyboard.isRunning)
+        XCTAssertFalse(h.windows.isRunning)
     }
 
     // MARK: - Firing
@@ -390,6 +414,45 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .http), .ok)
         XCTAssertTrue(status().paused)
         XCTAssertEqual(drainActions(), [.hideFrontApp])
+    }
+
+    func testHTTPMayNotRunASavedRuleThatRunsCode() throws {
+        engine.execute(.upsertRule(rule: rule("Shell rule", actions: [.hideFrontApp, shell], allowExternalRun: true)), from: .ui)
+        engine.execute(.upsertRule(rule: rule("Plain rule", actions: [.closeFrontWindow])), from: .ui)
+
+        XCTAssertEqual(
+            engine.execute(.runRule(name: "Shell rule"), from: .http),
+            .denied(reason: "http may not run rule “Shell rule”: it runs code")
+        )
+        XCTAssertEqual(engine.execute(.runRule(name: "Plain rule"), from: .http), .ok)
+        XCTAssertEqual(drainActions(), [.closeFrontWindow], "the shell rule did not run")
+    }
+
+    func testURLMayRunACodeRuleTheUserOpenedToLinks() {
+        engine.execute(.upsertRule(rule: rule("Linked shell", actions: [shell], allowExternalRun: true)), from: .ui)
+        engine.execute(.upsertRule(rule: rule("Closed shell", actions: [shell])), from: .ui)
+
+        guard case .denied = engine.execute(.runRule(name: "Closed shell"), from: .url) else {
+            return XCTFail("url must not run a rule that is not opened to links")
+        }
+        XCTAssertEqual(engine.execute(.runRule(name: "Linked shell"), from: .url), .ok)
+        XCTAssertEqual(drainActions(), [shell])
+    }
+
+    func testMCPConfirmsNonCodeCommandsToo() {
+        engine.execute(.upsertRule(rule: rule("Plain", actions: [.closeFrontWindow])), from: .ui)
+
+        let pause = Command.setPaused(paused: true)
+        XCTAssertEqual(engine.execute(pause, from: .mcp), .needsConfirmation(summary: "Pause Dexterity"))
+        XCTAssertFalse(status().paused)
+        XCTAssertEqual(engine.execute(pause, from: .mcp, confirmed: true), .ok)
+        XCTAssertTrue(status().paused)
+
+        let run = Command.runRule(name: "Plain")
+        XCTAssertEqual(engine.execute(run, from: .mcp), .needsConfirmation(summary: "Run rule “Plain”"))
+        XCTAssertEqual(drainActions(), [])
+        XCTAssertEqual(engine.execute(run, from: .mcp, confirmed: true), .ok)
+        XCTAssertEqual(drainActions(), [.closeFrontWindow])
     }
 
     func testMCPReadsFreely() {

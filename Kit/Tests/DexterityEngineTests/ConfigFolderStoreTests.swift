@@ -4,13 +4,15 @@ import DexterityCore
 
 final class ConfigFolderStoreTests: XCTestCase {
     private var root: URL!
+    private var clock: TestClock!
     private var store: ConfigFolderStore!
     private let fm = FileManager.default
 
     override func setUp() {
         super.setUp()
         root = makeTempRoot()
-        store = ConfigFolderStore(root: root)
+        clock = TestClock()
+        store = makeStore(root: root, clock: clock)
     }
 
     override func tearDown() {
@@ -58,7 +60,7 @@ final class ConfigFolderStoreTests: XCTestCase {
 
     func testDefaultRulesAreStableAcrossLoads() {
         let first = store.loadRules(profile: "default")
-        let second = ConfigFolderStore(root: root).loadRules(profile: "default")
+        let second = makeStore(root: root, clock: clock).loadRules(profile: "default")
         XCTAssertEqual(first, second, "defaults are written once, so rule ids do not change on the next launch")
     }
 
@@ -123,7 +125,7 @@ final class ConfigFolderStoreTests: XCTestCase {
             settings.excludedApps = ["app.\(i)"]
             store.save(settings)
             // Backup names have millisecond timestamps; keep them distinct.
-            Thread.sleep(forTimeInterval: 0.005)
+            clock.advance(0.01)
         }
         let kept = try backups(prefix: "config-")
         XCTAssertEqual(kept.count, 20)
@@ -138,13 +140,13 @@ final class ConfigFolderStoreTests: XCTestCase {
     func testPruningOneFileNeverTouchesAnotherFilesBackups() throws {
         // Profiles "work" and "work-old": backups "work-<stamp>.json" and "work-old-<stamp>.json".
         store.save(RuleFile(profile: "work-old", rules: []))
-        Thread.sleep(forTimeInterval: 0.005)
+        clock.advance(0.01)
         store.save(RuleFile(profile: "work-old", rules: []))
         XCTAssertEqual(try backups(prefix: "work-old-").count, 1)
 
         for _ in 0..<25 {
             store.save(RuleFile(profile: "work", rules: []))
-            Thread.sleep(forTimeInterval: 0.005)
+            clock.advance(0.01)
         }
         XCTAssertEqual(try backups(prefix: "work-old-").count, 1, "work-old's backup must survive pruning of work")
         let workOnly = try backups(prefix: "work-").filter { !$0.hasPrefix("work-old-") }
@@ -185,47 +187,49 @@ final class ConfigFolderStoreTests: XCTestCase {
 
     // MARK: - Watching
 
+    /// Fulfilled by the first callback; later ones (a second burst of file events) are harmless.
+    private func callback(_ description: String) -> XCTestExpectation {
+        let changed = expectation(description: description)
+        changed.assertForOverFulfill = false
+        return changed
+    }
+
     func testOutsideEditTriggersWatch() throws {
-        _ = store.loadSettings() // our own write, more than a second before the edit below
-        let changed = expectation(description: "watch callback")
+        _ = store.loadSettings() // our own write
+        let changed = callback("watch callback")
         store.watch { changed.fulfill() }
 
-        // The store ignores events for 1 s after its own write.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-            try? writeText(#"{"showHUD": false}"#, to: self.store.configURL)
-        }
+        clock.advance(10) // past the quiet period after our own write
+        try writeText(#"{"showHUD": false}"#, to: store.configURL)
         wait(for: [changed], timeout: 10)
     }
 
     func testOutsideEditInSubfolderTriggersWatch() throws {
-        let changed = expectation(description: "watch callback")
+        let changed = callback("watch callback")
         store.watch { changed.fulfill() }
         try writeText(#"{"rules": []}"#, to: store.ruleFileURL("default"))
         wait(for: [changed], timeout: 10)
     }
 
-    func testOwnWriteDoesNotTriggerWatchButALaterOutsideEditDoes() throws {
-        var calls = 0
-        var outsideEditDone = false
-        let changed = expectation(description: "watch callback after the outside edit")
-        store.watch {
-            calls += 1
-            XCTAssertTrue(outsideEditDone, "our own write must not trigger the callback")
-            changed.fulfill()
-        }
+    func testOwnWriteDoesNotTriggerWatch() {
+        let changed = expectation(description: "no callback")
+        changed.isInverted = true
+        store.watch { changed.fulfill() }
 
+        // The clock stands still, so however late these events arrive they are inside the quiet period.
         store.save(AppSettings(showHUD: false))
         store.save(ModuleSettings(enabled: false), id: "trackpad")
         store.save(RuleFile(profile: "default", rules: []))
+        wait(for: [changed], timeout: 1.0) // 20 times the debounce
+    }
 
-        // Long enough for a wrongly reported own write to arrive (debounce is 0.3 s),
-        // and past the 1 s quiet period, so the outside edit below must be seen.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            outsideEditDone = true
-            try? writeText(#"{"showHUD": true}"#, to: self.store.configURL)
-        }
+    func testOutsideEditAfterOwnWriteIsSeen() throws {
+        let changed = callback("watch callback")
+        store.watch { changed.fulfill() }
+        store.save(AppSettings(showHUD: false))
+        clock.advance(10)
+        try writeText(#"{"showHUD": true}"#, to: store.configURL)
         wait(for: [changed], timeout: 10)
-        XCTAssertEqual(calls, 1)
     }
 
     func testStopWatchingStopsCallbacks() throws {
@@ -234,7 +238,7 @@ final class ConfigFolderStoreTests: XCTestCase {
         store.watch { changed.fulfill() }
         store.stopWatching()
         try writeText(#"{"showHUD": false}"#, to: store.configURL)
-        wait(for: [changed], timeout: 1.5)
+        wait(for: [changed], timeout: 1.0)
     }
 
     // MARK: - Recordings
