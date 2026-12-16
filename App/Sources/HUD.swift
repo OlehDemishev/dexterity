@@ -12,8 +12,14 @@ enum HUD {
 
         let host = NSHostingView(rootView: HUDView(text: text))
         let size = host.fittingSize
+        // Never make the hosting view the panel's contentView: SwiftUI then manages the window's size
+        // during layout, and AppKit throws ("needs another Update Constraints in Window pass", #17).
+        // The panel is sized here by hand, so the hosting view must not add size constraints either.
+        host.sizingOptions = []
         host.frame = NSRect(origin: .zero, size: size)
-        panel.contentView = host
+        let container = NSView(frame: host.frame)
+        container.addSubview(host)
+        panel.contentView = container
         panel.setContentSize(size)
 
         if let screen = NSScreen.main {
