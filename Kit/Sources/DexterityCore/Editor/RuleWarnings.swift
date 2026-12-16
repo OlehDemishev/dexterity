@@ -1,0 +1,86 @@
+import Foundation
+
+/// Things worth knowing about a draft that do not stop it from being saved (#6).
+public enum RuleWarning: Hashable, Sendable {
+    /// Another enabled rule has the same trigger and works in some of the same apps. Only one of them
+    /// runs: an app-specific rule wins over a global one, otherwise the earlier rule in the file.
+    case sameTrigger(ruleID: UUID, ruleName: String)
+    /// A key without ⌘, ⌃ or ⌥ is taken from typing everywhere the rule works.
+    case plainKey
+    /// The rule runs a shell command or AppleScript.
+    case runsCode
+
+    public var message: String {
+        switch self {
+        case .sameTrigger(_, let name):
+            return "“\(name)” has the same trigger in the same apps. Only one of them will run."
+        case .plainKey:
+            return "This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works."
+        case .runsCode:
+            return "This rule runs code with your permissions. Only use code you trust."
+        }
+    }
+}
+
+public enum RuleWarnings {
+    /// Warnings for `draft` against the saved `rules` (the draft's own saved version is skipped).
+    public static func check(_ draft: RuleDraft, against rules: [Rule]) -> [RuleWarning] {
+        var list: [RuleWarning] = []
+        if let trigger = draft.trigger {
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
+            for rule in conflicting(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
+                list.append(.sameTrigger(ruleID: rule.id, ruleName: rule.name))
+            }
+            if case .keyboardShortcut(let combo) = trigger, isPlainKey(combo) {
+                list.append(.plainKey)
+            }
+        }
+        if draft.executesCode { list.append(.runsCode) }
+        return list
+    }
+
+    /// Enabled rules other than `excluding` with exactly this trigger whose apps overlap `scope`.
+    public static func conflicting(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
+        rules.filter { rule in
+            rule.id != excluding && rule.enabled && rule.trigger == trigger
+                && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
+        }
+    }
+
+    /// Function keys and keys with ⌘, ⌃ or ⌥ do not get in the way of typing.
+    static func isPlainKey(_ combo: KeyCombo) -> Bool {
+        let typingModifiers: Set<KeyModifier> = [.cmd, .ctrl, .opt]
+        if !typingModifiers.isDisjoint(with: combo.modifiers) { return false }
+        let key = combo.key.lowercased()
+        if key.hasPrefix("f"), Int(key.dropFirst()) != nil { return false }
+        return true
+    }
+}
+
+/// The set of apps a rule works in: all apps minus `except`, or `only` minus `except`.
+/// The global exclusion list applies to every rule alike, so it plays no part in overlaps.
+public struct AppScope: Hashable, Sendable {
+    /// nil: every app.
+    public var only: Set<String>?
+    public var except: Set<String>
+
+    public init(only: [String]?, except: [String]?) {
+        if let only, !only.isEmpty { self.only = Set(only.map { $0.lowercased() }) } else { self.only = nil }
+        self.except = Set((except ?? []).map { $0.lowercased() })
+    }
+
+    /// Whether some app is in both scopes.
+    public func overlaps(_ other: AppScope) -> Bool {
+        switch (only, other.only) {
+        case (nil, nil):
+            // Two "all apps except a few" always share the rest.
+            return true
+        case (let mine?, nil):
+            return !mine.subtracting(except).subtracting(other.except).isEmpty
+        case (nil, let theirs?):
+            return !theirs.subtracting(other.except).subtracting(except).isEmpty
+        case (let mine?, let theirs?):
+            return !mine.subtracting(except).intersection(theirs.subtracting(other.except)).isEmpty
+        }
+    }
+}

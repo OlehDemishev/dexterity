@@ -13,6 +13,14 @@ final class AppModel: ObservableObject {
     @Published private(set) var gestures = GestureSettings()
     @Published var message: String?
 
+    /// A trigger recording ended (`startTriggerRecording`). Set by the rule editor, the only user of
+    /// recording. The outcome may hold a key combo: it goes to the editor's draft only, never to
+    /// `message`, logs or status (ADR-0015).
+    var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
+
+    /// The rule editor's state (#6). Lives as long as the app, so unsaved drafts survive closing the window.
+    private(set) lazy var editor = RuleEditorModel(app: self)
+
     let engine = Engine(autoEnableLaunchAtLogin: AppModel.autoEnableLaunchAtLogin)
 
     /// Debug builds (`make run`) never turn launch at login on by themselves: the login item would point
@@ -35,6 +43,9 @@ final class AppModel: ObservableObject {
         }
         engine.onShowHUD = { text in
             HUD.show(text)
+        }
+        engine.onTriggerRecordingFinished = { [weak self] outcome in
+            self?.onTriggerRecordingFinished?(outcome)
         }
         engine.start()
         refreshLists()
