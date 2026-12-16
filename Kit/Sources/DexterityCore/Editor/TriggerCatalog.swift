@@ -90,3 +90,35 @@ public enum TriggerCatalog {
         }
     }
 }
+
+// MARK: - Tap zones (#19)
+
+extension Trigger {
+    /// The tap's zone; nil for the whole trackpad and for triggers that are not taps.
+    public var tapZone: TapZone? {
+        if case .trackpadTap(_, let zone) = self { return zone }
+        return nil
+    }
+
+    /// Whether the trigger can carry a zone (only taps can).
+    public var acceptsTapZone: Bool {
+        if case .trackpadTap = self { return true }
+        return false
+    }
+
+    /// The same tap with another zone (nil: the whole trackpad). Other triggers are returned unchanged.
+    public func withTapZone(_ zone: TapZone?) -> Trigger {
+        guard case .trackpadTap(let fingers, _) = self else { return self }
+        return .trackpadTap(fingers: fingers, zone: zone)
+    }
+}
+
+extension TriggerCatalog {
+    /// Choices of the zone picker, in order: the whole trackpad (nil), the two parts, the four quarters.
+    public static let tapZoneChoices: [TapZone?] = [nil] + TapZone.allCases.map { Optional($0) }
+
+    public static func tapZoneTitle(_ zone: TapZone?) -> String {
+        guard let zone else { return "Whole trackpad" }
+        return zone.title.prefix(1).uppercased() + zone.title.dropFirst()
+    }
+}

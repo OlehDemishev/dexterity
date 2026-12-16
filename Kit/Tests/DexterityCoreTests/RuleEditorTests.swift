@@ -45,6 +45,23 @@ final class TriggerCatalogTests: XCTestCase {
         XCTAssertTrue(TriggerCatalog.search("nothing like this").isEmpty)
     }
 
+    func testTapZoneHelpers() {
+        let tap = Trigger.trackpadTap(fingers: 4)
+        XCTAssertNil(tap.tapZone)
+        XCTAssertTrue(tap.acceptsTapZone)
+        XCTAssertEqual(tap.withTapZone(.upper), .trackpadTap(fingers: 4, zone: .upper))
+        XCTAssertEqual(tap.withTapZone(.topLeft).tapZone, .topLeft)
+        XCTAssertEqual(tap.withTapZone(.upper).withTapZone(nil), tap)
+        let swipe = Trigger.trackpadSwipe(fingers: 3, direction: .up)
+        XCTAssertFalse(swipe.acceptsTapZone)
+        XCTAssertEqual(swipe.withTapZone(.upper), swipe)
+        XCTAssertEqual(TriggerCatalog.tapZoneChoices.count, 1 + TapZone.allCases.count)
+        XCTAssertNil(TriggerCatalog.tapZoneChoices.first!)
+        XCTAssertEqual(TriggerCatalog.tapZoneTitle(nil), "Whole trackpad")
+        XCTAssertEqual(TriggerCatalog.tapZoneTitle(.upper), "Upper part")
+        XCTAssertEqual(TriggerCatalog.symbol(for: tap.withTapZone(.lower)), "hand.tap")
+    }
+
     func testSymbolsAndGroups() {
         XCTAssertEqual(TriggerCatalog.symbol(for: .trackpadSwipe(fingers: 3, direction: .left)), "arrow.left")
         XCTAssertEqual(TriggerCatalog.group(of: .keyboardShortcut(combo: KeyCombo(key: "k", modifiers: [.cmd]))), .keyboard)
@@ -66,6 +83,9 @@ final class ActionCatalogTests: XCTestCase {
     func testSearch() {
         XCTAssertEqual(ActionCatalog.search("quit"), [.quitFrontApp, .forceQuitFrontApp])
         XCTAssertTrue(ActionCatalog.search("maximize").contains(.snapWindow))
+        XCTAssertEqual(ActionCatalog.search("minimize"), [.minimizeFrontWindow])
+        XCTAssertEqual(ActionKind.minimizeFrontWindow.category, .windows)
+        XCTAssertNil(ActionCatalog.problem(in: .minimizeFrontWindow), "no parameters to fill in")
         XCTAssertTrue(ActionCatalog.search("windows").contains(.closeFrontWindow), "category title is searchable")
         XCTAssertEqual(ActionCatalog.search("").count, ActionKind.allCases.count)
     }
@@ -130,6 +150,30 @@ final class AppCatalogTests: XCTestCase {
 
 final class RuleDraftTests: XCTestCase {
     private let combo = KeyCombo(key: "k", modifiers: [.cmd, .shift])
+
+    func testTapZoneSurvivesLoadingAndSaving() throws {
+        for zone in TapZone.allCases {
+            let rule = Rule(name: "z", trigger: .trackpadTap(fingers: 4, zone: zone), actions: [.minimizeFrontWindow])
+            // Loaded from the file, edited, saved, written again: the zone stays.
+            let loaded = try JSONDecoder().decode(Rule.self, from: Data(RuleJSON.string(for: rule).utf8))
+            var draft = RuleDraft(rule: loaded)
+            XCTAssertEqual(draft.trigger?.tapZone, zone)
+            draft.name = "renamed"
+            let saved = try XCTUnwrap(draft.rule)
+            XCTAssertEqual(saved.trigger, .trackpadTap(fingers: 4, zone: zone))
+            XCTAssertTrue(RuleJSON.string(for: saved).contains("\"zone\" : \"\(zone.rawValue)\""))
+        }
+        let whole = Rule(name: "w", trigger: .trackpadTap(fingers: 4), actions: [.quitFrontApp])
+        XCTAssertFalse(RuleJSON.string(for: RuleDraft(rule: whole).rule!).contains("zone"), "no zone key for the whole trackpad")
+    }
+
+    func testRecordedTapStartsOnTheWholeTrackpad() {
+        let rule = Rule(name: "z", trigger: .trackpadTap(fingers: 4, zone: .upper), actions: [.quitFrontApp])
+        var session = RuleEditorSession(rules: [rule])
+        session.apply(.recorded(.trackpadTap(fingers: 3)), to: .trigger(ruleID: rule.id))
+        XCTAssertEqual(session.draft(for: rule.id)?.trigger, .trackpadTap(fingers: 3))
+        XCTAssertNil(session.draft(for: rule.id)?.trigger?.tapZone)
+    }
 
     func testSavedRuleRoundTripsThroughADraft() {
         for rule in RuleFile.defaultRules.rules {
@@ -286,6 +330,19 @@ final class RuleWarningsTests: XCTestCase {
         XCTAssertEqual(conflicts(draft(), [rule("a", enabled: false)]), [])
         let saved = rule("me")
         XCTAssertEqual(conflicts(RuleDraft(rule: saved), [saved]), [], "a rule does not conflict with its saved self")
+    }
+
+    func testTapsInDifferentZonesAreNotDuplicates() {
+        // The most specific zone wins (Trigger.lessSpecific), so these rules work together.
+        let whole = rule("whole", trigger: .trackpadTap(fingers: 4))
+        let upper = rule("upper", trigger: .trackpadTap(fingers: 4, zone: .upper))
+        let topLeft = rule("topLeft", trigger: .trackpadTap(fingers: 4, zone: .topLeft))
+        XCTAssertEqual(conflicts(draft(trigger: .trackpadTap(fingers: 4, zone: .lower)), [whole, upper, topLeft]), [])
+        XCTAssertEqual(conflicts(draft(trigger: .trackpadTap(fingers: 4, zone: .upper)), [whole, upper, topLeft]), ["upper"])
+        XCTAssertEqual(conflicts(draft(trigger: .trackpadTap(fingers: 4)), [whole, upper, topLeft]), ["whole"])
+        XCTAssertEqual(conflicts(draft(only: ["a"], trigger: .trackpadTap(fingers: 4, zone: .upper)),
+                                 [rule("upper in b", only: ["b"], trigger: .trackpadTap(fingers: 4, zone: .upper))]), [],
+                       "same zone, apps do not overlap")
     }
 
     func testAppListsDecideOverlap() {

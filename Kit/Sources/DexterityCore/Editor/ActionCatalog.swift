@@ -9,6 +9,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case forceQuitFrontApp
     case hideFrontApp
     case closeFrontWindow
+    case minimizeFrontWindow
     case snapWindow
     case sendShortcut
     case openApp
@@ -54,6 +55,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .forceQuitFrontApp: return "Force quit app"
         case .hideFrontApp: return "Hide app"
         case .closeFrontWindow: return "Close window"
+        case .minimizeFrontWindow: return "Minimize window"
         case .snapWindow: return "Move window"
         case .sendShortcut: return "Press keys"
         case .openApp: return "Open app"
@@ -73,6 +75,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .forceQuitFrontApp: return ["kill", "terminate", "front"]
         case .hideFrontApp: return ["front"]
         case .closeFrontWindow: return ["front"]
+        case .minimizeFrontWindow: return ["front", "dock", "minimise"]
         case .snapWindow: return ["snap", "half", "maximize", "center", "left", "right", "resize"]
         case .sendShortcut: return ["shortcut", "send", "keyboard", "combo"]
         case .openApp: return ["launch", "start", "application"]
@@ -92,6 +95,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .forceQuitFrontApp: return "exclamationmark.octagon"
         case .hideFrontApp: return "eye.slash"
         case .closeFrontWindow: return "xmark.square"
+        case .minimizeFrontWindow: return "minus.square"
         case .snapWindow: return "rectangle.split.2x1"
         case .sendShortcut: return "command"
         case .openApp: return "app"
@@ -107,7 +111,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     public var category: Category {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
-        case .closeFrontWindow, .snapWindow: return .windows
+        case .closeFrontWindow, .minimizeFrontWindow, .snapWindow: return .windows
         case .sendShortcut: return .keyboard
         case .openURL, .system: return .system
         case .runShell, .runAppleScript: return .scripts
@@ -117,7 +121,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
 
     public var parameter: Parameter {
         switch self {
-        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow: return .none
+        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow: return .none
         case .snapWindow: return .snapPosition
         case .sendShortcut: return .keyCombo
         case .openApp: return .app
@@ -141,6 +145,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .forceQuitFrontApp: return .forceQuitFrontApp
         case .hideFrontApp: return .hideFrontApp
         case .closeFrontWindow: return .closeFrontWindow
+        case .minimizeFrontWindow: return .minimizeFrontWindow
         case .snapWindow: return .snapWindow(position: .leftHalf)
         case .sendShortcut: return .sendShortcut(combo: KeyCombo(key: "", modifiers: []))
         case .openApp: return .openApp(bundleID: "")
@@ -207,6 +212,7 @@ extension Action {
         case .forceQuitFrontApp: return .forceQuitFrontApp
         case .hideFrontApp: return .hideFrontApp
         case .closeFrontWindow: return .closeFrontWindow
+        case .minimizeFrontWindow: return .minimizeFrontWindow
         case .sendShortcut: return .sendShortcut
         case .openApp: return .openApp
         case .openURL: return .openURL

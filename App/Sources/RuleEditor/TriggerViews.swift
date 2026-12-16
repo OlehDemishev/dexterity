@@ -46,6 +46,20 @@ struct TriggerField: View {
                 }
             }
 
+            // Where on the trackpad a tap counts (#19). A recorded tap arrives without a zone: whole trackpad.
+            if let tap = trigger, tap.acceptsTapZone {
+                Picker("Where", selection: Binding(
+                    get: { tap.tapZone },
+                    set: { trigger = tap.withTapZone($0) }
+                )) {
+                    ForEach(TriggerCatalog.tapZoneChoices, id: \.self) { zone in
+                        Text(TriggerCatalog.tapZoneTitle(zone)).tag(zone)
+                        if zone == nil || zone == .lower { Divider() }
+                    }
+                }
+                .help("A tap in a smaller zone wins over a tap rule for a larger one")
+            }
+
             if editor.isRecording(target) {
                 RecordingStatus(prompt: "Do a gesture on the trackpad or press a key combo.")
             } else if let notice = editor.notice(for: target) {
