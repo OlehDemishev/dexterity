@@ -1,105 +1,85 @@
 import AppKit
 import DexterityCore
 
-/// Window control through the Accessibility API (like Rectangle and BTT).
+/// The "Snap window" action: the focused window of the front app moves to a half, a quarter, the centre or
+/// the whole visible frame of the display it is on. Through Accessibility, like Rectangle and BTT.
 ///
-/// Coordinate systems:
-/// - AX: origin at the TOP-left of the primary screen, Y grows down;
-/// - Cocoa (NSScreen): origin at the BOTTOM-left of the primary screen, Y grows up.
+/// Threads (ADR-0006), as in WindowMinimizer: `snapFocusedWindow` is called on the actions queue. Only a
+/// value snapshot (the front app's pid and the displays) is read on main. Every AX call to another app runs
+/// here, off main, with a short messaging timeout, so a hung front app never freezes the UI. If Dexterity
+/// itself is in front, its key window is moved with AppKit on main, without AX calls to itself.
+///
+/// The geometry is in `SnapGeometry`. Logs never contain window titles or app names (ADR-0015).
 enum WindowManager {
     static func snapFocusedWindow(to position: SnapPosition) {
-        guard let app = NSWorkspace.shared.frontmostApplication else { return }
-        let axApp = AXUIElementCreateApplication(app.processIdentifier)
-        guard let window = element(axApp, kAXFocusedWindowAttribute) else { return }
+        var frontPID: pid_t?
+        var displays = SnapGeometry.Displays(screens: [], main: nil)
+        onMain {
+            frontPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
+            displays = currentDisplays()
+        }
+        guard let pid = frontPID else {
+            NSLog("Dexterity: snap window: no front app")
+            return
+        }
+        if pid == ProcessInfo.processInfo.processIdentifier {
+            onMain { snapOwnWindow(to: position) }
+            return
+        }
+        guard AXIsProcessTrusted() else {
+            NSLog("Dexterity: snap window: Accessibility permission is missing")
+            return
+        }
+        let app = AXUIElementCreateApplication(pid)
+        AXHelpers.setTimeout(app)
+        let (focused, error) = AXHelpers.copyElement(app, kAXFocusedWindowAttribute)
+        guard let window = focused else {
+            NSLog(error == .noValue
+                ? "Dexterity: snap window: the front app has no focused window"
+                : "Dexterity: snap window: reading the focused window failed: AX error \(error.rawValue)")
+            return
+        }
+        AXHelpers.setTimeout(window)
 
-        let current = frame(of: window)
-        guard let screen = screen(containing: current) ?? NSScreen.main else { return }
-        let visible = axRect(fromCocoa: screen.visibleFrame)
-        setFrame(target(for: position, in: visible, current: current), of: window)
-    }
-
-    // MARK: - Geometry
-
-    private static func target(for position: SnapPosition, in v: CGRect, current: CGRect?) -> CGRect {
-        let halfW = v.width / 2
-        let halfH = v.height / 2
-        switch position {
-        case .leftHalf: return CGRect(x: v.minX, y: v.minY, width: halfW, height: v.height)
-        case .rightHalf: return CGRect(x: v.minX + halfW, y: v.minY, width: halfW, height: v.height)
-        case .topHalf: return CGRect(x: v.minX, y: v.minY, width: v.width, height: halfH)
-        case .bottomHalf: return CGRect(x: v.minX, y: v.minY + halfH, width: v.width, height: halfH)
-        case .topLeft: return CGRect(x: v.minX, y: v.minY, width: halfW, height: halfH)
-        case .topRight: return CGRect(x: v.minX + halfW, y: v.minY, width: halfW, height: halfH)
-        case .bottomLeft: return CGRect(x: v.minX, y: v.minY + halfH, width: halfW, height: halfH)
-        case .bottomRight: return CGRect(x: v.minX + halfW, y: v.minY + halfH, width: halfW, height: halfH)
-        case .maximize: return v
-        case .center:
-            let size = current?.size ?? CGSize(width: v.width * 0.6, height: v.height * 0.6)
-            let width = min(size.width, v.width)
-            let height = min(size.height, v.height)
-            return CGRect(x: v.midX - width / 2, y: v.midY - height / 2, width: width, height: height)
+        // An unreadable frame is not fatal: the main display and a default size are used, as before.
+        let (current, frameError) = AXHelpers.frame(of: window)
+        if current == nil {
+            NSLog("Dexterity: snap window: reading the window frame failed: AX error \(frameError.rawValue)")
+        }
+        guard let target = SnapGeometry.targetFrame(for: position, window: current, displays: displays) else {
+            NSLog("Dexterity: snap window: no display")
+            return
+        }
+        let result = AXHelpers.setFrame(target, of: window)
+        if result != .success {
+            NSLog("Dexterity: snap window: setting the frame failed: AX error \(result.rawValue)")
         }
     }
 
-    private static var primaryScreenHeight: CGFloat {
-        NSScreen.screens.first?.frame.height ?? 0
-    }
+    // MARK: - Main thread
 
-    private static func axRect(fromCocoa rect: CGRect) -> CGRect {
-        CGRect(x: rect.minX, y: primaryScreenHeight - rect.maxY, width: rect.width, height: rect.height)
-    }
-
-    private static func screen(containing axFrame: CGRect?) -> NSScreen? {
-        guard let axFrame else { return nil }
-        let center = CGPoint(x: axFrame.midX, y: primaryScreenHeight - axFrame.midY)
-        return NSScreen.screens.first { $0.frame.contains(center) }
-    }
-
-    // MARK: - Accessibility
-
-    private static func element(_ parent: AXUIElement, _ attribute: String) -> AXUIElement? {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(parent, attribute as CFString, &value) == .success,
-              let value,
-              CFGetTypeID(value) == AXUIElementGetTypeID()
-        else { return nil }
-        return (value as! AXUIElement)
-    }
-
-    private static func axValue(_ element: AXUIElement, _ attribute: String) -> AXValue? {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success,
-              let value,
-              CFGetTypeID(value) == AXValueGetTypeID()
-        else { return nil }
-        return (value as! AXValue)
-    }
-
-    private static func frame(of window: AXUIElement) -> CGRect? {
-        guard let positionValue = axValue(window, kAXPositionAttribute),
-              let sizeValue = axValue(window, kAXSizeAttribute)
-        else { return nil }
-        var origin = CGPoint.zero
-        var size = CGSize.zero
-        guard AXValueGetValue(positionValue, .cgPoint, &origin),
-              AXValueGetValue(sizeValue, .cgSize, &size)
-        else { return nil }
-        return CGRect(origin: origin, size: size)
-    }
-
-    private static func setFrame(_ rect: CGRect, of window: AXUIElement) {
-        var origin = rect.origin
-        var size = rect.size
-        if let position = AXValueCreate(.cgPoint, &origin) {
-            AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, position)
+    private static func currentDisplays() -> SnapGeometry.Displays {
+        func snapshot(_ screen: NSScreen) -> SnapGeometry.Screen {
+            SnapGeometry.Screen(frame: screen.frame, visibleFrame: screen.visibleFrame)
         }
-        if let sizeValue = AXValueCreate(.cgSize, &size) {
-            AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, sizeValue)
+        return SnapGeometry.Displays(screens: NSScreen.screens.map(snapshot), main: NSScreen.main.map(snapshot))
+    }
+
+    /// Dexterity's own key window, with AppKit: AX would make Dexterity query its own main thread.
+    private static func snapOwnWindow(to position: SnapPosition) {
+        guard let window = NSApp.keyWindow, window.isVisible, !window.styleMask.contains(.fullScreen) else {
+            NSLog("Dexterity: snap window: no Dexterity window can be moved")
+            return
         }
-        // Set the position again: some apps clamp the size against the old position.
-        if let position = AXValueCreate(.cgPoint, &origin) {
-            AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, position)
+        let displays = currentDisplays()
+        let current = SnapGeometry.axRect(fromCocoa: window.frame, primaryHeight: displays.primaryHeight)
+        guard var target = SnapGeometry.targetFrame(for: position, window: current, displays: displays) else {
+            NSLog("Dexterity: snap window: no display")
+            return
         }
+        // A window that cannot be resized only moves, as AX would leave its size alone.
+        if !window.styleMask.contains(.resizable) { target.size = current.size }
+        window.setFrame(SnapGeometry.axRect(fromCocoa: target, primaryHeight: displays.primaryHeight), display: true)
     }
 }
 
@@ -133,10 +113,10 @@ final class WindowActionHandler: ActionHandler {
 
     func perform(_ action: Action) {
         switch action {
+        // Neither is wrapped in onMain: AX calls to another app stay on the actions queue (ADR-0006).
         case .snapWindow(let position):
-            onMain { WindowManager.snapFocusedWindow(to: position) }
+            WindowManager.snapFocusedWindow(to: position)
         case .minimizeFrontWindow:
-            // Not wrapped in onMain: AX calls to another app stay on the actions queue (WindowMinimizer).
             WindowMinimizer.minimizeFrontWindow()
         default:
             break
