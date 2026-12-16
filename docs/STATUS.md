@@ -5,10 +5,10 @@
 **Updated:** 2026-12-17
 
 **Now:**
+- #6 Rule editor
 - #19 Tap zones (asked by Oleh): 4-finger tap on the upper 40% quits, on the rest minimizes; quarters too
 
 **Next:**
-- #6 Rule editor (unblocked by #5)
 - #7 System gesture conflicts, #9 Sparkle, #10 Crash reports
 - #4 Touch fixtures from real fingers
 
@@ -17,6 +17,13 @@
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Translucent HUD (branch `fix/hud-translucent`)
+
+Done: the HUD capsule is Liquid Glass on macOS 26+, a blur of the background on macOS 14 and 15. Oleh confirmed on
+the Mac that the HUD shows and the app no longer crashes, but the capsule looked opaque.
+Checked: variants compared on screenshots over a striped background; crash stress test repeated; `./scripts/check.sh`.
+Left: the macOS 14 and 15 look was only seen on macOS 27, through the same fallback code.
 
 ## 2026-12-17 — Trigger recording (branch `issue/5-trigger-recording`)
 
