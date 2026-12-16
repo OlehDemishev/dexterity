@@ -8,16 +8,22 @@
 - #6 Rule editor
 
 **Next:**
-- #21 One unknown rule must not reset the whole rules file
 - #23 Window snapping: Accessibility calls off the main thread
 - #7 System gesture conflicts, #9 Sparkle, #10 Crash reports
-- #4 Touch fixtures from real fingers
+- #4 Touch fixtures from real fingers (needs about 15 minutes of Oleh)
 
 **Needs Oleh:**
-- #2: confirm on the Mac that the HUD shows and the app no longer crashes
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Unreadable rules are skipped and kept (branch `issue/21-unknown-rules`)
+
+Done: rules are read one by one. A rule with an unknown trigger, action or zone is never run, stays in the file as it
+was, and is listed in the status and the menu. Only a file that is broken as a whole still falls back to the defaults.
+ADR-0030, accepted by Oleh. Oleh also confirmed the tap zones and the translucent HUD on the Mac; #2 is closed.
+Checked: `./scripts/check.sh`, 193 tests, 3 runs in a row; Gemini cross-review + orchestrator review; CI on PR #25.
+Left: the menu line has not been seen in the running app; the rule editor does not list skipped rules yet.
 
 ## 2026-12-17 — Tap zones and Minimize window (branch `issue/19-tap-zones`)
 

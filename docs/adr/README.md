@@ -32,4 +32,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0027. No money limits, a loop brake](0027-no-money-limits-a-loop-brake.md)
 - [0028. GitHub is the storefront; keys stay home](0028-github-is-the-storefront-keys-stay-home.md)
 - [0029. Sign everything with the team's certificates](0029-sign-everything-with-the-teams-certificates.md)
-- [0030. An unreadable rule is skipped and kept](0030-an-unreadable-rule-is-skipped-and-kept.md) (proposed)
+- [0030. An unreadable rule is skipped and kept](0030-an-unreadable-rule-is-skipped-and-kept.md)

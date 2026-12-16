@@ -1,6 +1,6 @@
 # 0030. An unreadable rule is skipped and kept
 
-Status: Proposed, 2026-12-17
+Status: Accepted, 2026-12-17
 
 ## Context
 
