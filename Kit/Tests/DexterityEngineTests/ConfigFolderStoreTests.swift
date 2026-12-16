@@ -93,14 +93,98 @@ final class ConfigFolderStoreTests: XCTestCase {
     }
 
     func testBrokenRuleFileFallsBackToDefaultRules() throws {
-        // Valid JSON, but a rule without its required trigger.
-        try writeText(#"{"rules": [{"name": "No trigger", "actions": []}]}"#, to: store.ruleFileURL("default"))
+        // Valid JSON, but no usable structure: `rules` is not a list. (A single unreadable rule no longer
+        // breaks the file, #21: see testUnreadableRuleIsSkippedNotTheWholeFile.)
+        try writeText(#"{"rules": {"name": "No trigger", "actions": []}}"#, to: store.ruleFileURL("default"))
         store.beginLoad()
         let rules = store.loadRules(profile: "default")
         XCTAssertEqual(rules.rules.map(\.name), RuleFile.defaultRules.rules.map(\.name))
         XCTAssertEqual(store.errors.count, 1)
         XCTAssertTrue(store.errors[0].hasPrefix("default.json:"), store.errors[0])
         XCTAssertEqual(try backups(prefix: "broken-").count, 1)
+    }
+
+    // MARK: - Unreadable rules (#21)
+
+    private let mixedRules = #"""
+    {"schemaVersion": 1, "profile": "default", "rules": [
+      {"name": "Mine", "trigger": {"trackpadTap": {"fingers": 3}}, "actions": [{"hideFrontApp": {}}]},
+      {"name": "No trigger", "actions": []},
+      {"name": "Future", "trigger": {"trackpadTap": {"fingers": 4, "zone": "leftEdge"}}, "actions": [{"quitFrontApp": {}}]}
+    ]}
+    """#
+
+    private func savedRuleNames(_ profile: String = "default") throws -> [String?] {
+        let saved = try JSONSerialization.jsonObject(with: Data(contentsOf: store.ruleFileURL(profile))) as? [String: Any]
+        return (saved?["rules"] as? [[String: Any]] ?? []).map { $0["name"] as? String }
+    }
+
+    func testUnreadableRuleIsSkippedNotTheWholeFile() throws {
+        // The input that used to reset the whole file to the defaults.
+        try writeText(mixedRules, to: store.ruleFileURL("default"))
+        store.beginLoad()
+        let loaded = store.loadRules(profile: "default")
+        XCTAssertEqual(loaded.rules.map(\.name), ["Mine"], "the user's rule works, no defaults come back")
+        XCTAssertEqual(loaded.unreadableRules.map(\.summary), [
+            "Rule 2 “No trigger”: trigger: missing",
+            "Rule 3 “Future”: trigger.trackpadTap.zone: unknown or invalid value"
+        ])
+        XCTAssertEqual(store.errors, [], "not a broken file")
+        XCTAssertEqual(try backups(prefix: ""), [], "nothing moved, nothing written on load")
+        XCTAssertEqual(try String(contentsOf: store.ruleFileURL("default"), encoding: .utf8), mixedRules)
+    }
+
+    func testSavingKeepsUnreadableRulesInPlace() throws {
+        try writeText(mixedRules, to: store.ruleFileURL("default"))
+        var loaded = store.loadRules(profile: "default")
+        loaded.rules.append(Rule(name: "Added", trigger: .trackpadTap(fingers: 2), actions: [.hideFrontApp]))
+        store.save(loaded)
+        XCTAssertEqual(try savedRuleNames(), ["Mine", "No trigger", "Future", "Added"])
+
+        // The next load sees the same thing, and saving again changes nothing.
+        let reloaded = store.loadRules(profile: "default")
+        XCTAssertEqual(reloaded.rules.map(\.name), ["Mine", "Added"])
+        XCTAssertEqual(reloaded.unreadableRules.map(\.name), ["No trigger", "Future"])
+        let before = try Data(contentsOf: store.ruleFileURL("default"))
+        store.save(reloaded)
+        XCTAssertEqual(try Data(contentsOf: store.ruleFileURL("default")), before)
+    }
+
+    func testANumberNoTypeCanHoldBreaksOnlyItsRule() throws {
+        // JSONSerialization rejects 1e400 for the whole file; the store must not use it to read the version.
+        let text = mixedRules.replacingOccurrences(of: #"{"name": "No trigger", "actions": []}"#,
+                                                   with: #"{"name": "Huge", "actions": [{"delay": {"seconds": 1e400}}]}"#)
+        try writeText(text, to: store.ruleFileURL("default"))
+        store.beginLoad()
+        let loaded = store.loadRules(profile: "default")
+        XCTAssertEqual(loaded.rules.map(\.name), ["Mine"])
+        XCTAssertEqual(loaded.unreadableRules.map(\.name), ["Huge", "Future"])
+        XCTAssertEqual(store.errors, [])
+        XCTAssertEqual(try backups(prefix: "broken-"), [])
+
+        // Saving leaves out the rule it cannot write; the backup taken first still has it.
+        store.save(loaded)
+        XCTAssertEqual(try savedRuleNames(), ["Mine", "Future"])
+        let backup = try backups(prefix: "default-")
+        XCTAssertEqual(backup.count, 1)
+        XCTAssertEqual(try String(contentsOf: store.backupsDirectory.appendingPathComponent(backup[0]), encoding: .utf8), text)
+    }
+
+    func testNewerSchemaVersionIsReadAsIsAndKept() throws {
+        // A file from a newer version is not migrated (there is no way down): it is read with today's
+        // types, rule by rule, and its schemaVersion is written back unchanged.
+        try writeText(mixedRules.replacingOccurrences(of: #""schemaVersion": 1"#, with: #""schemaVersion": 2"#),
+                      to: store.ruleFileURL("default"))
+        store.beginLoad()
+        let loaded = store.loadRules(profile: "default")
+        XCTAssertEqual(loaded.schemaVersion, 2)
+        XCTAssertEqual(loaded.rules.map(\.name), ["Mine"])
+        XCTAssertEqual(loaded.unreadableRules.count, 2)
+        XCTAssertEqual(store.errors, [])
+        store.save(loaded)
+        let saved = try JSONSerialization.jsonObject(with: Data(contentsOf: store.ruleFileURL("default"))) as? [String: Any]
+        XCTAssertEqual(saved?["schemaVersion"] as? Int, 2)
+        XCTAssertEqual(try savedRuleNames(), ["Mine", "No trigger", "Future"])
     }
 
     // MARK: - Backups

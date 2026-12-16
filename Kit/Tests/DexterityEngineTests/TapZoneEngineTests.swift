@@ -121,8 +121,8 @@ final class TapZoneEngineTests: XCTestCase {
     }
 
     func testRuleFileWithAnUnknownZoneIsNeverReadAsAWholeTrackpadTap() throws {
-        // Today an unknown trigger or enum value makes the whole rules file broken (ADR-0004): it is moved
-        // to backups/ and the defaults are loaded. What matters here: the rule never becomes a tap anywhere.
+        // An unknown zone makes only that rule unreadable (#21): it is skipped and kept in the file, the
+        // defaults do not come back. What matters here: the rule never becomes a tap anywhere.
         let harness = EngineHarness()
         defer { harness.tearDown() }
         try FileManager.default.createDirectory(at: harness.store.rulesDirectory, withIntermediateDirectories: true)
@@ -131,11 +131,14 @@ final class TapZoneEngineTests: XCTestCase {
             to: harness.store.ruleFileURL("default")
         )
         harness.engine.start()
-        XCTAssertNotNil(harness.engine.status.configError)
+        XCTAssertNil(harness.engine.status.configError, "not a broken file")
+        XCTAssertEqual(harness.engine.status.unreadableRules, ["Rule 1 “Future”: trigger.trackpadTap.zone: unknown or invalid value"])
         XCTAssertFalse(harness.engine.ruleFile.rules.contains { $0.name == "Future" })
-        XCTAssertEqual(harness.engine.ruleFile.rules.map(\.name), RuleFile.defaultRules.rules.map(\.name), "defaults loaded")
+        XCTAssertEqual(harness.engine.ruleFile.rules, [], "defaults not loaded")
+        XCTAssertNil(harness.trackpad.lastIndex?.match(tap4(nil), frontBundleID: "test.front"), "no whole-trackpad tap")
+        XCTAssertEqual(harness.trackpad.context?.fire(tap4(nil)), false)
         let broken = try FileManager.default.contentsOfDirectory(atPath: harness.store.backupsDirectory.path)
             .filter { $0.hasPrefix("broken-") }
-        XCTAssertEqual(broken.count, 1, "the file is kept in backups/, not overwritten")
+        XCTAssertEqual(broken, [], "the file is not moved: the rule stays in it")
     }
 }

@@ -117,15 +117,28 @@ public struct ModuleSettings: Codable, Hashable, Sendable {
 }
 
 /// rules/<profile>.json
+///
+/// Rules are read one by one (#21, ADR-0030): a rule this version cannot read goes to `unreadableRules`
+/// instead of making the whole file broken, and is written back unchanged when the file is saved.
+/// A file that is not JSON, not an object, or whose `rules` is not an array still fails as a whole.
 public struct RuleFile: Codable, Hashable, Sendable {
     public var schemaVersion: Int
     public var profile: String
+    /// The rules that can run. Unreadable ones are never here.
     public var rules: [Rule]
+    /// Rules from the file that could not be read. Never run; kept and saved back as they were.
+    public var unreadableRules: [UnreadableRule]
 
-    public init(schemaVersion: Int = ConfigSchema.currentVersion, profile: String, rules: [Rule]) {
+    public init(
+        schemaVersion: Int = ConfigSchema.currentVersion,
+        profile: String,
+        rules: [Rule],
+        unreadableRules: [UnreadableRule] = []
+    ) {
         self.schemaVersion = schemaVersion
         self.profile = profile
         self.rules = rules
+        self.unreadableRules = unreadableRules
     }
 
     enum CodingKeys: String, CodingKey { case schemaVersion, profile, rules }
@@ -134,7 +147,81 @@ public struct RuleFile: Codable, Hashable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? ConfigSchema.currentVersion
         profile = try c.decodeIfPresent(String.self, forKey: .profile) ?? "default"
-        rules = try c.decodeIfPresent([Rule].self, forKey: .rules) ?? []
+        rules = []
+        unreadableRules = []
+        guard c.contains(.rules), try !c.decodeNil(forKey: .rules) else { return }
+        var list = try c.nestedUnkeyedContainer(forKey: .rules)
+        while !list.isAtEnd {
+            let position = list.currentIndex
+            let slotPath = list.codingPath + [IndexKey(intValue: position)]
+            let slot = try list.decode(UnreadableRule.Slot.self)
+            switch slot.result {
+            case .success(let rule):
+                rules.append(rule)
+            case .failure(let error):
+                unreadableRules.append(UnreadableRule(position: position, slot: slot, error: error, slotPath: slotPath))
+            }
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(schemaVersion, forKey: .schemaVersion)
+        try c.encode(profile, forKey: .profile)
+        var list = c.nestedUnkeyedContainer(forKey: .rules)
+        for element in mergedRules {
+            switch element {
+            case .rule(let rule): try list.encode(rule)
+            case .raw(let json): try list.encode(json)
+            }
+        }
+    }
+
+    private enum Element {
+        case rule(Rule)
+        case raw(RawJSON)
+    }
+
+    /// Readable rules in their order, with each unreadable rule put back at its index (or after the last
+    /// rule, if fewer are left). Without edits this is exactly the order of the file. Unreadable rules
+    /// keep their order among themselves, also when several land at the same index.
+    private var mergedRules: [Element] {
+        mergedLayout.map { $0.element }
+    }
+
+    /// The merged list, and for each saved unreadable rule its index in `unreadableRules`.
+    private var mergedLayout: [(element: Element, unreadable: Int?)] {
+        var result: [(element: Element, unreadable: Int?)] = rules.map { (.rule($0), nil) }
+        let ordered = unreadableRules.enumerated().sorted {
+            ($0.element.position, $0.offset) < ($1.element.position, $1.offset)
+        }
+        var lastInsert = -1
+        for (offset, unreadable) in ordered {
+            // Rules with no JSON to write (see `UnreadableRule.json`) are left out.
+            guard let json = unreadable.json else { continue }
+            let index = max(min(max(unreadable.position, 0), result.count), lastInsert + 1)
+            result.insert((.raw(json), offset), at: index)
+            lastInsert = index
+        }
+        return result
+    }
+
+    /// The unreadable rules as `encode` writes them: with the index each has in the saved file, in file
+    /// order, without those that cannot be written back. Reading the saved file gives exactly these.
+    public var unreadableRulesAsSaved: [UnreadableRule] {
+        mergedLayout.enumerated().compactMap { index, item in
+            guard let offset = item.unreadable else { return nil }
+            var rule = unreadableRules[offset]
+            rule.position = index
+            return rule
+        }
+    }
+
+    private struct IndexKey: CodingKey {
+        let intValue: Int?
+        var stringValue: String { "Index \(intValue ?? 0)" }
+        init(intValue: Int) { self.intValue = intValue }
+        init?(stringValue: String) { nil }
     }
 
     /// Rules on first launch.

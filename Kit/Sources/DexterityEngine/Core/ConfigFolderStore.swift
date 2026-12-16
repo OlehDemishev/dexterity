@@ -126,8 +126,12 @@ public final class ConfigFolderStore {
         }
         do {
             var data = try Data(contentsOf: url)
-            if var json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-               (json["schemaVersion"] as? Int ?? 1) < ConfigSchema.currentVersion {
+            // The version is read with JSONDecoder, which only checks the parts it reads: JSONSerialization
+            // rejects a whole file for one number it cannot hold (1e400), and that must only make the
+            // rule holding it unreadable (#21). JSONSerialization runs only when a migration is due.
+            let version = (try? JSONDecoder().decode(SchemaVersionOnly.self, from: data))?.schemaVersion ?? 1
+            if version < ConfigSchema.currentVersion,
+               var json = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
                 json = ConfigMigrations.migrate(json)
                 data = try JSONSerialization.data(withJSONObject: json)
             }
@@ -139,6 +143,10 @@ public final class ConfigFolderStore {
             write(fallback, to: url)
             return fallback
         }
+    }
+
+    private struct SchemaVersionOnly: Decodable {
+        let schemaVersion: Int?
     }
 
     private func write<T: Encodable>(_ value: T, to url: URL) {

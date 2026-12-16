@@ -57,6 +57,7 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
    holds no hooks, timers or threads. Declare `requiredPermissions`.
 4. **Formats (ADR-0004).** Every config type decodes leniently (missing keys → defaults) and stays
    backward compatible. Changing a format = bump `ConfigSchema.currentVersion` + a migration + a test.
+   A rule that cannot be read is skipped, never run, and saved back unchanged (`UnreadableRule`, ADR-0030).
 5. **Gestures (ADR-0005, 0007).** Any change to recognizers or thresholds must keep every fixture in
    `Fixtures/touches` passing. New gesture = recognizer + arbiter wiring + fixtures.
 6. **Privacy (ADR-0015).** Key presses that match no rule are never stored, logged or shown.

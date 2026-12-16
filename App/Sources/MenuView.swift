@@ -38,6 +38,11 @@ struct MenuView: View {
             if let error = model.status.configError {
                 Text(error).font(.caption).foregroundStyle(.red)
             }
+            if !model.status.unreadableRules.isEmpty {
+                Text("Could not read \(model.status.unreadableRules.count) rule(s); they are off and kept in the file.")
+                    .font(.caption).foregroundStyle(.orange)
+                    .help(model.status.unreadableRules.joined(separator: "\n"))
+            }
             if let message = model.message {
                 Text(message).font(.caption).foregroundStyle(.secondary)
             }
