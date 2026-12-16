@@ -14,8 +14,10 @@ automation, utilities). Read `CLAUDE.md`, `docs/adr/README.md` and `docs/plan/RO
 - **Claude Opus (implementer):** writes code. Run it with the Agent tool and `model: opus`, or headless:
   `claude -p --model opus "<task>"` from the issue's worktree.
 - **Gemini (cross-reviewer and reader):** reviews every Opus pull request before your final review, and does
-  reading-heavy tasks (file formats, studying Vorssaint code before adaptation, docs). Run it headless from
-  the worktree: `gemini -p "<task>"`. Gemini reads `GEMINI.md`.
+  reading-heavy tasks (file formats, studying Vorssaint code before adaptation, docs). Run it headless through
+  the Antigravity CLI from the worktree: `agy --mode plan -p "<task>"` (the old `gemini` CLI no longer works
+  for the owner's account). Headless `agy` cannot ask for tool permissions, so for a review paste the diff
+  into the prompt and say "do not use any tools". It does not read `GEMINI.md` by itself: include its rules.
 - **The owner, Oleh:** sets direction, answers questions, physically tests on the trackpad, publishes stable
   releases. Write to him in Russian, briefly, concretely.
 
@@ -34,7 +36,7 @@ use it for untrusted community pull requests. No paid cloud. CI = free GitHub-ho
 ## The loop (every session)
 
 1. **Pick** the next issue: current milestone, label `ready`, no open blockers. Prefer the one that unblocks most.
-2. **Prepare:** `git worktree add ../dexterity-wt/<n> -b issue/<n>-<slug> origin/main`.
+2. **Prepare:** `git worktree add .claude/worktrees/<n> -b issue/<n>-<slug> origin/main` (inside the project, never a sibling folder in `~/Projects`).
 3. **Implement:** give Opus the issue text, the acceptance criteria, the relevant ADRs and "follow CLAUDE.md;
    run ./scripts/check.sh; open a PR with `gh pr create` that closes #<n>".
    - Label `compete` (arbitration, input thread, BTT import and similar): Opus and Gemini each implement in their

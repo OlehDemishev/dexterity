@@ -12,7 +12,6 @@
 - #2 First run on real hardware — needs Oleh at the trackpad
 
 **Needs Oleh:**
-- Gemini CLI 0.73 fails: "client no longer supported for Gemini Code Assist for individuals" — cross-review is down; fix auth (GOOGLE_CLOUD_PROJECT) or pick another reviewer
 - `export DEXTERITY_TEAM_ID=…` in `~/.zshrc` (needed for `make run`, issue #2)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
@@ -28,4 +27,7 @@ warnings. CI not run yet: no GitHub repository.
 Also: created the public repo OlehDemishev/dexterity (Oleh's OK), labels, 7 milestones, step-1 issues #1–#11,
 pinned "Status" issue #12, PR #13. Oleh decided: the agent merges after review + green CI (ADR-0023).
 CI on GitHub (`macos-15`): green in 1m58s.
-Left: Gemini cross-review not done (CLI broken, see Needs Oleh); app not launched yet (issue #2).
+Cross-review: the old `gemini` CLI is refused for this account; Gemini (Antigravity CLI `agy -p`) reviewed the PR:
+no blockers; applied its fixes (PR-only `cancel-in-progress`, no Homebrew auto-update, `actions/checkout` pinned
+to a SHA). ORCHESTRATOR.md now runs Gemini via `agy` and puts worktrees in `.claude/worktrees`.
+Left: app not launched yet (issue #2).
