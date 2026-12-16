@@ -1,0 +1,58 @@
+import SwiftUI
+import DexterityEngine
+
+/// The window under the menu bar icon.
+struct MenuView: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Dexterity").font(.headline)
+                Spacer()
+                Toggle("Pause", isOn: Binding(
+                    get: { model.status.paused },
+                    set: { model.setPaused($0) }
+                ))
+                .toggleStyle(.switch)
+                .controlSize(.small)
+            }
+
+            Label("Multitouch devices: \(model.status.trackpadDevices)", systemImage: "hand.point.up.left")
+            Label(
+                model.status.keyboardTapActive ? "Keyboard: active" : "Keyboard: needs Accessibility",
+                systemImage: "keyboard"
+            )
+            if !model.status.accessibilityGranted {
+                Button("Grant Accessibility…") { Permissions.requestAccessibility() }
+            }
+
+            Divider()
+
+            Text("Last gesture").font(.caption).foregroundStyle(.secondary)
+            Text(model.status.lastEvent)
+                .font(.system(.body, design: .monospaced))
+                .lineLimit(2)
+
+            if let error = model.status.configError {
+                Text(error).font(.caption).foregroundStyle(.red)
+            }
+            if let message = model.message {
+                Text(message).font(.caption).foregroundStyle(.secondary)
+            }
+
+            Divider()
+
+            HStack {
+                SettingsLink { Text("Settings…") }
+                Button(model.status.recordingTouches ? "Stop recording" : "Record touches") {
+                    model.toggleRecording()
+                }
+                Spacer()
+                Button("Quit") { NSApp.terminate(nil) }
+            }
+        }
+        .padding(14)
+        .frame(width: 360)
+    }
+}

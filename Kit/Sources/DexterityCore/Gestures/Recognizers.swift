@@ -1,0 +1,211 @@
+import Foundation
+
+/// Recognizer state machine, modelled on UIGestureRecognizer (ADR-0005).
+/// A recognizer lives for one touch session: first finger down → all fingers up.
+public enum RecognizerState: Equatable, Sendable {
+    /// Still watching; may yet recognize.
+    case possible
+    /// Recognized; `trigger` is what fired.
+    case recognized(Trigger)
+    /// Cannot match this session any more.
+    case failed
+}
+
+/// A gesture recognizer. Implementations must be cheap: `update` runs ~100 times a second per device.
+/// TODO (step 2): continuous gestures (began/changed/ended) for "move window while dragging" and friends.
+public protocol GestureRecognizer: AnyObject {
+    /// Stable id, e.g. "tap.4". Used for arbitration rules and in logs.
+    var id: String { get }
+    var state: RecognizerState { get }
+    /// Lower wins when two recognizers would fire on the same frame.
+    var priority: Int { get }
+    func begin(at frame: TouchFrame)
+    func update(with frame: TouchFrame)
+    /// All fingers lifted. Discrete gestures that wait for the lift (tap) decide here.
+    func end(at timestamp: Double)
+}
+
+/// Shared bookkeeping: how many fingers at most, and movement measured while that many were down.
+final class SessionTracker {
+    private(set) var startTime: Double = 0
+    private(set) var maxFingers = 0
+    private(set) var startCentroid = (x: 0.0, y: 0.0)
+    private(set) var startSpread = 0.0
+    private(set) var lastCentroid = (x: 0.0, y: 0.0)
+    private(set) var lastSpread = 0.0
+    private(set) var lastTime: Double = 0
+
+    func begin(at frame: TouchFrame) {
+        startTime = frame.timestamp
+        maxFingers = 0
+        update(with: frame)
+    }
+
+    func update(with frame: TouchFrame) {
+        lastTime = frame.timestamp
+        let count = frame.touches.count
+        guard count > 0 else { return }
+        if count > maxFingers {
+            // A finger landed: measure movement from now on.
+            maxFingers = count
+            startCentroid = frame.centroid
+            startSpread = frame.spread
+        }
+        if count == maxFingers {
+            lastCentroid = frame.centroid
+            lastSpread = frame.spread
+        }
+    }
+
+    func displacement(invertY: Bool) -> (dx: Double, dy: Double, distance: Double) {
+        let dx = lastCentroid.x - startCentroid.x
+        var dy = lastCentroid.y - startCentroid.y
+        if invertY { dy = -dy }
+        return (dx, dy, (dx * dx + dy * dy).squareRoot())
+    }
+
+    var spreadRatio: Double {
+        startSpread > 0.0001 ? lastSpread / startSpread : 1
+    }
+}
+
+/// N-finger tap: N fingers touch briefly and lift without moving. Decides on lift.
+public final class TapRecognizer: GestureRecognizer {
+    public let fingers: Int
+    public var settings: GestureSettings
+    public private(set) var state: RecognizerState = .possible
+    public var id: String { "tap.\(fingers)" }
+    public var priority: Int { 30 }
+    private let tracker = SessionTracker()
+
+    public init(fingers: Int, settings: GestureSettings) {
+        self.fingers = fingers
+        self.settings = settings
+    }
+
+    public func begin(at frame: TouchFrame) {
+        state = .possible
+        tracker.begin(at: frame)
+    }
+
+    public func update(with frame: TouchFrame) {
+        guard state == .possible else { return }
+        tracker.update(with: frame)
+        if tracker.maxFingers > fingers
+            || frame.timestamp - tracker.startTime > settings.tapMaxDuration
+            || tracker.displacement(invertY: false).distance > settings.tapMaxMovement {
+            state = .failed
+        }
+    }
+
+    public func end(at timestamp: Double) {
+        guard state == .possible else { return }
+        if tracker.maxFingers == fingers,
+           timestamp - tracker.startTime <= settings.tapMaxDuration,
+           tracker.displacement(invertY: false).distance <= settings.tapMaxMovement {
+            state = .recognized(.trackpadTap(fingers: fingers))
+        } else {
+            state = .failed
+        }
+    }
+}
+
+/// N-finger swipe: fires during the gesture, as soon as the distance threshold is crossed.
+/// Only recognizes directions that have rules; a swipe in another direction fails, so it does not
+/// steal the session from other recognizers.
+public final class SwipeRecognizer: GestureRecognizer {
+    public let fingers: Int
+    public var directions: Set<SwipeDirection>
+    public var settings: GestureSettings
+    public private(set) var state: RecognizerState = .possible
+    public var id: String { "swipe.\(fingers)" }
+    public var priority: Int { 20 }
+    private let tracker = SessionTracker()
+
+    public init(fingers: Int, directions: Set<SwipeDirection>, settings: GestureSettings) {
+        self.fingers = fingers
+        self.directions = directions
+        self.settings = settings
+    }
+
+    public func begin(at frame: TouchFrame) {
+        state = .possible
+        tracker.begin(at: frame)
+    }
+
+    public func update(with frame: TouchFrame) {
+        guard state == .possible else { return }
+        tracker.update(with: frame)
+        if tracker.maxFingers > fingers {
+            state = .failed
+            return
+        }
+        guard tracker.maxFingers == fingers, frame.touches.count == fingers else { return }
+        let d = tracker.displacement(invertY: settings.invertY)
+        guard d.distance >= settings.swipeMinDistance else { return }
+        // A pinch also moves the centroid a little; a real swipe keeps the fingers' spread.
+        if abs(tracker.spreadRatio - 1) >= settings.pinchMinRatioChange {
+            state = .failed
+            return
+        }
+        let direction: SwipeDirection
+        if abs(d.dx) > abs(d.dy) {
+            direction = d.dx > 0 ? .right : .left
+        } else {
+            direction = d.dy > 0 ? .up : .down
+        }
+        state = directions.contains(direction)
+            ? .recognized(.trackpadSwipe(fingers: fingers, direction: direction))
+            : .failed
+    }
+
+    public func end(at timestamp: Double) {
+        if state == .possible { state = .failed }
+    }
+}
+
+/// N-finger pinch: the fingers' spread changes while the centroid stays roughly in place.
+public final class PinchRecognizer: GestureRecognizer {
+    public let fingers: Int
+    public var directions: Set<PinchDirection>
+    public var settings: GestureSettings
+    public private(set) var state: RecognizerState = .possible
+    public var id: String { "pinch.\(fingers)" }
+    public var priority: Int { 10 }
+    private let tracker = SessionTracker()
+
+    public init(fingers: Int, directions: Set<PinchDirection>, settings: GestureSettings) {
+        self.fingers = fingers
+        self.directions = directions
+        self.settings = settings
+    }
+
+    public func begin(at frame: TouchFrame) {
+        state = .possible
+        tracker.begin(at: frame)
+    }
+
+    public func update(with frame: TouchFrame) {
+        guard state == .possible else { return }
+        tracker.update(with: frame)
+        if tracker.maxFingers > fingers {
+            state = .failed
+            return
+        }
+        guard tracker.maxFingers == fingers, fingers >= 2 else { return }
+        if tracker.displacement(invertY: false).distance >= settings.swipeMinDistance {
+            state = .failed
+            return
+        }
+        let ratio = tracker.spreadRatio
+        guard abs(ratio - 1) >= settings.pinchMinRatioChange else { return }
+        let direction: PinchDirection = ratio < 1 ? .inward : .outward
+        state = directions.contains(direction)
+            ? .recognized(.trackpadPinch(fingers: fingers, direction: direction))
+            : .failed
+    }
+
+    public func end(at timestamp: Double) {
+        if state == .possible { state = .failed }
+    }
+}

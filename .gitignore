@@ -1,0 +1,14 @@
+.DS_Store
+build/
+Kit/.build/
+.build/
+*.xcodeproj
+xcuserdata/
+DerivedData/
+.swiftpm/
+.claude/worktrees/
+.claude/settings.local.json
+.env
+*.p12
+*.cer
+*.mobileprovision

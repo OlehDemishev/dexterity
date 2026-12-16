@@ -1,0 +1,80 @@
+import Foundation
+import DexterityCore
+
+/// macOS permissions a module may need. Asked for only when the module is turned on (spec, principles).
+public enum Permission: String, Codable, Sendable {
+    case accessibility
+    case inputMonitoring
+    case screenRecording
+
+    public var isGranted: Bool {
+        switch self {
+        case .accessibility: return Permissions.isAccessibilityTrusted
+        case .inputMonitoring: return Permissions.isInputMonitoringGranted
+        case .screenRecording: return Permissions.isScreenRecordingGranted
+        }
+    }
+}
+
+/// A feature of Dexterity (ADR-0002). Every module is compiled in, registered in Engine, and can be
+/// switched off completely: a stopped module holds no hooks and uses no CPU.
+///
+/// Threading: `start`, `stop` and `rulesDidChange` are called on the main thread. Work that touches
+/// input must hop to `context.inputThread`.
+public protocol DexterityModule: AnyObject {
+    var id: String { get }
+    var title: String { get }
+    var requiredPermissions: [Permission] { get }
+    var isRunning: Bool { get }
+
+    /// Returns false if the module could not start (missing permission, no device).
+    func start(context: ModuleContext) -> Bool
+    func stop()
+
+    /// The rule index changed. Arm exactly the triggers that have rules (ADR-0005).
+    func rulesDidChange(_ index: RuleIndex, settings: AppSettings)
+
+    /// Actions this module knows how to perform.
+    var actionHandlers: [ActionHandler] { get }
+}
+
+public extension DexterityModule {
+    var actionHandlers: [ActionHandler] { [] }
+    func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {}
+
+    var missingPermissions: [Permission] {
+        requiredPermissions.filter { !$0.isGranted }
+    }
+}
+
+/// What a module may use from the engine.
+public final class ModuleContext {
+    public let inputThread: InputThread
+    public let settings: ModuleSettings
+    private let fireHandler: (Trigger, Bool) -> Bool
+    private let statusHandler: () -> Void
+
+    init(
+        inputThread: InputThread,
+        settings: ModuleSettings,
+        fire: @escaping (Trigger, Bool) -> Bool,
+        statusChanged: @escaping () -> Void
+    ) {
+        self.inputThread = inputThread
+        self.settings = settings
+        self.fireHandler = fire
+        self.statusHandler = statusChanged
+    }
+
+    /// Report a trigger. Returns true if a rule matched (so a key press can be swallowed).
+    /// Safe to call from the input thread; must return fast.
+    @discardableResult
+    public func fire(_ trigger: Trigger, reportUnmatched: Bool = true) -> Bool {
+        fireHandler(trigger, reportUnmatched)
+    }
+
+    /// Ask the engine to republish status (device count changed etc.).
+    public func statusChanged() {
+        statusHandler()
+    }
+}

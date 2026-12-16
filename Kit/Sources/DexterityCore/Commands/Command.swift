@@ -1,0 +1,162 @@
+import Foundation
+
+/// Every operation on the engine is a Command (ADR-0003). The UI, the `dex` CLI, the URL scheme,
+/// HTTP and MCP are only transports that turn their input into a Command and return a CommandResult.
+/// Commands are Codable so a transport can be a socket, XPC or JSON-RPC without changing the engine.
+public enum Command: Codable, Hashable, Sendable {
+    // Read
+    case getStatus
+    case listRules
+    case listModules
+
+    // Run
+    case runRule(name: String)
+    case runActions(actions: [Action])
+
+    // Modify
+    case upsertRule(rule: Rule)
+    case deleteRule(id: UUID)
+    case setRuleEnabled(id: UUID, enabled: Bool)
+    case setModuleEnabled(moduleID: String, enabled: Bool)
+    case updateGestureSettings(settings: GestureSettings)
+    case setPaused(paused: Bool)
+    case reloadConfig
+    case startTouchRecording(label: String?)
+    case stopTouchRecording
+
+    /// How dangerous the command is. Transports have a ceiling (ADR-0016).
+    public var risk: RiskLevel {
+        switch self {
+        case .getStatus, .listRules, .listModules:
+            return .read
+        case .runRule:
+            return .run
+        case .runActions(let actions):
+            return actions.contains(where: \.executesCode) ? .execute : .run
+        case .upsertRule(let rule):
+            return rule.executesCode ? .execute : .modify
+        case .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings,
+             .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording:
+            return .modify
+        }
+    }
+
+    /// One line for confirmation dialogs and logs.
+    public var summary: String {
+        switch self {
+        case .getStatus: return "Read status"
+        case .listRules: return "List rules"
+        case .listModules: return "List modules"
+        case .runRule(let name): return "Run rule “\(name)”"
+        case .runActions(let actions): return "Run: " + actions.map(\.title).joined(separator: ", ")
+        case .upsertRule(let rule): return "Save rule: " + rule.sentence
+        case .deleteRule(let id): return "Delete rule \(id.uuidString)"
+        case .setRuleEnabled(let id, let enabled): return (enabled ? "Enable" : "Disable") + " rule \(id.uuidString)"
+        case .setModuleEnabled(let id, let enabled): return (enabled ? "Enable" : "Disable") + " module \(id)"
+        case .updateGestureSettings: return "Change gesture thresholds"
+        case .setPaused(let paused): return paused ? "Pause Dexterity" : "Resume Dexterity"
+        case .reloadConfig: return "Reload configuration"
+        case .startTouchRecording: return "Start touch recording"
+        case .stopTouchRecording: return "Stop touch recording"
+        }
+    }
+}
+
+public enum RiskLevel: Int, Codable, Comparable, Sendable {
+    /// Reads state only.
+    case read = 0
+    /// Runs something the user already set up.
+    case run = 1
+    /// Changes rules or settings.
+    case modify = 2
+    /// Runs arbitrary code (shell, AppleScript) or saves a rule that does.
+    case execute = 3
+
+    public static func < (lhs: RiskLevel, rhs: RiskLevel) -> Bool { lhs.rawValue < rhs.rawValue }
+}
+
+/// Where a command came from. The farther from the user, the less it may do without asking (ADR-0016).
+public enum Transport: String, Codable, Sendable {
+    case ui, cli, url, http, mcp
+
+    public enum Decision: Equatable, Sendable {
+        case allow
+        case confirm
+        case deny
+    }
+
+    public func decision(for command: Command) -> Decision {
+        let risk = command.risk
+        switch self {
+        case .ui, .cli:
+            // The user at the keyboard, or a socket readable only by the user.
+            return .allow
+        case .url:
+            // Any web page can open a URL: only rules marked allowExternalRun (checked by the engine).
+            if case .runRule = command { return .allow }
+            return .deny
+        case .http:
+            // Off by default, localhost + token when on. Never arbitrary code.
+            return risk <= .modify ? .allow : .deny
+        case .mcp:
+            // Reading is free; anything that changes or runs needs the user's yes.
+            return risk == .read ? .allow : .confirm
+        }
+    }
+}
+
+public struct ModuleInfo: Codable, Hashable, Sendable {
+    public var id: String
+    public var title: String
+    public var enabled: Bool
+    public var running: Bool
+    public var missingPermissions: [String]
+
+    public init(id: String, title: String, enabled: Bool, running: Bool, missingPermissions: [String]) {
+        self.id = id
+        self.title = title
+        self.enabled = enabled
+        self.running = running
+        self.missingPermissions = missingPermissions
+    }
+}
+
+public struct EngineStatus: Codable, Hashable, Sendable {
+    public var paused: Bool
+    public var accessibilityGranted: Bool
+    public var trackpadDevices: Int
+    public var keyboardTapActive: Bool
+    public var recordingTouches: Bool
+    public var lastEvent: String
+    public var configError: String?
+
+    public init(
+        paused: Bool = false,
+        accessibilityGranted: Bool = false,
+        trackpadDevices: Int = 0,
+        keyboardTapActive: Bool = false,
+        recordingTouches: Bool = false,
+        lastEvent: String = "—",
+        configError: String? = nil
+    ) {
+        self.paused = paused
+        self.accessibilityGranted = accessibilityGranted
+        self.trackpadDevices = trackpadDevices
+        self.keyboardTapActive = keyboardTapActive
+        self.recordingTouches = recordingTouches
+        self.lastEvent = lastEvent
+        self.configError = configError
+    }
+}
+
+public enum CommandResult: Codable, Hashable, Sendable {
+    case ok
+    case status(EngineStatus)
+    case rules([Rule])
+    case modules([ModuleInfo])
+    case recordingSaved(path: String)
+    /// The transport must show `summary` to the user and resend the command with confirmation.
+    case needsConfirmation(summary: String)
+    case denied(reason: String)
+    case failed(message: String)
+}

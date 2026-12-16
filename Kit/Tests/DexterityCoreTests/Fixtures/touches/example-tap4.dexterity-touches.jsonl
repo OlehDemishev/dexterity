@@ -1,0 +1,8 @@
+{"expected":{"trackpadTap":{"fingers":4}},"format":"dexterity-touches","note":"synthetic example; replace with real recordings","version":1}
+{"timestamp":0.0,"touches":[{"id":0,"x":0.3,"y":0.5}]}
+{"timestamp":0.012,"touches":[{"id":0,"x":0.3,"y":0.5},{"id":1,"x":0.35,"y":0.5}]}
+{"timestamp":0.021,"touches":[{"id":0,"x":0.3,"y":0.5},{"id":1,"x":0.35,"y":0.5},{"id":2,"x":0.4,"y":0.5}]}
+{"timestamp":0.03,"touches":[{"id":0,"x":0.3,"y":0.5},{"id":1,"x":0.35,"y":0.5},{"id":2,"x":0.4,"y":0.5},{"id":3,"x":0.45,"y":0.5}]}
+{"timestamp":0.06,"touches":[{"id":0,"x":0.3,"y":0.5},{"id":1,"x":0.35,"y":0.5},{"id":2,"x":0.4,"y":0.5},{"id":3,"x":0.45,"y":0.5}]}
+{"timestamp":0.09,"touches":[{"id":0,"x":0.3,"y":0.5},{"id":1,"x":0.35,"y":0.5},{"id":2,"x":0.4,"y":0.5},{"id":3,"x":0.45,"y":0.5}]}
+{"timestamp":0.12,"touches":[]}

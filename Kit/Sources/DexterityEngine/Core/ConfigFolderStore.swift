@@ -1,0 +1,164 @@
+import Foundation
+import DexterityCore
+
+/// Reads and writes the config folder (ADR-0004). All methods are called on the main thread.
+public final class ConfigFolderStore {
+    public let root: URL
+    public var configURL: URL { root.appendingPathComponent("config.json") }
+    public var modulesDirectory: URL { root.appendingPathComponent("modules", isDirectory: true) }
+    public var rulesDirectory: URL { root.appendingPathComponent("rules", isDirectory: true) }
+    public var backupsDirectory: URL { root.appendingPathComponent("backups", isDirectory: true) }
+    public var recordingsDirectory: URL { root.appendingPathComponent("recordings", isDirectory: true) }
+
+    /// Errors from the last load, shown in the UI. A broken file is moved to backups/, never overwritten.
+    public private(set) var errors: [String] = []
+
+    private var watchers: [DispatchSourceFileSystemObject] = []
+    private var lastOwnWrite = Date.distantPast
+    private let maxBackupsPerFile = 20
+
+    public init(root: URL? = nil) {
+        if let root {
+            self.root = root
+        } else {
+            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            self.root = base.appendingPathComponent("Dexterity", isDirectory: true)
+        }
+        for dir in [self.root, modulesDirectory, rulesDirectory, backupsDirectory, recordingsDirectory] {
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        }
+    }
+
+    // MARK: - Load
+
+    public func beginLoad() {
+        errors = []
+    }
+
+    public func loadSettings() -> AppSettings {
+        read(configURL, default: AppSettings())
+    }
+
+    public func loadRules(profile: String) -> RuleFile {
+        let fallback = profile == "default" ? RuleFile.defaultRules : RuleFile(profile: profile, rules: [])
+        return read(ruleFileURL(profile), default: fallback)
+    }
+
+    public func loadModuleSettings(id: String) -> ModuleSettings {
+        read(modulesDirectory.appendingPathComponent("\(id).json"), default: ModuleSettings())
+    }
+
+    public func ruleFileURL(_ profile: String) -> URL {
+        rulesDirectory.appendingPathComponent("\(profile).json")
+    }
+
+    // MARK: - Save
+
+    public func save(_ settings: AppSettings) {
+        write(settings, to: configURL)
+    }
+
+    public func save(_ rules: RuleFile) {
+        write(rules, to: ruleFileURL(rules.profile))
+    }
+
+    public func save(_ module: ModuleSettings, id: String) {
+        write(module, to: modulesDirectory.appendingPathComponent("\(id).json"))
+    }
+
+    public func saveRecording(_ recording: TouchRecording) throws -> URL {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
+        let stamp = formatter.string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let url = recordingsDirectory.appendingPathComponent("\(stamp).dexterity-touches.jsonl")
+        try recording.encoded().write(to: url, atomically: true, encoding: .utf8)
+        return url
+    }
+
+    // MARK: - Watching
+
+    /// Calls `onChange` (main thread, debounced) when someone else edits the files: a text editor,
+    /// git checkout, or an AI agent. Our own writes are ignored.
+    public func watch(onChange: @escaping () -> Void) {
+        stopWatching()
+        var pending: DispatchWorkItem?
+        for dir in [root, modulesDirectory, rulesDirectory] {
+            let fd = open(dir.path, O_EVTONLY)
+            guard fd >= 0 else { continue }
+            let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename, .delete], queue: .main)
+            source.setEventHandler { [weak self] in
+                guard let self, Date().timeIntervalSince(self.lastOwnWrite) > 1.0 else { return }
+                pending?.cancel()
+                let work = DispatchWorkItem(block: onChange)
+                pending = work
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: work)
+            }
+            source.setCancelHandler { close(fd) }
+            source.resume()
+            watchers.append(source)
+        }
+    }
+
+    public func stopWatching() {
+        watchers.forEach { $0.cancel() }
+        watchers.removeAll()
+    }
+
+    // MARK: - Internals
+
+    private func read<T: Codable>(_ url: URL, default fallback: T) -> T {
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            write(fallback, to: url)
+            return fallback
+        }
+        do {
+            var data = try Data(contentsOf: url)
+            if var json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+               (json["schemaVersion"] as? Int ?? 1) < ConfigSchema.currentVersion {
+                json = ConfigMigrations.migrate(json)
+                data = try JSONSerialization.data(withJSONObject: json)
+            }
+            return try JSONDecoder().decode(T.self, from: data)
+        } catch {
+            let broken = backupsDirectory.appendingPathComponent("broken-\(timestamp())-\(url.lastPathComponent)")
+            try? FileManager.default.moveItem(at: url, to: broken)
+            errors.append("\(url.lastPathComponent): \(error.localizedDescription). Moved to backups/\(broken.lastPathComponent).")
+            write(fallback, to: url)
+            return fallback
+        }
+    }
+
+    private func write<T: Encodable>(_ value: T, to url: URL) {
+        do {
+            if FileManager.default.fileExists(atPath: url.path) {
+                let backup = backupsDirectory.appendingPathComponent("\(url.deletingPathExtension().lastPathComponent)-\(timestamp()).json")
+                try? FileManager.default.copyItem(at: url, to: backup)
+                pruneBackups(prefix: url.deletingPathExtension().lastPathComponent)
+            }
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            lastOwnWrite = Date()
+            try encoder.encode(value).write(to: url, options: .atomic)
+        } catch {
+            errors.append("Could not save \(url.lastPathComponent): \(error.localizedDescription)")
+        }
+    }
+
+    private func pruneBackups(prefix: String) {
+        let fm = FileManager.default
+        guard let files = try? fm.contentsOfDirectory(at: backupsDirectory, includingPropertiesForKeys: [.creationDateKey]) else { return }
+        let mine = files
+            .filter { $0.lastPathComponent.hasPrefix(prefix + "-") }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }
+        for old in mine.dropFirst(maxBackupsPerFile) {
+            try? fm.removeItem(at: old)
+        }
+    }
+
+    private func timestamp() -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.string(from: Date())
+    }
+}

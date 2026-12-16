@@ -1,0 +1,81 @@
+# Dexterity — instructions for agents
+
+Dexterity is a free, GPL-3.0 macOS menu bar app: everything BetterTouchTool does (trackpad gestures,
+keyboard, mouse, windows, automation) plus Vorssaint-style utilities, as switchable modules.
+Spec: the "Dexterity — спецификация" Claude Doc (Russian). Decisions: `docs/adr/` (read the index first).
+Plan: `docs/plan/ROADMAP.md`. Orchestration: `docs/agents/ORCHESTRATOR.md`.
+
+Language: code, comments, commits, issues, PR descriptions and UI strings in **English**.
+Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
+
+## Commands
+
+- `cd Kit && swift test` — fast tests of the core (no Xcode needed).
+- `./scripts/check.sh` — everything CI checks: Kit build + tests, `xcodegen generate`, unsigned app build.
+  Must be green before a PR is opened and before it is merged.
+- `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
+  so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`.
+- `./scripts/release.sh beta` — signed + notarized beta. Mac Mini only. `stable` is for the owner only.
+- `Dexterity.xcodeproj` is generated from `project.yml`; never edit or commit it.
+
+## Architecture
+
+```
+project.yml                 XcodeGen spec of the app (ADR-0020)
+App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the engine ONLY via commands.
+Kit/                        Swift package
+  Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
+  Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested
+    Model/                  Trigger, Action, Rule, RuleIndex, config file types + migrations
+    Commands/               Command, RiskLevel, Transport policy, CommandResult (ADR-0003, 0016)
+    Gestures/               TouchFrame, recognizers, GestureArbiter, TouchRecording (ADR-0005, 0007)
+    Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
+  Sources/DexterityEngine/  the engine
+    Core/Engine.swift       command door, config, modules, firing (ADR-0001)
+    Core/Concurrency.swift  InputThread, Atomic (ADR-0006)
+    Core/ConfigFolderStore  config folder, backups, migrations, file watching (ADR-0004)
+    Modules/                DexterityModule protocol; trackpad, keyboard, windows modules (ADR-0002)
+    Input/                  MultitouchSource (dlopen), KeyEventTap, HIDRemapper (ADR-0008)
+    Actions/                ActionExecutor + handlers, WindowManager
+  Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl replayed on every run (ADR-0007)
+```
+
+Data flow: device → MultitouchSource / KeyEventTap → (input thread) module → GestureArbiter → Trigger →
+`Engine.fire` → RuleIndex snapshot → ActionExecutor (actions queue) → handlers (AppKit on main).
+
+## Rules
+
+1. **Threads (ADR-0006).** The input thread never blocks, never touches AppKit, only reads `Atomic`
+   snapshots. AppKit only on main (`onMain`). Actions run on the actions queue.
+2. **Commands (ADR-0003, 0016).** New capability = new `Command` case with an honest `risk`, handled in
+   `Engine.execute`, plus a policy test in `CommandPolicyTests`. The UI never calls engine internals.
+3. **Modules (ADR-0002).** New feature = new module conforming to `DexterityModule`. A stopped module
+   holds no hooks, timers or threads. Declare `requiredPermissions`.
+4. **Formats (ADR-0004).** Every config type decodes leniently (missing keys → defaults) and stays
+   backward compatible. Changing a format = bump `ConfigSchema.currentVersion` + a migration + a test.
+5. **Gestures (ADR-0005, 0007).** Any change to recognizers or thresholds must keep every fixture in
+   `Fixtures/touches` passing. New gesture = recognizer + arbiter wiring + fixtures.
+6. **Privacy (ADR-0015).** Key presses that match no rule are never stored, logged or shown.
+7. **Secrets (ADR-0028).** No keys, certificates, tokens or passwords in the repo or in CI. Ever.
+8. **Synthetic events** carry `syntheticEventMarker`, or the tap will catch them.
+9. **Tests are not negotiable.** Never delete, skip or weaken a test to make CI green.
+10. **Decisions.** Do not silently contradict an ADR. Propose a new ADR in the PR and ask the owner.
+
+## Pitfalls
+
+- MultitouchSupport is private: `MTFinger` layout is undocumented. Odd coordinates → check `CMultitouch.h`.
+  Y axis: 0 at the bottom; `invertY` exists in case it is wrong on some device.
+- System gestures cannot be intercepted; ours and the system's both fire. Warn the user instead.
+- Secure Input hides keys from event taps; simple remaps use hidutil, which still works.
+- macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
+- AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).
+- TCC grants are tied to the signature: always sign local builds with the team certificate.
+- The skeleton was written without a compiler. Expect a first round of compile fixes (issue #1).
+
+## Definition of done
+
+- Acceptance criteria of the issue met; `./scripts/check.sh` green; CI green.
+- New logic in DexterityCore has tests; new gestures have fixtures.
+- Docs updated: this file if architecture changed, an ADR if a decision changed, README if users see it.
+- The PR description says what to check by hand on a real Mac (in English) and a 2–3 line summary for
+  the owner (in Russian).

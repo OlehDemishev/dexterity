@@ -1,0 +1,59 @@
+# XcodeGen spec (ADR-0020). Generate the project with:  xcodegen generate
+# Dexterity.xcodeproj is NOT committed; this file is the source of truth.
+name: Dexterity
+
+options:
+  bundleIdPrefix: app.dexterity
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Your Apple Developer team id. Set it in your shell: export DEXTERITY_TEAM_ID=XXXXXXXXXX (ADR-0029).
+    DEVELOPMENT_TEAM: ${DEXTERITY_TEAM_ID}
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+
+packages:
+  DexterityKit:
+    path: Kit
+
+targets:
+  Dexterity:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+        excludes:
+          - Info.plist
+          - Dexterity.entitlements
+    dependencies:
+      - package: DexterityKit
+        product: DexterityCore
+      - package: DexterityKit
+        product: DexterityEngine
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.dexterity
+        PRODUCT_NAME: Dexterity
+        INFOPLIST_FILE: App/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/Resources/Dexterity.entitlements
+        # Local builds sign with your "Apple Development" certificate of the same team, so TCC grants
+        # survive rebuilds. Releases are exported with "Developer ID Application" (scripts/release.sh).
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        # Universal binary: Apple Silicon + Intel (ADR-0012).
+        ARCHS: "$(ARCHS_STANDARD)"
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+      configs:
+        Debug:
+          ONLY_ACTIVE_ARCH: YES
+    scheme:
+      testTargets: []

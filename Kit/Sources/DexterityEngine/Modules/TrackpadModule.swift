@@ -1,0 +1,134 @@
+import Foundation
+import DexterityCore
+
+/// Trackpad and Magic Mouse gestures (spec: "Trackpad and Magic Mouse").
+/// Frames arrive on the MultitouchSupport thread and are processed on the input thread (ADR-0006).
+final class TrackpadModule: DexterityModule {
+    let id = "trackpad"
+    let title = "Trackpad & Magic Mouse"
+    let requiredPermissions: [Permission] = []
+    private(set) var isRunning = false
+
+    private let source = MultitouchSource()
+    private let arbiter = GestureArbiter(settings: GestureSettings())
+    private var context: ModuleContext?
+    /// Touched only on the input thread.
+    private var recorder: TouchRecorder?
+    /// Set by `rulesDidChange` before frames start flowing.
+    private var pendingConfiguration: (Set<Trigger>, GestureSettings)?
+
+    var deviceCount: Int { source.deviceCount }
+
+    func start(context: ModuleContext) -> Bool {
+        self.context = context
+        let input = context.inputThread
+        source.onFrame = { [weak self] frame in
+            input.perform { self?.handle(frame) }
+        }
+        if let configuration = pendingConfiguration {
+            input.perform { self.arbiter.configure(activeTriggers: configuration.0, settings: configuration.1) }
+        }
+        source.start()
+        isRunning = true
+        context.statusChanged()
+        return true
+    }
+
+    func stop() {
+        source.stop()
+        source.onFrame = nil
+        isRunning = false
+        context?.statusChanged()
+    }
+
+    /// After sleep, devices have to be opened again.
+    func restartDevices() {
+        guard isRunning else { return }
+        source.start()
+        context?.statusChanged()
+    }
+
+    func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {
+        let triggers = index.activeTriggers(forModule: id)
+        pendingConfiguration = (triggers, settings.gestures)
+        context?.inputThread.perform { [weak self] in
+            self?.arbiter.configure(activeTriggers: triggers, settings: settings.gestures)
+        }
+    }
+
+    // MARK: - Recording (ADR-0007)
+
+    func startRecording(label: String?) {
+        context?.inputThread.perform { [weak self] in
+            self?.recorder = TouchRecorder(label: label)
+        }
+    }
+
+    func stopRecording() -> TouchRecording? {
+        guard let input = context?.inputThread else { return nil }
+        return input.performSync { [weak self] () -> TouchRecording? in
+            defer { self?.recorder = nil }
+            return self?.recorder?.finish(expected: nil)
+        }
+    }
+
+    // MARK: - Input thread
+
+    private func handle(_ frame: TouchFrame) {
+        recorder?.append(frame)
+        for trigger in arbiter.process(frame) {
+            context?.fire(trigger)
+        }
+    }
+}
+
+/// Keyboard shortcuts and remaps (spec: "Keyboard"). Step 3 adds Hyper key, tap-hold, layers, snippets.
+final class KeyboardModule: DexterityModule {
+    let id = "keyboard"
+    let title = "Keyboard"
+    let requiredPermissions: [Permission] = [.accessibility]
+    private(set) var isRunning = false
+
+    private let tap = KeyEventTap()
+    private var context: ModuleContext?
+    private var appliedRemaps = false
+
+    var tapActive: Bool { tap.isRunning }
+
+    func start(context: ModuleContext) -> Bool {
+        self.context = context
+        guard missingPermissions.isEmpty else { return false }
+        tap.onKey = { [weak self] combo in
+            // Unmatched keys are never reported or logged: Dexterity is not a key logger (ADR-0015).
+            self?.context?.fire(.keyboardShortcut(combo: combo), reportUnmatched: false) ?? false
+        }
+        let input = context.inputThread
+        let tap = self.tap
+        let started = input.performSync { tap.start(on: CFRunLoopGetCurrent()) }
+
+        // Simple 1:1 remaps through hidutil. Option "hidRemaps" = JSON array of HIDKeyRemap.
+        if let json = context.settings.options["hidRemaps"],
+           let remaps = try? JSONDecoder().decode([HIDKeyRemap].self, from: Data(json.utf8)),
+           !remaps.isEmpty {
+            HIDRemapper.apply(remaps)
+            appliedRemaps = true
+        }
+
+        isRunning = started
+        context.statusChanged()
+        return started
+    }
+
+    func stop() {
+        if let input = context?.inputThread {
+            let tap = self.tap
+            input.performSync { tap.stop() }
+        }
+        if appliedRemaps {
+            HIDRemapper.clear()
+            appliedRemaps = false
+        }
+        isRunning = false
+        context?.statusChanged()
+    }
+}

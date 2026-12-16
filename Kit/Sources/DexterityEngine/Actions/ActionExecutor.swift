@@ -1,0 +1,194 @@
+import AppKit
+import DexterityCore
+
+/// Performs one kind of action. Modules contribute handlers (ADR-0002).
+/// `perform` is called on the actions queue; use `onMain` for AppKit work.
+public protocol ActionHandler: AnyObject {
+    func handles(_ action: Action) -> Bool
+    func perform(_ action: Action)
+}
+
+/// Runs a rule's actions in order on a serial queue, so a long action never blocks the input thread
+/// and two rules never interleave (ADR-0006).
+final class ActionExecutor {
+    private let queue = DispatchQueue(label: "app.dexterity.actions", qos: .userInitiated)
+    private var handlers: [ActionHandler] = []
+
+    func setHandlers(_ newHandlers: [ActionHandler]) {
+        queue.async { self.handlers = newHandlers }
+    }
+
+    func run(_ actions: [Action]) {
+        queue.async {
+            for action in actions {
+                if case .delay(let seconds) = action {
+                    Thread.sleep(forTimeInterval: max(0, min(seconds, 30)))
+                    continue
+                }
+                guard let handler = self.handlers.first(where: { $0.handles(action) }) else {
+                    NSLog("Dexterity: no handler for action \(action.title)")
+                    continue
+                }
+                handler.perform(action)
+            }
+        }
+    }
+}
+
+// MARK: - Built-in handlers
+
+/// Quit, hide, close, open.
+final class AppActionHandler: ActionHandler {
+    func handles(_ action: Action) -> Bool {
+        switch action {
+        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .openApp, .openURL:
+            return true
+        default:
+            return false
+        }
+    }
+
+    func perform(_ action: Action) {
+        onMain {
+            let workspace = NSWorkspace.shared
+            let front = workspace.frontmostApplication
+            switch action {
+            case .quitFrontApp:
+                // Normal quit: the app asks about unsaved changes.
+                if let front, !isProtected(front) { _ = front.terminate() }
+            case .forceQuitFrontApp:
+                if let front, !isProtected(front) { _ = front.forceTerminate() }
+            case .hideFrontApp:
+                _ = front?.hide()
+            case .closeFrontWindow:
+                KeySender.send(KeyCombo(key: "w", modifiers: [.cmd]))
+            case .openApp(let bundleID):
+                if let url = workspace.urlForApplication(withBundleIdentifier: bundleID) {
+                    workspace.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
+                } else {
+                    NSLog("Dexterity: app \(bundleID) not found")
+                }
+            case .openURL(let string):
+                if let url = URL(string: string) { workspace.open(url) }
+            default:
+                break
+            }
+        }
+    }
+
+    /// Dexterity itself and Finder are never quit by a gesture.
+    private func isProtected(_ app: NSRunningApplication) -> Bool {
+        app.bundleIdentifier == Bundle.main.bundleIdentifier || app.bundleIdentifier == "com.apple.finder"
+    }
+}
+
+final class KeyActionHandler: ActionHandler {
+    func handles(_ action: Action) -> Bool {
+        if case .sendShortcut = action { return true }
+        return false
+    }
+
+    func perform(_ action: Action) {
+        if case .sendShortcut(let combo) = action { KeySender.send(combo) }
+    }
+}
+
+final class ScriptActionHandler: ActionHandler {
+    func handles(_ action: Action) -> Bool {
+        switch action {
+        case .runShell, .runAppleScript: return true
+        default: return false
+        }
+    }
+
+    func perform(_ action: Action) {
+        switch action {
+        case .runShell(let command):
+            Shell.run(command)
+        case .runAppleScript(let source):
+            // NSAppleScript is not thread-safe.
+            onMain {
+                var error: NSDictionary?
+                _ = NSAppleScript(source: source)?.executeAndReturnError(&error)
+                if let error { NSLog("Dexterity: AppleScript error: \(error)") }
+            }
+        default:
+            break
+        }
+    }
+}
+
+final class SystemActionHandler: ActionHandler {
+    func handles(_ action: Action) -> Bool {
+        if case .system = action { return true }
+        return false
+    }
+
+    func perform(_ action: Action) {
+        guard case .system(let command) = action else { return }
+        switch command {
+        case .missionControl:
+            onMain {
+                let url = URL(fileURLWithPath: "/System/Applications/Mission Control.app")
+                NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
+            }
+        case .lockScreen:
+            KeySender.send(KeyCombo(key: "q", modifiers: [.ctrl, .cmd]))
+        case .sleepDisplay:
+            Shell.run("pmset displaysleepnow")
+        }
+    }
+}
+
+/// Shows text through the app's HUD (the engine has no UI of its own).
+final class HUDActionHandler: ActionHandler {
+    private let show: (String) -> Void
+
+    init(show: @escaping (String) -> Void) {
+        self.show = show
+    }
+
+    func handles(_ action: Action) -> Bool {
+        if case .showHUD = action { return true }
+        return false
+    }
+
+    func perform(_ action: Action) {
+        if case .showHUD(let text) = action {
+            DispatchQueue.main.async { self.show(text) }
+        }
+    }
+}
+
+// MARK: - Helpers
+
+enum KeySender {
+    static func send(_ combo: KeyCombo) {
+        guard let code = KeyCodes.code(for: combo.key) else {
+            NSLog("Dexterity: unknown key \(combo.key)")
+            return
+        }
+        let source = CGEventSource(stateID: .hidSystemState)
+        for isDown in [true, false] {
+            guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: isDown) else {
+                continue
+            }
+            event.flags = combo.cgFlags
+            event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
+            event.post(tap: .cghidEventTap)
+        }
+    }
+}
+
+enum Shell {
+    static func run(_ command: String) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        process.arguments = ["-lc", command]
+        do {
+            try process.run()
+        } catch {
+            NSLog("Dexterity: shell command failed: \(error)")
+        }
+    }
+}
