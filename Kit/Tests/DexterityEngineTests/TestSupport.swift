@@ -116,6 +116,10 @@ final class FakeTrackpadModule: FakeModule, TouchSourceModule {
     func startRecording(label: String?) { recordingLabel = .some(label) }
     func stopRecording() -> TouchRecording? { recordingToReturn }
     func restartDevices() { restartCount += 1 }
+
+    /// Whether the engine asked for the recordable set to be armed (#5).
+    private(set) var recordingTriggers = false
+    func setTriggerRecording(_ active: Bool) { recordingTriggers = active }
 }
 
 final class FakeKeyboardModule: FakeModule, KeyTapModule {
@@ -180,7 +184,8 @@ final class EngineHarness {
         withTouchModule: Bool = true,
         loginItem: FakeLoginItem = FakeLoginItem(),
         autoEnableLaunchAtLogin: Bool = false,
-        root: URL? = nil
+        root: URL? = nil,
+        triggerRecordingTimeout: TimeInterval = TriggerRecording.defaultTimeout
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -195,7 +200,8 @@ final class EngineHarness {
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD), handler] },
             isAccessibilityTrusted: { permissions.trusted },
             requestAccessibility: { permissions.request() },
-            loginItem: loginItem
+            loginItem: loginItem,
+            triggerRecordingTimeout: triggerRecordingTimeout
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

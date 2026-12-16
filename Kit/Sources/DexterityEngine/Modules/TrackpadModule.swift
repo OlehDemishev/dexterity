@@ -14,8 +14,14 @@ final class TrackpadModule: TouchSourceModule {
     private var context: ModuleContext?
     /// Touched only on the input thread.
     private var recorder: TouchRecorder?
-    /// Set by `rulesDidChange` before frames start flowing.
-    private var pendingConfiguration: (Set<Trigger>, GestureSettings)?
+    // What to arm. Main thread only; the arbiter gets a copy on the input thread.
+    private var ruleTriggers = Set<Trigger>()
+    private var gestureSettings = GestureSettings()
+    private var recordingTriggers = false
+    /// Only triggers that have rules (ADR-0005), or while recording a trigger every recordable one.
+    private var armedTriggers: Set<Trigger> {
+        recordingTriggers ? TriggerRecording.recordableTrackpadTriggers : ruleTriggers
+    }
 
     var deviceCount: Int { source.deviceCount }
 
@@ -25,8 +31,13 @@ final class TrackpadModule: TouchSourceModule {
         source.onFrame = { [weak self] frame in
             input.perform { self?.handle(frame) }
         }
-        if let configuration = pendingConfiguration {
-            input.perform { self.arbiter.configure(activeTriggers: configuration.0, settings: configuration.1) }
+        let triggers = armedTriggers
+        let settings = gestureSettings
+        let arbiter = self.arbiter
+        input.perform {
+            // The lift that ended the last session may have been lost while the module was stopped.
+            arbiter.reset()
+            arbiter.configure(activeTriggers: triggers, settings: settings)
         }
         source.start()
         isRunning = true
@@ -44,15 +55,33 @@ final class TrackpadModule: TouchSourceModule {
     /// After sleep, devices have to be opened again.
     func restartDevices() {
         guard isRunning else { return }
+        // The lift that ended the last session may have been lost during sleep.
+        let arbiter = self.arbiter
+        context?.inputThread.perform { arbiter.reset() }
         source.start()
         context?.statusChanged()
     }
 
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {
-        let triggers = index.activeTriggers(forModule: id)
-        pendingConfiguration = (triggers, settings.gestures)
-        context?.inputThread.perform { [weak self] in
-            self?.arbiter.configure(activeTriggers: triggers, settings: settings.gestures)
+        ruleTriggers = index.activeTriggers(forModule: id)
+        gestureSettings = settings.gestures
+        applyConfiguration()
+    }
+
+    func setTriggerRecording(_ active: Bool) {
+        guard active != recordingTriggers else { return }
+        recordingTriggers = active
+        applyConfiguration()
+    }
+
+    /// Before `start` there is no input thread yet; `start` applies the configuration then.
+    /// Mid-gesture, the arbiter stays silent until the fingers lift (GestureArbiter rule 4).
+    private func applyConfiguration() {
+        let triggers = armedTriggers
+        let settings = gestureSettings
+        let arbiter = self.arbiter
+        context?.inputThread.perform {
+            arbiter.configure(activeTriggers: triggers, settings: settings)
         }
     }
 

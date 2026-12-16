@@ -16,17 +16,23 @@ public final class Engine {
     public var onRuleFired: ((Rule) -> Void)?
     /// An action asked to show text. Main thread.
     public var onShowHUD: ((String) -> Void)?
+    /// A trigger recording ended: exactly once per accepted `startTriggerRecording`. Main thread.
+    /// A recorded key combo is a key press (ADR-0015): it goes only here, never to status or logs.
+    public var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
 
     public private(set) var status = EngineStatus()
     public private(set) var settings = AppSettings()
     public private(set) var ruleFile = RuleFile(profile: "default", rules: [])
 
     public let store: ConfigFolderStore
-    private let inputThread = InputThread()
+    /// Internal, not private, so tests can wait for blocks queued on it.
+    let inputThread = InputThread()
     private let executor = ActionExecutor()
-    private let frontApp = FrontAppTracker()
+    /// Internal, not private, so tests can pretend another app is in front.
+    let frontApp = FrontAppTracker()
     private let index = Atomic<RuleIndex>(.empty)
     private let paused = Atomic<Bool>(false)
+    private let triggerRecording = TriggerRecordingSlot()
 
     private let dependencies: EngineDependencies
     private let modules: [DexterityModule]
@@ -84,12 +90,18 @@ public final class Engine {
     }
 
     public func stop() {
+        // End a recording in progress. One the input thread has just finished is still waiting in
+        // the slot and is reported below with its own outcome.
+        triggerRecording.claim(outcome: .cancelled)
         modules.filter(\.isRunning).forEach { $0.stop() }
         store.stopWatching()
         permissionTimer?.invalidate()
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
         inputThread.cancel()
         started = false
+        // Reported last, with the slot closed right here (the input thread is gone): a callback that
+        // tries to start a new recording finds no running module and gets `.failed`.
+        reportTriggerRecording(closeOnInputThread: false)
     }
 
     // MARK: - Commands (ADR-0003, ADR-0016)
@@ -172,6 +184,7 @@ public final class Engine {
             } else if !enabled && module.isRunning {
                 module.stop()
             }
+            cancelTriggerRecordingIfNothingListens()
             updateActionHandlers()
             refreshStatus()
             return .ok
@@ -220,6 +233,106 @@ public final class Engine {
                 markLaunchAtLoginDefaultApplied()
             }
             return result
+
+        case .startTriggerRecording:
+            return startTriggerRecording()
+
+        case .cancelTriggerRecording:
+            finishTriggerRecording(.cancelled)
+            return .ok
+        }
+    }
+
+    // MARK: - Trigger recording (#5)
+
+    // Who finishes a recording is decided by `TriggerRecordingSlot.claim`: the first trigger on the
+    // input thread, plain Esc, cancel, the timeout, a new recording or `stop`. Exactly one wins and
+    // leaves its outcome in the slot; the rest find nothing to claim. After the claim the slot is
+    // `closing` until the trackpad's normal recognizers are back on the input thread; until then
+    // gestures fire nothing.
+    //
+    // Reporting happens on main in `reportTriggerRecording`, which takes the outcome from the slot
+    // once. A trigger claimed on the input thread queues a report, but every main-thread path that
+    // could start or end a recording reports first, so a pending outcome is always delivered before
+    // a new recording begins and its cleanup can never disarm the newer one. The queued report then
+    // finds nothing and does nothing.
+
+    private func startTriggerRecording() -> CommandResult {
+        // Starting again restarts cleanly: the old recording is reported first, as cancelled, or with
+        // its own outcome if the input thread already finished it and the report is still queued.
+        // Done before the module check, so a failed start still ends the old recording.
+        finishTriggerRecording(.cancelled)
+        // The report's callback may itself have started a recording. That one stands: beginning
+        // another here would drop it without a report.
+        if case .recording = triggerRecording.state { return .ok }
+        guard trackpad?.isRunning == true || keyboard?.isRunning == true else {
+            return .failed(message: "Neither the trackpad nor the keyboard module is running")
+        }
+        let id = triggerRecording.begin()
+        trackpad?.setTriggerRecording(true)
+        status.recordingTrigger = true
+        publish()
+        DispatchQueue.main.asyncAfter(deadline: .now() + dependencies.triggerRecordingTimeout) { [weak self] in
+            self?.finishTriggerRecording(.timedOut, id: id)
+        }
+        return .ok
+    }
+
+    /// Main thread. Finishes recording `id`, or whichever is in progress, unless someone else did,
+    /// and reports whatever outcome is waiting.
+    private func finishTriggerRecording(_ outcome: TriggerRecordingOutcome, id: UInt64? = nil) {
+        triggerRecording.claim(id, outcome: outcome)
+        reportTriggerRecording(closeOnInputThread: true)
+    }
+
+    /// Main thread. Reports the finished recording's outcome, if any is waiting: once per recording.
+    /// No newer recording can be active here: `begin` only follows a report on main.
+    private func reportTriggerRecording(closeOnInputThread: Bool) {
+        guard let (id, outcome) = triggerRecording.takeOutcome() else { return }
+        trackpad?.setTriggerRecording(false)
+        let slot = triggerRecording
+        if closeOnInputThread && started {
+            // Queued after the trackpad's reconfiguration, so it runs once that is in place.
+            inputThread.perform { slot.close(id) }
+        } else {
+            slot.close(id)
+        }
+        status.recordingTrigger = false
+        publish()
+        onTriggerRecordingFinished?(outcome)
+    }
+
+    /// A config reload or a module switch left nothing that could record a trigger.
+    private func cancelTriggerRecordingIfNothingListens() {
+        guard trackpad?.isRunning != true, keyboard?.isRunning != true else { return }
+        finishTriggerRecording(.cancelled)
+    }
+
+    /// Input thread. nil: not recording, fire as usual. Otherwise whether to swallow the input.
+    /// Runs before the pause, exclusion and rule checks: recording works regardless of them.
+    private func recordIfRecording(_ trigger: Trigger) -> Bool? {
+        switch triggerRecording.state {
+        case .idle:
+            return nil
+        case .closing:
+            // Just finished; the trackpad may still be armed for recording. Keys go on as usual.
+            return trigger.sourceModuleID == "trackpad" ? false : nil
+        case .recording:
+            let outcome: TriggerRecordingOutcome
+            if case .keyboardShortcut(let combo) = trigger, combo == TriggerRecording.cancelKey {
+                outcome = .cancelled
+            } else {
+                outcome = .recorded(trigger)
+            }
+            guard triggerRecording.claim(outcome: outcome) != nil else {
+                // Lost the race to cancel, the timeout or a new recording: look again.
+                return recordIfRecording(trigger)
+            }
+            DispatchQueue.main.async { [weak self] in
+                self?.reportTriggerRecording(closeOnInputThread: true)
+            }
+            // Swallow the key (the tap also swallows its auto-repeat).
+            return true
         }
     }
 
@@ -227,6 +340,7 @@ public final class Engine {
 
     /// Called by modules on the input thread. Must be fast: reads snapshots, queues actions, returns.
     private func fire(_ trigger: Trigger, reportUnmatched: Bool) -> Bool {
+        if let recorded = recordIfRecording(trigger) { return recorded }
         if paused.value { return false }
         guard let rule = index.value.match(trigger, frontBundleID: frontApp.bundleID.value) else {
             if reportUnmatched {
@@ -268,6 +382,7 @@ public final class Engine {
             if !enabled && module.isRunning { module.stop() }
         }
         rebuildIndex()
+        cancelTriggerRecordingIfNothingListens()
         updateActionHandlers()
         refreshStatus()
     }
