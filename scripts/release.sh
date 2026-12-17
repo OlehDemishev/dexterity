@@ -29,8 +29,9 @@
 #
 # One-time setup on the Mac Mini (the owner; never on CI, never by an agent without approval):
 #   export DEXTERITY_TEAM_ID=XXXXXXXXXX                       # your Apple team id
-#   Xcode → Settings → Apple Accounts: signed in to that team. No certificate to create: the export uses the
-#   team's cloud-managed Developer ID certificate, and Xcode creates it when there is none.
+#   Xcode → Settings → Apple Accounts: signed in to that team as its Account Holder. The archive needs an
+#   Apple Development certificate in the Keychain (as `make run` does). Developer ID needs none: the export
+#   uses the team's cloud-managed certificate, and Xcode creates it when there is none.
 #   xcrun notarytool store-credentials dexterity-notary \
 #       --apple-id you@example.com --team-id "$DEXTERITY_TEAM_ID"   # app-specific password, stored in Keychain
 #   brew install xcodegen gh
@@ -437,7 +438,7 @@ main() {
   [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" == "$BUILD" ]] || die "CFBundleVersion in the app is wrong"
 
   if (( DRY_RUN )); then
-    echo "==> Dry run: $TAG ($CHANNEL) built and checked in $APP. Stopped before notarization, signing and publishing."
+    echo "==> Dry run: $TAG ($CHANNEL) built and checked in $APP. Stopped before notarization, update signing and publishing."
     exit 0
   fi
 

@@ -19,5 +19,5 @@ A malicious pull request has nothing to steal in CI.
 The app is signed with the team's cloud-managed Developer ID certificate: Apple keeps its private key, and
 `release.sh` signs through the Apple account in Xcode on the Mac Mini (`-allowProvisioningUpdates`). Nothing to back
 up or move if the Mac breaks; a release needs a network connection and a signed-in Xcode, and whoever controls that
-Apple account can sign. The Sparkle private key and the notary password stay only in the Mac Mini's Keychain, releases
+Apple account can sign, and so can any program on the Mac Mini that uses the signed-in Xcode. The Sparkle private key and the notary password stay only in the Mac Mini's Keychain, releases
 still run only there, and CI still holds no secrets and no Apple account.

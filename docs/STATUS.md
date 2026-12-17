@@ -24,7 +24,8 @@ Done: `release.sh` signs with the team's cloud-managed Developer ID certificate 
 the private key. ADR-0028 amended (approved by Oleh). Xcode created the certificate in a trial export; it is valid until
 2028-01-16.
 Checked: a trial Release archive exported with the same options passed `verify_app_signatures` (app and Sparkle's parts);
-nothing was published; `./scripts/check.sh`; CI on the PR.
+nothing was published; `./scripts/check.sh`; Gemini
+cross-review; CI on PR #35.
 Left: `release.sh` itself has not run yet, not even `--dry-run`: its preflight needs the notary profile.
 
 ## 2026-12-17 — Touch fixtures from real fingers (branch `issue/4-touch-fixtures`)
