@@ -61,6 +61,18 @@ public final class RuleIndex: @unchecked Sendable {
         return nil
     }
 
+    /// Why `match` found no rule, for the touch visualizer (#54): the app in front is excluded, the rules
+    /// for the trigger work only in other apps, or there is none. No allocation, like `match`.
+    public func unmatched(_ trigger: Trigger, frontBundleID: String?) -> FireOutcome {
+        if let frontBundleID, excludedApps.contains(frontBundleID) { return .appExcluded }
+        var candidate: Trigger? = trigger
+        while let current = candidate {
+            if byTrigger[current]?.isEmpty == false { return .onlyInOtherApps }
+            candidate = current.lessSpecific
+        }
+        return .noRule
+    }
+
     public func activeTriggers(forModule moduleID: String) -> Set<Trigger> {
         activeTriggers.filter { $0.sourceModuleID == moduleID }
     }
