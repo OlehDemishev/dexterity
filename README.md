@@ -1,33 +1,138 @@
 # Dexterity
 
-Free, open-source gestures, keyboard power-ups and utilities for the Mac.
-Everything BetterTouchTool does, plus the menu bar utilities you would otherwise buy one by one —
-in one app, as modules you switch on and off.
+Dexterity is a free, open-source menu bar app for the Mac. It lets you bind trackpad gestures and keyboard
+shortcuts to actions: quit or hide an app, close, minimize or move a window, press keys, open an app or a
+link, run a script. It is an early public beta: it does a few things, and the rest comes in later betas
+(see [Not there yet](#not-there-yet)).
 
-**Status:** early development. Nothing to download yet; the first public beta comes with step 1 of the
-[roadmap](docs/plan/ROADMAP.md).
+## What it does today
 
-## What it will do
+You make **rules**: "When *this happens* in *these apps*, do *these actions*". Open **Rules…** from the
+menu bar icon to add, edit, duplicate or delete them. A rule can work everywhere, only in some apps, or
+everywhere except some apps.
 
-- **Trackpad and Magic Mouse:** taps, clicks, swipes, pinches with 1–5 fingers, corners and edges,
-  drawn shapes — each bound to any action, globally or per app.
-- **Keyboard:** shortcuts, remaps, Hyper key, tap-hold, layers, snippets.
-- **Windows and mouse:** snapping, layouts, Alt-Tab with previews, mouse buttons and scrolling.
-- **Automation:** the `dex` command line, a URL scheme, and an MCP server so you can ask Claude to set up
-  rules for you.
-- **Utilities:** keep awake, system monitor, per-app volume, clipboard history, screenshots and OCR,
-  uninstaller and more.
-- **Import** your settings from BetterTouchTool, Karabiner-Elements and Rectangle.
+**Triggers**
+
+- Trackpad taps with 2–5 fingers. A tap can be limited to a part of the trackpad: the upper or lower part,
+  or one of four quarters.
+- Trackpad swipes up, down, left or right with 3–5 fingers.
+- Trackpad pinches in or out with 2–5 fingers.
+- Keyboard shortcuts.
+
+Instead of picking a trigger from the list, you can press **Record** and just make the gesture or press the
+keys.
+
+**Actions**
+
+- Apps: quit, force quit or hide the front app; open an app; open a link.
+- Windows: close, minimize, or move the front window to a half, a quarter, the center, or make it fill the screen.
+- Keyboard: press a key combination.
+- System: Mission Control, lock screen, sleep display.
+- Scripts: run a shell command or an AppleScript.
+- Other: show a short text on screen, wait a few seconds before the next action.
+
+One rule can run several actions in a row. When a rule runs, its name appears briefly on screen.
+
+**Rules on first launch.** Dexterity starts with these rules, so you can see it work right away. Change or
+delete them in **Rules…**.
+
+| Rule | Trigger | Action | On? |
+| --- | --- | --- | --- |
+| Quit app | 4-finger tap | Quit the front app (never Finder) | on |
+| Close window | 4-finger swipe down | Close the front window | off |
+| Window left half | ⌃⌥← | Move the front window to the left half | on |
+| Window right half | ⌃⌥→ | Move the front window to the right half | on |
+| Maximize window | ⌃⌥Return | Make the front window fill the screen | on |
+| Center window | ⌃⌥C | Center the front window | on |
+
+"Quit app" quits normally, so an app still asks about unsaved changes. Dexterity never quits Finder or
+itself by a gesture.
+
+Rules are also plain JSON files (**Settings… → Rules → Open Config Folder**); changes you make there show
+up in the app right away. The rule editor warns you when a rule clashes with another rule, with a macOS
+trackpad gesture, or runs code.
+
+## Install
+
+1. Download the latest `Dexterity-v….zip` from the
+   [Releases page](https://github.com/OlehDemishev/dexterity/releases). Betas are tagged like
+   `v0.1.0-beta.N`. Each build is signed and notarized by Apple.
+2. Unzip it and move **Dexterity** to your **Applications** folder.
+3. Open it. A hand icon appears in the menu bar; there is no Dock icon.
+4. Grant Accessibility when macOS asks (see [Permissions](#permissions)).
+
+Requirements: macOS 14 Sonoma or newer. The app is a universal build for Apple silicon and Intel Macs;
+it is developed and tested on Apple silicon, and Intel has not been tested yet.
+
+### Updates
+
+Dexterity updates itself with [Sparkle](https://sparkle-project.org). Use **Check for Updates…** in the
+menu, or **Settings… → General → Updates**, where you can also turn automatic checks on or off and pick a
+channel:
+
+- **Stable**: finished releases only.
+- **Beta**: betas and every newer stable release.
+
+If you installed a beta, you are on the Beta channel until you switch. Switching never installs an older
+version; you get the next newer release. Every update and the update feed itself are signed, and an update
+is checked before it is unpacked.
+
+## Permissions
+
+| Permission | Why | Without it |
+| --- | --- | --- |
+| **Accessibility** | To see keyboard shortcuts, to press keys for you, and to move and minimize windows. | Keyboard shortcuts do nothing; "Press keys", "Close window", "Lock screen" and the window actions do not work. Trackpad gestures and the other actions still work. |
+| **Input Monitoring** | Not used yet. It is listed in Settings because later versions need it for mouse buttons and trackpad clicks. | Nothing changes today. |
+| **Automation** (per app) | Only if one of your rules runs an AppleScript that controls another app. macOS asks the first time. | That AppleScript fails. |
+
+On first launch Dexterity asks for Accessibility. Turn **Dexterity** on in
+**System Settings → Privacy & Security → Accessibility**; the keyboard starts working within a few seconds,
+no restart needed. The menu shows **Keyboard: active** or **Keyboard: needs Accessibility**, and
+**Settings… → Permissions** shows the status with buttons that open the right place in System Settings.
+
+To revoke a permission, turn Dexterity off (or remove it with **–**) in the same list in
+**System Settings → Privacy & Security**.
+
+Trackpad gestures need no permission.
+
+**Open at login.** Once Accessibility is granted, Dexterity turns on **Open Dexterity at login**, once.
+Turn it off in **Settings… → General** or in **System Settings → General → Login Items**; Dexterity
+never turns it back on.
 
 ## Privacy
 
-Dexterity needs Accessibility access to see your keyboard and move windows. It never stores, logs or sends
-key presses that are not part of your rules. It has no analytics and no server. Crash reports are only
-sent if you say yes, after you have seen exactly what is in them: after a crash, or with **Report a
-Problem…** in the menu, Dexterity shows the full text and can open a prefilled GitHub issue, which you
-then submit yourself. Read the code: it is all here.
+- **No analytics, no account, no server of our own.** Dexterity does not track how you use it.
+- **Keys.** Dexterity sees every key press to find your shortcuts. A key press that matches no rule is
+  never stored, logged or shown, not even in the menu's "Last gesture" line.
+- **What it keeps on your Mac**, in `~/Library/Application Support/Dexterity/`:
+  - `config.json` (settings), `modules/` (which features are on), `rules/` (your rules);
+  - `backups/`: a copy of a file before each change, up to 20 per file;
+  - `recordings/`: touch recordings, only when you make one (see below).
 
-## How to record a gesture for a bug report
+  The update channel and Sparkle's own settings are in the app's preferences (`app.dexterity`).
+- **What it reads, without changing:** your trackpad and Mission Control settings, to warn about clashing
+  gestures; and its own crash logs in `~/Library/Logs/DiagnosticReports`, to offer a report after a crash.
+- **What leaves your Mac:**
+  - An update check downloads one small file from GitHub Pages
+    (`olehdemishev.github.io/dexterity/appcast.xml`). GitHub sees your IP address and the Dexterity
+    version. No system profile is sent. An update itself downloads from GitHub Releases.
+  - A problem report leaves only if you send it yourself (next section).
+  - Your own rules can open links or run scripts; that is up to you.
+
+## Report a problem
+
+Choose **Report a Problem…** in the menu. After a crash Dexterity opens the same window once by itself,
+and the menu says **Dexterity quit unexpectedly last time. See the report…**.
+
+The window shows the full text of the report before anything happens. It holds only the Dexterity version,
+macOS version, Mac model, processor type, which features are on, and for a crash the technical crash
+details. Names, paths, identifiers, your rules, apps and keys are never in it. Add what happened if you
+like, then press **Open GitHub Issue…**: your browser opens a new public issue with that text. Nothing is
+posted until you press Submit on GitHub, and you can still edit it there. **Don't Send** closes the window.
+
+You can also [open an issue](https://github.com/OlehDemishev/dexterity/issues) directly.
+
+### How to record a gesture for a bug report
 
 If a gesture is not recognized, or fires when it should not, a touch recording shows exactly what the
 trackpad reported.
@@ -44,17 +149,55 @@ trackpad reported.
 A recording holds only finger numbers, their positions on the trackpad (0 to 1) and timestamps. It holds
 no keys, no text, no app names and nothing from your screen; open it in any text editor to see.
 
-## Updates
+## Good to know
 
-Dexterity updates itself with [Sparkle](https://sparkle-project.org). Choose the Stable or Beta channel in
-Settings → General. Every update is signed, and so is the update feed. A check downloads one file from
-GitHub Pages; no system profile or other data is sent.
+- **macOS gestures still happen.** Dexterity cannot block a macOS trackpad gesture. If a rule uses the
+  same gesture (for example a 4-finger swipe that macOS uses for App Exposé or Mission Control), both
+  happen. The rule editor warns you; pick another gesture or turn the macOS one off in System Settings.
+- **Secure Input.** While a password field is focused, or Terminal's Secure Keyboard Entry is on, macOS
+  hides keys from all apps like Dexterity, so keyboard shortcuts do not fire.
+- **Private framework.** Dexterity reads the trackpad through MultitouchSupport, a part of macOS that
+  Apple does not document. A macOS update can break gestures until Dexterity is updated. Keyboard
+  shortcuts do not depend on it.
+- **Gesture tuning.** If taps or swipes are missed or fire too easily, adjust the thresholds in
+  **Settings… → Gestures**. There is also an **Invert Y axis** switch in case up and down are swapped.
+  The menu's **Last gesture** line shows what Dexterity recognized.
+- **Pause and quit.** **Pause** in the menu stops all rules until you turn it off or Dexterity restarts;
+  the icon changes while paused. **Quit** is in the menu too. Single features can be switched off in
+  **Settings… → Modules**.
 
-## Requirements
+### Uninstall
 
-macOS 14 Sonoma or newer. Apple Silicon (Intel builds are provided on a best-effort basis).
+1. Turn off **Open Dexterity at login** in **Settings… → General**, then choose **Quit** in the menu.
+2. Move **Dexterity** from Applications to the Trash.
+3. Remove it from **System Settings → Privacy & Security → Accessibility** (select it, press **–**), and
+   from **Input Monitoring** if you granted that.
+4. Delete your rules and settings: the folder `~/Library/Application Support/Dexterity`, and the
+   preferences file `~/Library/Preferences/app.dexterity.plist`. Sparkle may also have left
+   `~/Library/Caches/app.dexterity`.
 
-## Build from source
+If Dexterity still shows up in **System Settings → General → Login Items**, remove it there.
+
+## Not there yet
+
+These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
+
+- Trackpad clicks, Force Click, corner and edge taps, rotate, drawn shapes; Magic Mouse gestures (not
+  tested yet).
+- Magic Trackpads connected while Dexterity runs are picked up only after the Mac wakes from sleep or
+  Dexterity restarts.
+- Keyboard remaps in the app, Hyper key, tap-hold, layers, snippets.
+- Window layouts, Alt-Tab, mouse buttons and scrolling.
+- A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
+  Rectangle.
+- Utilities such as keep awake, clipboard history and per-app volume.
+- Homebrew install, other languages than English.
+
+---
+
+## For developers
+
+### Build from source
 
 ```bash
 brew install xcodegen
@@ -63,15 +206,18 @@ make test                             # core tests
 make run                              # build and launch
 ```
 
-The Xcode project is generated from `project.yml` (`make project`). Architecture and contribution rules:
-[`CLAUDE.md`](CLAUDE.md). Decisions and their reasons: [`docs/adr`](docs/adr/README.md).
+Local builds are signed with your Apple Development certificate, so permissions survive rebuilds. Debug
+builds never check for updates. The Xcode project is generated from `project.yml` (`make project`); do not
+edit or commit it.
 
-## Contributing
+### Contributing
 
-Issues and pull requests are welcome. Please read `CLAUDE.md` first; every pull request must pass
-`./scripts/check.sh`. New gestures come with touch recordings (see `Kit/Tests/DexterityCoreTests/Fixtures/touches`).
+Issues and pull requests are welcome. Read [`CLAUDE.md`](CLAUDE.md) first: architecture, rules and
+commands. Every pull request must pass `./scripts/check.sh`. New gestures come with touch recordings in
+[`Kit/Tests/DexterityCoreTests/Fixtures/touches`](Kit/Tests/DexterityCoreTests/Fixtures/touches).
+Decisions and their reasons: [`docs/adr`](docs/adr/README.md).
 
-## Credits
+### Credits
 
 - Ideas and, where noted in file headers, adapted code from [Vorssaint](https://github.com/vorssaint/vorssaint-utils) (GPL-3.0).
 - The MultitouchSupport struct layout comes from the work of the MiddleClick and OpenMultitouchSupport projects.
