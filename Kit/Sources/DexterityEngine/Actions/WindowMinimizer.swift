@@ -17,7 +17,7 @@ import DexterityCore
 enum WindowMinimizer {
     /// Seconds an AX call may wait for the front app. Set on each element: the header says a timeout set
     /// on one element does not carry over to others (only the system-wide element sets it globally).
-    static let messagingTimeout: Float = 1.0
+    static let messagingTimeout: Float = AXHelpers.messagingTimeout
 
     static func minimizeFrontWindow() {
         var frontPID: pid_t?
@@ -35,13 +35,13 @@ enum WindowMinimizer {
             return
         }
         let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, messagingTimeout)
+        AXHelpers.setTimeout(app)
 
         var candidates: [AXUIElement] = []
         for attribute in [kAXFocusedWindowAttribute, kAXMainWindowAttribute] {
-            let (window, error) = copyElement(app, attribute)
+            let (window, error) = AXHelpers.copyElement(app, attribute)
             if let window {
-                AXUIElementSetMessagingTimeout(window, messagingTimeout)
+                AXHelpers.setTimeout(window)
                 candidates.append(window)
             } else if error != .noValue {
                 // noValue: the app has no such window. Anything else (cannotComplete: a hung app,
@@ -53,8 +53,8 @@ enum WindowMinimizer {
         let chosen = pickWindow(
             from: candidates,
             same: { CFEqual($0, $1) },
-            isFullScreen: { boolAttribute($0, "AXFullScreen") == true },
-            canMinimize: { isSettable($0, kAXMinimizedAttribute) }
+            isFullScreen: { AXHelpers.boolAttribute($0, "AXFullScreen") == true },
+            canMinimize: { AXHelpers.isSettable($0, kAXMinimizedAttribute) }
         )
         guard let window = chosen else {
             NSLog(candidates.isEmpty
@@ -102,28 +102,5 @@ enum WindowMinimizer {
             return
         }
         window.miniaturize(nil)
-    }
-
-    // MARK: - Accessibility helpers (actions queue)
-
-    private static func copyElement(_ parent: AXUIElement, _ attribute: String) -> (AXUIElement?, AXError) {
-        var value: CFTypeRef?
-        let error = AXUIElementCopyAttributeValue(parent, attribute as CFString, &value)
-        guard error == .success else { return (nil, error) }
-        guard let value, CFGetTypeID(value) == AXUIElementGetTypeID() else { return (nil, .noValue) }
-        return ((value as! AXUIElement), .success)
-    }
-
-    private static func boolAttribute(_ element: AXUIElement, _ attribute: String) -> Bool? {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success,
-              let number = value as? Bool
-        else { return nil }
-        return number
-    }
-
-    private static func isSettable(_ element: AXUIElement, _ attribute: String) -> Bool {
-        var settable = DarwinBoolean(false)
-        return AXUIElementIsAttributeSettable(element, attribute as CFString, &settable) == .success && settable.boolValue
     }
 }
