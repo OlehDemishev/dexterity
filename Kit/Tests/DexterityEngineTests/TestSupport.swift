@@ -124,6 +124,22 @@ final class FakeTrackpadModule: FakeModule, TouchSourceModule {
     /// Whether the engine asked for the recordable set to be armed (#5).
     private(set) var recordingTriggers = false
     func setTriggerRecording(_ active: Bool) { recordingTriggers = active }
+
+    /// The touch visualizer's feed the engine handed over (#54): nil when none, as the real module ignores
+    /// it while stopped.
+    private(set) var touchObserver: TouchObserving?
+    /// Every call, in order: true for a feed, false for nil.
+    private(set) var touchObserverCalls: [Bool] = []
+    func setTouchObserver(_ feed: TouchObserving?) {
+        touchObserverCalls.append(feed != nil)
+        touchObserver = isRunning ? feed : nil
+    }
+
+    /// A stopped module watches nothing, like the real one.
+    override func stop() {
+        super.stop()
+        touchObserver = nil
+    }
 }
 
 final class FakeKeyboardModule: FakeModule, KeyTapModule {

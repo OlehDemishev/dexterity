@@ -15,7 +15,7 @@ final class SecurityAuditTests: XCTestCase {
         case setRuleEnabled, setModuleEnabled, updateGestureSettings, setPaused, reloadConfig
         case startTouchRecording, stopTouchRecording, setLaunchAtLogin, startTriggerRecording
         case cancelTriggerRecording, getProblemReport, markCrashReportShown, listUnreadableRules
-        case deleteUnreadableRule, listWaitingRules, approveRules, listSystemLevels
+        case deleteUnreadableRule, listWaitingRules, approveRules, listSystemLevels, setTouchVisualizer
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -45,6 +45,7 @@ final class SecurityAuditTests: XCTestCase {
         case .listWaitingRules: return .listWaitingRules
         case .approveRules: return .approveRules
         case .listSystemLevels: return .listSystemLevels
+        case .setTouchVisualizer: return .setTouchVisualizer
         }
     }
 
@@ -75,7 +76,8 @@ final class SecurityAuditTests: XCTestCase {
             .listUnreadableRules,
             .deleteUnreadableRule(id: UnreadableRuleID(position: 0, contentHash: String(repeating: "0", count: 64))),
             .listWaitingRules,
-            .approveRules(fingerprints: [code.fingerprint.value]), .approveRules(fingerprints: [])
+            .approveRules(fingerprints: [code.fingerprint.value]), .approveRules(fingerprints: []),
+            .setTouchVisualizer(active: true), .setTouchVisualizer(active: false)
         ]
     }
 
@@ -85,7 +87,8 @@ final class SecurityAuditTests: XCTestCase {
     private let mcpFreeReads: Set<CaseName> = [.getStatus, .listRules, .listModules, .listSystemGestures, .listWaitingRules,
                                                .listSystemLevels]
     /// Only the user in the Rules window approves rules (ADR-0034): denied everywhere else, never "confirm".
-    private let uiOnly: Set<CaseName> = [.approveRules]
+    /// Live finger positions go to the Touch Visualizer window only (ADR-0037).
+    private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer]
 
     func testEveryCommandCaseHasASample() {
         XCTAssertEqual(Set(everyCommand.map(caseName)), Set(CaseName.allCases))

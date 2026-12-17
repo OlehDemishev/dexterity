@@ -79,6 +79,9 @@ protocol TouchSourceModule: DexterityModule {
     /// Arm every recordable trigger instead of only those with rules (#5). Called on the main thread;
     /// kept while the module is stopped, so a module started mid-recording arms the right set.
     func setTriggerRecording(_ active: Bool)
+    /// Sends touch visualizer updates to `feed`, or stops (nil) (#54, ADR-0037). Main thread. Ignored while
+    /// the module is stopped; the engine sets it again after a start.
+    func setTouchObserver(_ feed: TouchObserving?)
 }
 
 /// A module with a keyboard event tap whose state the engine shows in its status.
