@@ -309,6 +309,8 @@ public struct RuleFile: Codable, Hashable, Sendable {
         RuleFile(profile: "default", rules: [
             Rule(
                 name: "Quit app",
+                // Off: four fingers resting or tapping by accident would quit a new user's app (#11).
+                enabled: false,
                 trigger: .trackpadTap(fingers: 4),
                 exceptApps: ["com.apple.finder"],
                 actions: [.quitFrontApp]

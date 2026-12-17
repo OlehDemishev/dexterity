@@ -18,6 +18,14 @@
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
 
+## 2026-12-17 — Quit rule off for new users (branch `fix/quit-rule-off-by-default`)
+
+Done, decided by Oleh: the default "Quit app" rule (4-finger tap) is off on a new install, so nobody quits an app by
+accident. Existing rules files are not changed. Also decided: the beta ships with the README warning about untrusted rule
+files; confirming rules with code that were added outside the app comes before the first stable release (#38).
+Checked: a test that no rule that closes something or runs code is on by default; `./scripts/check.sh`; CI on the PR.
+Left: nothing.
+
 ## 2026-12-17 — User README (branch `docs/user-readme`)
 
 Done: the README is written for users: what works today, install, updates, permissions, privacy, reporting a problem, known
