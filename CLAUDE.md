@@ -17,7 +17,13 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
   the app's string catalog against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
   Must be green before a PR is opened and before it is merged.
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
-  so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`.
+  so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`. Xcode makes the development
+  provisioning profile the keychain group needs (ADR-0034). Without a team id, project.yml leaves the group
+  out (any build: Xcode, xcodebuild, make), and make passes no -allowProvisioning… flags.
+- Keychain probe (ADR-0034 proof, never shipped): build with
+  `'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEXTERITY_KEYCHAIN_PROBE'`, then run
+  `Dexterity.app/Contents/MacOS/Dexterity --keychain-probe roundtrip|store <test-account>`. It exits in
+  `DexterityApp.init`, before the engine: no event taps, no config folder. Only service `app.dexterity.keychain-probe`.
 - `scripts/split-touches.py list|split RECORDING …` — cut a "Record touches" file into one fixture per touch
   session (see `Kit/Tests/DexterityCoreTests/Fixtures/touches/README.md`).
 - `./scripts/release.sh beta` — signed + notarized beta, Sparkle-signed and added to the appcast. Mac Mini only.
@@ -37,11 +43,17 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             unreadable rules listed read-only, deletable (#26, ADR-0033)
   ProblemReport/            Report a Problem window (#10): shows the exact issue text, opens a prefilled link
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
+  KeychainProbe.swift       ADR-0034 proof, compiled only with DEXTERITY_KEYCHAIN_PROBE (never in a release)
+App/Resources/*.entitlements  Dexterity: + keychain group $(AppIdentifierPrefix)app.dexterity (needs a profile);
+                            DexterityNoTeam: without it, chosen when DEVELOPMENT_TEAM is empty (or by hand
+                            with DEXTERITY_ENTITLEMENTS)
 App/Resources/              Info.plist, Localizable.xcstrings (SwiftUI texts), InfoPlist.xcstrings (#41)
 Kit/                        Swift package
   Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
   Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested
     Model/                  Trigger (+ TapZone), Action, Rule, RuleIndex, config file types + migrations
+    Approvals/              which rules need an approval, RuleFingerprint (pinned canonical encoding v1),
+                            RuleApprovals (loaded vs unreadable) (ADR-0034)
     Commands/               Command, RiskLevel, Transport policy, CommandResult (ADR-0003, 0016)
     Editor/                 rule editor logic (ADR-0017): RuleDraft, validation, warnings, search,
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording),
@@ -62,7 +74,9 @@ Kit/                        Swift package
     Input/                  MultitouchSource (dlopen), KeyEventTap, HIDRemapController (ADR-0008):
                             hidutil off the main thread, a marker so a crash cannot leave remaps on (D5)
     Actions/                ActionExecutor + handlers, WindowManager
-    System/                 login item, permissions, other apps' preferences, crash logs (read-only)
+    System/                 login item, permissions, other apps' preferences, crash logs (read-only),
+                            RuleApprovalStore: keychain (team group, data protection keychain) + in-memory
+                            default for tests; in EngineDependencies, not used by the engine yet (#38)
   Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl, real fingers, replayed on every run
                             with the expected trigger and with every 3-5 finger trigger armed (ADR-0007)
   Tests/DexterityEngineTests/ engine + config store with fakes (EngineDependencies), temp folders only
@@ -116,6 +130,13 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 - TCC grants are tied to the signature: always sign local builds with the team certificate.
 - Log with `dexLog("…")` (Core/Log.swift), never `NSLog(text)`: NSLog's first argument is a format, and a `%@`
   from a rules file would crash the app. A test fails on any NSLog with interpolation (docs/SECURITY-AUDIT.md).
+- Rule approvals (ADR-0034) need the `keychain-access-groups` entitlement, which only a provisioning profile
+  grants: Xcode makes them with `-allowProvisioningUpdates` (wildcard development profile, 1 year; Developer ID
+  profile for app.dexterity, 18 years). macOS checks the profile at every launch: an expired one stops the app
+  from starting, so release.sh refuses an expired profile, a development profile (ProvisionedDevices) and one
+  for another app id, and warns 60 days ahead. A build signed with the
+  group but without a profile is killed at launch (exit 137); unsigned or no-team builds get -34018 and run.
+  Every keychain query names the group and `kSecUseDataProtectionKeychain`; tests never touch the real keychain.
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh
   refuses. The private key is in the Mac Mini Keychain only; never run `generate_keys` without the owner.
 - The skeleton was written without a compiler. Expect a first round of compile fixes (issue #1).

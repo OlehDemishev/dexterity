@@ -42,6 +42,7 @@ targets:
         excludes:
           - Info.plist
           - Dexterity.entitlements
+          - DexterityNoTeam.entitlements
       # Licence notices of bundled third-party code (Sparkle), shipped inside the app.
       - path: THIRD-PARTY-NOTICES.md
         buildPhase: resources
@@ -58,7 +59,14 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.dexterity
         PRODUCT_NAME: Dexterity
         INFOPLIST_FILE: App/Resources/Info.plist
-        CODE_SIGN_ENTITLEMENTS: App/Resources/Dexterity.entitlements
+        # The entitlements follow the team, wherever the project is built (Xcode, xcodebuild, make, release.sh):
+        # DEVELOPMENT_TEAM empty → DEXTERITY_ENTITLEMENTS_TEAM_NONE: no keychain group, so no profile is needed
+        # and the app is never killed at launch for a group nobody granted. Any team → no setting of that name →
+        # Dexterity.entitlements, with the group of rule approvals (ADR-0034), which needs a provisioning profile.
+        # DEXTERITY_ENTITLEMENTS chooses by hand. A release that lost the group fails verify_app_profile.
+        DEXTERITY_ENTITLEMENTS_TEAM_NONE: App/Resources/DexterityNoTeam.entitlements
+        DEXTERITY_ENTITLEMENTS_BY_TEAM: $(DEXTERITY_ENTITLEMENTS_TEAM_$(DEVELOPMENT_TEAM:default=NONE):default=App/Resources/Dexterity.entitlements)
+        CODE_SIGN_ENTITLEMENTS: $(DEXTERITY_ENTITLEMENTS:default=$(DEXTERITY_ENTITLEMENTS_BY_TEAM))
         # Local builds sign with your "Apple Development" certificate of the same team, so TCC grants
         # survive rebuilds. Releases are exported with "Developer ID Application" (scripts/release.sh).
         CODE_SIGN_STYLE: Automatic

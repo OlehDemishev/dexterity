@@ -5,21 +5,32 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- First beta v0.1.0-beta.22 is published; waiting for Oleh's check on the MacBook Air (#11)
+- #38 Confirm rules added outside the app: the approval store is done, next the engine and the Rules window
 
 **Next:**
-- #11 Close after the check on the MacBook Air
-- #38 Confirm rules with code that were added outside the app (before the first stable release)
+- #38 Waiting rules in the engine and the Rules window, with translations
 - #39 Remaining hardening from the security audit
+- Step 2 of the roadmap: the rest of the trackpad gestures
 
 **Needs Oleh:**
-- #11: download the beta on the MacBook Air and open it (no Gatekeeper warning expected)
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on v0.1.0-beta.22 (steps in PR #14)
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Store for rule approvals (branch `feat/rule-approval-store`)
+
+Done: first step of #38 (ADR-0034): the fingerprint of what a rule does, and a store for approvals in the team's data protection
+keychain group. `release.sh` refuses a build without a valid Developer ID profile. Builds without a team leave the group out.
+Xcode registered the app id and this Mac and made two profiles in the Apple account. Also: Oleh opened v0.1.0-beta.22 on the
+MacBook Air, #11 is closed.
+Checked: approvals can be written, read and deleted by a development build and by a notarized one; programs with another signature
+get an error; `./scripts/check.sh`; Gemini and orchestrator review (the first version of the release check accepted a development
+profile); CI on PR #48.
+Left: the engine does not ask yet. A build by another paid team is untested. Accessibility may have to be granted once more after
+the next local build.
 
 ## 2026-12-17 — Decision on rules from outside the app (branch `docs/adr-0034-confirm-outside-rules`)
 

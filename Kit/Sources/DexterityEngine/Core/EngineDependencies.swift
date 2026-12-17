@@ -33,6 +33,10 @@ struct EngineDependencies {
     var hidutil: HIDUtilRunning = NoHIDUtil()
     /// This boot of the Mac, to tell whether a remap marker is from an earlier one (security audit D5).
     var bootSession: () -> String? = BootSession.current
+    /// Approved fingerprints of rules that run code or press keys (ADR-0034). The default keeps them in memory,
+    /// so a test never reads or writes the real keychain; `live` uses the team's data protection keychain.
+    /// Not used by the engine yet (#38, step 2).
+    var ruleApprovals: RuleApprovalStoring = InMemoryRuleApprovalStore()
 
     static let live = EngineDependencies(
         makeModules: { [TrackpadModule(), KeyboardModule(), WindowsModule()] },
@@ -50,7 +54,8 @@ struct EngineDependencies {
         loginItem: SystemLoginItem(),
         crashLogs: DiagnosticReportsReader(),
         systemInfo: { SystemInfo.current() },
-        hidutil: SystemHIDUtil()
+        hidutil: SystemHIDUtil(),
+        ruleApprovals: KeychainRuleApprovalStore()
     )
 }
 

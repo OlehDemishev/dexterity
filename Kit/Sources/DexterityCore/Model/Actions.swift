@@ -53,10 +53,13 @@ public enum Action: Codable, Hashable, Sendable {
     /// A link other than a web page or a new mail counts too: `file:` opens programs and scripts
     /// (`.app`, `.command`), and other schemes hand their text to whatever app claims them.
     public var executesCode: Bool {
+        // No `default`: a new action does not compile until it says whether it runs code.
         switch self {
         case .runShell, .runAppleScript: return true
         case .openURL(let url): return !Self.opensOnlyAPage(url)
-        default: return false
+        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
+             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay:
+            return false
         }
     }
 

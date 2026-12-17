@@ -20,7 +20,9 @@
 #      the private key that matches the public key, the new build number is above everything in the appcast.
 #   3. ./scripts/check.sh, archive, export with Developer ID, verify the app, Sparkle.framework, Autoupdate
 #      and Updater.app (and the XPC services, when present) are signed with Developer ID of this team,
-#      a secure timestamp and the hardened runtime.
+#      a secure timestamp and the hardened runtime. The app must embed a provisioning profile of the team that
+#      grants the keychain group of rule approvals (ADR-0034) and is not expired, and be signed with that
+#      group; a profile that expires within 60 days is a warning (installed copies stop launching then).
 #   4. Notarize and staple, zip.
 #   5. gh-pages is fetched again; the published feed must be a regular file that verifies with our key.
 #      Then generate_appcast signs the zip and the appcast with the EdDSA key from the Keychain and adds one item (beta items get <sparkle:channel>beta</sparkle:channel>). The result
@@ -35,6 +37,9 @@
 #   Xcode → Settings → Apple Accounts: signed in to that team as its Account Holder. The archive needs an
 #   Apple Development certificate in the Keychain (as `make run` does). Developer ID needs none: the export
 #   uses the team's cloud-managed certificate, and Xcode creates it when there is none.
+#   Provisioning profiles (ADR-0034): Xcode makes them through the Apple account (-allowProvisioningUpdates):
+#   "Mac Team Provisioning Profile: *" for the archive and "Mac Team Direct Provisioning Profile:
+#   app.dexterity" (Developer ID, 18 years) for the export. Nothing to do by hand.
 #   xcrun notarytool store-credentials dexterity-notary \
 #       --apple-id you@example.com --team-id "$DEXTERITY_TEAM_ID"   # app-specific password, stored in Keychain
 #   brew install xcodegen gh
@@ -186,6 +191,110 @@ verify_app_signatures() {
       check_signature_text "$out" "$item" yes "$team" || return 1
     fi
   done
+}
+
+# --- The provisioning profile (ADR-0034) -----------------------------------------------------------
+# Rule approvals live in the team's keychain group, an entitlement that only a provisioning profile grants.
+# macOS checks the embedded profile at every launch: once it expires, the app no longer starts
+# (https://developer.apple.com/support/developer-id/). Developer ID profiles last 18 years.
+# The archive is signed with a development profile ("Mac Team Provisioning Profile: *", only the Macs in
+# ProvisionedDevices); the export must replace it with the Developer ID one ("Mac Team Direct Provisioning
+# Profile: app.dexterity", ProvisionsAllDevices true), or the app starts only on the Macs of the team.
+APP_ID_SUFFIX="app.dexterity"
+KEYCHAIN_GROUP_SUFFIX="app.dexterity"
+PROFILE_WARN_DAYS=60
+
+# Prints the plist inside a provisioning profile (a CMS-signed file).
+#   profile
+profile_plist() {
+  security cms -D -i "$1" 2>/dev/null || { echo "error: cannot read the provisioning profile $1" >&2; return 1; }
+}
+
+# A value of a plist at a PlistBuddy key path (e.g. ":Entitlements:keychain-access-groups"). PlistBuddy
+# behaves the same on every macOS; plutil's JSON output does not. Fails if the key does not exist.
+#   plist keypath
+plist_value() {
+  /usr/libexec/PlistBuddy -c "Print $2" "$1" 2>/dev/null
+}
+
+# Does a plist hold exactly this string at this key path, as the value or as an item of the array there?
+# Pure bash on PlistBuddy's listing: no `grep -q` behind a pipe, which `pipefail` can fail with SIGPIPE.
+#   plist keypath value
+plist_array_has() {
+  local listing line
+  listing="$(plist_value "$1" "$2")" || return 1
+  while IFS= read -r line; do
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    [[ "$line" == "$3" ]] && return 0
+  done <<<"$listing"
+  return 1
+}
+
+# Checks a decoded profile: our team, Developer ID for all devices (not a development profile), an app
+# id that covers ours, a keychain group that covers ours, and not expired. Warns when it expires within
+# PROFILE_WARN_DAYS. Prints the expiry date.
+#   profile_plist_file team now_epoch_seconds
+check_profile_plist() {
+  local plist="$1" team="$2" now="$3" group expires expires_at days
+  group="$team.$KEYCHAIN_GROUP_SUFFIX"
+  [[ -n "$team" ]] || { echo "error: no team id" >&2; return 1; }
+  [[ -f "$plist" ]] || { echo "error: no profile plist $plist" >&2; return 1; }
+  plist_array_has "$plist" :TeamIdentifier "$team" \
+    || { echo "error: the provisioning profile is not of team $team" >&2; return 1; }
+  if [[ "$(plist_value "$plist" :ProvisionsAllDevices || true)" != "true" ]] \
+     || plist_value "$plist" :ProvisionedDevices >/dev/null; then
+    echo "error: the provisioning profile is not a Developer ID profile for all Macs (a development profile?)" >&2
+    return 1
+  fi
+  if ! plist_array_has "$plist" :Entitlements:com.apple.application-identifier "$team.$APP_ID_SUFFIX" \
+     && ! plist_array_has "$plist" :Entitlements:com.apple.application-identifier "$team.*"; then
+    echo "error: the provisioning profile is for another app, not $team.$APP_ID_SUFFIX" >&2
+    return 1
+  fi
+  if ! plist_array_has "$plist" :Entitlements:keychain-access-groups "$group" \
+     && ! plist_array_has "$plist" :Entitlements:keychain-access-groups "$team.*"; then
+    echo "error: the provisioning profile does not grant the keychain group $group" >&2
+    return 1
+  fi
+  # The <date> text itself (always UTC, ISO 8601), the same on every macOS. `security cms` prints XML.
+  expires="$(xmllint --xpath "string(/plist/dict/key[.='ExpirationDate']/following-sibling::*[1][self::date])" "$plist" 2>/dev/null)" || true
+  [[ -n "$expires" ]] || { echo "error: the provisioning profile has no expiry date" >&2; return 1; }
+  expires_at="$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$expires" +%s 2>/dev/null)" \
+    || { echo "error: cannot read the profile's expiry date '$expires'" >&2; return 1; }
+  if (( expires_at <= now )); then
+    echo "error: the provisioning profile expired on $expires; the app would not launch" >&2
+    return 1
+  fi
+  days=$(( (expires_at - now) / 86400 ))
+  if (( days < PROFILE_WARN_DAYS )); then
+    echo "warning: the provisioning profile expires on $expires, in $days days. After that date installed copies" \
+      "no longer launch: release a build with a new profile before then (Xcode makes one on export)." >&2
+  fi
+  echo "$expires"
+}
+
+# The exported app must embed a Developer ID profile that grants our keychain group and is not expired,
+# and be signed with that group (ADR-0034). Its temp files live outside the app and are removed on every path.
+#   app team [now_epoch_seconds]
+verify_app_profile() {
+  local app="${1%/}" team="$2" now="${3:-$(date +%s)}" profile tmp status=0
+  profile="$app/Contents/embedded.provisionprofile"
+  [[ -f "$profile" ]] || { echo "error: $app embeds no provisioning profile" >&2; return 1; }
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/dexterity-profile.XXXXXX")" || { echo "error: cannot make a temp folder" >&2; return 1; }
+  if ! profile_plist "$profile" >"$tmp/profile.plist"; then
+    status=1
+  elif ! check_profile_plist "$tmp/profile.plist" "$team" "$now" >/dev/null; then
+    status=1
+  elif ! codesign -d --entitlements - --xml "$app" >"$tmp/entitlements.plist" 2>/dev/null; then
+    echo "error: cannot read the entitlements of $app" >&2
+    status=1
+  elif ! plist_array_has "$tmp/entitlements.plist" :keychain-access-groups "$team.$KEYCHAIN_GROUP_SUFFIX"; then
+    echo "error: $app is not signed with the keychain group $team.$KEYCHAIN_GROUP_SUFFIX" >&2
+    status=1
+  fi
+  rm -rf "$tmp"
+  return "$status"
 }
 
 # All sparkle:version values of an appcast, one per line.
@@ -674,7 +783,7 @@ main() {
   xcodebuild -project Dexterity.xcodeproj -scheme Dexterity -configuration Release \
     -archivePath "$BUILD_DIR/Dexterity.xcarchive" -clonedSourcePackagesDirPath "$PACKAGES" \
     CURRENT_PROJECT_VERSION="$BUILD" DEVELOPMENT_TEAM="$DEXTERITY_TEAM_ID" DEXTERITY_BUILD_CHANNEL="$CHANNEL" \
-    archive -quiet
+    -allowProvisioningUpdates archive -quiet
 
   echo "==> Export with Developer ID"
   # -allowProvisioningUpdates lets Xcode sign with the cloud-managed certificate: no local private key (ADR-0028).
@@ -691,6 +800,7 @@ main() {
 
   echo "==> Verify signatures and Info.plist"
   verify_app_signatures "$APP" "$DEXTERITY_TEAM_ID" || exit 1
+  verify_app_profile "$APP" "$DEXTERITY_TEAM_ID" || exit 1
   local plist="$APP/Contents/Info.plist"
   [[ "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$plist")" == "$PUBLIC_KEY" ]] || die "SUPublicEDKey in the app is wrong"
   [[ "$(/usr/libexec/PlistBuddy -c 'Print :DexterityBuildChannel' "$plist")" == "$CHANNEL" ]] || die "DexterityBuildChannel in the app is wrong"
