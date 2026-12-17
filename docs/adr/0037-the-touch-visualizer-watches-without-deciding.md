@@ -25,12 +25,30 @@ the level sliders are unchanged: the same frames give the same calls whether the
 (tested). What the engine did with a trigger comes from the engine's own decision (`Engine.fire` /
 `beginContinuous` with `explain`), not from a second reading of the rules: ran, paused, app excluded, rule
 only in other apps, no rule, waiting for approval, recorded as a trigger. A gesture only the check
-recognized gets its reason (no rule, rule off, waiting) from the rules on main.
+recognized, and one the engine found no rule for, gets its reason (no rule, rule off, waiting) from the
+rules on main, with the quarter the check saw: a tap fires for every zone once any rule uses its finger
+count, so "no rule" may really be a rule of that zone that is off or waits. Pause, an excluded app and
+rules only in other apps keep their place. A session's verdict is published once.
+
+**Ordinary pointing is not judged.** A one-finger touch whose only miss is landing far from the edge strips
+(more than twice the strip's width; any landing outside the strip when the device's size is unknown) gets
+no verdict: no row, nothing spoken (`TouchDiagnostics.isOrdinaryPointing`). Moving the pointer to a button
+must not push away the explanation the user just got. A finger near or in a strip still gets one. Two
+fingers that were nothing (most likely scrolling) are shown, but the next verdict takes their place in the
+list instead of pushing them down (`TouchVerdictHistory`, one entry per session).
+
+**One number per touch.** Session numbers go on for the life of the process: after sleep or a module
+restart the module's new check continues from the old one's count, so a number never names two touches
+(the cached reason, the list and the trail are keyed by it). When the feed stops while the window stays
+open, the cached reason is dropped and the window gets an update without fingers; its list stays. A device
+that goes away with fingers on it gets such an update too.
 
 **Live positions go to the app's window only.** `Command.setTouchVisualizer(active:)` has risk `read` and is
 allowed on the `ui` transport only, like approvals (`Command.isUIOnly`); every other transport is denied,
-even confirmed. The engine hands the module a feed only while the window wants it, the Mac is awake (sleep,
-screens off and a switched-away session take it back), the engine runs and the trackpad module runs. With
+even confirmed. The engine hands the module a feed only while the window wants it, the engine runs, the
+trackpad module runs, and none of three conditions holds: the Mac sleeps, the screens sleep, another user's
+session is in front. Each condition ends only with its own notification (a wake does not end another
+user's session; screens that wake do not end it either), so the feed never comes back while one holds. With
 no feed the input thread reads one optional per frame and nothing else: no timer, no hook, no allocation.
 
 **Newest only, at screen pace.** The input thread posts into a one-slot mailbox (`LatestValueMailbox`);
