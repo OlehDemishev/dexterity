@@ -349,3 +349,28 @@ private extension RuleFile {
         return copy
     }
 }
+
+// MARK: - Outside edits not reloaded yet (#26)
+
+extension ConfigFolderStoreTests {
+    func testHasChangedOnDiskSeesOnlyOtherWriters() throws {
+        let url = store.ruleFileURL("default")
+        XCTAssertFalse(store.hasChangedOnDisk(url), "nothing known, nothing there")
+        try writeText(#"{"rules": []}"#, to: url)
+        XCTAssertTrue(store.hasChangedOnDisk(url), "created by someone else")
+        try fm.removeItem(at: url)
+        _ = store.loadRules(profile: "default")
+        XCTAssertFalse(store.hasChangedOnDisk(url), "as written on first run")
+
+        store.save(RuleFile(profile: "default", rules: []))
+        XCTAssertFalse(store.hasChangedOnDisk(url), "our own write")
+
+        try writeText(#"{"rules": []}"#, to: url)
+        XCTAssertTrue(store.hasChangedOnDisk(url), "someone else's write, same meaning, other bytes")
+        _ = store.loadRules(profile: "default")
+        XCTAssertFalse(store.hasChangedOnDisk(url), "read again")
+
+        try fm.removeItem(at: url)
+        XCTAssertTrue(store.hasChangedOnDisk(url), "removed")
+    }
+}

@@ -252,6 +252,23 @@ public struct RuleFile: Codable, Hashable, Sendable {
         return result
     }
 
+    /// Removes the unreadable rule `id` names (#26), so the next save leaves it out of the file. Every
+    /// other rule, readable or not, keeps its place. Returns false, changing nothing, if no unreadable
+    /// rule is at that position with that content: the caller's list is out of date.
+    ///
+    /// Positions must be those of the file as last read or saved, as the engine keeps them
+    /// (`unreadableRulesAsSaved`).
+    @discardableResult
+    public mutating func removeUnreadableRule(_ id: UnreadableRuleID) -> Bool {
+        guard let index = unreadableRules.firstIndex(where: { $0.id == id }) else { return false }
+        let removed = unreadableRules.remove(at: index)
+        // The rules after it move up one place in the file.
+        for i in unreadableRules.indices where unreadableRules[i].position > removed.position {
+            unreadableRules[i].position -= 1
+        }
+        return true
+    }
+
     /// The unreadable rules as `encode` writes them: with the index each has in the saved file, in file
     /// order, without those that cannot be written back. Reading the saved file gives exactly these.
     public var unreadableRulesAsSaved: [UnreadableRule] {

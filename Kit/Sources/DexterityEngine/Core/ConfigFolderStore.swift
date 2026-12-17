@@ -14,6 +14,9 @@ public final class ConfigFolderStore {
     public private(set) var errors: [String] = []
 
     private var watchers: [DispatchSourceFileSystemObject] = []
+    /// Each file's bytes as this store last read or wrote them, so `hasChangedOnDisk` can tell an outside
+    /// edit that was not reloaded yet (the watcher waits, and ignores events just after our own write).
+    private var knownContents: [URL: Data] = [:]
     private var lastOwnWrite = Date.distantPast
     private let maxBackupsPerFile = 20
     /// File events this soon after our own write are ours, not someone else's.
@@ -103,6 +106,12 @@ public final class ConfigFolderStore {
             }
     }
 
+    /// True if `url` is not exactly what this store last read or wrote there: someone else changed,
+    /// removed or created it since. Reads the file.
+    public func hasChangedOnDisk(_ url: URL) -> Bool {
+        knownContents[url] != (try? Data(contentsOf: url))
+    }
+
     // MARK: - Watching
 
     /// Calls `onChange` (main thread, debounced) when someone else edits the files: a text editor,
@@ -141,6 +150,7 @@ public final class ConfigFolderStore {
         }
         do {
             var data = try Data(contentsOf: url)
+            knownContents[url] = data
             // The version is read with JSONDecoder, which only checks the parts it reads: JSONSerialization
             // rejects a whole file for one number it cannot hold (1e400), and that must only make the
             // rule holding it unreadable (#21). JSONSerialization runs only when a migration is due.
@@ -174,7 +184,9 @@ public final class ConfigFolderStore {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
             lastOwnWrite = now()
-            try encoder.encode(value).write(to: url, options: .atomic)
+            let data = try encoder.encode(value)
+            try data.write(to: url, options: .atomic)
+            knownContents[url] = data
         } catch {
             errors.append("Could not save \(url.lastPathComponent): \(error.localizedDescription)")
         }

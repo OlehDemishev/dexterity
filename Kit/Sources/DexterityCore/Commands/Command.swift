@@ -38,10 +38,18 @@ public enum Command: Codable, Hashable, Sendable {
     /// The crash written at `crashDate` (and every earlier one) was shown: never offer it again.
     case markCrashReportShown(crashDate: Date)
 
+    // Rules that could not be read (#26, ADR-0030, ADR-0033)
+    /// The rules in the active rules file that could not be read, each with its JSON exactly as it is in
+    /// the file. Answered with `CommandResult.unreadableRules`.
+    case listUnreadableRules
+    /// Removes one rule that could not be read from the rules file. Fails, changing nothing, if `id`
+    /// no longer names a rule in the file as it is now.
+    case deleteUnreadableRule(id: UnreadableRuleID)
+
     /// How dangerous the command is. Transports have a ceiling (ADR-0016).
     public var risk: RiskLevel {
         switch self {
-        case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport:
+        case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules:
             return .read
         case .runRule:
             return .run
@@ -51,7 +59,8 @@ public enum Command: Codable, Hashable, Sendable {
             return rule.executesCode ? .execute : .modify
         case .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings,
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
-             .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown:
+             .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
+             .deleteUnreadableRule:
             return .modify
         }
     }
@@ -81,6 +90,20 @@ public enum Command: Codable, Hashable, Sendable {
             return "Read the problem report: Dexterity and macOS versions, Mac model, modules on, "
                 + "the last crash (time, exception, stack) and the newest touch recording's file name"
         case .markCrashReportShown: return "Do not offer the last crash report again"
+        case .listUnreadableRules:
+            return "Read the rules that could not be read, with their JSON as written in the rules file "
+                + "(it may hold scripts and text you typed)"
+        case .deleteUnreadableRule(let id):
+            return "Delete rule \(id.position + 1), which could not be read, from the rules file"
+        }
+    }
+
+    /// Rules that could not be read are for the user to see and fix in the Rules window (ADR-0033):
+    /// their JSON is unchecked text from the file, which the status never shows (ADR-0030).
+    public var isUnreadableRuleAccess: Bool {
+        switch self {
+        case .listUnreadableRules, .deleteUnreadableRule: return true
+        default: return false
         }
     }
 
@@ -133,11 +156,15 @@ public enum Transport: String, Codable, Sendable {
             if case .startTriggerRecording = command { return .deny }
             // Nor problem reports: the user reads them first, then decides where they go (ADR-0015).
             if command.isProblemReport { return .deny }
+            // Nor rules that could not be read: their JSON is for the user's eyes (ADR-0033).
+            if command.isUnreadableRuleAccess { return .deny }
             return risk <= .modify ? .allow : .deny
         case .mcp:
             // A problem report read over MCP leaves the Mac for the AI service: only with the user's yes,
             // although reading is otherwise free (ADR-0015).
             if command.isProblemReport { return .confirm }
+            // The JSON of an unreadable rule would leave the Mac too: only with the user's yes (ADR-0033).
+            if command.isUnreadableRuleAccess { return .confirm }
             // Reading is free; anything that changes or runs needs the user's yes.
             return risk == .read ? .allow : .confirm
         }
@@ -237,6 +264,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     /// Everything in here may leave the Mac on a confirmed MCP call: the report's fields, the crash's
     /// time (`CrashDetails.date`, used to mark it shown) and that file name (ADR-0031).
     case problemReport(ProblemReport, latestTouchRecording: String?)
+    /// `listUnreadableRules`: in file order, with their JSON (ADR-0033).
+    case unreadableRules([UnreadableRule])
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)
     case denied(reason: String)

@@ -9,6 +9,8 @@ import DexterityEngine
 final class AppModel: ObservableObject {
     @Published private(set) var status = EngineStatus()
     @Published private(set) var rules: [Rule] = []
+    /// Rules in the file that could not be read, with their JSON (#26). For the Rules window only.
+    @Published private(set) var unreadableRules: [UnreadableRule] = []
     @Published private(set) var modules: [ModuleInfo] = []
     @Published private(set) var gestures = GestureSettings()
     @Published var message: String?
@@ -72,6 +74,13 @@ final class AppModel: ObservableObject {
     func refreshLists() {
         if case .rules(let list) = engine.execute(.listRules, from: .ui) { rules = list }
         if case .modules(let list) = engine.execute(.listModules, from: .ui) { modules = list }
+        // Asked only while the status lists some or the window still shows some, so a status change
+        // (every gesture) costs nothing when every rule could be read.
+        if !status.unreadableRules.isEmpty || !unreadableRules.isEmpty,
+           case .unreadableRules(let list) = engine.execute(.listUnreadableRules, from: .ui),
+           list != unreadableRules {
+            unreadableRules = list
+        }
         gestures = engine.settings.gestures
     }
 
@@ -103,5 +112,9 @@ final class AppModel: ObservableObject {
 
     func openRulesFile() {
         NSWorkspace.shared.open(engine.store.ruleFileURL(engine.settings.activeProfile))
+    }
+
+    func revealRulesFile() {
+        NSWorkspace.shared.activateFileViewerSelecting([engine.store.ruleFileURL(engine.settings.activeProfile)])
     }
 }

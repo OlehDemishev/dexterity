@@ -23,15 +23,9 @@ struct RulesWindow: View {
             }
         }
         .frame(minWidth: 760, minHeight: 480)
-        .onAppear {
-            // Every time the window opens, so apps installed meanwhile show up.
-            editor.apps.scan(extraBundleIDs: AppCatalog.bundleIDs(in: editor.session.rules))
-            // Trackpad settings may have changed since the window was last open (#7).
-            editor.refreshSystemGestures()
-            NSApp.activate(ignoringOtherApps: true)
-        }
-        // The editor no longer needs the recording: stop it so the trackpad and keys work as usual.
-        .onDisappear { editor.cancelRecording(silently: true) }
+        // Opening (rescan apps, read system gestures) and closing (stop a recording) are read from the
+        // NSWindow, not from onAppear and onDisappear (#31).
+        .background(WindowFinder { editor.attachWindow($0) })
         .onChange(of: editor.selection) { editor.cancelRecording(silently: true) }
         // Inactive app or minimized window: a forgotten recording must not take another app's key.
         .onChange(of: controlActiveState) {
@@ -40,7 +34,10 @@ struct RulesWindow: View {
     }
 
     @ViewBuilder private var detail: some View {
-        if let id = editor.selection, editor.draft(id) != nil {
+        if let id = editor.unreadableSelection, let rule = editor.unreadableRule(id) {
+            UnreadableRuleDetail(rule: rule)
+                .id(id)
+        } else if let id = editor.selection, editor.draft(id) != nil {
             RuleDetailView(ruleID: id)
                 .id(id)
         } else {
@@ -75,25 +72,68 @@ private struct FailureBanner: View {
     }
 }
 
-/// The list of rules. Rows read "When … in … do …".
+/// One row of the list: a rule, or a rule that could not be read (#26).
+private enum ListItem: Hashable {
+    case rule(UUID)
+    case unreadable(UnreadableRuleID)
+}
+
+/// The list of rules. Rows read "When … in … do …". Rules that could not be read come last, greyed out.
 private struct RuleList: View {
     @EnvironmentObject var editor: RuleEditorModel
     @State private var confirmDelete: UUID?
+    @State private var confirmDeleteUnreadable: UnreadableRuleID?
+
+    /// One selection for both kinds of rows.
+    private var selection: Binding<ListItem?> {
+        Binding(
+            get: {
+                if let id = editor.unreadableSelection { return .unreadable(id) }
+                return editor.selection.map(ListItem.rule)
+            },
+            set: { item in
+                switch item {
+                case .rule(let id): editor.selection = id
+                case .unreadable(let id): editor.unreadableSelection = id
+                case nil:
+                    editor.selection = nil
+                    editor.unreadableSelection = nil
+                }
+            }
+        )
+    }
 
     var body: some View {
-        List(selection: $editor.selection) {
+        List(selection: selection) {
             ForEach(editor.session.rows) { row in
                 RuleRow(row: row)
-                    .tag(row.id)
+                    .tag(ListItem.rule(row.id))
                     .contextMenu {
                         Button("Duplicate") { editor.duplicate(row.id) }
                         Divider()
                         Button("Delete…", role: .destructive) { confirmDelete = row.id }
                     }
             }
+            if !editor.unreadableRules.isEmpty {
+                Section {
+                    ForEach(editor.unreadableRules, id: \.id) { rule in
+                        UnreadableRuleRow(rule: rule)
+                            .tag(ListItem.unreadable(rule.id))
+                            .contextMenu {
+                                Button("Delete…", role: .destructive) { confirmDeleteUnreadable = rule.id }
+                            }
+                    }
+                } header: {
+                    UnreadableSectionHeader(count: editor.unreadableRules.count)
+                }
+            }
         }
         .onDeleteCommand {
-            if let id = editor.selection { confirmDelete = id }
+            if let id = editor.unreadableSelection {
+                confirmDeleteUnreadable = id
+            } else if let id = editor.selection {
+                confirmDelete = id
+            }
         }
         .toolbar {
             ToolbarItem {
@@ -107,6 +147,7 @@ private struct RuleList: View {
             }
         }
         .confirmDeleteRule(id: $confirmDelete)
+        .confirmDeleteUnreadableRule(id: $confirmDeleteUnreadable)
     }
 }
 

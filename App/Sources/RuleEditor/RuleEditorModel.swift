@@ -7,7 +7,17 @@ import DexterityCore
 /// (DexterityCore). Every change to saved rules is a command sent through `AppModel.run` (ADR-0003).
 final class RuleEditorModel: ObservableObject {
     @Published private(set) var session: RuleEditorSession
-    @Published var selection: UUID?
+    /// The selected rule. Selecting one clears `unreadableSelection`: one thing is selected at a time.
+    @Published var selection: UUID? {
+        didSet { if selection != nil { unreadableSelection = nil } }
+    }
+    /// Rules in the file that could not be read (#26), in file order. Listed below the others, read-only.
+    @Published private(set) var unreadableRules: [UnreadableRule] = []
+    /// The selected rule that could not be read. Follows the rule when the list changes, or clears
+    /// (`UnreadableRuleDisplay.follow`); never jumps to another rule.
+    @Published var unreadableSelection: UnreadableRuleID? {
+        didSet { if unreadableSelection != nil { selection = nil } }
+    }
     /// What a trigger recording in progress is for. nil when not recording.
     @Published private(set) var recording: RuleEditorSession.RecordingTarget?
     @Published private(set) var recordingStarted = Date()
@@ -22,6 +32,10 @@ final class RuleEditorModel: ObservableObject {
     private var windowActive = true
 
     let apps = InstalledApps()
+    /// The Rules window's NSWindow (#31): opening it rescans apps, closing it stops a recording.
+    private let windowTracker = SceneWindowTracker()
+    /// The JSON shown for each unreadable rule, built once per list.
+    private var jsonCache: [UnreadableRuleID: UnreadableRuleDisplay.JSONText] = [:]
 
     private unowned let app: AppModel
     private var cancellables: Set<AnyCancellable> = []
@@ -38,8 +52,68 @@ final class RuleEditorModel: ObservableObject {
                 self.apps.resolve(AppCatalog.bundleIDs(in: rules))
             }
             .store(in: &cancellables)
+        app.$unreadableRules
+            .sink { [weak self] rules in self?.unreadableRulesChanged(rules) }
+            .store(in: &cancellables)
         app.onTriggerRecordingFinished = { [weak self] outcome in
             self?.recordingFinished(outcome)
+        }
+        windowTracker.onOpen = { [weak self] in self?.windowOpened() }
+        // The editor no longer needs the recording: stop it so the trackpad and keys work as usual.
+        // Drafts stay: they live as long as the app.
+        windowTracker.onClose = { [weak self] in self?.cancelRecording(silently: true) }
+    }
+
+    // MARK: - Window (#31)
+
+    /// The Rules window's NSWindow, once it has one.
+    func attachWindow(_ window: NSWindow) {
+        windowTracker.attach(window)
+    }
+
+    /// Every time the window opens, however it was opened.
+    private func windowOpened() {
+        // Apps installed meanwhile show up.
+        apps.scan(extraBundleIDs: AppCatalog.bundleIDs(in: session.rules))
+        // Trackpad settings may have changed since the window was last open (#7).
+        refreshSystemGestures()
+    }
+
+    // MARK: - Rules that could not be read (#26)
+
+    private func unreadableRulesChanged(_ rules: [UnreadableRule]) {
+        jsonCache = [:]
+        let selected = UnreadableRuleDisplay.follow(unreadableSelection, in: rules)
+        unreadableRules = rules
+        if selected != unreadableSelection { unreadableSelection = selected }
+    }
+
+    func unreadableRule(_ id: UnreadableRuleID) -> UnreadableRule? {
+        unreadableRules.first { $0.id == id }
+    }
+
+    /// The JSON to show, cut if huge. nil if the file's JSON could not be kept.
+    func json(_ rule: UnreadableRule) -> UnreadableRuleDisplay.JSONText? {
+        if let cached = jsonCache[rule.id] { return cached }
+        let text = UnreadableRuleDisplay.json(rule)
+        jsonCache[rule.id] = text
+        return text
+    }
+
+    /// Selects the first rule that could not be read (the menu's "Show…").
+    func selectFirstUnreadable() {
+        if let first = unreadableRules.first { unreadableSelection = first.id }
+    }
+
+    /// Removes the rule from the rules file (`deleteUnreadableRule`). If the file changed since the list
+    /// was read, nothing is deleted and the window says so; the list is then up to date.
+    func deleteUnreadable(_ id: UnreadableRuleID) {
+        let index = unreadableRules.firstIndex { $0.id == id }
+        let wasSelected = unreadableSelection == id
+        guard report(app.run(.deleteUnreadableRule(id: id)), doing: "Could not delete the rule") else { return }
+        // Select the next one in its place, if any, as deleting a rule does.
+        if wasSelected, let index, !unreadableRules.isEmpty {
+            unreadableSelection = unreadableRules[min(index, unreadableRules.count - 1)].id
         }
     }
 

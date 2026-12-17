@@ -1,0 +1,182 @@
+import AppKit
+import SwiftUI
+import DexterityCore
+
+// Rules that could not be read (#26, ADR-0030): listed below the other rules, greyed out, read-only.
+// They are off and kept in the file; the user fixes them in the file or deletes them here.
+
+/// "Could not be read" above the rows, with what that means.
+struct UnreadableSectionHeader: View {
+    let count: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Label("Could not be read", systemImage: "exclamationmark.triangle")
+                .foregroundStyle(.orange)
+            Text(count == 1
+                 ? "This rule is off. It stays in the rules file as it is."
+                 : "These rules are off. They stay in the rules file as they are.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .textCase(nil)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct UnreadableRuleRow: View {
+    let rule: UnreadableRule
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(UnreadableRuleDisplay.title(rule))
+                .font(.headline)
+                .lineLimit(1)
+            Text(rule.reason)
+                .font(.callout)
+                .lineLimit(2)
+        }
+        .foregroundStyle(.secondary)
+        .padding(.vertical, 3)
+        .opacity(0.75)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(UnreadableRuleDisplay.title(rule)), could not be read, off")
+        .accessibilityValue(rule.reason)
+        .help("Off: this rule could not be read")
+    }
+}
+
+/// The right side for a rule that could not be read: why, its JSON, and what the user can do.
+struct UnreadableRuleDetail: View {
+    @EnvironmentObject var editor: RuleEditorModel
+    @EnvironmentObject var model: AppModel
+    let rule: UnreadableRule
+
+    @State private var confirmDelete: UnreadableRuleID?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.title2)
+                    .foregroundStyle(.orange)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("This rule could not be read")
+                        .font(.headline)
+                    Text("It is off. Dexterity keeps it in the rules file exactly as it is, so a newer version can still read it. To use it, fix it in the rules file: it moves up to your rules as soon as it can be read. Or delete it.")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+
+            LabeledContent("Problem") {
+                Text(rule.reason)
+                    .textSelection(.enabled)
+            }
+
+            json
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            Divider()
+            HStack {
+                Button("Show in Finder") { model.revealRulesFile() }
+                    .help("Show the rules file in Finder")
+                Button("Open Rules File") { model.openRulesFile() }
+                    .help("Open the rules file in your default app for JSON")
+                Spacer()
+                Button("Delete…", role: .destructive) { confirmDelete = rule.id }
+                    .help("Remove this rule from the rules file")
+            }
+        }
+        .padding(16)
+        .navigationTitle(UnreadableRuleDisplay.title(rule))
+        .navigationSubtitle("Could not be read")
+        .confirmDeleteUnreadableRule(id: $confirmDelete)
+    }
+
+    @ViewBuilder private var json: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("JSON in the rules file").font(.subheadline.weight(.semibold))
+            if let shown = editor.json(rule) {
+                ReadOnlyTextView(text: shown.text)
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
+                    .accessibilityLabel("JSON of the rule")
+                if shown.isCut {
+                    Text("Only the first \(shown.text.count.formatted()) of \(shown.totalCharacters.formatted()) characters are shown. The whole rule is kept in the file.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                Text("It holds a number too large to keep, so it will be left out the next time the rules file is saved. The backup taken before that save still has it.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// Selectable, not editable, monospaced, scrolls both ways. An NSTextView, so a long text does not
+/// stutter the way a SwiftUI `Text` of the same size would.
+private struct ReadOnlyTextView: NSViewRepresentable {
+    let text: String
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scroll = NSTextView.scrollableTextView()
+        scroll.hasHorizontalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.borderType = .noBorder
+        guard let view = scroll.documentView as? NSTextView else { return scroll }
+        view.isEditable = false
+        view.isSelectable = true
+        view.isRichText = false
+        view.usesFindBar = true
+        view.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize + 1, weight: .regular)
+        view.textColor = .textColor
+        view.backgroundColor = .textBackgroundColor
+        view.textContainerInset = NSSize(width: 6, height: 6)
+        // No wrapping: lines scroll sideways like in a code editor.
+        view.isHorizontallyResizable = true
+        view.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        view.textContainer?.widthTracksTextView = false
+        view.textContainer?.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude,
+                                                   height: CGFloat.greatestFiniteMagnitude)
+        view.string = text
+        return scroll
+    }
+
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        guard let view = scroll.documentView as? NSTextView, view.string != text else { return }
+        view.string = text
+    }
+}
+
+extension View {
+    /// "Delete this rule?" for a rule that could not be read.
+    func confirmDeleteUnreadableRule(id: Binding<UnreadableRuleID?>) -> some View {
+        modifier(ConfirmDeleteUnreadableRule(id: id))
+    }
+}
+
+private struct ConfirmDeleteUnreadableRule: ViewModifier {
+    @EnvironmentObject var editor: RuleEditorModel
+    @Binding var id: UnreadableRuleID?
+
+    func body(content: Content) -> some View {
+        let title = id.flatMap { editor.unreadableRule($0) }.map(UnreadableRuleDisplay.title) ?? "this rule"
+        content.confirmationDialog(
+            "Delete \(title)?",
+            isPresented: Binding(get: { id != nil }, set: { if !$0 { id = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) {
+                if let id { editor.deleteUnreadable(id) }
+                id = nil
+            }
+        } message: {
+            Text("It is removed from the rules file. A backup of the file is kept in the config folder.")
+        }
+    }
+}

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// A rule in a rules file that this version cannot read: an unknown trigger, action or tap zone, a typo,
@@ -6,7 +7,7 @@ import Foundation
 /// It is never run: it is not in `RuleFile.rules`, so neither the rule index nor any transport sees it.
 /// Its JSON is kept as it was and written back when the file is saved, so nothing is lost and the rule
 /// works again once a version that understands it reads the file.
-public struct UnreadableRule: Hashable, Sendable {
+public struct UnreadableRule: Codable, Hashable, Sendable {
     /// Index in the file's `rules` array: where it was read, or, after a save, where it was written
     /// (`RuleFile.unreadableRulesAsSaved`). Saving puts the rule back at this index, or after the last
     /// rule if the file now has fewer rules.
@@ -27,6 +28,46 @@ public struct UnreadableRule: Hashable, Sendable {
         self.name = name
         self.reason = reason
         self.json = json
+    }
+
+    private enum CodingKeys: String, CodingKey { case position, name, reason, json }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        position = try c.decode(Int.self, forKey: .position)
+        name = try c.decodeIfPresent(String.self, forKey: .name)
+        reason = try c.decode(String.self, forKey: .reason)
+        // A rule that is JSON `null` stays `.null`; only a missing key means "not kept".
+        json = c.contains(.json) ? try c.decode(RawJSON.self, forKey: .json) : nil
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(position, forKey: .position)
+        try c.encodeIfPresent(name, forKey: .name)
+        try c.encode(reason, forKey: .reason)
+        if let json { try c.encode(json, forKey: .json) }
+    }
+
+    /// Which unreadable rule a command means (#26). Such a rule may have no id, a broken one, or the
+    /// same content as another, so it is named by where it is in the file plus a hash of its content.
+    /// A command with an identity that no longer matches the file fails instead of guessing.
+    public var id: UnreadableRuleID {
+        UnreadableRuleID(position: position, contentHash: Self.contentHash(of: json))
+    }
+
+    /// `contentHash` of every rule whose JSON was not kept: it says nothing about the content.
+    public static let notKeptHash = "not-kept"
+
+    /// SHA-256 of the rule's JSON with sorted keys, in hex; a fixed word for a rule whose JSON was not
+    /// kept. The same in every process, unlike `Hasher`, so the CLI can send it back.
+    public static func contentHash(of json: RawJSON?) -> String {
+        guard let json else { return notKeptHash }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        // Encoding a RawJSON cannot fail: it holds only values JSON can hold.
+        let data = (try? encoder.encode(json)) ?? Data()
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
     /// One line for the status and the rule editor:
@@ -98,6 +139,18 @@ public struct UnreadableRule: Hashable, Sendable {
                 if result.isEmpty || part.hasPrefix("[") { result += part } else { result += "." + part }
             }
         return text.isEmpty ? what : "\(text): \(what)"
+    }
+}
+
+/// Names one unreadable rule in the rules file as it is now (#26): its index in the file's `rules`
+/// array and `UnreadableRule.contentHash(of:)` of its JSON.
+public struct UnreadableRuleID: Codable, Hashable, Sendable {
+    public var position: Int
+    public var contentHash: String
+
+    public init(position: Int, contentHash: String) {
+        self.position = position
+        self.contentHash = contentHash
     }
 }
 
