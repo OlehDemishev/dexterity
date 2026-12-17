@@ -42,6 +42,12 @@
 	<string>%@: als Auslöser einer Regel aufgenommen.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; enthält eine zu große Zahl, die beim Sichern der Datei weggelassen wird</string>
+	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
+	<string>Ein Finger hat sich mehr als %.1f mm bewegt, zu weit für ein Tippen mit einem oder zwei Fingern.</string>
+	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>
+	<string>Ein Finger hat sich mehr als %@ des Trackpads bewegt, zu weit für ein Tippen mit einem oder zwei Fingern.</string>
+	<key>A finger only came near the trackpad and never pressed on it.</key>
+	<string>Ein Finger kam dem Trackpad nur nahe und lag nie darauf auf.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Ein zweiter Finger hat berührt, daher war es kein Streichen am Rand.</string>
 	<key>A slide along an edge needs exactly one action: Adjust level.</key>
@@ -168,6 +174,8 @@
 	<string>Diese Regel gibt es nicht</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Kein Trackpad und keine Magic Mouse verbunden.</string>
+	<key>Nothing recognized: the finger did not make a tap.</key>
+	<string>Nichts erkannt: Der Finger hat nicht getippt.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
 	<string>Nichts erkannt: Der Finger hat kein Streichen am Rand begonnen.</string>
 	<key>Only finished releases.</key>
@@ -226,6 +234,8 @@
 	<string>Entlang des linken Rands streichen</string>
 	<key>Slide along the right edge</key>
 	<string>Entlang des rechten Rands streichen</string>
+	<key>Smart zoom</key>
+	<string>Intelligentes Zoomen</string>
 	<key>Space</key>
 	<string>Leertaste</string>
 	<key>Stable</key>
@@ -242,6 +252,8 @@
 	<string>Systembefehl</string>
 	<key>Tap</key>
 	<string>Tippen</string>
+	<key>Tap to click</key>
+	<string>Klicken durch Tippen</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Diese Regel steht nicht mehr so in der Regeldatei, daher wurde nichts gelöscht. Bitte die Liste prüfen und erneut versuchen.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -250,6 +262,8 @@
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ läuft nicht, daher werden keine Berührungen gelesen.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten.</string>
+	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
+	<string>Die Berührung war größer als ein Finger, etwa eine Handfläche, daher war es kein Tippen.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert; Zusammen- oder Auseinanderziehen braucht %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
@@ -278,6 +292,8 @@
 	<string>Der letzte Finger kam mehr als %.2f s nach dem ersten. Beim Tippen müssen alle Finger in dieser Zeit aufsetzen und abheben.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Regeldatei wurde auf dem Volume geändert, daher wurde nichts gelöscht. Die Liste zeigt jetzt den aktuellen Stand der Datei. Bitte prüfen und erneut versuchen.</string>
+	<key>The trackpad was clicked, so it was not a tap.</key>
+	<string>Das Trackpad wurde geklickt, daher war es kein Tippen.</string>
 	<key>There is no sound output.</key>
 	<string>Es gibt keine Tonausgabe.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
@@ -286,6 +302,8 @@
 	<string>Diese Taste hat kein ⌘, ⌃ oder ⌥: Wo die Regel gilt, lässt sie sich nicht mehr tippen.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Diese Regel führt Code mit den Rechten des Benutzers aus. Nur vertrauenswürdigen Code verwenden.</string>
+	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
+	<string>Diese Berührung sagt nicht, ob die Finger auflagen oder das Trackpad geklickt wurde, daher kann sie kein Tippen mit einem oder zwei Fingern sein.</string>
 	<key>Three-finger drag</key>
 	<string>Mit drei Fingern bewegen</string>
 	<key>Top half</key>
@@ -350,18 +368,28 @@
 	<string>jeder App außer %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>Apps wie Safari blättern eine Seite zurück oder vor</string>
+	<key>bottom edge</key>
+	<string>unterer Rand</string>
+	<key>bottom left corner</key>
+	<string>Ecke unten links</string>
 	<key>bottom left quarter</key>
 	<string>Viertel unten links</string>
+	<key>bottom right corner</key>
+	<string>Ecke unten rechts</string>
 	<key>bottom right quarter</key>
 	<string>Viertel unten rechts</string>
 	<key>brightness volume sound display slider edge</key>
 	<string>Helligkeit Lautstärke Ton Display Regler Rand</string>
+	<key>click</key>
+	<string>klicken</string>
 	<key>close exit front</key>
 	<string>schließen beenden vorne aktiv</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json: activeProfile ist kein gültiger Profilname, daher werden die Regeln von „%1$@“ verwendet. Ein Name darf nicht leer sein, keine Leerzeichen am Anfang oder Ende und kein /, \ oder : enthalten, nicht mit einem Punkt beginnen und höchstens %2$lld Byte lang sein.</string>
 	<key>delay pause seconds</key>
 	<string>verzögerung pause sekunden</string>
+	<key>double twice</key>
+	<string>doppelt zweimal doppeltippen</string>
 	<key>down</key>
 	<string>unten abwärts</string>
 	<key>edge slider brightness volume sound display</key>
@@ -382,10 +410,14 @@
 	<string>starten programm anwendung</string>
 	<key>left</key>
 	<string>links</string>
+	<key>left edge</key>
+	<string>linker Rand</string>
 	<key>lower part</key>
 	<string>unterer Bereich</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS kann die Lautstärke dieser Tonausgabe nicht ändern.</string>
+	<key>macOS clicks where the pointer is</key>
+	<string>macOS klickt dort, wo der Zeiger ist</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS schlägt das Wort unter dem Zeiger nach</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
@@ -402,6 +434,8 @@
 	<string>mission control sperren ruhezustand bildschirm display</string>
 	<key>right</key>
 	<string>rechts</string>
+	<key>right edge</key>
+	<string>rechter Rand</string>
 	<key>script osascript</key>
 	<string>skript osascript</string>
 	<key>shortcut send keyboard combo</key>
@@ -412,10 +446,18 @@
 	<string>terminal bash zsh skript</string>
 	<key>the app under the pointer zooms</key>
 	<string>Die App unter dem Zeiger zoomt</string>
+	<key>the app under the pointer zooms in or back out</key>
+	<string>die App unter dem Zeiger zoomt hinein oder wieder heraus</string>
 	<key>the pointer moves and may drag what is under it</key>
 	<string>Der Zeiger bewegt sich und zieht möglicherweise das darunterliegende Objekt mit</string>
+	<key>top edge</key>
+	<string>oberer Rand</string>
+	<key>top left corner</key>
+	<string>Ecke oben links</string>
 	<key>top left quarter</key>
 	<string>Viertel oben links</string>
+	<key>top right corner</key>
+	<string>Ecke oben rechts</string>
 	<key>top right quarter</key>
 	<string>Viertel oben rechts</string>
 	<key>trackpad</key>

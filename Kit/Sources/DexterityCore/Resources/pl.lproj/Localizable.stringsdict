@@ -42,6 +42,306 @@
 			<string>%lld reguły zmieniło się po wyświetleniu i nadal czeka. Przejrzyj je ponownie.</string>
 		</dict>
 	</dict>
+	<key>%lld-finger double tap</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap in the bottom left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewym dolnym rogu</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewym dolnym rogu</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem w lewym dolnym rogu</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewym dolnym rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap in the bottom right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawym dolnym rogu</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawym dolnym rogu</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem w prawym dolnym rogu</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawym dolnym rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap in the top left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewym górnym rogu</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewym górnym rogu</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem w lewym górnym rogu</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewym górnym rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap in the top right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawym górnym rogu</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawym górnym rogu</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem w prawym górnym rogu</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawym górnym rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the bottom edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy dolnej krawędzi</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy dolnej krawędzi</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem przy dolnej krawędzi</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy dolnej krawędzi</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the bottom left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewej dolnej ćwiartce</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewej dolnej ćwiartce</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem w lewej dolnej ćwiartce</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewej dolnej ćwiartce</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the bottom right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawej dolnej ćwiartce</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawej dolnej ćwiartce</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem w prawej dolnej ćwiartce</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawej dolnej ćwiartce</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the left edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy lewej krawędzi</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy lewej krawędzi</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem przy lewej krawędzi</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy lewej krawędzi</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the lower part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami w dolnej części</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami w dolnej części</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem w dolnej części</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami w dolnej części</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the right edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy prawej krawędzi</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy prawej krawędzi</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem przy prawej krawędzi</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy prawej krawędzi</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the top edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy górnej krawędzi</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy górnej krawędzi</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem przy górnej krawędzi</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami przy górnej krawędzi</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the top left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewej górnej ćwiartce</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewej górnej ćwiartce</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem w lewej górnej ćwiartce</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami w lewej górnej ćwiartce</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the top right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawej górnej ćwiartce</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawej górnej ćwiartce</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem w prawej górnej ćwiartce</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami w prawej górnej ćwiartce</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the upper part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dwukrotne stuknięcie %lld palcami w górnej części</string>
+			<key>many</key>
+			<string>Dwukrotne stuknięcie %lld palcami w górnej części</string>
+			<key>one</key>
+			<string>Dwukrotne stuknięcie %lld palcem w górnej części</string>
+			<key>other</key>
+			<string>Dwukrotne stuknięcie %lld palcami w górnej części</string>
+		</dict>
+	</dict>
 	<key>%lld-finger pinch</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -222,6 +522,106 @@
 			<string>Stuknięcie %lld palcami</string>
 		</dict>
 	</dict>
+	<key>%lld-finger tap in the bottom left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie %lld palcami w lewym dolnym rogu</string>
+			<key>many</key>
+			<string>Stuknięcie %lld palcami w lewym dolnym rogu</string>
+			<key>one</key>
+			<string>Stuknięcie %lld palcem w lewym dolnym rogu</string>
+			<key>other</key>
+			<string>Stuknięcie %lld palcami w lewym dolnym rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap in the bottom right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie %lld palcami w prawym dolnym rogu</string>
+			<key>many</key>
+			<string>Stuknięcie %lld palcami w prawym dolnym rogu</string>
+			<key>one</key>
+			<string>Stuknięcie %lld palcem w prawym dolnym rogu</string>
+			<key>other</key>
+			<string>Stuknięcie %lld palcami w prawym dolnym rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap in the top left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie %lld palcami w lewym górnym rogu</string>
+			<key>many</key>
+			<string>Stuknięcie %lld palcami w lewym górnym rogu</string>
+			<key>one</key>
+			<string>Stuknięcie %lld palcem w lewym górnym rogu</string>
+			<key>other</key>
+			<string>Stuknięcie %lld palcami w lewym górnym rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap in the top right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie %lld palcami w prawym górnym rogu</string>
+			<key>many</key>
+			<string>Stuknięcie %lld palcami w prawym górnym rogu</string>
+			<key>one</key>
+			<string>Stuknięcie %lld palcem w prawym górnym rogu</string>
+			<key>other</key>
+			<string>Stuknięcie %lld palcami w prawym górnym rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the bottom edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie %lld palcami przy dolnej krawędzi</string>
+			<key>many</key>
+			<string>Stuknięcie %lld palcami przy dolnej krawędzi</string>
+			<key>one</key>
+			<string>Stuknięcie %lld palcem przy dolnej krawędzi</string>
+			<key>other</key>
+			<string>Stuknięcie %lld palcami przy dolnej krawędzi</string>
+		</dict>
+	</dict>
 	<key>%lld-finger tap on the bottom left quarter</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -262,6 +662,26 @@
 			<string>Stuknięcie %lld palcami w prawej dolnej ćwiartce</string>
 		</dict>
 	</dict>
+	<key>%lld-finger tap on the left edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie %lld palcami przy lewej krawędzi</string>
+			<key>many</key>
+			<string>Stuknięcie %lld palcami przy lewej krawędzi</string>
+			<key>one</key>
+			<string>Stuknięcie %lld palcem przy lewej krawędzi</string>
+			<key>other</key>
+			<string>Stuknięcie %lld palcami przy lewej krawędzi</string>
+		</dict>
+	</dict>
 	<key>%lld-finger tap on the lower part</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -280,6 +700,46 @@
 			<string>Stuknięcie %lld palcem w dolnej części</string>
 			<key>other</key>
 			<string>Stuknięcie %lld palcami w dolnej części</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the right edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie %lld palcami przy prawej krawędzi</string>
+			<key>many</key>
+			<string>Stuknięcie %lld palcami przy prawej krawędzi</string>
+			<key>one</key>
+			<string>Stuknięcie %lld palcem przy prawej krawędzi</string>
+			<key>other</key>
+			<string>Stuknięcie %lld palcami przy prawej krawędzi</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the top edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie %lld palcami przy górnej krawędzi</string>
+			<key>many</key>
+			<string>Stuknięcie %lld palcami przy górnej krawędzi</string>
+			<key>one</key>
+			<string>Stuknięcie %lld palcem przy górnej krawędzi</string>
+			<key>other</key>
+			<string>Stuknięcie %lld palcami przy górnej krawędzi</string>
 		</dict>
 	</dict>
 	<key>%lld-finger tap on the top left quarter</key>

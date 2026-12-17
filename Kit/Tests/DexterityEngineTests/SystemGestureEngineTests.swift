@@ -41,7 +41,9 @@ final class SystemGestureEngineTests: XCTestCase {
         ]
         XCTAssertEqual(Set(list()), [
             SystemGestureUse(.missionControl, .trackpadSwipe(fingers: 3, direction: .up)),
-            SystemGestureUse(.appExpose, .trackpadSwipe(fingers: 3, direction: .down))
+            SystemGestureUse(.appExpose, .trackpadSwipe(fingers: 3, direction: .down)),
+            // Smart zoom's key is missing, so its macOS default (on) applies (#55).
+            SystemGestureUse(.smartZoom, .trackpadDoubleTap(fingers: 2))
         ])
         XCTAssertEqual(Set(harness.systemPreferences.reads),
                        [SystemGestureMap.builtInDomain, SystemGestureMap.bluetoothDomain, SystemGestureMap.dockDomain])

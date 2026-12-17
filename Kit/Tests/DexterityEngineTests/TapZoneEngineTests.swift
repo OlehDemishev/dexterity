@@ -127,7 +127,7 @@ final class TapZoneEngineTests: XCTestCase {
         defer { harness.tearDown() }
         try FileManager.default.createDirectory(at: harness.store.rulesDirectory, withIntermediateDirectories: true)
         try writeText(
-            #"{"rules": [{"name": "Future", "trigger": {"trackpadTap": {"fingers": 4, "zone": "leftEdge"}}, "actions": [{"quitFrontApp": {}}]}]}"#,
+            #"{"rules": [{"name": "Future", "trigger": {"trackpadTap": {"fingers": 4, "zone": "middle"}}, "actions": [{"quitFrontApp": {}}]}]}"#,
             to: harness.store.ruleFileURL("default")
         )
         harness.engine.start()

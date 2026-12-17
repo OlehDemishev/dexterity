@@ -42,6 +42,12 @@
 	<string>%@: записано как триггер правила.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; содержит слишком большое число, которое не сохранится вместе с файлом</string>
+	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
+	<string>Палец сместился больше чем на %.1f мм — слишком далеко для касания одним или двумя пальцами.</string>
+	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>
+	<string>Палец сместился более чем на %@ трекпада — слишком далеко для касания одним или двумя пальцами.</string>
+	<key>A finger only came near the trackpad and never pressed on it.</key>
+	<string>Палец только приблизился к трекпаду и так его и не коснулся.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Коснулся второй палец, поэтому это не было скольжением вдоль края.</string>
 	<key>A slide along an edge needs exactly one action: Adjust level.</key>
@@ -168,6 +174,8 @@
 	<string>Такого правила нет</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Не подключены ни трекпад, ни Magic Mouse.</string>
+	<key>Nothing recognized: the finger did not make a tap.</key>
+	<string>Ничего не распознано: палец не выполнил касание.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
 	<string>Ничего не распознано: палец не начал скольжение вдоль края.</string>
 	<key>Only finished releases.</key>
@@ -226,6 +234,8 @@
 	<string>Скольжение вдоль левого края</string>
 	<key>Slide along the right edge</key>
 	<string>Скольжение вдоль правого края</string>
+	<key>Smart zoom</key>
+	<string>Смарт-масштабирование</string>
 	<key>Space</key>
 	<string>Пробел</string>
 	<key>Stable</key>
@@ -242,6 +252,8 @@
 	<string>Системная команда</string>
 	<key>Tap</key>
 	<string>Касание</string>
+	<key>Tap to click</key>
+	<string>Имитация нажатия касанием</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте еще раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -250,6 +262,8 @@
 	<string>Модуль «Трекпад и Magic Mouse» не работает, поэтому касания не считываются.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули».</string>
+	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
+	<string>Контакт был больше пальца (например, ладонь), поэтому это не касание.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Расстояние между пальцами изменилось на %1$@; для сведения или разведения нужно %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
@@ -278,6 +292,8 @@
 	<string>Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте еще раз.</string>
+	<key>The trackpad was clicked, so it was not a tap.</key>
+	<string>Трекпад был нажат, поэтому это не касание.</string>
 	<key>There is no sound output.</key>
 	<string>Нет устройства вывода звука.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
@@ -286,6 +302,8 @@
 	<string>У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, ее нельзя будет ввести.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Это правило выполняет код с Вашими правами. Используйте только код, которому доверяете.</string>
+	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
+	<string>По этому касанию не видно, прижимались ли пальцы и было ли нажатие трекпада, поэтому оно не может быть касанием одним или двумя пальцами.</string>
 	<key>Three-finger drag</key>
 	<string>Перетягивание тремя пальцами</string>
 	<key>Top half</key>
@@ -350,18 +368,28 @@
 	<string>любом приложении, кроме %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>приложения вроде Safari перейдут на страницу назад или вперед</string>
+	<key>bottom edge</key>
+	<string>нижний край</string>
+	<key>bottom left corner</key>
+	<string>левый нижний угол</string>
 	<key>bottom left quarter</key>
 	<string>левая нижняя четверть</string>
+	<key>bottom right corner</key>
+	<string>правый нижний угол</string>
 	<key>bottom right quarter</key>
 	<string>правая нижняя четверть</string>
 	<key>brightness volume sound display slider edge</key>
 	<string>яркость громкость звук дисплей ползунок край</string>
+	<key>click</key>
+	<string>нажатие клик</string>
 	<key>close exit front</key>
 	<string>закрыть выйти выход активное переднее</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json: activeProfile — недопустимое имя профиля, поэтому используются правила «%1$@». Имя не может быть пустым, начинаться с пробела или точки, заканчиваться пробелом или содержать /, \ или :; максимальная длина — %2$lld Б.</string>
 	<key>delay pause seconds</key>
 	<string>задержка пауза секунды ждать</string>
+	<key>double twice</key>
+	<string>двойное дважды</string>
 	<key>down</key>
 	<string>вниз</string>
 	<key>edge slider brightness volume sound display</key>
@@ -382,10 +410,14 @@
 	<string>запустить запуск программа</string>
 	<key>left</key>
 	<string>влево налево</string>
+	<key>left edge</key>
+	<string>левый край</string>
 	<key>lower part</key>
 	<string>нижняя часть</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS не может менять громкость этого устройства вывода звука.</string>
+	<key>macOS clicks where the pointer is</key>
+	<string>macOS выполнит нажатие там, где находится указатель</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS покажет значение слова под указателем</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
@@ -402,6 +434,8 @@
 	<string>mission control заблокировать сон экран дисплей</string>
 	<key>right</key>
 	<string>вправо направо</string>
+	<key>right edge</key>
+	<string>правый край</string>
 	<key>script osascript</key>
 	<string>скрипт сценарий osascript</string>
 	<key>shortcut send keyboard combo</key>
@@ -412,10 +446,18 @@
 	<string>терминал terminal bash zsh скрипт</string>
 	<key>the app under the pointer zooms</key>
 	<string>приложение под указателем изменит масштаб</string>
+	<key>the app under the pointer zooms in or back out</key>
+	<string>приложение под указателем увеличит масштаб или вернёт прежний</string>
 	<key>the pointer moves and may drag what is under it</key>
 	<string>указатель сдвинется и может перетянуть то, что под ним</string>
+	<key>top edge</key>
+	<string>верхний край</string>
+	<key>top left corner</key>
+	<string>левый верхний угол</string>
 	<key>top left quarter</key>
 	<string>левая верхняя четверть</string>
+	<key>top right corner</key>
+	<string>правый верхний угол</string>
 	<key>top right quarter</key>
 	<string>правая верхняя четверть</string>
 	<key>trackpad</key>

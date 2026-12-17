@@ -3,7 +3,9 @@ import Foundation
 /// The triggers the rule editor offers in its searchable list (#6, ADR-0017).
 ///
 /// The list holds every trackpad trigger the user could also record (`TriggerRecording.recordableTrackpadTriggers`),
-/// so picking and recording offer the same set. Key combos have no list: there are too many, they are recorded.
+/// plus the one-finger tap, which recording leaves out because a hand on the trackpad would make it by accident
+/// (#55, `listedTrackpadTriggers`). Double taps are not separate entries: any tap, picked or recorded, becomes
+/// one with the Double tap checkbox next to it (`Trigger.withDoubleTap`), so the list stays short. Key combos have no list: there are too many, they are recorded.
 ///
 /// Adding a trigger: a new `Trigger` case lands here in `entries`, `group(of:)` and `symbol(for:)`; the compiler
 /// points at the switches. Options of a trigger (for example a tap zone) are edited next to the chosen trigger,
@@ -35,8 +37,12 @@ public enum TriggerCatalog {
 
     /// All list entries in the app's language, grouped tap → swipe → pinch, then by finger count. Ordered by
     /// the English titles, so the order is the same in every language.
+    /// The trackpad triggers of the list.
+    public static let listedTrackpadTriggers: Set<Trigger> = TriggerRecording.recordableTrackpadTriggers
+        .union([.trackpadTap(fingers: 1)])
+
     public static var entries: [Entry] {
-        let all = TriggerRecording.recordableTrackpadTriggers.map { trigger in
+        let all = listedTrackpadTriggers.map { trigger in
             (entry: entry(for: trigger), english: Loc.inEnglish { trigger.title })
         }
         return all.sorted { a, b in
@@ -68,6 +74,10 @@ public enum TriggerCatalog {
                         Loc.string("fingers", comment: "Search word for every trackpad trigger. Not shown."),
                         group.title]
         switch trigger {
+        case .trackpadTap(1, _):
+            keywords.append(Loc.string("click", comment: "Search word for the 1-finger tap (macOS calls it tap to click). Not shown."))
+        case .trackpadDoubleTap:
+            keywords.append(Loc.string("double twice", comment: "Search words for double taps, separated by spaces. Not shown."))
         case .trackpadSwipe(_, let direction):
             switch direction {
             case .up: keywords.append(Loc.string("up", comment: "Search word for swipes up. Not shown."))
@@ -94,7 +104,7 @@ public enum TriggerCatalog {
 
     public static func group(of trigger: Trigger) -> Group {
         switch trigger {
-        case .trackpadTap: return .tap
+        case .trackpadTap, .trackpadDoubleTap: return .tap
         case .trackpadSwipe: return .swipe
         case .trackpadPinch: return .pinch
         case .trackpadEdgeSlide: return .edge
@@ -106,6 +116,7 @@ public enum TriggerCatalog {
     public static func symbol(for trigger: Trigger) -> String {
         switch trigger {
         case .trackpadTap: return "hand.tap"
+        case .trackpadDoubleTap: return "hand.tap.fill"
         case .trackpadSwipe(_, let direction):
             switch direction {
             case .up: return "arrow.up"
@@ -127,27 +138,53 @@ public enum TriggerCatalog {
 // MARK: - Tap zones (#19)
 
 extension Trigger {
-    /// The tap's zone; nil for the whole trackpad and for triggers that are not taps.
+    /// The tap's or double tap's zone; nil for the whole trackpad and for other triggers.
     public var tapZone: TapZone? {
-        if case .trackpadTap(_, let zone) = self { return zone }
-        return nil
+        switch self {
+        case .trackpadTap(_, let zone), .trackpadDoubleTap(_, let zone): return zone
+        default: return nil
+        }
     }
 
-    /// Whether the trigger can carry a zone (only taps can).
+    /// Whether the trigger can carry a zone (taps and double taps can).
     public var acceptsTapZone: Bool {
-        if case .trackpadTap = self { return true }
+        switch self {
+        case .trackpadTap, .trackpadDoubleTap: return true
+        default: return false
+        }
+    }
+
+    /// Whether the trigger is a double tap.
+    public var isDoubleTap: Bool {
+        if case .trackpadDoubleTap = self { return true }
         return false
     }
 
-    /// The same tap with another zone (nil: the whole trackpad). Other triggers are returned unchanged.
+    /// The same tap as a single or a double tap, zone kept (#55): a recorded tap becomes a double tap in the
+    /// rule editor. Other triggers are returned unchanged.
+    public func withDoubleTap(_ double: Bool) -> Trigger {
+        switch self {
+        case .trackpadTap(let fingers, let zone), .trackpadDoubleTap(let fingers, let zone):
+            return double ? .trackpadDoubleTap(fingers: fingers, zone: zone) : .trackpadTap(fingers: fingers, zone: zone)
+        default:
+            return self
+        }
+    }
+
+    /// The same tap or double tap with another zone (nil: the whole trackpad). Other triggers are returned
+    /// unchanged.
     public func withTapZone(_ zone: TapZone?) -> Trigger {
-        guard case .trackpadTap(let fingers, _) = self else { return self }
-        return .trackpadTap(fingers: fingers, zone: zone)
+        switch self {
+        case .trackpadTap(let fingers, _): return .trackpadTap(fingers: fingers, zone: zone)
+        case .trackpadDoubleTap(let fingers, _): return .trackpadDoubleTap(fingers: fingers, zone: zone)
+        default: return self
+        }
     }
 }
 
 extension TriggerCatalog {
-    /// Choices of the zone picker, in order: the whole trackpad (nil), the two parts, the four quarters.
+    /// Choices of the zone picker, in order: the whole trackpad (nil), the two parts, the four quarters, the
+    /// four edges, the four corners.
     public static let tapZoneChoices: [TapZone?] = [nil] + TapZone.allCases.map { Optional($0) }
 
     public static func tapZoneTitle(_ zone: TapZone?) -> String {

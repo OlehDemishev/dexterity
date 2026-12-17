@@ -110,7 +110,7 @@ final class ConfigFolderStoreTests: XCTestCase {
     {"schemaVersion": 1, "profile": "default", "rules": [
       {"name": "Mine", "trigger": {"trackpadTap": {"fingers": 3}}, "actions": [{"hideFrontApp": {}}]},
       {"name": "No trigger", "actions": []},
-      {"name": "Future", "trigger": {"trackpadTap": {"fingers": 4, "zone": "leftEdge"}}, "actions": [{"quitFrontApp": {}}]}
+      {"name": "Future", "trigger": {"trackpadTap": {"fingers": 4, "zone": "middle"}}, "actions": [{"quitFrontApp": {}}]}
     ]}
     """#
 

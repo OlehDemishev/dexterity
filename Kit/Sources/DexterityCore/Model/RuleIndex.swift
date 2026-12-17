@@ -45,32 +45,34 @@ public final class RuleIndex: @unchecked Sendable {
 
     /// The rule to run for `trigger` in the front app, or nil.
     ///
-    /// A zoned tap is tried from the most specific zone to the least (`Trigger.lessSpecific`): quarter,
-    /// then its upper or lower part, then the whole trackpad. Each level applies the app filters, so if no quarter rule
-    /// applies in the front app the part rule is tried, and so on. At most one rule is returned.
-    /// No allocation: the chain is at most three dictionary lookups.
+    /// A zoned tap or double tap is tried from the most specific zone to the least (`Trigger.matchChain`,
+    /// ADR-0039): a corner, its two edges, its quarter, its part, then the whole trackpad. Each step applies
+    /// the app filters, so if no corner rule applies in the front app the next zone is tried, and so on. At
+    /// most one rule is returned. No allocation: the chain is stored once per zone (`TapZone.lessSpecificZones`).
     public func match(_ trigger: Trigger, frontBundleID: String?) -> Rule? {
         if let frontBundleID, excludedApps.contains(frontBundleID) { return nil }
-        var candidate: Trigger? = trigger
-        while let current = candidate {
-            if let rule = byTrigger[current]?.first(where: { $0.applies(toBundleID: frontBundleID) }) {
-                return rule
-            }
-            candidate = current.lessSpecific
+        if let rule = first(trigger, frontBundleID) { return rule }
+        guard let zone = trigger.tapZone else { return nil }
+        for fallback in zone.lessSpecificZones {
+            if let rule = first(trigger.withTapZone(fallback), frontBundleID) { return rule }
         }
-        return nil
+        return first(trigger.withTapZone(nil), frontBundleID)
+    }
+
+    private func first(_ trigger: Trigger, _ frontBundleID: String?) -> Rule? {
+        byTrigger[trigger]?.first(where: { $0.applies(toBundleID: frontBundleID) })
     }
 
     /// Why `match` found no rule, for the touch visualizer (#54): the app in front is excluded, the rules
     /// for the trigger work only in other apps, or there is none. No allocation, like `match`.
     public func unmatched(_ trigger: Trigger, frontBundleID: String?) -> FireOutcome {
         if let frontBundleID, excludedApps.contains(frontBundleID) { return .appExcluded }
-        var candidate: Trigger? = trigger
-        while let current = candidate {
-            if byTrigger[current]?.isEmpty == false { return .onlyInOtherApps }
-            candidate = current.lessSpecific
+        if byTrigger[trigger]?.isEmpty == false { return .onlyInOtherApps }
+        guard let zone = trigger.tapZone else { return .noRule }
+        for fallback in zone.lessSpecificZones where byTrigger[trigger.withTapZone(fallback)]?.isEmpty == false {
+            return .onlyInOtherApps
         }
-        return .noRule
+        return byTrigger[trigger.withTapZone(nil)]?.isEmpty == false ? .onlyInOtherApps : .noRule
     }
 
     public func activeTriggers(forModule moduleID: String) -> Set<Trigger> {

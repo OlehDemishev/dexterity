@@ -151,6 +151,8 @@ public final class Engine {
             sleepObservers.append(center.addObserver(forName: condition.start, object: nil, queue: .main) { [weak self] _ in
                 guard let self else { return }
                 self.slider.endAll()
+                // A tap waiting for a second one never fires after sleep (#55).
+                self.trackpad?.dropWaitingTaps()
                 condition.set(self, true)
                 self.updateTouchVisualizer()
             })
@@ -343,7 +345,11 @@ public final class Engine {
 
         case .setPaused(let value):
             paused.set(value)
-            if value { slider.endAll() }
+            if value {
+                slider.endAll()
+                // A tap waiting for a second one dies with the pause (#55).
+                trackpad?.dropWaitingTaps()
+            }
             refreshStatus()
             return .ok
 

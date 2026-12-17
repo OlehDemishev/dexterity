@@ -120,6 +120,9 @@ final class FakeTrackpadModule: FakeModule, TouchSourceModule {
     func startRecording(label: String?) { recordingLabel = .some(label) }
     func stopRecording() -> TouchRecording? { recordingToReturn }
     func restartDevices() { restartCount += 1 }
+    /// How often the engine dropped the taps waiting for a second one (#55).
+    private(set) var dropWaitingTapsCount = 0
+    func dropWaitingTaps() { dropWaitingTapsCount += 1 }
 
     /// Whether the engine asked for the recordable set to be armed (#5).
     private(set) var recordingTriggers = false

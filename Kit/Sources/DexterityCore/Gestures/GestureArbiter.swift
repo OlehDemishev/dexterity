@@ -28,7 +28,21 @@ import Foundation
 ///    finger too: it is the heartbeat), then `ended` exactly once: on the lift, when the recognizer stops
 ///    (a second finger), when time goes backwards, or on `reset`, a reconfiguration (`configure`,
 ///    `install`) or the arbiter being dropped by `TouchSessions` (a device that is gone).
-/// Rules 5 and 6 live here, so live input, trigger recording and replayed recordings behave the same.
+/// 8. 1- and 2-finger taps (#55, ADR-0039) are armed like every trigger: only when a rule uses them, and
+///    never on a Magic Mouse (whose surface is under the fingers all the time, #63).
+/// 9. Double taps (#55, ADR-0039). A tap whose finger count and zone have an armed double-tap rule does not
+///    fire at the lift: it waits (`GestureEvent.waiting`). Whoever runs the arbiter calls
+///    `expireWaitingTap(token:)` when the wait is over (the trackpad module: a one-shot timer on the input
+///    thread; replays: `TouchSessions.expireWaitingTaps`). Then:
+///    - no new touch began within `doubleTapInterval` of the lift: the single tap fires (`.resolved`), late;
+///    - a new touch began in time: it decides. A tap with as many fingers, landing within
+///      `doubleTapMaxDistance` of the first, fires the double tap and nothing else. Anything else (another
+///      count, moved, too long, too far, a swipe, a slide) fires the waiting single tap first, at the frame
+///      that shows it, and then whatever the new touch is, as if nothing had waited.
+///    A waiting tap fires at most once and never together with its double tap. `reset`, `configure`,
+///    `install` and `close` drop it without firing: a wait dies with the module, a pause, sleep, a device
+///    that goes and a reload (the engine resets or reconfigures the sessions on each).
+/// Rules 5, 6 and 9 live here, so live input, trigger recording and replayed recordings behave the same.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
 public final class GestureArbiter {
@@ -49,6 +63,28 @@ public final class GestureArbiter {
     /// Timestamp of the session's latest frame (rule 6).
     private var lastTimestamp: Double = 0
 
+    /// A tap that waits for a second one (rule 9).
+    private struct WaitingTap {
+        let token: Int
+        /// The single tap, with the zone it landed in.
+        let tap: Trigger
+        let fingers: Int
+        let landing: (x: Double, y: Double)
+        let liftTime: Double
+        /// A new touch began in time: it decides, not the timer.
+        var contested = false
+    }
+    private var waiting: WaitingTap?
+    private var lastToken = 0
+    /// Finger counts with an armed double-tap rule, and the zones of those rules (nil: whole trackpad).
+    private var doubleTapZones: [Int: Set<TapZone?>] = [:]
+    /// Finger counts with an armed single-tap rule: a waiting tap only fires if one exists.
+    private var singleTapFingers: Set<Int> = []
+
+    /// How much longer than `doubleTapInterval` the timer waits, so a second touch that began in time has
+    /// surely reached the arbiter before the timer (both run on the input thread).
+    public static let waitSlack: Double = 0.05
+
     /// Rule 5: a second frame this much later than the first means the first one was stale.
     /// While fingers are down the trackpad sends a frame every ~15 ms, even when they rest, so a real
     /// touch never leaves a second-long gap after its first frame unless the device dropped out. One
@@ -63,6 +99,8 @@ public final class GestureArbiter {
 
     /// Whether this session's device can have edge slides: not a Magic Mouse (#63).
     private var armsEdges: Bool { device?.kind != .magicMouse }
+    /// Whether this session's device can have 1- and 2-finger taps: not a Magic Mouse (#63).
+    private var armsSmallTaps: Bool { device?.kind != .magicMouse }
 
     /// Rebuild recognizers for the triggers that have rules. Ends a continuous gesture under way (rule 7).
     @discardableResult
@@ -73,10 +111,19 @@ public final class GestureArbiter {
         var swipes: [Int: Set<SwipeDirection>] = [:]
         var pinches: [Int: Set<PinchDirection>] = [:]
         var edges: Set<TrackpadEdge> = []
+        var doubles: [Int: Set<TapZone?>] = [:]
+        var singles: Set<Int> = []
         for trigger in activeTriggers {
             switch trigger {
             case .trackpadTap(let fingers, let zone):
+                guard fingers > 2 || armsSmallTaps else { continue }
                 taps[fingers] = max(taps[fingers] ?? .none, zone?.precision ?? .none)
+                singles.insert(fingers)
+            case .trackpadDoubleTap(let fingers, let zone):
+                // The tap recognizer finds both taps; its zone is as precise as the double tap needs.
+                guard fingers > 2 || armsSmallTaps else { continue }
+                taps[fingers] = max(taps[fingers] ?? .none, zone?.precision ?? .none)
+                doubles[fingers, default: []].insert(zone)
             case .trackpadSwipe(let fingers, let direction):
                 swipes[fingers, default: []].insert(direction)
             case .trackpadPinch(let fingers, let direction):
@@ -91,7 +138,11 @@ public final class GestureArbiter {
         if !edges.isEmpty, armsEdges {
             built.append(EdgeSlideRecognizer(edges: edges, device: device, settings: settings))
         }
-        built += taps.keys.sorted().map { TapRecognizer(fingers: $0, zonePrecision: taps[$0] ?? .none, settings: settings) }
+        built += taps.keys.sorted().map {
+            TapRecognizer(fingers: $0, zonePrecision: taps[$0] ?? .none, device: device, settings: settings)
+        }
+        doubleTapZones = doubles
+        singleTapFingers = singles
         built += swipes.keys.sorted().map { SwipeRecognizer(fingers: $0, directions: swipes[$0] ?? [], settings: settings) }
         built += pinches.keys.sorted().map { PinchRecognizer(fingers: $0, directions: pinches[$0] ?? [], settings: settings) }
         return install(built)
@@ -102,6 +153,7 @@ public final class GestureArbiter {
     func install(_ built: [GestureRecognizer]) -> [GestureEvent] {
         let ended = endContinuing()
         recognizers = built.sorted { $0.priority < $1.priority }
+        waiting = nil
         sessionActive = false
         sessionDecided = false
         onlyFrame = nil
@@ -114,6 +166,7 @@ public final class GestureArbiter {
     @discardableResult
     public func reset() -> [GestureEvent] {
         let ended = endContinuing()
+        waiting = nil
         sessionActive = false
         sessionDecided = false
         onlyFrame = nil
@@ -137,15 +190,11 @@ public final class GestureArbiter {
         return [.ended(active.trigger)]
     }
 
-    /// Feed one frame. Returns the triggers that fired on this frame (zero or one today); a continuous
-    /// gesture counts once, when it begins (every one may begin). Recordings and tests use this.
+    /// Feed one frame. Returns the triggers that fired on this frame (zero, one, or a waiting tap and what
+    /// came after it, rule 9); a continuous gesture counts once, when it begins (every one may begin).
+    /// Recordings and tests use this.
     public func process(_ frame: TouchFrame) -> [Trigger] {
-        processEvents(frame).compactMap { event in
-            switch event {
-            case .fired(let trigger), .began(let trigger): return trigger
-            case .changed, .ended: return nil
-            }
-        }
+        processEvents(frame).compactMap(\.firedTrigger)
     }
 
     /// Feed one frame. `shouldBegin` is asked once when a continuous gesture would begin (rule 7).
@@ -159,18 +208,20 @@ public final class GestureArbiter {
             guard sessionActive else { return [] }
             sessionActive = false
             if continuing != nil { return endContinuing() }
-            if sessionDecided || frame.timestamp < lastTimestamp { return [] }
+            if sessionDecided || frame.timestamp < lastTimestamp { return resolveContested() }
             for recognizer in recognizers where recognizer.state == .possible {
                 recognizer.end(at: frame.timestamp)
             }
-            return firstRecognized().map { [.fired($0)] } ?? []
+            return lifted(at: frame.timestamp)
         }
 
+        var events: [GestureEvent] = []
         if !sessionActive {
             sessionActive = true
             sessionDecided = false
             onlyFrame = frame
             recognizers.forEach { $0.begin(at: frame) }
+            events += newTouchBegan(at: frame.timestamp)
         } else {
             if frame.timestamp < lastTimestamp {
                 sessionDecided = true // rule 6
@@ -189,16 +240,20 @@ public final class GestureArbiter {
             guard case .began = active.recognizer.state else { return endContinuing() }
             return [.changed(active.trigger, progress: active.recognizer.progress)]
         }
-        guard !sessionDecided else { return [] }
+        guard !sessionDecided else { return events + resolveContested() }
         for recognizer in recognizers where recognizer.state == .possible {
             recognizer.update(with: frame)
+        }
+        // The new touch can no longer be the second tap: the waiting one fires first (rule 9).
+        if let waiting, waiting.contested, secondTapFailed(waiting) {
+            events += resolveContested()
         }
         // In priority order: the first recognized gesture fires; the first continuous one that may begin, begins.
         for recognizer in recognizers {
             switch recognizer.state {
             case .recognized(let trigger):
                 sessionDecided = true
-                return [.fired(trigger)]
+                return events + resolveContested() + [.fired(trigger)]
             case .began(let trigger):
                 guard let continuous = recognizer as? ContinuousGestureRecognizer else { continue }
                 guard shouldBegin(trigger) else {
@@ -207,12 +262,103 @@ public final class GestureArbiter {
                 }
                 sessionDecided = true
                 continuing = (continuous, trigger)
-                return [.began(trigger)]
+                return events + resolveContested() + [.began(trigger)]
             case .possible, .failed:
                 continue
             }
         }
-        return []
+        return events
+    }
+
+    // MARK: - Double taps (rule 9)
+
+    /// The wait named `token` is over (the timer). Fires the waiting tap unless a new touch has begun in
+    /// time, which then decides; nothing for a token that is no longer waiting.
+    public func expireWaitingTap(token: Int) -> [GestureEvent] {
+        guard let waiting, waiting.token == token, !waiting.contested else { return [] }
+        return resolveWaiting()
+    }
+
+    /// Forgets the waiting tap without firing it (Pause, sleep). A touch under way goes on as if no tap had
+    /// waited: it can be no second tap.
+    public func dropWaitingTap() {
+        waiting = nil
+    }
+
+    /// The token of the tap waiting for a second one, if any (tests, replays).
+    public var waitingToken: Int? { waiting?.token }
+
+    /// The first frame of a new touch: within the interval it may be the second tap; later, the waiting tap
+    /// fires now (its timer was late or the frames' clock runs ahead of it).
+    private func newTouchBegan(at timestamp: Double) -> [GestureEvent] {
+        guard let current = waiting else { return [] }
+        let gap = timestamp - current.liftTime
+        if gap >= 0, gap <= settings.doubleTapInterval {
+            waiting?.contested = true
+            return []
+        }
+        return resolveWaiting()
+    }
+
+    /// The new touch cannot be the second tap any more: its tap recognizer failed.
+    private func secondTapFailed(_ waiting: WaitingTap) -> Bool {
+        guard let tap = tapRecognizer(fingers: waiting.fingers) else { return true }
+        return tap.state == .failed
+    }
+
+    private func tapRecognizer(fingers: Int) -> TapRecognizer? {
+        for case let tap as TapRecognizer in recognizers where tap.fingers == fingers { return tap }
+        return nil
+    }
+
+    /// Fires the waiting tap if the touch under way had contested it; nothing otherwise.
+    private func resolveContested() -> [GestureEvent] {
+        guard waiting?.contested == true else { return [] }
+        return resolveWaiting()
+    }
+
+    /// The waiting tap fires as a single tap, if any rule uses a single tap with its fingers.
+    private func resolveWaiting() -> [GestureEvent] {
+        guard let current = waiting else { return [] }
+        waiting = nil
+        return singleTapFingers.contains(current.fingers) ? [.resolved(current.tap)] : []
+    }
+
+    /// The lift of a session that nothing decided before: taps decide now.
+    private func lifted(at timestamp: Double) -> [GestureEvent] {
+        guard let (trigger, recognizer) = firstRecognized() else { return resolveContested() }
+        if let current = waiting, current.contested {
+            if case .trackpadTap(let fingers, _) = trigger, fingers == current.fingers,
+               let tap = recognizer as? TapRecognizer,
+               settings.taps.geometry(for: device).distance(tap.landing, current.landing)
+                   <= settings.taps.geometry(for: device).doubleTapMaxDistance {
+                waiting = nil
+                return [.fired(.trackpadDoubleTap(fingers: fingers, zone: current.tap.tapZone))]
+            }
+            // Not the second tap: the first fires, then this one is judged on its own.
+            return resolveWaiting() + decide(trigger, recognizer, liftedAt: timestamp)
+        }
+        return resolveWaiting() + decide(trigger, recognizer, liftedAt: timestamp)
+    }
+
+    /// A tap that a double-tap rule may want waits; everything else fires.
+    private func decide(_ trigger: Trigger, _ recognizer: GestureRecognizer, liftedAt timestamp: Double) -> [GestureEvent] {
+        guard case .trackpadTap(let fingers, let zone) = trigger, let tap = recognizer as? TapRecognizer,
+              wantsDoubleTap(fingers: fingers, zone: zone) else {
+            return [.fired(trigger)]
+        }
+        lastToken += 1
+        waiting = WaitingTap(token: lastToken, tap: trigger, fingers: fingers, landing: tap.landing, liftTime: timestamp)
+        return [.waiting(trigger, token: lastToken, after: settings.doubleTapInterval + Self.waitSlack)]
+    }
+
+    /// An armed double-tap rule covers a tap with these fingers in this zone: one for the whole trackpad, for
+    /// the zone itself, or for a zone that holds it (`TapZone.lessSpecificZones`).
+    private func wantsDoubleTap(fingers: Int, zone: TapZone?) -> Bool {
+        guard let zones = doubleTapZones[fingers] else { return false }
+        if zones.contains(nil) { return true }
+        guard let zone else { return false }
+        return zones.contains(zone) || zone.lessSpecificZones.contains { zones.contains($0) }
     }
 
     /// Rule 5: `next` comes much later than `first`, yet every finger of `first` is where it was. More
@@ -227,10 +373,10 @@ public final class GestureArbiter {
         }
     }
 
-    private func firstRecognized() -> Trigger? {
+    private func firstRecognized() -> (Trigger, GestureRecognizer)? {
         for recognizer in recognizers {
             if case .recognized(let trigger) = recognizer.state {
-                return trigger
+                return (trigger, recognizer)
             }
         }
         return nil
@@ -247,4 +393,19 @@ public enum GestureEvent: Equatable, Sendable {
     case changed(Trigger, progress: Double)
     /// The continuous gesture is over. Exactly once after every `began`.
     case ended(Trigger)
+    /// A tap waits for a second one (GestureArbiter rule 9, ADR-0039): call `expireWaitingTap(token:)` after
+    /// `after` seconds. Nothing has fired yet.
+    case waiting(Trigger, token: Int, after: Double)
+    /// A tap that waited fires as a single tap after all, late: the wait ran out or the next touch was no
+    /// second tap. It belongs to the touch that ended before, not to the frame it came with.
+    case resolved(Trigger)
+
+    /// The trigger that fires with this event: a discrete gesture, a waiting tap that fires after all, or a
+    /// continuous gesture when it begins.
+    public var firedTrigger: Trigger? {
+        switch self {
+        case .fired(let trigger), .began(let trigger), .resolved(let trigger): return trigger
+        case .changed, .ended, .waiting: return nil
+        }
+    }
 }

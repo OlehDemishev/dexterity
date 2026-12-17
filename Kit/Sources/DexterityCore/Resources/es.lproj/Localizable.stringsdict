@@ -38,6 +38,276 @@
 			<string>%lld reglas cambiaron después de mostrarse y siguen pendientes. Conviene revisarlas de nuevo.</string>
 		</dict>
 	</dict>
+	<key>%lld-finger double tap</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap in the bottom left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en la esquina inferior izquierda</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en la esquina inferior izquierda</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en la esquina inferior izquierda</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap in the bottom right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en la esquina inferior derecha</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en la esquina inferior derecha</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en la esquina inferior derecha</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap in the top left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en la esquina superior izquierda</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en la esquina superior izquierda</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en la esquina superior izquierda</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap in the top right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en la esquina superior derecha</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en la esquina superior derecha</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en la esquina superior derecha</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the bottom edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en el borde inferior</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en el borde inferior</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en el borde inferior</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the bottom left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en el cuarto inferior izquierdo</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en el cuarto inferior izquierdo</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en el cuarto inferior izquierdo</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the bottom right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en el cuarto inferior derecho</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en el cuarto inferior derecho</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en el cuarto inferior derecho</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the left edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en el borde izquierdo</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en el borde izquierdo</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en el borde izquierdo</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the lower part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en la parte inferior</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en la parte inferior</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en la parte inferior</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the right edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en el borde derecho</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en el borde derecho</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en el borde derecho</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the top edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en el borde superior</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en el borde superior</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en el borde superior</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the top left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en el cuarto superior izquierdo</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en el cuarto superior izquierdo</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en el cuarto superior izquierdo</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the top right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en el cuarto superior derecho</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en el cuarto superior derecho</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en el cuarto superior derecho</string>
+		</dict>
+	</dict>
+	<key>%lld-finger double tap on the upper part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar dos veces con %lld dedos en la parte superior</string>
+			<key>one</key>
+			<string>Tocar dos veces con %lld dedo en la parte superior</string>
+			<key>other</key>
+			<string>Tocar dos veces con %lld dedos en la parte superior</string>
+		</dict>
+	</dict>
 	<key>%lld-finger pinch</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -200,6 +470,96 @@
 			<string>Tocar con %lld dedos</string>
 		</dict>
 	</dict>
+	<key>%lld-finger tap in the bottom left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar con %lld dedos en la esquina inferior izquierda</string>
+			<key>one</key>
+			<string>Tocar con %lld dedo en la esquina inferior izquierda</string>
+			<key>other</key>
+			<string>Tocar con %lld dedos en la esquina inferior izquierda</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap in the bottom right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar con %lld dedos en la esquina inferior derecha</string>
+			<key>one</key>
+			<string>Tocar con %lld dedo en la esquina inferior derecha</string>
+			<key>other</key>
+			<string>Tocar con %lld dedos en la esquina inferior derecha</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap in the top left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar con %lld dedos en la esquina superior izquierda</string>
+			<key>one</key>
+			<string>Tocar con %lld dedo en la esquina superior izquierda</string>
+			<key>other</key>
+			<string>Tocar con %lld dedos en la esquina superior izquierda</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap in the top right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar con %lld dedos en la esquina superior derecha</string>
+			<key>one</key>
+			<string>Tocar con %lld dedo en la esquina superior derecha</string>
+			<key>other</key>
+			<string>Tocar con %lld dedos en la esquina superior derecha</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the bottom edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar con %lld dedos en el borde inferior</string>
+			<key>one</key>
+			<string>Tocar con %lld dedo en el borde inferior</string>
+			<key>other</key>
+			<string>Tocar con %lld dedos en el borde inferior</string>
+		</dict>
+	</dict>
 	<key>%lld-finger tap on the bottom left quarter</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -236,6 +596,24 @@
 			<string>Tocar con %lld dedos en el cuarto inferior derecho</string>
 		</dict>
 	</dict>
+	<key>%lld-finger tap on the left edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar con %lld dedos en el borde izquierdo</string>
+			<key>one</key>
+			<string>Tocar con %lld dedo en el borde izquierdo</string>
+			<key>other</key>
+			<string>Tocar con %lld dedos en el borde izquierdo</string>
+		</dict>
+	</dict>
 	<key>%lld-finger tap on the lower part</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -252,6 +630,42 @@
 			<string>Tocar con %lld dedo en la parte inferior</string>
 			<key>other</key>
 			<string>Tocar con %lld dedos en la parte inferior</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the right edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar con %lld dedos en el borde derecho</string>
+			<key>one</key>
+			<string>Tocar con %lld dedo en el borde derecho</string>
+			<key>other</key>
+			<string>Tocar con %lld dedos en el borde derecho</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the top edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocar con %lld dedos en el borde superior</string>
+			<key>one</key>
+			<string>Tocar con %lld dedo en el borde superior</string>
+			<key>other</key>
+			<string>Tocar con %lld dedos en el borde superior</string>
 		</dict>
 	</dict>
 	<key>%lld-finger tap on the top left quarter</key>

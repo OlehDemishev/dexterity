@@ -25,15 +25,18 @@ final class CatalogSearchTests: XCTestCase {
 
 final class TriggerCatalogTests: XCTestCase {
     func testListOffersExactlyWhatCanBeRecorded() {
+        // And the one-finger tap (#55), which recording leaves out: a hand on the trackpad would make it.
         let listed = Set(TriggerCatalog.entries.map(\.trigger))
-        XCTAssertEqual(listed, TriggerRecording.recordableTrackpadTriggers)
+        XCTAssertEqual(listed, TriggerRecording.recordableTrackpadTriggers.union([.trackpadTap(fingers: 1)]))
+        XCTAssertFalse(listed.contains { $0.isDoubleTap }, "double taps come from the checkbox next to a tap")
         XCTAssertEqual(Set(TriggerCatalog.entries.map(\.id)).count, TriggerCatalog.entries.count, "ids are unique")
     }
 
     func testGroupedTapThenSwipeThenPinch() {
         let groups = TriggerCatalog.entries.map(\.group)
         XCTAssertEqual(groups, groups.sorted { TriggerCatalog.Group.allCases.firstIndex(of: $0)! < TriggerCatalog.Group.allCases.firstIndex(of: $1)! })
-        XCTAssertEqual(TriggerCatalog.entries.first?.trigger, .trackpadTap(fingers: 2))
+        XCTAssertEqual(TriggerCatalog.entries.first?.trigger, .trackpadTap(fingers: 1))
+        XCTAssertEqual(TriggerCatalog.entries.dropFirst().first?.trigger, .trackpadTap(fingers: 2))
     }
 
     func testSearch() {

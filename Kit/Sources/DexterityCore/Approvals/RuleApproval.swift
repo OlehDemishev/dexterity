@@ -122,6 +122,8 @@ private struct CanonicalWriter {
         switch trigger {
         case .trackpadTap(let fingers, let zone):
             atom("trackpadTap"); number(fingers); atom(zone?.rawValue ?? "")
+        case .trackpadDoubleTap(let fingers, let zone):
+            atom("trackpadDoubleTap"); number(fingers); atom(zone?.rawValue ?? "")
         case .trackpadSwipe(let fingers, let direction):
             atom("trackpadSwipe"); number(fingers); atom(direction.rawValue)
         case .trackpadPinch(let fingers, let direction):

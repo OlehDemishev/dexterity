@@ -74,7 +74,7 @@ final class TouchVisualizerModel: ObservableObject {
 
     /// The surface the update's device has, with the user's settings.
     func surface(for update: TouchVisualizerUpdate?) -> TouchSurface {
-        TouchSurface(device: update?.device, settings: app.gestures)
+        TouchSurface(device: update?.device, settings: app.gestures, borderZones: update?.borderZones ?? false)
     }
 
     /// VoiceOver says what was recognized and why, never where the fingers are. Each reason is read as the

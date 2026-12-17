@@ -25,6 +25,9 @@ public enum TriggerRecording {
     ///
     /// Left out on purpose: one-finger taps and two-finger swipes. They are a click and a scroll; the
     /// user's hand on the trackpad would record them by accident before making the gesture they meant.
+    /// Double taps are left out too (#55, ADR-0039): armed, every recorded tap would wait for a second one.
+    /// A recorded tap is made a double tap in the rule editor; its list offers all of them
+    /// (`TriggerCatalog.listedTrackpadTriggers`).
     public static let recordableTrackpadTriggers: Set<Trigger> = {
         var triggers = Set<Trigger>()
         for fingers in 2...5 {

@@ -18,9 +18,16 @@ public struct GestureSettings: Codable, Hashable, Sendable {
     public var swipeMinDistance: Double
     public var pinchMinRatioChange: Double
     public var invertY: Bool
+    /// The longest pause, in seconds, between the lift of a tap and the landing of the second tap of a
+    /// double tap (#55, ADR-0039). A single tap waits this long (and a little more), but only while a
+    /// double-tap rule is armed for its finger count and zone. Optional key: files without it get the default.
+    public var doubleTapInterval: Double
     /// Where an edge slide starts (#65). Not written to config.json: the first values are tuned on
     /// recordings, in code, until a setting is worth showing.
     public var edgeSlide: EdgeSlideSettings
+    /// 1- and 2-finger taps, double taps, corner and edge zones (#55). Not written to config.json, like
+    /// `edgeSlide`.
+    public var taps: TapSettings
 
     public init(
         tapMaxDuration: Double = 0.25,
@@ -28,18 +35,22 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         swipeMinDistance: Double = 0.12,
         pinchMinRatioChange: Double = 0.35,
         invertY: Bool = false,
-        edgeSlide: EdgeSlideSettings = EdgeSlideSettings()
+        doubleTapInterval: Double = 0.3,
+        edgeSlide: EdgeSlideSettings = EdgeSlideSettings(),
+        taps: TapSettings = TapSettings()
     ) {
         self.tapMaxDuration = tapMaxDuration
         self.tapMaxMovement = tapMaxMovement
         self.swipeMinDistance = swipeMinDistance
         self.pinchMinRatioChange = pinchMinRatioChange
         self.invertY = invertY
+        self.doubleTapInterval = doubleTapInterval
         self.edgeSlide = edgeSlide
+        self.taps = taps
     }
 
     enum CodingKeys: String, CodingKey {
-        case tapMaxDuration, tapMaxMovement, swipeMinDistance, pinchMinRatioChange, invertY
+        case tapMaxDuration, tapMaxMovement, swipeMinDistance, pinchMinRatioChange, invertY, doubleTapInterval
     }
 
     public init(from decoder: Decoder) throws {
@@ -50,7 +61,10 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         swipeMinDistance = try c.decodeIfPresent(Double.self, forKey: .swipeMinDistance) ?? d.swipeMinDistance
         pinchMinRatioChange = try c.decodeIfPresent(Double.self, forKey: .pinchMinRatioChange) ?? d.pinchMinRatioChange
         invertY = try c.decodeIfPresent(Bool.self, forKey: .invertY) ?? d.invertY
+        // Added after schema version 1 as an optional key (#55).
+        doubleTapInterval = try c.decodeIfPresent(Double.self, forKey: .doubleTapInterval) ?? d.doubleTapInterval
         edgeSlide = d.edgeSlide
+        taps = d.taps
     }
 }
 

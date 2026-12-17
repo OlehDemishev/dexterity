@@ -20,8 +20,15 @@ public enum TrackpadEdge: String, Codable, CaseIterable, Sendable {
 /// A tap may carry a zone (#19): {"trackpadTap": {"fingers": 4, "zone": "upper"}}. No "zone" key, or
 /// a nil zone, is the whole trackpad, and a nil zone is encoded without the key, so files written before
 /// zones existed keep loading and are written back unchanged.
+///
+/// A double tap (#55) is a case of its own, {"trackpadDoubleTap": {"fingers": 2}}, with the same optional
+/// zone (where the first tap landed): files without it read exactly as before, no migration (ADR-0039).
 public enum Trigger: Codable, Hashable, Sendable {
     case trackpadTap(fingers: Int, zone: TapZone? = nil)
+    /// Two taps with the same fingers in quick succession, close together (`GestureSettings.doubleTapInterval`,
+    /// `doubleTapMaxDistanceMM`). A single tap with as many fingers waits for the second one only while a
+    /// double-tap rule is armed for its finger count and zone (ADR-0039).
+    case trackpadDoubleTap(fingers: Int, zone: TapZone? = nil)
     case trackpadSwipe(fingers: Int, direction: SwipeDirection)
     case trackpadPinch(fingers: Int, direction: PinchDirection)
     case keyboardShortcut(combo: KeyCombo)
@@ -34,16 +41,9 @@ public enum Trigger: Codable, Hashable, Sendable {
     public var title: String {
         switch self {
         case .trackpadTap(let fingers, let zone):
-            let n = fingers
-            switch zone {
-            case nil: return Loc.format("%lld-finger tap", n, comment: "Trigger: a tap with this many fingers on the whole trackpad. A noun phrase: it also stands first in the rule sentence.")
-            case .upper?: return Loc.format("%lld-finger tap on the upper part", n, comment: "Trigger: a tap in the upper part of the trackpad (the top 40 %).")
-            case .lower?: return Loc.format("%lld-finger tap on the lower part", n, comment: "Trigger: a tap in the lower part of the trackpad.")
-            case .topLeft?: return Loc.format("%lld-finger tap on the top left quarter", n, comment: "Trigger: a tap in the top left quarter of the trackpad.")
-            case .topRight?: return Loc.format("%lld-finger tap on the top right quarter", n, comment: "Trigger: a tap in the top right quarter of the trackpad.")
-            case .bottomLeft?: return Loc.format("%lld-finger tap on the bottom left quarter", n, comment: "Trigger: a tap in the bottom left quarter of the trackpad.")
-            case .bottomRight?: return Loc.format("%lld-finger tap on the bottom right quarter", n, comment: "Trigger: a tap in the bottom right quarter of the trackpad.")
-            }
+            return Self.tapTitle(fingers, zone)
+        case .trackpadDoubleTap(let fingers, let zone):
+            return Self.doubleTapTitle(fingers, zone)
         case .trackpadSwipe(let fingers, let direction):
             switch direction {
             case .up: return Loc.format("%lld-finger swipe up", fingers, comment: "Trigger: a swipe up on the trackpad with this many fingers. A noun phrase.")
@@ -75,21 +75,70 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// Which module produces this trigger. Used to tell a module which triggers it must watch for.
     public var sourceModuleID: String {
         switch self {
-        case .trackpadTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide: return "trackpad"
+        case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide: return "trackpad"
         case .keyboardShortcut: return "keyboard"
         }
     }
 
-    /// The same trigger one step less specific, or nil if there is none: a quarter tap → its part → the
-    /// whole trackpad → nil. RuleIndex walks this chain so the most specific rule that applies wins.
+    /// The same tap in the zone that holds this one (`TapZone.enclosing`), or nil if there is none: a quarter
+    /// tap → its part → the whole trackpad → nil. Rules are matched along the longer `matchChain`.
     public var lessSpecific: Trigger? {
-        guard case .trackpadTap(let fingers, let zone?) = self else { return nil }
-        return .trackpadTap(fingers: fingers, zone: zone.enclosing)
+        guard let zone = tapZone else { return nil }
+        return withTapZone(zone.enclosing)
+    }
+
+    /// This trigger, then the same tap in every zone that also holds it, then on the whole trackpad: the
+    /// order in which rules are tried (`RuleIndex.match`, ADR-0039). Just itself for other triggers. Allocates;
+    /// `RuleIndex.match` walks the same order without it.
+    public var matchChain: [Trigger] {
+        guard let zone = tapZone else { return [self] }
+        return [self] + zone.lessSpecificZones.map { withTapZone($0) } + [withTapZone(nil)]
     }
 
     /// The trigger without a zone. Trigger recording returns taps like this; the editor offers the zone.
     public var withoutZone: Trigger {
-        guard case .trackpadTap(let fingers, _) = self else { return self }
-        return .trackpadTap(fingers: fingers)
+        withTapZone(nil)
+    }
+
+    /// "4-finger tap on the upper part": a whole text per zone (#41).
+    private static func tapTitle(_ n: Int, _ zone: TapZone?) -> String {
+        switch zone {
+        case nil: return Loc.format("%lld-finger tap", n, comment: "Trigger: a tap with this many fingers on the whole trackpad. A noun phrase: it also stands first in the rule sentence.")
+        case .upper?: return Loc.format("%lld-finger tap on the upper part", n, comment: "Trigger: a tap in the upper part of the trackpad (the top 40 %).")
+        case .lower?: return Loc.format("%lld-finger tap on the lower part", n, comment: "Trigger: a tap in the lower part of the trackpad.")
+        case .topLeft?: return Loc.format("%lld-finger tap on the top left quarter", n, comment: "Trigger: a tap in the top left quarter of the trackpad.")
+        case .topRight?: return Loc.format("%lld-finger tap on the top right quarter", n, comment: "Trigger: a tap in the top right quarter of the trackpad.")
+        case .bottomLeft?: return Loc.format("%lld-finger tap on the bottom left quarter", n, comment: "Trigger: a tap in the bottom left quarter of the trackpad.")
+        case .bottomRight?: return Loc.format("%lld-finger tap on the bottom right quarter", n, comment: "Trigger: a tap in the bottom right quarter of the trackpad.")
+        case .topEdge?: return Loc.format("%lld-finger tap on the top edge", n, comment: "Trigger: a tap in the narrow strip along the top edge of the trackpad.")
+        case .bottomEdge?: return Loc.format("%lld-finger tap on the bottom edge", n, comment: "Trigger: a tap in the narrow strip along the bottom edge of the trackpad.")
+        case .leftEdge?: return Loc.format("%lld-finger tap on the left edge", n, comment: "Trigger: a tap in the narrow strip along the left edge of the trackpad.")
+        case .rightEdge?: return Loc.format("%lld-finger tap on the right edge", n, comment: "Trigger: a tap in the narrow strip along the right edge of the trackpad.")
+        case .topLeftCorner?: return Loc.format("%lld-finger tap in the top left corner", n, comment: "Trigger: a tap in the small square in the top left corner of the trackpad.")
+        case .topRightCorner?: return Loc.format("%lld-finger tap in the top right corner", n, comment: "Trigger: a tap in the small square in the top right corner of the trackpad.")
+        case .bottomLeftCorner?: return Loc.format("%lld-finger tap in the bottom left corner", n, comment: "Trigger: a tap in the small square in the bottom left corner of the trackpad.")
+        case .bottomRightCorner?: return Loc.format("%lld-finger tap in the bottom right corner", n, comment: "Trigger: a tap in the small square in the bottom right corner of the trackpad.")
+        }
+    }
+
+    /// "2-finger double tap on the upper part": a whole text per zone (#41).
+    private static func doubleTapTitle(_ n: Int, _ zone: TapZone?) -> String {
+        switch zone {
+        case nil: return Loc.format("%lld-finger double tap", n, comment: "Trigger: two quick taps with this many fingers on the whole trackpad. A noun phrase: it also stands first in the rule sentence.")
+        case .upper?: return Loc.format("%lld-finger double tap on the upper part", n, comment: "Trigger: two quick taps in the upper part of the trackpad (the top 40 %).")
+        case .lower?: return Loc.format("%lld-finger double tap on the lower part", n, comment: "Trigger: two quick taps in the lower part of the trackpad.")
+        case .topLeft?: return Loc.format("%lld-finger double tap on the top left quarter", n, comment: "Trigger: two quick taps in the top left quarter of the trackpad.")
+        case .topRight?: return Loc.format("%lld-finger double tap on the top right quarter", n, comment: "Trigger: two quick taps in the top right quarter of the trackpad.")
+        case .bottomLeft?: return Loc.format("%lld-finger double tap on the bottom left quarter", n, comment: "Trigger: two quick taps in the bottom left quarter of the trackpad.")
+        case .bottomRight?: return Loc.format("%lld-finger double tap on the bottom right quarter", n, comment: "Trigger: two quick taps in the bottom right quarter of the trackpad.")
+        case .topEdge?: return Loc.format("%lld-finger double tap on the top edge", n, comment: "Trigger: two quick taps in the narrow strip along the top edge of the trackpad.")
+        case .bottomEdge?: return Loc.format("%lld-finger double tap on the bottom edge", n, comment: "Trigger: two quick taps in the narrow strip along the bottom edge of the trackpad.")
+        case .leftEdge?: return Loc.format("%lld-finger double tap on the left edge", n, comment: "Trigger: two quick taps in the narrow strip along the left edge of the trackpad.")
+        case .rightEdge?: return Loc.format("%lld-finger double tap on the right edge", n, comment: "Trigger: two quick taps in the narrow strip along the right edge of the trackpad.")
+        case .topLeftCorner?: return Loc.format("%lld-finger double tap in the top left corner", n, comment: "Trigger: two quick taps in the small square in the top left corner of the trackpad.")
+        case .topRightCorner?: return Loc.format("%lld-finger double tap in the top right corner", n, comment: "Trigger: two quick taps in the small square in the top right corner of the trackpad.")
+        case .bottomLeftCorner?: return Loc.format("%lld-finger double tap in the bottom left corner", n, comment: "Trigger: two quick taps in the small square in the bottom left corner of the trackpad.")
+        case .bottomRightCorner?: return Loc.format("%lld-finger double tap in the bottom right corner", n, comment: "Trigger: two quick taps in the small square in the bottom right corner of the trackpad.")
+        }
     }
 }

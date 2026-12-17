@@ -3,7 +3,10 @@ import Foundation
 /// The touch visualizer's own look at the frames (#54, ADR-0037). Exists only while the visualizer is open.
 ///
 /// It runs a second set of touch sessions, armed with every gesture a rule could use (taps zoned to the
-/// quarter), fed with the same frames as the trackpad's real sessions. It never decides anything: what
+/// quarter, or to the corners and edges when a rule uses those), fed with the same frames as the trackpad's
+/// real sessions. One-finger taps are checked only when a rule uses them, so ordinary pointing stays quiet;
+/// double taps are never checked (the check has no timer): a tap that waits for a second one in the real
+/// session gets its verdict when it fires (`Real.late`) or as the double tap of the next touch (#55). It never decides anything: what
 /// fires and what runs is still the real sessions' and the engine's business, and nothing here calls back
 /// into them. From the two it tells, per touch session, what happened:
 ///
@@ -18,15 +21,34 @@ import Foundation
 ///
 /// Not thread-safe: the input thread only, like `TouchSessions` (ADR-0006).
 public final class TouchDiagnostics {
-    /// Every trigger a rule can use (`TriggerRecording.recordableTrackpadTriggers`), taps zoned to the quarter
-    /// so a tap is reported with the zone it landed in.
-    public static let checkedTriggers: Set<Trigger> = {
-        var triggers = TriggerRecording.recordableTrackpadTriggers
-        for case .trackpadTap(let fingers, _) in TriggerRecording.recordableTrackpadTriggers {
-            triggers.insert(.trackpadTap(fingers: fingers, zone: .topLeft))
+    /// Every trigger a rule can use (`TriggerRecording.recordableTrackpadTriggers`) but double taps, taps zoned
+    /// to the quarter so a tap is reported with the zone it landed in.
+    public static let checkedTriggers: Set<Trigger> = checkedTriggers(for: [])
+
+    /// `checkedTriggers`, and for the rules in `real`: one-finger taps if a rule uses a one-finger tap or
+    /// double tap; taps zoned to the corners and edges if a rule uses one of those zones.
+    public static func checkedTriggers(for real: Set<Trigger>) -> Set<Trigger> {
+        let border = real.contains { $0.tapZone?.precision == .border }
+        var fingers: Set<Int> = []
+        for trigger in TriggerRecording.recordableTrackpadTriggers {
+            if case .trackpadTap(let n, _) = trigger { fingers.insert(n) }
+        }
+        for trigger in real {
+            switch trigger {
+            case .trackpadTap(1, _), .trackpadDoubleTap(1, _): fingers.insert(1)
+            default: continue
+            }
+        }
+        var triggers = TriggerRecording.recordableTrackpadTriggers.filter {
+            if case .trackpadDoubleTap = $0 { return false }
+            return true
+        }
+        for n in fingers {
+            triggers.insert(.trackpadTap(fingers: n))
+            triggers.insert(.trackpadTap(fingers: n, zone: border ? .topLeftCorner : .topLeft))
         }
         return triggers
-    }()
+    }
 
     /// What the trackpad's real session did on a frame, as the trackpad module saw it.
     public struct Real: Sendable {
@@ -34,10 +56,17 @@ public final class TouchDiagnostics {
         public var fired: (trigger: Trigger, outcome: FireOutcome)?
         /// A slide would have begun, but the engine said no: why.
         public var refused: (trigger: Trigger, outcome: FireOutcome)?
+        /// At this lift, a tap began to wait for a second one (GestureArbiter rule 9): no verdict yet.
+        public var waiting = false
+        /// A tap of the touch before, that had waited, fired as a single tap after all (`GestureEvent.resolved`).
+        public var late: (trigger: Trigger, outcome: FireOutcome)?
 
-        public init(fired: (trigger: Trigger, outcome: FireOutcome)? = nil, refused: (trigger: Trigger, outcome: FireOutcome)? = nil) {
+        public init(fired: (trigger: Trigger, outcome: FireOutcome)? = nil, refused: (trigger: Trigger, outcome: FireOutcome)? = nil,
+                    waiting: Bool = false, late: (trigger: Trigger, outcome: FireOutcome)? = nil) {
             self.fired = fired
             self.refused = refused
+            self.waiting = waiting
+            self.late = late
         }
 
         public static let none = Real()
@@ -52,12 +81,19 @@ public final class TouchDiagnostics {
         var checked: Trigger?
         /// The check was reconfigured while fingers were down: it sat this session out.
         var interrupted = false
+        /// Its tap waits for a second one (#55): the verdict comes when it fires.
+        var waiting = false
     }
 
     private let check: TouchSessions
     private var settings: GestureSettings
     private var armed: Set<GestureKind> = []
+    private var checked: Set<Trigger> = TouchDiagnostics.checkedTriggers
     private var sessions: [Int: Session] = [:]
+    /// Per device key: the session whose tap waits for a second one, and its finger count.
+    private var waitingSessions: [Int: (number: Int, fingers: Int)] = [:]
+    /// Draw the corner and edge zones: a rule uses them (#55).
+    public private(set) var borderZones = false
     /// The number of the last touch session; numbers never repeat (see the type's notes).
     public private(set) var sessionCount: Int
     private var latest: SessionVerdict?
@@ -73,9 +109,12 @@ public final class TouchDiagnostics {
     /// settings re-arms the check; a session under way then has no reasons.
     public func configure(realTriggers: Set<Trigger>, settings: GestureSettings) {
         armed = Set(realTriggers.compactMap(GestureKind.init))
-        guard settings != self.settings else { return }
+        borderZones = realTriggers.contains { $0.tapZone?.precision == .border }
+        let checked = Self.checkedTriggers(for: realTriggers)
+        guard settings != self.settings || checked != self.checked else { return }
         self.settings = settings
-        check.configure(activeTriggers: Self.checkedTriggers, settings: settings)
+        self.checked = checked
+        check.configure(activeTriggers: checked, settings: settings)
         for key in sessions.keys where sessions[key]?.touching == true {
             sessions[key]?.interrupted = true
         }
@@ -92,7 +131,7 @@ public final class TouchDiagnostics {
         // An idle device that goes must not take the fingers on another one off the screen.
         guard gone.values.contains(where: \.touching) else { return nil }
         return TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: []), device: nil, session: sessionCount,
-                                     touching: false, fingers: 0, latest: latest)
+                                     touching: false, fingers: 0, latest: latest, borderZones: borderZones)
     }
 
     /// The key of frames without a device.
@@ -114,6 +153,15 @@ public final class TouchDiagnostics {
             firedNow = true
         }
         if let refused = real.refused { session.refused = refused }
+        // The tap of a touch before, that waited for a second one, fired after all: its verdict, in its place.
+        if let late = real.late, let earlier = waitingSessions.removeValue(forKey: key) {
+            let verdict = late.outcome == .noRule ? TouchVerdict.unarmed(late.trigger, nil) : .handled(late.trigger, late.outcome)
+            latest = SessionVerdict(session: earlier.number, fingers: earlier.fingers, verdict: verdict)
+        }
+        if let fired = real.fired, case .trackpadDoubleTap = fired.trigger {
+            waitingSessions[key] = nil
+        }
+        if real.waiting { session.waiting = true }
 
         // The check's own verdict; it never asks anyone whether a slide may begin.
         let checked = check.processEvents(frame) { _ in true }
@@ -121,7 +169,7 @@ public final class TouchDiagnostics {
             for event in checked {
                 switch event {
                 case .fired(let trigger), .began(let trigger): session.checked = trigger
-                case .changed, .ended: continue
+                case .changed, .ended, .waiting, .resolved: continue
                 }
             }
         }
@@ -131,13 +179,32 @@ public final class TouchDiagnostics {
         }
         if frame.touches.isEmpty && session.touching {
             session.touching = false
-            if session.fired == nil, let verdict = verdict(of: session, device: frame.device) {
+            if session.waiting {
+                waitingSessions[key] = (session.number, session.fingers)
+            } else if session.fired == nil, let verdict = verdict(of: session, device: frame.device) {
                 publish(session, verdict)
             }
         }
         sessions[key] = session
         return TouchVisualizerUpdate(frame: frame, device: check.device(frame.device), session: session.number,
-                                     touching: session.touching, fingers: session.fingers, latest: latest)
+                                     touching: session.touching, fingers: session.fingers, latest: latest,
+                                     borderZones: borderZones)
+    }
+
+    /// A tap that waited for a second one fired when its wait ran out (the trackpad module's timer), with what
+    /// the engine did. Returns the update to show: the latest frame of no fingers, with the tap's verdict in
+    /// the place of its own touch session.
+    public func lateTap(_ trigger: Trigger, outcome: FireOutcome, device: Int?) -> TouchVisualizerUpdate {
+        let key = device ?? Self.unnamed
+        if let earlier = waitingSessions.removeValue(forKey: key) {
+            let verdict = outcome == .noRule ? TouchVerdict.unarmed(trigger, nil) : .handled(trigger, outcome)
+            latest = SessionVerdict(session: earlier.number, fingers: earlier.fingers, verdict: verdict)
+        }
+        let session = sessions[key]
+        return TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: [], device: device),
+                                     device: check.device(device), session: session?.number ?? sessionCount,
+                                     touching: session?.touching ?? false, fingers: session?.fingers ?? 0,
+                                     latest: latest, borderZones: borderZones)
     }
 
     private func publish(_ session: Session, _ verdict: TouchVerdict) {
@@ -154,15 +221,10 @@ public final class TouchDiagnostics {
         return .unarmed(fired.trigger, nil)
     }
 
-    /// A trigger and the less specific ones a rule for it may use (a quarter, its part, the whole trackpad).
+    /// A trigger and the less specific ones a rule for it may use (a corner, its edges, its quarter, its
+    /// part, the whole trackpad).
     static func chain(of trigger: Trigger) -> [Trigger] {
-        var result: [Trigger] = []
-        var next: Trigger? = trigger
-        while let current = next {
-            result.append(current)
-            next = current.lessSpecific
-        }
-        return result
+        trigger.matchChain
     }
 
     /// At the lift, when the real session fired nothing. Nil for ordinary pointing: nothing to say.
@@ -180,14 +242,19 @@ public final class TouchDiagnostics {
 
     /// A one-finger touch that only failed to be an edge slide because it landed far from the edge strips:
     /// more than twice the strip's width from the edge (any landing outside the strip when the device's size
-    /// is unknown). That is the pointer moving, clicking or scrolling as always, and gets no verdict: it
-    /// would push the explanation of the last gesture away. A finger near or in a strip still gets one.
+    /// is unknown), and, where a one-finger tap rule exists (#55), failed to be a tap only because it moved or
+    /// stayed down long. That is the pointer moving, clicking or scrolling as always, and gets no verdict: it
+    /// would push the explanation of the last gesture away. A finger near or in a strip still gets one, and so
+    /// does a touch that was no tap for another reason (a click, a palm).
     public static func isOrdinaryPointing(fingers: Int, misses: [RecognizerMiss]) -> Bool {
         guard fingers == 1 else { return false }
         return misses.allSatisfy { entry in
-            guard case .edgeOutsideStrip(let distance, let strip) = entry.miss else { return false }
-            guard let distance, let strip else { return true }
-            return distance > 2 * strip
+            switch entry.miss {
+            case .edgeOutsideStrip(let distance?, let strip?): return distance > 2 * strip
+            case .edgeOutsideStrip: return true
+            case .tapMoved, .tapFingerMoved, .tapTooLong: return entry.kind == .tap(fingers: 1)
+            default: return false
+            }
         }
     }
 
@@ -238,13 +305,17 @@ public struct TouchVisualizerUpdate: Hashable, Sendable {
     public var fingers: Int
     /// The newest verdict: of this session if it is decided, else of the one before.
     public var latest: SessionVerdict?
+    /// A rule uses a corner or edge zone: the window draws those zones too (#55).
+    public var borderZones: Bool
 
-    public init(frame: TouchFrame, device: TouchDevice?, session: Int, touching: Bool, fingers: Int, latest: SessionVerdict?) {
+    public init(frame: TouchFrame, device: TouchDevice?, session: Int, touching: Bool, fingers: Int, latest: SessionVerdict?,
+                borderZones: Bool = false) {
         self.frame = frame
         self.device = device
         self.session = session
         self.touching = touching
         self.fingers = fingers
         self.latest = latest
+        self.borderZones = borderZones
     }
 }

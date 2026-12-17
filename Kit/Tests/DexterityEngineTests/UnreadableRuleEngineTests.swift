@@ -91,7 +91,7 @@ final class UnreadableRuleEngineTests: XCTestCase {
           {"name": "One", "trigger": {"trackpadTap": {"fingers": 2}}, "actions": [{"hideFrontApp": {}}]},
           {"name": "Two", "trigger": {"trackpadTap": {"fingers": 3}}, "actions": [{"hideFrontApp": {}}]},
           {"name": "Huge", "trigger": {"trackpadTap": {"fingers": 4}}, "actions": [{"delay": {"seconds": 1e400}}]},
-          {"name": "Future", "trigger": {"trackpadTap": {"fingers": 4, "zone": "leftEdge"}}, "actions": []}
+          {"name": "Future", "trigger": {"trackpadTap": {"fingers": 4, "zone": "middle"}}, "actions": []}
         ]}
         """#
         try writeText(later, to: h.store.ruleFileURL("default"))

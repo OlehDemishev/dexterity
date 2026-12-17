@@ -1179,6 +1179,2421 @@
         }
       }
     },
+    "%lld-finger double tap" : {
+      "comment" : "Trigger: two quick taps with this many fingers on the whole trackpad. A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap in the bottom left corner" : {
+      "comment" : "Trigger: two quick taps in the small square in the bottom left corner of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger in der Ecke unten links"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern in der Ecke unten links"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt dans le coin inférieur gauche"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le coin inférieur gauche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le coin inférieur gauche"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en la esquina inferior izquierda"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la esquina inferior izquierda"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la esquina inferior izquierda"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem w lewym dolnym rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewym dolnym rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewym dolnym rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewym dolnym rogu"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем в левом нижнем углу"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левом нижнем углу"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левом нижнем углу"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левом нижнем углу"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем у нижньому лівому куті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижньому лівому куті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижньому лівому куті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижньому лівому куті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap in the bottom right corner" : {
+      "comment" : "Trigger: two quick taps in the small square in the bottom right corner of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger in der Ecke unten rechts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern in der Ecke unten rechts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt dans le coin inférieur droit"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le coin inférieur droit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le coin inférieur droit"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en la esquina inferior derecha"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la esquina inferior derecha"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la esquina inferior derecha"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem w prawym dolnym rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawym dolnym rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawym dolnym rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawym dolnym rogu"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем в правом нижнем углу"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правом нижнем углу"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правом нижнем углу"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правом нижнем углу"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем у нижньому правому куті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижньому правому куті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижньому правому куті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижньому правому куті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap in the top left corner" : {
+      "comment" : "Trigger: two quick taps in the small square in the top left corner of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger in der Ecke oben links"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern in der Ecke oben links"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt dans le coin supérieur gauche"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le coin supérieur gauche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le coin supérieur gauche"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en la esquina superior izquierda"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la esquina superior izquierda"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la esquina superior izquierda"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem w lewym górnym rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewym górnym rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewym górnym rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewym górnym rogu"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем в левом верхнем углу"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левом верхнем углу"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левом верхнем углу"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левом верхнем углу"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем у верхньому лівому куті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхньому лівому куті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхньому лівому куті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхньому лівому куті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap in the top right corner" : {
+      "comment" : "Trigger: two quick taps in the small square in the top right corner of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger in der Ecke oben rechts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern in der Ecke oben rechts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt dans le coin supérieur droit"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le coin supérieur droit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le coin supérieur droit"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en la esquina superior derecha"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la esquina superior derecha"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la esquina superior derecha"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem w prawym górnym rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawym górnym rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawym górnym rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawym górnym rogu"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем в правом верхнем углу"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правом верхнем углу"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правом верхнем углу"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правом верхнем углу"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем у верхньому правому куті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхньому правому куті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхньому правому куті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхньому правому куті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap on the bottom edge" : {
+      "comment" : "Trigger: two quick taps in the narrow strip along the bottom edge of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger am unteren Rand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern am unteren Rand"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt sur le bord inférieur"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts sur le bord inférieur"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts sur le bord inférieur"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en el borde inferior"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el borde inferior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el borde inferior"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem przy dolnej krawędzi"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy dolnej krawędzi"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy dolnej krawędzi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy dolnej krawędzi"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем у нижнего края"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у нижнего края"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у нижнего края"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у нижнего края"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем біля нижнього краю"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля нижнього краю"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля нижнього краю"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля нижнього краю"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap on the bottom left quarter" : {
+      "comment" : "Trigger: two quick taps in the bottom left quarter of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger im Viertel unten links"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern im Viertel unten links"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt dans le quart inférieur gauche"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le quart inférieur gauche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le quart inférieur gauche"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en el cuarto inferior izquierdo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el cuarto inferior izquierdo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el cuarto inferior izquierdo"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem w lewej dolnej ćwiartce"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewej dolnej ćwiartce"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewej dolnej ćwiartce"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewej dolnej ćwiartce"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем в левой нижней четверти"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левой нижней четверти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левой нижней четверти"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левой нижней четверти"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем у нижній лівій чверті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижній лівій чверті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижній лівій чверті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижній лівій чверті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap on the bottom right quarter" : {
+      "comment" : "Trigger: two quick taps in the bottom right quarter of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger im Viertel unten rechts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern im Viertel unten rechts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt dans le quart inférieur droit"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le quart inférieur droit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le quart inférieur droit"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en el cuarto inferior derecho"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el cuarto inferior derecho"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el cuarto inferior derecho"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem w prawej dolnej ćwiartce"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawej dolnej ćwiartce"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawej dolnej ćwiartce"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawej dolnej ćwiartce"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем в правой нижней четверти"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правой нижней четверти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правой нижней четверти"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правой нижней четверти"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем у нижній правій чверті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижній правій чверті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижній правій чверті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижній правій чверті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap on the left edge" : {
+      "comment" : "Trigger: two quick taps in the narrow strip along the left edge of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger am linken Rand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern am linken Rand"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt sur le bord gauche"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts sur le bord gauche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts sur le bord gauche"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en el borde izquierdo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el borde izquierdo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el borde izquierdo"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem przy lewej krawędzi"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy lewej krawędzi"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy lewej krawędzi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy lewej krawędzi"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем у левого края"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у левого края"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у левого края"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у левого края"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем біля лівого краю"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля лівого краю"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля лівого краю"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля лівого краю"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap on the lower part" : {
+      "comment" : "Trigger: two quick taps in the lower part of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger im unteren Bereich"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern im unteren Bereich"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt dans la partie inférieure"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans la partie inférieure"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans la partie inférieure"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en la parte inferior"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la parte inferior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la parte inferior"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem w dolnej części"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w dolnej części"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w dolnej części"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w dolnej części"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем в нижней части"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в нижней части"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в нижней части"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в нижней части"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем у нижній частині"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижній частині"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижній частині"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у нижній частині"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap on the right edge" : {
+      "comment" : "Trigger: two quick taps in the narrow strip along the right edge of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger am rechten Rand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern am rechten Rand"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt sur le bord droit"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts sur le bord droit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts sur le bord droit"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en el borde derecho"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el borde derecho"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el borde derecho"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem przy prawej krawędzi"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy prawej krawędzi"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy prawej krawędzi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy prawej krawędzi"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем у правого края"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у правого края"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у правого края"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у правого края"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем біля правого краю"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля правого краю"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля правого краю"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля правого краю"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap on the top edge" : {
+      "comment" : "Trigger: two quick taps in the narrow strip along the top edge of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger am oberen Rand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern am oberen Rand"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt sur le bord supérieur"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts sur le bord supérieur"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts sur le bord supérieur"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en el borde superior"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el borde superior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el borde superior"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem przy górnej krawędzi"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy górnej krawędzi"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy górnej krawędzi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami przy górnej krawędzi"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем у верхнего края"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у верхнего края"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у верхнего края"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами у верхнего края"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем біля верхнього краю"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля верхнього краю"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля верхнього краю"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями біля верхнього краю"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap on the top left quarter" : {
+      "comment" : "Trigger: two quick taps in the top left quarter of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger im Viertel oben links"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern im Viertel oben links"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt dans le quart supérieur gauche"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le quart supérieur gauche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le quart supérieur gauche"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en el cuarto superior izquierdo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el cuarto superior izquierdo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el cuarto superior izquierdo"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem w lewej górnej ćwiartce"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewej górnej ćwiartce"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewej górnej ćwiartce"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w lewej górnej ćwiartce"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем в левой верхней четверти"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левой верхней четверти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левой верхней четверти"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в левой верхней четверти"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем у верхній лівій чверті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхній лівій чверті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхній лівій чверті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхній лівій чверті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap on the top right quarter" : {
+      "comment" : "Trigger: two quick taps in the top right quarter of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger im Viertel oben rechts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern im Viertel oben rechts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt dans le quart supérieur droit"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le quart supérieur droit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans le quart supérieur droit"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en el cuarto superior derecho"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el cuarto superior derecho"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en el cuarto superior derecho"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem w prawej górnej ćwiartce"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawej górnej ćwiartce"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawej górnej ćwiartce"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w prawej górnej ćwiartce"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем в правой верхней четверти"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правой верхней четверти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правой верхней четверти"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в правой верхней четверти"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем у верхній правій чверті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхній правій чверті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхній правій чверті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхній правій чверті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger double tap on the upper part" : {
+      "comment" : "Trigger: two quick taps in the upper part of the trackpad (the top 40 %).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Finger im oberen Bereich"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doppeltippen mit %lld Fingern im oberen Bereich"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigt dans la partie supérieure"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans la partie supérieure"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher deux fois avec %lld doigts dans la partie supérieure"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedo en la parte superior"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la parte superior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar dos veces con %lld dedos en la parte superior"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcem w górnej części"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w górnej części"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w górnej części"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dwukrotne stuknięcie %lld palcami w górnej części"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцем в верхней части"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в верхней части"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в верхней части"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Двойное касание %lld пальцами в верхней части"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцем у верхній частині"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхній частині"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхній частині"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Подвійний дотик %lld пальцями у верхній частині"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld-finger pinch" : {
       "comment" : "Touch Visualizer: a pinch with this many fingers, in or out. A noun phrase, like “4-finger tap”.",
       "localizations" : {
@@ -2664,6 +5079,811 @@
         }
       }
     },
+    "%lld-finger tap in the bottom left corner" : {
+      "comment" : "Trigger: a tap in the small square in the bottom left corner of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Finger in der Ecke unten links"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Fingern in der Ecke unten links"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigt dans le coin inférieur gauche"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts dans le coin inférieur gauche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts dans le coin inférieur gauche"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedo en la esquina inferior izquierda"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en la esquina inferior izquierda"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en la esquina inferior izquierda"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcem w lewym dolnym rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w lewym dolnym rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w lewym dolnym rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w lewym dolnym rogu"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем в левом нижнем углу"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левом нижнем углу"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левом нижнем углу"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левом нижнем углу"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцем у нижньому лівому куті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у нижньому лівому куті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у нижньому лівому куті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у нижньому лівому куті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger tap in the bottom right corner" : {
+      "comment" : "Trigger: a tap in the small square in the bottom right corner of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Finger in der Ecke unten rechts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Fingern in der Ecke unten rechts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigt dans le coin inférieur droit"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts dans le coin inférieur droit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts dans le coin inférieur droit"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedo en la esquina inferior derecha"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en la esquina inferior derecha"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en la esquina inferior derecha"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcem w prawym dolnym rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w prawym dolnym rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w prawym dolnym rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w prawym dolnym rogu"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем в правом нижнем углу"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правом нижнем углу"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правом нижнем углу"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правом нижнем углу"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцем у нижньому правому куті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у нижньому правому куті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у нижньому правому куті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у нижньому правому куті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger tap in the top left corner" : {
+      "comment" : "Trigger: a tap in the small square in the top left corner of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Finger in der Ecke oben links"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Fingern in der Ecke oben links"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigt dans le coin supérieur gauche"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts dans le coin supérieur gauche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts dans le coin supérieur gauche"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedo en la esquina superior izquierda"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en la esquina superior izquierda"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en la esquina superior izquierda"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcem w lewym górnym rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w lewym górnym rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w lewym górnym rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w lewym górnym rogu"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем в левом верхнем углу"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левом верхнем углу"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левом верхнем углу"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левом верхнем углу"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцем у верхньому лівому куті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у верхньому лівому куті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у верхньому лівому куті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у верхньому лівому куті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger tap in the top right corner" : {
+      "comment" : "Trigger: a tap in the small square in the top right corner of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Finger in der Ecke oben rechts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Fingern in der Ecke oben rechts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigt dans le coin supérieur droit"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts dans le coin supérieur droit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts dans le coin supérieur droit"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedo en la esquina superior derecha"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en la esquina superior derecha"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en la esquina superior derecha"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcem w prawym górnym rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w prawym górnym rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w prawym górnym rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami w prawym górnym rogu"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем в правом верхнем углу"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правом верхнем углу"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правом верхнем углу"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правом верхнем углу"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцем у верхньому правому куті"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у верхньому правому куті"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у верхньому правому куті"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями у верхньому правому куті"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger tap on the bottom edge" : {
+      "comment" : "Trigger: a tap in the narrow strip along the bottom edge of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Finger am unteren Rand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Fingern am unteren Rand"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigt sur le bord inférieur"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts sur le bord inférieur"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts sur le bord inférieur"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedo en el borde inferior"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en el borde inferior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en el borde inferior"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcem przy dolnej krawędzi"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy dolnej krawędzi"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy dolnej krawędzi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy dolnej krawędzi"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем у нижнего края"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у нижнего края"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у нижнего края"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у нижнего края"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцем біля нижнього краю"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля нижнього краю"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля нижнього краю"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля нижнього краю"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld-finger tap on the bottom left quarter" : {
       "comment" : "Trigger: a tap in the bottom left quarter of the trackpad.",
       "localizations" : {
@@ -2986,6 +6206,167 @@
         }
       }
     },
+    "%lld-finger tap on the left edge" : {
+      "comment" : "Trigger: a tap in the narrow strip along the left edge of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Finger am linken Rand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Fingern am linken Rand"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigt sur le bord gauche"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts sur le bord gauche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts sur le bord gauche"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedo en el borde izquierdo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en el borde izquierdo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en el borde izquierdo"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcem przy lewej krawędzi"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy lewej krawędzi"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy lewej krawędzi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy lewej krawędzi"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем у левого края"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у левого края"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у левого края"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у левого края"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцем біля лівого краю"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля лівого краю"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля лівого краю"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля лівого краю"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld-finger tap on the lower part" : {
       "comment" : "Trigger: a tap in the lower part of the trackpad.",
       "localizations" : {
@@ -3140,6 +6521,328 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Дотик %lld пальцями у нижній частині"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger tap on the right edge" : {
+      "comment" : "Trigger: a tap in the narrow strip along the right edge of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Finger am rechten Rand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Fingern am rechten Rand"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigt sur le bord droit"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts sur le bord droit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts sur le bord droit"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedo en el borde derecho"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en el borde derecho"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en el borde derecho"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcem przy prawej krawędzi"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy prawej krawędzi"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy prawej krawędzi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy prawej krawędzi"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем у правого края"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у правого края"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у правого края"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у правого края"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцем біля правого краю"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля правого краю"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля правого краю"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля правого краю"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger tap on the top edge" : {
+      "comment" : "Trigger: a tap in the narrow strip along the top edge of the trackpad.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Finger am oberen Rand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen mit %lld Fingern am oberen Rand"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigt sur le bord supérieur"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts sur le bord supérieur"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher avec %lld doigts sur le bord supérieur"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedo en el borde superior"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en el borde superior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar con %lld dedos en el borde superior"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcem przy górnej krawędzi"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy górnej krawędzi"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy górnej krawędzi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie %lld palcami przy górnej krawędzi"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем у верхнего края"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у верхнего края"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у верхнего края"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами у верхнего края"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцем біля верхнього краю"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля верхнього краю"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля верхнього краю"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик %lld пальцями біля верхнього краю"
                 }
               }
             }
@@ -3626,6 +7329,129 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "A finger moved more than %.1f mm, too far for a tap with one or two fingers." : {
+      "comment" : "Touch Visualizer: why a 1- or 2-finger touch was not a tap. %.1f is millimetres, e.g. 2.0.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Finger hat sich mehr als %.1f mm bewegt, zu weit für ein Tippen mit einem oder zwei Fingern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un doigt a bougé de plus de %.1f mm, trop pour un toucher avec un ou deux doigts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dedo se movió más de %.1f mm, demasiado para un toque con uno o dos dedos."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec przesunął się o ponad %.1f mm, za daleko jak na stuknięcie jednym lub dwoma palcami."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец сместился больше чем на %.1f мм — слишком далеко для касания одним или двумя пальцами."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець зсунувся більш ніж на %.1f мм — надто далеко для дотику одним або двома пальцями."
+          }
+        }
+      }
+    },
+    "A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers." : {
+      "comment" : "Touch Visualizer: why a 1- or 2-finger touch was not a tap. %@ is a percentage of the trackpad's size, e.g. “2%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Finger hat sich mehr als %@ des Trackpads bewegt, zu weit für ein Tippen mit einem oder zwei Fingern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un doigt a bougé de plus de %@ du trackpad, trop pour un toucher avec un ou deux doigts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dedo se movió más del %@ del trackpad, demasiado para un toque con uno o dos dedos."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec przesunął się o ponad %@ gładzika, za daleko jak na stuknięcie jednym lub dwoma palcami."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец сместился более чем на %@ трекпада — слишком далеко для касания одним или двумя пальцами."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець зсунувся більш ніж на %@ трекпеда — надто далеко для дотику одним або двома пальцями."
+          }
+        }
+      }
+    },
+    "A finger only came near the trackpad and never pressed on it." : {
+      "comment" : "Touch Visualizer: why a 1- or 2-finger touch was not a tap.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Finger kam dem Trackpad nur nahe und lag nie darauf auf."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un doigt s’est seulement approché du trackpad sans jamais s’y poser."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dedo solo se acercó al trackpad y nunca llegó a apoyarse."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec tylko zbliżył się do gładzika i nigdy go nie dotknął."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец только приблизился к трекпаду и так его и не коснулся."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець лише наблизився до трекпеда й так його й не торкнувся."
           }
         }
       }
@@ -6384,6 +10210,47 @@
         }
       }
     },
+    "Nothing recognized: the finger did not make a tap." : {
+      "comment" : "Touch Visualizer: one finger touched, and a rule uses a 1-finger tap, but the touch was no tap. The reason follows on its own line.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts erkannt: Der Finger hat nicht getippt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de reconnu : le doigt n’a pas fait de toucher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se reconoció nada: el dedo no hizo un toque."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie rozpoznano: palec nie wykonał stuknięcia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не распознано: палец не выполнил касание."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не розпізнано: палець не виконав дотик."
+          }
+        }
+      }
+    },
     "Nothing recognized: the finger did not start an edge slide." : {
       "comment" : "Touch Visualizer: one finger touched near the left or right edge, but no edge slide began. The reason follows on its own line.",
       "localizations" : {
@@ -7928,6 +11795,47 @@
         }
       }
     },
+    "Smart zoom" : {
+      "comment" : "macOS trackpad gesture (double-tap with two fingers), as named in System Settings → Trackpad → Scroll & Zoom. Use the macOS name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligentes Zoomen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom intelligent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom inteligente"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inteligentne powiększanie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смарт-масштабирование"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розумне масштабування"
+          }
+        }
+      }
+    },
     "Space" : {
       "comment" : "The space bar in a key combo, e.g. “⌃Space”. Use the macOS name of the key.",
       "localizations" : {
@@ -8256,6 +12164,47 @@
         }
       }
     },
+    "Tap to click" : {
+      "comment" : "macOS trackpad setting, as named in System Settings → Trackpad → Point & Click. Use the macOS name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicken durch Tippen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toucher pour cliquer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocar para hacer clic"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcie przez stuknięcie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имитация нажатия касанием"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацання дотиком"
+          }
+        }
+      }
+    },
     "That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again." : {
       "comment" : "Error when deleting a rule that could not be read.",
       "localizations" : {
@@ -8416,6 +12365,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули»."
+          }
+        }
+      }
+    },
+    "The contact was larger than a finger, like a palm, so it was not a tap." : {
+      "comment" : "Touch Visualizer: why a 1- or 2-finger touch was not a tap.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Berührung war größer als ein Finger, etwa eine Handfläche, daher war es kein Tippen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le contact était plus grand qu’un doigt, comme une paume : ce n’était donc pas un toucher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El contacto era más grande que un dedo, como una palma, así que no fue un toque."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotyk był większy niż palec, jak dłoń, więc to nie było stuknięcie."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контакт был больше пальца (например, ладонь), поэтому это не касание."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контакт був більший за палець (наприклад, долоня), тож це не дотик."
           }
         }
       }
@@ -9173,6 +13163,47 @@
         }
       }
     },
+    "The trackpad was clicked, so it was not a tap." : {
+      "comment" : "Touch Visualizer: why a 1- or 2-finger touch was not a tap: the user pressed the trackpad down (a physical click).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Trackpad wurde geklickt, daher war es kein Tippen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trackpad a été cliqué : ce n’était donc pas un toucher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se hizo clic en el trackpad, así que no fue un toque."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gładzik został kliknięty, więc to nie było stuknięcie."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад был нажат, поэтому это не касание."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпед було натиснуто, тож це не дотик."
+          }
+        }
+      }
+    },
     "There is no sound output." : {
       "localizations" : {
         "de" : {
@@ -9331,6 +13362,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це правило виконує код із вашими правами. Використовуйте лише код, якому довіряєте."
+          }
+        }
+      }
+    },
+    "This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers." : {
+      "comment" : "Touch Visualizer: why a 1- or 2-finger touch was not a tap (an older recording without that information).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Berührung sagt nicht, ob die Finger auflagen oder das Trackpad geklickt wurde, daher kann sie kein Tippen mit einem oder zwei Fingern sein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce contact n’indique pas si les doigts se sont posés ni si le trackpad a été cliqué : ce ne peut donc pas être un toucher avec un ou deux doigts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este contacto no indica si los dedos se apoyaron ni si se hizo clic en el trackpad, así que no puede ser un toque con uno o dos dedos."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten dotyk nie mówi, czy palce dotknęły gładzika ani czy go kliknięto, więc nie może być stuknięciem jednym lub dwoma palcami."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По этому касанию не видно, прижимались ли пальцы и было ли нажатие трекпада, поэтому оно не может быть касанием одним или двумя пальцами."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З цього дотику не видно, чи притискалися пальці й чи було натиснуто трекпед, тож він не може бути дотиком одним або двома пальцями."
           }
         }
       }
@@ -10646,6 +14718,88 @@
         }
       }
     },
+    "bottom edge" : {
+      "comment" : "Tap zone: a narrow strip along the bottom edge of the trackpad. Lower case; shown capitalized.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unterer Rand"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bord inférieur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "borde inferior"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dolna krawędź"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нижний край"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нижній край"
+          }
+        }
+      }
+    },
+    "bottom left corner" : {
+      "comment" : "Tap zone: the small square in the bottom left corner of the trackpad. Lower case; shown capitalized.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke unten links"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coin inférieur gauche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esquina inferior izquierda"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lewy dolny róg"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "левый нижний угол"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нижній лівий кут"
+          }
+        }
+      }
+    },
     "bottom left quarter" : {
       "comment" : "Tap zone: the bottom left quarter of the trackpad. Lower case; shown capitalized.",
       "localizations" : {
@@ -10683,6 +14837,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "нижня ліва чверть"
+          }
+        }
+      }
+    },
+    "bottom right corner" : {
+      "comment" : "Tap zone: the small square in the bottom right corner of the trackpad. Lower case; shown capitalized.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke unten rechts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coin inférieur droit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esquina inferior derecha"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "prawy dolny róg"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "правый нижний угол"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нижній правий кут"
           }
         }
       }
@@ -10764,6 +14959,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "яскравість гучність звук дисплей повзунок край"
+          }
+        }
+      }
+    },
+    "click" : {
+      "comment" : "Search word for the 1-finger tap (macOS calls it tap to click). Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "klicken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "clic cliquer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "clic"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kliknięcie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нажатие клик"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "клацання клік"
           }
         }
       }
@@ -10887,6 +15123,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "затримка пауза секунди"
+          }
+        }
+      }
+    },
+    "double twice" : {
+      "comment" : "Search words for double taps, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "doppelt zweimal doppeltippen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "double deux fois"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "doble dos veces"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dwukrotne podwójne"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "двойное дважды"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "подвійний двічі"
           }
         }
       }
@@ -11300,6 +15577,47 @@
         }
       }
     },
+    "left edge" : {
+      "comment" : "Tap zone: a narrow strip along the left edge of the trackpad. Lower case; shown capitalized.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "linker Rand"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bord gauche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "borde izquierdo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lewa krawędź"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "левый край"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лівий край"
+          }
+        }
+      }
+    },
     "lower part" : {
       "comment" : "Tap zone: the lower part of the trackpad. Lower case; shown capitalized in the zone picker.",
       "localizations" : {
@@ -11377,6 +15695,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS не може змінювати гучність цього пристрою виведення звуку."
+          }
+        }
+      }
+    },
+    "macOS clicks where the pointer is" : {
+      "comment" : "What macOS does on its gesture (tap to click); a clause inside the warning “Both will happen: %2$@, and this rule runs.”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS klickt dort, wo der Zeiger ist"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS clique à l’emplacement du pointeur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hace clic donde está el puntero"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS kliknie tam, gdzie jest wskaźnik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS выполнит нажатие там, где находится указатель"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS клацне там, де розташований курсор"
           }
         }
       }
@@ -11709,6 +16068,47 @@
         }
       }
     },
+    "right edge" : {
+      "comment" : "Tap zone: a narrow strip along the right edge of the trackpad. Lower case; shown capitalized.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rechter Rand"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bord droit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "borde derecho"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "prawa krawędź"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "правый край"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "правий край"
+          }
+        }
+      }
+    },
     "script osascript" : {
       "comment" : "Search words for the Run AppleScript action, separated by spaces. Not shown.",
       "localizations" : {
@@ -11914,6 +16314,47 @@
         }
       }
     },
+    "the app under the pointer zooms in or back out" : {
+      "comment" : "What macOS does on its gesture (smart zoom); a clause inside the warning “Both will happen: %2$@, and this rule runs.”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die App unter dem Zeiger zoomt hinein oder wieder heraus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’app sous le pointeur fait un zoom avant ou revient en arrière"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la app bajo el puntero amplía o vuelve a reducir"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aplikacja pod wskaźnikiem powiększa lub wraca do zwykłego widoku"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "приложение под указателем увеличит масштаб или вернёт прежний"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "програма під курсором збільшить масштаб або поверне попередній"
+          }
+        }
+      }
+    },
     "the pointer moves and may drag what is under it" : {
       "comment" : "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”",
       "localizations" : {
@@ -11955,6 +16396,88 @@
         }
       }
     },
+    "top edge" : {
+      "comment" : "Tap zone: a narrow strip along the top edge of the trackpad. Lower case; shown capitalized.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oberer Rand"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bord supérieur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "borde superior"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "górna krawędź"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "верхний край"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "верхній край"
+          }
+        }
+      }
+    },
+    "top left corner" : {
+      "comment" : "Tap zone: the small square in the top left corner of the trackpad, where two edge strips cross. Lower case; shown capitalized.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke oben links"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coin supérieur gauche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esquina superior izquierda"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lewy górny róg"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "левый верхний угол"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "верхній лівий кут"
+          }
+        }
+      }
+    },
     "top left quarter" : {
       "comment" : "Tap zone: the top left quarter of the trackpad. Lower case; shown capitalized.",
       "localizations" : {
@@ -11992,6 +16515,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "верхня ліва чверть"
+          }
+        }
+      }
+    },
+    "top right corner" : {
+      "comment" : "Tap zone: the small square in the top right corner of the trackpad. Lower case; shown capitalized.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke oben rechts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coin supérieur droit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esquina superior derecha"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "prawy górny róg"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "правый верхний угол"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "верхній правий кут"
           }
         }
       }

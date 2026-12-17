@@ -56,10 +56,19 @@ struct TriggerField: View {
                 )) {
                     ForEach(TriggerCatalog.tapZoneChoices, id: \.self) { zone in
                         Text(TriggerCatalog.tapZoneTitle(zone)).tag(zone)
-                        if zone == nil || zone == .lower { Divider() }
+                        if zone == nil || zone == .lower || zone == .bottomRight || zone == .rightEdge { Divider() }
                     }
                 }
                 .help("A tap in a smaller zone wins over a tap rule for a larger one")
+
+                // A recorded tap is a single tap: make it a double tap here (#55).
+                Toggle(isOn: Binding(
+                    get: { tap.isDoubleTap },
+                    set: { trigger = tap.withDoubleTap($0) }
+                )) {
+                    Text("Double tap", comment: "Rule editor: a checkbox under a tap trigger; on, the rule wants two quick taps instead of one.")
+                }
+                .help(Text("Two quick taps with the same fingers. While a double-tap rule is on, a single tap with as many fingers waits a moment for the second one.", comment: "Tooltip of the Double tap checkbox in the rule editor."))
             }
 
             if editor.isRecording(target) {

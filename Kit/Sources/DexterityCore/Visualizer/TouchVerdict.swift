@@ -44,14 +44,9 @@ public enum UnarmedReason: Hashable, Sendable {
     case notTaken(rule: String)
 
     /// The reason for `trigger`, from `rules` in file order. `allowed` is the approval gate (ADR-0034). A
-    /// zoned tap also looks at the rules of its part and of the whole trackpad (`Trigger.lessSpecific`).
+    /// zoned tap also looks at the rules of the zones that hold it and of the whole trackpad (`Trigger.matchChain`).
     public static func explain(_ trigger: Trigger, rules: [Rule], allowed: (Rule) -> Bool) -> UnarmedReason {
-        var chain: [Trigger] = []
-        var next: Trigger? = trigger
-        while let current = next {
-            chain.append(current)
-            next = current.lessSpecific
-        }
+        let chain = trigger.matchChain
         let matching = rules.filter { chain.contains($0.trigger) }
         if let rule = matching.first(where: { $0.enabled && $0.isWellFormed && allowed($0) }) {
             return .notTaken(rule: rule.name)
@@ -108,9 +103,13 @@ public enum TouchVerdict: Hashable, Sendable {
             case .notTaken(let rule):
                 return Loc.format("%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.", gesture, rule, comment: "Touch Visualizer: the gesture was recognized by the visualizer's check, but Dexterity itself did not take it (busy with another gesture, or the rules changed meanwhile). %2$@ is the rule's name.")
             }
-        case .nothing(let fingers, _):
+        case .nothing(let fingers, let misses):
             if fingers == 1 {
-                // Shown only for a finger near or in an edge strip; ordinary pointing gets no verdict.
+                // Shown only for a finger near or in an edge strip, or one that was no tap for a reason other
+                // than moving (#55); ordinary pointing gets no verdict.
+                if misses.first?.kind == .tap(fingers: 1) {
+                    return Loc.string("Nothing recognized: the finger did not make a tap.", comment: "Touch Visualizer: one finger touched, and a rule uses a 1-finger tap, but the touch was no tap. The reason follows on its own line.")
+                }
                 return Loc.string("Nothing recognized: the finger did not start an edge slide.", comment: "Touch Visualizer: one finger touched near the left or right edge, but no edge slide began. The reason follows on its own line.")
             }
             return Loc.format("Nothing recognized with %lld fingers.", fingers, comment: "Touch Visualizer: a touch with this many fingers that was no gesture Dexterity knows. Plural.")

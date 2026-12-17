@@ -20,6 +20,8 @@ public enum GestureKind: Hashable, Sendable {
     public init?(_ trigger: Trigger) {
         switch trigger {
         case .trackpadTap(let n, _): self = .tap(fingers: n)
+        // A double tap is two taps of the tap recognizer (#55): its reasons are the tap's.
+        case .trackpadDoubleTap(let n, _): self = .tap(fingers: n)
         case .trackpadSwipe(let n, _): self = .swipe(fingers: n)
         case .trackpadPinch(let n, _): self = .pinch(fingers: n)
         case .trackpadEdgeSlide: self = .edgeSlide
@@ -61,6 +63,18 @@ public enum GestureMiss: Hashable, Sendable {
     case tapLastFingerLate(limit: Double)
     /// The fingers moved farther than a tap may.
     case tapMoved(limit: Double)
+    /// One finger of a 1- or 2-finger tap moved farther than it may (#55): millimetres when the device
+    /// reports its size, else a fraction of the trackpad.
+    case tapFingerMoved(limit: Double, inMillimetres: Bool)
+    /// A mouse button went down while the fingers pressed: a physical click, not a tap (#55).
+    case tapClicked
+    /// A contact larger than a finger, such as a palm (#55).
+    case tapTooLarge
+    /// A finger came near the trackpad but never pressed on it (#55).
+    case tapNoContact
+    /// The touch did not say whether the fingers pressed or whether the trackpad was clicked (a recording
+    /// made before #55), so it cannot be a 1- or 2-finger tap.
+    case tapContactUnknown
     /// More fingers touched than the gesture is made with.
     case tooManyFingers(touched: Int)
     /// Fewer fingers touched than the gesture is made with.
@@ -101,6 +115,18 @@ public enum GestureMiss: Hashable, Sendable {
             return Loc.format("The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.", limit, comment: "Touch Visualizer: why a touch was not a tap; one finger joined too late. %.2f is seconds.")
         case .tapMoved(let limit):
             return Loc.format("The fingers moved too far for a tap: more than %@ of the trackpad.", percent(limit), comment: "Touch Visualizer: why a touch was not a tap. %@ is a percentage of the trackpad's size, e.g. “4%”.")
+        case .tapFingerMoved(let limit, true):
+            return Loc.format("A finger moved more than %.1f mm, too far for a tap with one or two fingers.", limit, comment: "Touch Visualizer: why a 1- or 2-finger touch was not a tap. %.1f is millimetres, e.g. 2.0.")
+        case .tapFingerMoved(let limit, false):
+            return Loc.format("A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.", percent(limit), comment: "Touch Visualizer: why a 1- or 2-finger touch was not a tap. %@ is a percentage of the trackpad's size, e.g. “2%”.")
+        case .tapClicked:
+            return Loc.string("The trackpad was clicked, so it was not a tap.", comment: "Touch Visualizer: why a 1- or 2-finger touch was not a tap: the user pressed the trackpad down (a physical click).")
+        case .tapTooLarge:
+            return Loc.string("The contact was larger than a finger, like a palm, so it was not a tap.", comment: "Touch Visualizer: why a 1- or 2-finger touch was not a tap.")
+        case .tapNoContact:
+            return Loc.string("A finger only came near the trackpad and never pressed on it.", comment: "Touch Visualizer: why a 1- or 2-finger touch was not a tap.")
+        case .tapContactUnknown:
+            return Loc.string("This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.", comment: "Touch Visualizer: why a 1- or 2-finger touch was not a tap (an older recording without that information).")
         case .tooManyFingers(let touched):
             return Loc.format("%lld fingers touched: more than this gesture uses.", touched, comment: "Touch Visualizer: why a gesture was not recognized. The number of fingers that touched. Plural.")
         case .tooFewFingers(let touched):
