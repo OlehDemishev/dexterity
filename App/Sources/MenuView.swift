@@ -54,6 +54,8 @@ struct MenuView: View {
 
             Divider()
 
+            UpdatesMenuRow()
+
             HStack {
                 Button("Rules…") {
                     openWindow(id: RulesWindow.id)

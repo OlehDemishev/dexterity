@@ -3,11 +3,13 @@ import SwiftUI
 @main
 struct DexterityApp: App {
     @StateObject private var model = AppModel()
+    @StateObject private var updater = UpdaterModel()
 
     var body: some Scene {
         MenuBarExtra {
             MenuView()
                 .environmentObject(model)
+                .environmentObject(updater)
         } label: {
             MenuBarIcon(model: model)
         }
@@ -33,6 +35,7 @@ struct DexterityApp: App {
         Settings {
             SettingsView()
                 .environmentObject(model)
+                .environmentObject(updater)
         }
     }
 }

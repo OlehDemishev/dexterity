@@ -5,17 +5,29 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #9 Sparkle updates (PR #30 in review)
+- #26, #31 Rules window: unreadable rules, opening and closing
 
 **Next:**
-- #26 Rule editor: list the rules that could not be read; #31 Rules window opening and closing
 - #4 Touch fixtures from real fingers (needs about 15 minutes of Oleh)
+- #11 First beta (needs #4 and the Sparkle setup)
 
 **Needs Oleh:**
+- #9: one-time Sparkle setup before the first beta (update key on the Mac mini, GitHub Pages)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Sparkle updates (branch `issue/9-sparkle`)
+
+Done: Sparkle 2.11.0 with Stable and Beta channels, "Check for Updates…" in the menu and update settings.
+`scripts/release.sh` builds, signs, notarizes, publishes and only then adds the version to one signed appcast (ADR-0032,
+approved by Oleh). Without a public key in project.yml the updater does not start and release.sh refuses to run.
+Checked: `./scripts/check.sh`, which now also runs the release script tests and an appcast smoke test with Sparkle's real
+tools and a throwaway key (beta, stable, beta; changed feeds are rejected); Gemini cross-review + orchestrator review; CI
+on PR #30.
+Left: release.sh has never run for real: the Keychain key, Developer ID export, notarization, the GitHub release and the
+push to gh-pages are unproven. No installed app has updated itself yet.
 
 ## 2026-12-17 — Crash reports by consent (branch `issue/10-crash-reports`)
 
