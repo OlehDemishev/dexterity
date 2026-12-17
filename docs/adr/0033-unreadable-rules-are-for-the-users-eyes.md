@@ -1,6 +1,6 @@
 # 0033. Unreadable rules are for the user's eyes
 
-Status: Proposed, 2026-12-17
+Status: Accepted, 2026-12-17
 
 ## Context
 

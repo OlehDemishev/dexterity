@@ -57,7 +57,11 @@ public final class ConfigFolderStore {
 
     public func loadRules(profile: String) -> RuleFile {
         let fallback = profile == "default" ? RuleFile.defaultRules : RuleFile(profile: profile, rules: [])
-        return read(ruleFileURL(profile), default: fallback)
+        var file = read(ruleFileURL(profile), default: fallback)
+        // The file's name says which profile it is. A copied file may still carry another profile's name
+        // inside, and saving it would then overwrite that profile's file.
+        file.profile = profile
+        return file
     }
 
     public func loadModuleSettings(id: String) -> ModuleSettings {
@@ -74,7 +78,9 @@ public final class ConfigFolderStore {
         write(settings, to: configURL)
     }
 
-    public func save(_ rules: RuleFile) {
+    /// False if the file could not be written; it is then as it was, and `errors` says why.
+    @discardableResult
+    public func save(_ rules: RuleFile) -> Bool {
         write(rules, to: ruleFileURL(rules.profile))
     }
 
@@ -174,7 +180,8 @@ public final class ConfigFolderStore {
         let schemaVersion: Int?
     }
 
-    private func write<T: Encodable>(_ value: T, to url: URL) {
+    @discardableResult
+    private func write<T: Encodable>(_ value: T, to url: URL) -> Bool {
         do {
             if FileManager.default.fileExists(atPath: url.path) {
                 let backup = backupsDirectory.appendingPathComponent("\(url.deletingPathExtension().lastPathComponent)-\(timestamp()).json")
@@ -187,8 +194,10 @@ public final class ConfigFolderStore {
             let data = try encoder.encode(value)
             try data.write(to: url, options: .atomic)
             knownContents[url] = data
+            return true
         } catch {
             errors.append("Could not save \(url.lastPathComponent): \(error.localizedDescription)")
+            return false
         }
     }
 

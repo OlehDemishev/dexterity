@@ -246,6 +246,27 @@ final class UnreadableRuleDeleteTests: XCTestCase {
         XCTAssertEqual(delete.summary, "Delete rule 1, which could not be read, from the rules file")
     }
 
+    /// From outside: a position that cannot be in a file is refused, not added to (a crash) or shown.
+    func testImpossiblePositionsAreRefusedWhenDecoding() throws {
+        for position in ["9223372036854775807", "-1"] {
+            let json = #"{"position": \#(position), "contentHash": "x"}"#
+            XCTAssertThrowsError(try JSONDecoder().decode(UnreadableRuleID.self, from: Data(json.utf8)), position)
+        }
+        let last = try JSONDecoder().decode(UnreadableRuleID.self, from: Data(#"{"position": 9223372036854775806, "contentHash": "x"}"#.utf8))
+        XCTAssertTrue(Command.deleteUnreadableRule(id: last).summary.contains("9223372036854775807"))
+    }
+
+    func testTheHashFollowsTheJSON() {
+        var rule = UnreadableRule(position: 0, name: nil, reason: "r", json: .string("a"))
+        let first = rule
+        rule.json = .string("b")
+        XCTAssertEqual(rule.contentHash, UnreadableRule.contentHash(of: .string("b")))
+        XCTAssertNotEqual(rule, first)
+        XCTAssertNotEqual(rule.id, first.id)
+        rule.json = nil
+        XCTAssertEqual(rule.id.contentHash, UnreadableRule.notKeptHash)
+    }
+
     func testCommandsAndResultRoundTripAsJSON() throws {
         let id = UnreadableRuleID(position: 3, contentHash: "abc")
         for command in [Command.listUnreadableRules, .deleteUnreadableRule(id: id)] {

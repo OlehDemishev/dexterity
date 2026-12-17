@@ -21,6 +21,8 @@ final class SceneWindowTracker {
         guard window !== self.window else { return }
         stopObserving()
         self.window = window
+        // Whatever the old window was, this one has not been reported as open yet.
+        isOpen = false
         let center = NotificationCenter.default
         observers = [
             center.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { [weak self] _ in
@@ -59,17 +61,36 @@ final class SceneWindowTracker {
     }
 }
 
-/// Hands over the NSWindow a SwiftUI view is in, once it is in one. Put it in the window's `background`.
+/// Hands over the NSWindow a SwiftUI view is in, each time it is put in one. Put it in the window's
+/// `background`.
 struct WindowFinder: NSViewRepresentable {
     let found: (NSWindow) -> Void
 
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        DispatchQueue.main.async { [weak view] in
-            if let window = view?.window { found(window) }
-        }
-        return view
+    func makeNSView(context: Context) -> FinderView {
+        FinderView(found: found)
     }
 
-    func updateNSView(_ nsView: NSView, context: Context) {}
+    func updateNSView(_ view: FinderView, context: Context) {
+        view.found = found
+    }
+
+    final class FinderView: NSView {
+        var found: (NSWindow) -> Void
+
+        init(found: @escaping (NSWindow) -> Void) {
+            self.found = found
+            super.init(frame: .zero)
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError("not used") }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            // Not now: SwiftUI is in the middle of an update.
+            DispatchQueue.main.async { [weak self] in
+                if let self, let window = self.window { self.found(window) }
+            }
+        }
+    }
 }

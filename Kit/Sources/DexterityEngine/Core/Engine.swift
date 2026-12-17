@@ -482,20 +482,22 @@ public final class Engine {
             return .failed(message: "That rule is no longer in the rules file as shown, so nothing was deleted. "
                 + "Check the list and try again.")
         }
-        saveRulesAndRebuild()
-        if store.hasChangedOnDisk(store.ruleFileURL(ruleFile.profile)) {
-            // The write failed: go back to what the file says.
+        guard saveRulesAndRebuild() else {
+            // Go back to what the file says: the rule is still in it.
             reload()
             return .failed(message: "Could not save the rules file, so nothing was deleted.")
         }
         return .ok
     }
 
-    private func saveRulesAndRebuild() {
-        store.save(ruleFile)
-        unreadableRulesChanged(saved: true)
+    /// False if the file could not be written.
+    @discardableResult
+    private func saveRulesAndRebuild() -> Bool {
+        let saved = store.save(ruleFile)
+        unreadableRulesChanged(saved: saved)
         rebuildIndex()
         refreshStatus()
+        return saved
     }
 
     /// Call whenever `ruleFile` was loaded or saved. Unreadable rules are not in `ruleFile.rules`, so no

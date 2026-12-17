@@ -373,4 +373,18 @@ extension ConfigFolderStoreTests {
         try fm.removeItem(at: url)
         XCTAssertTrue(store.hasChangedOnDisk(url), "removed")
     }
+
+    /// work.json made by copying default.json still says "default" inside. Saving it must not overwrite
+    /// the default profile.
+    func testAProfileIsNamedByItsFile() throws {
+        try writeText(#"{"profile": "default", "rules": []}"#, to: store.ruleFileURL("default"))
+        try writeText(#"{"profile": "default", "rules": [{"name": "Work", "trigger": {"trackpadTap": {"fingers": 3}}, "actions": []}]}"#,
+                      to: store.ruleFileURL("work"))
+        let before = try Data(contentsOf: store.ruleFileURL("default"))
+        let work = store.loadRules(profile: "work")
+        XCTAssertEqual(work.profile, "work")
+        XCTAssertTrue(store.save(work))
+        XCTAssertEqual(try Data(contentsOf: store.ruleFileURL("default")), before)
+        XCTAssertEqual(store.loadRules(profile: "work").rules.map(\.name), ["Work"])
+    }
 }

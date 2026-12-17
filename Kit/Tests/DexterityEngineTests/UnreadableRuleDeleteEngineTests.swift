@@ -140,6 +140,27 @@ final class UnreadableRuleDeleteEngineTests: XCTestCase {
         XCTAssertEqual(listed(), [], "reloaded: defaults, nothing unreadable")
     }
 
+    /// The folder is read-only: nothing can be saved. The rule stays, in the file and in the list.
+    func testAFailedSaveDeletesNothingAndSaysSo() throws {
+        let before = try Data(contentsOf: url)
+        let shown = listed()
+        let folder = url.deletingLastPathComponent().path
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder) }
+        guard case .failed(let message) = engine.execute(.deleteUnreadableRule(id: shown[0].id), from: .ui) else {
+            return XCTFail("the file could not be written")
+        }
+        XCTAssertTrue(message.contains("Could not save"), message)
+        XCTAssertEqual(try Data(contentsOf: url), before)
+        XCTAssertEqual(listed(), shown)
+
+        // Once saving works again, the same choice deletes exactly that rule.
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder)
+        XCTAssertEqual(engine.execute(.deleteUnreadableRule(id: shown[0].id), from: .ui), .ok)
+        XCTAssertEqual(try savedElements().count, 3)
+        XCTAssertEqual(try Array(savedElements().dropFirst()), [try raw(noID), try raw(twin)])
+    }
+
     func testTransports() throws {
         let id = listed()[0].id
         for command in [Command.listUnreadableRules, .deleteUnreadableRule(id: id)] {

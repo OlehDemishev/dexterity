@@ -21,24 +21,42 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
     /// The rule exactly as it was in the file. nil only if it holds a number no Swift type can hold
     /// (such as 1e400): such a rule cannot be written back and is left out when the file is saved; the
     /// backup taken before every save (ADR-0004) still has it.
-    public var json: RawJSON?
+    public var json: RawJSON? {
+        didSet { contentHash = Self.contentHash(of: json) }
+    }
+    /// `contentHash(of: json)`, kept because lists compare rules and ask for their `id` all the time and
+    /// the JSON may be huge.
+    public private(set) var contentHash: String
 
     public init(position: Int, name: String?, reason: String, json: RawJSON?) {
         self.position = position
         self.name = name
         self.reason = reason
         self.json = json
+        contentHash = Self.contentHash(of: json)
+    }
+
+    /// Two rules with the same hash have the same JSON, so the JSON itself is not walked.
+    public static func == (a: UnreadableRule, b: UnreadableRule) -> Bool {
+        a.position == b.position && a.name == b.name && a.reason == b.reason && a.contentHash == b.contentHash
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(position)
+        hasher.combine(contentHash)
     }
 
     private enum CodingKeys: String, CodingKey { case position, name, reason, json }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        position = try c.decode(Int.self, forKey: .position)
-        name = try c.decodeIfPresent(String.self, forKey: .name)
-        reason = try c.decode(String.self, forKey: .reason)
-        // A rule that is JSON `null` stays `.null`; only a missing key means "not kept".
-        json = c.contains(.json) ? try c.decode(RawJSON.self, forKey: .json) : nil
+        self.init(
+            position: try c.decode(Int.self, forKey: .position),
+            name: try c.decodeIfPresent(String.self, forKey: .name),
+            reason: try c.decode(String.self, forKey: .reason),
+            // A rule that is JSON `null` stays `.null`; only a missing key means "not kept".
+            json: c.contains(.json) ? try c.decode(RawJSON.self, forKey: .json) : nil
+        )
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -53,7 +71,7 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
     /// same content as another, so it is named by where it is in the file plus a hash of its content.
     /// A command with an identity that no longer matches the file fails instead of guessing.
     public var id: UnreadableRuleID {
-        UnreadableRuleID(position: position, contentHash: Self.contentHash(of: json))
+        UnreadableRuleID(position: position, contentHash: contentHash)
     }
 
     /// `contentHash` of every rule whose JSON was not kept: it says nothing about the content.
@@ -151,6 +169,19 @@ public struct UnreadableRuleID: Codable, Hashable, Sendable {
     public init(position: Int, contentHash: String) {
         self.position = position
         self.contentHash = contentHash
+    }
+
+    private enum CodingKeys: String, CodingKey { case position, contentHash }
+
+    /// Commands come from outside (MCP), so a position no file can have is refused here: the text of the
+    /// confirmation counts from 1, and `Int.max + 1` would crash the app before the user is asked.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        position = try c.decode(Int.self, forKey: .position)
+        contentHash = try c.decode(String.self, forKey: .contentHash)
+        guard position >= 0, position < Int.max else {
+            throw DecodingError.dataCorruptedError(forKey: .position, in: c, debugDescription: "not a position in a file")
+        }
     }
 }
 
