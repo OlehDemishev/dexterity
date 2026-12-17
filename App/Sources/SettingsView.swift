@@ -48,6 +48,7 @@ private struct GeneralTab: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            LanguageSettingsSection()
             UpdatesSettingsSection()
             if let message = model.message {
                 Section {

@@ -13,7 +13,7 @@ import Foundation
 /// user gave to rules.
 public enum Loc {
     /// Languages with a complete translation; English is the source.
-    public static let languages = ["en", "de", "fr", "uk", "pl", "es"]
+    public static let languages = ["en", "de", "fr", "uk", "pl", "es", "ru"]
 
     /// Texts in this language instead of the app's, while `Loc.$override.withValue("de") { … }` runs.
     /// Tests use it to pin a language; it holds for the current task or thread only.

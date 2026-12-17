@@ -28,6 +28,12 @@
             "value" : "%1$@ lub %2$@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ или %2$@"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -58,6 +64,12 @@
           }
         },
         "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -98,6 +110,12 @@
             "value" : "%1$@, potem %2$@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, затем %2$@"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -128,6 +146,12 @@
           }
         },
         "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@"
@@ -168,6 +192,12 @@
             "value" : "%1$@: %2$@. Nie udało się go przenieść do backups/, więc pozostaje bez zmian i nie zostanie nadpisany."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@. Не удалось переместить его в backups/, поэтому он оставлен как есть и не перезаписывается."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -201,6 +231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@. Przeniesiono do backups/%3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@. Перемещено в backups/%3$@."
           }
         },
         "uk" : {
@@ -238,6 +274,12 @@
             "value" : "%@ kopia"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ копия"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -271,6 +313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@; zawiera zbyt dużą liczbę, która zostanie pominięta przy zachowywaniu pliku"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@; содержит слишком большое число, которое не сохранится вместе с файлом"
           }
         },
         "uk" : {
@@ -393,6 +441,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld reguły zmieniło się po wyświetleniu i nadal czeka. Przejrzyj je ponownie."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правило изменилось после показа и по-прежнему ожидает. Просмотрите его еще раз."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила изменились после показа и по-прежнему ожидают. Просмотрите их еще раз."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правил изменились после показа и по-прежнему ожидают. Просмотрите их еще раз."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила изменились после показа и по-прежнему ожидают. Просмотрите их еще раз."
                 }
               }
             }
@@ -529,6 +607,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сведение %lld пальца"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сведение %lld пальцев"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сведение %lld пальцев"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сведение %lld пальца"
+                }
+              }
+            }
+          }
+        },
         "uk" : {
           "variations" : {
             "plural" : {
@@ -655,6 +763,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Rozsunięcie %lld palców"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Разведение %lld пальца"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Разведение %lld пальцев"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Разведение %lld пальцев"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Разведение %lld пальца"
                 }
               }
             }
@@ -791,6 +929,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вниз %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вниз %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вниз %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вниз %lld пальцами"
+                }
+              }
+            }
+          }
+        },
         "uk" : {
           "variations" : {
             "plural" : {
@@ -917,6 +1085,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Przesunięcie %lld palcami w lewo"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание влево %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание влево %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание влево %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание влево %lld пальцами"
                 }
               }
             }
@@ -1053,6 +1251,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вправо %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вправо %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вправо %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вправо %lld пальцами"
+                }
+              }
+            }
+          }
+        },
         "uk" : {
           "variations" : {
             "plural" : {
@@ -1179,6 +1407,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Przesunięcie %lld palcami w górę"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вверх %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вверх %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вверх %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание вверх %lld пальцами"
                 }
               }
             }
@@ -1315,6 +1573,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами"
+                }
+              }
+            }
+          }
+        },
         "uk" : {
           "variations" : {
             "plural" : {
@@ -1441,6 +1729,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Stuknięcie %lld palcami w lewej dolnej ćwiartce"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем в левой нижней четверти"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левой нижней четверти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левой нижней четверти"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левой нижней четверти"
                 }
               }
             }
@@ -1577,6 +1895,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем в правой нижней четверти"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правой нижней четверти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правой нижней четверти"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правой нижней четверти"
+                }
+              }
+            }
+          }
+        },
         "uk" : {
           "variations" : {
             "plural" : {
@@ -1703,6 +2051,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Stuknięcie %lld palcami w dolnej części"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем в нижней части"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в нижней части"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в нижней части"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в нижней части"
                 }
               }
             }
@@ -1839,6 +2217,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем в левой верхней четверти"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левой верхней четверти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левой верхней четверти"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в левой верхней четверти"
+                }
+              }
+            }
+          }
+        },
         "uk" : {
           "variations" : {
             "plural" : {
@@ -1965,6 +2373,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Stuknięcie %lld palcami w prawej górnej ćwiartce"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем в правой верхней четверти"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правой верхней четверти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правой верхней четверти"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в правой верхней четверти"
                 }
               }
             }
@@ -2101,6 +2539,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцем в верхней части"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в верхней части"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в верхней части"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание %lld пальцами в верхней части"
+                }
+              }
+            }
+          }
+        },
         "uk" : {
           "variations" : {
             "plural" : {
@@ -2160,6 +2628,12 @@
             "value" : "Ustawienia dostępności…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки Универсального доступа…"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2193,6 +2667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Czynność %1$lld: %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действие %1$lld: %2$@."
           }
         },
         "uk" : {
@@ -2230,6 +2710,12 @@
             "value" : "Dodaj co najmniej jedną czynność."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте хотя бы одно действие."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2263,6 +2749,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dowolna aplikacja"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Любое приложение"
           }
         },
         "uk" : {
@@ -2300,6 +2792,12 @@
             "value" : "Dowolna aplikacja oprócz"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Любое приложение, кроме"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2333,6 +2831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exposé aplikacji"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Exposé"
           }
         },
         "uk" : {
@@ -2370,6 +2874,12 @@
             "value" : "Exposé aplikacji pokaże okna aplikacji"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Exposé покажет окна приложения"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2403,6 +2913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikacje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложения"
           }
         },
         "uk" : {
@@ -2440,6 +2956,12 @@
             "value" : "Aplikacje (Launchpad)"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложения (Launchpad)"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2473,6 +2995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "otworzą się Aplikacje (Launchpad)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "откроются Приложения (Launchpad)"
           }
         },
         "uk" : {
@@ -2510,6 +3038,12 @@
             "value" : "Beta"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бета"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2543,6 +3077,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dolna połowa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нижняя половина"
           }
         },
         "uk" : {
@@ -2580,6 +3120,12 @@
             "value" : "Lewa dolna ćwiartka"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левая нижняя четверть"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2613,6 +3159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prawa dolna ćwiartka"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правая нижняя четверть"
           }
         },
         "uk" : {
@@ -2650,6 +3202,12 @@
             "value" : "Wyśrodkuj"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По центру"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2683,6 +3241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wyśrodkuj okno"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно по центру"
           }
         },
         "uk" : {
@@ -2720,6 +3284,12 @@
             "value" : "Wybierz aplikację do otwarcia"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите приложение, которое нужно открыть"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2753,6 +3323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wybierz co najmniej jedną aplikację lub opcję „Dowolna aplikacja”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите хотя бы одно приложение или вариант «Любое приложение»."
           }
         },
         "uk" : {
@@ -2790,6 +3366,12 @@
             "value" : "Wybierz lub nagraj wyzwalacz."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите или запишите триггер."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2823,6 +3405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zamknij okno"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть окно"
           }
         },
         "uk" : {
@@ -2860,6 +3448,12 @@
             "value" : "Nie udało się zmienić opcji „Otwieraj podczas logowania”: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось изменить настройку «Открывать при входе»: %@"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2893,6 +3487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie udało się zachować %1$@: %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить %1$@: %2$@"
           }
         },
         "uk" : {
@@ -2930,6 +3530,12 @@
             "value" : "Nie udało się zachować pliku reguł, więc nic nie usunięto."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл правил, поэтому ничего не удалено."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2963,6 +3569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie udało się zachować pliku reguł, więc reguła nie została zmieniona."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл правил, поэтому правило не изменено."
           }
         },
         "uk" : {
@@ -3000,6 +3612,12 @@
             "value" : "Nie udało się zachować pliku reguł, więc reguła nie została zachowana."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл правил, поэтому правило не сохранено."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3033,6 +3651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie udało się zachować reguł: nazwa profilu jest nieprawidłowa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить правила: недопустимое имя профиля."
           }
         },
         "uk" : {
@@ -3070,6 +3694,12 @@
             "value" : "Wpisz łącze do otwarcia"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите ссылку, которую нужно открыть"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3103,6 +3733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wpisz polecenie powłoki"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите команду shell"
           }
         },
         "uk" : {
@@ -3140,6 +3776,12 @@
             "value" : "Wpisz AppleScript"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите AppleScript"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3173,6 +3815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wpisz tekst do pokazania"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите текст, который нужно показать"
           }
         },
         "uk" : {
@@ -3210,6 +3858,12 @@
             "value" : "Wymuś zakończenie aplikacji"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить приложение принудительно"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3243,6 +3897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ukryj aplikację"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть приложение"
           }
         },
         "uk" : {
@@ -3280,6 +3940,12 @@
             "value" : "Klawiatura"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3313,6 +3979,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lewa połowa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левая половина"
           }
         },
         "uk" : {
@@ -3350,6 +4022,12 @@
             "value" : "Zablokuj ekran"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заблокировать экран"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3383,6 +4061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sprawdzanie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск"
           }
         },
         "uk" : {
@@ -3420,6 +4104,12 @@
             "value" : "Maksymalizuj"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Развернуть"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3453,6 +4143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maksymalizuj okno"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Развернуть окно"
           }
         },
         "uk" : {
@@ -3490,6 +4186,12 @@
             "value" : "Minimalizuj okno"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свернуть окно"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3520,6 +4222,12 @@
           }
         },
         "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mission Control"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mission Control"
@@ -3560,6 +4268,12 @@
             "value" : "otworzy się Mission Control"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "откроется Mission Control"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3593,6 +4307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przenieś okno"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить окно"
           }
         },
         "uk" : {
@@ -3630,6 +4350,12 @@
             "value" : "Nie działa ani moduł gładzika, ani moduł klawiatury"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не работает ни модуль трекпада, ни модуль клавиатуры"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3663,6 +4389,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nowa reguła"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое правило"
           }
         },
         "uk" : {
@@ -3700,6 +4432,12 @@
             "value" : "Brak modułu „%@”"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет модуля «%@»"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3733,6 +4471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie ma takiej reguły"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Такого правила нет"
           }
         },
         "uk" : {
@@ -3860,6 +4604,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "За %lld секунду ничего не записано. Попробуйте еще раз."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "За %lld секунды ничего не записано. Попробуйте еще раз."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "За %lld секунд ничего не записано. Попробуйте еще раз."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "За %lld секунды ничего не записано. Попробуйте еще раз."
+                }
+              }
+            }
+          }
+        },
         "uk" : {
           "variations" : {
             "plural" : {
@@ -3919,6 +4693,12 @@
             "value" : "Tylko gotowe wersje."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только готовые выпуски."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3952,6 +4732,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tylko w"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только в"
           }
         },
         "uk" : {
@@ -3989,6 +4775,12 @@
             "value" : "Otwórz %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть %@"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4022,6 +4814,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otwórz Ustawienia systemowe → Dostępność, następnie Sterowanie wskaźnikiem → Opcje gładzika"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Системные настройки» → «Универсальный доступ», затем «Управление указателем» → «Параметры трекпада»"
           }
         },
         "uk" : {
@@ -4059,6 +4857,12 @@
             "value" : "Otwórz Ustawienia systemowe → Gładzik, aby wyłączyć gest macOS"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Системные настройки» → «Трекпад», чтобы выключить жест macOS"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4092,6 +4896,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otwórz aplikację"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть приложение"
           }
         },
         "uk" : {
@@ -4129,6 +4939,12 @@
             "value" : "Otwórz łącze"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть ссылку"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4162,6 +4978,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inne"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое"
           }
         },
         "uk" : {
@@ -4199,6 +5021,12 @@
             "value" : "Zsunięcie i rozsunięcie"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сведение и разведение"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4232,6 +5060,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Naciśnij %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажать %@"
           }
         },
         "uk" : {
@@ -4269,6 +5103,12 @@
             "value" : "Naciśnij klawisze"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажать клавиши"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4302,6 +5142,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zakończ aplikację"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить приложение"
           }
         },
         "uk" : {
@@ -4339,6 +5185,12 @@
             "value" : "Nagraj klawisze do naciśnięcia"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запишите клавиши, которые нужно нажать"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4372,6 +5224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nagrywanie anulowane."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись отменена."
           }
         },
         "uk" : {
@@ -4409,6 +5267,12 @@
             "value" : "Prawa połowa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правая половина"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4442,6 +5306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reguła %1$lld „%2$@”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило %1$lld «%2$@»"
           }
         },
         "uk" : {
@@ -4479,6 +5349,12 @@
             "value" : "Reguła %lld"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило %lld"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4512,6 +5388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reguła „%@” czeka na zatwierdzenie w oknie Reguły."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» ожидает Вашего одобрения в окне «Правила»."
           }
         },
         "uk" : {
@@ -4549,6 +5431,12 @@
             "value" : "Uruchom AppleScript"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить AppleScript"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4582,6 +5470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uruchom polecenie powłoki"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить команду shell"
           }
         },
         "uk" : {
@@ -4619,6 +5513,12 @@
             "value" : "Skrypty"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрипты"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4652,6 +5552,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kliknięcie dodatkowym przyciskiem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вспомогательное нажатие"
           }
         },
         "uk" : {
@@ -4689,6 +5595,12 @@
             "value" : "Pokaż Biurko"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показ Рабочего стола"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4722,6 +5634,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pokaż tekst"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать текст"
           }
         },
         "uk" : {
@@ -4759,6 +5677,12 @@
             "value" : "Pokaż „%@”"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать «%@»"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4792,6 +5716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spacja"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пробел"
           }
         },
         "uk" : {
@@ -4829,6 +5759,12 @@
             "value" : "Stabilny"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стабильный"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4862,6 +5798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przesunięcie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивание"
           }
         },
         "uk" : {
@@ -4899,6 +5841,12 @@
             "value" : "Zmiana aplikacji pełnoekranowej przesunięciem"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивание между полноэкранными приложениями"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4932,6 +5880,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zmiana strony przesunięciem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивание между страницами"
           }
         },
         "uk" : {
@@ -4969,6 +5923,12 @@
             "value" : "System"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Система"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5002,6 +5962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Polecenie systemowe"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Системная команда"
           }
         },
         "uk" : {
@@ -5039,6 +6005,12 @@
             "value" : "Stuknięcie"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Касание"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5072,6 +6044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tej reguły nie ma już w pliku reguł w pokazanej postaci, więc nic nie usunięto. Sprawdź listę i spróbuj ponownie."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этого правила больше нет в файле правил в показанном виде, поэтому ничего не удалено. Проверьте список и попробуйте еще раз."
           }
         },
         "uk" : {
@@ -5109,6 +6087,12 @@
             "value" : "To był gest. Nagraj kombinację klawiszy."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это был жест. Запишите сочетание клавиш, которое нужно нажать."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5142,6 +6126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plik jest większy niż %lld MB — tyle maksymalnie odczytuje Dexterity"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл больше %lld МБ — это предел, который читает Dexterity"
           }
         },
         "uk" : {
@@ -5179,6 +6169,12 @@
             "value" : "Plik reguł zmienił się na dysku, więc nic nie usunięto. Lista pokazuje teraz plik w obecnej postaci. Sprawdź ją i spróbuj ponownie."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте еще раз."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5212,6 +6208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ten klawisz nie ma ⌘, ⌃ ani ⌥: tam, gdzie działa reguła, nie będzie można go wpisać."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, ее нельзя будет ввести."
           }
         },
         "uk" : {
@@ -5249,6 +6251,12 @@
             "value" : "Ta reguła uruchamia kod z Twoimi uprawnieniami. Używaj tylko zaufanego kodu."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это правило выполняет код с Вашими правами. Используйте только код, которому доверяете."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5282,6 +6290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przeciąganie trzema palcami"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетягивание тремя пальцами"
           }
         },
         "uk" : {
@@ -5319,6 +6333,12 @@
             "value" : "Górna połowa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Верхняя половина"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5352,6 +6372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lewa górna ćwiartka"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левая верхняя четверть"
           }
         },
         "uk" : {
@@ -5389,6 +6415,12 @@
             "value" : "Prawa górna ćwiartka"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правая верхняя четверть"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5422,6 +6454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gładzik i Magic Mouse"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад и Magic Mouse"
           }
         },
         "uk" : {
@@ -5459,6 +6497,12 @@
             "value" : "Ustawienia gładzika…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки трекпада…"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5492,6 +6536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wypróbuj nowe funkcje wcześniej. Otrzymasz też każdą nowszą wersję stabilną."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новые функции раньше всех. Вы также получаете все более новые стабильные выпуски."
           }
         },
         "uk" : {
@@ -5529,6 +6579,12 @@
             "value" : "Wyłącz wyświetlacz"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить дисплей"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5562,6 +6618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bez nazwy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без названия"
           }
         },
         "uk" : {
@@ -5599,6 +6661,12 @@
             "value" : "W tej wersji uaktualnienia nie są jeszcze skonfigurowane."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой сборке обновления еще не настроены."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5632,6 +6700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "W wersjach deweloperskich uaktualnienia są wyłączone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В сборках для разработки обновления выключены."
           }
         },
         "uk" : {
@@ -5669,6 +6743,12 @@
             "value" : "Uaktualnienia wyłączone: adres uaktualnień nie jest bezpieczny."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновления выключены: адрес обновлений не защищен."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5702,6 +6782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie udało się uruchomić uaktualnień: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось запустить обновления: %@"
           }
         },
         "uk" : {
@@ -5739,6 +6825,12 @@
             "value" : "Czekaj"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подождать"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5772,6 +6864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Czekaj %@ s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подождать %@ с"
           }
         },
         "uk" : {
@@ -5809,6 +6907,12 @@
             "value" : "Czekaj od %1$@ do %2$@ s"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание — от %1$@ до %2$@ с"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5842,6 +6946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ w %2$@: %3$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ в %2$@: %3$@"
           }
         },
         "uk" : {
@@ -5879,6 +6989,12 @@
             "value" : "Cały gładzik"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь трекпад"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5912,6 +7028,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okno na dolną połowę"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно в нижнюю половину"
           }
         },
         "uk" : {
@@ -5949,6 +7071,12 @@
             "value" : "Okno na lewą dolną ćwiartkę"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно в левую нижнюю четверть"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5982,6 +7110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okno na prawą dolną ćwiartkę"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно в правую нижнюю четверть"
           }
         },
         "uk" : {
@@ -6019,6 +7153,12 @@
             "value" : "Okno na lewą połowę"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно в левую половину"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6052,6 +7192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okno na prawą połowę"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно в правую половину"
           }
         },
         "uk" : {
@@ -6089,6 +7235,12 @@
             "value" : "Okno na górną połowę"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно в верхнюю половину"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6122,6 +7274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okno na lewą górną ćwiartkę"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно в левую верхнюю четверть"
           }
         },
         "uk" : {
@@ -6159,6 +7317,12 @@
             "value" : "Okno na prawą górną ćwiartkę"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно в правую верхнюю четверть"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6192,6 +7356,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okna"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окна"
           }
         },
         "uk" : {
@@ -6229,6 +7399,12 @@
             "value" : "Pomniejsz lub powiększ"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличение или уменьшение масштаба"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6262,6 +7438,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dowolnej aplikacji"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "любом приложении"
           }
         },
         "uk" : {
@@ -6299,6 +7481,12 @@
             "value" : "dowolnej aplikacji oprócz %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "любом приложении, кроме %@"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6332,6 +7520,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aplikacje takie jak Safari przejdą o stronę wstecz lub do przodu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "приложения вроде Safari перейдут на страницу назад или вперед"
           }
         },
         "uk" : {
@@ -6369,6 +7563,12 @@
             "value" : "lewa dolna ćwiartka"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "левая нижняя четверть"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6402,6 +7602,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "prawa dolna ćwiartka"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "правая нижняя четверть"
           }
         },
         "uk" : {
@@ -6439,6 +7645,12 @@
             "value" : "zamknij wyjdź zakończ aktywna"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "закрыть выйти выход активное переднее"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6472,6 +7684,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "config.json: activeProfile nie jest prawidłową nazwą profilu, więc użyto reguł „%1$@”. Nazwa nie może być pusta, mieć spacji na początku ani na końcu, zawierać /, \\ ani : ani zaczynać się od kropki; maksymalna długość to %2$lld B."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "config.json: activeProfile — недопустимое имя профиля, поэтому используются правила «%1$@». Имя не может быть пустым, начинаться или заканчиваться пробелом, содержать /, \\ или :, начинаться с точки; наибольшая длина — %2$lld Б."
           }
         },
         "uk" : {
@@ -6509,6 +7727,12 @@
             "value" : "opóźnienie pauza sekundy"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "задержка пауза секунды ждать"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6542,6 +7766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dół"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вниз"
           }
         },
         "uk" : {
@@ -6579,6 +7809,12 @@
             "value" : "palce palcami"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пальцы пальцами пальцев"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6612,6 +7848,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aktywna"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "активное переднее"
           }
         },
         "uk" : {
@@ -6649,6 +7891,12 @@
             "value" : "aktywne dock minimalizuj"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "активное dock свернуть минимизировать"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6682,6 +7930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "hud wiadomość komunikat powiadomienie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hud сообщение уведомление"
           }
         },
         "uk" : {
@@ -6719,6 +7973,12 @@
             "value" : "klawisz skrót kombinacja"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "клавиша сочетание комбинация"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6752,6 +8012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "zabij wymuś zakończ aktywna"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "убить принудительно завершить активное"
           }
         },
         "uk" : {
@@ -6789,6 +8055,12 @@
             "value" : "uruchom start program"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "запустить запуск программа"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6822,6 +8094,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "lewo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "влево налево"
           }
         },
         "uk" : {
@@ -6859,6 +8137,12 @@
             "value" : "dolna część"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нижняя часть"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6892,6 +8176,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS sprawdzi słowo pod wskaźnikiem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS покажет значение слова под указателем"
           }
         },
         "uk" : {
@@ -6929,6 +8219,12 @@
             "value" : "macOS przejdzie do następnego biurka lub aplikacji pełnoekranowej"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS перейдет к следующему рабочему столу или полноэкранному приложению"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6962,6 +8258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS wykona kliknięcie prawym przyciskiem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS выполнит вспомогательное нажатие"
           }
         },
         "uk" : {
@@ -6999,6 +8301,12 @@
             "value" : "macOS używa tego gestu do funkcji „%1$@”. Stanie się jedno i drugie: %2$@, a ta reguła zadziała."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует этот жест для функции «%1$@». Произойдет и то, и другое: %2$@, и сработает это правило."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7032,6 +8340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "brak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "отсутствует"
           }
         },
         "uk" : {
@@ -7069,6 +8383,12 @@
             "value" : "brak wartości"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нет значения"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7102,6 +8422,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mission control zablokuj uśpij ekran monitor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mission control заблокировать сон экран дисплей"
           }
         },
         "uk" : {
@@ -7139,6 +8465,12 @@
             "value" : "prawo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вправо направо"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7172,6 +8504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "skrypt osascript"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "скрипт сценарий osascript"
           }
         },
         "uk" : {
@@ -7209,6 +8547,12 @@
             "value" : "skrót wyślij klawiatura kombinacja"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сочетание комбинация отправить клавиатура"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7242,6 +8586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "przyciągnij połowa maksymalizuj wyśrodkuj lewo prawo rozmiar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "половина развернуть центр влево вправо налево направо размер"
           }
         },
         "uk" : {
@@ -7279,6 +8629,12 @@
             "value" : "terminal bash zsh skrypt"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "терминал terminal bash zsh скрипт"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7312,6 +8668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aplikacja pod wskaźnikiem zmieni powiększenie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "приложение под указателем изменит масштаб"
           }
         },
         "uk" : {
@@ -7349,6 +8711,12 @@
             "value" : "wskaźnik się przesunie i może przeciągnąć to, co jest pod nim"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "указатель сдвинется и может перетянуть то, что под ним"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7382,6 +8750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "lewa górna ćwiartka"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "левая верхняя четверть"
           }
         },
         "uk" : {
@@ -7419,6 +8793,12 @@
             "value" : "prawa górna ćwiartka"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "правая верхняя четверть"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7452,6 +8832,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "gładzik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "трекпад"
           }
         },
         "uk" : {
@@ -7489,6 +8875,12 @@
             "value" : "nieznana lub nieprawidłowa wartość"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "неизвестное или неверное значение"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7522,6 +8914,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "nieczytelna"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не удается прочитать"
           }
         },
         "uk" : {
@@ -7559,6 +8957,12 @@
             "value" : "góra górę"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вверх"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7592,6 +8996,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "górna część"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "верхняя часть"
           }
         },
         "uk" : {
@@ -7629,6 +9039,12 @@
             "value" : "url www strona przeglądarka"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "url веб сайт браузер"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7662,6 +9078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "okna rozsuną się, pokazując biurko"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "окна раздвинутся и покажут рабочий стол"
           }
         },
         "uk" : {
@@ -7699,6 +9121,12 @@
             "value" : "powiększ rozsuń"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "увеличить развести"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7732,6 +9160,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pomniejsz zsuń szczypanie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "уменьшить свести щипок"
           }
         },
         "uk" : {
@@ -7769,6 +9203,12 @@
             "value" : "„%@” ma ten sam wyzwalacz w tych samych aplikacjach. Zadziała tylko jedna z reguł."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У правила «%@» тот же триггер в тех же приложениях. Сработает только одно из них."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7804,6 +9244,12 @@
             "value" : "„%@” nie jest pełnym łączem, takim jak https://example.com"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» — не полная ссылка вида https://example.com"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7834,6 +9280,12 @@
           }
         },
         "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "…"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "…"

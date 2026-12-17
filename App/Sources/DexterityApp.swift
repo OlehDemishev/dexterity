@@ -7,6 +7,7 @@ struct DexterityApp: App {
     // Russian Mac Dexterity runs in English and must not write "0,25" or "A и B" into English text.
     @StateObject private var model = AppModel()
     @StateObject private var updater = UpdaterModel()
+    @StateObject private var language = LanguageModel()
 
     init() {
         #if DEXTERITY_KEYCHAIN_PROBE
@@ -48,6 +49,7 @@ struct DexterityApp: App {
             SettingsView()
                 .environmentObject(model)
                 .environmentObject(updater)
+                .environmentObject(language)
                 .environment(\.locale, Loc.locale)
         }
     }

@@ -38,7 +38,7 @@ xcodebuild -project Dexterity.xcodeproj -scheme Dexterity -configuration Debug \
 echo "==> Translations: the app's catalog against its code (#41)"
 python3 scripts/tests/app_catalog_test.py build/DerivedData
 APP=build/DerivedData/Build/Products/Debug/Dexterity.app
-for lang in en de fr uk pl es; do
+for lang in en de fr uk pl es ru; do
   for dir in "$APP/Contents/Resources/$lang.lproj" "$APP/Contents/Resources/Dexterity_DexterityCore.bundle/Contents/Resources/$lang.lproj"; do
     if [ ! -d "$dir" ]; then
       echo "Missing in the built app: $dir" >&2

@@ -29,6 +29,7 @@
         <string>uk</string>
         <string>pl</string>
         <string>es</string>
+        <string>ru</string>
     </array>
     <key>LSMinimumSystemVersion</key>
     <string>$(MACOSX_DEPLOYMENT_TARGET)</string>
