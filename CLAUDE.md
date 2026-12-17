@@ -43,6 +43,9 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             unreadable rules listed read-only, deletable (#26, ADR-0033); rules that wait
                             for approval, one list, full text, Approve / Delete (WaitingRuleViews, ADR-0034)
   ProblemReport/            Report a Problem window (#10): shows the exact issue text, opens a prefilled link
+  TouchVisualizer/          Touch Visualizer window (#54, ADR-0037): fingers on a drawn trackpad, zones, edge
+                            strips, what was recognized or why not; named touch recordings. Turns the feed on
+                            and off from the NSWindow (SceneWindowTracker); keeps nothing after closing
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
   LanguageSettings.swift    language picker (#51): AppleLanguages in the app's own defaults domain, the same
                             setting as System Settings' per-app language; restart. UI-only, not a Command
@@ -67,7 +70,12 @@ Kit/                        Swift package
     Gestures/               TouchFrame (+ TouchDevice, finger size and phase), recognizers, GestureArbiter,
                             TouchSessions (one arbiter per device), TouchRecording (ADR-0005, 0007, 0035);
                             EdgeSlide: settings in mm + the one continuous recognizer (began/changed/ended,
-                            asked once at the start, ADR-0036)
+                            asked once at the start, ADR-0036); every recognizer keeps a GestureMiss
+                            when it fails (its own words and threshold, ADR-0037)
+    Visualizer/             touch visualizer logic (#54, ADR-0037): TouchDiagnostics (a second, armed-with-
+                            everything TouchSessions that only explains), TouchVerdict + UnarmedReason (plain
+                            words), TouchSurface/TouchTrail (drawing geometry), LatestValueMailbox (newest
+                            only), TouchRecordingLabel (slug + suggestions), notices, device titles by kind
     Levels/                 SystemLevels: LevelStep (clamped relative steps), LevelReading, LevelIndicator,
                             why a level is unavailable (ADR-0036)
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
@@ -87,7 +95,8 @@ Kit/                        Swift package
                             MultitouchFramework = dlopen + IOKit notifications (ADR-0035); KeyEventTap,
                             HIDRemapController (ADR-0008):
                             hidutil off the main thread, a marker so a crash cannot leave remaps on (D5);
-                            PointerHold: keeps the pointer still by repeated warps (ADR-0036)
+                            PointerHold: keeps the pointer still by repeated warps (ADR-0036);
+                            TouchVisualizerFeed: input thread → main, newest only, 60/s (ADR-0037)
     Actions/                ActionExecutor + handlers, WindowManager; LevelSlider: one edge slide at a time,
                             pointer held from start to end + watchdog, coalesced level writes (ADR-0036)
     System/                 login item, permissions, other apps' preferences, crash logs (read-only),
@@ -106,6 +115,9 @@ queue) → handlers (AppKit on main). `runRule` from every transport goes throug
 the one place a saved rule is run. Waiting rules are also left out of the index, so their keys pass through.
 Edge slides (ADR-0036): the arbiter asks `beginContinuous` once at the start → `runIfApproved(slideOn:)` →
 `LevelSlider.begin`; later frames go straight to `LevelSlider.changed` (levels queue), the end to `end`.
+Touch Visualizer (ADR-0037), only while its window is open: the trackpad module asks the engine what came of
+each trigger (`fireExplained`, same decision), feeds the frame to `TouchDiagnostics` too, and posts the
+update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed, it reads one optional per frame.
 
 ## Rules
 

@@ -2,6 +2,24 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%lld fingers touched: more than this gesture uses.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Tocaron %lld dedos: más de los que usa este gesto.</string>
+			<key>one</key>
+			<string>Tocó %lld dedo: más de los que usa este gesto.</string>
+			<key>other</key>
+			<string>Tocaron %lld dedos: más de los que usa este gesto.</string>
+		</dict>
+	</dict>
 	<key>%lld rules changed after they were shown and still wait. Look at them again.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -18,6 +36,24 @@
 			<string>%lld regla cambió después de mostrarse y sigue pendiente. Conviene revisarla de nuevo.</string>
 			<key>other</key>
 			<string>%lld reglas cambiaron después de mostrarse y siguen pendientes. Conviene revisarlas de nuevo.</string>
+		</dict>
+	</dict>
+	<key>%lld-finger pinch</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Juntar o separar %lld dedos</string>
+			<key>one</key>
+			<string>Juntar o separar %lld dedo</string>
+			<key>other</key>
+			<string>Juntar o separar %lld dedos</string>
 		</dict>
 	</dict>
 	<key>%lld-finger pinch in</key>
@@ -54,6 +90,24 @@
 			<string>Separar %lld dedo</string>
 			<key>other</key>
 			<string>Separar %lld dedos</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Deslizar con %lld dedos</string>
+			<key>one</key>
+			<string>Deslizar con %lld dedo</string>
+			<key>other</key>
+			<string>Deslizar con %lld dedos</string>
 		</dict>
 	</dict>
 	<key>%lld-finger swipe down</key>
@@ -254,6 +308,24 @@
 			<string>Tocar con %lld dedos en la parte superior</string>
 		</dict>
 	</dict>
+	<key>Nothing recognized with %lld fingers.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>No se reconoció nada con %lld dedos.</string>
+			<key>one</key>
+			<string>No se reconoció nada con %lld dedo.</string>
+			<key>other</key>
+			<string>No se reconoció nada con %lld dedos.</string>
+		</dict>
+	</dict>
 	<key>Nothing was recorded in %lld seconds. Try again.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -270,6 +342,42 @@
 			<string>No se ha grabado nada en %lld segundo. Se puede volver a intentar.</string>
 			<key>other</key>
 			<string>No se ha grabado nada en %lld segundos. Se puede volver a intentar.</string>
+		</dict>
+	</dict>
+	<key>Only %lld fingers touched: fewer than this gesture uses.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Solo tocaron %lld dedos: menos de los que usa este gesto.</string>
+			<key>one</key>
+			<string>Solo tocó %lld dedo: menos de los que usa este gesto.</string>
+			<key>other</key>
+			<string>Solo tocaron %lld dedos: menos de los que usa este gesto.</string>
+		</dict>
+	</dict>
+	<key>The touch began with %lld fingers; an edge slide begins with one finger alone.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>El toque empezó con %lld dedos; deslizar por un borde empieza con un solo dedo.</string>
+			<key>one</key>
+			<string>El toque empezó con %lld dedo; deslizar por un borde empieza con un solo dedo.</string>
+			<key>other</key>
+			<string>El toque empezó con %lld dedos; deslizar por un borde empieza con un solo dedo.</string>
 		</dict>
 	</dict>
 </dict>

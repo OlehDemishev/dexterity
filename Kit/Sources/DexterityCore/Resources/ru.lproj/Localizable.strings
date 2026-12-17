@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ (device %2$@)</key>
+	<string>%1$@ (устройство %2$@)</string>
 	<key>%1$@ or %2$@</key>
 	<string>%1$@ или %2$@</string>
 	<key>%1$@, %2$@</key>
@@ -14,10 +16,34 @@
 	<string>%1$@: %2$@. Не удалось переместить файл в backups/, поэтому он оставлен как есть и не будет перезаписан.</string>
 	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
 	<string>%1$@: %2$@. Файл перемещен в backups/%3$@.</string>
+	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
+	<string>%1$@: распознано, но правило «%2$@» выключено.</string>
+	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
+	<string>%1$@: распознано, но правило «%2$@» ожидает Вашего одобрения в окне «Правила».</string>
+	<key>%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.</key>
+	<string>%1$@: распознано, но в этот раз правило «%2$@» не сработало. Попробуйте ещё раз.</string>
+	<key>%1$@: the rule “%2$@” ran.</key>
+	<string>%1$@: сработало правило «%2$@».</string>
 	<key>%@ copy</key>
 	<string>%@ копия</string>
+	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
+	<string>%@: распознано, но Dexterity на паузе, поэтому ни одно правило не сработало.</string>
+	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>
+	<string>%@: распознано, но Dexterity не вмешивается в работу активного приложения (оно среди исключённых приложений).</string>
+	<key>%@: recognized, but another slide was still under way.</key>
+	<string>%@: распознано, но ещё продолжалось другое скольжение.</string>
+	<key>%@: recognized, but its rules work only in other apps than the one in front.</key>
+	<string>%@: распознано, но правила для него действуют только в других приложениях, а не в активном.</string>
+	<key>%@: recognized, but no rule uses it.</key>
+	<string>%@: распознано, но ни одно правило его не использует.</string>
+	<key>%@: recognized.</key>
+	<string>%@: распознано.</string>
+	<key>%@: recorded as the trigger of a rule.</key>
+	<string>%@: записано как триггер правила.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; содержит слишком большое число, которое не сохранится вместе с файлом</string>
+	<key>A second finger touched, so it was not an edge slide.</key>
+	<string>Коснулся второй палец, поэтому это не было скольжением вдоль края.</string>
 	<key>A slide along an edge needs exactly one action: Adjust level.</key>
 	<string>Скольжению вдоль края нужно ровно одно действие: «Изменить уровень».</string>
 	<key>Accessibility Settings…</key>
@@ -58,6 +84,8 @@
 	<string>Правая нижняя четверть</string>
 	<key>Brightness</key>
 	<string>Яркость</string>
+	<key>Built-in trackpad</key>
+	<string>Встроенный трекпад</string>
 	<key>Center</key>
 	<string>По центру</string>
 	<key>Center window</key>
@@ -82,6 +110,8 @@
 	<string>Не удалось сохранить файл правил, поэтому правило не сохранено.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Не удалось сохранить правила: недопустимое имя профиля.</string>
+	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
+	<string>Dexterity на паузе: касания показываются и распознаются, но ни одно правило не срабатывает.</string>
 	<key>Edge slide</key>
 	<string>Скольжение вдоль края</string>
 	<key>Enter a link to open</key>
@@ -96,6 +126,8 @@
 	<string>Завершить приложение принудительно</string>
 	<key>Hide app</key>
 	<string>Скрыть приложение</string>
+	<key>It went in a direction no rule uses.</key>
+	<string>Жест пошёл в направлении, которое не использует ни одно правило.</string>
 	<key>Keyboard</key>
 	<string>Клавиатура</string>
 	<key>Left half</key>
@@ -104,6 +136,10 @@
 	<string>Заблокировать экран</string>
 	<key>Look up</key>
 	<string>Поиск и детекторы данных</string>
+	<key>Magic Mouse</key>
+	<string>Magic Mouse</string>
+	<key>Magic Trackpad</key>
+	<string>Magic Trackpad</string>
 	<key>Maximize</key>
 	<string>Развернуть</string>
 	<key>Maximize window</key>
@@ -116,6 +152,8 @@
 	<string>откроется Mission Control</string>
 	<key>Move window</key>
 	<string>Переместить окно</string>
+	<key>Multitouch device</key>
+	<string>Мультисенсорное устройство</string>
 	<key>Muted</key>
 	<string>Звук выключен</string>
 	<key>Neither the trackpad nor the keyboard module is running</key>
@@ -126,6 +164,10 @@
 	<string>Нет модуля «%@»</string>
 	<key>No such rule</key>
 	<string>Такого правила нет</string>
+	<key>No trackpad or Magic Mouse is connected.</key>
+	<string>Не подключены ни трекпад, ни Magic Mouse.</string>
+	<key>Nothing recognized: the finger did not start an edge slide.</key>
+	<string>Ничего не распознано: палец не начал скольжение вдоль края.</string>
 	<key>Only finished releases.</key>
 	<string>Только стабильные выпуски.</string>
 	<key>Only in</key>
@@ -202,8 +244,36 @@
 	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте еще раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>Это был жест. Запишите сочетание клавиш, которое нужно нажать.</string>
+	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
+	<string>Модуль «Трекпад и Magic Mouse» не работает, поэтому касания не считываются.</string>
+	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
+	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули».</string>
+	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
+	<string>Расстояние между пальцами изменилось на %1$@; для сведения или разведения нужно %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Файл больше %lld МБ, а файлы большего размера Dexterity не читает</string>
+	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
+	<string>Палец коснулся в %1$.0f мм от края; скольжение вдоль края начинается не дальше %2$.0f мм от него.</string>
+	<key>The finger landed outside the strips along the left and right edges.</key>
+	<string>Палец коснулся вне полос вдоль левого и правого края.</string>
+	<key>The finger lifted before it had slid far enough to start.</key>
+	<string>Палец оторвался раньше, чем проскользил достаточно, чтобы начать.</string>
+	<key>The finger moved %1$.0f° away from the edge's direction; an edge slide allows %2$.0f°.</key>
+	<string>Палец отклонился на %1$.0f° от направления края; скольжение вдоль края допускает %2$.0f°.</string>
+	<key>The finger rested for more than %.1f s before it began to slide.</key>
+	<string>Палец лежал неподвижно более %.1f с, прежде чем начал скользить.</string>
+	<key>The fingers moved %1$@ of the trackpad; a swipe needs %2$@.</key>
+	<string>Пальцы прошли %1$@ трекпада; для смахивания нужно %2$@.</string>
+	<key>The fingers moved apart or together while they moved, so it was not a clean swipe.</key>
+	<string>Во время движения пальцы разошлись или сошлись, поэтому это не было чистым смахиванием.</string>
+	<key>The fingers moved together in one direction: that is a swipe, not a pinch.</key>
+	<string>Пальцы двигались вместе в одном направлении: это смахивание, а не сведение или разведение.</string>
+	<key>The fingers moved too far for a tap: more than %@ of the trackpad.</key>
+	<string>Пальцы сместились слишком далеко для касания: более чем на %@ трекпада.</string>
+	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>
+	<string>Пальцы касались дольше %.2f с — больше, чем может длиться касание.</string>
+	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
+	<string>Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте еще раз.</string>
 	<key>There is no sound output.</key>

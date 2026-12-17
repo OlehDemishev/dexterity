@@ -56,6 +56,7 @@ public final class ModuleContext {
     private let fireHandler: (Trigger, Bool) -> Bool
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
+    private let explainedHandler: ExplainedHandler?
 
     /// What the engine does with a continuous gesture (ADR-0036). Input thread.
     struct ContinuousHandler {
@@ -66,14 +67,22 @@ public final class ModuleContext {
         static let none = ContinuousHandler(begin: { _, _ in false }, changed: { _, _ in }, ended: { _ in })
     }
 
+    /// The same firing, with what came of it, for the touch visualizer (#54). Input thread.
+    struct ExplainedHandler {
+        var fire: (_ trigger: Trigger) -> Fired
+        var begin: (_ trigger: Trigger, _ device: Int?) -> Fired
+    }
+
     init(
         inputThread: InputThread,
         settings: ModuleSettings,
         hidRemaps: HIDRemapController,
         fire: @escaping (Trigger, Bool) -> Bool,
         continuous: ContinuousHandler = .none,
+        explained: ExplainedHandler? = nil,
         statusChanged: @escaping () -> Void
     ) {
+        self.explainedHandler = explained
         self.inputThread = inputThread
         self.settings = settings
         self.hidRemaps = hidRemaps
@@ -105,8 +114,29 @@ public final class ModuleContext {
         fireHandler(trigger, reportUnmatched)
     }
 
+    /// `fire`, and why nothing ran if nothing did (#54). Only while the touch visualizer is open. Input thread.
+    func fireExplained(_ trigger: Trigger) -> Fired {
+        if let explainedHandler { return explainedHandler.fire(trigger) }
+        let accepted = fireHandler(trigger, true)
+        return Fired(accepted: accepted, outcome: accepted ? .ran(rule: "") : .unexplained)
+    }
+
+    /// `beginContinuous`, and why not if not (#54). Only while the touch visualizer is open. Input thread.
+    func beginContinuousExplained(_ trigger: Trigger, device: Int?) -> Fired {
+        if let explainedHandler { return explainedHandler.begin(trigger, device) }
+        let accepted = continuousHandler.begin(trigger, device)
+        return Fired(accepted: accepted, outcome: accepted ? .ran(rule: "") : .unexplained)
+    }
+
     /// Ask the engine to republish status (device count changed etc.).
     public func statusChanged() {
         statusHandler()
     }
+}
+
+/// What came of a trigger (#54): whether the engine took it (a key is swallowed, a slide begins: what
+/// `ModuleContext.fire` and `beginContinuous` return) and why, for the touch visualizer.
+struct Fired: Equatable {
+    var accepted: Bool
+    var outcome: FireOutcome
 }

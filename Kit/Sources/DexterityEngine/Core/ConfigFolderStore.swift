@@ -118,11 +118,14 @@ public final class ConfigFolderStore {
         write(module, to: modulesDirectory.appendingPathComponent("\(id).json"))
     }
 
+    /// Named by the time, then the recording's label made safe for a file name (#54):
+    /// `2026-12-17T10-00-00-edge-left-up.dexterity-touches.jsonl`.
     public func saveRecording(_ recording: TouchRecording) throws -> URL {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
         let stamp = formatter.string(from: now()).replacingOccurrences(of: ":", with: "-")
-        let url = recordingsDirectory.appendingPathComponent("\(stamp).dexterity-touches.jsonl")
+        let name = TouchRecordingLabel.slug(recording.header.note).map { "\(stamp)-\($0)" } ?? stamp
+        let url = recordingsDirectory.appendingPathComponent("\(name).dexterity-touches.jsonl")
         try recording.encoded().write(to: url, atomically: true, encoding: .utf8)
         return url
     }

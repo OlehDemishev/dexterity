@@ -1,6 +1,47 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%1$@ (device %2$@)" : {
+      "comment" : "Touch Visualizer: a device's kind and the number Dexterity gave it while it runs, when several are connected. Not a model number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (Gerät %2$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (appareil %2$@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (пристрій %2$@)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (urządzenie %2$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (dispositivo %2$@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (устройство %2$@)"
+          }
+        }
+      }
+    },
     "%1$@ or %2$@" : {
       "comment" : "Joins the last app name to a list of apps a rule works in: “Safari, Mail or Notes”.",
       "localizations" : {
@@ -247,6 +288,170 @@
         }
       }
     },
+    "%1$@: recognized, but the rule “%2$@” is off." : {
+      "comment" : "Touch Visualizer: the gesture (e.g. “4-finger tap”) has a rule, but the rule is switched off. %2$@ is the rule's name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: erkannt, aber die Regel „%2$@“ ist aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : reconnu, mais la règle « %2$@ » est désactivée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: розпізнано, але правило «%2$@» вимкнено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: rozpoznano, ale reguła „%2$@” jest wyłączona."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: reconocido, pero la regla «%2$@» está desactivada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: распознано, но правило «%2$@» выключено."
+          }
+        }
+      }
+    },
+    "%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window." : {
+      "comment" : "Touch Visualizer: the gesture's rule was added or changed outside Dexterity and waits for approval. %2$@ is the rule's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: erkannt, aber die Regel „%2$@“ wartet im Fenster „Regeln“ auf Freigabe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : reconnu, mais la règle « %2$@ » attend votre approbation dans la fenêtre Règles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: розпізнано, але правило «%2$@» чекає на схвалення у вікні «Правила»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: rozpoznano, ale reguła „%2$@” czeka na zatwierdzenie w oknie Reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: reconocido, pero la regla «%2$@» está pendiente de aprobación en la ventana Reglas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: распознано, но правило «%2$@» ожидает Вашего одобрения в окне «Правила»."
+          }
+        }
+      }
+    },
+    "%1$@: recognized, but this time the rule “%2$@” did not run. Try once more." : {
+      "comment" : "Touch Visualizer: the gesture was recognized by the visualizer's check, but Dexterity itself did not take it (busy with another gesture, or the rules changed meanwhile). %2$@ is the rule's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: erkannt, aber diesmal wurde die Regel „%2$@“ nicht ausgeführt. Bitte noch einmal versuchen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : reconnu, mais cette fois la règle « %2$@ » ne s’est pas exécutée. Réessayez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: розпізнано, але цього разу правило «%2$@» не спрацювало. Спробуйте ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: rozpoznano, ale tym razem reguła „%2$@” nie zadziałała. Spróbuj jeszcze raz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: reconocido, pero esta vez la regla «%2$@» no se ejecutó. Volver a intentarlo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: распознано, но в этот раз правило «%2$@» не сработало. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "%1$@: the rule “%2$@” ran." : {
+      "comment" : "Touch Visualizer: the gesture (e.g. “4-finger tap”) was recognized and its rule ran. %2$@ is the rule's name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Die Regel „%2$@“ wurde ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : la règle « %2$@ » s’est exécutée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: спрацювало правило «%2$@»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: zadziałała reguła „%2$@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: se ejecutó la regla «%2$@»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: сработало правило «%2$@»."
+          }
+        }
+      }
+    },
     "%@ copy" : {
       "comment" : "Name of a duplicated rule, like Finder's “copy” suffix. %@ is the original name.",
       "localizations" : {
@@ -288,6 +493,293 @@
         }
       }
     },
+    "%@: recognized, but Dexterity is paused, so no rule ran." : {
+      "comment" : "Touch Visualizer: the gesture was recognized while Pause is on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: erkannt, aber Dexterity ist pausiert, daher wurde keine Regel ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : reconnu, mais Dexterity est en pause, donc aucune règle ne s’est exécutée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: розпізнано, але Dexterity на паузі, тому жодне правило не спрацювало."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: rozpoznano, ale Dexterity jest wstrzymany, więc żadna reguła nie zadziałała."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: reconocido, pero Dexterity está en pausa, así que no se ejecutó ninguna regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: распознано, но Dexterity на паузе, поэтому ни одно правило не сработало."
+          }
+        }
+      }
+    },
+    "%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps)." : {
+      "comment" : "Touch Visualizer: the app in front is in the list of apps Dexterity ignores (excludedApps in config.json).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: erkannt, aber Dexterity lässt die App im Vordergrund in Ruhe (sie steht bei den ausgeschlossenen Apps)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : reconnu, mais Dexterity laisse tranquille l’app au premier plan (elle fait partie des apps exclues)."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: розпізнано, але Dexterity не втручається в роботу активної програми (вона серед виключених програм)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: rozpoznano, ale Dexterity nie działa w aplikacji na pierwszym planie (jest na liście wykluczonych aplikacji)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: reconocido, pero Dexterity no actúa en la app en primer plano (está entre las apps excluidas)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: распознано, но Dexterity не вмешивается в работу активного приложения (оно среди исключённых приложений)."
+          }
+        }
+      }
+    },
+    "%@: recognized, but another slide was still under way." : {
+      "comment" : "Touch Visualizer: an edge slide was recognized, but no slide could begin.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: erkannt, aber ein anderes Streichen am Rand lief noch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : reconnu, mais un autre glissement était encore en cours."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: розпізнано, але ще тривало інше ковзання."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: rozpoznano, ale inne przesunięcie wciąż trwało."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: reconocido, pero otro deslizamiento seguía en curso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: распознано, но ещё продолжалось другое скольжение."
+          }
+        }
+      }
+    },
+    "%@: recognized, but its rules work only in other apps than the one in front." : {
+      "comment" : "Touch Visualizer: the gesture's rules are limited to other apps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: erkannt, aber die Regeln dafür gelten nur in anderen Apps als der im Vordergrund."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : reconnu, mais ses règles ne fonctionnent que dans d’autres apps que celle au premier plan."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: розпізнано, але правила для нього діють лише в інших програмах, а не в активній."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: rozpoznano, ale reguły dla tego gestu działają tylko w innych aplikacjach niż ta na pierwszym planie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: reconocido, pero sus reglas solo funcionan en otras apps distintas de la que está en primer plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: распознано, но правила для него действуют только в других приложениях, а не в активном."
+          }
+        }
+      }
+    },
+    "%@: recognized, but no rule uses it." : {
+      "comment" : "Touch Visualizer: the gesture was recognized, but there is no rule for it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: erkannt, aber keine Regel verwendet diese Geste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : reconnu, mais aucune règle ne l’utilise."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: розпізнано, але жодне правило його не використовує."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: rozpoznano, ale żadna reguła go nie używa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: reconocido, pero ninguna regla lo usa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: распознано, но ни одно правило его не использует."
+          }
+        }
+      }
+    },
+    "%@: recognized." : {
+      "comment" : "Touch Visualizer: the gesture was recognized; what happened next is not known.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: erkannt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : reconnu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: розпізнано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: rozpoznano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: reconocido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: распознано."
+          }
+        }
+      }
+    },
+    "%@: recorded as the trigger of a rule." : {
+      "comment" : "Touch Visualizer: the Rules window was recording a trigger and took this gesture.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: als Auslöser einer Regel aufgenommen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : enregistré comme déclencheur d’une règle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: записано як тригер правила."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: nagrano jako wyzwalacz reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: grabado como activador de una regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: записано как триггер правила."
+          }
+        }
+      }
+    },
     "%@; holds a number too large to keep, so it is left out when the file is saved" : {
       "comment" : "Why a rule could not be read, with more: %@ is the first problem, e.g. “trigger: missing”.",
       "localizations" : {
@@ -325,6 +817,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@; містить завелике число, яке не буде збережено разом із файлом"
+          }
+        }
+      }
+    },
+    "%lld fingers touched: more than this gesture uses." : {
+      "comment" : "Touch Visualizer: why a gesture was not recognized. The number of fingers that touched. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld finger touched: more than this gesture uses."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fingers touched: more than this gesture uses."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Finger hat berührt: mehr, als diese Geste verwendet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Finger haben berührt: mehr, als diese Geste verwendet."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld doigt a touché : plus que ce geste n’en utilise."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld doigts ont touché : plus que ce geste n’en utilise."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld doigts ont touché : plus que ce geste n’en utilise."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Торкнувся %lld палець: більше, ніж потрібно для цього жесту."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Торкнулися %lld пальці: більше, ніж потрібно для цього жесту."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Торкнулися %lld пальців: більше, ніж потрібно для цього жесту."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Торкнулися %lld пальця: більше, ніж потрібно для цього жесту."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotknął %lld palec: więcej, niż używa ten gest."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotknęły %lld palce: więcej, niż używa ten gest."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotknęło %lld palców: więcej, niż używa ten gest."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotknęło %lld palca: więcej, niż używa ten gest."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocó %lld dedo: más de los que usa este gesto."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocaron %lld dedos: más de los que usa este gesto."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocaron %lld dedos: más de los que usa este gesto."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Коснулся %lld палец: больше, чем нужно для этого жеста."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Коснулись %lld пальца: больше, чем нужно для этого жеста."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Коснулись %lld пальцев: больше, чем нужно для этого жеста."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Коснулись %lld пальца: больше, чем нужно для этого жеста."
+                }
+              }
+            }
           }
         }
       }
@@ -501,6 +1172,185 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld правила змінилися після показу й досі чекають. Перегляньте їх ще раз."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger pinch" : {
+      "comment" : "Touch Visualizer: a pinch with this many fingers, in or out. A noun phrase, like “4-finger tap”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger pinch"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger pinch"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zusammen- oder Auseinanderziehen mit %lld Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zusammen- oder Auseinanderziehen mit %lld Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pincer ou écarter avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pincer ou écarter avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pincer ou écarter avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Зведення або розведення %lld пальця"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Зведення або розведення %lld пальців"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Зведення або розведення %lld пальців"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Зведення або розведення %lld пальця"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zsunięcie lub rozsunięcie %lld palca"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zsunięcie lub rozsunięcie %lld palców"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zsunięcie lub rozsunięcie %lld palców"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zsunięcie lub rozsunięcie %lld palca"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Juntar o separar %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Juntar o separar %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Juntar o separar %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сведение или разведение %lld пальца"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сведение или разведение %lld пальцев"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сведение или разведение %lld пальцев"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сведение или разведение %lld пальца"
                 }
               }
             }
@@ -823,6 +1673,185 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Розведення %lld пальців"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger swipe" : {
+      "comment" : "Touch Visualizer: a swipe with this many fingers, in any direction. A noun phrase, like “4-finger tap”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger swipe"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger swipe"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streichen mit %lld Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streichen mit %lld Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcem"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание %lld пальцами"
                 }
               }
             }
@@ -2601,6 +3630,47 @@
         }
       }
     },
+    "A second finger touched, so it was not an edge slide." : {
+      "comment" : "Touch Visualizer: why a touch was not an edge slide.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein zweiter Finger hat berührt, daher war es kein Streichen am Rand."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un deuxième doigt a touché, ce n’était donc pas un glissement sur un bord."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкнувся другий палець, тож це не було ковзання вздовж краю."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotknął drugi palec, więc nie było to przesunięcie wzdłuż krawędzi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocó un segundo dedo, así que no fue un deslizamiento por un borde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснулся второй палец, поэтому это не было скольжением вдоль края."
+          }
+        }
+      }
+    },
     "A slide along an edge needs exactly one action: Adjust level." : {
       "localizations" : {
         "de" : {
@@ -3415,6 +4485,47 @@
         }
       }
     },
+    "Built-in trackpad" : {
+      "comment" : "Touch Visualizer: the Mac's own trackpad. Use the macOS word for trackpad.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integriertes Trackpad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad intégré"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вбудований трекпед"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wbudowany gładzik"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad integrado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встроенный трекпад"
+          }
+        }
+      }
+    },
     "Center" : {
       "comment" : "Window position picker: the middle of the screen, size unchanged.",
       "localizations" : {
@@ -3907,6 +5018,47 @@
         }
       }
     },
+    "Dexterity is paused: touches are shown and recognized, but no rule runs." : {
+      "comment" : "Touch Visualizer: Pause is on in the menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ist pausiert: Berührungen werden angezeigt und erkannt, aber keine Regel wird ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity est en pause : les contacts sont affichés et reconnus, mais aucune règle ne s’exécute."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity на паузі: дотики показуються й розпізнаються, але жодне правило не спрацьовує."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity jest wstrzymany: dotknięcia są pokazywane i rozpoznawane, ale żadna reguła nie działa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity está en pausa: los toques se muestran y se reconocen, pero no se ejecuta ninguna regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity на паузе: касания показываются и распознаются, но ни одно правило не срабатывает."
+          }
+        }
+      }
+    },
     "Edge slide" : {
       "localizations" : {
         "de" : {
@@ -4193,6 +5345,47 @@
         }
       }
     },
+    "It went in a direction no rule uses." : {
+      "comment" : "Touch Visualizer: a swipe or pinch went the other way than the rules for it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Geste ging in eine Richtung, die keine Regel verwendet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le geste est allé dans une direction qu’aucune règle n’utilise."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жест пішов у напрямку, який не використовує жодне правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gest poszedł w kierunku, którego nie używa żadna reguła."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El gesto fue en una dirección que no usa ninguna regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жест пошёл в направлении, которое не использует ни одно правило."
+          }
+        }
+      }
+    },
     "Keyboard" : {
       "comment" : "Section of the action and trigger lists; also the keyboard module's name.",
       "localizations" : {
@@ -4353,6 +5546,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тлумачення"
+          }
+        }
+      }
+    },
+    "Magic Mouse" : {
+      "comment" : "Touch Visualizer: Apple's mouse with a touch surface. A product name; keep it as Apple writes it in your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Mouse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Mouse"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Mouse"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Mouse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Mouse"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Mouse"
+          }
+        }
+      }
+    },
+    "Magic Trackpad" : {
+      "comment" : "Touch Visualizer: Apple's external trackpad. A product name; keep it as Apple writes it in your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Trackpad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Trackpad"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Trackpad"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Trackpad"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Trackpad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Trackpad"
           }
         }
       }
@@ -4603,6 +5878,47 @@
         }
       }
     },
+    "Multitouch device" : {
+      "comment" : "Touch Visualizer: a touch device of an unknown kind.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multitouch-Gerät"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil multitouch"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мультисенсорний пристрій"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenie wielodotykowe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo multitáctil"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мультисенсорное устройство"
+          }
+        }
+      }
+    },
     "Muted" : {
       "localizations" : {
         "de" : {
@@ -4807,6 +6123,267 @@
         }
       }
     },
+    "No trackpad or Magic Mouse is connected." : {
+      "comment" : "Touch Visualizer: no multitouch device. Use the macOS word for trackpad; Magic Mouse is a product name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Trackpad und keine Magic Mouse verbunden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun trackpad ni aucune Magic Mouse n’est connecté."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не під’єднано ні трекпеда, ні Magic Mouse."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie podłączono gładzika ani Magic Mouse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún trackpad ni Magic Mouse conectado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не подключены ни трекпад, ни Magic Mouse."
+          }
+        }
+      }
+    },
+    "Nothing recognized with %lld fingers." : {
+      "comment" : "Touch Visualizer: a touch with this many fingers that was no gesture Dexterity knows. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nothing recognized with %lld finger."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nothing recognized with %lld fingers."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mit %lld Finger nichts erkannt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mit %lld Fingern nichts erkannt."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rien de reconnu avec %lld doigt."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rien de reconnu avec %lld doigts."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rien de reconnu avec %lld doigts."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Із %lld пальцем нічого не розпізнано."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Із %lld пальцями нічого не розпізнано."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Із %lld пальцями нічого не розпізнано."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Із %lld пальцями нічого не розпізнано."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nic nie rozpoznano przy %lld palcu."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nic nie rozpoznano przy %lld palcach."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nic nie rozpoznano przy %lld palcach."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nic nie rozpoznano przy %lld palcach."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se reconoció nada con %lld dedo."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se reconoció nada con %lld dedos."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se reconoció nada con %lld dedos."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "С %lld пальцем ничего не распознано."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "С %lld пальцами ничего не распознано."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "С %lld пальцами ничего не распознано."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "С %lld пальцами ничего не распознано."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Nothing recognized: the finger did not start an edge slide." : {
+      "comment" : "Touch Visualizer: one finger touched near the left or right edge, but no edge slide began. The reason follows on its own line.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts erkannt: Der Finger hat kein Streichen am Rand begonnen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de reconnu : le doigt n’a pas commencé de glissement sur un bord."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не розпізнано: палець не почав ковзання вздовж краю."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie rozpoznano: palec nie zaczął przesunięcia wzdłuż krawędzi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se reconoció nada: el dedo no empezó un deslizamiento por el borde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не распознано: палец не начал скольжение вдоль края."
+          }
+        }
+      }
+    },
     "Nothing was recorded in %lld seconds. Try again." : {
       "comment" : "Recording a trigger timed out. %lld is the number of seconds (10).",
       "localizations" : {
@@ -4979,6 +6556,185 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "За %lld секунди нічого не записано. Спробуйте ще раз."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Only %lld fingers touched: fewer than this gesture uses." : {
+      "comment" : "Touch Visualizer: why a gesture was not recognized. The number of fingers that touched. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Only %lld finger touched: fewer than this gesture uses."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Only %lld fingers touched: fewer than this gesture uses."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nur %lld Finger hat berührt: weniger, als diese Geste verwendet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nur %lld Finger haben berührt: weniger, als diese Geste verwendet."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Seulement %lld doigt a touché : moins que ce geste n’en utilise."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Seulement %lld doigts ont touché : moins que ce geste n’en utilise."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Seulement %lld doigts ont touché : moins que ce geste n’en utilise."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Торкнувся лише %lld палець: менше, ніж потрібно для цього жесту."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Торкнулися лише %lld пальці: менше, ніж потрібно для цього жесту."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Торкнулися лише %lld пальців: менше, ніж потрібно для цього жесту."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Торкнулися лише %lld пальця: менше, ніж потрібно для цього жесту."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotknął tylko %lld palec: mniej, niż używa ten gest."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotknęły tylko %lld palce: mniej, niż używa ten gest."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotknęło tylko %lld palców: mniej, niż używa ten gest."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotknęło tylko %lld palca: mniej, niż używa ten gest."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Solo tocó %lld dedo: menos de los que usa este gesto."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Solo tocaron %lld dedos: menos de los que usa este gesto."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Solo tocaron %lld dedos: menos de los que usa este gesto."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Коснулся только %lld палец: меньше, чем нужно для этого жеста."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Коснулись только %lld пальца: меньше, чем нужно для этого жеста."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Коснулись только %lld пальцев: меньше, чем нужно для этого жеста."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Коснулись только %lld пальца: меньше, чем нужно для этого жеста."
                 }
               }
             }
@@ -6541,6 +8297,129 @@
         }
       }
     },
+    "The Trackpad & Magic Mouse module is not running, so no touches are read." : {
+      "comment" : "Touch Visualizer: the trackpad module is on but did not start.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modul „Trackpad & Magic Mouse“ läuft nicht, daher werden keine Berührungen gelesen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le module « Trackpad et Magic Mouse » ne fonctionne pas : aucun contact n’est lu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль «Трекпед і Magic Mouse» не працює, тому дотики не зчитуються."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduł „Gładzik i Magic Mouse” nie działa, więc dotknięcia nie są odczytywane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El módulo «Trackpad y Magic Mouse» no está funcionando, así que no se leen toques."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль «Трекпад и Magic Mouse» не работает, поэтому касания не считываются."
+          }
+        }
+      }
+    },
+    "The Trackpad & Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules." : {
+      "comment" : "Touch Visualizer: the trackpad module is switched off. Use the module's name and the Settings tab as translated.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modul „Trackpad & Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le module « Trackpad et Magic Mouse » est désactivé : aucun contact n’est lu. Activez-le dans Réglages → Modules."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль «Трекпед і Magic Mouse» вимкнено, тому дотики не зчитуються. Увімкніть його в «Параметри → Модулі»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Ustawienia → Moduły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Se puede activar en Ajustes → Módulos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули»."
+          }
+        }
+      }
+    },
+    "The distance between the fingers changed by %1$@; a pinch needs %2$@." : {
+      "comment" : "Touch Visualizer: why a touch was not a pinch. Both are percentages, e.g. “20%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Abstand zwischen den Fingern hat sich um %1$@ geändert; Zusammen- oder Auseinanderziehen braucht %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’écart entre les doigts a changé de %1$@ ; un pincement ou un écartement demande %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відстань між пальцями змінилася на %1$@; для зведення чи розведення потрібно %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odległość między palcami zmieniła się o %1$@; zsunięcie lub rozsunięcie wymaga %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distancia entre los dedos cambió un %1$@; juntar o separar los dedos necesita un %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расстояние между пальцами изменилось на %1$@; для сведения или разведения нужно %2$@."
+          }
+        }
+      }
+    },
     "The file is larger than %lld MB, the most Dexterity reads" : {
       "comment" : "Why a config file could not be read; it is followed by “. Moved to backups/…”. %lld is a number of megabytes (10).",
       "localizations" : {
@@ -6582,6 +8461,457 @@
         }
       }
     },
+    "The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it." : {
+      "comment" : "Touch Visualizer: why a touch was not an edge slide. Both are millimetres.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Finger setzte %1$.0f mm vom Rand entfernt auf; Streichen am Rand beginnt höchstens %2$.0f mm davon entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt s’est posé à %1$.0f mm du bord ; un glissement sur un bord commence à %2$.0f mm au plus."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець торкнувся за %1$.0f мм від краю; ковзання вздовж краю починається не далі ніж за %2$.0f мм від нього."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec dotknął %1$.0f mm od krawędzi; przesunięcie wzdłuż krawędzi zaczyna się najwyżej %2$.0f mm od niej."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo se apoyó a %1$.0f mm del borde; deslizar por un borde empieza a %2$.0f mm como máximo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец коснулся в %1$.0f мм от края; скольжение вдоль края начинается не дальше %2$.0f мм от него."
+          }
+        }
+      }
+    },
+    "The finger landed outside the strips along the left and right edges." : {
+      "comment" : "Touch Visualizer: why a touch was not an edge slide (the device does not report its size).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Finger setzte außerhalb der Streifen am linken und rechten Rand auf."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt s’est posé en dehors des bandes le long des bords gauche et droit."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець торкнувся поза смугами вздовж лівого й правого краю."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec dotknął poza pasami wzdłuż lewej i prawej krawędzi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo se apoyó fuera de las franjas de los bordes izquierdo y derecho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец коснулся вне полос вдоль левого и правого края."
+          }
+        }
+      }
+    },
+    "The finger lifted before it had slid far enough to start." : {
+      "comment" : "Touch Visualizer: why a touch was not an edge slide.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Finger wurde angehoben, bevor er weit genug geglitten war, um zu beginnen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt s’est levé avant d’avoir glissé assez loin pour commencer."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець відірвався раніше, ніж проковзнув достатньо, щоб почати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec oderwał się, zanim przesunął się wystarczająco daleko, by zacząć."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo se levantó antes de deslizarse lo suficiente para empezar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец оторвался раньше, чем проскользил достаточно, чтобы начать."
+          }
+        }
+      }
+    },
+    "The finger moved %1$.0f° away from the edge's direction; an edge slide allows %2$.0f°." : {
+      "comment" : "Touch Visualizer: why a touch was not an edge slide: it moved across or inwards. Both are angles in degrees.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Finger wich um %1$.0f° von der Richtung des Rands ab; Streichen am Rand erlaubt %2$.0f°."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt s’est écarté de %1$.0f° de la direction du bord ; un glissement sur un bord tolère %2$.0f°."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець відхилився на %1$.0f° від напрямку краю; ковзання вздовж краю допускає %2$.0f°."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec odchylił się o %1$.0f° od kierunku krawędzi; przesunięcie wzdłuż krawędzi dopuszcza %2$.0f°."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo se desvió %1$.0f° de la dirección del borde; deslizar por un borde admite %2$.0f°."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец отклонился на %1$.0f° от направления края; скольжение вдоль края допускает %2$.0f°."
+          }
+        }
+      }
+    },
+    "The finger rested for more than %.1f s before it began to slide." : {
+      "comment" : "Touch Visualizer: why a touch was not an edge slide. %.1f is seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Finger lag mehr als %.1f s still, bevor er zu gleiten begann."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt est resté immobile plus de %.1f s avant de commencer à glisser."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець лежав нерухомо понад %.1f с, перш ніж почав ковзати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec leżał nieruchomo ponad %.1f s, zanim zaczął się przesuwać."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo estuvo quieto más de %.1f s antes de empezar a deslizarse."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец лежал неподвижно более %.1f с, прежде чем начал скользить."
+          }
+        }
+      }
+    },
+    "The fingers moved %1$@ of the trackpad; a swipe needs %2$@." : {
+      "comment" : "Touch Visualizer: why a touch was not a swipe. Both are percentages of the trackpad's size, e.g. “8%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger haben sich um %1$@ des Trackpads bewegt; Streichen braucht %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts ont parcouru %1$@ du trackpad ; un balayage demande %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці пройшли %1$@ трекпеда; для проведення потрібно %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce przesunęły się o %1$@ gładzika; przesunięcie wymaga %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos recorrieron el %1$@ del trackpad; un deslizamiento necesita el %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы прошли %1$@ трекпада; для смахивания нужно %2$@."
+          }
+        }
+      }
+    },
+    "The fingers moved apart or together while they moved, so it was not a clean swipe." : {
+      "comment" : "Touch Visualizer: why a touch was not a swipe.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger sind beim Bewegen auseinander- oder zusammengegangen, daher war es kein sauberes Streichen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts se sont écartés ou rapprochés en bougeant, ce n’était donc pas un balayage net."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Під час руху пальці розійшлися або зійшлися, тож це не було чисте проведення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce rozsunęły się lub zsunęły w trakcie ruchu, więc nie było to czyste przesunięcie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos se separaron o se juntaron al moverse, así que no fue un deslizamiento limpio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во время движения пальцы разошлись или сошлись, поэтому это не было чистым смахиванием."
+          }
+        }
+      }
+    },
+    "The fingers moved together in one direction: that is a swipe, not a pinch." : {
+      "comment" : "Touch Visualizer: why a touch was not a pinch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger haben sich gemeinsam in eine Richtung bewegt: Das ist Streichen, kein Zusammen- oder Auseinanderziehen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts ont bougé ensemble dans une direction : c’est un balayage, pas un pincement ni un écartement."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці рухалися разом в одному напрямку: це проведення, а не зведення чи розведення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce przesunęły się razem w jednym kierunku: to przesunięcie, nie zsunięcie ani rozsunięcie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos se movieron juntos en una dirección: es un deslizamiento, no juntar ni separar los dedos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы двигались вместе в одном направлении: это смахивание, а не сведение или разведение."
+          }
+        }
+      }
+    },
+    "The fingers moved too far for a tap: more than %@ of the trackpad." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap. %@ is a percentage of the trackpad's size, e.g. “4%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger haben sich für ein Tippen zu weit bewegt: mehr als %@ des Trackpads."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts ont trop bougé pour un toucher : plus de %@ du trackpad."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці зсунулися надто далеко для дотику: більш ніж на %@ трекпеда."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce przesunęły się za daleko jak na stuknięcie: o ponad %@ gładzika."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos se movieron demasiado para un toque: más del %@ del trackpad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы сместились слишком далеко для касания: более чем на %@ трекпада."
+          }
+        }
+      }
+    },
+    "The fingers stayed down longer than %.2f s, the longest a tap may take." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap. %.2f is seconds, e.g. 0.25.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger lagen länger als %.2f s auf – länger, als ein Tippen dauern darf."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts sont restés posés plus de %.2f s, la durée maximale d’un toucher."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці торкалися довше ніж %.2f с — довше, ніж може тривати дотик."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce dotykały dłużej niż %.2f s, czyli najdłużej, ile może trwać stuknięcie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos estuvieron apoyados más de %.2f s, lo máximo que puede durar un toque."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы касались дольше %.2f с — больше, чем может длиться касание."
+          }
+        }
+      }
+    },
+    "The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap; one finger joined too late. %.2f is seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Finger kam mehr als %.2f s nach dem ersten. Beim Tippen müssen alle Finger in dieser Zeit aufsetzen und abheben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dernier doigt s’est posé plus de %.2f s après le premier. Pour un toucher, tous les doigts se posent et se lèvent dans ce délai."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останній палець торкнувся більш ніж через %.2f с після першого. Під час дотику всі пальці торкаються й відриваються за цей час."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatni palec dotknął ponad %.2f s po pierwszym. Przy stuknięciu wszystkie palce dotykają i odrywają się w tym czasie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El último dedo se apoyó más de %.2f s después del primero. En un toque, todos los dedos se apoyan y se levantan en ese tiempo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время."
+          }
+        }
+      }
+    },
     "The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again." : {
       "comment" : "Error when deleting a rule that could not be read.",
       "localizations" : {
@@ -6619,6 +8949,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл правил змінився на диску, тому нічого не видалено. Тепер список відображає актуальний вміст файлу. Перевірте список і спробуйте ще раз."
+          }
+        }
+      }
+    },
+    "The touch began with %lld fingers; an edge slide begins with one finger alone." : {
+      "comment" : "Touch Visualizer: why a touch was not an edge slide. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The touch began with %lld finger; an edge slide begins with one finger alone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The touch began with %lld fingers; an edge slide begins with one finger alone."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Berührung begann mit %lld Finger; Streichen am Rand beginnt mit einem einzelnen Finger."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Berührung begann mit %lld Fingern; Streichen am Rand beginnt mit einem einzelnen Finger."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Le contact a commencé avec %lld doigt ; un glissement sur un bord commence avec un seul doigt."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Le contact a commencé avec %lld doigts ; un glissement sur un bord commence avec un seul doigt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Le contact a commencé avec %lld doigts ; un glissement sur un bord commence avec un seul doigt."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик почався з %lld пальця; ковзання вздовж краю починається з одного пальця."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик почався з %lld пальців; ковзання вздовж краю починається з одного пальця."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик почався з %lld пальців; ковзання вздовж краю починається з одного пальця."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик почався з %lld пальця; ковзання вздовж краю починається з одного пальця."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotyk zaczął się %lld palcem; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotyk zaczął się %lld palcami; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotyk zaczął się %lld palcami; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dotyk zaczął się %lld palca; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El toque empezó con %lld dedo; deslizar por un borde empieza con un solo dedo."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El toque empezó con %lld dedos; deslizar por un borde empieza con un solo dedo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El toque empezó con %lld dedos; deslizar por un borde empieza con un solo dedo."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание началось с %lld пальца; скольжение вдоль края начинается одним пальцем."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание началось с %lld пальцев; скольжение вдоль края начинается одним пальцем."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание началось с %lld пальцев; скольжение вдоль края начинается одним пальцем."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание началось с %lld пальца; скольжение вдоль края начинается одним пальцем."
+                }
+              }
+            }
           }
         }
       }

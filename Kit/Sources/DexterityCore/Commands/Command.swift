@@ -60,11 +60,20 @@ public enum Command: Codable, Hashable, Sendable {
     /// window only: every other transport is denied, so no program can approve its own rules.
     case approveRules(fingerprints: [String])
 
+    // Touch visualizer (#54, ADR-0037)
+    /// Starts (or stops) sending every touch frame, with what was recognized and why not, to the app's touch
+    /// visualizer window (`Engine.onTouchVisualizer`), never in a result. The Touch Visualizer window only:
+    /// live finger positions are for the user's own eyes, so every other transport is denied (ADR-0015).
+    case setTouchVisualizer(active: Bool)
+
     /// How dangerous the command is. Transports have a ceiling (ADR-0016).
     public var risk: RiskLevel {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels:
+            return .read
+        case .setTouchVisualizer:
+            // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
             return .read
         case .approveRules:
             // Lets rules run code or press keys.
@@ -122,6 +131,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .listWaitingRules: return "List the rules that wait for approval"
         case .approveRules(let fingerprints):
             return "Approve \(fingerprints.count) rule(s) that run commands or press keys"
+        case .setTouchVisualizer(let active):
+            return active ? "Show live finger positions in the Touch Visualizer" : "Stop the Touch Visualizer"
         }
     }
 
@@ -139,6 +150,15 @@ public enum Command: Codable, Hashable, Sendable {
         if case .approveRules = self { return true }
         return false
     }
+
+    /// Live finger positions are for the Touch Visualizer window only (#54, ADR-0015, ADR-0037).
+    public var isTouchVisualizer: Bool {
+        if case .setTouchVisualizer = self { return true }
+        return false
+    }
+
+    /// Only the app's own windows may send it: approvals (ADR-0034) and the touch visualizer (ADR-0037).
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer }
 
     /// Problem reports are for the user to read before anything leaves the Mac (ADR-0015).
     public var isProblemReport: Bool {
@@ -175,8 +195,9 @@ public enum Transport: String, Codable, Sendable {
     public func decision(for command: Command) -> Decision {
         let risk = command.risk
         // Only the user in the app approves rules (ADR-0034): never a script, a link, a local process or an
-        // AI agent, not even with a confirmation, which the program asking could click itself.
-        if command.isApproval { return self == .ui ? .allow : .deny }
+        // AI agent, not even with a confirmation, which the program asking could click itself. Live finger
+        // positions go to the app's Touch Visualizer window only (ADR-0037).
+        if command.isUIOnly { return self == .ui ? .allow : .deny }
         switch self {
         case .ui, .cli:
             // The user at the keyboard, or a socket readable only by the user.

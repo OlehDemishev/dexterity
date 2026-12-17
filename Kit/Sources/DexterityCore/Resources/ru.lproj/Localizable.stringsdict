@@ -2,6 +2,26 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%lld fingers touched: more than this gesture uses.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Коснулись %lld пальца: больше, чем нужно для этого жеста.</string>
+			<key>many</key>
+			<string>Коснулись %lld пальцев: больше, чем нужно для этого жеста.</string>
+			<key>one</key>
+			<string>Коснулся %lld палец: больше, чем нужно для этого жеста.</string>
+			<key>other</key>
+			<string>Коснулись %lld пальца: больше, чем нужно для этого жеста.</string>
+		</dict>
+	</dict>
 	<key>%lld rules changed after they were shown and still wait. Look at them again.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -20,6 +40,26 @@
 			<string>%lld правило изменилось после просмотра и по-прежнему ожидает одобрения. Проверьте его еще раз.</string>
 			<key>other</key>
 			<string>%lld правила изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+		</dict>
+	</dict>
+	<key>%lld-finger pinch</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сведение или разведение %lld пальцев</string>
+			<key>many</key>
+			<string>Сведение или разведение %lld пальцев</string>
+			<key>one</key>
+			<string>Сведение или разведение %lld пальца</string>
+			<key>other</key>
+			<string>Сведение или разведение %lld пальца</string>
 		</dict>
 	</dict>
 	<key>%lld-finger pinch in</key>
@@ -60,6 +100,26 @@
 			<string>Разведение %lld пальца</string>
 			<key>other</key>
 			<string>Разведение %lld пальца</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Смахивание %lld пальцами</string>
+			<key>many</key>
+			<string>Смахивание %lld пальцами</string>
+			<key>one</key>
+			<string>Смахивание %lld пальцем</string>
+			<key>other</key>
+			<string>Смахивание %lld пальцами</string>
 		</dict>
 	</dict>
 	<key>%lld-finger swipe down</key>
@@ -282,6 +342,26 @@
 			<string>Касание %lld пальцами в верхней части</string>
 		</dict>
 	</dict>
+	<key>Nothing recognized with %lld fingers.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>С %lld пальцами ничего не распознано.</string>
+			<key>many</key>
+			<string>С %lld пальцами ничего не распознано.</string>
+			<key>one</key>
+			<string>С %lld пальцем ничего не распознано.</string>
+			<key>other</key>
+			<string>С %lld пальцами ничего не распознано.</string>
+		</dict>
+	</dict>
 	<key>Nothing was recorded in %lld seconds. Try again.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -300,6 +380,46 @@
 			<string>За %lld секунду ничего не записано. Попробуйте еще раз.</string>
 			<key>other</key>
 			<string>За %lld секунды ничего не записано. Попробуйте еще раз.</string>
+		</dict>
+	</dict>
+	<key>Only %lld fingers touched: fewer than this gesture uses.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Коснулись только %lld пальца: меньше, чем нужно для этого жеста.</string>
+			<key>many</key>
+			<string>Коснулись только %lld пальцев: меньше, чем нужно для этого жеста.</string>
+			<key>one</key>
+			<string>Коснулся только %lld палец: меньше, чем нужно для этого жеста.</string>
+			<key>other</key>
+			<string>Коснулись только %lld пальца: меньше, чем нужно для этого жеста.</string>
+		</dict>
+	</dict>
+	<key>The touch began with %lld fingers; an edge slide begins with one finger alone.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание началось с %lld пальцев; скольжение вдоль края начинается одним пальцем.</string>
+			<key>many</key>
+			<string>Касание началось с %lld пальцев; скольжение вдоль края начинается одним пальцем.</string>
+			<key>one</key>
+			<string>Касание началось с %lld пальца; скольжение вдоль края начинается одним пальцем.</string>
+			<key>other</key>
+			<string>Касание началось с %lld пальца; скольжение вдоль края начинается одним пальцем.</string>
 		</dict>
 	</dict>
 </dict>

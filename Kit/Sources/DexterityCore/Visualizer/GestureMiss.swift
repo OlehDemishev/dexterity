@@ -1,0 +1,145 @@
+import Foundation
+
+/// Which gesture a recognizer watches for, without the details a rule adds (direction, zone, edge).
+/// The touch visualizer (#54) names a recognizer by it: "For a 4-finger tap: …".
+public enum GestureKind: Hashable, Sendable {
+    case tap(fingers: Int)
+    case swipe(fingers: Int)
+    case pinch(fingers: Int)
+    case edgeSlide
+
+    /// How many fingers the gesture is made with.
+    public var fingers: Int {
+        switch self {
+        case .tap(let n), .swipe(let n), .pinch(let n): return n
+        case .edgeSlide: return 1
+        }
+    }
+
+    /// The kind of a trigger a rule can have; nil for a key combo.
+    public init?(_ trigger: Trigger) {
+        switch trigger {
+        case .trackpadTap(let n, _): self = .tap(fingers: n)
+        case .trackpadSwipe(let n, _): self = .swipe(fingers: n)
+        case .trackpadPinch(let n, _): self = .pinch(fingers: n)
+        case .trackpadEdgeSlide: self = .edgeSlide
+        case .keyboardShortcut: return nil
+        }
+    }
+
+    /// "4-finger tap", "4-finger swipe", "Edge slide".
+    public var title: String {
+        switch self {
+        case .tap(let n): return Trigger.trackpadTap(fingers: n).title
+        case .swipe(let n): return Loc.format("%lld-finger swipe", n, comment: "Touch Visualizer: a swipe with this many fingers, in any direction. A noun phrase, like “4-finger tap”.")
+        case .pinch(let n): return Loc.format("%lld-finger pinch", n, comment: "Touch Visualizer: a pinch with this many fingers, in or out. A noun phrase, like “4-finger tap”.")
+        case .edgeSlide: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
+        }
+    }
+
+    /// Order in which the visualizer lists them: taps, swipes, pinches, then the edge slide.
+    var order: Int {
+        switch self {
+        case .tap: return 0
+        case .swipe: return 1
+        case .pinch: return 2
+        case .edgeSlide: return 3
+        }
+    }
+}
+
+/// Why a recognizer failed in a touch session (#54). Each recognizer says it itself, with the threshold it
+/// used, at the moment it fails; nothing else keeps a copy of the thresholds. Distances of taps, swipes and
+/// pinches are in units of the trackpad's size (0…1), as the recognizers measure them; an edge slide's are
+/// in millimetres where the device reports its size (`EdgeSlideSettings.Geometry`).
+///
+/// Setting it costs nothing the recognizers did not do already: no allocation, no extra measurement.
+public enum GestureMiss: Hashable, Sendable {
+    /// The fingers stayed down longer than a tap may last.
+    case tapTooLong(limit: Double)
+    /// Not every finger had landed when the time a tap may last was over.
+    case tapLastFingerLate(limit: Double)
+    /// The fingers moved farther than a tap may.
+    case tapMoved(limit: Double)
+    /// More fingers touched than the gesture is made with.
+    case tooManyFingers(touched: Int)
+    /// Fewer fingers touched than the gesture is made with.
+    case tooFewFingers(touched: Int)
+    /// The fingers lifted before they had moved far enough for a swipe.
+    case swipeTooShort(moved: Double, needed: Double)
+    /// The fingers moved apart or together while moving: neither a clean swipe nor a pinch.
+    case swipeSpreadChanged
+    /// A swipe or pinch in a direction no rule uses (only where the recognizer was armed for some directions).
+    case otherDirection
+    /// The fingers moved as a group: a swipe, not a pinch.
+    case pinchMoved
+    /// The fingers lifted before they had moved apart or together enough for a pinch.
+    case pinchTooSmall(change: Double, needed: Double)
+    /// An edge slide starts with one finger alone; this touch began with more.
+    case edgeNotAlone(fingers: Int)
+    /// The finger landed outside the edge strips. Millimetres when the device size is known, else nil.
+    case edgeOutsideStrip(distanceMM: Double?, stripMM: Double?)
+    /// A second finger touched before or during the slide.
+    case edgeSecondFinger
+    /// The finger rested too long before it began to slide.
+    case edgeTooSlow(limit: Double)
+    /// The finger moved across or inwards instead of along the edge.
+    case edgeAcross(angle: Double, limit: Double)
+    /// The finger lifted before it had slid far enough to start.
+    case edgeLiftedEarly
+
+    private func percent(_ fraction: Double) -> String {
+        Loc.percent(Int((fraction * 100).rounded()))
+    }
+
+    /// One sentence, in the app's language. Percentages are of the trackpad's size.
+    public var message: String {
+        switch self {
+        case .tapTooLong(let limit):
+            return Loc.format("The fingers stayed down longer than %.2f s, the longest a tap may take.", limit, comment: "Touch Visualizer: why a touch was not a tap. %.2f is seconds, e.g. 0.25.")
+        case .tapLastFingerLate(let limit):
+            return Loc.format("The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.", limit, comment: "Touch Visualizer: why a touch was not a tap; one finger joined too late. %.2f is seconds.")
+        case .tapMoved(let limit):
+            return Loc.format("The fingers moved too far for a tap: more than %@ of the trackpad.", percent(limit), comment: "Touch Visualizer: why a touch was not a tap. %@ is a percentage of the trackpad's size, e.g. “4%”.")
+        case .tooManyFingers(let touched):
+            return Loc.format("%lld fingers touched: more than this gesture uses.", touched, comment: "Touch Visualizer: why a gesture was not recognized. The number of fingers that touched. Plural.")
+        case .tooFewFingers(let touched):
+            return Loc.format("Only %lld fingers touched: fewer than this gesture uses.", touched, comment: "Touch Visualizer: why a gesture was not recognized. The number of fingers that touched. Plural.")
+        case .swipeTooShort(let moved, let needed):
+            return Loc.format("The fingers moved %1$@ of the trackpad; a swipe needs %2$@.", percent(moved), percent(needed), comment: "Touch Visualizer: why a touch was not a swipe. Both are percentages of the trackpad's size, e.g. “8%”.")
+        case .swipeSpreadChanged:
+            return Loc.string("The fingers moved apart or together while they moved, so it was not a clean swipe.", comment: "Touch Visualizer: why a touch was not a swipe.")
+        case .otherDirection:
+            return Loc.string("It went in a direction no rule uses.", comment: "Touch Visualizer: a swipe or pinch went the other way than the rules for it.")
+        case .pinchMoved:
+            return Loc.string("The fingers moved together in one direction: that is a swipe, not a pinch.", comment: "Touch Visualizer: why a touch was not a pinch.")
+        case .pinchTooSmall(let change, let needed):
+            return Loc.format("The distance between the fingers changed by %1$@; a pinch needs %2$@.", percent(change), percent(needed), comment: "Touch Visualizer: why a touch was not a pinch. Both are percentages, e.g. “20%”.")
+        case .edgeNotAlone(let fingers):
+            return Loc.format("The touch began with %lld fingers; an edge slide begins with one finger alone.", fingers, comment: "Touch Visualizer: why a touch was not an edge slide. Plural.")
+        case .edgeOutsideStrip(let distance?, let strip?):
+            return Loc.format("The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.", distance, strip, comment: "Touch Visualizer: why a touch was not an edge slide. Both are millimetres.")
+        case .edgeOutsideStrip:
+            return Loc.string("The finger landed outside the strips along the left and right edges.", comment: "Touch Visualizer: why a touch was not an edge slide (the device does not report its size).")
+        case .edgeSecondFinger:
+            return Loc.string("A second finger touched, so it was not an edge slide.", comment: "Touch Visualizer: why a touch was not an edge slide.")
+        case .edgeTooSlow(let limit):
+            return Loc.format("The finger rested for more than %.1f s before it began to slide.", limit, comment: "Touch Visualizer: why a touch was not an edge slide. %.1f is seconds.")
+        case .edgeAcross(let angle, let limit):
+            return Loc.format("The finger moved %1$.0f° away from the edge's direction; an edge slide allows %2$.0f°.", angle, limit, comment: "Touch Visualizer: why a touch was not an edge slide: it moved across or inwards. Both are angles in degrees.")
+        case .edgeLiftedEarly:
+            return Loc.string("The finger lifted before it had slid far enough to start.", comment: "Touch Visualizer: why a touch was not an edge slide.")
+        }
+    }
+}
+
+/// One recognizer's miss, with the gesture it watched for.
+public struct RecognizerMiss: Hashable, Sendable {
+    public var kind: GestureKind
+    public var miss: GestureMiss
+
+    public init(kind: GestureKind, miss: GestureMiss) {
+        self.kind = kind
+        self.miss = miss
+    }
+}

@@ -27,6 +27,16 @@ public protocol GestureRecognizer: AnyObject {
     func update(with frame: TouchFrame)
     /// All fingers lifted. Discrete gestures that wait for the lift (tap) decide here.
     func end(at timestamp: Double)
+    /// The gesture it watches for, for the touch visualizer (#54). nil: not shown there.
+    var kind: GestureKind? { get }
+    /// Why it failed in this session, said when it failed (#54); nil while it may still recognize, after it
+    /// recognized, and when it was refused. Only read by the touch visualizer; recognizing never depends on it.
+    var miss: GestureMiss? { get }
+}
+
+public extension GestureRecognizer {
+    var kind: GestureKind? { nil }
+    var miss: GestureMiss? { nil }
 }
 
 /// A recognizer whose gesture acts while it goes on (ADR-0036): possible → began → failed (over).
@@ -96,7 +106,9 @@ public final class TapRecognizer: GestureRecognizer {
     public let zonePrecision: TapZone.Precision
     public var settings: GestureSettings
     public private(set) var state: RecognizerState = .possible
+    public private(set) var miss: GestureMiss?
     public var id: String { "tap.\(fingers)" }
+    public var kind: GestureKind? { .tap(fingers: fingers) }
     public var priority: Int { 30 }
     private let tracker = SessionTracker()
 
@@ -108,6 +120,7 @@ public final class TapRecognizer: GestureRecognizer {
 
     public func begin(at frame: TouchFrame) {
         state = .possible
+        miss = nil
         tracker.begin(at: frame)
     }
 
@@ -122,11 +135,16 @@ public final class TapRecognizer: GestureRecognizer {
 
     public func update(with frame: TouchFrame) {
         guard state == .possible else { return }
+        let fingersBefore = tracker.maxFingers
         tracker.update(with: frame)
-        if tracker.maxFingers > fingers
-            || frame.timestamp - tracker.startTime > settings.tapMaxDuration
-            || tracker.displacement(invertY: false).distance > settings.tapMaxMovement {
-            state = .failed
+        if tracker.maxFingers > fingers {
+            fail(.tooManyFingers(touched: tracker.maxFingers))
+        } else if frame.timestamp - tracker.startTime > settings.tapMaxDuration {
+            // Not all fingers were down when the time was over: the last one is late (#54).
+            fail(fingersBefore < fingers ? .tapLastFingerLate(limit: settings.tapMaxDuration)
+                                         : .tapTooLong(limit: settings.tapMaxDuration))
+        } else if tracker.displacement(invertY: false).distance > settings.tapMaxMovement {
+            fail(.tapMoved(limit: settings.tapMaxMovement))
         }
     }
 
@@ -136,9 +154,19 @@ public final class TapRecognizer: GestureRecognizer {
            timestamp - tracker.startTime <= settings.tapMaxDuration,
            tracker.displacement(invertY: false).distance <= settings.tapMaxMovement {
             state = .recognized(.trackpadTap(fingers: fingers, zone: landingZone))
+        } else if tracker.maxFingers != fingers {
+            fail(tracker.maxFingers > fingers ? .tooManyFingers(touched: tracker.maxFingers)
+                                              : .tooFewFingers(touched: tracker.maxFingers))
+        } else if timestamp - tracker.startTime > settings.tapMaxDuration {
+            fail(.tapTooLong(limit: settings.tapMaxDuration))
         } else {
-            state = .failed
+            fail(.tapMoved(limit: settings.tapMaxMovement))
         }
+    }
+
+    private func fail(_ reason: GestureMiss) {
+        state = .failed
+        miss = reason
     }
 }
 
@@ -150,7 +178,9 @@ public final class SwipeRecognizer: GestureRecognizer {
     public var directions: Set<SwipeDirection>
     public var settings: GestureSettings
     public private(set) var state: RecognizerState = .possible
+    public private(set) var miss: GestureMiss?
     public var id: String { "swipe.\(fingers)" }
+    public var kind: GestureKind? { .swipe(fingers: fingers) }
     public var priority: Int { 20 }
     private let tracker = SessionTracker()
 
@@ -162,6 +192,7 @@ public final class SwipeRecognizer: GestureRecognizer {
 
     public func begin(at frame: TouchFrame) {
         state = .possible
+        miss = nil
         tracker.begin(at: frame)
     }
 
@@ -169,7 +200,7 @@ public final class SwipeRecognizer: GestureRecognizer {
         guard state == .possible else { return }
         tracker.update(with: frame)
         if tracker.maxFingers > fingers {
-            state = .failed
+            fail(.tooManyFingers(touched: tracker.maxFingers))
             return
         }
         guard tracker.maxFingers == fingers, frame.touches.count == fingers else { return }
@@ -177,7 +208,7 @@ public final class SwipeRecognizer: GestureRecognizer {
         guard d.distance >= settings.swipeMinDistance else { return }
         // A pinch also moves the centroid a little; a real swipe keeps the fingers' spread.
         if abs(tracker.spreadRatio - 1) >= settings.pinchMinRatioChange {
-            state = .failed
+            fail(.swipeSpreadChanged)
             return
         }
         let direction: SwipeDirection
@@ -186,13 +217,23 @@ public final class SwipeRecognizer: GestureRecognizer {
         } else {
             direction = d.dy > 0 ? .up : .down
         }
-        state = directions.contains(direction)
-            ? .recognized(.trackpadSwipe(fingers: fingers, direction: direction))
-            : .failed
+        if directions.contains(direction) {
+            state = .recognized(.trackpadSwipe(fingers: fingers, direction: direction))
+        } else {
+            fail(.otherDirection)
+        }
     }
 
     public func end(at timestamp: Double) {
-        if state == .possible { state = .failed }
+        guard state == .possible else { return }
+        fail(tracker.maxFingers < fingers
+            ? .tooFewFingers(touched: tracker.maxFingers)
+            : .swipeTooShort(moved: tracker.displacement(invertY: settings.invertY).distance, needed: settings.swipeMinDistance))
+    }
+
+    private func fail(_ reason: GestureMiss) {
+        state = .failed
+        miss = reason
     }
 }
 
@@ -202,7 +243,9 @@ public final class PinchRecognizer: GestureRecognizer {
     public var directions: Set<PinchDirection>
     public var settings: GestureSettings
     public private(set) var state: RecognizerState = .possible
+    public private(set) var miss: GestureMiss?
     public var id: String { "pinch.\(fingers)" }
+    public var kind: GestureKind? { .pinch(fingers: fingers) }
     public var priority: Int { 10 }
     private let tracker = SessionTracker()
 
@@ -214,6 +257,7 @@ public final class PinchRecognizer: GestureRecognizer {
 
     public func begin(at frame: TouchFrame) {
         state = .possible
+        miss = nil
         tracker.begin(at: frame)
     }
 
@@ -221,23 +265,33 @@ public final class PinchRecognizer: GestureRecognizer {
         guard state == .possible else { return }
         tracker.update(with: frame)
         if tracker.maxFingers > fingers {
-            state = .failed
+            fail(.tooManyFingers(touched: tracker.maxFingers))
             return
         }
         guard tracker.maxFingers == fingers, fingers >= 2 else { return }
         if tracker.displacement(invertY: false).distance >= settings.swipeMinDistance {
-            state = .failed
+            fail(.pinchMoved)
             return
         }
         let ratio = tracker.spreadRatio
         guard abs(ratio - 1) >= settings.pinchMinRatioChange else { return }
         let direction: PinchDirection = ratio < 1 ? .inward : .outward
-        state = directions.contains(direction)
-            ? .recognized(.trackpadPinch(fingers: fingers, direction: direction))
-            : .failed
+        if directions.contains(direction) {
+            state = .recognized(.trackpadPinch(fingers: fingers, direction: direction))
+        } else {
+            fail(.otherDirection)
+        }
     }
 
     public func end(at timestamp: Double) {
-        if state == .possible { state = .failed }
+        guard state == .possible else { return }
+        fail(tracker.maxFingers < fingers
+            ? .tooFewFingers(touched: tracker.maxFingers)
+            : .pinchTooSmall(change: abs(tracker.spreadRatio - 1), needed: settings.pinchMinRatioChange))
+    }
+
+    private func fail(_ reason: GestureMiss) {
+        state = .failed
+        miss = reason
     }
 }

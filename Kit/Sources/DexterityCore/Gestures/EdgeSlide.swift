@@ -58,15 +58,17 @@ public struct EdgeSlideSettings: Hashable, Sendable {
         public var scaleY: Double
         public var startDistance: Double
         public var fullRange: Double
+        /// The units above are millimetres (the device reports its size), not normalized.
+        public var inMillimetres: Bool
     }
 
     public func geometry(for device: TouchDevice?) -> Geometry {
         if let width = device?.width, let height = device?.height, width > 1, height > 1 {
             return Geometry(strip: min(0.25, stripWidthMM / width), scaleX: width, scaleY: height,
-                            startDistance: startDistanceMM, fullRange: fullRangeMM)
+                            startDistance: startDistanceMM, fullRange: fullRangeMM, inMillimetres: true)
         }
         return Geometry(strip: stripWidthFallback, scaleX: 1, scaleY: 1,
-                        startDistance: startDistanceFallback, fullRange: fullRangeFallback)
+                        startDistance: startDistanceFallback, fullRange: fullRangeFallback, inMillimetres: false)
     }
 
     /// The edge strip a point lies in, or nil. Exactly on the strip's inner border counts as inside.
@@ -95,7 +97,9 @@ public final class EdgeSlideRecognizer: ContinuousGestureRecognizer {
     public var settings: GestureSettings
     public private(set) var state: RecognizerState = .possible
     public private(set) var progress: Double = 0
+    public private(set) var miss: GestureMiss?
     public var id: String { "edgeSlide" }
+    public var kind: GestureKind? { .edgeSlide }
     /// Wins a tie: once it has begun, the session is its own.
     public var priority: Int { 5 }
 
@@ -120,10 +124,17 @@ public final class EdgeSlideRecognizer: ContinuousGestureRecognizer {
     public func begin(at frame: TouchFrame) {
         state = .possible
         progress = 0
+        miss = nil
         geometry = settings.edgeSlide.geometry(for: device)
-        guard frame.touches.count == 1, let point = frame.touches.first,
-              let edge = EdgeSlideSettings.edge(atX: point.x, strip: geometry.strip), edges.contains(edge) else {
-            state = .failed
+        guard frame.touches.count == 1, let point = frame.touches.first else {
+            fail(.edgeNotAlone(fingers: frame.touches.count))
+            return
+        }
+        guard let edge = EdgeSlideSettings.edge(atX: point.x, strip: geometry.strip), edges.contains(edge) else {
+            // How far from the nearer edge it landed, for the touch visualizer (#54).
+            let mm = geometry.inMillimetres
+            fail(.edgeOutsideStrip(distanceMM: mm ? min(point.x, 1 - point.x) * geometry.scaleX : nil,
+                                   stripMM: mm ? geometry.strip * geometry.scaleX : nil))
             return
         }
         self.edge = edge
@@ -135,9 +146,12 @@ public final class EdgeSlideRecognizer: ContinuousGestureRecognizer {
     public func update(with frame: TouchFrame) {
         switch state {
         case .possible:
-            guard frame.touches.count == 1, let point = frame.touches.first, point.id == finger,
-                  frame.timestamp - landedAt <= settings.edgeSlide.maxStartDelay else {
-                state = .failed
+            guard frame.touches.count == 1, let point = frame.touches.first, point.id == finger else {
+                fail(.edgeSecondFinger)
+                return
+            }
+            guard frame.timestamp - landedAt <= settings.edgeSlide.maxStartDelay else {
+                fail(.edgeTooSlow(limit: settings.edgeSlide.maxStartDelay))
                 return
             }
             let dx = (point.x - landing.x) * geometry.scaleX
@@ -146,7 +160,7 @@ public final class EdgeSlideRecognizer: ContinuousGestureRecognizer {
             // 0° is straight along the edge, 90° straight across it.
             let angle = atan2(abs(dx), abs(dy)) * 180 / .pi
             guard angle <= settings.edgeSlide.maxStartAngle else {
-                state = .failed
+                fail(.edgeAcross(angle: angle, limit: settings.edgeSlide.maxStartAngle))
                 return
             }
             originY = y(point)
@@ -164,7 +178,14 @@ public final class EdgeSlideRecognizer: ContinuousGestureRecognizer {
     }
 
     public func end(at timestamp: Double) {
+        // Lifted before the start; after a start the slide is simply over.
+        if state == .possible { miss = .edgeLiftedEarly }
         state = .failed
+    }
+
+    private func fail(_ reason: GestureMiss) {
+        state = .failed
+        miss = reason
     }
 
     public func refuse() {

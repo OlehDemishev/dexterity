@@ -82,6 +82,13 @@ public final class TouchSessions {
         return arbiters[id]?.processEvents(frame, shouldBegin: shouldBegin) ?? []
     }
 
+    /// The recognizers of a device's session (nil: frames without a device), as they are after the last
+    /// frame. Read-only, for the touch visualizer's check (#54).
+    func recognizers(of device: Int?) -> [GestureRecognizer] {
+        guard let id = device else { return unnamed.recognizers }
+        return arbiters[id]?.recognizers ?? []
+    }
+
     /// The device a frame came from, if it is present.
     public func device(_ id: Int?) -> TouchDevice? {
         id.flatMap { devices[$0] }

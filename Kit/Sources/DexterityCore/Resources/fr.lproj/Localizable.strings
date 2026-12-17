@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ (device %2$@)</key>
+	<string>%1$@ (appareil %2$@)</string>
 	<key>%1$@ or %2$@</key>
 	<string>%1$@ ou %2$@</string>
 	<key>%1$@, %2$@</key>
@@ -14,10 +16,34 @@
 	<string>%1$@ : %2$@. Impossible de le déplacer vers backups/ : il est laissé tel quel et ne sera pas écrasé.</string>
 	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
 	<string>%1$@ : %2$@. Déplacé vers backups/%3$@.</string>
+	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
+	<string>%1$@ : reconnu, mais la règle « %2$@ » est désactivée.</string>
+	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
+	<string>%1$@ : reconnu, mais la règle « %2$@ » attend votre approbation dans la fenêtre Règles.</string>
+	<key>%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.</key>
+	<string>%1$@ : reconnu, mais cette fois la règle « %2$@ » ne s’est pas exécutée. Réessayez.</string>
+	<key>%1$@: the rule “%2$@” ran.</key>
+	<string>%1$@ : la règle « %2$@ » s’est exécutée.</string>
 	<key>%@ copy</key>
 	<string>%@ copie</string>
+	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
+	<string>%@ : reconnu, mais Dexterity est en pause, donc aucune règle ne s’est exécutée.</string>
+	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>
+	<string>%@ : reconnu, mais Dexterity laisse tranquille l’app au premier plan (elle fait partie des apps exclues).</string>
+	<key>%@: recognized, but another slide was still under way.</key>
+	<string>%@ : reconnu, mais un autre glissement était encore en cours.</string>
+	<key>%@: recognized, but its rules work only in other apps than the one in front.</key>
+	<string>%@ : reconnu, mais ses règles ne fonctionnent que dans d’autres apps que celle au premier plan.</string>
+	<key>%@: recognized, but no rule uses it.</key>
+	<string>%@ : reconnu, mais aucune règle ne l’utilise.</string>
+	<key>%@: recognized.</key>
+	<string>%@ : reconnu.</string>
+	<key>%@: recorded as the trigger of a rule.</key>
+	<string>%@ : enregistré comme déclencheur d’une règle.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@ ; contient un nombre trop grand, qui sera omis à l’enregistrement du fichier</string>
+	<key>A second finger touched, so it was not an edge slide.</key>
+	<string>Un deuxième doigt a touché, ce n’était donc pas un glissement sur un bord.</string>
 	<key>A slide along an edge needs exactly one action: Adjust level.</key>
 	<string>Un glissement le long d’un bord demande exactement une action : Régler un niveau.</string>
 	<key>Accessibility Settings…</key>
@@ -58,6 +84,8 @@
 	<string>Quart inférieur droit</string>
 	<key>Brightness</key>
 	<string>Luminosité</string>
+	<key>Built-in trackpad</key>
+	<string>Trackpad intégré</string>
 	<key>Center</key>
 	<string>Centrer</string>
 	<key>Center window</key>
@@ -82,6 +110,8 @@
 	<string>Impossible d’enregistrer le fichier des règles, la règle n’a donc pas été enregistrée.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Impossible d’enregistrer les règles : le nom du profil n’est pas valide.</string>
+	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
+	<string>Dexterity est en pause : les contacts sont affichés et reconnus, mais aucune règle ne s’exécute.</string>
 	<key>Edge slide</key>
 	<string>Glisser sur un bord</string>
 	<key>Enter a link to open</key>
@@ -96,6 +126,8 @@
 	<string>Forcer l’app à quitter</string>
 	<key>Hide app</key>
 	<string>Masquer l’app</string>
+	<key>It went in a direction no rule uses.</key>
+	<string>Le geste est allé dans une direction qu’aucune règle n’utilise.</string>
 	<key>Keyboard</key>
 	<string>Clavier</string>
 	<key>Left half</key>
@@ -104,6 +136,10 @@
 	<string>Verrouiller l’écran</string>
 	<key>Look up</key>
 	<string>Recherche</string>
+	<key>Magic Mouse</key>
+	<string>Magic Mouse</string>
+	<key>Magic Trackpad</key>
+	<string>Magic Trackpad</string>
 	<key>Maximize</key>
 	<string>Agrandir</string>
 	<key>Maximize window</key>
@@ -116,6 +152,8 @@
 	<string>Mission Control s’ouvre</string>
 	<key>Move window</key>
 	<string>Déplacer la fenêtre</string>
+	<key>Multitouch device</key>
+	<string>Appareil multitouch</string>
 	<key>Muted</key>
 	<string>Muet</string>
 	<key>Neither the trackpad nor the keyboard module is running</key>
@@ -126,6 +164,10 @@
 	<string>Aucun module « %@ »</string>
 	<key>No such rule</key>
 	<string>Cette règle n’existe pas</string>
+	<key>No trackpad or Magic Mouse is connected.</key>
+	<string>Aucun trackpad ni aucune Magic Mouse n’est connecté.</string>
+	<key>Nothing recognized: the finger did not start an edge slide.</key>
+	<string>Rien de reconnu : le doigt n’a pas commencé de glissement sur un bord.</string>
 	<key>Only finished releases.</key>
 	<string>Uniquement les versions finales.</string>
 	<key>Only in</key>
@@ -202,8 +244,36 @@
 	<string>Cette règle ne figure plus telle quelle dans le fichier des règles, rien n’a donc été supprimé. Vérifiez la liste et réessayez.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>C’était un geste. Enregistrez une combinaison de touches.</string>
+	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
+	<string>Le module « Trackpad et Magic Mouse » ne fonctionne pas : aucun contact n’est lu.</string>
+	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
+	<string>Le module « Trackpad et Magic Mouse » est désactivé : aucun contact n’est lu. Activez-le dans Réglages → Modules.</string>
+	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
+	<string>L’écart entre les doigts a changé de %1$@ ; un pincement ou un écartement demande %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Le fichier dépasse %lld Mo, le maximum que Dexterity lit</string>
+	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
+	<string>Le doigt s’est posé à %1$.0f mm du bord ; un glissement sur un bord commence à %2$.0f mm au plus.</string>
+	<key>The finger landed outside the strips along the left and right edges.</key>
+	<string>Le doigt s’est posé en dehors des bandes le long des bords gauche et droit.</string>
+	<key>The finger lifted before it had slid far enough to start.</key>
+	<string>Le doigt s’est levé avant d’avoir glissé assez loin pour commencer.</string>
+	<key>The finger moved %1$.0f° away from the edge's direction; an edge slide allows %2$.0f°.</key>
+	<string>Le doigt s’est écarté de %1$.0f° de la direction du bord ; un glissement sur un bord tolère %2$.0f°.</string>
+	<key>The finger rested for more than %.1f s before it began to slide.</key>
+	<string>Le doigt est resté immobile plus de %.1f s avant de commencer à glisser.</string>
+	<key>The fingers moved %1$@ of the trackpad; a swipe needs %2$@.</key>
+	<string>Les doigts ont parcouru %1$@ du trackpad ; un balayage demande %2$@.</string>
+	<key>The fingers moved apart or together while they moved, so it was not a clean swipe.</key>
+	<string>Les doigts se sont écartés ou rapprochés en bougeant, ce n’était donc pas un balayage net.</string>
+	<key>The fingers moved together in one direction: that is a swipe, not a pinch.</key>
+	<string>Les doigts ont bougé ensemble dans une direction : c’est un balayage, pas un pincement ni un écartement.</string>
+	<key>The fingers moved too far for a tap: more than %@ of the trackpad.</key>
+	<string>Les doigts ont trop bougé pour un toucher : plus de %@ du trackpad.</string>
+	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>
+	<string>Les doigts sont restés posés plus de %.2f s, la durée maximale d’un toucher.</string>
+	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
+	<string>Le dernier doigt s’est posé plus de %.2f s après le premier. Pour un toucher, tous les doigts se posent et se lèvent dans ce délai.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des règles a changé sur le disque, rien n’a donc été supprimé. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
 	<key>There is no sound output.</key>

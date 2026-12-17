@@ -21,6 +21,10 @@ public final class Engine {
     /// A trigger recording ended: exactly once per accepted `startTriggerRecording`. Main thread.
     /// A recorded key combo is a key press (ADR-0015): it goes only here, never to status or logs.
     public var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
+    /// The touch visualizer's newest update (#54, ADR-0037): fingers, device, what was recognized and why
+    /// not. Main thread, at most one per screen refresh, only between `setTouchVisualizer(active: true)`
+    /// and `false`. Never stored or logged (ADR-0015).
+    public var onTouchVisualizer: ((TouchVisualizerUpdate) -> Void)?
 
     public private(set) var status = EngineStatus()
     public private(set) var settings = AppSettings()
@@ -38,6 +42,21 @@ public final class Engine {
     /// Follows continuous gestures and holds the pointer meanwhile (ADR-0036). Internal for tests.
     let slider: LevelSlider
     private var sleepObservers: [NSObjectProtocol] = []
+
+    // Touch visualizer (#54, ADR-0037). Main thread, except the feed, which the input thread posts to.
+    /// Internal, not private, so tests can count what was posted.
+    let touchFeed: TouchVisualizerFeed
+    /// The window asked for it.
+    private var touchVisualizerWanted = false
+    /// The visualizer waits while any of these holds (each has its own end: a Mac that wakes with its
+    /// screens off, or screens that wake while another user is in front, still wait).
+    private var systemAsleep = false
+    private var screensAsleep = false
+    private var sessionInactive = false
+    /// The trackpad module holds the feed now.
+    private(set) var touchVisualizerActive = false
+    /// Why the last gesture only the check recognized has no rule, by session: worked out once.
+    private var unarmedReason: (session: Int, reason: UnarmedReason)?
 
     // Approvals (ADR-0034). `gate` is the one check before any rule runs; the input thread only reads it.
     // The store (the keychain) is read on main, at start and on every reload, never on the input thread.
@@ -91,7 +110,9 @@ public final class Engine {
         self.slider = LevelSlider(pointer: dependencies.pointer, levels: dependencies.levels,
                                   timing: dependencies.sliderTiming,
                                   now: dependencies.monotonicNow)
+        touchFeed = TouchVisualizerFeed(now: dependencies.monotonicNow)
         slider.onIndicator = { [weak self] indicator in self?.onLevelIndicator?(indicator) }
+        touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
     }
 
     // MARK: - Lifecycle
@@ -107,6 +128,7 @@ public final class Engine {
         startEnabledModules()
         rebuildIndex()
         updateActionHandlers()
+        updateTouchVisualizer()
 
         store.watch { [weak self] in
             self?.reload()
@@ -117,12 +139,26 @@ public final class Engine {
             self?.trackpad?.restartDevices()
         }
         // A slide never outlives the screen or the session: sleep, display sleep, a switch to another user.
+        // The touch visualizer stops reading too, until that same condition ends (#54).
         let center = NSWorkspace.shared.notificationCenter
-        sleepObservers = [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
-                          NSWorkspace.sessionDidResignActiveNotification].map { name in
-            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                self?.slider.endAll()
-            }
+        let conditions: [(start: Notification.Name, end: Notification.Name, set: (Engine, Bool) -> Void)] = [
+            (NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification, { $0.systemAsleep = $1 }),
+            (NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification, { $0.screensAsleep = $1 }),
+            (NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.sessionDidBecomeActiveNotification,
+             { $0.sessionInactive = $1 })
+        ]
+        for condition in conditions {
+            sleepObservers.append(center.addObserver(forName: condition.start, object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                self.slider.endAll()
+                condition.set(self, true)
+                self.updateTouchVisualizer()
+            })
+            sleepObservers.append(center.addObserver(forName: condition.end, object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                condition.set(self, false)
+                self.updateTouchVisualizer()
+            })
         }
         if !dependencies.isAccessibilityTrusted() {
             dependencies.requestAccessibility()
@@ -140,6 +176,8 @@ public final class Engine {
         // The pointer is released before Quit goes on (ADR-0036), and no slide begins after that.
         slider.close()
         slider.waitForPointer()
+        touchVisualizerWanted = false
+        updateTouchVisualizer()
         modules.filter(\.isRunning).forEach { $0.stop() }
         // On Quit the app exits right after this: give hidutil a moment to clear the remaps, or launchd
         // may kill it first (security audit F6). If it does, the marker stays and the next start clears.
@@ -294,6 +332,7 @@ public final class Engine {
                 if module is TouchSourceModule { slider.endAll() }
                 module.stop()
             }
+            updateTouchVisualizer()
             cancelTriggerRecordingIfNothingListens()
             updateActionHandlers()
             refreshStatus()
@@ -350,6 +389,12 @@ public final class Engine {
 
         case .cancelTriggerRecording:
             finishTriggerRecording(.cancelled)
+            return .ok
+
+        case .setTouchVisualizer(let active):
+            guard trackpad != nil else { return .failed(message: "No touch module") }
+            touchVisualizerWanted = active
+            updateTouchVisualizer()
             return .ok
         }
     }
@@ -498,10 +543,17 @@ public final class Engine {
     /// A zoned tap falls back to less specific rules inside `RuleIndex.match`, so one tap fires at most
     /// one rule and an unmatched tap is reported once, with the zone it landed in.
     private func fire(_ trigger: Trigger, reportUnmatched: Bool) -> Bool {
-        if let recorded = recordIfRecording(trigger) { return recorded }
-        if paused.value { return false }
+        fire(trigger, reportUnmatched: reportUnmatched, explain: false).accepted
+    }
+
+    /// `fire`, with what came of it (#54). `explain`: work out why no rule matched (the touch visualizer is
+    /// open); otherwise that case is `.unexplained` and costs nothing more than before.
+    private func fire(_ trigger: Trigger, reportUnmatched: Bool, explain: Bool) -> Fired {
+        if let recorded = recordIfRecording(trigger) { return Fired(accepted: recorded, outcome: .recordedAsTrigger) }
+        if paused.value { return Fired(accepted: false, outcome: .paused) }
         let index = self.index.value
-        guard let rule = index.match(trigger, frontBundleID: frontApp.bundleID.value) else {
+        let front = frontApp.bundleID.value
+        guard let rule = index.match(trigger, frontBundleID: front) else {
             // A key press that matches no rule is never shown, whatever the module asked (ADR-0015).
             if reportUnmatched, trigger.sourceModuleID != "keyboard" {
                 DispatchQueue.main.async { [weak self] in
@@ -509,38 +561,91 @@ public final class Engine {
                     self?.publish()
                 }
             }
-            return false
+            return Fired(accepted: false, outcome: explain ? index.unmatched(trigger, frontBundleID: front) : .unexplained)
         }
         // The index holds no waiting rule; checked again in case an approval was withdrawn meanwhile. A
         // waiting rule is as if it did not exist: its key press goes on to the app.
         // The fingerprint comes from the index, worked out on main: no hashing here (ADR-0006).
-        guard runIfApproved(rule, fingerprint: index.fingerprint(of: rule)) else { return false }
+        guard runIfApproved(rule, fingerprint: index.fingerprint(of: rule)) else {
+            return Fired(accepted: false, outcome: .waitsForApproval(rule: rule.name))
+        }
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.status.lastEvent = "\(trigger.title) → \(rule.name)"
             self.publish()
             if self.settings.showHUD { self.onRuleFired?(rule) }
         }
-        return true
+        return Fired(accepted: true, outcome: .ran(rule: rule.name))
     }
 
     /// Called by the trackpad module on the input thread when a continuous gesture would begin (ADR-0036).
     /// Every check happens here, once: trigger recording, pause, excluded apps and the app filter, the
     /// approval gate (in `runIfApproved`). Nothing is checked per frame.
     private func beginContinuous(_ trigger: Trigger, device: Int?) -> Bool {
-        if let recorded = recordIfRecording(trigger) { return recorded }
-        if paused.value { return false }
+        beginContinuous(trigger, device: device, explain: false).accepted
+    }
+
+    /// `beginContinuous`, with what came of it (#54); `explain` as in `fire`.
+    private func beginContinuous(_ trigger: Trigger, device: Int?, explain: Bool) -> Fired {
+        if let recorded = recordIfRecording(trigger) { return Fired(accepted: recorded, outcome: .recordedAsTrigger) }
+        if paused.value { return Fired(accepted: false, outcome: .paused) }
         let index = self.index.value
-        guard let rule = index.match(trigger, frontBundleID: frontApp.bundleID.value),
-              runIfApproved(rule, fingerprint: index.fingerprint(of: rule), slideOn: .some(device)) else {
-            return false
+        let front = frontApp.bundleID.value
+        guard let rule = index.match(trigger, frontBundleID: front) else {
+            return Fired(accepted: false, outcome: explain ? index.unmatched(trigger, frontBundleID: front) : .unexplained)
+        }
+        let fingerprint = index.fingerprint(of: rule)
+        guard runIfApproved(rule, fingerprint: fingerprint, slideOn: .some(device)) else {
+            guard explain else { return Fired(accepted: false, outcome: .unexplained) }
+            return Fired(accepted: false, outcome: gate.value.allows(rule, fingerprint: fingerprint)
+                ? .slideNotStarted : .waitsForApproval(rule: rule.name))
         }
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.status.lastEvent = "\(trigger.title) → \(rule.name)"
             self.publish()
         }
-        return true
+        return Fired(accepted: true, outcome: .ran(rule: rule.name))
+    }
+
+    // MARK: - Touch visualizer (#54, ADR-0037)
+
+    /// Hands the feed to the trackpad module while the window wants it, the module runs and the Mac is
+    /// awake; takes it back otherwise. Main thread. Call after anything that changes one of those.
+    private func updateTouchVisualizer() {
+        let awake = !systemAsleep && !screensAsleep && !sessionInactive
+        let active = touchVisualizerWanted && awake && started && trackpad?.isRunning == true
+        let wasActive = touchVisualizerActive
+        if !active {
+            touchFeed.clear()
+            unarmedReason = nil
+        }
+        // Set again after every change: a module that was stopped and started dropped it.
+        trackpad?.setTouchObserver(active ? touchFeed : nil)
+        touchVisualizerActive = active
+        // Stopped while the window stays open: its fingers go (the verdicts it listed stay).
+        if wasActive && !active && touchVisualizerWanted {
+            onTouchVisualizer?(TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: []), device: nil,
+                                                     session: 0, touching: false, fingers: 0, latest: nil))
+        }
+    }
+
+    /// Main thread. A gesture only the check recognized gets its reason from the rules, once per session.
+    private func deliverTouchUpdate(_ update: TouchVisualizerUpdate) {
+        guard touchVisualizerActive else { return }
+        var update = update
+        if let latest = update.latest, case .unarmed(let trigger, nil) = latest.verdict {
+            let reason: UnarmedReason
+            if let known = unarmedReason, known.session == latest.session {
+                reason = known.reason
+            } else {
+                let gate = self.gate.value
+                reason = UnarmedReason.explain(trigger, rules: ruleFile.rules, allowed: { gate.allows($0) })
+                unarmedReason = (latest.session, reason)
+            }
+            update.latest?.verdict = .unarmed(trigger, reason)
+        }
+        onTouchVisualizer?(update)
     }
 
     // MARK: - Configuration
@@ -569,6 +674,7 @@ public final class Engine {
             }
         }
         rebuildIndex()
+        updateTouchVisualizer()
         cancelTriggerRecordingIfNothingListens()
         updateActionHandlers()
         refreshStatus()
@@ -841,6 +947,14 @@ public final class Engine {
                 changed: { [weak self] device, progress in self?.slider.changed(device: device, progress: progress) },
                 ended: { [weak self] device in self?.slider.end(device: device) }
             ),
+            explained: ModuleContext.ExplainedHandler(
+                fire: { [weak self] trigger in
+                    self?.fire(trigger, reportUnmatched: true, explain: true) ?? Fired(accepted: false, outcome: .unexplained)
+                },
+                begin: { [weak self] trigger, device in
+                    self?.beginContinuous(trigger, device: device, explain: true) ?? Fired(accepted: false, outcome: .unexplained)
+                }
+            ),
             statusChanged: { [weak self] in
                 DispatchQueue.main.async { self?.refreshStatus() }
             }
@@ -884,6 +998,7 @@ public final class Engine {
                 self.startModule(module)
             }
             self.rebuildIndex()
+            self.updateTouchVisualizer()
             self.updateActionHandlers()
             self.applyLaunchAtLoginDefault()
             self.refreshStatus()

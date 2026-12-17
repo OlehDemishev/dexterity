@@ -1,0 +1,156 @@
+import Foundation
+
+/// What the engine did with a trigger the trackpad recognized (#54). Decided by the engine's own firing
+/// code (`Engine.fire`, `Engine.beginContinuous`), on the input thread, with the same snapshots it fires
+/// with; the touch visualizer only shows it. No allocation: a rule's name is a reference to its string.
+public enum FireOutcome: Hashable, Sendable {
+    /// The rule ran (a slide: it began to follow the finger).
+    case ran(rule: String)
+    /// Dexterity is paused.
+    case paused
+    /// The app in front is in the list of apps Dexterity leaves alone (`excludedApps` in config.json).
+    case appExcluded
+    /// Rules exist for it, but each is limited to other apps than the one in front.
+    case onlyInOtherApps
+    /// No rule is on for it, e.g. a tap in a zone no rule uses.
+    case noRule
+    /// The rule waits for an approval in the Rules window (ADR-0034).
+    case waitsForApproval(rule: String)
+    /// A trigger recording took it (the Rules window's Record button).
+    case recordedAsTrigger
+    /// An edge slide's rule applies, but no slide could begin (another one is under way, or Dexterity quits).
+    case slideNotStarted
+    /// Not worked out: the touch visualizer was closed when it fired.
+    case unexplained
+
+    /// Whether a rule ran.
+    public var ran: Bool {
+        if case .ran = self { return true }
+        return false
+    }
+}
+
+/// Why a gesture that only the visualizer's own check recognized has no rule armed for it (#54). Worked
+/// out on the main thread from the rules file and the approvals: `explain`.
+public enum UnarmedReason: Hashable, Sendable {
+    /// No rule uses this gesture.
+    case noRule
+    /// A rule uses it, but it is off.
+    case ruleOff(rule: String)
+    /// A rule uses it, but it waits for an approval (ADR-0034).
+    case waitsForApproval(rule: String)
+    /// A rule is on for it, yet Dexterity did not take it this time (it was busy with another gesture, or
+    /// the rules changed while the fingers were down).
+    case notTaken(rule: String)
+
+    /// The reason for `trigger`, from `rules` in file order. `allowed` is the approval gate (ADR-0034). A
+    /// zoned tap also looks at the rules of its part and of the whole trackpad (`Trigger.lessSpecific`).
+    public static func explain(_ trigger: Trigger, rules: [Rule], allowed: (Rule) -> Bool) -> UnarmedReason {
+        var chain: [Trigger] = []
+        var next: Trigger? = trigger
+        while let current = next {
+            chain.append(current)
+            next = current.lessSpecific
+        }
+        let matching = rules.filter { chain.contains($0.trigger) }
+        if let rule = matching.first(where: { $0.enabled && $0.isWellFormed && allowed($0) }) {
+            return .notTaken(rule: rule.name)
+        }
+        if let rule = matching.first(where: { $0.enabled && !allowed($0) }) {
+            return .waitsForApproval(rule: rule.name)
+        }
+        if let rule = matching.first(where: { !$0.enabled }) {
+            return .ruleOff(rule: rule.name)
+        }
+        return .noRule
+    }
+}
+
+/// What came of one touch session, for the touch visualizer (#54).
+public enum TouchVerdict: Hashable, Sendable {
+    /// The trackpad's own session recognized it, and the engine did `outcome` with it.
+    case handled(Trigger, FireOutcome)
+    /// Only the visualizer's check, with every gesture armed, recognized it: no rule armed it. The reason is
+    /// nil until the engine has looked at the rules (main thread).
+    case unarmed(Trigger, UnarmedReason?)
+    /// Nothing was recognized: why, most relevant first (`TouchDiagnostics.relevantMisses`), for a touch
+    /// with this many fingers at most.
+    case nothing(fingers: Int, misses: [RecognizerMiss])
+
+    /// The gesture, if one was recognized.
+    public var trigger: Trigger? {
+        switch self {
+        case .handled(let trigger, _), .unarmed(let trigger, _): return trigger
+        case .nothing: return nil
+        }
+    }
+
+    /// A rule ran.
+    public var ran: Bool {
+        if case .handled(_, let outcome) = self { return outcome.ran }
+        return false
+    }
+
+    /// One sentence: what was recognized and what came of it. Spoken by VoiceOver too.
+    public var headline: String {
+        switch self {
+        case .handled(let trigger, let outcome):
+            return Self.headline(trigger.title, outcome)
+        case .unarmed(let trigger, let reason):
+            let gesture = trigger.title
+            switch reason ?? .noRule {
+            case .noRule:
+                return Self.headline(gesture, .noRule)
+            case .ruleOff(let rule):
+                return Loc.format("%1$@: recognized, but the rule “%2$@” is off.", gesture, rule, comment: "Touch Visualizer: the gesture (e.g. “4-finger tap”) has a rule, but the rule is switched off. %2$@ is the rule's name. Use the quotation marks of your language.")
+            case .waitsForApproval(let rule):
+                return Self.headline(gesture, .waitsForApproval(rule: rule))
+            case .notTaken(let rule):
+                return Loc.format("%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.", gesture, rule, comment: "Touch Visualizer: the gesture was recognized by the visualizer's check, but Dexterity itself did not take it (busy with another gesture, or the rules changed meanwhile). %2$@ is the rule's name.")
+            }
+        case .nothing(let fingers, _):
+            if fingers == 1 {
+                // Shown only for a finger near or in an edge strip; ordinary pointing gets no verdict.
+                return Loc.string("Nothing recognized: the finger did not start an edge slide.", comment: "Touch Visualizer: one finger touched near the left or right edge, but no edge slide began. The reason follows on its own line.")
+            }
+            return Loc.format("Nothing recognized with %lld fingers.", fingers, comment: "Touch Visualizer: a touch with this many fingers that was no gesture Dexterity knows. Plural.")
+        }
+    }
+
+    /// The reasons nothing was recognized, most relevant first. Empty for a gesture. The window shows each
+    /// gesture's title on a line of its own and the reason under it, never joined into one sentence.
+    public var misses: [RecognizerMiss] {
+        guard case .nothing(_, let misses) = self else { return [] }
+        return misses
+    }
+
+    /// Nothing recognized with two fingers: most likely scrolling. Shown, but the next verdict takes its place
+    /// instead of pushing it into the history (`TouchVerdictHistory`).
+    public var isPassing: Bool {
+        if case .nothing(2, _) = self { return true }
+        return false
+    }
+
+    private static func headline(_ gesture: String, _ outcome: FireOutcome) -> String {
+        switch outcome {
+        case .ran(let rule):
+            return Loc.format("%1$@: the rule “%2$@” ran.", gesture, rule, comment: "Touch Visualizer: the gesture (e.g. “4-finger tap”) was recognized and its rule ran. %2$@ is the rule's name. Use the quotation marks of your language.")
+        case .paused:
+            return Loc.format("%@: recognized, but Dexterity is paused, so no rule ran.", gesture, comment: "Touch Visualizer: the gesture was recognized while Pause is on.")
+        case .appExcluded:
+            return Loc.format("%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).", gesture, comment: "Touch Visualizer: the app in front is in the list of apps Dexterity ignores (excludedApps in config.json).")
+        case .onlyInOtherApps:
+            return Loc.format("%@: recognized, but its rules work only in other apps than the one in front.", gesture, comment: "Touch Visualizer: the gesture's rules are limited to other apps.")
+        case .noRule:
+            return Loc.format("%@: recognized, but no rule uses it.", gesture, comment: "Touch Visualizer: the gesture was recognized, but there is no rule for it.")
+        case .waitsForApproval(let rule):
+            return Loc.format("%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.", gesture, rule, comment: "Touch Visualizer: the gesture's rule was added or changed outside Dexterity and waits for approval. %2$@ is the rule's name.")
+        case .recordedAsTrigger:
+            return Loc.format("%@: recorded as the trigger of a rule.", gesture, comment: "Touch Visualizer: the Rules window was recording a trigger and took this gesture.")
+        case .slideNotStarted:
+            return Loc.format("%@: recognized, but another slide was still under way.", gesture, comment: "Touch Visualizer: an edge slide was recognized, but no slide could begin.")
+        case .unexplained:
+            return Loc.format("%@: recognized.", gesture, comment: "Touch Visualizer: the gesture was recognized; what happened next is not known.")
+        }
+    }
+}

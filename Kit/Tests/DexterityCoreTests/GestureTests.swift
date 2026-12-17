@@ -330,6 +330,21 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Transport.mcp.decision(for: .listWaitingRules), .allow)
     }
 
+    /// ADR-0037: live finger positions are for the Touch Visualizer window only. Denied on every other
+    /// transport, even a confirmed one; a read that changes nothing.
+    func testOnlyTheTouchVisualizerWindowMayWatchTouches() {
+        for command in [Command.setTouchVisualizer(active: true), .setTouchVisualizer(active: false)] {
+            XCTAssertEqual(command.risk, .read)
+            XCTAssertTrue(command.isTouchVisualizer)
+            XCTAssertTrue(command.isUIOnly)
+            XCTAssertFalse(command.isApproval)
+            XCTAssertEqual(Transport.ui.decision(for: command), .allow)
+            for transport in [Transport.cli, .url, .http, .mcp] {
+                XCTAssertEqual(transport.decision(for: command), .deny, "\(transport)")
+            }
+        }
+    }
+
     func testWhichTransportsMayRunASavedRule() {
         let plain = Rule(name: "p", trigger: .trackpadTap(fingers: 4), actions: [.hideFrontApp])
         let code = Rule(name: "c", trigger: .trackpadTap(fingers: 5), actions: [.runShell(command: "echo hi")])

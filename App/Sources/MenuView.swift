@@ -65,6 +65,10 @@ struct MenuView: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }
+            Button("Touch Visualizer…") { openTouchVisualizer() }
+                .buttonStyle(.link)
+                .font(.caption)
+                .help(Text("See your fingers and what Dexterity recognizes, or why a gesture did not work", comment: "Help tag of the Touch Visualizer link in the menu."))
             Button {
                 openProblemReport()
             } label: {
@@ -123,6 +127,11 @@ struct MenuView: View {
 
     private func openRules() {
         openWindow(id: RulesWindow.id)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func openTouchVisualizer() {
+        openWindow(id: TouchVisualizerWindow.id)
         NSApp.activate(ignoringOtherApps: true)
     }
 

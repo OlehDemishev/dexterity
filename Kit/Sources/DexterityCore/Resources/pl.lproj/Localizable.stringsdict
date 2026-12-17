@@ -2,6 +2,26 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%lld fingers touched: more than this gesture uses.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dotknęły %lld palce: więcej, niż używa ten gest.</string>
+			<key>many</key>
+			<string>Dotknęło %lld palców: więcej, niż używa ten gest.</string>
+			<key>one</key>
+			<string>Dotknął %lld palec: więcej, niż używa ten gest.</string>
+			<key>other</key>
+			<string>Dotknęło %lld palca: więcej, niż używa ten gest.</string>
+		</dict>
+	</dict>
 	<key>%lld rules changed after they were shown and still wait. Look at them again.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -20,6 +40,26 @@
 			<string>%lld reguła zmieniła się po wyświetleniu i nadal czeka. Przejrzyj ją ponownie.</string>
 			<key>other</key>
 			<string>%lld reguły zmieniło się po wyświetleniu i nadal czeka. Przejrzyj je ponownie.</string>
+		</dict>
+	</dict>
+	<key>%lld-finger pinch</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Zsunięcie lub rozsunięcie %lld palców</string>
+			<key>many</key>
+			<string>Zsunięcie lub rozsunięcie %lld palców</string>
+			<key>one</key>
+			<string>Zsunięcie lub rozsunięcie %lld palca</string>
+			<key>other</key>
+			<string>Zsunięcie lub rozsunięcie %lld palca</string>
 		</dict>
 	</dict>
 	<key>%lld-finger pinch in</key>
@@ -60,6 +100,26 @@
 			<string>Rozsunięcie %lld palca</string>
 			<key>other</key>
 			<string>Rozsunięcie %lld palców</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Przesunięcie %lld palcami</string>
+			<key>many</key>
+			<string>Przesunięcie %lld palcami</string>
+			<key>one</key>
+			<string>Przesunięcie %lld palcem</string>
+			<key>other</key>
+			<string>Przesunięcie %lld palcami</string>
 		</dict>
 	</dict>
 	<key>%lld-finger swipe down</key>
@@ -282,6 +342,26 @@
 			<string>Stuknięcie %lld palcami w górnej części</string>
 		</dict>
 	</dict>
+	<key>Nothing recognized with %lld fingers.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Nic nie rozpoznano przy %lld palcach.</string>
+			<key>many</key>
+			<string>Nic nie rozpoznano przy %lld palcach.</string>
+			<key>one</key>
+			<string>Nic nie rozpoznano przy %lld palcu.</string>
+			<key>other</key>
+			<string>Nic nie rozpoznano przy %lld palcach.</string>
+		</dict>
+	</dict>
 	<key>Nothing was recorded in %lld seconds. Try again.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -300,6 +380,46 @@
 			<string>Przez %lld sekundę nic nie nagrano. Spróbuj ponownie.</string>
 			<key>other</key>
 			<string>Przez %lld sekundy nic nie nagrano. Spróbuj ponownie.</string>
+		</dict>
+	</dict>
+	<key>Only %lld fingers touched: fewer than this gesture uses.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dotknęły tylko %lld palce: mniej, niż używa ten gest.</string>
+			<key>many</key>
+			<string>Dotknęło tylko %lld palców: mniej, niż używa ten gest.</string>
+			<key>one</key>
+			<string>Dotknął tylko %lld palec: mniej, niż używa ten gest.</string>
+			<key>other</key>
+			<string>Dotknęło tylko %lld palca: mniej, niż używa ten gest.</string>
+		</dict>
+	</dict>
+	<key>The touch began with %lld fingers; an edge slide begins with one finger alone.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Dotyk zaczął się %lld palcami; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem.</string>
+			<key>many</key>
+			<string>Dotyk zaczął się %lld palcami; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem.</string>
+			<key>one</key>
+			<string>Dotyk zaczął się %lld palcem; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem.</string>
+			<key>other</key>
+			<string>Dotyk zaczął się %lld palca; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem.</string>
 		</dict>
 	</dict>
 </dict>

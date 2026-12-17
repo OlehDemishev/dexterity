@@ -2,6 +2,22 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%lld fingers touched: more than this gesture uses.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Finger hat berührt: mehr, als diese Geste verwendet.</string>
+			<key>other</key>
+			<string>%lld Finger haben berührt: mehr, als diese Geste verwendet.</string>
+		</dict>
+	</dict>
 	<key>%lld rules changed after they were shown and still wait. Look at them again.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -16,6 +32,22 @@
 			<string>%lld Regel wurde nach dem Anzeigen geändert und wartet weiter. Bitte erneut prüfen.</string>
 			<key>other</key>
 			<string>%lld Regeln wurden nach dem Anzeigen geändert und warten weiter. Bitte erneut prüfen.</string>
+		</dict>
+	</dict>
+	<key>%lld-finger pinch</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Zusammen- oder Auseinanderziehen mit %lld Finger</string>
+			<key>other</key>
+			<string>Zusammen- oder Auseinanderziehen mit %lld Fingern</string>
 		</dict>
 	</dict>
 	<key>%lld-finger pinch in</key>
@@ -48,6 +80,22 @@
 			<string>Auseinanderziehen mit %lld Finger</string>
 			<key>other</key>
 			<string>Auseinanderziehen mit %lld Fingern</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Streichen mit %lld Finger</string>
+			<key>other</key>
+			<string>Streichen mit %lld Fingern</string>
 		</dict>
 	</dict>
 	<key>%lld-finger swipe down</key>
@@ -226,6 +274,22 @@
 			<string>Tippen mit %lld Fingern im oberen Bereich</string>
 		</dict>
 	</dict>
+	<key>Nothing recognized with %lld fingers.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Mit %lld Finger nichts erkannt.</string>
+			<key>other</key>
+			<string>Mit %lld Fingern nichts erkannt.</string>
+		</dict>
+	</dict>
 	<key>Nothing was recorded in %lld seconds. Try again.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -240,6 +304,38 @@
 			<string>Innerhalb von %lld Sekunde wurde nichts aufgenommen. Erneut versuchen.</string>
 			<key>other</key>
 			<string>Innerhalb von %lld Sekunden wurde nichts aufgenommen. Erneut versuchen.</string>
+		</dict>
+	</dict>
+	<key>Only %lld fingers touched: fewer than this gesture uses.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Nur %lld Finger hat berührt: weniger, als diese Geste verwendet.</string>
+			<key>other</key>
+			<string>Nur %lld Finger haben berührt: weniger, als diese Geste verwendet.</string>
+		</dict>
+	</dict>
+	<key>The touch began with %lld fingers; an edge slide begins with one finger alone.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Die Berührung begann mit %lld Finger; Streichen am Rand beginnt mit einem einzelnen Finger.</string>
+			<key>other</key>
+			<string>Die Berührung begann mit %lld Fingern; Streichen am Rand beginnt mit einem einzelnen Finger.</string>
 		</dict>
 	</dict>
 </dict>
