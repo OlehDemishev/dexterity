@@ -49,13 +49,7 @@ private struct MenuBarIcon: View {
             // `initial`: a crash already pending when the icon appears is not missed.
             .onChange(of: model.status.crashReportPending, initial: true) {
                 guard model.status.crashReportPending else { return }
-                if model.problemReport.isWindowOpen {
-                    // The user is writing a report: show the crash in it too.
-                    model.problemReport.refresh()
-                } else {
-                    model.problemReport.openedByUser = false
-                    openWindow(id: ProblemReportWindow.id)
-                }
+                model.problemReport.present(byUser: false) { openWindow(id: ProblemReportWindow.id) }
             }
     }
 }

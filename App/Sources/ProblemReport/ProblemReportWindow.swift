@@ -27,24 +27,9 @@ struct ProblemReportWindow: View {
         }
         .padding(16)
         .frame(minWidth: 420, idealWidth: 560, minHeight: 380, idealHeight: 620)
-        .background(WindowFinder { window in
-            // After a crash the app is not active, so a new window would open behind the front app's
-            // window. Put it in front without activating the app or making it key: it is seen, and the
-            // keyboard stays with the app the user is typing in.
-            if !problem.openedByUser { window.orderFrontRegardless() }
-        })
-        .onAppear {
-            problem.isWindowOpen = true
-            problem.refresh()
-            // Opened from the menu: come to the front as usual.
-            if problem.openedByUser { NSApp.activate(ignoringOtherApps: true) }
-        }
-        .onDisappear {
-            // Closed by a button or the close box: now the crash counts as shown.
-            problem.isWindowOpen = false
-            problem.finish()
-            problem.openedByUser = false
-        }
+        .background(WindowFinder { problem.attach($0) })
+        // Opened some other way than `present` (macOS restoring windows): read the report then too.
+        .onAppear { problem.windowAppeared() }
     }
 
     private var isCrash: Bool { problem.report?.crash != nil }

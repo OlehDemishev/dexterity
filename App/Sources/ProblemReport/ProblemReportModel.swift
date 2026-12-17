@@ -28,9 +28,10 @@ final class ProblemReportModel: ObservableObject {
 
     /// The window was opened by the user from the menu (activate the app) rather than after a crash
     /// (stay quiet: do not take the keyboard from whatever the user is typing in).
-    var openedByUser = false
-    /// Set by the window.
-    var isWindowOpen = false
+    private var openedByUser = false
+    private var isWindowOpen = false
+    private weak var window: NSWindow?
+    private var closeObserver: NSObjectProtocol?
 
     /// Opens the prefilled issue. A seam: nothing else in the app opens it.
     var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
@@ -41,6 +42,47 @@ final class ProblemReportModel: ObservableObject {
 
     init(app: AppModel) {
         self.app = app
+    }
+
+    /// Opens the window through `open` (SwiftUI's `openWindow`). All opening and closing goes through here
+    /// and `attach`, not through `onAppear` and `onDisappear`: for a `Window` scene SwiftUI calls neither
+    /// when the window is closed and opened again.
+    func present(byUser: Bool, open: () -> Void) {
+        refresh()
+        // A crash found while the user is writing a report: it is in the window now, nothing to open.
+        if isWindowOpen && !byUser { return }
+        openedByUser = byUser
+        isWindowOpen = true
+        open()
+        if byUser {
+            NSApp.activate(ignoringOtherApps: true)
+        } else {
+            // Only matters for a window that was open before; a new one comes through `attach`. SwiftUI
+            // orders the window a moment after `openWindow` returns, so go after it.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.showQuietly() }
+        }
+    }
+
+    func windowAppeared() {
+        isWindowOpen = true
+        if report == nil { refresh() }
+    }
+
+    /// The NSWindow of the report, once it exists.
+    func attach(_ window: NSWindow) {
+        self.window = window
+        if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
+        closeObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification, object: window, queue: .main
+        ) { [weak self] _ in self?.finish() }
+        showQuietly()
+    }
+
+    /// After a crash the app is not active, so the window would open behind the front app's window. Puts
+    /// it in front without activating the app or making it key: it is seen, and the keyboard stays with
+    /// the app the user is typing in.
+    private func showQuietly() {
+        if isWindowOpen && !openedByUser { window?.orderFrontRegardless() }
     }
 
     private func updateDraft() {
@@ -81,5 +123,7 @@ final class ProblemReportModel: ObservableObject {
         whatHappened = ""
         attachTouchRecording = false
         report = nil
+        isWindowOpen = false
+        openedByUser = false
     }
 }

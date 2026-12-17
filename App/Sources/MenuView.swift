@@ -72,8 +72,6 @@ struct MenuView: View {
     }
 
     private func openProblemReport() {
-        model.problemReport.openedByUser = true
-        openWindow(id: ProblemReportWindow.id)
-        NSApp.activate(ignoringOtherApps: true)
+        model.problemReport.present(byUser: true) { openWindow(id: ProblemReportWindow.id) }
     }
 }

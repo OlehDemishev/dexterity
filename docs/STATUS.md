@@ -5,19 +5,28 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #10 Crash reports by consent
+- #9 Sparkle updates (PR #30 in review)
 
 **Next:**
-- #9 Sparkle updates
-- #26 Rule editor: list the rules that could not be read
+- #26 Rule editor: list the rules that could not be read; #31 Rules window opening and closing
 - #4 Touch fixtures from real fingers (needs about 15 minutes of Oleh)
 
 **Needs Oleh:**
-- #6: try the rule editor on the Mac (steps in PR #24)
-- #7, #23: check the gesture warnings and window snapping in the next build (steps in PR #28 and PR #27)
+- #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Crash reports by consent (branch `issue/10-crash-reports`)
+
+Done: after a crash Dexterity shows once what a report would contain and can open a prefilled public GitHub issue;
+"Report a Problem…" in the menu does the same without a crash. Nothing is sent automatically. The report holds a closed
+list of fields, every string is scrubbed. ADR-0031 (approved by Oleh): http and url never get a report, MCP only after
+confirmation. Oleh also confirmed the rule editor (#6) on the Mac.
+Checked: `./scripts/check.sh`; 3 test runs in a row (354 tests); the window opened, closed and reopened in an isolated
+build with a real local crash log; GitHub's link limit measured with made-up text (links are kept under 3900 bytes);
+Gemini cross-review (13 findings, 12 fixed) + orchestrator review; CI on PR #29.
+Left: not tried yet in the real app after a real crash; no issue was opened on GitHub from it.
 
 ## 2026-12-17 — Warnings about macOS trackpad gestures (branch `issue/7-system-gestures`)
 
