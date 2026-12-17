@@ -61,6 +61,8 @@ struct MenuView: View {
 
             Divider()
 
+            UpdatesMenuRow()
+
             HStack {
                 Button("Rules…") { openRules() }
                 SettingsLink { Text("Settings…") }
