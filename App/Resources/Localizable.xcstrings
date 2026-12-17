@@ -3878,6 +3878,47 @@
         }
       }
     },
+    "Double tap" : {
+      "comment" : "Rule editor: a checkbox under a tap trigger; on, the rule wants two quick taps instead of one.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltippen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocar dos veces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toucher deux fois"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwukrotne stuknięcie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойное касание"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійний дотик"
+          }
+        }
+      }
+    },
     "Duplicate" : {
       "comment" : "Button and menu command: copy the rule. Use the macOS term.",
       "localizations" : {
@@ -10326,6 +10367,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Увімкнути це правило"
+          }
+        }
+      }
+    },
+    "Two quick taps with the same fingers. While a double-tap rule is on, a single tap with as many fingers waits a moment for the second one." : {
+      "comment" : "Tooltip of the Double tap checkbox in the rule editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zweimal schnell mit denselben Fingern tippen. Solange eine Regel für Doppeltippen aktiv ist, wartet ein einfaches Tippen mit genauso vielen Fingern kurz auf das zweite."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos toques rápidos con los mismos dedos. Mientras haya activada una regla de tocar dos veces, un toque simple con los mismos dedos espera un momento al segundo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux touchers rapides avec les mêmes doigts. Tant qu’une règle de toucher deux fois est active, un toucher simple avec autant de doigts attend un instant le second."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwa szybkie stuknięcia tymi samymi palcami. Gdy reguła dwukrotnego stuknięcia jest włączona, pojedyncze stuknięcie tyloma palcami czeka chwilę na drugie."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Два быстрых касания одними и теми же пальцами. Пока включено правило двойного касания, одиночное касание тем же числом пальцев немного ждёт второго."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Два швидкі дотики тими самими пальцями. Поки ввімкнено правило подвійного дотику, одиночний дотик такою ж кількістю пальців трохи чекає на другий."
           }
         }
       }
