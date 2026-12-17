@@ -50,6 +50,9 @@ public final class Engine {
     /// The crash from the previous run, found by `crashScan`, until it is marked shown (#10). Main thread.
     private var pendingCrash: CrashLog?
     private var crashScan: CrashReportScan?
+    /// Read once, on the first `getProblemReport` (the user asked): it asks the system for names and
+    /// versions.
+    private lazy var systemInfo = dependencies.systemInfo()
 
     /// - Parameter autoEnableLaunchAtLogin: turn launch at login on once after the first successful setup.
     ///   The app passes false in Debug builds, so `make run` never registers a build product.
@@ -142,11 +145,11 @@ public final class Engine {
         case .getProblemReport:
             return .problemReport(
                 ProblemReport.make(
-                    system: dependencies.systemInfo(),
+                    system: systemInfo,
                     modules: modules.filter { moduleSettings[$0.id]?.enabled ?? true }.map(\.id),
                     crashLog: pendingCrash
                 ),
-                latestTouchRecording: store.latestRecording()?.path
+                latestTouchRecording: store.latestRecording()?.lastPathComponent
             )
 
         case .markCrashReportShown(let crashDate):
@@ -280,8 +283,10 @@ public final class Engine {
             store.save(settings)
             return
         }
-        let scrubber = ReportScrubber(privateWords: dependencies.systemInfo().privateWords)
-        let scan = CrashReportScan(source: source, after: shownUntil.date, scrubber: scrubber,
+        // The private words are read on the scan's queue, not at launch on main.
+        let readSystemInfo = dependencies.systemInfo
+        let scan = CrashReportScan(source: source, after: shownUntil.date,
+                                   makeScrubber: { ReportScrubber(privateWords: readSystemInfo().privateWords) },
                                    delays: dependencies.crashScanDelays) { [weak self] log in
             guard let self, self.started else { return }
             self.pendingCrash = log
@@ -293,7 +298,9 @@ public final class Engine {
     }
 
     /// Shown once, whether sent or not: the mark moves to the crash's date and never back.
-    private func markCrashReportShown(_ date: Date) {
+    private func markCrashReportShown(_ requested: Date) {
+        // A date in the future would hide every crash until then.
+        let date = min(requested, dependencies.now())
         let current = settings.crashReportsShownUntil?.date ?? .distantPast
         if date > current {
             settings.crashReportsShownUntil = Timestamp(date)

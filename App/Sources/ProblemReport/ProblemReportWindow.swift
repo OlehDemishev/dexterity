@@ -27,16 +27,22 @@ struct ProblemReportWindow: View {
         }
         .padding(16)
         .frame(minWidth: 420, idealWidth: 560, minHeight: 380, idealHeight: 620)
+        .background(WindowFinder { window in
+            // After a crash the app is not active, so a new window would open behind the front app's
+            // window. Put it in front without activating the app or making it key: it is seen, and the
+            // keyboard stays with the app the user is typing in.
+            if !problem.openedByUser { window.orderFrontRegardless() }
+        })
         .onAppear {
             problem.isWindowOpen = true
             problem.refresh()
-            // Opened from the menu: come to the front. After a crash: appear without taking the
-            // keyboard from the app the user is typing in.
+            // Opened from the menu: come to the front as usual.
             if problem.openedByUser { NSApp.activate(ignoringOtherApps: true) }
         }
         .onDisappear {
+            // Closed by a button or the close box: now the crash counts as shown.
             problem.isWindowOpen = false
-            problem.reset()
+            problem.finish()
             problem.openedByUser = false
         }
     }
@@ -142,4 +148,19 @@ struct ProblemReportWindow: View {
             .help("Opens a prefilled public issue in your browser. Nothing is posted until you press Submit there.")
         }
     }
+}
+
+/// Hands over the NSWindow a SwiftUI view is in, once it is in one.
+private struct WindowFinder: NSViewRepresentable {
+    let found: (NSWindow) -> Void
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async { [weak view] in
+            if let window = view?.window { found(window) }
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {}
 }

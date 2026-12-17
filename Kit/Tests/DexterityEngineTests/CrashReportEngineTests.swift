@@ -222,7 +222,8 @@ final class CrashReportEngineTests: XCTestCase {
         let recordings = root.appendingPathComponent("recordings")
         try writeText("{}\n", to: recordings.appendingPathComponent("a.dexterity-touches.jsonl"))
         try writeText("x", to: recordings.appendingPathComponent("notes.txt"))
-        XCTAssertEqual(try self.report(engine).1.map { URL(fileURLWithPath: $0).lastPathComponent }, "a.dexterity-touches.jsonl")
+        // The file name only: a path would name the user's home folder (#10 review).
+        XCTAssertEqual(try self.report(engine).1, "a.dexterity-touches.jsonl")
     }
 
     func testDisabledModulesAreNotListed() throws {
@@ -250,5 +251,124 @@ final class CrashReportEngineTests: XCTestCase {
         engines.append(engine)
         engine.start()
         XCTAssertNil(engine.settings.crashReportsShownUntil)
+    }
+
+    // MARK: - Review of PR #29
+
+    func testTheWholeResultHoldsNoPrivateData() throws {
+        let (first, root) = launch()
+        first.stop()
+        clock.advance(60)
+        crashLogs.add(syntheticCrashLog(modified: clock.now - 1))
+        try writeText("{}\n", to: root.appendingPathComponent("recordings/b.dexterity-touches.jsonl"))
+        let (engine, _) = launch(root: root)
+        waitForPending(engine)
+        let result = engine.execute(.getProblemReport, from: .mcp, confirmed: true)
+        guard case .problemReport(let report, _) = result else { return XCTFail("no report") }
+        XCTAssertNotNil(report.crash)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.withoutEscapingSlashes]
+        let json = String(decoding: try encoder.encode(result), as: UTF8.self)
+        for secret in [root.path, NSHomeDirectory(), "/Users/", "/var/", "zelda", "11111111-2222", "AAAAAAAA-BBBB",
+                       "typed a secret", "recordings/"] {
+            XCTAssertFalse(json.contains(secret), "\(secret) in \(json)")
+        }
+        XCTAssertTrue(json.contains("b.dexterity-touches.jsonl"))
+        // The confirmation text says what leaves.
+        for part in ["versions", "Mac model", "modules", "crash", "stack", "file name"] {
+            XCTAssertTrue(Command.getProblemReport.summary.contains(part), part)
+        }
+    }
+
+    func testReadingTheReportDoesNotMarkTheCrashShown() throws {
+        let (first, root) = launch()
+        first.stop()
+        clock.advance(60)
+        crashLogs.add(syntheticCrashLog(modified: clock.now - 1))
+        let (second, _) = launch(root: root)
+        waitForPending(second)
+        _ = try report(second)
+        _ = try report(second)
+        XCTAssertTrue(second.status.crashReportPending, "only the user's close or button marks it")
+        XCTAssertNotNil(try report(second).0.crash)
+        second.stop()
+
+        // Quit before the user closed the window: offered again.
+        clock.advance(60)
+        let (third, _) = launch(root: root)
+        waitForPending(third)
+    }
+
+    func testAFutureDateNeverHidesLaterCrashes() {
+        let (first, root) = launch()
+        let now = clock.now
+        XCTAssertEqual(first.execute(.markCrashReportShown(crashDate: now + 365 * 86400), from: .ui), .ok)
+        XCTAssertEqual(first.settings.crashReportsShownUntil?.date, now, "clamped to now")
+        first.stop()
+
+        clock.advance(60)
+        crashLogs.add(syntheticCrashLog(modified: now + 30))
+        let (second, _) = launch(root: root)
+        waitForPending(second)
+    }
+}
+
+final class DiagnosticReportsReaderTests: XCTestCase {
+    private var folder: URL!
+
+    override func setUp() {
+        super.setUp()
+        folder = makeTempRoot()
+    }
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: folder)
+        super.tearDown()
+    }
+
+    private func write(_ file: CrashLogFile) throws {
+        let url = folder.appendingPathComponent(file.name)
+        try writeText(file.text, to: url)
+        try FileManager.default.setAttributes([.modificationDate: file.modified], ofItemAtPath: url.path)
+    }
+
+    func testSymlinksAndFIFOsAreSkippedWithoutHanging() throws {
+        let now = Date()
+        try write(syntheticCrashLog(name: "Dexterity-real.ips", modified: now - 10))
+        let target = folder.appendingPathComponent("elsewhere.txt")
+        try writeText("not a crash log", to: target)
+        try FileManager.default.createSymbolicLink(at: folder.appendingPathComponent("Dexterity-link.ips"),
+                                                   withDestinationURL: target)
+        XCTAssertEqual(mkfifo(folder.appendingPathComponent("Dexterity-fifo.ips").path, 0o600), 0)
+
+        let done = expectation(description: "read")
+        var names: [String] = []
+        let reader = DiagnosticReportsReader(folder: folder)
+        DispatchQueue.global().async {
+            names = reader.crashLogs(modifiedAfter: now - 3600).map(\.name)
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 5)
+        XCTAssertEqual(names, ["Dexterity-real.ips"])
+    }
+
+    func testNewerNonCrashLogsDoNotHideACrash() throws {
+        let now = Date()
+        try write(syntheticCrashLog(name: "Dexterity-crash.ips", modified: now - 100))
+        for i in 1...5 {
+            var hang = syntheticCrashLog(name: "Dexterity-hang-\(i).ips", modified: now - Double(i))
+            hang.text = hang.text.replacingOccurrences(of: #""bug_type":"309""#, with: #""bug_type":"288""#)
+            try write(hang)
+        }
+        let files = DiagnosticReportsReader(folder: folder).crashLogs(modifiedAfter: now - 3600)
+        XCTAssertEqual(files.count, 6)
+        XCTAssertEqual(files.first?.name, "Dexterity-hang-1.ips", "newest first")
+        XCTAssertEqual(CrashLog.newest(in: files, after: now - 3600)?.crash.exceptionType, "EXC_BAD_ACCESS")
+    }
+
+    func testAHugeFileIsReadOnlyUpToTheLimit() throws {
+        let url = folder.appendingPathComponent("Dexterity-huge.ips")
+        try Data(count: CrashLog.maxFileSize + 4096).write(to: url)
+        XCTAssertEqual(DiagnosticReportsReader.readRegularFile(url, limit: CrashLog.maxFileSize)?.count, CrashLog.maxFileSize)
     }
 }

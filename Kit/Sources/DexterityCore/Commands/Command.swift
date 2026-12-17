@@ -77,7 +77,9 @@ public enum Command: Codable, Hashable, Sendable {
         case .setLaunchAtLogin(let enabled): return enabled ? "Open Dexterity at login" : "Do not open Dexterity at login"
         case .startTriggerRecording: return "Record the next gesture or key combo"
         case .cancelTriggerRecording: return "Cancel trigger recording"
-        case .getProblemReport: return "Read the problem report (Mac, modules and the last crash)"
+        case .getProblemReport:
+            return "Read the problem report: Dexterity and macOS versions, Mac model, modules on, "
+                + "the last crash (time, exception, stack) and the newest touch recording's file name"
         case .markCrashReportShown: return "Do not offer the last crash report again"
         }
     }
@@ -230,8 +232,10 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case modules([ModuleInfo])
     case systemGestures([SystemGestureUse])
     case recordingSaved(path: String)
-    /// `getProblemReport`. `latestTouchRecording` is a local path for the window's "Show in Finder";
-    /// it is never part of the report.
+    /// `getProblemReport`. `latestTouchRecording` is the file name only (never a path, which would name
+    /// the user's home folder), for the window's "Show in Finder"; it is never part of the report.
+    /// Everything in here may leave the Mac on a confirmed MCP call: the report's fields, the crash's
+    /// time (`CrashDetails.date`, used to mark it shown) and that file name (ADR-0031).
     case problemReport(ProblemReport, latestTouchRecording: String?)
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)

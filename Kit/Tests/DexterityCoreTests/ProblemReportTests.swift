@@ -32,7 +32,7 @@ enum SyntheticCrash {
         "os_version": "macOS 15.1 (24B83)", "roots_installed": 0, "name": "Dexterity", "incident_id": incident
     ]
 
-    static func body(frames: Int = 6) -> [String: Any] {
+    static func body(frames: Int = 6, extraBacktraceLines: Int = 0) -> [String: Any] {
         let home = "/Users/\(userName)"
         var threadFrames: [[String: Any]] = [
             ["imageOffset": 4021884, "symbol": "+[NSApplication _crashOnException:]", "symbolLocation": 268, "imageIndex": 1],
@@ -68,7 +68,9 @@ enum SyntheticCrash {
             3   Dexterity                           0x0000000100004000 Dexterity + 16384
             this line is not a frame and mentions \(ruleName)
             4   My Plugin Framework                 0x0000000100008000 0x100000000 + 32768
-            """],
+            """ + (0..<extraBacktraceLines).map {
+                "\n\($0 + 5)   SwiftUICore                         0x00000001a1f4a1e4 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE14graphDidChangeyyF + \($0)"
+            }.joined()],
             "faultingThread": 0,
             "threads": [
                 ["triggered": true, "id": 1234, "queue": "com.apple.main-thread", "frames": threadFrames,
@@ -238,7 +240,8 @@ final class ReportScrubberTests: XCTestCase {
     func testCleans() {
         let s = ReportScrubber(privateWords: ["zelda", "ab"])
         XCTAssertEqual(s.clean("Trace/BPT trap: 5"), "Trace/BPT trap: 5")
-        XCTAssertEqual(s.clean("at /Users/x/y and ~/z and @rpath/a/b"), "at <path> and <path> and <path>")
+        // The rest of the value after the first path is dropped: where a path ends is not known (#10 review).
+        XCTAssertEqual(s.clean("at /Users/x/y and ~/z and @rpath/a/b"), "at <path>")
         XCTAssertEqual(s.clean("Zelda's key 11111111-2222-3333-4444-555555555555"), "<redacted>'s key <id>")
         XCTAssertEqual(s.clean("tab\there\nnew `code`"), "tab here new 'code'")
         XCTAssertEqual(s.clean("about"), "about", "words shorter than 3 are ignored")
@@ -403,5 +406,174 @@ extension CommandPolicyTests {
             let data = try JSONEncoder().encode(command)
             XCTAssertEqual(try JSONDecoder().decode(Command.self, from: data), command)
         }
+    }
+}
+
+// MARK: - Review of PR #29
+
+final class ReportScrubberPathTests: XCTestCase {
+    private let s = ReportScrubber()
+
+    func testPathsNeverLeakTheirTail() {
+        let leaks: [(String, String)] = [
+            ("/Users/alice/My Project/File.swift", "<path>"),
+            ("closure in /Users/alice/My Project/File.swift line 3", "closure in <path>"),
+            ("(~/secret)", "(<path>"),
+            ("path=~/foo bar", "path=<path>"),
+            // A word with two slashes is dropped from its start, quote included.
+            ("\"/Volumes/Work Drive/x\"", "<path>"),
+            ("see file:///Users/alice/x.txt", "see <path>"),
+            ("file:/private/var/x", "<path>"),
+            ("C:\\Users\\alice\\x", "C:<path>"),
+            ("Library not loaded: @rpath/My Thing.framework/My Thing", "Library not loaded: <path>"),
+            ("loaded ~alice/Documents/x", "loaded <path>"),
+            ("in Users/alice/Desktop", "in <path>"),
+            ("relative ./My Stuff/x", "relative <path>"),
+            ("tmp/alice/x y", "<path>"),
+            ("x $HOME/Documents", "x <path>")
+        ]
+        for (input, expected) in leaks {
+            let cleaned = s.clean(input, maxLength: 300)
+            XCTAssertEqual(cleaned, expected, input)
+            for word in ["alice", "secret", "foo", "Work Drive", "Project", "Documents", "Desktop", "Stuff", "My Thing"] {
+                XCTAssertFalse(cleaned?.contains(word) ?? false, "\(word) in \(cleaned ?? "")")
+            }
+        }
+    }
+
+    func testSymbolsAndReasonsStayReadable() {
+        let readable = [
+            "Trace/BPT trap: 5",
+            "Segmentation fault: 11",
+            "KERN_INVALID_ADDRESS at 0x0000000000000010",
+            "+[NSApplication _crashOnException:]",
+            "-[NSView _updateConstraintsForSubtreeIfNeededCollectingViewsWithInvalidBaselines:]",
+            "__45-[NSView updateConstraintsForSubtreeIfNeeded]_block_invoke_2",
+            "-[NSWindow(NSDisplayCycle) _postWindowNeedsUpdateConstraints]",
+            "CA::Transaction::run_commit_handlers(CATransactionPhase)",
+            "std::__1::vector<int, std::__1::allocator<int>>::operator/=(int)",
+            "$s7SwiftUI13NSHostingViewC14setNeedsUpdateyyF",
+            "closure #1 in Engine.fire(_:reportUnmatched:)",
+            "specialized runApp<A>(_:)",
+            "static Int./ infix(_:_:)",
+            "static DexterityApp.$main()",
+            "objc_exception_throw"
+        ]
+        for symbol in readable {
+            XCTAssertEqual(s.clean(symbol, maxLength: 300), symbol)
+        }
+    }
+
+    func testPrivateWordsAreReplacedInOnePass() {
+        let s = ReportScrubber(privateWords: ["Ted", "Red", "Ted Red"])
+        XCTAssertEqual(s.clean("Ted Red and red ted"), "<redacted> and <redacted> <redacted>")
+        XCTAssertEqual(ReportScrubber(privateWords: ["red"]).clean("Red red"), "<redacted> <redacted>")
+    }
+
+    func testTinyOrInvalidLengthsNeverTrap() {
+        XCTAssertNil(s.clean("abc", maxLength: 0))
+        XCTAssertNil(s.clean("abc", maxLength: -5))
+        XCTAssertEqual(s.clean("abc", maxLength: 1), "…")
+        XCTAssertEqual(s.clean("abc", maxLength: 3), "abc")
+        XCTAssertEqual(s.clean("abcd", maxLength: 3), "ab…")
+    }
+}
+
+final class CrashLogStrictnessTests: XCTestCase {
+    func testAnEmptySymbolFallsBackToTheImageOffset() throws {
+        var body = SyntheticCrash.body()
+        body["threads"] = [["queue": "x", "frames": [
+            ["imageIndex": 1, "symbol": "", "symbolLocation": 4, "imageOffset": 777],
+            ["imageIndex": 1, "symbol": "\n\t", "symbolLocation": 5, "imageOffset": 888]
+        ]]]
+        let log = try XCTUnwrap(CrashLog.parse(SyntheticCrash.text(body: body), date: SyntheticCrash.date))
+        XCTAssertEqual(log.crash.frames.map(\.text), ["AppKit + 777", "AppKit + 888"])
+    }
+
+    func testBooleansAreNotNumbersAndNumbersAreNotBooleans() throws {
+        var body = SyntheticCrash.body()
+        body["faultingThread"] = true
+        body["translated"] = 1
+        body["termination"] = ["namespace": "SIGNAL", "code": true]
+        let log = try XCTUnwrap(CrashLog.parse(SyntheticCrash.text(body: body), date: SyntheticCrash.date))
+        XCTAssertNil(log.crash.crashedThread)
+        XCTAssertEqual(log.crash.frames, [])
+        XCTAssertEqual(log.architecture, "arm64", "1 is not true")
+        XCTAssertEqual(log.crash.termination, "SIGNAL")
+
+        body = SyntheticCrash.body()
+        body["threads"] = [["frames": [["imageIndex": true, "symbol": "f", "symbolLocation": false]]]]
+        body["translated"] = true
+        let other = try XCTUnwrap(CrashLog.parse(SyntheticCrash.text(body: body), date: SyntheticCrash.date))
+        XCTAssertEqual(other.crash.frames.map(\.text), ["???  f"])
+        XCTAssertEqual(other.architecture, "arm64 (Rosetta)")
+    }
+
+    func testNewerNonCrashLogsDoNotHideACrash() {
+        let mark = SyntheticCrash.date
+        var hang = SyntheticCrash.header
+        hang["bug_type"] = "288"
+        var files = (1...3).map {
+            CrashLogFile(name: "Dexterity-\($0).ips", modified: mark + 100 + Double($0), text: SyntheticCrash.text(header: hang))
+        }
+        files.append(CrashLogFile(name: "Dexterity-crash.ips", modified: mark + 50, text: SyntheticCrash.text()))
+        XCTAssertEqual(CrashLog.newest(in: files, after: mark)?.crash.date, mark + 50)
+    }
+
+    func testABacktraceIsSplitOnlyUpToMaxFrames() throws {
+        let log = try XCTUnwrap(CrashLog.parse(
+            SyntheticCrash.text(body: SyntheticCrash.body(extraBacktraceLines: 5000)), date: SyntheticCrash.date))
+        XCTAssertLessThanOrEqual(log.crash.exceptionBacktrace.count, CrashLog.maxFrames)
+        XCTAssertGreaterThan(log.crash.exceptionBacktrace.count, 50)
+    }
+}
+
+final class IssueLinkBudgetTests: XCTestCase {
+    func testTheLinkFitsWhatGitHubAcceptsAfterTheLoginRedirect() {
+        XCTAssertEqual(IssueDraft.maxURLLength, 3900)
+    }
+
+    func testWithBothStacksTheBacktraceGetsTheRoom() throws {
+        let scrubber = ReportScrubber(privateWords: SyntheticCrash.system.privateWords)
+        let log = try XCTUnwrap(CrashLog.parse(
+            SyntheticCrash.text(body: SyntheticCrash.body(frames: 40, extraBacktraceLines: 55)),
+            date: SyntheticCrash.date, scrubber: scrubber))
+        XCTAssertEqual(log.crash.frames.count, 40)
+        // 61 lines: the first 60 are split off, one of them is not a frame.
+        XCTAssertEqual(log.crash.exceptionBacktrace.count, 59)
+        let report = ProblemReport.make(system: SyntheticCrash.system, modules: ["keyboard", "trackpad"], crashLog: log)
+        let draft = report.issue(whatHappened: "It crashed when I swiped. 🙂")
+        XCTAssertLessThanOrEqual(draft.url.absoluteString.utf8.count, 3900)
+
+        let sections = draft.body.components(separatedBy: "**Exception backtrace**")
+        XCTAssertEqual(sections.count, 2)
+        let crashedShown = sections[0].components(separatedBy: "\n").filter { $0.range(of: #"^\d+ +"#, options: .regularExpression) != nil }
+        let backtraceShown = sections[1].components(separatedBy: "\n").filter { $0.range(of: #"^\d+ +"#, options: .regularExpression) != nil }
+        XCTAssertEqual(crashedShown.count, IssueDraft.crashedThreadFramesWithBacktrace)
+        XCTAssertGreaterThan(backtraceShown.count, IssueDraft.crashedThreadFramesWithBacktrace)
+        XCTAssertTrue(draft.body.contains("_The stack was shortened to fit in a link._"))
+        XCTAssertTrue(draft.body.contains("It crashed when I swiped. 🙂"))
+        XCTAssertEqual(URLComponents(url: draft.url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "body" }?.value, draft.body)
+    }
+
+    func testWithoutABacktraceTheCrashedThreadKeepsItsRoom() throws {
+        var body = SyntheticCrash.body(frames: 60)
+        body.removeValue(forKey: "asiBacktraces")
+        let log = try XCTUnwrap(CrashLog.parse(SyntheticCrash.text(body: body), date: SyntheticCrash.date))
+        let draft = ProblemReport.make(system: SyntheticCrash.system, modules: [], crashLog: log).issue(whatHappened: "")
+        let shown = draft.body.components(separatedBy: "\n").filter { $0.range(of: #"^\d+ +"#, options: .regularExpression) != nil }
+        XCTAssertGreaterThan(shown.count, IssueDraft.crashedThreadFramesWithBacktrace)
+        XCTAssertLessThanOrEqual(draft.url.absoluteString.utf8.count, IssueDraft.maxURLLength)
+    }
+
+    func testAPastedMegabyteIsCutQuicklyAndFits() {
+        let report = ProblemReport.make(system: SyntheticCrash.system, modules: [], crashLog: nil)
+        let huge = String(repeating: "x🙂&", count: 350_000)
+        let start = Date()
+        let draft = report.issue(whatHappened: huge)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1.0)
+        XCTAssertLessThanOrEqual(draft.url.absoluteString.utf8.count, IssueDraft.maxURLLength)
+        XCTAssertTrue(draft.body.contains("_This text was shortened to fit in a link._"))
     }
 }

@@ -94,7 +94,7 @@ public struct CrashLog: Codable, Hashable, Sendable {
         case let other?: architecture = clean(other, 20)
         case nil: architecture = nil
         }
-        if let arch = architecture, body["translated"] as? Bool == true {
+        if let arch = architecture, boolean(body["translated"]) == true {
             architecture = arch + " (Rosetta)"
         }
 
@@ -107,40 +107,48 @@ public struct CrashLog: Codable, Hashable, Sendable {
         if let termination = body["termination"] as? [String: Any] {
             // Namespace, code and the short indicator only. `reasons` and `details` can hold paths and
             // free text, so they are never read.
-            let code = (termination["code"] as? NSNumber).map { "code \($0.int64Value)" }
+            let code = integer(termination["code"]).map { "code \($0)" }
             let parts = [clean(termination["namespace"], 30), code, clean(termination["indicator"], 80)]
             let joined = parts.compactMap { $0 }.joined(separator: ", ")
             crash.termination = joined.isEmpty ? nil : joined
         }
 
-        let images = (body["usedImages"] as? [Any])?.map { image -> String? in
+        // Image names are cleaned only for the frames that are kept, once each.
+        let rawImages = body["usedImages"] as? [Any] ?? []
+        var imageNames: [Int: String] = [:]
+        func imageName(_ index: Int64?) -> String {
+            guard let index, index >= 0, index < Int64(rawImages.count) else { return "???" }
+            let i = Int(index)
+            if let known = imageNames[i] { return known }
             // The image's name only: its `path` holds the user's folders.
-            clean((image as? [String: Any])?["name"], 80)
-        } ?? []
+            let name = clean((rawImages[i] as? [String: Any])?["name"], 80) ?? "???"
+            imageNames[i] = name
+            return name
+        }
 
-        if let faulting = (body["faultingThread"] as? NSNumber)?.intValue,
-           let threads = body["threads"] as? [Any], faulting >= 0, faulting < threads.count,
-           let thread = threads[faulting] as? [String: Any] {
-            crash.crashedThread = faulting
+        if let faulting = integer(body["faultingThread"]),
+           let threads = body["threads"] as? [Any], faulting >= 0, faulting < Int64(threads.count),
+           let thread = threads[Int(faulting)] as? [String: Any] {
+            crash.crashedThread = Int(faulting)
             crash.crashedThreadIsMain = (thread["queue"] as? String) == "com.apple.main-thread"
             crash.frames = (thread["frames"] as? [Any] ?? []).prefix(maxFrames).compactMap { item in
                 guard let frame = item as? [String: Any] else { return nil }
-                let index = (frame["imageIndex"] as? NSNumber)?.intValue
-                let image = index.flatMap { $0 >= 0 && $0 < images.count ? images[$0] : nil } ?? "???"
+                // Decided on the cleaned symbol: one that cleans to nothing falls back to the offset.
+                let symbol = clean(frame["symbol"], 200)
                 return StackFrame(
-                    image: image,
-                    symbol: clean(frame["symbol"], 200),
-                    offset: ((frame["symbol"] == nil ? frame["imageOffset"] : frame["symbolLocation"]) as? NSNumber)?.int64Value
+                    image: imageName(integer(frame["imageIndex"])),
+                    symbol: symbol,
+                    offset: symbol == nil ? integer(frame["imageOffset"]) : integer(frame["symbolLocation"])
                 )
             }
         }
 
         // An uncaught exception's own stack, which the crashed thread no longer shows. Text lines like
         // "3   AppKit    0x000000019b8a1ae0 -[NSWindow …] + 1716"; the address is dropped. A line in any
-        // other shape is left out, never copied.
+        // other shape is left out, never copied. Only the first `maxFrames` lines are split off.
         if let backtraces = body["asiBacktraces"] as? [Any], let first = backtraces.first as? String {
             crash.exceptionBacktrace = first
-                .split(whereSeparator: \.isNewline)
+                .split(maxSplits: maxFrames, omittingEmptySubsequences: true, whereSeparator: \.isNewline)
                 .prefix(maxFrames)
                 .compactMap { parseBacktraceLine($0, scrubber: scrubber) }
         }
@@ -165,6 +173,20 @@ public struct CrashLog: Codable, Hashable, Sendable {
             if let log = parse(file.text, date: file.modified, scrubber: scrubber) { return log }
         }
         return nil
+    }
+
+    /// A JSON integer. JSONSerialization gives booleans as NSNumber too: `true` is not 1 here.
+    static func integer(_ value: Any?) -> Int64? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        let double = number.doubleValue
+        guard double.isFinite, double == double.rounded(), abs(double) < 9.0e18 else { return nil }
+        return number.int64Value
+    }
+
+    /// A JSON boolean, never a number.
+    static func boolean(_ value: Any?) -> Bool? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else { return nil }
+        return number.boolValue
     }
 
     private static func object(from text: Substring) -> [String: Any]? {

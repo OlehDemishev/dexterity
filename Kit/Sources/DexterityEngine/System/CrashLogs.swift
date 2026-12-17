@@ -15,36 +15,55 @@ protocol CrashLogReading: Sendable {
 struct DiagnosticReportsReader: CrashLogReading {
     var folder: URL = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent("Library/Logs/DiagnosticReports", isDirectory: true)
-    var maxFiles = 3
+    /// Newest first. Several, because newer non-crash logs (CPU, hangs) must not hide a real crash.
+    var maxFiles = 10
 
     func crashLogs(modifiedAfter after: Date) -> [CrashLogFile] {
-        let keys: [URLResourceKey] = [.contentModificationDateKey, .isRegularFileKey]
+        let keys: [URLResourceKey] = [.contentModificationDateKey]
         guard let urls = try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]
         ) else { return [] }
         let candidates = urls.compactMap { url -> (URL, Date)? in
             let name = url.lastPathComponent
             guard name.hasPrefix("Dexterity"), name.hasSuffix(".ips"),
-                  let values = try? url.resourceValues(forKeys: Set(keys)),
-                  values.isRegularFile == true,
-                  let modified = values.contentModificationDate, modified > after else { return nil }
+                  let modified = try? url.resourceValues(forKeys: Set(keys)).contentModificationDate,
+                  modified > after else { return nil }
             return (url, modified)
         }
         .sorted { $0.1 > $1.1 }
         .prefix(maxFiles)
 
         return candidates.compactMap { url, modified in
-            // Never more than the parser takes: a huge file is cut and gives a report without the stack.
-            guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
-            defer { try? handle.close() }
-            guard let data = try? handle.read(upToCount: CrashLog.maxFileSize) else { return nil }
+            guard let data = Self.readRegularFile(url, limit: CrashLog.maxFileSize) else { return nil }
             return CrashLogFile(name: url.lastPathComponent, modified: modified, text: String(decoding: data, as: UTF8.self))
         }
+    }
+
+    /// At most `limit` bytes of a regular file. A symlink, FIFO, socket or device is skipped: opening
+    /// never follows a link and never blocks, and `fstat` checks what was opened. A huge file is cut;
+    /// the parser then gives a report without the stack.
+    static func readRegularFile(_ url: URL, limit: Int) -> Data? {
+        let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        var info = stat()
+        guard fstat(fd, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG else { return nil }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 64 * 1024)
+        while data.count < limit {
+            let wanted = min(buffer.count, limit - data.count)
+            let count = buffer.withUnsafeMutableBytes { read(fd, $0.baseAddress, wanted) }
+            if count < 0 && errno == EINTR { continue }
+            guard count > 0 else { break }
+            data.append(buffer, count: count)
+        }
+        return data
     }
 }
 
 extension SystemInfo {
-    /// This Mac and the running app. Cheap: no network, no file reading beyond `sysctl`.
+    /// This Mac and the running app. No network: `sysctl`, `gethostname` and configd only. The engine
+    /// reads it once and keeps it.
     static func current(bundle: Bundle = .main) -> SystemInfo {
         let info = bundle.infoDictionary ?? [:]
         let os = ProcessInfo.processInfo.operatingSystemVersion
@@ -62,6 +81,13 @@ extension SystemInfo {
         words += NSFullUserName().split(separator: " ").map(String.init)
         if let computer = SCDynamicStoreCopyComputerName(nil, nil) as String? { words.append(computer) }
         if let local = SCDynamicStoreCopyLocalHostName(nil) as String? { words.append(local) }
+        // The host name from the kernel: no DNS lookup, unlike ProcessInfo.hostName.
+        var host = [CChar](repeating: 0, count: 256)
+        if gethostname(&host, host.count) == 0 {
+            let name = String(cString: host)
+            words.append(name)
+            if let first = name.split(separator: ".").first { words.append(String(first)) }
+        }
 
         return SystemInfo(
             appVersion: info["CFBundleShortVersionString"] as? String,
@@ -99,17 +125,19 @@ final class CrashReportScan {
 
     private let source: CrashLogReading
     private let after: Date
-    private let scrubber: ReportScrubber
+    private let makeScrubber: () -> ReportScrubber
+    private var scrubber: ReportScrubber?
     private let delays: [TimeInterval]
     private let queue = DispatchQueue(label: "app.dexterity.crash-reports", qos: .utility)
     private let cancelled = Atomic<Bool>(false)
     private let onFound: (CrashLog) -> Void
 
-    init(source: CrashLogReading, after: Date, scrubber: ReportScrubber, delays: [TimeInterval],
+    /// `makeScrubber` runs once, on the scan's queue.
+    init(source: CrashLogReading, after: Date, makeScrubber: @escaping () -> ReportScrubber, delays: [TimeInterval],
          onFound: @escaping (CrashLog) -> Void) {
         self.source = source
         self.after = after
-        self.scrubber = scrubber
+        self.makeScrubber = makeScrubber
         self.delays = delays
         self.onFound = onFound
     }
@@ -128,6 +156,8 @@ final class CrashReportScan {
         queue.asyncAfter(deadline: .now() + wait) { [self] in
             guard !cancelled.value else { return }
             let files = source.crashLogs(modifiedAfter: after)
+            let scrubber = self.scrubber ?? makeScrubber()
+            self.scrubber = scrubber
             if let log = CrashLog.newest(in: files, after: after, scrubber: scrubber) {
                 DispatchQueue.main.async { [self] in
                     guard !cancelled.value else { return }

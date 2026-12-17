@@ -87,8 +87,15 @@ public struct IssueDraft: Hashable, Sendable {
     public var url: URL
 
     public static let newIssueURL = "https://github.com/OlehDemishev/dexterity/issues/new"
-    /// GitHub refuses very long links; this keeps well under its limit.
-    public static let maxURLLength = 8000
+    /// Measured on github.com (signed out, December 2026): links of 7000 bytes and more get HTTP 500.
+    /// Shorter ones are redirected to `/login?return_to=…` with the whole link percent-encoded a second
+    /// time, and that link must fit too: 4300 bytes of emoji text already got a 500 there, and from about
+    /// 5500 bytes GitHub silently drops `return_to`, so the text is lost after signing in. 3900 bytes
+    /// worked for both stack text and emoji.
+    public static let maxURLLength = 3900
+    /// When an exception backtrace exists, the crashed thread is mostly the exception handler: once the
+    /// link must be shortened, it keeps at most this many frames and the backtrace gets the room.
+    public static let crashedThreadFramesWithBacktrace = 8
 }
 
 extension ProblemReport {
@@ -103,26 +110,38 @@ extension ProblemReport {
     /// (and the text says so), then the user's own words; `body` is always exactly what the link holds.
     public func issue(whatHappened: String, touchRecordingAttached: Bool = false, maxURLLength: Int = IssueDraft.maxURLLength) -> IssueDraft {
         let title = issueTitle
-        let stackSize = max(crash?.frames.count ?? 0, crash?.exceptionBacktrace.count ?? 0)
-        var limits = [stackSize, 40, 30, 20, 15, 10, 7, 5, 3, 2, 1, 0].filter { $0 <= stackSize }
-        limits = limits.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+        // Every character takes at least one byte in the link: more than this can never fit. Bounds the
+        // work for a pasted megabyte.
+        let cappedText = whatHappened.count > maxURLLength ? String(whatHappened.prefix(maxURLLength)) : whatHappened
+        let crashed = crash?.frames.count ?? 0
+        let backtrace = crash?.exceptionBacktrace.count ?? 0
 
-        var draft: IssueDraft!
+        // Everything first; then, if a backtrace exists, the crashed thread drops to a few frames and
+        // both stacks shrink step by step.
+        var limits = [FrameLimits(crashed: crashed, backtrace: backtrace)]
+        let few = IssueDraft.crashedThreadFramesWithBacktrace
+        for step in [max(crashed, backtrace), 50, 40, 30, 25, 20, 15, 10, 7, 5, 3, 2, 1, 0] {
+            let next = FrameLimits(crashed: min(step, backtrace > 0 ? few : crashed, crashed),
+                                   backtrace: min(step, backtrace))
+            if !limits.contains(next) { limits.append(next) }
+        }
+
         for limit in limits {
-            draft = makeDraft(title: title, whatHappened: whatHappened, userTextShortened: false,
-                              touchRecordingAttached: touchRecordingAttached, frameLimit: limit)
+            let draft = makeDraft(title: title, whatHappened: cappedText, userTextShortened: false,
+                                  touchRecordingAttached: touchRecordingAttached, limits: limit)
             if draft.url.absoluteString.utf8.count <= maxURLLength { return draft }
         }
         // Still too long without any frames: shorten the user's text (longest that fits).
-        let words = Array(whatHappened)
+        let none = FrameLimits(crashed: 0, backtrace: 0)
+        let words = Array(cappedText)
         var low = 0
         var high = words.count
         var best = makeDraft(title: title, whatHappened: "", userTextShortened: !words.isEmpty,
-                             touchRecordingAttached: touchRecordingAttached, frameLimit: 0)
+                             touchRecordingAttached: touchRecordingAttached, limits: none)
         while low <= high {
             let mid = (low + high) / 2
             let candidate = makeDraft(title: title, whatHappened: String(words.prefix(mid)), userTextShortened: true,
-                                      touchRecordingAttached: touchRecordingAttached, frameLimit: 0)
+                                      touchRecordingAttached: touchRecordingAttached, limits: none)
             if candidate.url.absoluteString.utf8.count <= maxURLLength {
                 best = candidate
                 low = mid + 1
@@ -133,17 +152,23 @@ extension ProblemReport {
         return best
     }
 
+    /// How many frames of each stack the text shows.
+    struct FrameLimits: Equatable {
+        var crashed: Int
+        var backtrace: Int
+    }
+
     private func makeDraft(title: String, whatHappened: String, userTextShortened: Bool,
-                           touchRecordingAttached: Bool, frameLimit: Int) -> IssueDraft {
+                           touchRecordingAttached: Bool, limits: FrameLimits) -> IssueDraft {
         let body = text(whatHappened: whatHappened, userTextShortened: userTextShortened,
-                        touchRecordingAttached: touchRecordingAttached, frameLimit: frameLimit)
+                        touchRecordingAttached: touchRecordingAttached, limits: limits)
         let link = IssueDraft.newIssueURL + "?title=" + Self.encode(title) + "&body=" + Self.encode(body)
         // Every character outside A–Z a–z 0–9 - . _ ~ is percent-encoded, so this always parses.
         return IssueDraft(title: title, body: body, url: URL(string: link)!)
     }
 
     /// The issue's text (GitHub Markdown).
-    func text(whatHappened: String, userTextShortened: Bool, touchRecordingAttached: Bool, frameLimit: Int) -> String {
+    func text(whatHappened: String, userTextShortened: Bool, touchRecordingAttached: Bool, limits: FrameLimits) -> String {
         var lines: [String] = []
         lines.append("### What happened?")
         lines.append("")
@@ -170,13 +195,14 @@ extension ProblemReport {
                 lines.append("- Crashed thread: \(thread)" + (crash.crashedThreadIsMain ? " (main thread)" : ""))
             }
             var shortened = false
-            for (heading, frames) in [("Crashed thread", crash.frames), ("Exception backtrace", crash.exceptionBacktrace)]
+            for (heading, frames, limit) in [("Crashed thread", crash.frames, limits.crashed),
+                                             ("Exception backtrace", crash.exceptionBacktrace, limits.backtrace)]
             where !frames.isEmpty {
                 lines.append("")
                 lines.append("**\(heading)**")
                 lines.append("")
                 lines.append("```text")
-                let shown = frames.prefix(frameLimit)
+                let shown = frames.prefix(limit)
                 for (i, frame) in shown.enumerated() {
                     lines.append(String(i).padding(toLength: 4, withPad: " ", startingAt: 0) + frame.text)
                 }

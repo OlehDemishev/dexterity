@@ -46,7 +46,8 @@ private struct MenuBarIcon: View {
 
     var body: some View {
         Image(systemName: model.status.paused ? "hand.raised.slash" : "hand.tap")
-            .onChange(of: model.status.crashReportPending) {
+            // `initial`: a crash already pending when the icon appears is not missed.
+            .onChange(of: model.status.crashReportPending, initial: true) {
                 guard model.status.crashReportPending else { return }
                 if model.problemReport.isWindowOpen {
                     // The user is writing a report: show the crash in it too.

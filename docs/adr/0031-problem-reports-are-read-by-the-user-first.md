@@ -1,6 +1,6 @@
 # 0031. Problem reports are read by the user first
 
-Status: Proposed, 2026-12-17
+Status: Accepted, 2026-12-17
 
 ## Context
 
@@ -14,7 +14,17 @@ or hide a crash before the user saw it. ADR-0015 promises that nothing is sent b
 the user's confirmation on `mcp`, although other reads are free there. `ui` and `cli` are allowed.
 The rule lives in `Transport.decision(for:)` (`Command.isProblemReport`) and is unit-tested.
 
+What a confirmed `getProblemReport` returns, and so what may leave the Mac over MCP, is exactly:
+the report's fields (Dexterity version and build, macOS version, Mac model and architecture, the
+modules that are on; for a crash the exception, termination and the stacks' image and symbol names),
+the crash's time (`CrashDetails.date`, which `markCrashReportShown` takes back), and the newest touch
+recording's file name, never its folder. The confirmation text lists this. Every string has passed
+`ReportScrubber`; a test encodes the whole result as JSON and finds no private data in it.
+
+`markCrashReportShown(crashDate:)` accepts any date but never moves the mark past "now", so a wrong
+or hostile date cannot hide future crashes.
+
 ## Consequences
 
 A narrow exception to ADR-0016's "mcp may read freely". New commands that return report data must join
-`isProblemReport`.
+`isProblemReport`, and anything added to the result must be listed here and in the confirmation text.

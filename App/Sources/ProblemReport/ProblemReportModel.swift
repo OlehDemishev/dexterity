@@ -5,15 +5,31 @@ import DexterityCore
 /// Nothing is sent from here: "Open GitHub Issue…" opens a prefilled page in the browser, and the user
 /// still presses Submit there.
 final class ProblemReportModel: ObservableObject {
-    @Published private(set) var report: ProblemReport?
+    /// More than the link can ever hold (`IssueDraft.maxURLLength`); a pasted megabyte is cut here, so
+    /// the window never builds drafts from it.
+    static let maxWhatHappenedLength = 4000
+
+    @Published private(set) var report: ProblemReport? { didSet { updateDraft() } }
     /// The newest touch recording, offered for the user to drag into the issue by hand.
-    @Published private(set) var latestTouchRecording: URL?
-    @Published var whatHappened = ""
-    @Published var attachTouchRecording = false
+    @Published private(set) var latestTouchRecording: URL? { didSet { updateDraft() } }
+    @Published var whatHappened = "" {
+        didSet {
+            if whatHappened.count > Self.maxWhatHappenedLength {
+                whatHappened = String(whatHappened.prefix(Self.maxWhatHappenedLength))
+            } else if whatHappened != oldValue {
+                updateDraft()
+            }
+        }
+    }
+    @Published var attachTouchRecording = false { didSet { updateDraft() } }
+    /// The issue exactly as it will be opened: the window shows `draft.body`, the link carries it.
+    /// Built once per change, not on every render.
+    @Published private(set) var draft: IssueDraft?
+
     /// The window was opened by the user from the menu (activate the app) rather than after a crash
     /// (stay quiet: do not take the keyboard from whatever the user is typing in).
     var openedByUser = false
-    /// Set by the window. A crash counts as shown only once the window really shows it.
+    /// Set by the window.
     var isWindowOpen = false
 
     /// Opens the prefilled issue. A seam: nothing else in the app opens it.
@@ -27,39 +43,41 @@ final class ProblemReportModel: ObservableObject {
         self.app = app
     }
 
-    /// The issue exactly as it will be opened: the window shows `draft.body`, the link carries it.
-    var draft: IssueDraft? {
-        report?.issue(whatHappened: whatHappened,
-                      touchRecordingAttached: attachTouchRecording && latestTouchRecording != nil)
+    private func updateDraft() {
+        draft = report?.issue(whatHappened: whatHappened,
+                              touchRecordingAttached: attachTouchRecording && latestTouchRecording != nil)
     }
 
-    /// Reads the report again. A crash in it counts as shown from now on: it is offered once, whether
-    /// the user sends it or not.
+    /// Reads the report again. A crash in it is not marked shown here: only `finish()` does that, when
+    /// the user closes the window or presses a button. If the app quits first, it is offered again.
     func refresh() {
         guard case .problemReport(let fresh, let recording) = app.run(.getProblemReport) else { return }
-        // Keep a crash that is already on screen: once marked shown, the engine no longer returns it.
+        // Keep a crash that is already on screen.
         report = report?.crash != nil && fresh.crash == nil ? report : fresh
-        latestTouchRecording = recording.map { URL(fileURLWithPath: $0) }
+        // The engine gives the file name only; the folder is the store's.
+        latestTouchRecording = recording.map { app.engine.store.recordingsDirectory.appendingPathComponent($0) }
         if latestTouchRecording == nil { attachTouchRecording = false }
-        if let crash = fresh.crash {
-            app.run(.markCrashReportShown(crashDate: crash.date))
-        }
     }
 
     func openIssue() {
         guard let draft else { return }
-        openURL(draft.url)
+        // Finder first, so the browser ends up in front.
         if attachTouchRecording, let latestTouchRecording {
             revealFile(latestTouchRecording)
         }
+        openURL(draft.url)
     }
 
     func revealRecording() {
         if let latestTouchRecording { revealFile(latestTouchRecording) }
     }
 
-    /// Called when the window closes, sent or not: the next report starts empty.
-    func reset() {
+    /// The window closed, sent or not: the crash it showed is never offered again, and the next report
+    /// starts empty.
+    func finish() {
+        if let crash = report?.crash {
+            app.run(.markCrashReportShown(crashDate: crash.date))
+        }
         whatHappened = ""
         attachTouchRecording = false
         report = nil
