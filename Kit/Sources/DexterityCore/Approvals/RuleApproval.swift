@@ -6,10 +6,17 @@ import Foundation
 
 extension Action {
     /// Runs code (`executesCode`) or presses keys: a few key presses can open Terminal and type a command.
+    /// No `default`: a new action does not compile until it says whether it asks.
     public var needsApproval: Bool {
-        if executesCode { return true }
-        if case .sendShortcut = self { return true }
-        return false
+        switch self {
+        case .runShell, .runAppleScript, .sendShortcut:
+            return true
+        case .openURL:
+            return executesCode
+        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
+             .openApp, .snapWindow, .system, .showHUD, .delay:
+            return false
+        }
     }
 }
 
@@ -37,7 +44,10 @@ extension Rule {
 ///
 /// Changing the encoding of anything that already exists would ask the user to approve every such rule
 /// again. If that is ever wanted, bump `version`; new trigger or action cases just add new tags.
-public struct RuleFingerprint: Hashable, Sendable, Codable, CustomStringConvertible {
+///
+/// Not `Codable` on purpose: nothing serializes it yet, and a synthesized decoder would skip the check in
+/// `init?(storedValue:)`. Whoever needs it later decodes a single string through that initializer.
+public struct RuleFingerprint: Hashable, Sendable, CustomStringConvertible {
     public static let version = 1
     static let prefix = "v\(version):"
 

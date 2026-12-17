@@ -657,8 +657,17 @@ done
 PT="$TMP/profiles"
 mkdir -p "$PT"
 NOW="$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' 2030-01-01T00:00:00Z +%s)"
-# make_profile_plist name team group expiry
+# make_profile_plist name team group expiry [app-id] [devices: all|dev|both|false]
+# Keys as in a real Developer ID profile: ProvisionsAllDevices true and no ProvisionedDevices; a development
+# profile has ProvisionedDevices and no ProvisionsAllDevices.
 make_profile_plist() {
+  local devices
+  case "${6:-all}" in
+    all) devices='<key>ProvisionsAllDevices</key><true/>' ;;
+    dev) devices='<key>ProvisionedDevices</key><array><string>00000000-0000000000000000</string></array>' ;;
+    both) devices='<key>ProvisionsAllDevices</key><true/><key>ProvisionedDevices</key><array><string>00000000-0000000000000000</string></array>' ;;
+    false) devices='<key>ProvisionsAllDevices</key><false/>' ;;
+  esac
   cat >"$PT/$1.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -666,10 +675,11 @@ make_profile_plist() {
   <key>Name</key><string>Test profile</string>
   <key>TeamIdentifier</key><array><string>$2</string></array>
   <key>Entitlements</key><dict>
-    <key>com.apple.application-identifier</key><string>$2.app.dexterity</string>
+    <key>com.apple.application-identifier</key><string>${5:-$2.app.dexterity}</string>
     <key>keychain-access-groups</key><array><string>$3</string></array>
   </dict>
   <key>ExpirationDate</key><date>$4</date>
+  $devices
 </dict></plist>
 PLIST
 }
@@ -681,6 +691,12 @@ make_profile_plist othergroup TEAM123456 TEAM123456.app.other 2044-12-12T05:45:3
 make_profile_plist expired TEAM123456 'TEAM123456.*' 2029-12-31T23:59:59Z
 make_profile_plist soon TEAM123456 'TEAM123456.*' 2030-02-15T00:00:00Z
 make_profile_plist edge TEAM123456 'TEAM123456.*' 2030-03-02T00:00:00Z
+make_profile_plist development TEAM123456 'TEAM123456.*' 2044-12-12T05:45:35Z 'TEAM123456.*' dev
+make_profile_plist devandall TEAM123456 'TEAM123456.*' 2044-12-12T05:45:35Z '' both
+make_profile_plist notall TEAM123456 'TEAM123456.*' 2044-12-12T05:45:35Z '' false
+make_profile_plist otherapp TEAM123456 'TEAM123456.*' 2044-12-12T05:45:35Z TEAM123456.app.other
+make_profile_plist otherteamapp TEAM123456 'TEAM123456.*' 2044-12-12T05:45:35Z OTHER65432.app.dexterity
+make_profile_plist wildcardapp TEAM123456 'TEAM123456.*' 2044-12-12T05:45:35Z 'TEAM123456.*'
 sed '/ExpirationDate/d' "$PT/wildcard.plist" >"$PT/nodate.plist"
 
 expect_ok "profile: team wildcard group" check_profile_plist "$PT/wildcard.plist" TEAM123456 "$NOW"
@@ -690,6 +706,12 @@ expect_fail "profile: another team" check_profile_plist "$PT/otherteam.plist" TE
 expect_fail "profile: our group, but issued to another team" check_profile_plist "$PT/mixed.plist" TEAM123456 "$NOW"
 expect_fail "profile: our profile, another team asked" check_profile_plist "$PT/wildcard.plist" OTHER65432 "$NOW"
 expect_fail "profile: another group" check_profile_plist "$PT/othergroup.plist" TEAM123456 "$NOW"
+expect_fail "profile: development, for some Macs only" check_profile_plist "$PT/development.plist" TEAM123456 "$NOW"
+expect_fail "profile: all devices and a device list" check_profile_plist "$PT/devandall.plist" TEAM123456 "$NOW"
+expect_fail "profile: ProvisionsAllDevices false" check_profile_plist "$PT/notall.plist" TEAM123456 "$NOW"
+expect_fail "profile: another app id" check_profile_plist "$PT/otherapp.plist" TEAM123456 "$NOW"
+expect_fail "profile: our app id of another team" check_profile_plist "$PT/otherteamapp.plist" TEAM123456 "$NOW"
+expect_ok "profile: wildcard app id of the team" check_profile_plist "$PT/wildcardapp.plist" TEAM123456 "$NOW"
 expect_fail "profile: expired" check_profile_plist "$PT/expired.plist" TEAM123456 "$NOW"
 expect_fail "profile: no expiry date" check_profile_plist "$PT/nodate.plist" TEAM123456 "$NOW"
 expect_fail "profile: no team" check_profile_plist "$PT/wildcard.plist" "" "$NOW"
@@ -698,8 +720,23 @@ out="$(check_profile_plist "$PT/soon.plist" TEAM123456 "$NOW" 2>&1 >/dev/null)" 
 [[ "$out" == *"warning: the provisioning profile expires on 2030-02-15T00:00:00Z, in 45 days"* ]] || fail "expiry warning, got: $out"
 out="$(check_profile_plist "$PT/edge.plist" TEAM123456 "$NOW" 2>&1 >/dev/null)" || fail "a profile 60 days away passes"
 [[ -z "$out" ]] || fail "no warning at 60 days, got: $out"
-out="$(check_profile_plist "$PT/wildcard.plist" TEAM123456 "$NOW" 2>&1 >/dev/null)"
+out="$(check_profile_plist "$PT/wildcard.plist" TEAM123456 "$NOW" 2>&1 >/dev/null)" || fail "a far-away profile passes"
 [[ -z "$out" ]] || fail "no warning for a profile far away, got: $out"
+
+# plist_array_has on a long array, its first item matching: with `grep -q` behind a pipe under pipefail this
+# could fail (SIGPIPE) on a valid plist.
+{
+  printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>groups</key><array>'
+  printf '<string>TEAM123456.app.dexterity</string>'
+  for i in $(seq 1 5000); do printf '<string>TEAM123456.filler.%s</string>' "$i"; done
+  printf '</array><key>single</key><string>  spaced value  </string></dict></plist>'
+} >"$PT/long.plist"
+for i in 1 2 3 4 5; do expect_ok "plist_array_has: first of a long array ($i)" plist_array_has "$PT/long.plist" :groups TEAM123456.app.dexterity; done
+expect_ok "plist_array_has: last of a long array" plist_array_has "$PT/long.plist" :groups TEAM123456.filler.5000
+expect_fail "plist_array_has: a prefix is not a match" plist_array_has "$PT/long.plist" :groups TEAM123456.app
+expect_fail "plist_array_has: a pattern is not a match" plist_array_has "$PT/long.plist" :groups 'TEAM123456.app.dexterit?'
+expect_ok "plist_array_has: a single value" plist_array_has "$PT/long.plist" :single "spaced value"
+expect_fail "plist_array_has: missing key" plist_array_has "$PT/long.plist" :nope x
 
 # A fake app: /usr/bin/true, signed ad hoc with or without the keychain group, and a CMS-signed profile.
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$PT/key.pem" -out "$PT/cert.pem" -days 1 \
@@ -726,6 +763,9 @@ make_fake_app noprofile "" TEAM123456.app.dexterity
 make_fake_app nogroup "$PT/wildcard.plist" ""
 make_fake_app wronggroup "$PT/wildcard.plist" TEAM123456.app.other
 make_fake_app expiredapp "$PT/expired.plist" TEAM123456.app.dexterity
+make_fake_app devapp "$PT/development.plist" TEAM123456.app.dexterity
+make_fake_app corrupt "" TEAM123456.app.dexterity
+printf 'not a profile' >"$PT/corrupt/Dexterity.app/Contents/embedded.provisionprofile"
 expect_eq "profile_plist decodes a CMS file" \
   "$(profile_plist "$PT/good/Dexterity.app/Contents/embedded.provisionprofile" | plutil -extract Name raw -o - -)" "Test profile"
 expect_fail "profile_plist: not CMS" profile_plist "$PT/wildcard.plist"
@@ -735,7 +775,17 @@ expect_fail "app: not signed with the group" verify_app_profile "$PT/nogroup/Dex
 expect_fail "app: signed with another group" verify_app_profile "$PT/wronggroup/Dexterity.app" TEAM123456 "$NOW"
 expect_fail "app: expired profile" verify_app_profile "$PT/expiredapp/Dexterity.app" TEAM123456 "$NOW"
 expect_fail "app: another team" verify_app_profile "$PT/good/Dexterity.app" OTHER65432 "$NOW"
-[[ -z "$(find "$PT" -name 'Dexterity.app.*.plist')" ]] || fail "verify_app_profile leaves no temp files"
+expect_fail "app: development profile" verify_app_profile "$PT/devapp/Dexterity.app" TEAM123456 "$NOW"
+expect_fail "app: corrupt profile" verify_app_profile "$PT/corrupt/Dexterity.app" TEAM123456 "$NOW"
+expect_ok "app: path with a trailing slash" verify_app_profile "$PT/good/Dexterity.app/" TEAM123456 "$NOW"
+# Temp files go to TMPDIR, outside the app, and are gone on every path, failures included.
+mkdir -p "$PT/tmpdir"
+for app in good noprofile nogroup wronggroup expiredapp devapp corrupt; do
+  ( export TMPDIR="$PT/tmpdir"; verify_app_profile "$PT/$app/Dexterity.app/" TEAM123456 "$NOW" ) >/dev/null 2>&1 || true
+done
+[[ -z "$(ls -A "$PT/tmpdir")" ]] || fail "verify_app_profile left temp files: $(ls -A "$PT/tmpdir")"
+[[ -z "$(find "$PT" -name '*.plist' -path '*Dexterity.app*' -not -path '*/Contents/Info.plist')" ]] \
+  || fail "verify_app_profile wrote into or next to an app: $(find "$PT" -name '*.plist' -path '*Dexterity.app*' -not -path '*/Contents/Info.plist')"
 # shellcheck disable=SC2016
 grep -qF 'verify_app_profile "$APP" "$DEXTERITY_TEAM_ID" || exit 1' "$ROOT/scripts/release.sh" || fail "main must check the profile"
 

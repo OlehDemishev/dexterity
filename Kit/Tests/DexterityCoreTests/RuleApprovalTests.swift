@@ -58,6 +58,27 @@ final class RuleApprovalTests: XCTestCase {
         XCTAssertEqual(rule().fingerprint.value, "v1:d47519ccbfd414099fe4c8eb8d4db84014f26564419c9dd9cf0e129bb7a6c0a3")
     }
 
+    /// Same answers as before the switch became exhaustive: code or key presses ask, nothing else does.
+    func testNeedsApprovalIsExecutesCodeOrKeyPresses() {
+        let all: [Action] = [
+            .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
+            .sendShortcut(combo: cmdT), .openApp(bundleID: "a"), .openURL(url: "https://a"), .openURL(url: "file:///a"),
+            .openURL(url: ""), .runShell(command: "a"), .runAppleScript(source: "a"), .snapWindow(position: .center),
+            .system(command: .missionControl), .showHUD(text: "a"), .delay(seconds: 0),
+        ]
+        for action in all {
+            var isShortcut = false
+            if case .sendShortcut = action { isShortcut = true }
+            XCTAssertEqual(action.needsApproval, action.executesCode || isShortcut, "\(action)")
+        }
+    }
+
+    /// Not Codable: a synthesized decoder would skip the check in `init?(storedValue:)`.
+    func testFingerprintIsNotCodable() {
+        XCTAssertFalse((rule().fingerprint as Any) is Decodable)
+        XCTAssertFalse((rule().fingerprint as Any) is Encodable)
+    }
+
     func testFormat() {
         let value = rule().fingerprint.value
         XCTAssertTrue(value.hasPrefix("v1:"))

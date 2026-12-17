@@ -19,18 +19,17 @@ strings:
 check:
 	./scripts/check.sh
 
-# Without a team (DEXTERITY_TEAM_ID unset) the app is signed to run locally and without the keychain group
-# of rule approvals, which needs a provisioning profile (ADR-0034). Override: make run DEXTERITY_ENTITLEMENTS=…
-ifeq ($(strip $(DEXTERITY_TEAM_ID)),)
-DEXTERITY_ENTITLEMENTS ?= App/Resources/DexterityNoTeam.entitlements
-endif
+# The entitlements follow the team (project.yml): without DEXTERITY_TEAM_ID the app is signed to run locally,
+# without the keychain group of rule approvals, which needs a provisioning profile (ADR-0034). Choose by hand
+# with make run DEXTERITY_ENTITLEMENTS=App/Resources/…  With a team, Xcode makes the development profile and
+# registers this Mac in the team the first time.
 ENTITLEMENTS_SETTING = $(if $(DEXTERITY_ENTITLEMENTS),DEXTERITY_ENTITLEMENTS=$(DEXTERITY_ENTITLEMENTS))
+PROVISIONING_FLAGS = $(if $(strip $(DEXTERITY_TEAM_ID)),-allowProvisioningUpdates -allowProvisioningDeviceRegistration)
 
-# Build and run the app locally (signed with your Apple Development certificate). The keychain group needs a
-# development profile: Xcode makes it, and registers this Mac in your team the first time.
+# Build and run the app locally (signed with your Apple Development certificate)
 run: project
 	xcodebuild -project Dexterity.xcodeproj -scheme Dexterity -configuration Debug -derivedDataPath build/dd \
-	  -allowProvisioningUpdates -allowProvisioningDeviceRegistration $(ENTITLEMENTS_SETTING) build -quiet
+	  $(PROVISIONING_FLAGS) $(ENTITLEMENTS_SETTING) build -quiet
 	open build/dd/Build/Products/Debug/Dexterity.app
 
 release-beta:

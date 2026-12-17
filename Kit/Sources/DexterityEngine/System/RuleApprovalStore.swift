@@ -19,33 +19,54 @@ public struct RuleApprovalStoreError: Error, Equatable, CustomStringConvertible 
 }
 
 /// Approvals in memory. `unreadableReason` set: behaves like a keychain that cannot be read.
+/// Every access, the reason included, goes through one lock, so tests may flip it from any thread.
 final class InMemoryRuleApprovalStore: RuleApprovalStoring {
     private let lock = NSLock()
     private var approved: Set<RuleFingerprint>
-    var unreadableReason: String?
+    private var _unreadableReason: String?
+
+    var unreadableReason: String? {
+        get { lock.lock(); defer { lock.unlock() }; return _unreadableReason }
+        set { lock.lock(); defer { lock.unlock() }; _unreadableReason = newValue }
+    }
 
     init(approved: Set<RuleFingerprint> = [], unreadableReason: String? = nil) {
         self.approved = approved
-        self.unreadableReason = unreadableReason
+        _unreadableReason = unreadableReason
     }
 
     func load() -> RuleApprovals {
         lock.lock(); defer { lock.unlock() }
-        if let unreadableReason { return .unreadable(reason: unreadableReason) }
+        if let reason = _unreadableReason { return .unreadable(reason: reason) }
         return .loaded(approved)
     }
 
     func approve(_ fingerprint: RuleFingerprint) throws {
         lock.lock(); defer { lock.unlock() }
-        if let unreadableReason { throw RuleApprovalStoreError(description: unreadableReason) }
+        if let reason = _unreadableReason { throw RuleApprovalStoreError(description: reason) }
         approved.insert(fingerprint)
     }
 
     func revoke(_ fingerprint: RuleFingerprint) throws {
         lock.lock(); defer { lock.unlock() }
-        if let unreadableReason { throw RuleApprovalStoreError(description: unreadableReason) }
+        if let reason = _unreadableReason { throw RuleApprovalStoreError(description: reason) }
         approved.remove(fingerprint)
     }
+}
+
+/// The three keychain calls the store makes. `.system` calls the real ones; tests pass fakes, so they
+/// check every status and every query without touching the real keychain.
+@_spi(KeychainProbe)
+public struct KeychainCalls {
+    var copyMatching: (_ query: [String: Any], _ result: inout CFTypeRef?) -> OSStatus
+    var add: (_ query: [String: Any]) -> OSStatus
+    var delete: (_ query: [String: Any]) -> OSStatus
+
+    public static let system = KeychainCalls(
+        copyMatching: { query, result in SecItemCopyMatching(query as CFDictionary, &result) },
+        add: { query in SecItemAdd(query as CFDictionary, nil) },
+        delete: { query in SecItemDelete(query as CFDictionary) }
+    )
 }
 
 /// Approvals in the data protection keychain, in the team's access group (ADR-0034): one generic password
@@ -67,33 +88,48 @@ public final class KeychainRuleApprovalStore: RuleApprovalStoring {
     let service: String
     /// nil: this build has no keychain group (unsigned, or signed by another team): nothing can be read.
     public let accessGroup: String?
+    private let calls: KeychainCalls
 
-    public init(service: String = KeychainRuleApprovalStore.service,
-         accessGroup: String? = KeychainRuleApprovalStore.entitledAccessGroup()) {
+    public convenience init(service: String = KeychainRuleApprovalStore.service,
+                            accessGroup: String? = KeychainRuleApprovalStore.entitledAccessGroup()) {
+        self.init(service: service, accessGroup: accessGroup, calls: .system)
+    }
+
+    init(service: String, accessGroup: String?, calls: KeychainCalls) {
         self.service = service
         self.accessGroup = accessGroup
+        self.calls = calls
     }
 
     /// Our keychain group from this process's own signature, e.g. "TEAMID.app.dexterity".
     public static func entitledAccessGroup() -> String? {
         guard let task = SecTaskCreateFromSelf(nil),
-              let value = SecTaskCopyValueForEntitlement(task, "keychain-access-groups" as CFString, nil),
-              let groups = value as? [String]
+              let value = SecTaskCopyValueForEntitlement(task, "keychain-access-groups" as CFString, nil)
         else { return nil }
-        return groups.first { $0.hasSuffix(groupSuffix) }
+        return accessGroup(in: value as? [String] ?? [])
+    }
+
+    /// The first group that is a team prefix followed by ".app.dexterity" (not the suffix alone).
+    static func accessGroup(in groups: [String]) -> String? {
+        groups.first { $0.count > groupSuffix.count && $0.hasSuffix(groupSuffix) }
     }
 
     static let noGroupReason = "This build has no keychain group for rule approvals (not signed by the Dexterity team)."
+    static let unexpectedResultReason = "The keychain answered with something that is not a list of items."
 
     public func load() -> RuleApprovals {
         guard var query = baseQuery() else { return .unreadable(reason: Self.noGroupReason) }
         query[kSecMatchLimit as String] = kSecMatchLimitAll
         query[kSecReturnAttributes as String] = true
         var result: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        let status = calls.copyMatching(query, &result)
         switch status {
         case errSecSuccess:
-            let items = result as? [[String: Any]] ?? []
+            // Anything but a list of attribute dictionaries is a store we cannot read, never an empty one.
+            guard let items = result as? [[String: Any]] else {
+                return .unreadable(reason: Self.unexpectedResultReason)
+            }
+            // An item whose account is not a fingerprint of this version is not an approval: ignored.
             let accounts = items.compactMap { $0[kSecAttrAccount as String] as? String }
             return .loaded(Set(accounts.compactMap(RuleFingerprint.init(storedValue:))))
         case errSecItemNotFound:
@@ -109,7 +145,7 @@ public final class KeychainRuleApprovalStore: RuleApprovalStoring {
         }
         query[kSecValueData as String] = Data(ISO8601DateFormatter().string(from: Date()).utf8)
         query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        let status = SecItemAdd(query as CFDictionary, nil)
+        let status = calls.add(query)
         guard status == errSecSuccess || status == errSecDuplicateItem else {
             throw RuleApprovalStoreError(description: Self.message(status))
         }
@@ -119,7 +155,7 @@ public final class KeychainRuleApprovalStore: RuleApprovalStoring {
         guard let query = baseQuery(account: fingerprint.value) else {
             throw RuleApprovalStoreError(description: Self.noGroupReason)
         }
-        let status = SecItemDelete(query as CFDictionary)
+        let status = calls.delete(query)
         guard status == errSecSuccess || status == errSecItemNotFound else {
             throw RuleApprovalStoreError(description: Self.message(status))
         }

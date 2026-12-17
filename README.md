@@ -227,9 +227,10 @@ edit or commit it.
 Rules that run code or press keys need the user's approval, kept in the keychain group of the team that
 signs the app (ADR-0034). That group needs a provisioning profile. With `DEXTERITY_TEAM_ID` set, `make run`
 lets Xcode make a development profile for your team and, the first time, register this Mac in it. Without a
-team id, `make run` builds without the group. If signing fails for your team, build without the group too:
-`make run DEXTERITY_ENTITLEMENTS=App/Resources/DexterityNoTeam.entitlements`. Such a build runs, but cannot
-keep approvals.
+team id the project leaves the group out, in Xcode and in `make run` alike, and the app is signed to run
+locally. If signing fails for your team, leave the group out by hand:
+`make run DEXTERITY_ENTITLEMENTS=App/Resources/DexterityNoTeam.entitlements`. A build without the group runs,
+but cannot keep approvals.
 
 ### Contributing
 

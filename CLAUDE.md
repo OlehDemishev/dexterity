@@ -18,7 +18,8 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
   Must be green before a PR is opened and before it is merged.
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
   so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`. Xcode makes the development
-  provisioning profile the keychain group needs (ADR-0034). Without a team id it builds without that group.
+  provisioning profile the keychain group needs (ADR-0034). Without a team id, project.yml leaves the group
+  out (any build: Xcode, xcodebuild, make), and make passes no -allowProvisioning… flags.
 - Keychain probe (ADR-0034 proof, never shipped): build with
   `'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEXTERITY_KEYCHAIN_PROBE'`, then run
   `Dexterity.app/Contents/MacOS/Dexterity --keychain-probe roundtrip|store <test-account>`. It exits in
@@ -44,7 +45,8 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
   KeychainProbe.swift       ADR-0034 proof, compiled only with DEXTERITY_KEYCHAIN_PROBE (never in a release)
 App/Resources/*.entitlements  Dexterity: + keychain group $(AppIdentifierPrefix)app.dexterity (needs a profile);
-                            DexterityNoTeam: without it, for builds by another team (DEXTERITY_ENTITLEMENTS)
+                            DexterityNoTeam: without it, chosen when DEVELOPMENT_TEAM is empty (or by hand
+                            with DEXTERITY_ENTITLEMENTS)
 App/Resources/              Info.plist, Localizable.xcstrings (SwiftUI texts), InfoPlist.xcstrings (#41)
 Kit/                        Swift package
   Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
@@ -131,7 +133,8 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 - Rule approvals (ADR-0034) need the `keychain-access-groups` entitlement, which only a provisioning profile
   grants: Xcode makes them with `-allowProvisioningUpdates` (wildcard development profile, 1 year; Developer ID
   profile for app.dexterity, 18 years). macOS checks the profile at every launch: an expired one stops the app
-  from starting, so release.sh refuses an expired profile and warns 60 days ahead. A build signed with the
+  from starting, so release.sh refuses an expired profile, a development profile (ProvisionedDevices) and one
+  for another app id, and warns 60 days ahead. A build signed with the
   group but without a profile is killed at launch (exit 137); unsigned or no-team builds get -34018 and run.
   Every keychain query names the group and `kSecUseDataProtectionKeychain`; tests never touch the real keychain.
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh

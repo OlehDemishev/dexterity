@@ -21,8 +21,10 @@ enum KeychainProbe {
         guard let index = arguments.firstIndex(of: "--keychain-probe") else { return }
         var rest = Array(arguments[(index + 1)...])
         var group = entitledGroup()
+        var explicitGroup: String?
         if let g = rest.firstIndex(of: "--group"), g + 1 < rest.count {
             group = rest[g + 1]
+            explicitGroup = group
             rest.removeSubrange(g...(g + 1))
         }
         guard rest.count >= 2 else {
@@ -52,7 +54,7 @@ enum KeychainProbe {
             let (after, _) = read(account, group)
             report("read-after-delete", after == errSecItemNotFound ? errSecSuccess : after,
                    after == errSecItemNotFound ? " (item gone)" : " (item still there)")
-        case "store": failed = !storeRoundtrip(group)
+        case "store": failed = !storeRoundtrip(explicitGroup)
         default:
             print("unknown operation \(op)")
             exit(2)
@@ -61,8 +63,11 @@ enum KeychainProbe {
     }
 
     /// The engine's real approval store, on the probe service: approve, load, approve again, revoke, load.
-    static func storeRoundtrip(_ group: String?) -> Bool {
-        let store = KeychainRuleApprovalStore(service: service, accessGroup: group)
+    /// Without --group the store finds its group itself (`entitledAccessGroup`), as the app will.
+    static func storeRoundtrip(_ explicitGroup: String?) -> Bool {
+        let store = explicitGroup.map { KeychainRuleApprovalStore(service: service, accessGroup: $0) }
+            ?? KeychainRuleApprovalStore(service: service)
+        print("store group=\(store.accessGroup ?? "<none>")")
         let fingerprint = RuleFingerprint(storedValue: "v1:" + String(repeating: "0", count: 63) + "1")!
         var ok = true
         func step(_ name: String, _ body: () throws -> Void) {
