@@ -30,7 +30,7 @@
     <key>NSAppleEventsUsageDescription</key>
     <string>Dexterity runs the AppleScript actions in your rules.</string>
     <!-- TODO (step 5): CFBundleURLTypes for dexterity:// once the URL transport exists (ADR-0016). -->
-    <!-- Sparkle updates (ADR-0014, ADR-0031). The feed URL comes from DexterityCore's
+    <!-- Sparkle updates (ADR-0014, ADR-0032). The feed URL comes from DexterityCore's
          UpdateConfiguration.feedURL through the updater delegate, so there is no SUFeedURL here. -->
     <!-- From SPARKLE_PUBLIC_ED_KEY in project.yml. Empty: the updater does not start. -->
     <key>SUPublicEDKey</key>

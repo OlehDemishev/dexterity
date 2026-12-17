@@ -7,9 +7,9 @@
 #   ./scripts/release.sh beta --dry-run    every check, archive, export and signature check; stops before
 #                                          notarization, update signing and publishing
 #
-# What it does, in order (ADR-0014, ADR-0031):
+# What it does, in order (ADR-0014, ADR-0032):
 #   1. Refuses to start without SPARKLE_PUBLIC_ED_KEY in project.yml, before building anything.
-#   2. Checks: tools, the commit is on GitHub, the tag is new, gh-pages exists, the Keychain holds the
+#   2. Checks: tools, a clean checkout of a commit that is on main, the tag is new, gh-pages exists, the Keychain holds the
 #      private key that matches the public key, the new build number is above everything in the appcast.
 #   3. ./scripts/check.sh, archive, export with Developer ID, verify every nested Sparkle helper is signed
 #      with Developer ID + hardened runtime.
@@ -146,6 +146,21 @@ check_build_is_newest() {
   done
 }
 
+# A release is built from exactly what is on main: no local edits or new files, and a commit that
+# origin/main contains. Otherwise users would get code nobody reviewed, under a tag that does not match it.
+#   [repository folder]
+check_release_source() {
+  local repo="${1:-.}"
+  if [[ -n "$(git -C "$repo" status --porcelain)" ]]; then
+    echo "error: there are uncommitted or untracked files; a release is built from a clean checkout" >&2
+    return 1
+  fi
+  if ! git -C "$repo" merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+    echo "error: the current commit is not on origin/main; merge it first" >&2
+    return 1
+  fi
+}
+
 xpath() {
   xmllint --xpath "$2" "$1" 2>/dev/null || true
 }
@@ -237,7 +252,7 @@ main() {
     command -v "$tool" >/dev/null || die "$tool not found"
   done
   git fetch --quiet origin
-  [[ -n "$(git branch -r --contains "$COMMIT")" ]] || die "commit $COMMIT is not on GitHub yet: push it first"
+  check_release_source || exit 1
   [[ -z "$(git ls-remote --tags origin "refs/tags/$TAG")" ]] || die "tag $TAG already exists"
   git ls-remote --exit-code --heads origin "$PAGES_BRANCH" >/dev/null \
     || die "branch $PAGES_BRANCH does not exist: do the one-time GitHub Pages setup at the top of $0"

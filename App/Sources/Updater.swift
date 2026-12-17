@@ -4,7 +4,7 @@ import Sparkle
 import SwiftUI
 import DexterityCore
 
-/// Sparkle updates (#9, ADR-0014, ADR-0031). The only file that imports Sparkle; the decisions it relies on
+/// Sparkle updates (#9, ADR-0014, ADR-0032). The only file that imports Sparkle; the decisions it relies on
 /// (channel, feed URL, "may the updater run?") are in DexterityCore's `UpdateConfiguration` and tested there.
 ///
 /// Updating is a UI-only feature: it is not a `Command`, so no url, http or mcp transport can reach it.

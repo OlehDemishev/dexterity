@@ -49,6 +49,35 @@ expect_eq "read_setting missing" "$(read_setting NOPE "$TMP/project.yml")" ""
 sed -i '' "s|SPARKLE_PUBLIC_ED_KEY: \"\"|SPARKLE_PUBLIC_ED_KEY: \"$FAKE_KEY\"|" "$TMP/project.yml"
 expect_eq "read_setting key" "$(read_setting SPARKLE_PUBLIC_ED_KEY "$TMP/project.yml")" "$FAKE_KEY"
 
+# --- check_release_source -----------------------------------------------------------------------------
+# Throwaway repositories in the temp folder; "origin" is a local folder, so there is no network.
+g() { git -C "$TMP/work" -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
+git init --quiet --bare "$TMP/origin.git"
+git init --quiet "$TMP/work"
+g checkout -b main
+echo one >"$TMP/work/file"
+g add file
+g commit -m one
+g remote add origin "$TMP/origin.git"
+g push origin main
+g fetch origin
+expect_ok "a clean commit on main can be released" check_release_source "$TMP/work"
+echo edit >>"$TMP/work/file"
+expect_fail "an uncommitted edit stops the release" check_release_source "$TMP/work"
+g checkout -- file
+touch "$TMP/work/new"
+expect_fail "an untracked file stops the release" check_release_source "$TMP/work"
+rm "$TMP/work/new"
+g checkout -b feature
+echo two >"$TMP/work/file"
+g commit -am two
+expect_fail "a local commit stops the release" check_release_source "$TMP/work"
+g push origin feature
+g fetch origin
+expect_fail "a commit that is only on another branch stops the release" check_release_source "$TMP/work"
+g checkout main
+expect_ok "back on main it works again" check_release_source "$TMP/work"
+
 # --- the repository itself ------------------------------------------------------------------------
 expect_eq "MARKETING_VERSION is readable" "$(read_setting MARKETING_VERSION "$ROOT/project.yml" | grep -cE '^[0-9]+\.[0-9]+\.[0-9]+$')" "1"
 repo_key="$(read_setting SPARKLE_PUBLIC_ED_KEY "$ROOT/project.yml")"

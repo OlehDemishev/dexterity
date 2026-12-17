@@ -17,7 +17,7 @@ settings:
     # Your Apple Developer team id. Set it in your shell: export DEXTERITY_TEAM_ID=XXXXXXXXXX (ADR-0029).
     DEVELOPMENT_TEAM: ${DEXTERITY_TEAM_ID}
     MACOSX_DEPLOYMENT_TARGET: "14.0"
-    # Sparkle EdDSA public key (ADR-0014, ADR-0031): the ONE place it lives; Info.plist reads it as
+    # Sparkle EdDSA public key (ADR-0014, ADR-0032): the ONE place it lives; Info.plist reads it as
     # SUPublicEDKey. It is public and safe to commit. Empty = updates are off and release.sh refuses to
     # publish. The private key stays in the Mac Mini Keychain only (ADR-0028); see scripts/release.sh.
     SPARKLE_PUBLIC_ED_KEY: ""

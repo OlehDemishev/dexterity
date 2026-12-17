@@ -1,10 +1,10 @@
 import Foundation
 
-// Pure update logic (#9, ADR-0014, ADR-0031). Sparkle itself is imported only by the app target;
+// Pure update logic (#9, ADR-0014, ADR-0032). Sparkle itself is imported only by the app target;
 // everything that can be decided without it lives here and is unit-tested.
 
 /// Which releases the user wants. One appcast holds both: stable items carry no channel, beta items
-/// carry `<sparkle:channel>beta</sparkle:channel>` (ADR-0031).
+/// carry `<sparkle:channel>beta</sparkle:channel>` (ADR-0032).
 public enum UpdateChannel: String, CaseIterable, Codable, Hashable, Sendable {
     /// Finished releases only.
     case stable

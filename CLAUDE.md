@@ -36,7 +36,7 @@ Kit/                        Swift package
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording)
     Gestures/               TouchFrame, recognizers, GestureArbiter, TouchRecording (ADR-0005, 0007)
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
-    Updates/                update channel, feed URL, "may the updater run?" (ADR-0031)
+    Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
   Sources/DexterityEngine/  the engine
     Core/Engine.swift       command door, config, modules, firing (ADR-0001)
     Core/Concurrency.swift  InputThread, Atomic (ADR-0006)

@@ -5,7 +5,7 @@ final class UpdateSettingsTests: XCTestCase {
     /// 32 bytes of "A", base64: has the shape of an EdDSA public key, is not one.
     private let fakeKey = Data(repeating: 0x41, count: 32).base64EncodedString()
 
-    // MARK: Channels (ADR-0031)
+    // MARK: Channels (ADR-0032)
 
     func testStableUsersNeverSeeBetaItems() {
         // Sparkle always reads the default channel; stable allows nothing else.

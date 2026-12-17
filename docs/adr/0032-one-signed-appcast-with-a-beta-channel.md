@@ -1,4 +1,4 @@
-# 0031. One signed appcast with a beta channel
+# 0032. One signed appcast with a beta channel
 
 Status: Proposed, 2026-12-17
 
