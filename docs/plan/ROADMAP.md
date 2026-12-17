@@ -15,6 +15,7 @@ All trackpad and Magic Mouse triggers from the spec: taps and clicks 1–5 finge
 edge taps, tip-taps, swipes incl. from edges and diagonals, pinch and rotate, hold, continuous gestures,
 drawn shapes ($1/$P recognizer), touch visualizer, system-gesture conflict detector, device hot-plug,
 fine settings (middle click, three-finger drag toggle, palm rejection, haptic feedback).
+Detailed issues: `step-2.md`.
 
 ## Step 3 — Keyboard
 

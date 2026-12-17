@@ -1,0 +1,70 @@
+# Step 2 — Trackpad, complete: issues
+
+Milestone "Step 2 — Trackpad, complete", label `step-2`. "Needs" = blocked by. Every issue: the criteria below
++ the Definition of done in `CLAUDE.md` (tests, fixtures, six translations, docs). Every new trigger also gets:
+an entry in the rule editor and in trigger recording, a line in `SystemGestureMap` if macOS uses the gesture,
+and recordings of real fingers. A new trigger must not slow down or steal the ones that exist: all fixtures are
+replayed with it armed.
+
+Order: A and B first (everything else stands on them), then C–G one by one, H–K after that. A beta after each
+two or three.
+
+## A. #53 Devices: hot-plug and what a touch carries
+
+- [ ] A Magic Trackpad that connects, sleeps or reconnects works without restarting Dexterity; none left behind.
+- [ ] Each device has its own touch session: two trackpads used at once never mix their fingers.
+- [ ] A frame knows its device (built-in trackpad, Magic Trackpad, Magic Mouse), its size, and each finger's
+      contact size and phase. Recordings keep them; old recordings still load.
+
+## B. #54 Touch visualizer (needs A)
+
+- [ ] A window that draws the fingers live, the zones, and the gesture Dexterity recognized or why it did not.
+- [ ] Reads only while the window is open; nothing is stored (ADR-0015).
+- [ ] "Record touches" can be started there, with the gesture's name, so fixtures are easy to make.
+
+## C. #55 Taps: 1–5 fingers, double taps, corners and edges (needs A)
+
+- [ ] Taps with 1 and 2 fingers that do not fire while pointing, scrolling or clicking.
+- [ ] Double tap. A single tap waits for a second one only if a double-tap rule exists for that finger count.
+- [ ] Corner and edge zones, next to halves and quarters (#19).
+
+## D. #56 Clicks and Force Click (needs A)
+
+- [ ] Physical clicks with 1–5 fingers, with the same zones as taps; a rule decides whether the normal click
+      still happens.
+- [ ] Force Click where the trackpad has it.
+- [ ] Middle click with three fingers, by tap or click, as a ready-made rule that is off at first.
+
+## E. #57 Hold and tip-tap (needs C)
+
+- [ ] N fingers resting for a set time.
+- [ ] Tip-tap: one or more fingers rest, another taps to the left or right of them.
+
+## F. #58 Swipes: diagonals and from the edges (needs A)
+
+- [ ] Four diagonal directions. The four straight ones keep working as before when no diagonal rule exists.
+- [ ] Swipes that begin at an edge.
+
+## G. #59 Rotate (needs A)
+
+- [ ] Rotation left and right with 2–5 fingers, told apart from pinches and swipes.
+
+## H. #60 Continuous gestures (needs F, G)
+
+- [ ] A gesture that acts while it goes on: began, changed, ended (an ADR first: how rules describe it).
+- [ ] First uses: volume, display brightness, switching between windows.
+
+## I. #61 Drawn shapes (needs B)
+
+- [ ] Draw a shape to run a rule ($1/$P recognizer); the user records own shapes; a preview in the editor.
+
+## J. #62 Fine settings (needs C)
+
+- [ ] Palm rejection, haptic feedback when a gesture fires, sensitivity per gesture kind.
+- [ ] Three-finger drag: Dexterity only opens the macOS setting. Switching it from Dexterity would write the
+      user's system settings, which `CLAUDE.md` forbids; that needs an ADR and the owner.
+
+## K. #63 Magic Mouse (needs A, C, F)
+
+- [ ] Taps, swipes and clicks of the Magic Mouse as triggers of their own, separate from the trackpad's.
+- [ ] Needs recordings from a real Magic Mouse. The owner does not have one listed; without it this waits.
