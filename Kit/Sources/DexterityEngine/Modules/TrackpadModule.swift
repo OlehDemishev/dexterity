@@ -210,6 +210,8 @@ final class TrackpadModule: TouchSourceModule {
             if case .resolved(let trigger) = event, let watcher {
                 let fired = context?.fireExplained(trigger) ?? Fired(accepted: false, outcome: .unexplained)
                 watcher.feed.post(watcher.diagnostics.lateTap(trigger, outcome: fired.outcome, device: device))
+            } else if case .expired(let trigger) = event, let watcher {
+                watcher.feed.post(watcher.diagnostics.expiredTap(trigger, device: device))
             } else {
                 handle(event, device: device)
             }
@@ -284,9 +286,9 @@ final class TrackpadModule: TouchSourceModule {
             return
         }
         let context = self.context
-        let events = sessions.processEvents(frame) { trigger in
+        let events = sessions.processEvents(frame, shouldBegin: { trigger in
             context?.beginContinuous(trigger, device: frame.device) ?? false
-        }
+        }, mayWait: { context?.mayWaitForDoubleTap($0) ?? false })
         for event in events {
             handle(event, device: frame.device)
         }
@@ -297,7 +299,7 @@ final class TrackpadModule: TouchSourceModule {
     private func handleWatched(_ frame: TouchFrame, watcher: (diagnostics: TouchDiagnostics, feed: TouchObserving)) {
         let context = self.context
         var real = TouchDiagnostics.Real()
-        let events = sessions.processEvents(frame) { trigger in
+        let events = sessions.processEvents(frame, shouldBegin: { trigger in
             let fired = context?.beginContinuousExplained(trigger, device: frame.device)
                 ?? Fired(accepted: false, outcome: .unexplained)
             if fired.accepted {
@@ -306,7 +308,7 @@ final class TrackpadModule: TouchSourceModule {
                 real.refused = (trigger, fired.outcome)
             }
             return fired.accepted
-        }
+        }, mayWait: { context?.mayWaitForDoubleTap($0) ?? false })
         for event in events {
             switch event {
             case .fired(let trigger):
@@ -316,6 +318,8 @@ final class TrackpadModule: TouchSourceModule {
                 // The tap of the touch before, that waited for a second one (#55).
                 let fired = context?.fireExplained(trigger) ?? Fired(accepted: false, outcome: .unexplained)
                 real.late = (trigger, fired.outcome)
+            case .expired(let trigger):
+                real.expired = trigger
             case .waiting:
                 real.waiting = true
                 handle(event, device: frame.device)
@@ -338,6 +342,8 @@ final class TrackpadModule: TouchSourceModule {
             context?.fire(trigger)
         case .waiting(_, let token, let after):
             scheduleWait(device: device, token: token, after: after)
+        case .expired:
+            break  // a tap that waited ended without firing
         case .began:
             break  // `beginContinuous` already took it
         case .changed(_, let progress):

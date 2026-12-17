@@ -24,6 +24,8 @@ final class TapModuleTests: XCTestCase {
     private var input: InputThread!
     private var context: ModuleContext!
     private let fired = Atomic<[Trigger]>([])
+    /// What the engine answers when a tap would wait (paused, asleep, another app: no).
+    private let mayWait = Atomic(true)
     private var folder: URL!
     /// Short, so the tests that let a wait run out stay fast.
     private let interval = 0.05
@@ -39,12 +41,14 @@ final class TapModuleTests: XCTestCase {
         input.startAndWait()
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let fired = self.fired
+        let mayWait = self.mayWait
         context = ModuleContext(
             inputThread: input,
             settings: ModuleSettings(),
             hidRemaps: HIDRemapController(markerURL: folder.appendingPathComponent("marker"), hidutil: NoHIDUtil(),
                                           currentBoot: { nil }),
             fire: { trigger, _ in fired.set(fired.value + [trigger]); return true },
+            mayWaitForDoubleTap: { _ in mayWait.value },
             statusChanged: { }
         )
     }
@@ -188,6 +192,34 @@ final class TapModuleTests: XCTestCase {
         }
     }
 
+    /// Review of #55, item 3: while the engine says no (paused, asleep), a tap never waits: it is decided at
+    /// the lift, so nothing can fire after the condition ended.
+    func testNoTimerWhileTheEngineSaysNo() {
+        start([.trackpadTap(fingers: 2), .trackpadDoubleTap(fingers: 2)])
+        mayWait.set(false)
+        tap(2, at: 0)
+        settle()
+        XCTAssertEqual(timers(), 0)
+        XCTAssertEqual(fired.value, [.trackpadTap(fingers: 2)], "at the lift; the engine refuses it while paused")
+        mayWait.set(true)
+        waitOut()
+        XCTAssertEqual(fired.value, [.trackpadTap(fingers: 2)], "nothing later")
+    }
+
+    /// Review of #55, item 4: with the touch visualizer open, a wait that ends with nothing gets a verdict.
+    func testAnExpiredWaitTellsTheVisualizer() {
+        start([.trackpadDoubleTap(fingers: 2)])
+        let feed = CollectingFeed()
+        module.setTouchObserver(feed)
+        settle()
+        tap(2, at: 0)
+        settle()
+        XCTAssertEqual(timers(), 1)
+        waitOut()
+        XCTAssertEqual(fired.value, [])
+        XCTAssertEqual(feed.updates.value.last?.latest?.verdict, .noSecondTap(.trackpadTap(fingers: 2)))
+    }
+
     func testAnotherDeviceKeepsItsWait() {
         start([.trackpadTap(fingers: 2), .trackpadDoubleTap(fingers: 2)], devices: [10, 20])
         tap(2, on: 10, at: 0)
@@ -219,6 +251,56 @@ final class TapWaitEngineTests: XCTestCase {
         h.tearDown()
         h = nil
         super.tearDown()
+    }
+
+    private func saveRule(_ trigger: Trigger, onlyIn apps: [String] = []) {
+        XCTAssertEqual(h.engine.execute(.upsertRule(rule: Rule(name: "double", trigger: trigger, onlyInApps: apps,
+                                                               actions: [.hideFrontApp])), from: .ui), .ok)
+    }
+
+    private var context: ModuleContext { h.trackpad.context! }
+
+    /// Review of #55, item 3: no tap begins to wait while paused, asleep, with the screens asleep or another
+    /// user in front; the flag is set before the drop is asked for; it ends with the condition.
+    func testNoTapWaitsWhilePausedOrAsleep() {
+        saveRule(.trackpadDoubleTap(fingers: 2))
+        let double = Trigger.trackpadDoubleTap(fingers: 2)
+        XCTAssertTrue(context.mayWaitForDoubleTap(double))
+        XCTAssertEqual(h.engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        XCTAssertFalse(context.mayWaitForDoubleTap(double), "paused")
+        XCTAssertEqual(h.engine.execute(.setPaused(paused: false), from: .ui), .ok)
+        XCTAssertTrue(context.mayWaitForDoubleTap(double))
+        let center = NSWorkspace.shared.notificationCenter
+        for (start, end) in [(NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification),
+                             (NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification),
+                             (NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.sessionDidBecomeActiveNotification)] {
+            center.post(name: start, object: nil)
+            XCTAssertFalse(context.mayWaitForDoubleTap(double), start.rawValue)
+            center.post(name: end, object: nil)
+            XCTAssertTrue(context.mayWaitForDoubleTap(double), end.rawValue)
+        }
+        // Two conditions at once: the first to end leaves the other in force.
+        center.post(name: NSWorkspace.willSleepNotification, object: nil)
+        center.post(name: NSWorkspace.screensDidSleepNotification, object: nil)
+        center.post(name: NSWorkspace.didWakeNotification, object: nil)
+        XCTAssertFalse(context.mayWaitForDoubleTap(double), "the screens still sleep")
+        center.post(name: NSWorkspace.screensDidWakeNotification, object: nil)
+        XCTAssertTrue(context.mayWaitForDoubleTap(double))
+        XCTAssertEqual(h.trackpad.mayWaitAtDrop, Array(repeating: false, count: h.trackpad.mayWaitAtDrop.count))
+        XCTAssertEqual(h.trackpad.mayWaitAtDrop.count, 6, "pause, three conditions, then sleep and screens again")
+    }
+
+    /// Review of #55, item 7: a double-tap rule limited to one app makes taps wait only in that app.
+    func testATapWaitsOnlyWhereADoubleTapRuleApplies() {
+        saveRule(.trackpadDoubleTap(fingers: 2, zone: .upper), onlyIn: ["a.app"])
+        h.engine.frontApp.bundleID.set("a.app")
+        XCTAssertTrue(context.mayWaitForDoubleTap(.trackpadDoubleTap(fingers: 2, zone: .topLeft)), "its zone's chain")
+        XCTAssertTrue(context.mayWaitForDoubleTap(.trackpadDoubleTap(fingers: 2, zone: .leftEdgeUpper)))
+        XCTAssertFalse(context.mayWaitForDoubleTap(.trackpadDoubleTap(fingers: 2, zone: .bottomLeft)), "another zone")
+        h.engine.frontApp.bundleID.set("b.app")
+        XCTAssertFalse(context.mayWaitForDoubleTap(.trackpadDoubleTap(fingers: 2, zone: .topLeft)), "another app")
+        h.engine.frontApp.bundleID.set(nil)
+        XCTAssertFalse(context.mayWaitForDoubleTap(.trackpadDoubleTap(fingers: 2, zone: .topLeft)))
     }
 
     func testPauseAndSleepDropWaitingTaps() {

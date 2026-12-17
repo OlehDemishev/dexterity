@@ -313,6 +313,70 @@ final class DoubleTapTests: XCTestCase {
         XCTAssertEqual(fired(a, tap(2, from: 0) + held), [double2])
     }
 
+    /// Review of #55, item 5: a stale first frame (GestureArbiter rule 5) that lands within the interval
+    /// after a waiting tap must not make a touch seconds later its second tap.
+    func testAStaleFirstFrameDoesNotMakeALaterTouchTheSecondTap() {
+        let a = arbiter([tap2, double2])
+        _ = events(a, tap(2, from: 0))
+        // Its first frame carries a stale time, just after the lift; the next one is the real start, 5 s later.
+        let touches = fingers(2, at: 0.4, 0.5)
+        var list = a.processEvents(TouchFrame(timestamp: 0.1, touches: touches, pressed: false))
+        XCTAssertEqual(list, [], "in time, by its stale clock: it may be the second tap")
+        list = a.processEvents(TouchFrame(timestamp: 5, touches: touches, pressed: false))
+        XCTAssertEqual(list, [.resolved(tap2)], "rule 5 starts it over: far too late, the first tap fires as it was")
+        list = a.processEvents(TouchFrame(timestamp: 5.03, touches: touches, pressed: false))
+            + a.processEvents(TouchFrame(timestamp: 5.06, touches: []))
+        guard case .waiting(tap2, _, _)? = list.last else { return XCTFail("a first tap of its own: \(list)") }
+    }
+
+    /// A stale first frame of a real second tap that does come in time stays its second tap.
+    func testAStaleFirstFrameOfASecondTapInTime() {
+        let a = arbiter([tap2, double2])
+        _ = events(a, tap(2, from: 10))
+        let touches = fingers(2, at: 0.4, 0.5)
+        var list = a.processEvents(TouchFrame(timestamp: 8, touches: touches, pressed: false))  // stale: before the lift
+        list += a.processEvents(TouchFrame(timestamp: 10.2, touches: touches, pressed: false))
+        list += a.processEvents(TouchFrame(timestamp: 10.25, touches: []))
+        XCTAssertEqual(list, [.resolved(tap2), .waiting(tap2, token: 2, after: settings.doubleTapInterval + GestureArbiter.waitSlack)],
+                       "a stale time before the lift is never in time: the first fires, the second waits on its own")
+        let b = arbiter([tap2, double2])
+        _ = events(b, tap(2, from: 10))
+        list = b.processEvents(TouchFrame(timestamp: 10.1, touches: touches, pressed: false))
+        list += b.processEvents(TouchFrame(timestamp: 11.2, touches: touches, pressed: false))  // 1.1 s later: rule 5
+        XCTAssertEqual(list, [.resolved(tap2)])
+    }
+
+    /// Review of #55, item 3: whoever runs the arbiter may say no to a wait (paused, asleep, another app).
+    /// The tap is then decided at once, as if no double-tap rule existed.
+    func testNoWaitWhenTheEngineSaysNo() {
+        let a = arbiter([tap2, double2])
+        var asked: [Trigger] = []
+        let list = tap(2, from: 0).flatMap { a.processEvents($0, mayWait: { asked.append($0); return false }) }
+        XCTAssertEqual(list, [.fired(tap2)])
+        XCTAssertEqual(asked, [double2], "asked once, with the double tap it could become")
+        XCTAssertNil(a.waitingToken)
+        let only = arbiter([double2])
+        XCTAssertEqual(tap(2, from: 0).flatMap { only.processEvents($0, mayWait: { _ in false }) }, [],
+                       "no single-tap rule: nothing fires")
+    }
+
+    /// Review of #55, item 4: with only a double-tap rule, a tap that waited and got no second tap ends as
+    /// `.expired`, from the timer and from a next touch that is no second tap; a tap elsewhere fires nothing.
+    func testOnlyADoubleTapRuleEndsAWaitAsExpired() {
+        let zoned = Trigger.trackpadDoubleTap(fingers: 2, zone: .upper)
+        let a = arbiter([zoned])
+        _ = events(a, tap(2, at: 0.4, 0.8, from: 0))
+        let token = try! XCTUnwrap(a.waitingToken)
+        XCTAssertEqual(a.expireWaitingTap(token: token), [.expired(.trackpadTap(fingers: 2, zone: .upper))])
+        _ = events(a, tap(2, at: 0.4, 0.8, from: 1))
+        XCTAssertEqual(events(a, tap(3, at: 0.4, 0.8, from: 1.15)), [.expired(.trackpadTap(fingers: 2, zone: .upper))],
+                       "the next touch is no second tap")
+        XCTAssertEqual(events(a, tap(2, at: 0.4, 0.3, from: 2)), [], "outside the zone: no rule uses a single tap, nothing fires")
+        // With a single-tap rule for the count, taps fire in every zone, as 3-5 finger taps always did.
+        let b = arbiter([zoned, .trackpadTap(fingers: 2, zone: .upper)])
+        XCTAssertEqual(events(b, tap(2, at: 0.4, 0.3, from: 0)), [.fired(.trackpadTap(fingers: 2, zone: .lower))])
+    }
+
     func testTheIntervalOnBothSides() {
         let gap = settings.doubleTapInterval
         // The first lift is at 0.06; the second tap lands `gap` ± 10 ms later.
@@ -808,6 +872,38 @@ final class TapVisualizerTests: XCTestCase {
         let fired = d.observe(live(3.26, []), real: TouchDiagnostics.Real(fired: (double, .ran(rule: "Zoom"))))
         XCTAssertEqual(fired.latest, SessionVerdict(session: 5, fingers: 2, verdict: .handled(double, .ran(rule: "Zoom"))))
         XCTAssertEqual(d.lateTap(tap, outcome: .ran(rule: "Copy"), device: 7).latest?.session, 5, "the first touch never fires late")
+    }
+
+    /// Review of #55, item 4 (a): a tap that waited and got no second tap gets a verdict in its own place,
+    /// and its entry goes.
+    func testAWaitThatEndsWithNothingSaysSo() {
+        let d = diagnostics([.trackpadDoubleTap(fingers: 2, zone: .upper)])
+        let tap = Trigger.trackpadTap(fingers: 2, zone: .topLeft)
+        _ = d.observe(live(0, [(0.4, 0.8), (0.45, 0.8)]), real: .none)
+        XCTAssertNil(d.observe(live(0.06, []), real: TouchDiagnostics.Real(waiting: true)).latest)
+        let update = d.expiredTap(tap, device: 7)
+        XCTAssertEqual(update.latest, SessionVerdict(session: 1, fingers: 2, verdict: .noSecondTap(tap)))
+        XCTAssertEqual(update.latest?.verdict.headline,
+                       "2-finger tap on the top left quarter: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.")
+        XCTAssertEqual(update.latest?.verdict.trigger, tap)
+        // The entry is gone: a late report changes nothing.
+        XCTAssertEqual(d.lateTap(tap, outcome: .ran(rule: "x"), device: 7).latest?.verdict, .noSecondTap(tap))
+        // Ended by the next touch.
+        _ = d.observe(live(1, [(0.4, 0.8), (0.45, 0.8)]), real: .none)
+        _ = d.observe(live(1.06, []), real: TouchDiagnostics.Real(waiting: true))
+        let next = d.observe(live(1.2, [(0.4, 0.8), (0.45, 0.8), (0.5, 0.8)]), real: TouchDiagnostics.Real(expired: tap))
+        XCTAssertEqual(next.latest, SessionVerdict(session: 2, fingers: 2, verdict: .noSecondTap(tap)))
+    }
+
+    /// Review of #55, item 4 (b): with no rule for a single one-finger tap (only a double-tap one), a
+    /// one-finger tap is ordinary tap to click: no verdict. With a single one, it gets one.
+    func testOneFingerTapsGetNoVerdictWithoutASingleTapRule() {
+        let frames = [live(0, [(0.5, 0.3)]), live(0.03, [(0.5, 0.3)]), live(0.06, [])]
+        let onlyDouble = diagnostics([.trackpadDoubleTap(fingers: 1, zone: .topLeftCorner)])
+        XCTAssertNil(frames.map { onlyDouble.observe($0, real: .none) }.last?.latest)
+        let single = diagnostics([.trackpadTap(fingers: 1, zone: .topLeftCorner)])
+        XCTAssertEqual(frames.map { single.observe($0, real: .none) }.last?.latest?.verdict,
+                       .unarmed(.trackpadTap(fingers: 1, zone: .bottomRight), nil))
     }
 
     func testBorderZonesAreDrawnOnlyWhenARuleUsesThem() {

@@ -78,9 +78,10 @@ public final class TouchSessions {
     }
 
     /// Feeds a frame to its device's session; `shouldBegin` as in `GestureArbiter.processEvents`.
-    public func processEvents(_ frame: TouchFrame, shouldBegin: (Trigger) -> Bool) -> [GestureEvent] {
-        guard let id = frame.device else { return unnamed.processEvents(frame, shouldBegin: shouldBegin) }
-        return arbiters[id]?.processEvents(frame, shouldBegin: shouldBegin) ?? []
+    public func processEvents(_ frame: TouchFrame, shouldBegin: (Trigger) -> Bool,
+                              mayWait: (Trigger) -> Bool = { _ in true }) -> [GestureEvent] {
+        guard let id = frame.device else { return unnamed.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait) }
+        return arbiters[id]?.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait) ?? []
     }
 
     /// The wait `token` of a device's session is over (GestureArbiter rule 9): its waiting tap fires unless

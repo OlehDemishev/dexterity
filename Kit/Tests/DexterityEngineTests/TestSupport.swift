@@ -122,7 +122,13 @@ final class FakeTrackpadModule: FakeModule, TouchSourceModule {
     func restartDevices() { restartCount += 1 }
     /// How often the engine dropped the taps waiting for a second one (#55).
     private(set) var dropWaitingTapsCount = 0
-    func dropWaitingTaps() { dropWaitingTapsCount += 1 }
+    /// At each drop: whether a 2-finger tap could have begun to wait right then. The engine must already
+    /// say no, or a tap could begin to wait just after the drop (#55 review).
+    private(set) var mayWaitAtDrop: [Bool] = []
+    func dropWaitingTaps() {
+        dropWaitingTapsCount += 1
+        mayWaitAtDrop.append(context?.mayWaitForDoubleTap(.trackpadDoubleTap(fingers: 2)) ?? false)
+    }
 
     /// Whether the engine asked for the recordable set to be armed (#5).
     private(set) var recordingTriggers = false

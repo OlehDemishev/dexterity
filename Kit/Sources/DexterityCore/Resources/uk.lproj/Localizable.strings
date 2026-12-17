@@ -26,6 +26,8 @@
 	<string>%1$@: спрацювало правило «%2$@».</string>
 	<key>%@ copy</key>
 	<string>%@ копія</string>
+	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
+	<string>%@: Dexterity чекав на другий дотик, але його не було, а одиночний дотик не використовує жодне правило.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
 	<string>%@: розпізнано, але Dexterity на паузі, тому жодне правило не спрацювало.</string>
 	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>

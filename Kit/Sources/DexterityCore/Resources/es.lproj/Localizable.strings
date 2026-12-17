@@ -26,6 +26,8 @@
 	<string>%1$@: se ejecutó la regla «%2$@».</string>
 	<key>%@ copy</key>
 	<string>%@ copia</string>
+	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
+	<string>%@: Dexterity esperó un segundo toque, pero no llegó, y ninguna regla usa este toque solo.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
 	<string>%@: reconocido, pero Dexterity está en pausa, así que no se ejecutó ninguna regla.</string>
 	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>

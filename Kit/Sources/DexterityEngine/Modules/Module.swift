@@ -57,6 +57,7 @@ public final class ModuleContext {
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?
+    private let doubleTapWaitHandler: (Trigger) -> Bool
 
     /// What the engine does with a continuous gesture (ADR-0036). Input thread.
     struct ContinuousHandler {
@@ -80,9 +81,11 @@ public final class ModuleContext {
         fire: @escaping (Trigger, Bool) -> Bool,
         continuous: ContinuousHandler = .none,
         explained: ExplainedHandler? = nil,
+        mayWaitForDoubleTap: @escaping (Trigger) -> Bool = { _ in true },
         statusChanged: @escaping () -> Void
     ) {
         self.explainedHandler = explained
+        self.doubleTapWaitHandler = mayWaitForDoubleTap
         self.inputThread = inputThread
         self.settings = settings
         self.hidRemaps = hidRemaps
@@ -126,6 +129,13 @@ public final class ModuleContext {
         if let explainedHandler { return explainedHandler.begin(trigger, device) }
         let accepted = continuousHandler.begin(trigger, device)
         return Fired(accepted: accepted, outcome: accepted ? .ran(rule: "") : .unexplained)
+    }
+
+    /// Whether a tap may wait to become this double tap (GestureArbiter rule 9, #55): no while paused, asleep
+    /// or another user is in front, or when no double-tap rule applies in the app in front. Input thread;
+    /// reads snapshots, returns fast.
+    public func mayWaitForDoubleTap(_ trigger: Trigger) -> Bool {
+        doubleTapWaitHandler(trigger)
     }
 
     /// Ask the engine to republish status (device count changed etc.).

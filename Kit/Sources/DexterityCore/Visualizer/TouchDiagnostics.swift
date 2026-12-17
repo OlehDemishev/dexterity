@@ -60,13 +60,16 @@ public final class TouchDiagnostics {
         public var waiting = false
         /// A tap of the touch before, that had waited, fired as a single tap after all (`GestureEvent.resolved`).
         public var late: (trigger: Trigger, outcome: FireOutcome)?
+        /// A tap of the touch before, that had waited, ended without firing (`GestureEvent.expired`).
+        public var expired: Trigger?
 
         public init(fired: (trigger: Trigger, outcome: FireOutcome)? = nil, refused: (trigger: Trigger, outcome: FireOutcome)? = nil,
-                    waiting: Bool = false, late: (trigger: Trigger, outcome: FireOutcome)? = nil) {
+                    waiting: Bool = false, late: (trigger: Trigger, outcome: FireOutcome)? = nil, expired: Trigger? = nil) {
             self.fired = fired
             self.refused = refused
             self.waiting = waiting
             self.late = late
+            self.expired = expired
         }
 
         public static let none = Real()
@@ -94,6 +97,9 @@ public final class TouchDiagnostics {
     private var waitingSessions: [Int: (number: Int, fingers: Int)] = [:]
     /// Draw the corner and edge zones: a rule uses them (#55).
     public private(set) var borderZones = false
+    /// A rule uses a single one-finger tap. Without one, a one-finger tap the check recognizes is ordinary
+    /// pointing (a click by tap to click) and gets no verdict, even where a double-tap rule armed it (#55).
+    private var singleOneFingerTap = false
     /// The number of the last touch session; numbers never repeat (see the type's notes).
     public private(set) var sessionCount: Int
     private var latest: SessionVerdict?
@@ -110,6 +116,7 @@ public final class TouchDiagnostics {
     public func configure(realTriggers: Set<Trigger>, settings: GestureSettings) {
         armed = Set(realTriggers.compactMap(GestureKind.init))
         borderZones = realTriggers.contains { $0.tapZone?.precision == .border }
+        singleOneFingerTap = realTriggers.contains { if case .trackpadTap(1, _) = $0 { return true }; return false }
         let checked = Self.checkedTriggers(for: realTriggers)
         guard settings != self.settings || checked != self.checked else { return }
         self.settings = settings
@@ -154,9 +161,10 @@ public final class TouchDiagnostics {
         }
         if let refused = real.refused { session.refused = refused }
         // The tap of a touch before, that waited for a second one, fired after all: its verdict, in its place.
-        if let late = real.late, let earlier = waitingSessions.removeValue(forKey: key) {
-            let verdict = late.outcome == .noRule ? TouchVerdict.unarmed(late.trigger, nil) : .handled(late.trigger, late.outcome)
-            latest = SessionVerdict(session: earlier.number, fingers: earlier.fingers, verdict: verdict)
+        if let late = real.late {
+            waitEnded(late.trigger, outcome: late.outcome, key: key)
+        } else if let expired = real.expired {
+            waitEnded(expired, outcome: nil, key: key)
         }
         if let fired = real.fired, case .trackpadDoubleTap = fired.trigger {
             waitingSessions[key] = nil
@@ -169,7 +177,7 @@ public final class TouchDiagnostics {
             for event in checked {
                 switch event {
                 case .fired(let trigger), .began(let trigger): session.checked = trigger
-                case .changed, .ended, .waiting, .resolved: continue
+                case .changed, .ended, .waiting, .resolved, .expired: continue
                 }
             }
         }
@@ -195,11 +203,31 @@ public final class TouchDiagnostics {
     /// the engine did. Returns the update to show: the latest frame of no fingers, with the tap's verdict in
     /// the place of its own touch session.
     public func lateTap(_ trigger: Trigger, outcome: FireOutcome, device: Int?) -> TouchVisualizerUpdate {
-        let key = device ?? Self.unnamed
-        if let earlier = waitingSessions.removeValue(forKey: key) {
-            let verdict = outcome == .noRule ? TouchVerdict.unarmed(trigger, nil) : .handled(trigger, outcome)
-            latest = SessionVerdict(session: earlier.number, fingers: earlier.fingers, verdict: verdict)
+        waitEnded(trigger, outcome: outcome, device: device)
+    }
+
+    /// A tap that waited for a second one ended without firing when its wait ran out: no rule uses a single
+    /// tap with its fingers (`GestureEvent.expired`). The update to show, as `lateTap`.
+    public func expiredTap(_ trigger: Trigger, device: Int?) -> TouchVisualizerUpdate {
+        waitEnded(trigger, outcome: nil, device: device)
+    }
+
+    /// The verdict of the touch whose tap waited, in its own place: what the engine did with the single tap,
+    /// or (no outcome) that no second tap came. Clears the waiting entry.
+    private func waitEnded(_ trigger: Trigger, outcome: FireOutcome?, key: Int) {
+        guard let earlier = waitingSessions.removeValue(forKey: key) else { return }
+        let verdict: TouchVerdict
+        switch outcome {
+        case nil: verdict = .noSecondTap(trigger)
+        case .noRule?: verdict = .unarmed(trigger, nil)
+        case let outcome?: verdict = .handled(trigger, outcome)
         }
+        latest = SessionVerdict(session: earlier.number, fingers: earlier.fingers, verdict: verdict)
+    }
+
+    private func waitEnded(_ trigger: Trigger, outcome: FireOutcome?, device: Int?) -> TouchVisualizerUpdate {
+        let key = device ?? Self.unnamed
+        waitEnded(trigger, outcome: outcome, key: key)
         let session = sessions[key]
         return TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: [], device: device),
                                      device: check.device(device), session: session?.number ?? sessionCount,
@@ -230,7 +258,11 @@ public final class TouchDiagnostics {
     /// At the lift, when the real session fired nothing. Nil for ordinary pointing: nothing to say.
     private func verdict(of session: Session, device: Int?) -> TouchVerdict? {
         if let refused = session.refused { return .handled(refused.trigger, refused.outcome) }
-        if let checked = session.checked { return .unarmed(checked, nil) }
+        if let checked = session.checked {
+            // A one-finger tap and no rule for it alone: tap to click, ordinary pointing (see `singleOneFingerTap`).
+            if case .trackpadTap(1, _) = checked, !singleOneFingerTap { return nil }
+            return .unarmed(checked, nil)
+        }
         let misses = session.interrupted ? [] : check.recognizers(of: device).compactMap { recognizer -> RecognizerMiss? in
             guard let kind = recognizer.kind, let miss = recognizer.miss else { return nil }
             return RecognizerMiss(kind: kind, miss: miss)
