@@ -25,7 +25,8 @@ The owner wants the slide to change the brightness the Mac changes, not to talk 
 with evidence that it answers F14 and F15. Dexterity does not query or control the app; it only looks
 whether it runs.
 
-**Pressing.** Key codes 107 (F14, down) and 113 (F15, up), key down and up, no modifiers, posted like a
+**Pressing.** Key codes 107 (F14, down) and 113 (F15, up), key down and up, no modifiers but the Fn flag
+these keys carry on a keyboard (a hot key for F15 does not answer an F15 without it), posted like a
 rule's shortcut (`KeySender.press`, carrying `syntheticEventMarker`), from the levels queue, never from the
 input thread. Posting keys needs Accessibility: without it the level is unavailable and the indicator and
 Settings say "Dexterity needs the Accessibility permission to press the brightness keys."

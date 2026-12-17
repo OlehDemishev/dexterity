@@ -28,7 +28,9 @@ Done: on a Mac whose display macOS cannot adjust (a Mac mini with a monitor), th
 F15 while BetterDisplay runs, 16 presses for the full slide. No percentage of our own is shown, since the level cannot be read there.
 Settings name the app. A display macOS can adjust works as before (ADR-0038, proposed).
 Checked: check.sh, CI, Gemini's review (five findings, two fixed), tests with fakes only.
-Left: whether BetterDisplay answers keys pressed by another app, and how large its step is, on the real monitor.
+The first try did nothing: keys went out without the Fn flag a real F14 carries, and hot keys compare it. Fixed for every key Dexterity
+presses, so shortcuts in rules with function keys and arrows now match too.
+Left: the second try with BetterDisplay on the real monitor, and how large its step is.
 
 ## 2026-12-17 — Touch Visualizer (#54, branch `issue/54-touch-visualizer`)
 

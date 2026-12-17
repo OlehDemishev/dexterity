@@ -75,6 +75,19 @@ final class FakeBrightnessLevels: SystemLevelAccess {
     }
 }
 
+/// The keys as a real keyboard sends them. Events are made, never posted.
+final class KeyOwnFlagsTests: XCTestCase {
+    func testFunctionKeysAndArrowsCarryTheirOwnFlags() {
+        for key in [BrightnessKey.down, .up] {
+            XCTAssertEqual(KeySender.ownFlags(of: key.keyCode), .maskSecondaryFn, "BetterDisplay's hot key needs Fn")
+        }
+        XCTAssertEqual(KeySender.ownFlags(of: 96), .maskSecondaryFn, "F5")
+        XCTAssertEqual(KeySender.ownFlags(of: 123), [.maskSecondaryFn, .maskNumericPad], "left arrow")
+        XCTAssertEqual(KeySender.ownFlags(of: 0), [], "A")
+        XCTAssertEqual(KeySender.ownFlags(of: 36), [], "Return")
+    }
+}
+
 /// `SystemBrightness` alone: the three ways and the keys.
 final class SystemBrightnessTests: XCTestCase {
     private let mac = FakeBrightnessMac()

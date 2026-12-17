@@ -139,7 +139,8 @@ update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed,
    Problem reports go into a public issue: only the fields listed in `ProblemReport`, every string
    through `ReportScrubber`, and the privacy tests in `ProblemReportTests` must keep passing.
 7. **Secrets (ADR-0028).** No keys, certificates, tokens or passwords in the repo or in CI. Ever.
-8. **Synthetic events** carry `syntheticEventMarker`, or the tap will catch them.
+8. **Synthetic events** carry `syntheticEventMarker`, or the tap will catch them. Press keys only through
+   `KeySender`: it adds the flags a key has on a real keyboard (Fn for F14), or other apps' hot keys stay silent.
 9. **Tests are not negotiable.** Never delete, skip or weaken a test to make CI green.
 10. **Translations (ADR-0013).** Every user-visible text goes through a catalog: `Loc.string`/`Loc.format`
    in the Kit, `Text("…")`/`String(localized:)` in the app, with a comment for translators. Whole
