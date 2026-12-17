@@ -19,7 +19,7 @@ enum WindowManager {
             displays = currentDisplays()
         }
         guard let pid = frontPID else {
-            NSLog("Dexterity: snap window: no front app")
+            dexLog("Dexterity: snap window: no front app")
             return
         }
         if pid == ProcessInfo.processInfo.processIdentifier {
@@ -27,14 +27,14 @@ enum WindowManager {
             return
         }
         guard AXIsProcessTrusted() else {
-            NSLog("Dexterity: snap window: Accessibility permission is missing")
+            dexLog("Dexterity: snap window: Accessibility permission is missing")
             return
         }
         let app = AXUIElementCreateApplication(pid)
         AXHelpers.setTimeout(app)
         let (focused, error) = AXHelpers.copyElement(app, kAXFocusedWindowAttribute)
         guard let window = focused else {
-            NSLog(error == .noValue
+            dexLog(error == .noValue
                 ? "Dexterity: snap window: the front app has no focused window"
                 : "Dexterity: snap window: reading the focused window failed: AX error \(error.rawValue)")
             return
@@ -45,16 +45,16 @@ enum WindowManager {
         // app did not answer, stop: guessing could move the window to another display.
         let (current, frameError) = AXHelpers.frame(of: window)
         if current == nil {
-            NSLog("Dexterity: snap window: reading the window frame failed: AX error \(frameError.rawValue)")
+            dexLog("Dexterity: snap window: reading the window frame failed: AX error \(frameError.rawValue)")
             if AXHelpers.isFatal(frameError) { return }
         }
         guard let target = SnapGeometry.targetFrame(for: position, window: current, displays: displays) else {
-            NSLog("Dexterity: snap window: no display")
+            dexLog("Dexterity: snap window: no display")
             return
         }
         let result = AXHelpers.setFrame(target, of: window)
         if result != .success {
-            NSLog("Dexterity: snap window: setting the frame failed: AX error \(result.rawValue)")
+            dexLog("Dexterity: snap window: setting the frame failed: AX error \(result.rawValue)")
         }
     }
 
@@ -70,13 +70,13 @@ enum WindowManager {
     /// Dexterity's own key window, with AppKit: AX would make Dexterity query its own main thread.
     private static func snapOwnWindow(to position: SnapPosition) {
         guard let window = NSApp.keyWindow, window.isVisible, !window.styleMask.contains(.fullScreen) else {
-            NSLog("Dexterity: snap window: no Dexterity window can be moved")
+            dexLog("Dexterity: snap window: no Dexterity window can be moved")
             return
         }
         let displays = currentDisplays()
         let current = SnapGeometry.axRect(fromCocoa: window.frame, primaryHeight: displays.primaryHeight)
         guard var target = SnapGeometry.targetFrame(for: position, window: current, displays: displays) else {
-            NSLog("Dexterity: snap window: no display")
+            dexLog("Dexterity: snap window: no display")
             return
         }
         // A window that cannot be resized only moves, as AX would leave its size alone.

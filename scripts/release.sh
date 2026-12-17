@@ -281,6 +281,11 @@ prepare_appcast() {
   set_key_args "$key" || return 1
   rm -rf "$stage" && mkdir -p "$stage" || return 1
   if [[ -f "$current" ]]; then
+    # The published feed must carry our own signature. generate_appcast signs the whole new feed, items it
+    # keeps included, so an item someone changed on gh-pages (a beta moved to stable, another file) would
+    # otherwise come out signed with our key.
+    "$bin/sign_update" "${KEY_ARGS[@]}" --verify "$current" >&2 \
+      || { echo "error: the published appcast does not verify with our key: it was changed outside release.sh" >&2; return 1; }
     # Without the current feed the new one would lose every older item.
     cp "$current" "$stage/$APPCAST_NAME" || return 1
   fi

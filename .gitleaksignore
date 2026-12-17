@@ -1,0 +1,4 @@
+# False positives of `gitleaks git --log-opts="--all"` (docs/SECURITY-AUDIT.md). Real secrets are never listed here: rotate them.
+# SPARKLE_PUBLIC_ED_KEY in project.yml is the Sparkle EdDSA PUBLIC key (ADR-0032): public by design.
+4cb265c20b3232497fc1655823c47682d2cebab5:project.yml:generic-api-key:23
+project.yml:generic-api-key:23

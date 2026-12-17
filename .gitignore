@@ -12,3 +12,7 @@ DerivedData/
 *.p12
 *.cer
 *.mobileprovision
+.env.*
+*.pem
+*.p8
+*.keychain-db

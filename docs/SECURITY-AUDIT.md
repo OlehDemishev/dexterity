@@ -1,0 +1,159 @@
+# Security audit before the first public beta
+
+Part of #11. Date: 2026-12-17. Base: `origin/main` at `31024a4`, branch `chore/security-audit`.
+Method: the shared pre-release checklist (items 1–40, written for web apps, so many are n/a here),
+then a review of the risks that matter for a non-sandboxed menu bar app with Accessibility, judged from
+the code and from the signed Release build of the same day's dry run (`build/release/export/Dexterity.app`,
+inspected read-only, never launched). Found problems were fixed in this branch with tests where possible.
+
+Severity: **High** = exploitable by a remote party or a web page; **Medium** = a local program or a file
+can make Dexterity do something the user did not ask for; **Low** = needs access that already gives
+the same power, or is latent (the transport that could reach it does not exist yet); **Info** = hardening.
+
+## Findings
+
+| # | Severity | Finding | Where | Status |
+|---|---|---|---|---|
+| F1 | Medium | A design-level issue in how the config folder is trusted. Details go to the owner first; they will be added here once a decision is made. | `Kit/Sources/DexterityEngine/Core/ConfigFolderStore.swift`, ADR-0004 | **Open, owner's decision** |
+| F2 | Medium | Log lines were built as `NSLog("… \(text)")`, so text from a rules file (a bundle id, a key name, a link, an AppleScript error) became NSLog's *format*. A `%@`/`%s` in it reads random memory: a crash when the rule fires, or memory contents in the system log. | 26 calls in `Kit/Sources/DexterityEngine` | **Fixed**: `dexLog(_:)` (`Kit/Sources/DexterityEngine/Core/Log.swift:7`) logs with a fixed `"%@"`; a test fails on any `NSLog` whose format is not a literal or contains interpolation (`SecurityAttackEngineTests.testNoNSLogUsesTextAsItsFormat`) |
+| F3 | Low | `activeProfile` in config.json became a path unchecked: `"../../x"` or `"/x"` read and wrote `<name>.json` outside `rules/` (defaults are written when the file is missing). | `ConfigFolderStore.swift:54`, `:66`, `:81` | **Fixed**: `RuleFile.isValidProfileName` (`Kit/Sources/DexterityCore/Model/Config.swift:199`); an invalid name falls back to `default` with a message that does not repeat the value; `ruleFileURL` never leaves `rules/` |
+| F4 | Low (latent) | `openURL` counted as "no code", but `file:` opens `.app`/`.command` files and other schemes (`ssh:`, app schemes) hand text to other programs. Through http (`run` ≤ ceiling) this would have been code execution, against ADR-0016's "http never runs code". | `Kit/Sources/DexterityCore/Model/Actions.swift:53` | **Fixed**: only `http`, `https` and `mailto` links are "no code"; anything else is `executesCode` (execute risk, "runs code" warning in the editor) |
+| F5 | Low | `release.sh` built the new appcast on top of the one on gh-pages without checking its signature, and `generate_appcast` re-signs everything it keeps. Whoever can push to gh-pages could move a beta into the stable channel, and the next release would sign that. | `scripts/release.sh:287` | **Fixed**: the published feed must verify with our key before anything is built on it; `appcast_smoke_test.sh` tampers a feed and expects the refusal |
+| F6 | Low | Quitting Dexterity never stopped the engine, so `hidutil` remaps (keyboard module option `hidRemaps`) stayed active after Quit until logout. | `App/Sources/AppModel.swift:59` | **Fixed** for Quit (engine stops on `willTerminate`). **Open** after a crash or kill: see D5 |
+| F7 | Low | A key press that matched no rule was kept out of the status only because the keyboard module passes `reportUnmatched: false`; the engine itself would have shown it. | `Kit/Sources/DexterityEngine/Core/Engine.swift:428` | **Fixed**: the engine never reports an unmatched keyboard trigger, whatever the module asks (test) |
+| F8 | Info | "Turn display off" ran `pmset` through `zsh -lc`, so the user's shell profile and PATH decided which `pmset` ran. | `Kit/Sources/DexterityEngine/Actions/ActionExecutor.swift:141` | **Fixed**: `/usr/bin/pmset` directly, no shell |
+| F9 | Info | gitleaks flags the Sparkle **public** key in `project.yml:23`; `.gitignore` missed `.env.*`, `*.pem`, `*.p8`, `*.keychain-db`. | `.gitleaksignore`, `.gitignore` | **Fixed** (false positive recorded; patterns added) |
+
+Owner's decisions and recommendations that are not fixed here:
+
+| # | What | Why it matters | Recommendation |
+|---|---|---|---|
+| D1 | F1 | See above. | Decide before the first public beta, or accept and document it. |
+| D2 | `listRules` (read) returns every rule with its shell commands, AppleScript and HUD text. ADR-0016 lets MCP read freely and HTTP allows reads; ADR-0033 already protects the same kind of text in unreadable rules. | Scripts can hold tokens and paths; over MCP they leave the Mac. Latent: no MCP or HTTP transport exists today. | Before MCP/HTTP ship: confirm on MCP and deny on HTTP for rule bodies that contain code or text, or return rules with script text removed. Needs an ADR. |
+| D3 | HTTP may `runActions` of `run` risk and `upsertRule` of `modify` risk. A sequence of `sendShortcut` actions types arbitrary text (into Terminal, for example), which is code execution in effect. | Latent: no HTTP transport yet. | When HTTP is built: deny `runActions` on HTTP (saved rules only), or count `sendShortcut` sequences as `execute`. Needs an ADR amendment to 0016. |
+| D4 | `runRule` ignores `enabled`: a switched-off rule still runs from a link (if `allowExternalRun`), MCP or CLI. | The user may switch a rule off to stop it. | Refuse disabled rules on url/http/mcp, or say in the UI that "off" only stops the trigger. |
+| D5 | `hidutil` remaps survive a crash or `kill -9` until logout; on the next launch they are cleared only if the config still has remaps. | A remap the user removed meanwhile keeps working until logout. | Write a marker when remaps are applied; on start, clear them if the marker exists and no remaps are configured. |
+| D6 | Config files are read whole (`Data(contentsOf:)`) with no size limit. Nesting is limited by Foundation (tested with 200 000 levels: the file is treated as broken, no crash). | A multi-gigabyte file in the folder would use that much memory. Same-user only. | Cap files (for example 10 MB) and treat bigger ones as broken. |
+| D7 | Sparkle's `Downloader.xpc` and `Installer.xpc` ship although the app is not sandboxed. | Less code is less attack surface; Sparkle documents removing them for non-sandboxed apps. All 7 published Sparkle advisories are fixed in 2.11.0 (see item 22). | Optional: strip the XPC services in the build. |
+| D8 | The Sparkle EdDSA private key exists only in the Mac Mini Keychain, without an offline backup or a rotation plan. | Losing it means users must download the next version by hand (ADR-0032). A leak lets anyone sign updates. | Owner: decide on an encrypted offline backup and write the rotation steps (item 37). |
+| D9 | External review (item 40). | Self-audit does not replace it. | Before 1.0, or before MCP/HTTP transports ship. |
+
+## Checklist (`~/Projects/SECURITY-CHECKLIST.md`)
+
+| # | Item | Status | Where / evidence | Fixed / left |
+|---|---|---|---|---|
+| 1 | No secrets in the client bundle | OK | Release binary and Info.plist checked with `strings`/`plutil`: only the Sparkle public key (`project.yml:23`, `Info.plist` `SUPublicEDKey`) and the public team id | — |
+| 2 | Passwords hashed | n/a | No accounts, no passwords | — |
+| 3 | Sessions | n/a | No server, no sessions | — |
+| 4 | Validate every input | partial | Lenient decoding with defaults (ADR-0004), unreadable rules skipped and kept (ADR-0030), crash logs cut at 2 MB (`CrashLog.swift:39`), profile names now validated (F3) | Fixed F3. Left: no size cap on config files (D6) |
+| 5 | Parameterized queries | n/a | No database. Analogue checked: nothing from files is spliced into a shell; `hidutil` JSON is built from integers (`KeyCombo.swift:73`); `pmset` now without a shell (F8); shell actions run exactly what the user wrote | — |
+| 6 | XSS | n/a | No web UI. Analogues: Sparkle release notes without JavaScript (`Info.plist:45`); problem-report Markdown cannot be broken by crash-log text (test) | — |
+| 7 | CSRF | n/a | No web server. Analogue: the `dexterity://` scheme is not registered yet (`Info.plist:31`); its policy allows only `runRule` of rules with `allowExternalRun` (test) | — |
+| 8 | HTTPS and headers | n/a | No server. The update feed must be HTTPS (`UpdateSettings.swift:102`); GitHub Pages has `https_enforced: true`, plain HTTP redirects (checked) | — |
+| 9 | CORS | n/a | No server | — |
+| 10 | Rate limits | n/a | No login, no server | — |
+| 11 | Roles / guarded routes | OK | Transports are the roles: `Transport.decision(for:)` (`Command.swift:142`), `mayRun` (`:175`). An exhaustive test runs every `Command` case on every transport; a new case does not compile until it is added (`SecurityAuditTests`) | F4 fixed risk honesty for links |
+| 12 | IDOR / tenants | n/a | One local user | — |
+| 13 | File uploads | n/a | No uploads. Files read: own config folder and own crash logs, both treated as hostile (tests). Importers (ADR-0018) are not built yet | — |
+| 14 | Money | n/a | Free app, no payments | — |
+| 15 | Production mode | OK | Release build: hardened runtime, no `get-task-allow`, no library-validation exception; Debug-only paths are `#if DEBUG` (updater off, no login item) | — |
+| 16 | Mass assignment / field leaks | partial | Commands are typed enums; status carries names and flags only (ADR-0015, 0030) | Left: `listRules` returns script text (D2) |
+| 17 | Webhooks / OAuth | n/a | None | — |
+| 18 | SSRF / open redirect | OK | The app fetches only the fixed feed (`UpdateSettings.swift:77`) and opens only the fixed new-issue link (`ProblemReport.swift:89`); `openURL` actions are the user's own | — |
+| 19 | AI / LLM | n/a | No AI in the app. The MCP transport is not built; its policy (confirm everything but plain reads) is tested | D2, D3 before it ships |
+| 20 | Encrypting sensitive fields | n/a | No credentials or tokens stored; rules are plain JSON in `~/Library` (folder `0700`) | — |
+| 21 | Logs | OK | No key press, rule body or path of a key event is logged; only status lines. Log format injection fixed (F2). AppleScript errors are logged and may quote the user's own script | F2, F7 fixed |
+| 22 | Dependency audit | OK | Only dependency: Sparkle `exactVersion: 2.11.0` (`project.yml:35`), the latest release. GitHub lists 7 advisories (GHSA-rw5q-p75w-q253, -gcjm-h3jh-p2vc, -3x7w-j75x-ppq5, -4v99-qgq9-6pxp, -gmj2-gq3j-vqmj, -hg88-v3cw-3qrh, -g3hp-f6mg-559v): all fixed in ≤ 2.11.0; the package-update one is also off by `SUAllowsPackageUpdates = false` | D7 optional |
+| 23 | Docker images | n/a | No containers | — |
+| 24 | Secrets in git history | OK | `gitleaks git --log-opts="--all" --redact`, all 20 commits on every ref incl. `gh-pages`: 1 finding, the Sparkle public key (false positive, `.gitleaksignore`); `gitleaks dir .` clean | — |
+| 25 | `.gitignore` | OK | `.env`, `.env.*`, `*.p12`, `*.pem`, `*.p8`, `*.cer`, `*.mobileprovision`, `*.keychain-db`; no env-based config, so no `.env.example` | Patterns added |
+| 26 | Tokens in Keychain | n/a | The app keeps no tokens; release secrets are in the Mac Mini Keychain (ADR-0028) | — |
+| 27 | HTTPS only, deep links | OK | No ATS exceptions in `Info.plist`; feed HTTPS-only; no URL scheme registered yet | — |
+| 28 | Permissions, no debug in Release | OK | Accessibility only, requested at runtime; `NSAppleEventsUsageDescription` set (`Info.plist:30`); entitlements: sandbox off (needed for event taps and MultitouchSupport), `automation.apple-events` only | — |
+| 29 | No secrets in the binary | OK | See item 1 | — |
+| 30 | DB / S3 / Redis closed | n/a | No servers; the appcast is a static file on GitHub Pages | — |
+| 31 | TLS | OK | GitHub Pages certificate, `https_enforced: true`, HTTP → HTTPS 301 (checked) | — |
+| 32 | Production secrets | partial | Sparkle private key and notary password in the Mac Mini Keychain; the app is signed with Apple's cloud-managed Developer ID key; CI has no secrets (ADR-0028) | Left: backup and rotation plan (D8) |
+| 33 | Backups | n/a | No server data. Local config backups: 20 per file in `backups/` | — |
+| 34 | Monitoring | n/a | No server; crash reports by consent (ADR-0015) | — |
+| 35 | Mail (SPF/DKIM) | n/a | The app sends no mail | — |
+| 36 | Server updates | n/a | No servers. CI: GitHub-hosted runner, `permissions: contents: read`, `checkout` pinned by SHA, `persist-credentials: false`, `pull_request` (not `pull_request_target`) | — |
+| 37 | Incident response plan | partial | Draft below | Owner to confirm |
+| 38 | GDPR / privacy | partial | Nothing is collected or sent automatically; problem reports are read by the user and opened as public GitHub issues by the user (ADR-0015, 0031) | Left: a short privacy statement for users (README, not part of this branch) |
+| 39 | Self-audit attack | OK | Section below; repeated by tests on every `check.sh` | — |
+| 40 | External pentest | no | Not done | D9, owner |
+
+## Self-audit attack
+
+Everything marked *test* runs on every `./scripts/check.sh` and in CI.
+
+**Command door** (*test*: `Kit/Tests/DexterityCoreTests/SecurityAuditTests.swift`). Today only the UI calls
+`Engine.execute` (`from: .ui` in `App/Sources/AppModel.swift`); no URL scheme, socket, HTTP or MCP listener
+exists in the code or in the built app's Info.plist, so nothing outside the app can send a command or change
+its rights. For the transports to come, every `Command` case (an exhaustive switch makes new cases fail to
+compile until listed) was run through every transport: links may only ask `runRule`; HTTP never gets
+`execute`, trigger recording, problem reports or unreadable rules and never "confirm"s (nobody to ask);
+MCP needs a yes for everything but plain reads; only running or saving code is `execute`. That found F4.
+Updates and the update channel are not commands (ADR-0032), so no transport can reach them. Open: D2, D3, D4.
+
+**Hostile and changed config files** (*test*: `Kit/Tests/DexterityEngineTests/SecurityAttackEngineTests.swift`
+plus the existing `ConfigFolderStoreTests`, `UnreadableRule*Tests`).
+- Profile names `../../x`, an absolute path, `..`: nothing is read or written outside the config folder (F3).
+- 200 000 levels of nesting in config.json and a rules file: no crash; both are moved to `backups/` and the defaults load.
+- A rules file with a shell rule and a `file:` link rule: neither runs from HTTP or a link; ad-hoc shell,
+  AppleScript and `file:` actions are refused on HTTP.
+- Unknown actions, zones, malformed app filters: the rule is skipped and never run, kept on save (existing tests, ADR-0030).
+- Symlinks: writes are atomic renames, so a symlinked config file is replaced, not followed; reads follow it.
+  The folder belongs to the user, so this gives no one more than they had.
+- File permissions: `~/Library` is `0700`, so the config, backups and touch recordings are not readable by other users.
+- Shell and AppleScript actions: they run as written, with the user's rights and Dexterity's permissions; the
+  editor warns "runs code" (now also for non-web links). Nothing from a key event or a file is interpolated into them.
+- Changed on disk while running: the folder is watched and reloaded (ADR-0004). See F1.
+
+**Keyboard privacy** (*test*). Searched every `NSLog`, `print`, `os_log`, `Logger`, file write and the status:
+no unmatched key press is stored, logged or shown in any build. The key tap passes unmatched keys on and reports
+nothing; trigger recording hands the combo only to the editor's callback; `lastEvent` shows only matched rules.
+The engine now enforces this itself (F7). Touch recordings hold finger positions only and are written only
+when the user starts one; problem reports carry only the recording's file name.
+
+**Problem reports** (*test*: `SecurityAuditTests.testAHostileCrashLogCannotChangeTheIssuesLayout` plus the
+33 existing `ProblemReportTests`). A planted `.ips` with headings, HTML, links, mentions, backticks and line
+breaks in every allowed field cannot add headings or close the code blocks; links from the file are cut as
+paths. Only the fields listed in `ProblemReport` are read; every string passes `ReportScrubber` (user, full
+and computer names, paths, UUIDs, e-mail addresses); the link is built only from the shown text, percent-encoded,
+to the fixed GitHub URL, and opens only when the user clicks.
+
+**Updates** (*test*: `scripts/tests/appcast_smoke_test.sh`, `release_test.sh`). Feed is HTTPS and hard-coded;
+`SURequireSignedFeed`, `SURequireFeedBundleIdentifier`, `SUVerifyUpdateBeforeExtraction` on, packages off,
+JavaScript off, no system profile (built app's Info.plist checked). `release.sh`: no secret ever appears in
+arguments or output (Keychain account names and a notary profile only); builds only a clean commit that is on
+`origin/main`, so a hostile branch name never reaches a command; the tag comes from a validated `x.y.z`;
+hostile appcast versions that are not numbers stop the release; the new item's channel, URL, size and
+signature are checked before publishing; stable needs a person typing the version. F5 fixed the one gap.
+Temp files: everything goes to `build/release`, wiped at start.
+
+**The built app** (read-only). `codesign -dvvv`: Developer ID of team 365835Q3S6, hardened runtime
+(`flags=0x10000(runtime)`), secure timestamp on the app, Sparkle.framework, Autoupdate, Updater.app and both
+XPC services; entitlements only `app-sandbox=false` and `automation.apple-events`; no `get-task-allow`, no
+`disable-library-validation`, no `allow-dyld-environment-variables`. `codesign --verify --deep --strict`
+passes. `spctl` rejects it as "Unnotarized Developer ID", as expected for a dry run (the real release
+notarizes, staples and checks `spctl` before publishing). No debug strings or dev URLs found.
+
+**Private framework, synthetic events, event tap.** MultitouchSupport is opened by absolute path under
+`/System/Library/PrivateFrameworks` (SIP-protected, passes library validation), symbols checked for nil.
+Posted key events carry `syntheticEventMarker`, so the tap ignores them. The tap callback never blocks
+(atomic snapshots, actions queued); if the input thread stalls, macOS disables the tap and keys flow normally,
+so the keyboard cannot be locked. Note: a rule bound to a plain key swallows that key everywhere it applies
+(the editor warns). `hidutil` remaps: F6, D5.
+
+**Secrets and dependencies.** Item 24 and item 22.
+
+## Incident response (draft for the owner)
+
+- **Sparkle private key leaked or lost**: stop releasing; generate a new key on the Mac Mini; ship the next
+  version as a Developer ID-signed, notarized disk image that users install by hand (a key change cannot go
+  through Sparkle with `SUVerifyUpdateBeforeExtraction`, ADR-0032); announce it in the README and a pinned issue.
+- **GitHub account or gh-pages compromised**: revoke tokens and sessions, check `gh-pages` history; the app
+  refuses unsigned or tampered feeds, and `release.sh` now refuses to build on a tampered one.
+- **Apple account or Developer ID compromised**: ask Apple to revoke the certificate; publish a notice.
+- **Vulnerability report**: handle privately (GitHub security advisories), fix, release a beta, then disclose.

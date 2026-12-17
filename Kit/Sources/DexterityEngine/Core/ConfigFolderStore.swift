@@ -52,10 +52,19 @@ public final class ConfigFolderStore {
     }
 
     public func loadSettings() -> AppSettings {
-        read(configURL, default: AppSettings())
+        var settings = read(configURL, default: AppSettings())
+        // The profile name becomes a path: one like "../x" or "/x" would read and write files outside
+        // rules/. The name itself is not repeated, it is text from the file (ADR-0015).
+        if !RuleFile.isValidProfileName(settings.activeProfile) {
+            errors.append("config.json: activeProfile is not a valid profile name, so “\(RuleFile.defaultProfile)” is used. "
+                + "A name has no /, \\ or :, does not start with a dot and is at most \(RuleFile.maxProfileNameLength) characters.")
+            settings.activeProfile = RuleFile.defaultProfile
+        }
+        return settings
     }
 
-    public func loadRules(profile: String) -> RuleFile {
+    public func loadRules(profile requested: String) -> RuleFile {
+        let profile = RuleFile.isValidProfileName(requested) ? requested : RuleFile.defaultProfile
         let fallback = profile == "default" ? RuleFile.defaultRules : RuleFile(profile: profile, rules: [])
         var file = read(ruleFileURL(profile), default: fallback)
         // The file's name says which profile it is. A copied file may still carry another profile's name
@@ -68,8 +77,10 @@ public final class ConfigFolderStore {
         read(modulesDirectory.appendingPathComponent("\(id).json"), default: ModuleSettings())
     }
 
+    /// Always inside rules/: a name that is not valid (`RuleFile.isValidProfileName`) gives the default file.
     public func ruleFileURL(_ profile: String) -> URL {
-        rulesDirectory.appendingPathComponent("\(profile).json")
+        let name = RuleFile.isValidProfileName(profile) ? profile : RuleFile.defaultProfile
+        return rulesDirectory.appendingPathComponent("\(name).json")
     }
 
     // MARK: - Save

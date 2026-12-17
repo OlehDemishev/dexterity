@@ -28,7 +28,7 @@ final class ActionExecutor {
                     continue
                 }
                 guard let handler = self.handlers.first(where: { $0.handles(action) }) else {
-                    NSLog("Dexterity: no handler for action \(action.title)")
+                    dexLog("Dexterity: no handler for action \(action.title)")
                     continue
                 }
                 handler.perform(action)
@@ -68,7 +68,7 @@ final class AppActionHandler: ActionHandler {
                 if let url = workspace.urlForApplication(withBundleIdentifier: bundleID) {
                     workspace.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
                 } else {
-                    NSLog("Dexterity: app \(bundleID) not found")
+                    dexLog("Dexterity: app \(bundleID) not found")
                 }
             case .openURL(let string):
                 if let url = URL(string: string) { workspace.open(url) }
@@ -112,7 +112,7 @@ final class ScriptActionHandler: ActionHandler {
             onMain {
                 var error: NSDictionary?
                 _ = NSAppleScript(source: source)?.executeAndReturnError(&error)
-                if let error { NSLog("Dexterity: AppleScript error: \(error)") }
+                if let error { dexLog("Dexterity: AppleScript error: \(error)") }
             }
         default:
             break
@@ -137,7 +137,8 @@ final class SystemActionHandler: ActionHandler {
         case .lockScreen:
             KeySender.send(KeyCombo(key: "q", modifiers: [.ctrl, .cmd]))
         case .sleepDisplay:
-            Shell.run("pmset displaysleepnow")
+            // The system tool itself, not through a login shell: the user's shell profile and PATH play no part.
+            Shell.runTool("/usr/bin/pmset", arguments: ["displaysleepnow"])
         }
     }
 }
@@ -167,7 +168,7 @@ final class HUDActionHandler: ActionHandler {
 enum KeySender {
     static func send(_ combo: KeyCombo) {
         guard let code = KeyCodes.code(for: combo.key) else {
-            NSLog("Dexterity: unknown key \(combo.key)")
+            dexLog("Dexterity: unknown key \(combo.key)")
             return
         }
         let source = CGEventSource(stateID: .hidSystemState)
@@ -183,14 +184,20 @@ enum KeySender {
 }
 
 enum Shell {
+    /// The user's own command from a rule, in their login shell.
     static func run(_ command: String) {
+        runTool("/bin/zsh", arguments: ["-lc", command])
+    }
+
+    /// Starts `path` with `arguments` as they are: no shell parses them.
+    static func runTool(_ path: String, arguments: [String]) {
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/zsh")
-        process.arguments = ["-lc", command]
+        process.executableURL = URL(fileURLWithPath: path)
+        process.arguments = arguments
         do {
             try process.run()
         } catch {
-            NSLog("Dexterity: shell command failed: \(error)")
+            dexLog("Dexterity: \((path as NSString).lastPathComponent) failed: \(error)")
         }
     }
 }

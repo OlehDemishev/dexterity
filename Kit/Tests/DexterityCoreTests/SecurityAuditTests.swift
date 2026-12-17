@@ -1,0 +1,166 @@
+import XCTest
+@testable import DexterityCore
+
+/// The self-audit attack of the pre-release security pass (#11, docs/SECURITY-AUDIT.md), as tests so it
+/// repeats on every run: every command on every transport, links that run code, profile names that leave
+/// rules/, and a hostile crash log trying to break out of the public issue's layout.
+final class SecurityAuditTests: XCTestCase {
+    private let tap = Trigger.trackpadTap(fingers: 4)
+
+    /// One or more samples of EVERY command case, with and without code. The switch has no `default`:
+    /// a new case does not compile until it is added here, and then every policy test below covers it.
+    private var everyCommand: [Command] {
+        let plain = Rule(name: "plain", trigger: tap, actions: [.hideFrontApp])
+        let code = Rule(name: "code", trigger: tap, actions: [.runShell(command: "true")])
+        let link = Rule(name: "link", trigger: tap, actions: [.openURL(url: "file:///Applications/Calculator.app")])
+        let samples: [Command] = [
+            .getStatus, .listRules, .listModules, .listSystemGestures,
+            .runRule(name: "plain"),
+            .runActions(actions: [.hideFrontApp]),
+            .runActions(actions: [.runShell(command: "true")]),
+            .runActions(actions: [.runAppleScript(source: "beep")]),
+            .runActions(actions: [.openURL(url: "file:///tmp/x.command")]),
+            .runActions(actions: [.openURL(url: "https://example.com")]),
+            .upsertRule(rule: plain), .upsertRule(rule: code), .upsertRule(rule: link),
+            .deleteRule(id: UUID()), .setRuleEnabled(id: UUID(), enabled: true),
+            .setModuleEnabled(moduleID: "keyboard", enabled: false),
+            .updateGestureSettings(settings: GestureSettings()),
+            .setPaused(paused: true), .reloadConfig,
+            .startTouchRecording(label: nil), .stopTouchRecording,
+            .setLaunchAtLogin(enabled: true),
+            .startTriggerRecording, .cancelTriggerRecording,
+            .getProblemReport, .markCrashReportShown(crashDate: Date()),
+            .listUnreadableRules,
+            .deleteUnreadableRule(id: UnreadableRuleID(position: 0, contentHash: String(repeating: "0", count: 64)))
+        ]
+        for command in samples {
+            switch command {
+            case .getStatus, .listRules, .listModules, .listSystemGestures, .runRule, .runActions, .upsertRule,
+                 .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings, .setPaused, .reloadConfig,
+                 .startTouchRecording, .stopTouchRecording, .setLaunchAtLogin, .startTriggerRecording,
+                 .cancelTriggerRecording, .getProblemReport, .markCrashReportShown, .listUnreadableRules,
+                 .deleteUnreadableRule:
+                break
+            }
+        }
+        return samples
+    }
+
+    // MARK: - Command door (ADR-0003, 0016, 0031, 0033)
+
+    func testALinkMayOnlyAskToRunASavedRule() {
+        for command in everyCommand {
+            let expected: Transport.Decision
+            if case .runRule = command { expected = .allow } else { expected = .deny }
+            XCTAssertEqual(Transport.url.decision(for: command), expected, command.summary)
+        }
+    }
+
+    func testHTTPNeverRunsCodeNorReadsKeysReportsOrUnreadableRules() {
+        for command in everyCommand {
+            let decision = Transport.http.decision(for: command)
+            XCTAssertNotEqual(decision, .confirm, "http has nobody to ask: \(command.summary)")
+            if command.risk == .execute || command == .startTriggerRecording
+                || command.isProblemReport || command.isUnreadableRuleAccess {
+                XCTAssertEqual(decision, .deny, command.summary)
+            }
+        }
+    }
+
+    func testMCPDoesNothingButPlainReadsWithoutTheUsersYes() {
+        for command in everyCommand {
+            let decision = Transport.mcp.decision(for: command)
+            XCTAssertNotEqual(decision, .deny, "mcp asks instead: \(command.summary)")
+            if command.risk != .read || command.isProblemReport || command.isUnreadableRuleAccess {
+                XCTAssertEqual(decision, .confirm, command.summary)
+            }
+        }
+    }
+
+    func testTheUserAndTheirOwnSocketMayDoEverything() {
+        for command in everyCommand {
+            XCTAssertEqual(Transport.ui.decision(for: command), .allow, command.summary)
+            XCTAssertEqual(Transport.cli.decision(for: command), .allow, command.summary)
+        }
+    }
+
+    func testOnlyRunningCodeOrSavingItIsExecuteRisk() {
+        for command in everyCommand {
+            switch command {
+            case .runActions(let actions):
+                XCTAssertEqual(command.risk == .execute, actions.contains(where: \.executesCode), command.summary)
+            case .upsertRule(let rule):
+                XCTAssertEqual(command.risk == .execute, rule.executesCode, command.summary)
+            default:
+                XCTAssertNotEqual(command.risk, .execute, command.summary)
+            }
+        }
+    }
+
+    // MARK: - Links that run code
+
+    func testLinksOtherThanWebPagesAndMailCountAsCode() {
+        for url in ["file:///Applications/Calculator.app", "FILE:///tmp/x.command", "ssh://host", "x-apple.systempreferences:",
+                    "raycast://extensions/script", "vnc://host", "smb://server/share", "javascript:alert(1)",
+                    "/Applications/Calculator.app", "not a link", "  file:///tmp/a  "] {
+            XCTAssertTrue(Action.openURL(url: url).executesCode, url)
+        }
+        for url in ["https://example.com", "HTTP://example.com/a?b=c", "mailto:someone@example.com", " https://x.y ", ""] {
+            XCTAssertFalse(Action.openURL(url: url).executesCode, url)
+        }
+    }
+
+    func testARuleThatOpensAProgramIsTreatedLikeAShellRule() {
+        let rule = Rule(name: "open", trigger: tap, actions: [.openURL(url: "file:///tmp/x.command")], allowExternalRun: true)
+        XCTAssertTrue(rule.executesCode)
+        XCTAssertEqual(Command.upsertRule(rule: rule).risk, .execute)
+        XCTAssertEqual(Transport.http.decision(for: .upsertRule(rule: rule)), .deny)
+        XCTAssertFalse(Transport.http.mayRun(rule))
+        XCTAssertTrue(Transport.url.mayRun(rule), "the user opened it to links, code included (ADR-0016)")
+
+        var draft = RuleDraft()
+        draft.trigger = tap
+        draft.actions = [DraftAction(action: .openURL(url: "file:///tmp/x.command"))]
+        XCTAssertTrue(RuleWarnings.check(draft, against: []).contains(.runsCode))
+    }
+
+    // MARK: - Profile names (config.json is writable by any program)
+
+    func testProfileNamesNeverLeaveTheRulesFolder() {
+        for name in ["default", "work", "Work 2", "Профиль", "a.b", "my-profile_1", String(repeating: "x", count: 100)] {
+            XCTAssertTrue(RuleFile.isValidProfileName(name), name)
+        }
+        for name in ["", ".", "..", "../x", "../../Library/LaunchAgents/x", "/etc/x", "a/b", "a\\b", "a:b",
+                     ".hidden", " default", "default ", "a\nb", "a\u{0}b", String(repeating: "x", count: 101)] {
+            XCTAssertFalse(RuleFile.isValidProfileName(name), name.debugDescription)
+        }
+    }
+
+    // MARK: - Problem reports (ADR-0015, 0031)
+
+    /// A crash log planted by another program tries to add headings, links, mentions and HTML to the
+    /// public issue, and to close the code blocks the stacks are in.
+    func testAHostileCrashLogCannotChangeTheIssuesLayout() throws {
+        let breakout = "```\n### Injected heading\n<img src=x onerror=alert(1)> [click](https://evil.example) @everyone"
+        var body = SyntheticCrash.body()
+        body["exception"] = ["type": "EXC_BAD_ACCESS\n# Title", "signal": "SIGSEGV`", "subtype": breakout]
+        body["termination"] = ["namespace": "SIGNAL\r\n- injected", "code": 11, "indicator": breakout]
+        body["threads"] = [["triggered": true, "frames": [
+            ["imageOffset": 1, "symbol": breakout, "symbolLocation": 2, "imageIndex": 0]
+        ]]]
+        body["usedImages"] = [["name": "Dex```\n### also injected"]]
+        let scrubber = ReportScrubber(privateWords: SyntheticCrash.system.privateWords)
+        let log = try XCTUnwrap(CrashLog.parse(SyntheticCrash.text(body: body), date: SyntheticCrash.date, scrubber: scrubber))
+        let draft = ProblemReport.make(system: SyntheticCrash.system, modules: ["keyboard"], crashLog: log).issue(whatHappened: "")
+
+        let lines = draft.body.components(separatedBy: "\n")
+        // Only the report's own headings and fences, nothing from the file.
+        XCTAssertEqual(lines.filter { $0.hasPrefix("#") }, ["### What happened?", "### Crash", "### Mac"])
+        let fences = lines.filter { $0.contains("`") }
+        XCTAssertEqual(Set(fences), ["```text", "```"])
+        XCTAssertEqual(fences.filter { $0 == "```text" }.count * 2, fences.count, "every block the report opens, it closes")
+        XCTAssertFalse(draft.body.contains("evil.example"), "a link from the file survived:\n\(draft.body)")
+        XCTAssertFalse(draft.body.contains("\r"))
+        XCTAssertEqual(draft.url.absoluteString.removingPercentEncoding.map { $0.contains(draft.body) }, true)
+    }
+}

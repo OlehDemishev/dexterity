@@ -158,6 +158,18 @@ if "$SPARKLE_BIN/sign_update" --ed-key-file "$TMP/key/seed" --verify "$TMP/tampe
   fail "sign_update --verify accepts a feed with a changed URL"
 fi
 
+step "a published feed changed on gh-pages is never re-signed"
+# Someone with access to gh-pages moves beta 10 into the stable channel. The next release must refuse to
+# build on that feed, or generate_appcast would sign the change with our key.
+awk '/<sparkle:channel>beta<\/sparkle:channel>/ && !done { done = 1; next } { print }' \
+  "$TMP/pages/appcast.xml" >"$TMP/pages-tampered.xml"
+cmp -s "$TMP/pages/appcast.xml" "$TMP/pages-tampered.xml" && fail "the gh-pages tamper did not change the file"
+if prepare_appcast "$SPARKLE_BIN" "$TMP/pages-tampered.xml" "$TMP/stage" "$(make_zip 40 beta)" v0.1.0-beta.40 beta 40 "$KEY" \
+     >"$TMP/tampered.log" 2>&1; then
+  fail "prepare_appcast builds on (and re-signs) a feed that was changed outside release.sh"
+fi
+grep -q "does not verify with our key" "$TMP/tampered.log" || fail "a tampered feed is refused for another reason: $(tail -1 "$TMP/tampered.log")"
+
 # To look at the result: SMOKE_KEEP_APPCAST=/some/file scripts/tests/appcast_smoke_test.sh
 if [[ -n "${SMOKE_KEEP_APPCAST:-}" ]]; then
   cp "$TMP/pages/appcast.xml" "$SMOKE_KEEP_APPCAST"

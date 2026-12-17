@@ -33,7 +33,7 @@ final class KeyEventTap {
             callback: keyTapCallback,
             userInfo: userInfo
         ) else {
-            NSLog("Dexterity: could not create the key tap (Accessibility not granted?)")
+            dexLog("Dexterity: could not create the key tap (Accessibility not granted?)")
             return false
         }
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -136,7 +136,7 @@ enum HIDRemapper {
         do {
             try process.run()
         } catch {
-            NSLog("Dexterity: hidutil failed: \(error)")
+            dexLog("Dexterity: hidutil failed: \(error)")
         }
     }
 }
