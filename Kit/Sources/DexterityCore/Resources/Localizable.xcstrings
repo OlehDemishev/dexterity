@@ -376,7 +376,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: erkannt, aber diesmal wurde die Regel „%2$@“ nicht ausgeführt. Versuche es noch einmal."
+            "value" : "%1$@: erkannt, aber diesmal wurde die Regel „%2$@“ nicht ausgeführt. Bitte noch einmal versuchen."
           }
         },
         "fr" : {
@@ -8344,7 +8344,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Modul „Trackpad & Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Schalte es unter „Einstellungen → Module“ ein."
+            "value" : "Das Modul „Trackpad & Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten."
           }
         },
         "fr" : {

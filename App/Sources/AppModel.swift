@@ -26,6 +26,8 @@ final class AppModel: ObservableObject {
     private(set) lazy var editor = RuleEditorModel(app: self)
     /// The "Report a Problem" window's state (#10).
     private(set) lazy var problemReport = ProblemReportModel(app: self)
+    /// The Touch Visualizer window's state (#54).
+    private(set) lazy var touchVisualizer = TouchVisualizerModel(app: self)
 
     let engine = Engine(autoEnableLaunchAtLogin: AppModel.autoEnableLaunchAtLogin)
     private var terminationObserver: NSObjectProtocol?
@@ -58,6 +60,10 @@ final class AppModel: ObservableObject {
         engine.onTriggerRecordingFinished = { [weak self] outcome in
             self?.onTriggerRecordingFinished?(outcome)
         }
+        // Only while the Touch Visualizer is open, at most once per screen refresh (#54).
+        engine.onTouchVisualizer = { [weak self] update in
+            self?.touchVisualizer.receive(update)
+        }
         engine.start()
         refreshLists()
         // Quitting stops the engine: the key tap and devices close, and hidutil remaps, which would
@@ -70,15 +76,17 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// - Parameter revealRecording: show a saved touch recording in Finder. The Touch Visualizer has its own
+    ///   Show in Finder button, so recording one fixture after another does not open a window each time.
     @discardableResult
-    func run(_ command: Command) -> CommandResult {
+    func run(_ command: Command, revealRecording: Bool = true) -> CommandResult {
         let result = engine.execute(command, from: .ui)
         switch result {
         case .failed(let text), .denied(let text):
             message = text
         case .recordingSaved(let path):
             message = String(localized: "Recording saved: \(path)", comment: "After recording touches. The value is the file's path.")
-            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+            if revealRecording { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
         default:
             break
         }

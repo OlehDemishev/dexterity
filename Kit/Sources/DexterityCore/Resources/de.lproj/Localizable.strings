@@ -21,7 +21,7 @@
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
 	<string>%1$@: erkannt, aber die Regel „%2$@“ wartet im Fenster „Regeln“ auf Freigabe.</string>
 	<key>%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.</key>
-	<string>%1$@: erkannt, aber diesmal wurde die Regel „%2$@“ nicht ausgeführt. Versuche es noch einmal.</string>
+	<string>%1$@: erkannt, aber diesmal wurde die Regel „%2$@“ nicht ausgeführt. Bitte noch einmal versuchen.</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: Die Regel „%2$@“ wurde ausgeführt.</string>
 	<key>%@ copy</key>
@@ -247,7 +247,7 @@
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ läuft nicht, daher werden keine Berührungen gelesen.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
-	<string>Das Modul „Trackpad &amp; Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Schalte es unter „Einstellungen → Module“ ein.</string>
+	<string>Das Modul „Trackpad &amp; Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert; Zusammenziehen braucht %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>

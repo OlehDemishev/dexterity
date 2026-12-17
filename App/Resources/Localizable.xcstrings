@@ -262,6 +262,185 @@
         }
       }
     },
+    "%lld fingers down" : {
+      "comment" : "Touch Visualizer: VoiceOver value of the drawn trackpad, how many fingers touch it.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld finger down"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fingers down"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Finger aufgelegt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Finger aufgelegt"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld doigt posé"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld doigts posés"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld doigts posés"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld палець торкається"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld пальці торкаються"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld пальців торкаються"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld пальця торкаються"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld palec dotyka"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld palce dotykają"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld palców dotyka"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld palca dotyka"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dedo apoyado"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dedos apoyados"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dedos apoyados"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld палец касается"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld пальца касаются"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld пальцев касаются"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld пальца касаются"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld lines" : {
       "comment" : "Size of a command shown for approval. Plural.",
       "localizations" : {
@@ -918,6 +1097,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перевірка завантажує один невеликий файл із GitHub. GitHub бачить вашу IP-адресу та версію Dexterity; більше нічого не надсилається."
+          }
+        }
+      }
+    },
+    "A recording holds finger positions and times, never keys. To record without running rules, turn on Pause in the menu first." : {
+      "comment" : "Touch Visualizer: under the recording controls. Pause is the menu's Pause switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Aufnahme enthält Fingerpositionen und Zeiten, niemals Tasten. Um aufzunehmen, ohne Regeln auszuführen, zuerst im Menü „Pausieren“ einschalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enregistrement contient les positions des doigts et les temps, jamais de touches. Pour enregistrer sans exécuter de règles, activez d’abord Pause dans le menu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запис містить положення пальців і час, ніколи не клавіші. Щоб записувати без виконання правил, спершу увімкніть «Пауза» в меню."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagranie zawiera pozycje palców i czasy, nigdy klawisze. Aby nagrywać bez uruchamiania reguł, najpierw włącz Wstrzymaj w menu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una grabación contiene posiciones de los dedos y tiempos, nunca teclas. Para grabar sin ejecutar reglas, activa antes Pausar en el menú."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись содержит положения пальцев и время, но никогда не клавиши. Чтобы записывать, не запуская правила, сначала включите «Пауза» в меню."
           }
         }
       }
@@ -1753,6 +1973,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Долучити запис дотиків"
+          }
+        }
+      }
+    },
+    "Before" : {
+      "comment" : "Touch Visualizer: heading over the results of earlier touches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précédemment"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раніше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wcześniej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ранее"
           }
         }
       }
@@ -2752,6 +3013,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося ввімкнути правило: %@"
+          }
+        }
+      }
+    },
+    "Dashed lines: the upper and lower part and the quarters that taps can use. Shaded: the strips along the edges where an edge slide starts." : {
+      "comment" : "Touch Visualizer: legend under the drawn trackpad.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestrichelte Linien: oberer und unterer Bereich sowie die Viertel, die Tippen verwenden kann. Schattiert: die Streifen an den Rändern, an denen Streichen am Rand beginnt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lignes pointillées : les parties haute et basse et les quarts que les touchers peuvent utiliser. Zones ombrées : les bandes le long des bords où commence un glissement sur un bord."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пунктир: верхня й нижня частини та чверті, які можуть використовувати дотики. Затінено: смуги вздовж країв, де починається ковзання по краю."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linie przerywane: górna i dolna część oraz ćwiartki, których mogą używać stuknięcia. Cieniowane: pasy przy krawędziach, w których zaczyna się przesunięcie wzdłuż krawędzi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Líneas discontinuas: la parte superior e inferior y los cuartos que pueden usar los toques. Sombreado: las franjas junto a los bordes donde empieza un deslizamiento por el borde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пунктир: верхняя и нижняя части и четверти, которые могут использовать касания. Затенено: полосы вдоль краёв, где начинается скольжение по краю."
           }
         }
       }
@@ -5626,6 +5928,47 @@
         }
       }
     },
+    "No fingers down" : {
+      "comment" : "Touch Visualizer: VoiceOver value of the drawn trackpad when nothing touches it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Finger aufgelegt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun doigt posé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жоден палець не торкається"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żaden palec nie dotyka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún dedo apoyado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни один палец не касается"
+          }
+        }
+      }
+    },
     "No recording yet. To make one, choose Record touches in the menu, repeat the gesture, then stop." : {
       "comment" : "In the report window. Quote the Record touches menu button with the same words.",
       "localizations" : {
@@ -5663,6 +6006,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запису ще немає. Щоб створити його, виберіть «Записати дотики» в меню, повторіть жест, а потім зупиніть запис."
+          }
+        }
+      }
+    },
+    "No touch yet." : {
+      "comment" : "Touch Visualizer: nothing has been touched since the window opened.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Berührung."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun contact pour l’instant."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотиків ще не було."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nie było dotknięcia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay ningún toque."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Касаний ещё не было."
           }
         }
       }
@@ -6196,6 +6580,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрити Системні параметри"
+          }
+        }
+      }
+    },
+    "Open Touch Visualizer…" : {
+      "comment" : "Settings → Gestures → Check: button that opens the Touch Visualizer window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berührungsanzeige öffnen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir le visualiseur tactile…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити візуалізатор дотиків…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz wizualizator dotyku…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el visualizador táctil…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть визуализатор касаний…"
           }
         }
       }
@@ -6979,6 +7404,47 @@
         }
       }
     },
+    "Recording" : {
+      "comment" : "Touch Visualizer: shown in the window's corner while touches are being recorded.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme läuft"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запис"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrywanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идёт запись"
+          }
+        }
+      }
+    },
     "Recording for up to %lld seconds. Press Escape to cancel." : {
       "comment" : "Read by VoiceOver while recording a trigger, after what to do. The value is a number of seconds (10).",
       "localizations" : {
@@ -7199,6 +7665,47 @@
         }
       }
     },
+    "Recording “%@”… Repeat the gesture a few times, then stop." : {
+      "comment" : "Touch Visualizer: while recording; the value is the recording's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wird aufgenommen … Die Geste ein paar Mal wiederholen, dann stoppen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement de « %@ »… Répétez le geste quelques fois, puis arrêtez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запис «%@»… Повторіть жест кілька разів, потім зупиніть."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrywanie „%@”… Powtórz gest kilka razy, a potem zatrzymaj."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabando «%@»… Repite el gesto unas cuantas veces y luego detén la grabación."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись «%@»… Повторите жест несколько раз, затем остановите."
+          }
+        }
+      }
+    },
     "Recording… %lld s left. Press Esc to cancel." : {
       "comment" : "Countdown while recording. The value is seconds left; “s” is the abbreviation.",
       "localizations" : {
@@ -7236,6 +7743,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запис… ще %lld с. Натисніть Esc, щоб скасувати."
+          }
+        }
+      }
+    },
+    "Recording… Repeat the gesture a few times, then stop." : {
+      "comment" : "Touch Visualizer: while recording without a name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme läuft … Die Geste ein paar Mal wiederholen, dann stoppen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement… Répétez le geste quelques fois, puis arrêtez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запис… Повторіть жест кілька разів, потім зупиніть."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrywanie… Powtórz gest kilka razy, a potem zatrzymaj."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabando… Repite el gesto unas cuantas veces y luego detén la grabación."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись… Повторите жест несколько раз, затем остановите."
           }
         }
       }
@@ -7896,6 +8444,47 @@
         }
       }
     },
+    "Saved as %@" : {
+      "comment" : "Touch Visualizer: after a recording; the value is the file's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesichert als %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré sous %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Збережено як %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisano jako %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado como %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранено как %@"
+          }
+        }
+      }
+    },
     "Screen Recording" : {
       "comment" : "macOS privacy permission, as named in System Settings → Privacy & Security. Use the macOS name.",
       "localizations" : {
@@ -8097,6 +8686,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Секунди"
+          }
+        }
+      }
+    },
+    "See your fingers and what Dexterity recognizes, or why a gesture did not work" : {
+      "comment" : "Help tag of the Touch Visualizer link in the menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finger sehen und was Dexterity erkennt – oder warum eine Geste nicht funktioniert hat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir vos doigts et ce que Dexterity reconnaît, ou pourquoi un geste n’a pas fonctionné"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бачити пальці й те, що розпізнає Dexterity, або чому жест не спрацював"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobacz palce i to, co rozpoznaje Dexterity, albo dlaczego gest nie zadziałał"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver tus dedos y lo que reconoce Dexterity, o por qué un gesto no ha funcionado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видеть пальцы и то, что распознаёт Dexterity, или почему жест не сработал"
           }
         }
       }
@@ -8388,6 +9018,47 @@
         }
       }
     },
+    "Start recording" : {
+      "comment" : "Touch Visualizer: starts recording touches under the name typed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme starten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer l’enregistrement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почати запис"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij nagrywanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar grabación"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать запись"
+          }
+        }
+      }
+    },
     "Startup" : {
       "comment" : "Section in Settings → General: what happens at login.",
       "localizations" : {
@@ -8507,6 +9178,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зупинити запис"
+          }
+        }
+      }
+    },
+    "Suggested names" : {
+      "comment" : "Touch Visualizer: menu of names for a touch recording.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorgeschlagene Namen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noms suggérés"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запропоновані назви"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proponowane nazwy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombres sugeridos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предлагаемые названия"
           }
         }
       }
@@ -8753,6 +9465,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У вікні «Повідомити про проблему» є введений текст. Перезапуск його відкине."
+          }
+        }
+      }
+    },
+    "The Touch Visualizer shows your fingers live and says what Dexterity recognized, or why a gesture did not work. It can also record touches." : {
+      "comment" : "Settings → Gestures → Check: what the Touch Visualizer is for.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Berührungsanzeige zeigt die Finger live und sagt, was Dexterity erkannt hat oder warum eine Geste nicht funktioniert hat. Sie kann auch Berührungen aufnehmen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le visualiseur tactile montre vos doigts en direct et indique ce que Dexterity a reconnu, ou pourquoi un geste n’a pas fonctionné. Il peut aussi enregistrer les contacts tactiles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Візуалізатор дотиків показує пальці наживо й повідомляє, що розпізнав Dexterity або чому жест не спрацював. Він також може записувати дотики."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wizualizator dotyku pokazuje palce na żywo i mówi, co rozpoznało Dexterity albo dlaczego gest nie zadziałał. Może też nagrywać dotknięcia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El visualizador táctil muestra tus dedos en directo y dice qué ha reconocido Dexterity o por qué un gesto no ha funcionado. También puede grabar toques."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Визуализатор касаний показывает пальцы вживую и говорит, что распознал Dexterity или почему жест не сработал. Ещё он умеет записывать касания."
           }
         }
       }
@@ -9249,6 +10002,211 @@
         }
       }
     },
+    "Touch Visualizer" : {
+      "comment" : "Title of the Touch Visualizer window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berührungsanzeige"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualiseur tactile"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Візуалізатор дотиків"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wizualizator dotyku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualizador táctil"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Визуализатор касаний"
+          }
+        }
+      }
+    },
+    "Touch Visualizer…" : {
+      "comment" : "Menu: link that opens the Touch Visualizer window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berührungsanzeige …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualiseur tactile…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Візуалізатор дотиків…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wizualizator dotyku…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualizador táctil…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Визуализатор касаний…"
+          }
+        }
+      }
+    },
+    "Touch the trackpad." : {
+      "comment" : "Touch Visualizer: shown on the drawn trackpad before the first touch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Trackpad berühren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez le trackpad."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться трекпеда."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotknij gładzika."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el trackpad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь трекпада."
+          }
+        }
+      }
+    },
+    "Trackpad" : {
+      "comment" : "Touch Visualizer: VoiceOver name of the drawn trackpad.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпед"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gładzik"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад"
+          }
+        }
+      }
+    },
+    "Try a gesture on the trackpad. Dexterity shows your fingers, the zones its gestures use, and what it recognized, or why not." : {
+      "comment" : "Touch Visualizer: the sentence at the top of the window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Geste auf dem Trackpad ausprobieren. Dexterity zeigt die Finger, die Zonen seiner Gesten und was es erkannt hat – oder warum nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez un geste sur le trackpad. Dexterity montre vos doigts, les zones de ses gestes et ce qu’il a reconnu, ou pourquoi pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спробуйте жест на трекпеді. Dexterity показує пальці, зони своїх жестів і що розпізнав, або чому ні."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypróbuj gest na gładziku. Dexterity pokazuje palce, strefy swoich gestów i to, co rozpoznało, albo dlaczego nie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba un gesto en el trackpad. Dexterity muestra tus dedos, las zonas de sus gestos y lo que ha reconocido, o por qué no."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте жест на трекпаде. Dexterity показывает пальцы, зоны своих жестов и что распознал, или почему нет."
+          }
+        }
+      }
+    },
     "Turn this rule off" : {
       "comment" : "Tooltip of a rule's switch in the list.",
       "localizations" : {
@@ -9696,6 +10654,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Застереження: %@"
+          }
+        }
+      }
+    },
+    "What happened" : {
+      "comment" : "Touch Visualizer: heading over the result of the last touch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was passiert ist"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui s’est passé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Що сталося"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co się stało"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué ha pasado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что произошло"
           }
         }
       }

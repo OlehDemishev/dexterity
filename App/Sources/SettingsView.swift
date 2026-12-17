@@ -150,6 +150,7 @@ private func permissionName(_ raw: String) -> String {
 
 private struct GesturesTab: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.openWindow) private var openWindow
 
     private func binding(_ keyPath: WritableKeyPath<GestureSettings, Double>) -> Binding<Double> {
         Binding(
@@ -193,6 +194,13 @@ private struct GesturesTab: View {
             Section("Check") {
                 Text("Last gesture: \(model.status.lastEvent)")
                     .font(.system(.body, design: .monospaced))
+                Text("The Touch Visualizer shows your fingers live and says what Dexterity recognized, or why a gesture did not work. It can also record touches.", comment: "Settings → Gestures → Check: what the Touch Visualizer is for.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("Open Touch Visualizer…") {
+                    openWindow(id: TouchVisualizerWindow.id)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
             }
         }
         .formStyle(.grouped)

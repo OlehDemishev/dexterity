@@ -45,6 +45,16 @@ struct DexterityApp: App {
         .defaultSize(width: 560, height: 620)
         .windowResizability(.contentMinSize)
 
+        // The Touch Visualizer (#54): from the menu and Settings → Gestures. Reads touches only while open.
+        Window("Touch Visualizer", id: TouchVisualizerWindow.id) {
+            TouchVisualizerWindow()
+                .environmentObject(model)
+                .environmentObject(model.touchVisualizer)
+                .environment(\.locale, Loc.locale)
+        }
+        .defaultSize(width: 820, height: 620)
+        .windowResizability(.contentMinSize)
+
         Settings {
             SettingsView()
                 .environmentObject(model)
