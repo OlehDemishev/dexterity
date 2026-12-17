@@ -87,7 +87,7 @@ Kit/                        Swift package
                             MultitouchFramework = dlopen + IOKit notifications (ADR-0035); KeyEventTap,
                             HIDRemapController (ADR-0008):
                             hidutil off the main thread, a marker so a crash cannot leave remaps on (D5);
-                            PointerHold: CGAssociateMouseAndMouseCursorPosition, nothing else (ADR-0036)
+                            PointerHold: keeps the pointer still by repeated warps (ADR-0036)
     Actions/                ActionExecutor + handlers, WindowManager; LevelSlider: one edge slide at a time,
                             pointer held from start to end + watchdog, coalesced level writes (ADR-0036)
     System/                 login item, permissions, other apps' preferences, crash logs (read-only),
@@ -167,9 +167,10 @@ Edge slides (ADR-0036): the arbiter asks `beginContinuous` once at the start →
   executor anywhere else, and never let a transport other than `ui` approve (`Command.isApproval`). On the
   input thread take the fingerprint from the index (`RuleIndex.fingerprint(of:)`), never `rule.fingerprint`.
   A waiting rule is read-only in the Rules window; saves send `basedOn` (`RuleEditorSession.madeFrom`).
-- Edge slides hold the pointer (ADR-0036): `CGAssociateMouseAndMouseCursorPosition(0)` outlives nothing but
-  the process, yet a held pointer is the worst bug this app can have. Hold and release only through
-  `LevelSlider` (pointer queue, `state/pointer-held` marker, watchdog that needs no frame). Every new way a
+- Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
+  0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
+  A held pointer is the worst bug this app can have: hold and release only through
+  `LevelSlider` (pointer queue, watchdog that needs no frame). Every new way a
   slide can stop (a module, a pause, a reload, sleep, quit) must call `slider.endAll()` and get a test in
   `EdgeSliderEngineTests`. Tests use `FakePointer`/`FakeLevels`; the default `EngineDependencies` never
   holds the pointer or writes a level, and no test or probe may change the Mac's real volume or brightness.

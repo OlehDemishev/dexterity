@@ -140,19 +140,19 @@ final class EdgeSlideTests: XCTestCase {
         XCTAssertTrue(afterEnd.isEmpty, "nothing after the second finger, not even at the lift")
     }
 
-    func testLeavingTheStripInwardsAtTheStartIsPointing() {
+    func testMovingInwardsAtTheStartIsPointing() {
         let a = arbiter(edges)
         // Lands on the edge, then goes into the middle.
         XCTAssertEqual(events(a, path(line((0.03, 0.3), (0.3, 0.45), count: 30))), [])
-        // Nearly straight along the edge (8°), but out of the strip before the start distance.
-        XCTAssertEqual(events(a, path(line((0.055, 0.3), (0.075, 0.45), count: 30), from: 2)), [])
-        // The same path a little further out does start: only the strip made the difference.
-        XCTAssertEqual(events(a, path(line((0.035, 0.3), (0.055, 0.45), count: 30), from: 4)).first, .began(.trackpadEdgeSlide(edge: .left)))
+        // More along the edge than away from it, but at 37°.
+        XCTAssertEqual(events(a, path(line((0.02, 0.3), (0.17, 0.5), count: 30), from: 2)), [])
+        // At 20° it does start: only the angle made the difference.
+        XCTAssertEqual(events(a, path(line((0.02, 0.3), (0.075, 0.45), count: 30), from: 4)).first, .began(left))
     }
 
     func testMovingAcrossTheEdgeAtTheStartIsPointing() {
         let a = arbiter(edges, device: magicTrackpad)
-        // 4.5 mm across, 2 mm along: inside an 8 mm strip, but at 66° from the edge.
+        // 4.5 mm across, 2 mm along: inside the strip, but at 66° from the edge.
         let start = (0.005, 0.5), end = (0.005 + 4.5 / 160, 0.5 + 2.0 / 115)
         XCTAssertEqual(events(a, path(line(start, end, count: 10) + line(end, (end.0, 0.9), count: 20).dropFirst())), [])
     }
@@ -204,12 +204,25 @@ final class EdgeSlideTests: XCTestCase {
             XCTAssertEqual(list.first, .began(left), "\(device.kind)")
             XCTAssertEqual(progresses(list).last!, 0.5, accuracy: 0.03, "\(device.kind)")
         }
-        // The strip is 8 mm wide on both: 12 mm from the edge is outside it.
+        // The strip is 12 mm wide on both: a finger that lands 11 mm from the edge slides, 14 mm does not.
         for device in [builtIn, magicTrackpad] {
             let a = arbiter(edges, device: device)
-            let x = 12 / device.width!
-            XCTAssertEqual(events(a, path(line((x, 0.2), (x, 0.8), count: 31))), [], "\(device.kind)")
+            let inside = 11 / device.width!, outside = 14 / device.width!
+            XCTAssertEqual(events(a, path(line((inside, 0.2), (inside, 0.8), count: 31))).first, .began(left), "\(device.kind)")
+            XCTAssertEqual(events(a, path(line((outside, 0.2), (outside, 0.8), count: 31), from: 1)), [], "\(device.kind)")
         }
+    }
+
+    /// A finger that lands at the strip's inner border may drift a little inwards before the start, not more
+    /// (the owner found the first strip, 8 mm with no drift, too narrow).
+    func testAFingerMayDriftALittleOutOfTheStripBeforeTheStart() {
+        let a = arbiter(edges, device: magicTrackpad)
+        // From 11.5 mm to 13.5 mm from the edge within the first 4.5 mm along it (24°), then straight on.
+        let landing = (1 - 11.5 / 160, 0.3), drifted = (1 - 13.5 / 160, 0.3 + 4.5 / 115)
+        let slide = line(landing, drifted, count: 10) + line(drifted, (drifted.0, 0.8), count: 20).dropFirst()
+        XCTAssertEqual(events(a, path(slide)).first, .began(right))
+        // Landing where the first one drifted to is not enough.
+        XCTAssertEqual(events(a, path(line(drifted, (drifted.0, 0.8), count: 20), from: 1)), [])
     }
 
     func testInvertY() {

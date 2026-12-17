@@ -89,7 +89,7 @@ public final class Engine {
         self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
         self.approvalStore = dependencies.ruleApprovals
         self.slider = LevelSlider(pointer: dependencies.pointer, levels: dependencies.levels,
-                                  markerURL: store.pointerHoldMarkerURL, timing: dependencies.sliderTiming,
+                                  timing: dependencies.sliderTiming,
                                   now: dependencies.monotonicNow)
         slider.onIndicator = { [weak self] indicator in self?.onLevelIndicator?(indicator) }
     }
@@ -100,8 +100,6 @@ public final class Engine {
         guard !started else { return }
         started = true
         inputThread.startAndWait()
-        // A pointer a crash left held mid-slide is released; otherwise the pointer is not touched.
-        slider.releaseLeftover()
         loadConfiguration()
         // Remaps a crash left on are cleared before the keyboard module applies the configured ones
         // (security audit D5). Queued, never waited for.

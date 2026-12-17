@@ -9,7 +9,9 @@ import Foundation
 /// First values, to be tuned on real recordings of edge slides and of noise near the edges (pointing that
 /// ends at an edge, scrolling near it, a resting palm or thumb).
 public struct EdgeSlideSettings: Hashable, Sendable {
-    /// Width of the strip along each edge where the finger has to land, and has to stay until the start.
+    /// Width of the strip along each edge where the finger has to land. It may drift a little out of it
+    /// after that: the start distance and angle say how far (2 mm), and a finger that lands near the inner
+    /// border rarely moves exactly along the edge.
     public var stripWidthMM: Double
     public var stripWidthFallback: Double
     /// How far the finger moves from where it landed before the slide starts. Up to the start the touch is
@@ -27,8 +29,8 @@ public struct EdgeSlideSettings: Hashable, Sendable {
     public var fullRangeFallback: Double
 
     public init(
-        stripWidthMM: Double = 8,
-        stripWidthFallback: Double = 0.06,
+        stripWidthMM: Double = 12,
+        stripWidthFallback: Double = 0.08,
         startDistanceMM: Double = 4,
         startDistanceFallback: Double = 0.04,
         maxStartAngle: Double = 30,
@@ -81,8 +83,8 @@ public struct EdgeSlideSettings: Hashable, Sendable {
 ///   lies in an armed edge's strip. A finger that came to the edge from elsewhere was not there in the
 ///   first frame, so it never starts a slide, however long it stays.
 /// - It begins once that finger has moved `startDistance` from where it landed, within `maxStartAngle` of
-///   the edge's direction, still in the strip, within `maxStartDelay`. Anything else before that fails it:
-///   a second finger, leaving the strip inwards, moving across, resting too long. A touch, a tap or a click
+///   the edge's direction, within `maxStartDelay`. Anything else before that fails it:
+///   a second finger, moving inwards or across, resting too long. A touch, a tap or a click
 ///   at the edge never gets that far and stays what it was.
 /// - After the start, `progress` is the travel along the edge since the start, in units of a whole level
 ///   (`fullRange`), up positive (after `invertY`). Where the finger is across the edge no longer matters.
@@ -134,7 +136,6 @@ public final class EdgeSlideRecognizer: ContinuousGestureRecognizer {
         switch state {
         case .possible:
             guard frame.touches.count == 1, let point = frame.touches.first, point.id == finger,
-                  EdgeSlideSettings.edge(atX: point.x, strip: geometry.strip) == edge,
                   frame.timestamp - landedAt <= settings.edgeSlide.maxStartDelay else {
                 state = .failed
                 return

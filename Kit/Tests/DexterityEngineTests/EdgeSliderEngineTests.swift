@@ -9,7 +9,10 @@ final class FakePointer: PointerHolding {
     private var holds = 0
     private var releases = 0
     private var held = false
+    private var keeps = 0
 
+    func keep() { lock.lock(); keeps += 1; lock.unlock() }
+    var kept: Int { lock.lock(); defer { lock.unlock() }; return keeps }
     func hold() { lock.lock(); holds += 1; held = true; lock.unlock() }
     func release() { lock.lock(); releases += 1; held = false; lock.unlock() }
 
@@ -124,7 +127,6 @@ final class EdgeSliderEngineTests: XCTestCase {
     }
 
     private var context: ModuleContext { h.trackpad.context! }
-    private var marker: URL { h.store.pointerHoldMarkerURL }
 
     private func settle() {
         engine.slider.waitForLevels()
@@ -146,7 +148,6 @@ final class EdgeSliderEngineTests: XCTestCase {
     private func assertReleased(_ message: String, file: StaticString = #filePath, line: UInt = #line) {
         settle()
         XCTAssertFalse(pointer.isHeld, message, file: file, line: line)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path), "marker gone: \(message)", file: file, line: line)
         XCTAssertFalse(engine.slider.isSliding, message, file: file, line: line)
     }
 
@@ -156,7 +157,6 @@ final class EdgeSliderEngineTests: XCTestCase {
         levels.set(.brightness, 0.4)
         XCTAssertTrue(begin(leftEdge))
         XCTAssertTrue(pointer.isHeld)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: marker.path), "the marker says the pointer is held")
         slide(to: 0.1)
         XCTAssertEqual(levels.value(.brightness), 0.5, accuracy: 1e-9)
         slide(to: -0.3)
@@ -420,24 +420,6 @@ final class EdgeSliderEngineTests: XCTestCase {
         assertReleased("pause")
     }
 
-    /// No marker, no hold: after a crash nobody would know that the pointer must be released.
-    func testThePointerIsNotHeldWithoutItsMarker() throws {
-        let state = marker.deletingLastPathComponent()
-        try FileManager.default.removeItem(at: state)
-        XCTAssertTrue(begin(leftEdge))
-        XCTAssertTrue(pointer.isHeld, "a missing folder is made")
-        context.continuousEnded(device: 1)
-        assertReleased("lift")
-        try FileManager.default.removeItem(at: state)
-        try Data().write(to: state)
-        let before = pointer.counts.holds
-        XCTAssertTrue(begin(leftEdge), "the level still follows")
-        XCTAssertEqual(pointer.counts.holds, before)
-        context.continuousEnded(device: 1)
-        settle()
-        XCTAssertFalse(engine.slider.isSliding)
-    }
-
     func testPauseReleases() {
         XCTAssertTrue(begin(leftEdge))
         XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
@@ -474,7 +456,6 @@ final class EdgeSliderEngineTests: XCTestCase {
         XCTAssertTrue(begin(leftEdge))
         engine.stop()
         XCTAssertFalse(pointer.isHeld, "released before stop returns, no settling")
-        XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path))
     }
 
     /// A finger may start a slide just as the app quits: the input thread still runs for a moment after the
@@ -537,31 +518,13 @@ final class EdgeSliderEngineTests: XCTestCase {
         }
         settle()
         XCTAssertTrue(pointer.isHeld, "59.5 s of frames: still sliding")
+        XCTAssertEqual(pointer.kept, 119, "renewed at every look: a hold lasts only a moment by itself")
         clock.advance(0.6)
         context.continuousChanged(device: 1, progress: 0)
         engine.slider.pointerQueue.sync { engine.slider.checkWatchdog() }
         assertReleased("watchdog: too long")
-    }
-
-    // MARK: - After a crash
-
-    func testAMarkerFromACrashReleasesThePointerAtTheNextStartAndOnlyThen() throws {
-        let root = h.root
-        h.tearDown()
-        // No marker: the next start leaves the pointer alone (another app may hold it).
-        try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        h = makeHarness(root: root)
-        engine.start()
-        settle()
-        XCTAssertEqual(pointer.counts.releases, 0)
-        engine.stop()
-        // A crash mid-slide leaves the marker.
-        try Data().write(to: h.store.pointerHoldMarkerURL)
-        h = makeHarness(root: root)
-        engine.start()
-        settle()
-        XCTAssertEqual(pointer.counts.releases, 1)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: h.store.pointerHoldMarkerURL.path))
+        engine.slider.pointerQueue.sync { engine.slider.checkWatchdog() }
+        XCTAssertEqual(pointer.kept, 119, "nothing is renewed once the slide is over")
     }
 }
 

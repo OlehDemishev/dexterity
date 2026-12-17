@@ -32,10 +32,11 @@ so recordings, trigger recording and the fixture replays see it like a discrete 
 
 **The edge slide** (`EdgeSlideRecognizer`) counts only a fresh touch (owner's rule): the session's first
 frame has exactly one finger, and it is in the edge strip. It begins once that finger has moved the start
-distance within the start angle of the edge's direction, still in the strip, within the start delay. A
-finger that leaves the strip inwards, moves across, rests too long or is joined by another fails, and
+distance within the start angle of the edge's direction, within the start delay. A
+finger that moves inwards or across, rests too long or is joined by another fails, and
 the touch is ordinary pointing, tap or click. A finger that slides to the edge from elsewhere never
-starts one: its first frame was not in the strip. Strip width, start distance, start angle, start delay
+starts one: its first frame was not in the strip. The strip is 12 mm wide (8 mm at first, too narrow in the
+owner's check); after landing only the angle limits a drift inwards. Strip width, start distance, start angle, start delay
 and the travel of the full range live in `EdgeSlideSettings`, in millimetres where the device reports
 its size (normalized fallbacks otherwise). A Magic Mouse never arms it (#63). No rule: no recognizer.
 
@@ -56,19 +57,21 @@ display, an output without volume such as DisplayPort audio) is not changed: the
 one sentence and Settings tells which edge can work on this Mac (`listSystemLevels`, a read).
 
 **The pointer.** Between the touch and the start the pointer moves as usual; from the start to the end
-it stays. Mechanism: `CGAssociateMouseAndMouseCursorPosition(false)` at the start and `(true)` at the
-end, on a serial pointer queue, never on the input thread. One call each way, nothing per event, no
-display geometry, independent of the input rate. Considered and not chosen: swallowing mouse-moved
-events in an event tap (a new tap, a per-event cost, and the cursor is moved before taps see the event)
-and warping back on every frame (jitter, and it needs every display's geometry). A real mouse moved
-during a slide does not move the pointer either; a slide lasts seconds.
+it stays. Mechanism (`WarpPointerHold`): `CGWarpMouseCursorPosition` to where the pointer is, at the start
+and every 0.1 s after. After a warp macOS ignores the movements of every pointing device for the event
+source's suppression interval (0.25 s); the next warp comes before that is over. At the end the interval is
+set to 0 for one last warp, so the pointer is free at once, then back to macOS's default. Keys keep working
+(the suppression filter permits them). No event tap, no permission, nothing per event, no display geometry.
+A hold ends by itself 0.25 s after the last warp, so a crash or a stuck queue cannot leave the pointer held.
+Measured on a Mac mini (macOS 27.3) with a Magic Trackpad, a real finger and another app in front, how far
+the pointer moved during a slide: this way 1 pt; `CGAssociateMouseAndMouseCursorPosition(false)`, the first
+choice, 474 and 722 pt (it works only for the app in front, which a menu bar app never is); swallowing
+mouse-moved events in an event tap (with the association off) 0 pt, not chosen: it needs a new tap that sees
+every movement and Accessibility, and nothing frees the pointer if that tap hangs. A real mouse moved or
+clicked during a slide is ignored too; a slide lasts seconds.
 Every way out releases it, idempotently: lift, second finger, device gone, module stopped, Pause, rules
-reloaded or changed, display or system sleep, Quit (`Engine.stop`). A watchdog on the pointer queue,
-independent of frames, ends a slide that has had no frame for 0.5 s or lasts longer than 60 s. A
-marker in `state/` is written while the pointer is held (no marker, no hold: the pointer then moves
-during the slide); the next start finds it after a crash and
-releases the pointer (as the hidutil marker does, ADR-0008, D5), and never touches the pointer otherwise,
-so a game or another app that holds it is left alone.
+reloaded or changed, display or system sleep, Quit (`Engine.stop`). The timer that repeats the warp is also
+the watchdog, independent of frames: it ends a slide that has had no frame for 0.5 s or lasts longer than 60 s.
 
 **Risk.** Changing volume or brightness is like a system command: `adjustLevel` runs no code, needs no
 approval (ADR-0034) and saving such a rule is `modify` risk (ADR-0016). It cannot be run by name or by
@@ -89,7 +92,5 @@ files are not changed (defaults are written only on first launch); they add the 
 
 No continuous rule: nothing is armed, nothing waits, no pointer call, no level read. DDC/CI for external
 displays, BetterDisplay's own interface, and synthetic brightness and volume keys (for apps that take
-those keys over) are later options, for step 6; not here. Whether `CGAssociateMouseAndMouseCursorPosition`
-holds the pointer for a menu bar app that is not in front, and whether the window server undoes it when a
-process dies, is to be checked by hand on a real Mac (the PR lists how); if it does not hold, the pointer
-moves during a slide (never sticks). The settings' first values wait for real recordings.
+those keys over) are later options, for step 6; not here.
+The settings' first values wait for real recordings.

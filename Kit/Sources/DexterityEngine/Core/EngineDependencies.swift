@@ -65,7 +65,7 @@ struct EngineDependencies {
         hidutil: SystemHIDUtil(),
         ruleApprovals: KeychainRuleApprovalStore(),
         levels: LiveSystemLevels(),
-        pointer: CursorAssociationHold()
+        pointer: WarpPointerHold()
     )
 }
 

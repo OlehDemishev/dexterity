@@ -14,8 +14,6 @@ public final class ConfigFolderStore {
     public var stateDirectory: URL { root.appendingPathComponent("state", isDirectory: true) }
     /// Exists while hidutil remaps Dexterity applied may be on (security audit D5, `HIDRemapController`).
     var hidRemapMarkerURL: URL { stateDirectory.appendingPathComponent("hidutil-remaps-applied.json") }
-    /// Exists while an edge slide holds the pointer (#65, ADR-0036): the next start releases it after a crash.
-    var pointerHoldMarkerURL: URL { stateDirectory.appendingPathComponent("pointer-held") }
 
     /// The largest config or rules file that is read (security audit D6). A bigger one is treated like a
     /// broken one: moved to backups/, never read into memory, never overwritten.

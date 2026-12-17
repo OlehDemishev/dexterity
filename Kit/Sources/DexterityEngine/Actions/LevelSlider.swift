@@ -8,12 +8,12 @@ import DexterityCore
 /// - `begin`, `changed`, `end` come from the input thread and only take a short lock and queue work.
 /// - Levels are read and written on `levelsQueue`. The input thread adds each frame's change to one
 ///   pending `LevelStep`; at most one drain is queued at a time and takes the newest step: no backlog.
-/// - The pointer is held and released on `pointerQueue`, in the order the slides began and ended, and a
+/// - The pointer is held, kept and released on `pointerQueue`, in the order the slides began and ended, and a
 ///   watchdog runs there that does not depend on frames: a slide without a frame for `frameTimeout`, or
 ///   longer than `maxDuration`, is ended.
 /// - `endAll` comes from main (pause, reload, module stopped, sleep, quit) or the watchdog.
-/// Every way out releases the pointer; releasing is idempotent. While held, a marker file says so, so the
-/// next start can release a pointer a crash left held (`releaseLeftover`).
+/// Every way out releases the pointer; releasing is idempotent. A hold lasts only as long as the watchdog's
+/// timer renews it, so a crash or a stuck queue frees the pointer by itself (`PointerHolding`).
 final class LevelSlider {
     struct Timing {
         /// No frame for this long ends the slide. The trackpad sends frames every ~15 ms while a finger
@@ -23,7 +23,7 @@ final class LevelSlider {
         var maxDuration: TimeInterval = 60
         /// The indicator is shown again this often while the finger rests: the pointer is still held.
         var indicatorInterval: TimeInterval = 0.4
-        /// How often the watchdog looks.
+        /// How often the watchdog looks and renews the hold. Well under `WarpPointerHold.lasts`.
         var watchdogInterval: TimeInterval = 0.1
     }
 
@@ -51,7 +51,6 @@ final class LevelSlider {
 
     private let pointer: PointerHolding
     private let levels: SystemLevelAccess
-    private let markerURL: URL?
     private let now: () -> TimeInterval
 
     private let lock = NSLock()
@@ -79,11 +78,10 @@ final class LevelSlider {
     /// The level or the reason it cannot change, on main, coalesced to the newest.
     var onIndicator: ((LevelIndicator) -> Void)?
 
-    init(pointer: PointerHolding, levels: SystemLevelAccess, markerURL: URL?, timing: Timing = Timing(),
+    init(pointer: PointerHolding, levels: SystemLevelAccess, timing: Timing = Timing(),
          now: @escaping () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }) {
         self.pointer = pointer
         self.levels = levels
-        self.markerURL = markerURL
         self.timing = timing
         self.now = now
     }
@@ -164,17 +162,6 @@ final class LevelSlider {
         return session != nil
     }
 
-    /// At start: a marker left by a crash while the pointer was held means it may still be held. Release
-    /// it then, and only then: another app may hold the pointer for reasons of its own.
-    func releaseLeftover() {
-        pointerQueue.async {
-            guard let url = self.markerURL, FileManager.default.fileExists(atPath: url.path) else { return }
-            dexLog("Dexterity: the pointer was held when Dexterity stopped last time; releasing it")
-            self.pointer.release()
-            try? FileManager.default.removeItem(at: url)
-        }
-    }
-
     /// Blocks until the pointer queue has done what was queued (a release on Quit). Main only.
     func waitForPointer() {
         pointerQueue.sync {}
@@ -199,21 +186,8 @@ final class LevelSlider {
         // Ended before this ran: its release is queued after this, but nothing needs holding.
         guard current, !holding else { return }
         startWatchdog()
-        // Without the marker nobody would release the pointer after a crash: better one that moves.
-        guard writeMarker() else {
-            dexLog("Dexterity: the pointer is not held, its marker could not be written")
-            return
-        }
         pointer.hold()
         holding = true
-    }
-
-    /// True if the marker is there, or none is wanted (no URL).
-    private func writeMarker() -> Bool {
-        guard let markerURL else { return true }
-        let files = FileManager.default
-        try? files.createDirectory(at: markerURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        return files.createFile(atPath: markerURL.path, contents: Data())
     }
 
     private func releasePointer() {
@@ -222,7 +196,6 @@ final class LevelSlider {
         guard holding else { return }
         pointer.release()
         holding = false
-        if let markerURL { try? FileManager.default.removeItem(at: markerURL) }
     }
 
     private func startWatchdog() {
@@ -234,20 +207,26 @@ final class LevelSlider {
         timer.resume()
     }
 
-    /// Ends a slide whose frames stopped or that lasts too long. Internal so tests can call it on a fake clock.
+    /// Ends a slide whose frames stopped or that lasts too long; renews the hold of one that goes on.
+    /// Pointer queue. Internal so tests can call it on a fake clock.
     func checkWatchdog() {
+        var keep = false
         lock.lock()
         if let current = session {
             let time = now()
             if time - current.lastFrame > timing.frameTimeout || time - current.began > timing.maxDuration {
                 dexLog("Dexterity: a slide had no frame for a while or went on too long; ending it")
                 finishLocked()
+            } else if holding {
+                keep = true
             }
         } else if holding {
             // Nothing slides: whatever is held goes (a release is already queued; this is the second line).
             pointerQueue.async { self.releasePointer() }
         }
         lock.unlock()
+        // Outside the lock: the input thread takes it on every frame.
+        if keep { pointer.keep() }
     }
 
     // MARK: - Levels queue
