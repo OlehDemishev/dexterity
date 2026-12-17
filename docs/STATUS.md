@@ -5,7 +5,7 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #26, #31 Rules window: unreadable rules, opening and closing
+- Preparing the first beta: Sparkle setup and touch recordings
 
 **Next:**
 - #4 Touch fixtures from real fingers (needs about 15 minutes of Oleh)
@@ -17,6 +17,17 @@
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Unreadable rules in the Rules window (branch `issue/26-31-rules-window`)
+
+Done: rules that could not be read are listed below the others with the reason and their JSON, and can be deleted after a
+confirmation (#26). A delete names the rule by position and content hash and refuses a file that changed on disk.
+ADR-0033 (approved by Oleh): http and url may not read or delete them, MCP only after confirmation. Opening and closing
+the Rules window is read from the window itself (#31). Also fixed: saving a copied rules file could overwrite another profile.
+Checked: `./scripts/check.sh`; 3 test runs in a row; the window in an isolated build with the real engine on a temporary
+folder (light, dark, small, a huge rule, delete, outside edit, close and reopen); Gemini cross-review (2 real bugs found
+and fixed) + orchestrator review; CI on PR #32.
+Left: not tried in the real app yet. The bug described in #31 appeared in one test build and not in another.
 
 ## 2026-12-17 — Sparkle updates (branch `issue/9-sparkle`)
 

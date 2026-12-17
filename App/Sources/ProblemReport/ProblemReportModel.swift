@@ -30,8 +30,8 @@ final class ProblemReportModel: ObservableObject {
     /// (stay quiet: do not take the keyboard from whatever the user is typing in).
     private var openedByUser = false
     private var isWindowOpen = false
-    private weak var window: NSWindow?
-    private var closeObserver: NSObjectProtocol?
+    /// The report's NSWindow (#31): closing it finishes the report.
+    private let windowTracker = SceneWindowTracker()
 
     /// Opens the prefilled issue. A seam: nothing else in the app opens it.
     var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
@@ -42,6 +42,7 @@ final class ProblemReportModel: ObservableObject {
 
     init(app: AppModel) {
         self.app = app
+        windowTracker.onClose = { [weak self] in self?.finish() }
     }
 
     /// Opens the window through `open` (SwiftUI's `openWindow`). All opening and closing goes through here
@@ -70,11 +71,7 @@ final class ProblemReportModel: ObservableObject {
 
     /// The NSWindow of the report, once it exists.
     func attach(_ window: NSWindow) {
-        self.window = window
-        if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
-        closeObserver = NotificationCenter.default.addObserver(
-            forName: NSWindow.willCloseNotification, object: window, queue: .main
-        ) { [weak self] _ in self?.finish() }
+        windowTracker.attach(window)
         showQuietly()
     }
 
@@ -82,7 +79,7 @@ final class ProblemReportModel: ObservableObject {
     /// it in front without activating the app or making it key: it is seen, and the keyboard stays with
     /// the app the user is typing in.
     private func showQuietly() {
-        if isWindowOpen && !openedByUser { window?.orderFrontRegardless() }
+        if isWindowOpen && !openedByUser { windowTracker.window?.orderFrontRegardless() }
     }
 
     private func updateDraft() {

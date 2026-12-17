@@ -349,3 +349,42 @@ private extension RuleFile {
         return copy
     }
 }
+
+// MARK: - Outside edits not reloaded yet (#26)
+
+extension ConfigFolderStoreTests {
+    func testHasChangedOnDiskSeesOnlyOtherWriters() throws {
+        let url = store.ruleFileURL("default")
+        XCTAssertFalse(store.hasChangedOnDisk(url), "nothing known, nothing there")
+        try writeText(#"{"rules": []}"#, to: url)
+        XCTAssertTrue(store.hasChangedOnDisk(url), "created by someone else")
+        try fm.removeItem(at: url)
+        _ = store.loadRules(profile: "default")
+        XCTAssertFalse(store.hasChangedOnDisk(url), "as written on first run")
+
+        store.save(RuleFile(profile: "default", rules: []))
+        XCTAssertFalse(store.hasChangedOnDisk(url), "our own write")
+
+        try writeText(#"{"rules": []}"#, to: url)
+        XCTAssertTrue(store.hasChangedOnDisk(url), "someone else's write, same meaning, other bytes")
+        _ = store.loadRules(profile: "default")
+        XCTAssertFalse(store.hasChangedOnDisk(url), "read again")
+
+        try fm.removeItem(at: url)
+        XCTAssertTrue(store.hasChangedOnDisk(url), "removed")
+    }
+
+    /// work.json made by copying default.json still says "default" inside. Saving it must not overwrite
+    /// the default profile.
+    func testAProfileIsNamedByItsFile() throws {
+        try writeText(#"{"profile": "default", "rules": []}"#, to: store.ruleFileURL("default"))
+        try writeText(#"{"profile": "default", "rules": [{"name": "Work", "trigger": {"trackpadTap": {"fingers": 3}}, "actions": []}]}"#,
+                      to: store.ruleFileURL("work"))
+        let before = try Data(contentsOf: store.ruleFileURL("default"))
+        let work = store.loadRules(profile: "work")
+        XCTAssertEqual(work.profile, "work")
+        XCTAssertTrue(store.save(work))
+        XCTAssertEqual(try Data(contentsOf: store.ruleFileURL("default")), before)
+        XCTAssertEqual(store.loadRules(profile: "work").rules.map(\.name), ["Work"])
+    }
+}

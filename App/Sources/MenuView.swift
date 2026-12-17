@@ -39,9 +39,16 @@ struct MenuView: View {
                 Text(error).font(.caption).foregroundStyle(.red)
             }
             if !model.status.unreadableRules.isEmpty {
-                Text("Could not read \(model.status.unreadableRules.count) rule(s); they are off and kept in the file.")
-                    .font(.caption).foregroundStyle(.orange)
-                    .help(model.status.unreadableRules.joined(separator: "\n"))
+                // Leads to the rules that could not be read in the Rules window (#26).
+                Button("Could not read \(model.status.unreadableRules.count) rule(s); they are off and kept in the file. Show…") {
+                    model.editor.selectFirstUnreadable()
+                    openRules()
+                }
+                .buttonStyle(.link)
+                .font(.caption).foregroundStyle(.orange)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .help(model.status.unreadableRules.joined(separator: "\n"))
             }
             Button(model.status.crashReportPending
                    ? "Dexterity quit unexpectedly last time. See the report…"
@@ -57,10 +64,7 @@ struct MenuView: View {
             UpdatesMenuRow()
 
             HStack {
-                Button("Rules…") {
-                    openWindow(id: RulesWindow.id)
-                    NSApp.activate(ignoringOtherApps: true)
-                }
+                Button("Rules…") { openRules() }
                 SettingsLink { Text("Settings…") }
                 Button(model.status.recordingTouches ? "Stop recording" : "Record touches") {
                     model.toggleRecording()
@@ -71,6 +75,11 @@ struct MenuView: View {
         }
         .padding(14)
         .frame(width: 360)
+    }
+
+    private func openRules() {
+        openWindow(id: RulesWindow.id)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     private func openProblemReport() {

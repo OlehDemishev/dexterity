@@ -134,18 +134,3 @@ struct ProblemReportWindow: View {
         }
     }
 }
-
-/// Hands over the NSWindow a SwiftUI view is in, once it is in one.
-private struct WindowFinder: NSViewRepresentable {
-    let found: (NSWindow) -> Void
-
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        DispatchQueue.main.async { [weak view] in
-            if let window = view?.window { found(window) }
-        }
-        return view
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {}
-}

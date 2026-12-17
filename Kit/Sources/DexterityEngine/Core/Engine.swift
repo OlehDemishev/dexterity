@@ -156,6 +156,12 @@ public final class Engine {
             markCrashReportShown(crashDate)
             return .ok
 
+        case .listUnreadableRules:
+            return .unreadableRules(ruleFile.unreadableRules)
+
+        case .deleteUnreadableRule(let id):
+            return deleteUnreadableRule(id)
+
         case .listSystemGestures:
             // Read now, not cached: the user may have just changed Trackpad settings. Never written.
             return .systemGestures(SystemGestureMap.uses(dependencies.systemPreferences.trackpadPreferences()))
@@ -463,11 +469,35 @@ public final class Engine {
         refreshStatus()
     }
 
-    private func saveRulesAndRebuild() {
-        store.save(ruleFile)
-        unreadableRulesChanged(saved: true)
+    /// Deletes exactly the unreadable rule `id` names in the file as it is on disk now, or nothing (#26).
+    private func deleteUnreadableRule(_ id: UnreadableRuleID) -> CommandResult {
+        // An outside edit the watcher has not reloaded yet: saving now would undo it, and the list the
+        // user chose from may be out of date. Read the file and let the user look again.
+        if store.hasChangedOnDisk(store.ruleFileURL(settings.activeProfile)) {
+            reload()
+            return .failed(message: "The rules file changed on disk, so nothing was deleted. "
+                + "The list now shows the file as it is. Check it and try again.")
+        }
+        guard ruleFile.removeUnreadableRule(id) else {
+            return .failed(message: "That rule is no longer in the rules file as shown, so nothing was deleted. "
+                + "Check the list and try again.")
+        }
+        guard saveRulesAndRebuild() else {
+            // Go back to what the file says: the rule is still in it.
+            reload()
+            return .failed(message: "Could not save the rules file, so nothing was deleted.")
+        }
+        return .ok
+    }
+
+    /// False if the file could not be written.
+    @discardableResult
+    private func saveRulesAndRebuild() -> Bool {
+        let saved = store.save(ruleFile)
+        unreadableRulesChanged(saved: saved)
         rebuildIndex()
         refreshStatus()
+        return saved
     }
 
     /// Call whenever `ruleFile` was loaded or saved. Unreadable rules are not in `ruleFile.rules`, so no

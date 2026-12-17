@@ -26,7 +26,9 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 ```
 project.yml                 XcodeGen spec of the app (ADR-0020)
 App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the engine ONLY via commands.
-  RuleEditor/               Rules window (#6): thin views + RuleEditorModel; installed-apps scan
+  SceneWindow.swift         follows a Window scene's NSWindow (open/close), not onAppear/onDisappear (#31)
+  RuleEditor/               Rules window (#6): thin views + RuleEditorModel; installed-apps scan;
+                            unreadable rules listed read-only, deletable (#26, ADR-0033)
   ProblemReport/            Report a Problem window (#10): shows the exact issue text, opens a prefilled link
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
 Kit/                        Swift package
@@ -35,7 +37,8 @@ Kit/                        Swift package
     Model/                  Trigger (+ TapZone), Action, Rule, RuleIndex, config file types + migrations
     Commands/               Command, RiskLevel, Transport policy, CommandResult (ADR-0003, 0016)
     Editor/                 rule editor logic (ADR-0017): RuleDraft, validation, warnings, search,
-                            trigger/action/app catalogues, RuleEditorSession (outside edits, recording)
+                            trigger/action/app catalogues, RuleEditorSession (outside edits, recording),
+                            UnreadableRuleDisplay (JSON cap, selection that never jumps)
     Gestures/               TouchFrame, recognizers, GestureArbiter, TouchRecording (ADR-0005, 0007)
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
     Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
