@@ -42,6 +42,47 @@
         }
       }
     },
+    "%@ changes the brightness of this display; the slide presses the brightness keys for it." : {
+      "comment" : "Settings → Gestures → Edge sliders: macOS cannot change the display's brightness, but another app does when the brightness keys are pressed, so the edge slide presses those keys. The value is the app's name, e.g. BetterDisplay.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ändert die Helligkeit dieses Displays; das Streichen am Rand drückt dafür die Helligkeitstasten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cambia el brillo de esta pantalla; el deslizamiento por el borde pulsa las teclas de brillo para ello."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ modifie la luminosité de cet écran ; le glissement le long du bord appuie pour lui sur les touches de luminosité."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ zmienia jasność tego monitora; przesunięcie wzdłuż krawędzi naciska za niego klawisze jasności."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яркость этого дисплея меняет %@; скольжение вдоль края нажимает для него клавиши яркости."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яскравість цього дисплея змінює %@; ковзання вздовж краю натискає для нього клавіші яскравості."
+          }
+        }
+      }
+    },
     "%@, could not be read, off" : {
       "comment" : "VoiceOver label of a rule that could not be read. The value is “Rule 3 “Name””.",
       "localizations" : {

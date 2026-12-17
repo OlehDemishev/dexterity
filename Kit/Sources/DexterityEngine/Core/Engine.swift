@@ -178,6 +178,8 @@ public final class Engine {
         slider.waitForPointer()
         touchVisualizerWanted = false
         updateTouchVisualizer()
+        // Brightness keys a drain may still be pressing stop at the slide's end (ADR-0038): wait for that.
+        slider.waitForLevels()
         modules.filter(\.isRunning).forEach { $0.stop() }
         // On Quit the app exits right after this: give hidutil a moment to clear the remaps, or launchd
         // may kill it first (security audit F6). If it does, the marker stays and the next start clears.
@@ -250,12 +252,7 @@ public final class Engine {
 
         case .listSystemLevels:
             // Read now: the output or the displays may have changed. Nothing is written.
-            return .systemLevels(SystemLevel.allCases.map { level in
-                if case .unavailable(let reason) = dependencies.levels.read(level) {
-                    return SystemLevelInfo(level: level, unavailable: reason)
-                }
-                return SystemLevelInfo(level: level, unavailable: nil)
-            })
+            return .systemLevels(SystemLevel.allCases.map { SystemLevelInfo(level: $0, reading: dependencies.levels.read($0)) })
 
         case .runRule(let name):
             guard let rule = ruleFile.rules.first(where: { $0.name == name }) else {

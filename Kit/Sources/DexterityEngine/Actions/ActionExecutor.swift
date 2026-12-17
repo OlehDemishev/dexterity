@@ -174,15 +174,25 @@ enum KeySender {
             dexLog("Dexterity: unknown key \(combo.key)")
             return
         }
+        press(keyCode: code, flags: combo.cgFlags)
+    }
+
+    /// One key down and up, marked as Dexterity's own so the key tap lets it through. False if an event
+    /// could not be made.
+    @discardableResult
+    static func press(keyCode code: UInt16, flags: CGEventFlags = []) -> Bool {
         let source = CGEventSource(stateID: .hidSystemState)
+        var posted = true
         for isDown in [true, false] {
             guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: isDown) else {
+                posted = false
                 continue
             }
-            event.flags = combo.cgFlags
+            event.flags = flags
             event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
             event.post(tap: .cghidEventTap)
         }
+        return posted
     }
 }
 
