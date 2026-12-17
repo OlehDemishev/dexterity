@@ -95,5 +95,5 @@ these exist. Record on the Magic Trackpad and on the built-in one, with "tap to 
 | `point-01…10` | 10 | `null`: short pointer moves, the kind made between clicks |
 | `scroll2-01…10` | 10 | `null`: short two-finger scrolls, including flicks |
 | `click1-01…10`, `click2-01…10` | 10 each | `null`: physical clicks with one finger and secondary clicks with two |
-| `tapdrag1-01…05` | 5 | `null` or `tap1`: tap, then press and drag (`--pairs`) |
+| `tapdrag1-01…05` | 5 | one-finger tap: tap, then press and drag (`--pairs`). With tap to click on, macOS makes this a drag; Dexterity today still fires the tap of the first touch: the recording shows whether that must change |
 | `rest-thumb-tap-01…05` | 5 | `null`: a thumb resting on the trackpad while a finger taps |
