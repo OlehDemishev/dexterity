@@ -137,8 +137,9 @@ final class SystemBrightness {
 
     func write(_ value: Double, target: UInt32) -> Bool {
         // Only a display macOS can change: the target of the brightness keys has no value to set.
-        guard case .macOS(let display) = way(), display == target else { return false }
-        return system.setBrightness(display, min(1, max(0, value)))
+        // The slide has just read `target`; choosing again here would only cost time on every frame.
+        guard !BrightnessWay.isApp(target) else { return false }
+        return system.setBrightness(target, min(1, max(0, value)))
     }
 
     func press(_ presses: Int, target: UInt32, stillSliding: () -> Bool) -> Bool {

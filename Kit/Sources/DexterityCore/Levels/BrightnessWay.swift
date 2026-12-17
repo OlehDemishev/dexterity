@@ -62,8 +62,9 @@ public enum BrightnessWay: Hashable, Sendable {
 
     /// The built-in display if it is awake and macOS can change it; else the first awake external display
     /// macOS can change (Apple's and some others); else the brightness keys, if an app that answers them
-    /// runs and there is an awake display at all.
-    public static func choose(_ displays: [DisplayFacts], keyApp: BrightnessKeyApp?) -> BrightnessWay {
+    /// runs and there is an awake display at all. `keyApp` is looked up only then: a Mac whose display macOS
+    /// can change never pays for it on every frame.
+    public static func choose(_ displays: [DisplayFacts], keyApp: @autoclosure () -> BrightnessKeyApp?) -> BrightnessWay {
         let awake = displays.filter { !$0.isAsleep }
         if let builtIn = awake.first(where: { $0.isBuiltIn && $0.canChangeBrightness }) {
             return .macOS(display: builtIn.id)
@@ -71,7 +72,7 @@ public enum BrightnessWay: Hashable, Sendable {
         if let external = awake.first(where: { !$0.isBuiltIn && $0.canChangeBrightness }) {
             return .macOS(display: external.id)
         }
-        if let keyApp, !awake.isEmpty { return .keys(keyApp) }
+        if !awake.isEmpty, let app = keyApp() { return .keys(app) }
         return .none
     }
 
@@ -81,10 +82,15 @@ public enum BrightnessWay: Hashable, Sendable {
     public var target: UInt32? {
         switch self {
         case .macOS(let display): return display
-        case .keys(let app): return UInt32(bitPattern: app.processID) | 0x8000_0000
+        case .keys(let app): return UInt32(bitPattern: app.processID) | Self.appBit
         case .none: return nil
         }
     }
+
+    private static let appBit: UInt32 = 0x8000_0000
+
+    /// `target` is an app that answers the brightness keys, not a display.
+    public static func isApp(_ target: UInt32) -> Bool { target & appBit != 0 }
 }
 
 /// Turns a finger's travel into brightness key presses (ADR-0038): `pressesPerRange` presses for the full

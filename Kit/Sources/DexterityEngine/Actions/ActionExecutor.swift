@@ -182,17 +182,17 @@ enum KeySender {
     @discardableResult
     static func press(keyCode code: UInt16, flags: CGEventFlags = []) -> Bool {
         let source = CGEventSource(stateID: .hidSystemState)
-        var posted = true
-        for isDown in [true, false] {
-            guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: isDown) else {
-                posted = false
-                continue
-            }
+        // Both first, then post: a key that went down must come up.
+        let events = [true, false].compactMap {
+            CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: $0)
+        }
+        guard events.count == 2 else { return false }
+        for event in events {
             event.flags = flags
             event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
             event.post(tap: .cghidEventTap)
         }
-        return posted
+        return true
     }
 }
 

@@ -113,6 +113,19 @@ final class SystemBrightnessTests: XCTestCase {
         XCTAssertEqual(mac.sets, 0)
     }
 
+    func testNoAppIsLookedForWhileMacOSCanChangeTheDisplay() {
+        var system = mac.system
+        var lookups = 0
+        system.keyApp = { lookups += 1; return nil }
+        mac.displays = [DisplayFacts(id: 1, isBuiltIn: true, isAsleep: false, canChangeBrightness: true)]
+        mac.setBrightness(1, 0.4)
+        let brightness = SystemBrightness(system: system)
+        _ = brightness.read()
+        _ = brightness.target()
+        XCTAssertTrue(brightness.write(0.6, target: 1))
+        XCTAssertEqual(lookups, 0)
+    }
+
     func testNoAppNoKeys() {
         mac.app = nil
         XCTAssertEqual(brightness.read(), .unavailable(.noAdjustableDisplay))
@@ -230,6 +243,25 @@ final class BrightnessKeysEngineTests: XCTestCase {
         }
         XCTAssertEqual(mac.net, expected)
         XCTAssertGreaterThan(expected, 5)
+        context.continuousEnded(device: 1)
+        settle()
+    }
+
+    /// Over the border of a step and back to the very same place before the levels queue got to it: no net
+    /// travel, but a press the stepper has counted.
+    func testAPressIsMadeWhenTheFingerIsBackWhereItWas() {
+        XCTAssertTrue(context.beginContinuous(leftEdge, device: 1))
+        slide(to: step * 0.75)
+        XCTAssertEqual(mac.net, 0)
+        let gate = DispatchSemaphore(value: 0)
+        engine.slider.levelsQueue.async { gate.wait() }
+        context.continuousChanged(device: 1, progress: step * 1.25)
+        context.continuousChanged(device: 1, progress: step * 0.75)
+        gate.signal()
+        settle()
+        XCTAssertEqual(mac.net, 1)
+        slide(to: step * 2)
+        XCTAssertEqual(mac.net, 2, "and the steps after it are where they should be")
         context.continuousEnded(device: 1)
         settle()
     }
