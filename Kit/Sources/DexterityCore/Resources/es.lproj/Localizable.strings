@@ -64,6 +64,8 @@
 	<string>No se ha podido guardar %1$@: %2$@</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>No se ha podido guardar el archivo de reglas, así que no se ha eliminado nada.</string>
+	<key>Could not save the rules file, so the rule was not changed.</key>
+	<string>No se ha podido guardar el archivo de reglas, así que la regla no se ha cambiado.</string>
 	<key>Could not save the rules file, so the rule was not saved.</key>
 	<string>No se ha podido guardar el archivo de reglas, así que la regla no se ha guardado.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>

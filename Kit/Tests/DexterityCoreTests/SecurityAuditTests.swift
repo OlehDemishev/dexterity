@@ -128,7 +128,7 @@ final class SecurityAuditTests: XCTestCase {
             switch command {
             case .runActions(let actions):
                 XCTAssertEqual(command.risk == .execute, actions.contains(where: \.executesCode), command.summary)
-            case .upsertRule(let rule):
+            case .upsertRule(let rule, _):
                 XCTAssertEqual(command.risk == .execute, rule.executesCode, command.summary)
             case .approveRules:
                 // Approving lets rules run code or press keys.

@@ -64,6 +64,8 @@
 	<string>%1$@ konnte nicht gesichert werden: %2$@</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde nichts gelöscht.</string>
+	<key>Could not save the rules file, so the rule was not changed.</key>
+	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde die Regel nicht geändert.</string>
 	<key>Could not save the rules file, so the rule was not saved.</key>
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde die Regel nicht gesichert.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>

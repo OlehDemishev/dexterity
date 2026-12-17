@@ -60,7 +60,7 @@ struct ApprovalStoreBanner: View {
 /// The right side while the list of waiting rules is selected.
 struct WaitingRulesDetail: View {
     @EnvironmentObject var editor: RuleEditorModel
-    @State private var confirmApproveAll: [WaitingRule]?
+    @State private var approveAll: [WaitingRule]?
     @State private var confirmDelete: UUID?
 
     var body: some View {
@@ -77,8 +77,9 @@ struct WaitingRulesDetail: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
                             explanation
+                            // Keyed by place in the file and fingerprint (`WaitingRule.id`), never by the rule's id.
                             ForEach(shown) { waiting in
-                                WaitingRuleCard(waiting: waiting) { confirmDelete = waiting.id }
+                                WaitingRuleCard(waiting: waiting, canApprove: true) { confirmDelete = waiting.rule.id }
                             }
                         }
                         .padding(16)
@@ -87,7 +88,7 @@ struct WaitingRulesDetail: View {
                     HStack {
                         Spacer()
                         Button {
-                            confirmApproveAll = shown
+                            approveAll = shown
                         } label: {
                             Text("Approve All (\(shown.count))", comment: "Button under the list of waiting rules. The value is how many.")
                         }
@@ -101,16 +102,16 @@ struct WaitingRulesDetail: View {
         .frame(minWidth: 360)
         .navigationTitle(Text("Waiting for Approval", comment: "Title of the Rules window while the list of waiting rules is shown."))
         .confirmDeleteRule(id: $confirmDelete)
+        // `presenting:` hands the list that was on screen to the button, whatever the dialog does with
+        // its binding first.
         .confirmationDialog(
-            Text("Approve \(confirmApproveAll?.count ?? 0) rules?", comment: "Title of the confirmation. Plural."),
-            isPresented: Binding(get: { confirmApproveAll != nil }, set: { if !$0 { confirmApproveAll = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button("Approve All") {
-                if let rules = confirmApproveAll { editor.approve(rules) }
-                confirmApproveAll = nil
-            }
-        } message: {
+            Text("Approve \(approveAll?.count ?? 0) rules?", comment: "Title of the confirmation. Plural."),
+            isPresented: Binding(get: { approveAll != nil }, set: { if !$0 { approveAll = nil } }),
+            titleVisibility: .visible,
+            presenting: approveAll
+        ) { rules in
+            Button("Approve All") { editor.approve(rules) }
+        } message: { _ in
             Text("They can then run commands and press keys whenever their trigger happens. Approve only rules you added yourself.")
         }
     }
@@ -133,16 +134,19 @@ struct WaitingRulesDetail: View {
     }
 }
 
-/// One waiting rule: its name, when it runs, everything it would run, and its buttons.
-private struct WaitingRuleCard: View {
+/// One waiting rule: its name, when it runs, everything it would run, and its buttons. Without Approve in
+/// the read-only view of one rule, where Review… leads to the list.
+struct WaitingRuleCard: View {
     @EnvironmentObject var editor: RuleEditorModel
     let waiting: WaitingRule
+    let canApprove: Bool
     let delete: () -> Void
 
     var body: some View {
         let rule = waiting.rule
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: VisibleText.make(rule.name).text)
+            // An empty name shows as the editor names it ("Untitled rule"), never as a blank line.
+            Text(verbatim: VisibleText.make(RuleDraft(rule: rule).displayName(isNew: false)).text)
                 .font(.headline)
                 .textSelection(.enabled)
             Text(verbatim: VisibleText.make(editor.sentence(RuleDraft(rule: rule)).text).text)
@@ -160,8 +164,10 @@ private struct WaitingRuleCard: View {
                 Spacer()
                 Button("Delete…", role: .destructive, action: delete)
                     .help(Text("Remove this rule from the rules file"))
-                Button("Approve") { editor.approve([waiting]) }
-                    .help(Text("Let this rule run as shown"))
+                if canApprove {
+                    Button("Approve") { editor.approve([waiting]) }
+                        .help(Text("Let this rule run as shown"))
+                }
             }
         }
         .padding(12)
@@ -188,12 +194,13 @@ private struct ApprovalItemView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
-            ReadOnlyTextView(text: item.text)
+            // Lines wrap: nothing can hide to the right. Very long texts scroll down; the size is above.
+            ReadOnlyTextView(text: item.text, wraps: true)
                 .frame(height: height)
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
                 .accessibilityLabel(Text(kind))
             if item.hasHiddenCharacters {
-                Label("It contains invisible characters or right-to-left text. They are shown as ⟨…⟩.", systemImage: "eye.trianglebadge.exclamationmark")
+                Label("It contains invisible characters, stacked marks, right-to-left text or long runs of spaces. They are shown as ⟨…⟩.", systemImage: "eye.trianglebadge.exclamationmark")
                     .font(.caption)
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -210,9 +217,47 @@ private struct ApprovalItemView: View {
         }
     }
 
-    /// Up to about ten lines; longer texts scroll.
+    /// Room for about twelve wrapped lines (about 70 characters each at the narrowest); longer texts scroll.
     private var height: CGFloat {
-        let lines = max(1, min(item.text.split(separator: "\n", omittingEmptySubsequences: false).count, 10))
-        return CGFloat(lines) * 16 + 20
+        let rows = item.text.split(separator: "\n", omittingEmptySubsequences: false)
+            .reduce(0) { $0 + max(1, ($1.count + 69) / 70) }
+        return CGFloat(max(1, min(rows, 12))) * 16 + 20
+    }
+}
+
+/// The right side for one waiting rule (ADR-0034): read-only. It can be switched on or off, deleted, or
+/// reviewed in the list, where it is approved; it cannot be edited or duplicated, so no draft is ever made
+/// from a rule nobody approved.
+struct WaitingRuleDetail: View {
+    @EnvironmentObject var editor: RuleEditorModel
+    let waiting: WaitingRule
+    @State private var confirmDelete: UUID?
+
+    var body: some View {
+        let id = waiting.rule.id
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Image(systemName: "hand.raised.fill")
+                        .foregroundStyle(.orange)
+                        .accessibilityHidden(true)
+                    Text("This rule waits for your approval and does not run until then. It was added or changed outside Dexterity.")
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("Review…") { editor.selectWaitingList() }
+                }
+                Toggle("Enabled", isOn: Binding(
+                    get: { waiting.rule.enabled },
+                    set: { editor.setEnabled(id, $0) }
+                ))
+                .toggleStyle(.switch)
+                WaitingRuleCard(waiting: waiting, canApprove: false) { confirmDelete = id }
+            }
+            .padding(16)
+        }
+        .frame(minWidth: 360)
+        .navigationTitle(Text(verbatim: VisibleText.make(editor.displayName(id)).text))
+        .navigationSubtitle(Text("Waits for your approval"))
+        .confirmDeleteRule(id: $confirmDelete)
     }
 }

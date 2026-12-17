@@ -53,9 +53,12 @@ struct MenuView: View {
             }
             if model.status.waitingRules > 0 {
                 // Leads to the list of rules that wait for approval (ADR-0034). Never a pop-up of its own.
-                Button("\(model.status.waitingRules) rules wait for your approval before they can run. Review…") {
+                Button {
                     model.editor.selectWaitingList()
                     openRules()
+                } label: {
+                    Text("\(model.status.waitingRules) rules wait for your approval before they can run. Review…",
+                         comment: "Link in the menu when rules wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.")
                 }
                 .buttonStyle(.link)
                 .font(.caption).foregroundStyle(.orange)

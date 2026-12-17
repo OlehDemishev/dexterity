@@ -1901,6 +1901,41 @@
         }
       }
     },
+    "Could not approve: %@" : {
+      "comment" : "Error in the Rules window after Approve. The value is the reason, a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freigabe nicht möglich: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido aprobar: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’approuver : %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zatwierdzić: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося схвалити: %@"
+          }
+        }
+      }
+    },
     "Could not be read" : {
       "comment" : "Heading of the list of rules that could not be read (one or more rules).",
       "localizations" : {
@@ -1932,6 +1967,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося прочитати"
+          }
+        }
+      }
+    },
+    "Could not delete the rule: %@" : {
+      "comment" : "Error in the Rules window. The value is the reason, a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel konnte nicht gelöscht werden: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido eliminar la regla: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer la règle : %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się usunąć reguły: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося видалити правило: %@"
+          }
+        }
+      }
+    },
+    "Could not duplicate the rule: %@" : {
+      "comment" : "Error in the Rules window. The value is the reason, a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel konnte nicht dupliziert werden: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido duplicar la regla: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de dupliquer la règle : %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zduplikować reguły: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося дублювати правило: %@"
           }
         }
       }
@@ -2081,6 +2186,111 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Could not save the rule: %@" : {
+      "comment" : "Error in the Rules window. The value is the reason, a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel konnte nicht gesichert werden: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar la regla: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer la règle : %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować reguły: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти правило: %@"
+          }
+        }
+      }
+    },
+    "Could not turn the rule off: %@" : {
+      "comment" : "Error in the Rules window. The value is the reason, a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel konnte nicht ausgeschaltet werden: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido desactivar la regla: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de désactiver la règle : %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wyłączyć reguły: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося вимкнути правило: %@"
+          }
+        }
+      }
+    },
+    "Could not turn the rule on: %@" : {
+      "comment" : "Error in the Rules window. The value is the reason, a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel konnte nicht eingeschaltet werden: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido activar la regla: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’activer la règle : %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się włączyć reguły: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося ввімкнути правило: %@"
           }
         }
       }
@@ -2256,6 +2466,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Видалити…"
+          }
+        }
+      }
+    },
+    "Dexterity gave an unexpected answer." : {
+      "comment" : "Reason in an error of the Rules window, when the engine answered something it should not.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity hat unerwartet geantwortet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ha dado una respuesta inesperada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity a donné une réponse inattendue."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity zwróciło nieoczekiwaną odpowiedź."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity дав несподівану відповідь."
           }
         }
       }
@@ -3135,37 +3380,37 @@
         }
       }
     },
-    "It contains invisible characters or right-to-left text. They are shown as ⟨…⟩." : {
+    "It contains invisible characters, stacked marks, right-to-left text or long runs of spaces. They are shown as ⟨…⟩." : {
       "comment" : "Warning under a command shown for approval. Keep the ⟨…⟩ marks as they are.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enthält unsichtbare Zeichen oder Text von rechts nach links. Sie werden als ⟨…⟩ angezeigt."
+            "value" : "Enthält unsichtbare Zeichen, gestapelte Akzente, Text von rechts nach links oder lange Folgen von Leerzeichen. Sie werden als ⟨…⟩ angezeigt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contiene caracteres invisibles o texto de derecha a izquierda. Se muestran como ⟨…⟩."
+            "value" : "Contiene caracteres invisibles, acentos apilados, texto de derecha a izquierda o largas series de espacios. Se muestran como ⟨…⟩."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contient des caractères invisibles ou du texte de droite à gauche. Ils sont affichés sous la forme ⟨…⟩."
+            "value" : "Contient des caractères invisibles, des accents empilés, du texte de droite à gauche ou de longues suites d’espaces. Ils sont affichés sous la forme ⟨…⟩."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zawiera niewidoczne znaki lub tekst pisany od prawej do lewej. Są pokazane jako ⟨…⟩."
+            "value" : "Zawiera niewidoczne znaki, nałożone znaki diakrytyczne, tekst pisany od prawej do lewej lub długie ciągi spacji. Są pokazane jako ⟨…⟩."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Містить невидимі символи або текст справа наліво. Їх показано як ⟨…⟩."
+            "value" : "Містить невидимі символи, накладені діакритичні знаки, текст справа наліво або довгі послідовності пробілів. Їх показано як ⟨…⟩."
           }
         }
       }

@@ -29,19 +29,37 @@ quits; the window says so while it is the case. After a restart the rule waits a
 
 - One check: every saved rule runs through the engine's `runIfApproved`, from a trigger and from `runRule` on
   every transport, `ui` included. It reads an `ApprovalGate` snapshot; the input thread never calls the
-  keychain, which is read on main at start and on every reload (ADR-0006). Waiting rules are also left out
-  of the rule index, so a waiting keyboard rule's key press goes on to the app as if the rule did not exist.
-- Saving in the editor (`upsertRule` from `ui`) approves a new rule, or a change to a rule that was allowed
-  to run. It never approves a rule that waits, also not when it is switched on or off, renamed, duplicated
-  or changed in the editor: such a rule stays in the waiting list, where all of it is shown. Saving from any
-  other transport saves, and the rule waits. If the file cannot be saved, nothing is approved.
+  keychain, which is read on main at start and on every reload, and never hashes a rule: the rule index,
+  built on main, carries the fingerprints (ADR-0006). Waiting rules are also left out of the index, so a
+  waiting keyboard rule's key press goes on to the app as if the rule did not exist.
+- A waiting rule is read-only in the Rules window: it can be switched on or off, deleted, or reviewed in
+  the list of waiting rules, where it is approved. It cannot be edited or duplicated, so no draft is ever
+  made from a rule nobody approved.
+- Saving from the Rules window (`upsertRule` from `ui`) says what the draft was made from (`basedOn`: the
+  saved rule as the user saw it, or nothing for a rule started empty). The engine approves the save only
+  if that is still in the file and allowed to run, and, for an edit, is still the rule with this id; and
+  never content that waits in the file. So a rule changed or deleted outside while its draft was open, a
+  copy of a waiting rule, or any rule saved from another transport is saved and waits. This is the second
+  line behind the read-only window. A save, delete or switch whose file write fails changes nothing, in
+  memory either, and says so.
 - `approveRules` takes the fingerprints the window showed. A rule that changed since then has another
-  fingerprint and keeps waiting; the window says so.
+  fingerprint and keeps waiting; the window says how many.
+- Every waiting entry is its own: its place in the file and its fingerprint. Rules that share an id in the
+  file get their own ids when read (derived from the old id, the same on every read, written on the next
+  save), so Approve, Delete and the mark in the list act on the one shown.
+- The full text of what a waiting rule would run is shown with nothing hidden: lines wrap (no text hides
+  to the right, very long texts scroll down, their size is shown), line breaks and tabs are marked,
+  invisible and direction characters, enclosing marks, a second combining mark on one letter and runs of
+  eight or more spaces are shown as `⟨…⟩`, and right-to-left text (its Unicode blocks as a whole, as Swift
+  exposes no bidi class) is marked and isolated. Accented text of the supported languages, precomposed or
+  decomposed, stays as it is.
 - The rules Dexterity writes on the first start never wait: their fingerprints come from the code, not
   from a file. Another program could only "use" this by writing exactly those rules.
 - Deleting a rule, or changing it in the editor, withdraws the old approval unless another rule still has
   the same fingerprint. A rule that disappears through an outside edit keeps its approval: a restored backup
   then runs as before, and an approval alone runs nothing.
+- Approvals held for the session are written to the keychain as soon as it can be read and written again
+  (on the next reload or approval); the window's notice stays until every one is kept.
 - The status and the problem report hold only the number of waiting rules, never what they are (ADR-0015).
 
 ## Consequences

@@ -45,6 +45,10 @@ struct RulesWindow: View {
         } else if let id = editor.unreadableSelection, let rule = editor.unreadableRule(id) {
             UnreadableRuleDetail(rule: rule)
                 .id(id)
+        } else if let id = editor.selection, let waiting = editor.waitingEntry(id) {
+            // Read-only until approved (ADR-0034).
+            WaitingRuleDetail(waiting: waiting)
+                .id(waiting.id)
         } else if let id = editor.selection, editor.draft(id) != nil {
             RuleDetailView(ruleID: id)
                 .id(id)
@@ -127,6 +131,7 @@ private struct RuleList: View {
                     .tag(ListItem.rule(row.id))
                     .contextMenu {
                         Button("Duplicate") { editor.duplicate(row.id) }
+                            .disabled(editor.isWaiting(row.id))
                         Divider()
                         Button("Delete…", role: .destructive) { confirmDelete = row.id }
                     }

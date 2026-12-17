@@ -64,6 +64,8 @@
 	<string>Не вдалося зберегти %1$@: %2$@</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не вдалося зберегти файл правил, тому нічого не видалено.</string>
+	<key>Could not save the rules file, so the rule was not changed.</key>
+	<string>Не вдалося зберегти файл правил, тому правило не змінено.</string>
 	<key>Could not save the rules file, so the rule was not saved.</key>
 	<string>Не вдалося зберегти файл правил, тому правило не збережено.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>

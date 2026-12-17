@@ -130,6 +130,8 @@ struct UnreadableRuleDetail: View {
 /// a rules file cannot turn the whole text around (ADR-0034). Also shows what a waiting rule would run.
 struct ReadOnlyTextView: NSViewRepresentable {
     let text: String
+    /// Wrap long lines instead of scrolling sideways (the approval list: nothing may hide to the right).
+    var wraps = false
 
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSTextView.scrollableTextView()
@@ -146,12 +148,24 @@ struct ReadOnlyTextView: NSViewRepresentable {
         view.baseWritingDirection = .leftToRight
         view.backgroundColor = .textBackgroundColor
         view.textContainerInset = NSSize(width: 6, height: 6)
-        // No wrapping: lines scroll sideways like in a code editor.
-        view.isHorizontallyResizable = true
-        view.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
-        view.textContainer?.widthTracksTextView = false
-        view.textContainer?.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude,
-                                                   height: CGFloat.greatestFiniteMagnitude)
+        if wraps {
+            // Wrapped at the box's width, also inside a long word; the vertical scroller always shows, so
+            // more below is never a surprise.
+            scroll.hasHorizontalScroller = false
+            scroll.autohidesScrollers = false
+            view.isHorizontallyResizable = false
+            view.textContainer?.widthTracksTextView = true
+            let style = NSMutableParagraphStyle()
+            style.lineBreakMode = .byCharWrapping
+            view.defaultParagraphStyle = style
+        } else {
+            // No wrapping: lines scroll sideways like in a code editor.
+            view.isHorizontallyResizable = true
+            view.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+            view.textContainer?.widthTracksTextView = false
+            view.textContainer?.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude,
+                                                       height: CGFloat.greatestFiniteMagnitude)
+        }
         view.string = text
         return scroll
     }

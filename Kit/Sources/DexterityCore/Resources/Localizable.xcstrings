@@ -2904,7 +2904,7 @@
       }
     },
     "Could not save the rules file, so nothing was deleted." : {
-      "comment" : "Error when deleting a rule that could not be read.",
+      "comment" : "Error when deleting a rule.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2934,6 +2934,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося зберегти файл правил, тому нічого не видалено."
+          }
+        }
+      }
+    },
+    "Could not save the rules file, so the rule was not changed." : {
+      "comment" : "Error when switching a rule on or off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regeldatei konnte nicht gesichert werden, daher wurde die Regel nicht geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar el archivo de reglas, así que la regla no se ha cambiado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le fichier des règles, la règle n’a donc pas été modifiée."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować pliku reguł, więc reguła nie została zmieniona."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти файл правил, тому правило не змінено."
           }
         }
       }

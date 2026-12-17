@@ -55,8 +55,9 @@ Kit/                        Swift package
     Model/                  Trigger (+ TapZone), Action, Rule, RuleIndex, config file types + migrations
     Approvals/              which rules need an approval, RuleFingerprint (pinned canonical encoding v1),
                             RuleApprovals (loaded vs unreadable), ApprovalGate (the one check: store +
-                            this session + Dexterity's own default rules), WaitingRule, ApprovalDisplay
-                            and VisibleText (nothing hides in what a waiting rule shows) (ADR-0034)
+                            this session + Dexterity's own default rules), WaitingRule (place + fingerprint),
+                            ApprovalDisplay and VisibleText (nothing hides in what a waiting rule shows)
+                            (ADR-0034); Model/RuleIDs: rules that share an id get their own when read
     Commands/               Command, RiskLevel, Transport policy, CommandResult (ADR-0003, 0016)
     Editor/                 rule editor logic (ADR-0017): RuleDraft, validation, warnings, search,
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording),
@@ -143,7 +144,9 @@ the one place a saved rule is run. Waiting rules are also left out of the index,
   group but without a profile is killed at launch (exit 137); unsigned or no-team builds get -34018 and run.
   Every keychain query names the group and `kSecUseDataProtectionKeychain`; tests never touch the real keychain.
 - A saved rule runs only through `Engine.runIfApproved` (ADR-0034). Never pass a rule's actions to the
-  executor anywhere else, and never let a transport other than `ui` approve (`Command.isApproval`).
+  executor anywhere else, and never let a transport other than `ui` approve (`Command.isApproval`). On the
+  input thread take the fingerprint from the index (`RuleIndex.fingerprint(of:)`), never `rule.fingerprint`.
+  A waiting rule is read-only in the Rules window; saves send `basedOn` (`RuleEditorSession.madeFrom`).
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh
   refuses. The private key is in the Mac Mini Keychain only; never run `generate_keys` without the owner.
 - The skeleton was written without a compiler. Expect a first round of compile fixes (issue #1).

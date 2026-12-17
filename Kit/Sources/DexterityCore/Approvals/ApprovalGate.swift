@@ -20,28 +20,49 @@ public struct ApprovalGate: Sendable {
         approved = all
     }
 
-    /// Whether this rule may run: it needs no approval, or what it does was approved.
+    /// Whether this rule may run: it needs no approval, or what it does was approved. Hashes the rule.
     public func allows(_ rule: Rule) -> Bool {
         guard rule.needsApproval else { return true }
         return approved.contains(rule.fingerprint)
+    }
+
+    /// The same with the fingerprint worked out before (`RuleIndex.fingerprint(of:)`), so the input thread
+    /// only looks it up. No fingerprint for a rule that needs one: it does not run.
+    public func allows(_ rule: Rule, fingerprint: RuleFingerprint?) -> Bool {
+        guard rule.needsApproval else { return true }
+        guard let fingerprint else { return false }
+        return approved.contains(fingerprint)
     }
 
     /// The rules that wait for an approval, in file order.
     public func waiting(in rules: [Rule]) -> [Rule] {
         rules.filter { !allows($0) }
     }
+
+    /// The waiting rules as the Rules window lists them, each with its place in the file.
+    public func waitingEntries(in rules: [Rule]) -> [WaitingRule] {
+        rules.enumerated().compactMap { position, rule in
+            allows(rule) ? nil : WaitingRule(rule: rule, position: position)
+        }
+    }
 }
 
 /// A rule that waits for an approval, with the fingerprint the Rules window shows and sends back with
 /// `approveRules` (`RuleFingerprint.value`). If the rule changes before the user clicks, the fingerprint
 /// no longer matches and the changed rule keeps waiting.
+///
+/// Its identity in a list is its place in the file and its fingerprint, never the rule's id alone: a
+/// list keyed by an id two entries share would show one of them twice and hide the other.
 public struct WaitingRule: Codable, Hashable, Sendable, Identifiable {
     public var rule: Rule
     public var fingerprint: String
-    public var id: UUID { rule.id }
+    /// Index among the readable rules of the file.
+    public var position: Int
+    public var id: String { "\(position)/\(fingerprint)" }
 
-    public init(rule: Rule) {
+    public init(rule: Rule, position: Int) {
         self.rule = rule
         fingerprint = rule.fingerprint.value
+        self.position = position
     }
 }

@@ -225,6 +225,7 @@ public struct RuleFile: Codable, Hashable, Sendable {
                 unreadableRules.append(UnreadableRule(position: position, slot: slot, error: error, slotPath: slotPath))
             }
         }
+        rules = Rule.withUniqueIDs(rules)
     }
 
     public func encode(to encoder: Encoder) throws {

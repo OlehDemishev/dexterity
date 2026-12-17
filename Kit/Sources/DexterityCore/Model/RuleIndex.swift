@@ -10,6 +10,9 @@ public final class RuleIndex: @unchecked Sendable {
 
     /// Triggers that have at least one enabled rule. Modules use this to arm only what is needed (ADR-0005).
     public let activeTriggers: Set<Trigger>
+    /// The fingerprint of every enabled rule that needs an approval, by id (ADR-0034). Worked out here, on
+    /// the thread that builds the index (main), so the input thread never encodes or hashes a rule.
+    private let fingerprints: [UUID: RuleFingerprint]
 
     public init(rules: [Rule], excludedApps: [String]) {
         self.rules = rules
@@ -24,6 +27,17 @@ public final class RuleIndex: @unchecked Sendable {
         }
         byTrigger = map
         activeTriggers = Set(map.keys)
+        var prints: [UUID: RuleFingerprint] = [:]
+        for rule in rules where rule.enabled && rule.needsApproval {
+            prints[rule.id] = rule.fingerprint
+        }
+        fingerprints = prints
+    }
+
+    /// The fingerprint worked out when the index was built, for a rule of this index that needs an
+    /// approval; nil otherwise. A lookup, no hashing.
+    public func fingerprint(of rule: Rule) -> RuleFingerprint? {
+        fingerprints[rule.id]
     }
 
     public static let empty = RuleIndex(rules: [], excludedApps: [])

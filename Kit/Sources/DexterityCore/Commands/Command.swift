@@ -16,7 +16,10 @@ public enum Command: Codable, Hashable, Sendable {
     case runActions(actions: [Action])
 
     // Modify
-    case upsertRule(rule: Rule)
+    /// `basedOn`: the fingerprint (`RuleFingerprint.value`) of the saved rule the Rules window's draft was
+    /// made from, or nil for a rule started empty. Only the Rules window sends it; a save from `ui`
+    /// approves the rule only if what it was made from is still in the file and allowed to run (ADR-0034).
+    case upsertRule(rule: Rule, basedOn: String? = nil)
     case deleteRule(id: UUID)
     case setRuleEnabled(id: UUID, enabled: Bool)
     case setModuleEnabled(moduleID: String, enabled: Bool)
@@ -67,7 +70,7 @@ public enum Command: Codable, Hashable, Sendable {
             return .run
         case .runActions(let actions):
             return actions.contains(where: \.executesCode) ? .execute : .run
-        case .upsertRule(let rule):
+        case .upsertRule(let rule, _):
             return rule.executesCode ? .execute : .modify
         case .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings,
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
@@ -91,7 +94,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .listSystemGestures: return "List macOS trackpad gestures"
         case .runRule(let name): return "Run rule “\(name)”"
         case .runActions(let actions): return "Run: " + actions.map(\.title).joined(separator: ", ")
-        case .upsertRule(let rule): return "Save rule: " + rule.sentence
+        case .upsertRule(let rule, _): return "Save rule: " + rule.sentence
         case .deleteRule(let id): return "Delete rule \(id.uuidString)"
         case .setRuleEnabled(let id, let enabled): return (enabled ? "Enable" : "Disable") + " rule \(id.uuidString)"
         case .setModuleEnabled(let id, let enabled): return (enabled ? "Enable" : "Disable") + " module \(id)"

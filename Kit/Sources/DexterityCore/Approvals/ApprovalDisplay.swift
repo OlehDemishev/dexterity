@@ -60,87 +60,132 @@ public enum VisibleText {
         public var markedHidden: Bool
     }
 
+    /// From this many spaces in a row on, the run is shown as "⟨␣×N⟩": hundreds of spaces could push the
+    /// rest of a command out of sight.
+    public static let longSpaceRun = 8
+
     public static func make(_ text: String) -> Result {
         var out = String.UnicodeScalarView()
         var hidden = false
+        func emit(_ string: String) { out.append(contentsOf: string.unicodeScalars) }
         func mark(_ scalar: Unicode.Scalar) {
-            out.append(contentsOf: "⟨U+\(String(scalar.value, radix: 16, uppercase: true).leftPadded(4))⟩".unicodeScalars)
+            emit("⟨U+\(String(scalar.value, radix: 16, uppercase: true).leftPadded(4))⟩")
+            hidden = true
         }
         var previousWasCR = false
         var inRTL = false
-        // Spaces after right-to-left letters: inside the run if more such letters follow, else after it.
-        var pendingSpaces = 0
+        var spaces = 0
+        // The last thing written was a letter or symbol that may carry one combining mark, and how many
+        // it carries. "ü" written as u + U+0308 stays as it is; a second mark on the same letter, a mark
+        // with nothing under it, and every enclosing mark are shown as code points.
+        var base = false
+        var marksOnBase = 0
+
+        func flushSpaces() {
+            guard spaces > 0 else { return }
+            if spaces >= longSpaceRun {
+                emit("⟨␣×\(spaces)⟩")
+                hidden = true
+            } else {
+                emit(String(repeating: " ", count: spaces))
+            }
+            spaces = 0
+            base = false
+        }
+
         for scalar in text.unicodeScalars {
             defer { previousWasCR = scalar == "\r" }
-            // A run of right-to-left letters is marked and isolated (FSI … PDI, added here, never taken
-            // from the file), so it cannot reorder the text around it.
-            if inRTL && scalar == " " {
-                pendingSpaces += 1
+            if scalar == " " {
+                spaces += 1
                 continue
             }
+            // A run of right-to-left text is marked and isolated (FSI … PDI, added here, never taken from
+            // the file), so it cannot reorder the text around it. Spaces between two such words stay inside.
             let rtl = isRightToLeft(scalar)
             if rtl && !inRTL {
-                out.append(contentsOf: "⟨RTL \u{2068}".unicodeScalars)
+                flushSpaces()
+                emit("⟨RTL \u{2068}")
                 hidden = true
             } else if !rtl && inRTL {
-                out.append(contentsOf: "\u{2069}⟩".unicodeScalars)
+                emit("\u{2069}⟩")
+                flushSpaces()
+            } else {
+                flushSpaces()
             }
-            out.append(contentsOf: String(repeating: " ", count: pendingSpaces).unicodeScalars)
-            pendingSpaces = 0
             inRTL = rtl
             switch scalar {
             case "\n":
                 // A CR LF pair already showed its mark and its line break.
-                if !previousWasCR { out.append(contentsOf: "↵\n".unicodeScalars) }
+                if !previousWasCR { emit("↵\n") }
+                base = false
             case "\r":
-                out.append(contentsOf: "⟨CR⟩↵\n".unicodeScalars)
+                emit("⟨CR⟩↵\n")
                 hidden = true
+                base = false
             case "\t":
-                out.append(contentsOf: "⇥".unicodeScalars)
-                out.append("\t")
-            case " ":
-                out.append(scalar)
+                emit("⇥\t")
+                base = false
             default:
-                if isSuspicious(scalar) {
+                switch kind(of: scalar) {
+                case .hidden:
                     mark(scalar)
-                    hidden = true
-                } else {
+                    base = false
+                case .combining:
+                    if base && marksOnBase == 0 {
+                        out.append(scalar)
+                        marksOnBase = 1
+                    } else {
+                        mark(scalar)
+                        base = false
+                    }
+                case .plain:
                     out.append(scalar)
+                    base = true
+                    marksOnBase = 0
                 }
             }
         }
-        if inRTL { out.append(contentsOf: "\u{2069}⟩".unicodeScalars) }
-        out.append(contentsOf: String(repeating: " ", count: pendingSpaces).unicodeScalars)
+        if inRTL { emit("\u{2069}⟩") }
+        flushSpaces()
         return Result(text: String(out), markedHidden: hidden)
     }
 
-    /// Letters of scripts written right to left (Hebrew, Arabic, Syriac, Thaana, N'Ko and others).
+    /// Scripts written right to left, as whole Unicode blocks: Hebrew, Arabic, Syriac, Thaana, N'Ko,
+    /// Samaritan, Mandaic, their presentation forms, and the historic and Arabic-math blocks of plane 1.
+    /// Swift and Foundation do not expose the bidi class of a character, so the blocks are taken whole:
+    /// punctuation such as the Hebrew maqaf or the Arabic question mark is right-to-left too.
     static func isRightToLeft(_ scalar: Unicode.Scalar) -> Bool {
         switch scalar.value {
         case 0x0590...0x08FF, 0xFB1D...0xFDFF, 0xFE70...0xFEFF, 0x10800...0x10FFF, 0x1E800...0x1EFFF:
-            return scalar.properties.isAlphabetic || scalar.properties.generalCategory == .otherLetter
-                || scalar.properties.generalCategory == .decimalNumber
+            return true
         default:
             return false
         }
     }
 
+    enum Kind { case plain, combining, hidden }
+
     /// Control and format characters (bidi overrides and isolates, zero-width characters, the BOM), line
-    /// and paragraph separators, unusual spaces, variation selectors and tag characters: all marked.
-    static func isSuspicious(_ scalar: Unicode.Scalar) -> Bool {
+    /// and paragraph separators, unusual spaces, enclosing marks, variation selectors, tag, private-use and
+    /// unassigned characters are hidden kinds: always shown as code points. Combining marks are allowed
+    /// once per letter.
+    static func kind(of scalar: Unicode.Scalar) -> Kind {
         let p = scalar.properties
         switch p.generalCategory {
         case .control, .format, .lineSeparator, .paragraphSeparator, .spaceSeparator,
-             .privateUse, .surrogate, .unassigned:
-            return true
-        case .nonspacingMark, .enclosingMark, .spacingMark:
-            // Combining marks on their own can stack over the text around them; shown as marks.
-            return p.isVariationSelector || scalar.value >= 0xE0000
+             .privateUse, .surrogate, .unassigned, .enclosingMark:
+            return .hidden
+        case .nonspacingMark, .spacingMark:
+            return p.isVariationSelector || scalar.value >= 0xE0000 || p.isDefaultIgnorableCodePoint
+                ? .hidden : .combining
         default:
-            // Right-to-left letters themselves are not hidden, but strong RTL characters reorder what
-            // follows: they are kept and the text is shown left to right (the view sets that).
-            return p.isDefaultIgnorableCodePoint || p.isNoncharacterCodePoint
+            return p.isDefaultIgnorableCodePoint || p.isNoncharacterCodePoint ? .hidden : .plain
         }
+    }
+
+    /// Shown as a code point wherever it is (see `kind(of:)`); combining marks depend on what is before.
+    static func isSuspicious(_ scalar: Unicode.Scalar) -> Bool {
+        kind(of: scalar) == .hidden
     }
 }
 

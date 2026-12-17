@@ -64,6 +64,8 @@
 	<string>Impossible d’enregistrer %1$@ : %2$@</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Impossible d’enregistrer le fichier des règles, rien n’a donc été supprimé.</string>
+	<key>Could not save the rules file, so the rule was not changed.</key>
+	<string>Impossible d’enregistrer le fichier des règles, la règle n’a donc pas été modifiée.</string>
 	<key>Could not save the rules file, so the rule was not saved.</key>
 	<string>Impossible d’enregistrer le fichier des règles, la règle n’a donc pas été enregistrée.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
