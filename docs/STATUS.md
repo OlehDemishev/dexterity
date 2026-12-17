@@ -21,6 +21,13 @@
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
 
+## 2026-12-17 — Decision on rules from outside the app (branch `docs/adr-0034-confirm-outside-rules`)
+
+Done: ADR-0034, approved by Oleh: rules that run code or press keys and were added or changed outside the app wait for the user's
+approval in the Rules window (#38). No code yet.
+Checked: text only; CI on the pull request.
+Left: the first step is to prove that a notarized build can keep the approvals in the data protection keychain.
+
 ## 2026-12-17 — One release at a time (branch `fix/release-lock`)
 
 Done: `release.sh` takes a lock shared by all worktrees and refuses a second run, dry runs included (#44). Two sessions had
