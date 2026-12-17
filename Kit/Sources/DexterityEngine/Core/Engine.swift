@@ -228,6 +228,9 @@ public final class Engine {
             guard !rule.trigger.isContinuous else {
                 return .failed(message: Loc.format("Rule “%@” follows a finger on the trackpad and cannot be run by name.", name, comment: "Error when a rule with an edge slide was asked to run by name (a link, a script). %@ is the rule's name."))
             }
+            guard rule.isWellFormed else {
+                return .failed(message: DraftProblem.levelNeedsContinuousTrigger.message)
+            }
             guard transport.mayRun(rule) else {
                 return .denied(reason: transport == .url
                     ? "Rule “\(name)” is not allowed to run from links"
@@ -649,7 +652,7 @@ public final class Engine {
         guard gate.value.allows(rule, fingerprint: fingerprint) else { return false }
         if rule.trigger.isContinuous {
             guard case .some(let device) = slideOn, let level = rule.followedLevel else { return false }
-            return slider.begin(level: level, device: device)
+            return slider.begin(level: level, device: device, isPaused: { self.paused.value })
         }
         executor.run(rule.actions)
         return true

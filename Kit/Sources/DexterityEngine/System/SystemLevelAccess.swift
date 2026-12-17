@@ -76,13 +76,13 @@ final class DisplayServicesBrightness {
         set = symbol("DisplayServicesSetBrightness", as: Set.self)
     }
 
-    /// The online built-in display, if any.
+    /// The built-in display, if it is on.
     func builtInDisplay() -> CGDirectDisplayID? {
         var count: UInt32 = 0
         guard CGGetOnlineDisplayList(0, nil, &count) == .success, count > 0 else { return nil }
         var displays = [CGDirectDisplayID](repeating: 0, count: Int(count))
         guard CGGetOnlineDisplayList(count, &displays, &count) == .success else { return nil }
-        return displays.prefix(Int(count)).first { CGDisplayIsBuiltin($0) != 0 }
+        return displays.prefix(Int(count)).first { CGDisplayIsBuiltin($0) != 0 && CGDisplayIsAsleep($0) == 0 }
     }
 
     func read() -> LevelReading {

@@ -142,8 +142,12 @@ final class EdgeSlideTests: XCTestCase {
 
     func testLeavingTheStripInwardsAtTheStartIsPointing() {
         let a = arbiter(edges)
-        // Lands on the edge, then goes into the middle (more along than across at first, but out of the strip).
+        // Lands on the edge, then goes into the middle.
         XCTAssertEqual(events(a, path(line((0.03, 0.3), (0.3, 0.45), count: 30))), [])
+        // Nearly straight along the edge (8°), but out of the strip before the start distance.
+        XCTAssertEqual(events(a, path(line((0.055, 0.3), (0.075, 0.45), count: 30), from: 2)), [])
+        // The same path a little further out does start: only the strip made the difference.
+        XCTAssertEqual(events(a, path(line((0.035, 0.3), (0.055, 0.45), count: 30), from: 4)).first, .began(.trackpadEdgeSlide(edge: .left)))
     }
 
     func testMovingAcrossTheEdgeAtTheStartIsPointing() {
@@ -340,8 +344,8 @@ final class EdgeRuleTests: XCTestCase {
             XCTAssertFalse(rule.isWellFormed, rule.name)
             XCTAssertNil(rule.followedLevel, rule.name)
         }
-        // The index leaves a continuous rule that cannot follow anything out: nothing is armed for it.
-        let index = RuleIndex(rules: [extra, discrete], excludedApps: [])
+        // The index leaves such rules out: nothing is armed for them, and no key or tap is taken.
+        let index = RuleIndex(rules: [extra, discrete, levelOnTap], excludedApps: [])
         XCTAssertTrue(index.activeTriggers.isEmpty)
         XCTAssertEqual(RuleIndex(rules: [volumeRule], excludedApps: []).activeTriggers, [.trackpadEdgeSlide(edge: .right)])
     }

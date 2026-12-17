@@ -159,7 +159,10 @@ struct LevelHUDView: View {
             if let value = indicator.value {
                 LevelBar(value: value, dimmed: indicator.muted)
                     .frame(width: 180, height: 6)
-                Text(Loc.percent(indicator.percent ?? 0))
+                // As wide as 100 %, whatever the font: the panel keeps its first size during a slide.
+                Text(Loc.percent(100))
+                    .hidden()
+                    .overlay(alignment: .trailing) { Text(Loc.percent(indicator.percent ?? 0)).fixedSize() }
                     .font(.system(size: 13, weight: .semibold).monospacedDigit())
                     .frame(minWidth: 44, alignment: .trailing)
             } else if let unavailable = indicator.unavailable {

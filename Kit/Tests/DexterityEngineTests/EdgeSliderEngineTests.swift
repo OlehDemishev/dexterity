@@ -32,7 +32,17 @@ final class FakeLevels: SystemLevelAccess {
     private var targets: [SystemLevel: UInt32?] = [.brightness: 1, .volume: 73]
     private var log: [Write] = []
     /// When set, the first write waits for it: lets a test pile up frames behind a slow write.
-    var gate: DispatchSemaphore?
+    var gate: DispatchSemaphore? {
+        get { lock.lock(); defer { lock.unlock() }; return writeGate }
+        set { lock.lock(); writeGate = newValue; lock.unlock() }
+    }
+    private var writeGate: DispatchSemaphore?
+    private var readCount = 0
+    var reads: Int { lock.lock(); defer { lock.unlock() }; return readCount }
+    /// An output whose mute macOS cannot change.
+    var muteIsFixed = false
+    /// False: the target exists, but its level cannot be changed (sound over DisplayPort).
+    var adjustable = true
 
     func set(_ level: SystemLevel, _ value: Double) { lock.lock(); values[level] = value; lock.unlock() }
     func setMuted(_ value: Bool) { lock.lock(); muted = value; lock.unlock() }
@@ -44,7 +54,8 @@ final class FakeLevels: SystemLevelAccess {
     func read(_ level: SystemLevel) -> LevelReading {
         lock.lock()
         defer { lock.unlock() }
-        guard let target = targets[level] ?? nil else {
+        readCount += 1
+        guard adjustable, let target = targets[level] ?? nil else {
             return .unavailable(level == .brightness ? .noAdjustableDisplay : .noVolumeControl)
         }
         return .available(value: values[level] ?? 0, muted: level == .volume && muted, target: target)
@@ -65,7 +76,7 @@ final class FakeLevels: SystemLevelAccess {
         defer { lock.unlock() }
         log.append(Write(level: level, value: value, target: target, unmute: unmute))
         values[level] = value
-        if unmute { muted = false }
+        if unmute, !muteIsFixed { muted = false }
         return true
     }
 }
@@ -205,6 +216,40 @@ final class EdgeSliderEngineTests: XCTestCase {
         assertReleased("lift")
     }
 
+    func testSlidingUpAtFullVolumeUnmutesToo() {
+        levels.set(.volume, 1)
+        levels.setMuted(true)
+        XCTAssertTrue(begin(rightEdge))
+        slide(to: 0.1)
+        XCTAssertFalse(levels.isMuted)
+        XCTAssertEqual(levels.value(.volume), 1)
+        XCTAssertEqual(levels.writes.count, 1)
+        slide(to: 0.2)
+        XCTAssertEqual(levels.writes.count, 1, "nothing left to change")
+    }
+
+    func testAnOutputThatStaysMutedIsShownMuted() {
+        levels.set(.volume, 0.3)
+        levels.setMuted(true)
+        levels.muteIsFixed = true
+        var shown: [LevelIndicator] = []
+        engine.onLevelIndicator = { shown.append($0) }
+        XCTAssertTrue(begin(rightEdge))
+        slide(to: 0.1)
+        drainMain()
+        XCTAssertEqual(shown.last?.muted, true)
+    }
+
+    /// Sound over DisplayPort: the output is there, its volume is not. It is read once, not on every frame.
+    func testAnOutputWithoutVolumeIsReadOnce() {
+        levels.adjustable = false
+        let before = levels.reads
+        XCTAssertTrue(begin(rightEdge))
+        for i in 1...20 { slide(to: Double(i) * 0.01) }
+        XCTAssertEqual(levels.reads - before, 1)
+        XCTAssertTrue(levels.writes.isEmpty)
+    }
+
     func testAnotherOutputMidSlideGoesOnFromItsLevel() {
         levels.set(.volume, 0.5)
         XCTAssertTrue(begin(rightEdge))
@@ -250,6 +295,28 @@ final class EdgeSliderEngineTests: XCTestCase {
         XCTAssertEqual(shown.last?.value ?? 0, 0.7, accuracy: 1e-9)
         context.continuousEnded(device: 1)
         assertReleased("lift")
+    }
+
+    /// The pointer is held while the finger rests, so the indicator stays and says why.
+    func testTheIndicatorIsShownAgainWhileTheFingerRests() {
+        let clock = SliderClock()
+        h.tearDown()
+        h = makeHarness(timing: LevelSlider.Timing(watchdogInterval: 3600), now: { clock.now })
+        engine.start()
+        setRules([Rule(name: "Volume", trigger: rightEdge, actions: [.adjustLevel(level: .volume)])])
+        var shown = 0
+        engine.onLevelIndicator = { _ in shown += 1 }
+        XCTAssertTrue(begin(rightEdge))
+        slide(to: 0.1)
+        drainMain()
+        let moving = shown
+        for _ in 0..<10 {
+            clock.advance(0.1)
+            slide(to: 0.1)
+            drainMain()
+        }
+        XCTAssertEqual(shown - moving, 2)
+        XCTAssertEqual(levels.writes.count, 1)
     }
 
     private func drainMain() {
@@ -318,6 +385,10 @@ final class EdgeSliderEngineTests: XCTestCase {
     func testRunningAnEdgeRuleByNameOrItsActionDoesNothing() {
         let result = engine.execute(.runRule(name: "Brightness"), from: .ui)
         guard case .failed = result else { return XCTFail("\(result)") }
+        // A level under a tap, beside another action: neither runs.
+        setRules([Rule(name: "Mixed", trigger: .trackpadTap(fingers: 4), actions: [.adjustLevel(level: .volume), .hideFrontApp])])
+        guard case .failed = engine.execute(.runRule(name: "Mixed"), from: .ui) else { return XCTFail("ran") }
+        XCTAssertFalse(context.fire(.trackpadTap(fingers: 4)))
         let sentinel = Action.openApp(bundleID: "test.sentinel")
         let done = h.handler.expectation(for: sentinel, in: self)
         XCTAssertEqual(engine.execute(.runActions(actions: [.adjustLevel(level: .volume), sentinel]), from: .ui), .ok)
@@ -329,6 +400,43 @@ final class EdgeSliderEngineTests: XCTestCase {
     }
 
     // MARK: - Every way out releases the pointer
+
+    /// Pausing just as a slide begins: it is refused, or ended by the pause, never left running.
+    func testPauseWhileASlideBegins() {
+        let context = self.context
+        for round in 0..<200 {
+            let done = DispatchSemaphore(value: 0)
+            DispatchQueue.global(qos: .userInteractive).async {
+                _ = context.beginContinuous(self.leftEdge, device: 1)
+                done.signal()
+            }
+            if round % 2 == 0 { usleep(UInt32(round % 10)) }
+            XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+            done.wait()
+            XCTAssertFalse(engine.slider.isSliding)
+            XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
+        }
+        XCTAssertFalse(engine.slider.begin(level: .volume, device: 1, isPaused: { true }))
+        assertReleased("pause")
+    }
+
+    /// No marker, no hold: after a crash nobody would know that the pointer must be released.
+    func testThePointerIsNotHeldWithoutItsMarker() throws {
+        let state = marker.deletingLastPathComponent()
+        try FileManager.default.removeItem(at: state)
+        XCTAssertTrue(begin(leftEdge))
+        XCTAssertTrue(pointer.isHeld, "a missing folder is made")
+        context.continuousEnded(device: 1)
+        assertReleased("lift")
+        try FileManager.default.removeItem(at: state)
+        try Data().write(to: state)
+        let before = pointer.counts.holds
+        XCTAssertTrue(begin(leftEdge), "the level still follows")
+        XCTAssertEqual(pointer.counts.holds, before)
+        context.continuousEnded(device: 1)
+        settle()
+        XCTAssertFalse(engine.slider.isSliding)
+    }
 
     func testPauseReleases() {
         XCTAssertTrue(begin(leftEdge))

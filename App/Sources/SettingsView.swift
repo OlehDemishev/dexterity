@@ -205,9 +205,10 @@ struct EdgeSlidersSection: View {
     @Environment(\.openWindow) private var openWindow
     @State private var levels: [SystemLevelInfo] = []
 
-    /// The rule that runs for an edge: the first one that is on, as the index picks it.
+    /// The rule shown for an edge: one that works in every app if there is one, else the first that is on.
     private func rule(for edge: TrackpadEdge) -> Rule? {
-        model.rules.first { $0.enabled && $0.trigger == .trackpadEdgeSlide(edge: edge) && $0.followedLevel != nil }
+        let rules = model.rules.filter { $0.enabled && $0.trigger == .trackpadEdgeSlide(edge: edge) && $0.followedLevel != nil }
+        return rules.first { ($0.onlyInApps ?? []).isEmpty } ?? rules.first
     }
 
     var body: some View {
@@ -217,12 +218,13 @@ struct EdgeSlidersSection: View {
                     if let rule = rule(for: edge), let level = rule.followedLevel {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(level.title)
-                            if let reason = levels.first(where: { $0.level == level })?.unavailable {
+                            let info = levels.first { $0.level == level }
+                            if let reason = info?.unavailable {
                                 Text(reason.message)
                                     .font(.caption)
                                     .foregroundStyle(.orange)
                                     .multilineTextAlignment(.trailing)
-                            } else {
+                            } else if info != nil {
                                 Text("Works on this Mac.", comment: "Settings → Gestures → Edge sliders: macOS can change this level here.")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)

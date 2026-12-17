@@ -50,7 +50,7 @@ turns round at either end moves the level back at once, exactly as if every fram
 The job reads the start level once, then applies the step and writes. Brightness of the built-in display
 goes through DisplayServices (opened with `dlopen`, every symbol optional); volume through CoreAudio's
 `VirtualMainVolume` of the current default output (it covers devices with per-channel volume only).
-Raising the volume unmutes it, as the volume keys do. If the default output changes during a slide,
+Raising the volume unmutes it, as the volume keys do, also at 100 %. If the default output changes during a slide,
 the slide goes on from the new device's level. A level macOS offers no control for (no built-in
 display, an output without volume such as DisplayPort audio) is not changed: the indicator says so in
 one sentence and Settings tells which edge can work on this Mac (`listSystemLevels`, a read).
@@ -65,7 +65,8 @@ during a slide does not move the pointer either; a slide lasts seconds.
 Every way out releases it, idempotently: lift, second finger, device gone, module stopped, Pause, rules
 reloaded or changed, display or system sleep, Quit (`Engine.stop`). A watchdog on the pointer queue,
 independent of frames, ends a slide that has had no frame for 0.5 s or lasts longer than 60 s. A
-marker in `state/` is written while the pointer is held; the next start finds it after a crash and
+marker in `state/` is written while the pointer is held (no marker, no hold: the pointer then moves
+during the slide); the next start finds it after a crash and
 releases the pointer (as the hidutil marker does, ADR-0008, D5), and never touches the pointer otherwise,
 so a game or another app that holds it is left alone.
 

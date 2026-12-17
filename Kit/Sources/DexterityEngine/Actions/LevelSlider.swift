@@ -21,6 +21,8 @@ final class LevelSlider {
         var frameTimeout: TimeInterval = 0.5
         /// No slide lasts longer than this.
         var maxDuration: TimeInterval = 60
+        /// The indicator is shown again this often while the finger rests: the pointer is still held.
+        var indicatorInterval: TimeInterval = 0.4
         /// How often the watchdog looks.
         var watchdogInterval: TimeInterval = 0.1
     }
@@ -38,6 +40,7 @@ final class LevelSlider {
         var id: UInt64
         var level: SystemLevel
         var reading: LevelReading
+        /// What the level belonged to when it was read, whether it can be changed or not.
         var target: UInt32?
         var writeFailed = false
     }
@@ -61,6 +64,8 @@ final class LevelSlider {
     /// Frames not applied yet. Lock.
     private var pending = LevelStep()
     private var drainQueued = false
+    /// When the indicator was last asked for. Lock.
+    private var lastShown: TimeInterval = 0
 
     /// Pointer queue only.
     private var holding = false
@@ -86,16 +91,19 @@ final class LevelSlider {
     // MARK: - From the input thread
 
     /// Starts following `level` for a slide on `device`. False if a slide is already under way.
-    func begin(level: SystemLevel, device: Int?) -> Bool {
+    /// `isPaused` is asked under the lock: pausing sets it and then calls `endAll`, so a slide either sees
+    /// it here or is ended there.
+    func begin(level: SystemLevel, device: Int?, isPaused: () -> Bool = { false }) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard accepting, session == nil else { return false }
+        guard accepting, session == nil, !isPaused() else { return false }
         lastID += 1
         let id = lastID
         let time = now()
         session = Session(id: id, device: device, level: level, progress: 0, lastFrame: time, began: time)
         pending = LevelStep()
         drainQueued = false
+        lastShown = time
         // Queued under the lock, so the pointer queue sees holds and releases in the order they happened.
         pointerQueue.async { self.holdPointer(for: id) }
         levelsQueue.async { self.startFollowing(id, level) }
@@ -109,12 +117,18 @@ final class LevelSlider {
         guard var current = session, current.device == device else { return }
         pending.add(progress - current.progress)
         current.progress = progress
-        current.lastFrame = now()
+        let time = now()
+        current.lastFrame = time
         session = current
-        if !drainQueued, !pending.isIdentity {
+        guard !drainQueued else { return }
+        let id = current.id
+        if !pending.isIdentity {
             drainQueued = true
-            let id = current.id
+            lastShown = time
             levelsQueue.async { self.drain(id) }
+        } else if time - lastShown > timing.indicatorInterval {
+            lastShown = time
+            levelsQueue.async { self.showAgain(id) }
         }
     }
 
@@ -184,10 +198,22 @@ final class LevelSlider {
         lock.unlock()
         // Ended before this ran: its release is queued after this, but nothing needs holding.
         guard current, !holding else { return }
-        if let markerURL { FileManager.default.createFile(atPath: markerURL.path, contents: Data()) }
+        startWatchdog()
+        // Without the marker nobody would release the pointer after a crash: better one that moves.
+        guard writeMarker() else {
+            dexLog("Dexterity: the pointer is not held, its marker could not be written")
+            return
+        }
         pointer.hold()
         holding = true
-        startWatchdog()
+    }
+
+    /// True if the marker is there, or none is wanted (no URL).
+    private func writeMarker() -> Bool {
+        guard let markerURL else { return true }
+        let files = FileManager.default
+        try? files.createDirectory(at: markerURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        return files.createFile(atPath: markerURL.path, contents: Data())
     }
 
     private func releasePointer() {
@@ -234,15 +260,16 @@ final class LevelSlider {
 
     private func startFollowing(_ id: UInt64, _ level: SystemLevel) {
         guard isNewest(id) else { return }
+        let target = levels.target(of: level)
         let reading = levels.read(level)
-        following = Following(id: id, level: level, reading: reading, target: Self.target(of: reading))
+        following = Following(id: id, level: level, reading: reading, target: target)
         publish(LevelIndicator(level: level, reading: reading))
         drain(id)
     }
 
-    private static func target(of reading: LevelReading) -> UInt32? {
-        if case .available(_, _, let target) = reading { return target }
-        return nil
+    private func showAgain(_ id: UInt64) {
+        guard isNewest(id), let follow = following, follow.id == id else { return }
+        publish(LevelIndicator(level: follow.level, reading: follow.reading))
     }
 
     private func drain(_ id: UInt64) {
@@ -261,15 +288,18 @@ final class LevelSlider {
         let target = levels.target(of: follow.level)
         if target != follow.target {
             follow.reading = levels.read(follow.level)
-            follow.target = Self.target(of: follow.reading)
+            follow.target = target
         }
         if case .available(let value, let muted, let target) = follow.reading {
             let new = step.apply(to: value)
-            if new != value {
-                // Raising the volume unmutes it, as the volume keys do.
-                let unmute = muted && new > value
+            // Raising the volume unmutes it, as the volume keys do, also when it is at the top already.
+            let unmute = muted && (new > value || (new >= 1 && step.shift > 0))
+            if new != value || unmute {
                 if levels.write(follow.level, value: new, target: target, unmute: unmute) {
-                    follow.reading = .available(value: new, muted: muted && !unmute, target: target)
+                    var stillMuted = muted
+                    // Some outputs do not let macOS change their mute: show what is true.
+                    if unmute, case .available(_, let now, _) = levels.read(follow.level) { stillMuted = now }
+                    follow.reading = .available(value: new, muted: stillMuted, target: target)
                 } else if !follow.writeFailed {
                     follow.writeFailed = true
                     dexLog("Dexterity: could not set the \(follow.level.rawValue) level")
