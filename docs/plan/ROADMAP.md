@@ -46,4 +46,4 @@ attribution (ADR-0019).
 
 ## Step 7 — 1.0
 
-Polish, website, Homebrew cask, trademark check, stable release by the owner. After 1.0: 5–6 languages.
+Polish, website, Homebrew cask, trademark check, stable release by the owner. Languages came early: six translations (de, fr, uk, pl, es, ru) and a picker in Settings since the beta (ADR-0013 amendments, #41, #51).

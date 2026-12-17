@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%1$@ or %2$@</key>
+	<string>%1$@ или %2$@</string>
+	<key>%1$@, %2$@</key>
+	<string>%1$@, %2$@</string>
+	<key>%1$@, then %2$@</key>
+	<string>%1$@, затем %2$@</string>
+	<key>%1$@: %2$@</key>
+	<string>%1$@: %2$@</string>
+	<key>%1$@: %2$@. It could not be moved to backups/, so it was left as it is and is not saved over.</key>
+	<string>%1$@: %2$@. Не удалось переместить файл в backups/, поэтому он оставлен как есть и не будет перезаписан.</string>
+	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
+	<string>%1$@: %2$@. Файл перемещен в backups/%3$@.</string>
+	<key>%@ copy</key>
+	<string>%@ копия</string>
+	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
+	<string>%@; содержит слишком большое число, которое не сохранится вместе с файлом</string>
+	<key>Accessibility Settings…</key>
+	<string>Настройки Универсального доступа…</string>
+	<key>Action %1$lld: %2$@.</key>
+	<string>Действие %1$lld: %2$@.</string>
+	<key>Add at least one action.</key>
+	<string>Добавьте хотя бы одно действие.</string>
+	<key>Any app</key>
+	<string>Любое приложение</string>
+	<key>Any app except</key>
+	<string>Любое приложение, кроме</string>
+	<key>App Exposé</key>
+	<string>Функция Exposé</string>
+	<key>App Exposé shows the app's windows</key>
+	<string>функция Exposé покажет окна приложения</string>
+	<key>Apps</key>
+	<string>Приложения</string>
+	<key>Apps (Launchpad)</key>
+	<string>Приложения (Launchpad)</string>
+	<key>Apps (Launchpad) opens</key>
+	<string>откроются Приложения (Launchpad)</string>
+	<key>Beta</key>
+	<string>Бета</string>
+	<key>Bottom half</key>
+	<string>Нижняя половина</string>
+	<key>Bottom left quarter</key>
+	<string>Левая нижняя четверть</string>
+	<key>Bottom right quarter</key>
+	<string>Правая нижняя четверть</string>
+	<key>Center</key>
+	<string>По центру</string>
+	<key>Center window</key>
+	<string>Окно по центру</string>
+	<key>Choose an app to open</key>
+	<string>Выберите приложение, которое нужно открыть</string>
+	<key>Choose at least one app, or choose Any app.</key>
+	<string>Выберите хотя бы одно приложение или вариант «Любое приложение».</string>
+	<key>Choose or record a trigger.</key>
+	<string>Выберите или запишите триггер.</string>
+	<key>Close window</key>
+	<string>Закрыть окно</string>
+	<key>Could not change Open at Login: %@</key>
+	<string>Не удалось изменить настройку «Открывать при входе»: %@</string>
+	<key>Could not save %1$@: %2$@</key>
+	<string>Не удалось сохранить %1$@: %2$@</string>
+	<key>Could not save the rules file, so nothing was deleted.</key>
+	<string>Не удалось сохранить файл правил, поэтому ничего не удалено.</string>
+	<key>Could not save the rules file, so the rule was not changed.</key>
+	<string>Не удалось сохранить файл правил, поэтому правило не изменено.</string>
+	<key>Could not save the rules file, so the rule was not saved.</key>
+	<string>Не удалось сохранить файл правил, поэтому правило не сохранено.</string>
+	<key>Could not save the rules: the profile name is not valid.</key>
+	<string>Не удалось сохранить правила: недопустимое имя профиля.</string>
+	<key>Enter a link to open</key>
+	<string>Введите ссылку, которую нужно открыть</string>
+	<key>Enter a shell command</key>
+	<string>Введите команду shell</string>
+	<key>Enter an AppleScript</key>
+	<string>Введите AppleScript</string>
+	<key>Enter the text to show</key>
+	<string>Введите текст, который нужно показать</string>
+	<key>Force quit app</key>
+	<string>Завершить приложение принудительно</string>
+	<key>Hide app</key>
+	<string>Скрыть приложение</string>
+	<key>Keyboard</key>
+	<string>Клавиатура</string>
+	<key>Left half</key>
+	<string>Левая половина</string>
+	<key>Lock screen</key>
+	<string>Заблокировать экран</string>
+	<key>Look up</key>
+	<string>Поиск и детекторы данных</string>
+	<key>Maximize</key>
+	<string>Развернуть</string>
+	<key>Maximize window</key>
+	<string>Развернуть окно</string>
+	<key>Minimize window</key>
+	<string>Свернуть окно</string>
+	<key>Mission Control</key>
+	<string>Mission Control</string>
+	<key>Mission Control opens</key>
+	<string>откроется Mission Control</string>
+	<key>Move window</key>
+	<string>Переместить окно</string>
+	<key>Neither the trackpad nor the keyboard module is running</key>
+	<string>Не работает ни модуль трекпада, ни модуль клавиатуры</string>
+	<key>New rule</key>
+	<string>Новое правило</string>
+	<key>No module “%@”</key>
+	<string>Нет модуля «%@»</string>
+	<key>No such rule</key>
+	<string>Такого правила нет</string>
+	<key>Only finished releases.</key>
+	<string>Только стабильные выпуски.</string>
+	<key>Only in</key>
+	<string>Только в</string>
+	<key>Open %@</key>
+	<string>Открыть %@</string>
+	<key>Open System Settings → Accessibility, then Pointer Control → Trackpad Options</key>
+	<string>Откройте «Системные настройки» → «Универсальный доступ», затем «Управление указателем» → «Параметры трекпада»</string>
+	<key>Open System Settings → Trackpad to turn the macOS gesture off</key>
+	<string>Откройте «Системные настройки» → «Трекпад», чтобы выключить жест macOS</string>
+	<key>Open app</key>
+	<string>Открыть приложение</string>
+	<key>Open link</key>
+	<string>Открыть ссылку</string>
+	<key>Other</key>
+	<string>Другое</string>
+	<key>Pinch</key>
+	<string>Сведение и разведение</string>
+	<key>Press %@</key>
+	<string>Нажать %@</string>
+	<key>Press keys</key>
+	<string>Нажать клавиши</string>
+	<key>Quit app</key>
+	<string>Завершить приложение</string>
+	<key>Record the keys to press</key>
+	<string>Запишите клавиши, которые нужно нажать</string>
+	<key>Recording cancelled.</key>
+	<string>Запись отменена.</string>
+	<key>Right half</key>
+	<string>Правая половина</string>
+	<key>Rule %1$lld “%2$@”</key>
+	<string>Правило %1$lld «%2$@»</string>
+	<key>Rule %lld</key>
+	<string>Правило %lld</string>
+	<key>Rule “%@” waits for your approval in the Rules window.</key>
+	<string>Правило «%@» ожидает Вашего одобрения в окне «Правила».</string>
+	<key>Run AppleScript</key>
+	<string>Выполнить AppleScript</string>
+	<key>Run shell command</key>
+	<string>Выполнить команду shell</string>
+	<key>Scripts</key>
+	<string>Скрипты</string>
+	<key>Secondary click</key>
+	<string>Вспомогательное нажатие</string>
+	<key>Show Desktop</key>
+	<string>Показ Рабочего стола</string>
+	<key>Show text</key>
+	<string>Показать текст</string>
+	<key>Show “%@”</key>
+	<string>Показать «%@»</string>
+	<key>Space</key>
+	<string>Пробел</string>
+	<key>Stable</key>
+	<string>Стабильный</string>
+	<key>Swipe</key>
+	<string>Смахивание</string>
+	<key>Swipe between full-screen apps</key>
+	<string>Смахивание между полноэкранными приложениями</string>
+	<key>Swipe between pages</key>
+	<string>Смахивание между страницами</string>
+	<key>System</key>
+	<string>Система</string>
+	<key>System command</key>
+	<string>Системная команда</string>
+	<key>Tap</key>
+	<string>Касание</string>
+	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
+	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте еще раз.</string>
+	<key>That was a gesture. Record a key combo to press.</key>
+	<string>Это был жест. Запишите сочетание клавиш, которое нужно нажать.</string>
+	<key>The file is larger than %lld MB, the most Dexterity reads</key>
+	<string>Файл больше %lld МБ, а файлы большего размера Dexterity не читает</string>
+	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
+	<string>Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте еще раз.</string>
+	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
+	<string>У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, ее нельзя будет ввести.</string>
+	<key>This rule runs code with your permissions. Only use code you trust.</key>
+	<string>Это правило выполняет код с Вашими правами. Используйте только код, которому доверяете.</string>
+	<key>Three-finger drag</key>
+	<string>Перетягивание тремя пальцами</string>
+	<key>Top half</key>
+	<string>Верхняя половина</string>
+	<key>Top left quarter</key>
+	<string>Левая верхняя четверть</string>
+	<key>Top right quarter</key>
+	<string>Правая верхняя четверть</string>
+	<key>Trackpad &amp; Magic Mouse</key>
+	<string>Трекпад и Magic Mouse</string>
+	<key>Trackpad Settings…</key>
+	<string>Настройки трекпада…</string>
+	<key>Try new features early. You also get every newer stable release.</key>
+	<string>Новые функции раньше всех. Вы также получаете все более новые стабильные выпуски.</string>
+	<key>Turn display off</key>
+	<string>Выключить дисплей</string>
+	<key>Untitled</key>
+	<string>Без названия</string>
+	<key>Updates are not set up in this build yet.</key>
+	<string>В этой сборке обновления еще не настроены.</string>
+	<key>Updates are off in development builds.</key>
+	<string>В сборках для разработки обновления выключены.</string>
+	<key>Updates are off: the update address is not secure.</key>
+	<string>Обновления выключены: адрес обновлений не защищен.</string>
+	<key>Updates could not start: %@</key>
+	<string>Не удалось запустить обновления: %@</string>
+	<key>Wait</key>
+	<string>Подождать</string>
+	<key>Wait %@ s</key>
+	<string>Подождать %@ с</string>
+	<key>Wait between %1$@ and %2$@ seconds</key>
+	<string>Ожидание — от %1$@ до %2$@ с</string>
+	<key>When %1$@ in %2$@, do %3$@</key>
+	<string>%1$@ в %2$@: %3$@</string>
+	<key>Whole trackpad</key>
+	<string>Весь трекпад</string>
+	<key>Window bottom half</key>
+	<string>Окно в нижнюю половину</string>
+	<key>Window bottom left quarter</key>
+	<string>Окно в левую нижнюю четверть</string>
+	<key>Window bottom right quarter</key>
+	<string>Окно в правую нижнюю четверть</string>
+	<key>Window left half</key>
+	<string>Окно в левую половину</string>
+	<key>Window right half</key>
+	<string>Окно в правую половину</string>
+	<key>Window top half</key>
+	<string>Окно в верхнюю половину</string>
+	<key>Window top left quarter</key>
+	<string>Окно в левую верхнюю четверть</string>
+	<key>Window top right quarter</key>
+	<string>Окно в правую верхнюю четверть</string>
+	<key>Windows</key>
+	<string>Окна</string>
+	<key>Zoom in or out</key>
+	<string>Увеличение или уменьшение масштаба</string>
+	<key>any app</key>
+	<string>любом приложении</string>
+	<key>any app except %@</key>
+	<string>любом приложении, кроме %@</string>
+	<key>apps like Safari go back or forward a page</key>
+	<string>приложения вроде Safari перейдут на страницу назад или вперед</string>
+	<key>bottom left quarter</key>
+	<string>левая нижняя четверть</string>
+	<key>bottom right quarter</key>
+	<string>правая нижняя четверть</string>
+	<key>close exit front</key>
+	<string>закрыть выйти выход активное переднее</string>
+	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
+	<string>config.json: activeProfile — недопустимое имя профиля, поэтому используются правила «%1$@». Имя не может быть пустым, начинаться с пробела или точки, заканчиваться пробелом или содержать /, \ или :; максимальная длина — %2$lld Б.</string>
+	<key>delay pause seconds</key>
+	<string>задержка пауза секунды ждать</string>
+	<key>down</key>
+	<string>вниз</string>
+	<key>fingers</key>
+	<string>пальцы пальцами пальцев</string>
+	<key>front</key>
+	<string>активное переднее</string>
+	<key>front dock minimise</key>
+	<string>активное dock свернуть минимизировать</string>
+	<key>hud message notify</key>
+	<string>hud сообщение уведомление</string>
+	<key>key shortcut combo</key>
+	<string>клавиша сочетание комбинация</string>
+	<key>kill terminate front</key>
+	<string>убить принудительно завершить активное</string>
+	<key>launch start application</key>
+	<string>запустить запуск программа</string>
+	<key>left</key>
+	<string>влево налево</string>
+	<key>lower part</key>
+	<string>нижняя часть</string>
+	<key>macOS looks up the word under the pointer</key>
+	<string>macOS покажет значение слова под указателем</string>
+	<key>macOS moves to the next desktop or full-screen app</key>
+	<string>macOS перейдет к следующему рабочему столу или полноэкранному приложению</string>
+	<key>macOS right-clicks</key>
+	<string>macOS выполнит вспомогательное нажатие</string>
+	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
+	<string>Этот жест уже использует macOS: «%1$@». Произойдет и то, и другое: %2$@, и сработает это правило.</string>
+	<key>missing</key>
+	<string>отсутствует</string>
+	<key>missing value</key>
+	<string>нет значения</string>
+	<key>mission control lock sleep display</key>
+	<string>mission control заблокировать сон экран дисплей</string>
+	<key>right</key>
+	<string>вправо направо</string>
+	<key>script osascript</key>
+	<string>скрипт сценарий osascript</string>
+	<key>shortcut send keyboard combo</key>
+	<string>сочетание комбинация отправить клавиатура</string>
+	<key>snap half maximize center left right resize</key>
+	<string>половина развернуть центр влево вправо налево направо размер</string>
+	<key>terminal bash zsh script</key>
+	<string>терминал terminal bash zsh скрипт</string>
+	<key>the app under the pointer zooms</key>
+	<string>приложение под указателем изменит масштаб</string>
+	<key>the pointer moves and may drag what is under it</key>
+	<string>указатель сдвинется и может перетянуть то, что под ним</string>
+	<key>top left quarter</key>
+	<string>левая верхняя четверть</string>
+	<key>top right quarter</key>
+	<string>правая верхняя четверть</string>
+	<key>trackpad</key>
+	<string>трекпад</string>
+	<key>unknown or invalid value</key>
+	<string>неизвестное или неверное значение</string>
+	<key>unreadable</key>
+	<string>не удается прочитать</string>
+	<key>up</key>
+	<string>вверх</string>
+	<key>upper part</key>
+	<string>верхняя часть</string>
+	<key>url web website browser</key>
+	<string>url веб сайт браузер</string>
+	<key>windows move aside to show the desktop</key>
+	<string>окна раздвинутся и покажут Рабочий стол</string>
+	<key>zoom in spread</key>
+	<string>увеличить развести</string>
+	<key>zoom out squeeze</key>
+	<string>уменьшить свести щипок</string>
+	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
+	<string>У правила «%@» тот же триггер в тех же приложениях. Сработает только одно из этих правил.</string>
+	<key>“%@” is not a full link, such as https://example.com</key>
+	<string>«%@» — не полная ссылка вида https://example.com</string>
+	<key>…</key>
+	<string>…</string>
+</dict>
+</plist>

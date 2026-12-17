@@ -6,7 +6,7 @@ Spec: the "Dexterity — спецификация" Claude Doc (Russian). Decisio
 Plan: `docs/plan/ROADMAP.md`. Orchestration: `docs/agents/ORCHESTRATOR.md`.
 
 Language: code, comments, commits, issues and PR descriptions in **English**. UI strings are written in
-English (the source language); their translations (de, fr, uk, pl, es) live in string catalogs (ADR-0013).
+English (the source language); their translations (de, fr, uk, pl, es, ru) live in string catalogs (ADR-0013).
 Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 
 ## Commands
@@ -44,6 +44,8 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             for approval, one list, full text, Approve / Delete (WaitingRuleViews, ADR-0034)
   ProblemReport/            Report a Problem window (#10): shows the exact issue text, opens a prefilled link
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
+  LanguageSettings.swift    language picker (#51): AppleLanguages in the app's own defaults domain, the same
+                            setting as System Settings' per-app language; restart. UI-only, not a Command
   KeychainProbe.swift       ADR-0034 proof, compiled only with DEXTERITY_KEYCHAIN_PROBE (never in a release)
 App/Resources/*.entitlements  Dexterity: + keychain group $(AppIdentifierPrefix)app.dexterity (needs a profile);
                             DexterityNoTeam: without it, chosen when DEVELOPMENT_TEAM is empty (or by hand
@@ -67,6 +69,7 @@ Kit/                        Swift package
     Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
     Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
     Localization/Loc.swift  translated texts of the core and engine, the app's language (ADR-0013, #41)
+    Localization/AppLanguage.swift  language choice ↔ stored AppleLanguages, restart needed?, relaunch helper (#51)
   Sources/DexterityCore/Resources/Localizable.xcstrings   the Kit's string catalog (edit this one)
   Sources/DexterityCore/Resources/*.lproj   generated from it by `make strings`; commit them (ADR-0013)
   Sources/DexterityEngine/  the engine
@@ -156,7 +159,7 @@ the one place a saved rule is run. Waiting rules are also left out of the index,
 - Acceptance criteria of the issue met; `./scripts/check.sh` green; CI green.
 - New logic in DexterityCore has tests; new gestures have fixtures.
 - Every feature and update ends with translations: each new or changed user-visible text is in the
-  catalogs in all supported languages (de, fr, uk, pl, es), with macOS's own terms, in the same PR.
+  catalogs in all supported languages (de, fr, uk, pl, es, ru), with macOS's own terms, in the same PR.
   `LocalizationTests` and `scripts/tests/app_catalog_test.py` (in check.sh) fail otherwise. After a change
   to the Kit's catalog, run `make strings` and commit the .lproj folders with it. Look at new
   windows in the longest language (usually German) for cut-off text.

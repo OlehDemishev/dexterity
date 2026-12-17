@@ -34,6 +34,12 @@
             "value" : "Dexterity uruchamia czynności AppleScript z Twoich reguł."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity выполняет действия AppleScript из Ваших правил."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dexterity to wolne oprogramowanie na licencji GNU GPL v3."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity — свободное программное обеспечение по лицензии GNU GPL v3."
           }
         },
         "uk" : {

@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld rules changed after they were shown and still wait. Look at them again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld правила изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+			<key>many</key>
+			<string>%lld правил изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+			<key>one</key>
+			<string>%lld правило изменилось после просмотра и по-прежнему ожидает одобрения. Проверьте его еще раз.</string>
+			<key>other</key>
+			<string>%lld правила изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+		</dict>
+	</dict>
+	<key>%lld-finger pinch in</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сведение %lld пальцев</string>
+			<key>many</key>
+			<string>Сведение %lld пальцев</string>
+			<key>one</key>
+			<string>Сведение %lld пальца</string>
+			<key>other</key>
+			<string>Сведение %lld пальца</string>
+		</dict>
+	</dict>
+	<key>%lld-finger pinch out</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Разведение %lld пальцев</string>
+			<key>many</key>
+			<string>Разведение %lld пальцев</string>
+			<key>one</key>
+			<string>Разведение %lld пальца</string>
+			<key>other</key>
+			<string>Разведение %lld пальца</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe down</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Смахивание вниз %lld пальцами</string>
+			<key>many</key>
+			<string>Смахивание вниз %lld пальцами</string>
+			<key>one</key>
+			<string>Смахивание вниз %lld пальцем</string>
+			<key>other</key>
+			<string>Смахивание вниз %lld пальцами</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Смахивание влево %lld пальцами</string>
+			<key>many</key>
+			<string>Смахивание влево %lld пальцами</string>
+			<key>one</key>
+			<string>Смахивание влево %lld пальцем</string>
+			<key>other</key>
+			<string>Смахивание влево %lld пальцами</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Смахивание вправо %lld пальцами</string>
+			<key>many</key>
+			<string>Смахивание вправо %lld пальцами</string>
+			<key>one</key>
+			<string>Смахивание вправо %lld пальцем</string>
+			<key>other</key>
+			<string>Смахивание вправо %lld пальцами</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe up</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Смахивание вверх %lld пальцами</string>
+			<key>many</key>
+			<string>Смахивание вверх %lld пальцами</string>
+			<key>one</key>
+			<string>Смахивание вверх %lld пальцем</string>
+			<key>other</key>
+			<string>Смахивание вверх %lld пальцами</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание %lld пальцами</string>
+			<key>many</key>
+			<string>Касание %lld пальцами</string>
+			<key>one</key>
+			<string>Касание %lld пальцем</string>
+			<key>other</key>
+			<string>Касание %lld пальцами</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the bottom left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание %lld пальцами в левой нижней четверти</string>
+			<key>many</key>
+			<string>Касание %lld пальцами в левой нижней четверти</string>
+			<key>one</key>
+			<string>Касание %lld пальцем в левой нижней четверти</string>
+			<key>other</key>
+			<string>Касание %lld пальцами в левой нижней четверти</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the bottom right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание %lld пальцами в правой нижней четверти</string>
+			<key>many</key>
+			<string>Касание %lld пальцами в правой нижней четверти</string>
+			<key>one</key>
+			<string>Касание %lld пальцем в правой нижней четверти</string>
+			<key>other</key>
+			<string>Касание %lld пальцами в правой нижней четверти</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the lower part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание %lld пальцами в нижней части</string>
+			<key>many</key>
+			<string>Касание %lld пальцами в нижней части</string>
+			<key>one</key>
+			<string>Касание %lld пальцем в нижней части</string>
+			<key>other</key>
+			<string>Касание %lld пальцами в нижней части</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the top left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание %lld пальцами в левой верхней четверти</string>
+			<key>many</key>
+			<string>Касание %lld пальцами в левой верхней четверти</string>
+			<key>one</key>
+			<string>Касание %lld пальцем в левой верхней четверти</string>
+			<key>other</key>
+			<string>Касание %lld пальцами в левой верхней четверти</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the top right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание %lld пальцами в правой верхней четверти</string>
+			<key>many</key>
+			<string>Касание %lld пальцами в правой верхней четверти</string>
+			<key>one</key>
+			<string>Касание %lld пальцем в правой верхней четверти</string>
+			<key>other</key>
+			<string>Касание %lld пальцами в правой верхней четверти</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the upper part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание %lld пальцами в верхней части</string>
+			<key>many</key>
+			<string>Касание %lld пальцами в верхней части</string>
+			<key>one</key>
+			<string>Касание %lld пальцем в верхней части</string>
+			<key>other</key>
+			<string>Касание %lld пальцами в верхней части</string>
+		</dict>
+	</dict>
+	<key>Nothing was recorded in %lld seconds. Try again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>За %lld секунды ничего не записано. Попробуйте еще раз.</string>
+			<key>many</key>
+			<string>За %lld секунд ничего не записано. Попробуйте еще раз.</string>
+			<key>one</key>
+			<string>За %lld секунду ничего не записано. Попробуйте еще раз.</string>
+			<key>other</key>
+			<string>За %lld секунды ничего не записано. Попробуйте еще раз.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

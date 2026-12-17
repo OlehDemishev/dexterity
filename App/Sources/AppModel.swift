@@ -122,6 +122,17 @@ final class AppModel: ObservableObject {
         run(status.recordingTouches ? .stopTouchRecording : .startTouchRecording(label: nil))
     }
 
+    /// Before a restart (#51): a touch recording in progress is saved to the recordings folder instead of
+    /// dropped (as a plain Quit would), and a trigger recording of the Rules window ends. The engine stops
+    /// and clears hidutil remaps on `willTerminate`, as on every quit.
+    func prepareForRestart() {
+        editor.cancelRecording(silently: true)
+        if status.recordingTouches {
+            // Saved quietly: no Finder window just before the app goes away.
+            _ = engine.execute(.stopTouchRecording, from: .ui)
+        }
+    }
+
     func openConfigFolder() {
         NSWorkspace.shared.open(engine.store.root)
     }

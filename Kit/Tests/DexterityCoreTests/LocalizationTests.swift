@@ -33,7 +33,8 @@ enum Catalogs {
         "fr": ["one", "many", "other"],
         "es": ["one", "many", "other"],
         "uk": ["one", "few", "many", "other"],
-        "pl": ["one", "few", "many", "other"]
+        "pl": ["one", "few", "many", "other"],
+        "ru": ["one", "few", "many", "other"]
     ]
 
     static func strings(_ url: URL) throws -> [String: [String: Any]] {
@@ -169,14 +170,15 @@ final class CatalogCompletenessTests: XCTestCase {
     /// stringsdict the system does not read (wrong value type, a missing category) for every key, not just
     /// the few that `testPluralForms` spells out.
     func testEveryPluralKeyInEveryLanguageAtRunTime() throws {
-        // CLDR categories of whole numbers: fr/es 1000000 is "many"; uk/pl 21 is "one"/"many".
+        // CLDR categories of whole numbers: fr/es 1000000 is "many"; uk/ru/pl 21 is "one"/"many".
         let counts: [String: [Int: String]] = [
             "en": [1: "one", 2: "other", 5: "other", 21: "other"],
             "de": [1: "one", 2: "other", 5: "other", 21: "other"],
             "fr": [0: "one", 1: "one", 2: "other", 21: "other", 1_000_000: "many"],
             "es": [1: "one", 2: "other", 21: "other", 1_000_000: "many"],
             "uk": [1: "one", 21: "one", 2: "few", 22: "few", 5: "many", 11: "many", 12: "many"],
-            "pl": [1: "one", 2: "few", 22: "few", 5: "many", 12: "many", 21: "many"]
+            "pl": [1: "one", 2: "few", 22: "few", 5: "many", 12: "many", 21: "many"],
+            "ru": [1: "one", 21: "one", 2: "few", 22: "few", 5: "many", 11: "many", 12: "many"]
         ]
         XCTAssertEqual(Set(counts.keys), Set(Loc.languages))
         var checked = 0
@@ -314,6 +316,7 @@ final class LocalizedTextTests: XCTestCase {
         XCTAssertEqual(sentence("uk"), "Дотик 4 пальцями в будь-якій програмі, крім Finder або x: Завершити програму, потім Відкрити Finder")
         XCTAssertEqual(sentence("pl"), "Stuknięcie 4 palcami w dowolnej aplikacji oprócz Finder lub x: Zakończ aplikację, potem Otwórz Finder")
         XCTAssertEqual(sentence("es"), "Tocar con 4 dedos en cualquier app excepto Finder o x: Salir de la app, luego Abrir Finder")
+        XCTAssertEqual(sentence("ru"), "Касание 4 пальцами в любом приложении, кроме Finder или x: Завершить приложение, затем Открыть Finder")
     }
 
     /// The sentence's pieces mark the three values, so the editor can set them in bold in any order.
@@ -340,7 +343,8 @@ final class LocalizedTextTests: XCTestCase {
             "fr": "macOS utilise ce geste pour «\u{a0}Mission Control\u{a0}». Les deux se produisent\u{a0}: Mission Control s’ouvre, et cette règle s’exécute.",
             "uk": "macOS використовує цей жест для функції «Mission Control». Відбувається і те, і те: відкривається Mission Control, і спрацьовує це правило.",
             "pl": "macOS używa tego gestu do funkcji „Mission Control”. Stanie się jedno i drugie: otworzy się Mission Control, a ta reguła zadziała.",
-            "es": "macOS usa este gesto para «Mission Control». Ocurren ambas cosas: se abre Mission Control, y se ejecuta esta regla."
+            "es": "macOS usa este gesto para «Mission Control». Ocurren ambas cosas: se abre Mission Control, y se ejecuta esta regla.",
+            "ru": "Этот жест уже использует macOS: «Mission Control». Произойдет и то, и другое: откроется Mission Control, и сработает это правило."
         ]
         for (language, text) in expected {
             XCTAssertEqual(Loc.$override.withValue(language) { warning.message }, text, language)
@@ -349,7 +353,7 @@ final class LocalizedTextTests: XCTestCase {
                        "„Mein“ hat denselben Auslöser in denselben Apps. Nur eine der Regeln wird ausgeführt.")
     }
 
-    /// Plural forms pick the right word for 1, 2–4 and 5 in Ukrainian and Polish.
+    /// Plural forms pick the right word for 1, 2–4 and 5 in Ukrainian, Russian and Polish.
     func testPluralForms() {
         func notice(_ seconds: Int, _ language: String) -> String {
             Loc.$override.withValue(language) { RuleEditorSession.RecordingNotice.timedOut(seconds: seconds).message }
@@ -360,6 +364,10 @@ final class LocalizedTextTests: XCTestCase {
         XCTAssertEqual(notice(3, "uk"), "За 3 секунди нічого не записано. Спробуйте ще раз.")
         XCTAssertEqual(notice(10, "uk"), "За 10 секунд нічого не записано. Спробуйте ще раз.")
         XCTAssertEqual(notice(21, "uk"), "За 21 секунду нічого не записано. Спробуйте ще раз.")
+        XCTAssertEqual(notice(1, "ru"), "За 1 секунду ничего не записано. Попробуйте еще раз.")
+        XCTAssertEqual(notice(3, "ru"), "За 3 секунды ничего не записано. Попробуйте еще раз.")
+        XCTAssertEqual(notice(10, "ru"), "За 10 секунд ничего не записано. Попробуйте еще раз.")
+        XCTAssertEqual(notice(21, "ru"), "За 21 секунду ничего не записано. Попробуйте еще раз.")
         XCTAssertEqual(notice(1, "pl"), "Przez 1 sekundę nic nie nagrano. Spróbuj ponownie.")
         XCTAssertEqual(notice(4, "pl"), "Przez 4 sekundy nic nie nagrano. Spróbuj ponownie.")
         XCTAssertEqual(notice(10, "pl"), "Przez 10 sekund nic nie nagrano. Spróbuj ponownie.")
@@ -368,6 +376,10 @@ final class LocalizedTextTests: XCTestCase {
         let pinch = Trigger.trackpadPinch(fingers: 2, direction: .inward)
         XCTAssertEqual(Loc.$override.withValue("uk") { pinch.title }, "Зведення 2 пальців")
         XCTAssertEqual(Loc.$override.withValue("pl") { pinch.title }, "Zsunięcie 2 palców")
+        XCTAssertEqual(Loc.$override.withValue("ru") { pinch.title }, "Сведение 2 пальцев")
+        XCTAssertEqual(Loc.$override.withValue("ru") { Trigger.trackpadTap(fingers: 1).title }, "Касание 1 пальцем")
+        XCTAssertEqual(Loc.$override.withValue("ru") { Trigger.trackpadSwipe(fingers: 3, direction: .up).title },
+                       "Смахивание вверх 3 пальцами")
         XCTAssertEqual(Loc.$override.withValue("pl") { Trigger.trackpadTap(fingers: 5, zone: .topLeft).title },
                        "Stuknięcie 5 palcami w lewej górnej ćwiartce")
     }
@@ -388,7 +400,7 @@ final class LocalizedTextTests: XCTestCase {
         XCTAssertEqual(Loc.list(["A", "B", "C"]), "A, B, and C")
         let expected = ["de": "Mission Control und App Exposé", "fr": "Mission Control et App Exposé",
                         "uk": "Mission Control і App Exposé", "pl": "Mission Control i App Exposé",
-                        "es": "Mission Control y App Exposé"]
+                        "es": "Mission Control y App Exposé", "ru": "Mission Control и App Exposé"]
         for (language, text) in expected {
             XCTAssertEqual(Loc.$override.withValue(language) { Loc.list(items) }, text, language)
         }
@@ -424,6 +436,10 @@ final class LocalizedTextTests: XCTestCase {
         Loc.$override.withValue("uk") {
             XCTAssertTrue(ActionCatalog.search("вікно").contains(.closeFrontWindow))
             XCTAssertEqual(TriggerCatalog.search("дотик 3").map(\.trigger), [.trackpadTap(fingers: 3)])
+        }
+        Loc.$override.withValue("ru") {
+            XCTAssertTrue(ActionCatalog.search("окно").contains(.closeFrontWindow))
+            XCTAssertEqual(TriggerCatalog.search("касание 3").map(\.trigger), [.trackpadTap(fingers: 3)])
         }
         Loc.$override.withValue("pl") {
             XCTAssertTrue(TriggerCatalog.search("gładzik").count == TriggerCatalog.entries.count)

@@ -107,6 +107,11 @@ final class ProblemReportModel: ObservableObject {
         openURL(draft.url)
     }
 
+    /// The window is open with words the user typed: a restart would lose them (#51).
+    var hasTypedText: Bool {
+        isWindowOpen && !whatHappened.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     func revealRecording() {
         if let latestTouchRecording { revealFile(latestTouchRecording) }
     }

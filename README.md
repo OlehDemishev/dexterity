@@ -174,9 +174,11 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 - **Gesture tuning.** If taps, swipes or pinches are missed or fire too easily, adjust the thresholds in
   **Settings… → Gestures**. There is also an **Invert Y axis** switch in case up and down are swapped.
   The menu's **Last gesture** line shows what Dexterity recognized.
-- **Languages.** Dexterity speaks English, German, French, Ukrainian, Polish and Spanish, following the
-  Mac's language. To use another language for Dexterity only, choose it in **System Settings → General →
-  Language & Region → Applications**. A problem report stays in English (see
+- **Languages.** Dexterity speaks English, German, French, Ukrainian, Polish, Spanish and Russian,
+  following the Mac's language. To use another language for Dexterity only, choose it in
+  **Settings… → General → Language** and click **Restart Dexterity**; your rules and permissions stay as
+  they are. It is the same setting as **System Settings → General → Language & Region → Applications**: a
+  choice in either place shows in the other. A problem report stays in English (see
   [Report a problem](#report-a-problem)); what you write in it can be in any language.
 - **Rules that run commands or press keys ask first.** A rule that runs a shell command, an AppleScript, a
   link that is not a web page, or presses keys runs only after you approve it. Rules you save in the Rules
@@ -265,8 +267,9 @@ change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when
   text appears in: a longer text must still fit.
 - **Add a language:** add its code to `Loc.languages` (`Kit/Sources/DexterityCore/Localization/Loc.swift`),
   to `CFBundleLocalizations` in `App/Resources/Info.plist` and to the language loops in
-  `scripts/check.sh`, its plural categories to `LocalizationTests`, and a translation for every key in all
-  three catalogs, then `make strings`. The tests list every key that is missing.
+  `scripts/check.sh`, its plural categories to `LocalizationTests`, its own name to `AppLanguageTests`, and
+  a translation for every key in all three catalogs, then `make strings`. The tests list every key that is
+  missing. The language picker in Settings lists it by itself.
 - **Add a text in code:** in the Kit, `Loc.string("English text", comment: "…")` or `Loc.format` with
   positional placeholders for whole sentences; in the app, SwiftUI's `Text("…")` or
   `String(localized: "…", comment: "…")`. Then add it to the catalog in every language. Text that must not
