@@ -5,18 +5,27 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- Preparing the first beta: waiting for the Apple signing setup
+- Preparing the first beta: waiting for the notary profile
 
 **Next:**
-- #11 First beta (needs the Apple signing setup)
+- #11 First beta (needs the notary profile)
 
 **Needs Oleh:**
-- #11: Developer ID Application certificate and the notary profile `dexterity-notary` on the Mac mini (first beta)
+- #11: the notary profile `dexterity-notary` on the Mac mini (app-specific password, first beta)
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Cloud signing for releases (branch `chore/cloud-signing`)
+
+Done: `release.sh` signs with the team's cloud-managed Developer ID certificate through Xcode's Apple account; Apple keeps
+the private key. ADR-0028 amended (approved by Oleh). Xcode created the certificate in a trial export; it is valid until
+2028-01-16.
+Checked: a trial Release archive exported with the same options passed `verify_app_signatures` (app and Sparkle's parts);
+nothing was published; `./scripts/check.sh`; CI on the PR.
+Left: `release.sh` itself has not run yet, not even `--dry-run`: its preflight needs the notary profile.
 
 ## 2026-12-17 — Touch fixtures from real fingers (branch `issue/4-touch-fixtures`)
 
