@@ -9,6 +9,9 @@ struct TouchVisualizerWindow: View {
     static let id = "touch-visualizer"
 
     @EnvironmentObject var visualizer: TouchVisualizerModel
+    /// Observed so the notices, the device, the recording state and the drawing's settings change without a
+    /// touch: the module turned off, Pause, a recording from the menu, an unplugged trackpad.
+    @EnvironmentObject var app: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -31,7 +34,7 @@ struct TouchVisualizerWindow: View {
                     .frame(minWidth: 320, maxWidth: .infinity, minHeight: 240, maxHeight: .infinity)
                 // Scrolls when the reasons are long, so the window keeps its size.
                 ScrollView {
-                    VerdictPanel(history: visualizer.history)
+                    VerdictPanel(history: visualizer.history.entries)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(width: 300)
@@ -116,11 +119,17 @@ private struct VerdictRow: View {
                     .font(prominent ? .body.weight(.semibold) : .caption)
                     .fixedSize(horizontal: false, vertical: true)
                 if prominent {
-                    ForEach(verdict.details, id: \.self) { detail in
-                        Text(verbatim: detail)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                    // The gesture on a line of its own, the reason under it: never joined into one sentence.
+                    ForEach(Array(verdict.misses.enumerated()), id: \.offset) { _, entry in
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(verbatim: entry.kind.title)
+                                .font(.caption.weight(.semibold))
+                            Text(verbatim: entry.miss.message)
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.top, 2)
                     }
                 }
             }
@@ -144,6 +153,8 @@ private struct VerdictRow: View {
 /// Record touches with a name, for a bug report or a test fixture (ADR-0007).
 private struct RecordingSection: View {
     @EnvironmentObject var visualizer: TouchVisualizerModel
+    /// The recording state lives in the app's status; a recording may start or stop from the menu.
+    @EnvironmentObject var app: AppModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {

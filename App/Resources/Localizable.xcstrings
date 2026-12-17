@@ -1131,7 +1131,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una grabación contiene posiciones de los dedos y tiempos, nunca teclas. Para grabar sin ejecutar reglas, activa antes Pausar en el menú."
+            "value" : "Una grabación contiene posiciones de los dedos y tiempos, nunca teclas. Para grabar sin ejecutar reglas, activar antes Pausar en el menú."
           }
         },
         "ru" : {
@@ -7695,7 +7695,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grabando «%@»… Repite el gesto unas cuantas veces y luego detén la grabación."
+            "value" : "Grabando «%@»… Repetir el gesto unas cuantas veces y luego detener la grabación."
           }
         },
         "ru" : {
@@ -7777,7 +7777,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grabando… Repite el gesto unas cuantas veces y luego detén la grabación."
+            "value" : "Grabando… Repetir el gesto unas cuantas veces y luego detener la grabación."
           }
         },
         "ru" : {
@@ -8720,7 +8720,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver tus dedos y lo que reconoce Dexterity, o por qué un gesto no ha funcionado"
+            "value" : "Ver los dedos y lo que reconoce Dexterity, o por qué un gesto no ha funcionado"
           }
         },
         "ru" : {
@@ -9499,7 +9499,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El visualizador táctil muestra tus dedos en directo y dice qué ha reconocido Dexterity o por qué un gesto no ha funcionado. También puede grabar toques."
+            "value" : "El visualizador táctil muestra los dedos en directo y dice qué ha reconocido Dexterity o por qué un gesto no ha funcionado. También puede grabar toques."
           }
         },
         "ru" : {
@@ -10114,7 +10114,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca el trackpad."
+            "value" : "Tocar el trackpad."
           }
         },
         "ru" : {
@@ -10196,7 +10196,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prueba un gesto en el trackpad. Dexterity muestra tus dedos, las zonas de sus gestos y lo que ha reconocido, o por qué no."
+            "value" : "Probar un gesto en el trackpad. Dexterity muestra los dedos, las zonas de sus gestos y lo que ha reconocido, o por qué no."
           }
         },
         "ru" : {

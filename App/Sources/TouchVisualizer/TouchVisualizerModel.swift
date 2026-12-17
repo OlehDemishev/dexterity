@@ -6,15 +6,12 @@ import DexterityCore
 /// open. Nothing here is written anywhere: when the window closes, the fingers, the trail and the verdicts
 /// are dropped (ADR-0015).
 final class TouchVisualizerModel: ObservableObject {
-    /// How many verdicts the window lists.
-    static let historyLength = 6
-
     /// The newest update: fingers, device, latest verdict.
     @Published private(set) var update: TouchVisualizerUpdate?
     /// The fingers' last positions; empty with Reduce Motion.
     @Published private(set) var trail = TouchTrail()
-    /// The latest verdicts, newest first.
-    @Published private(set) var history: [SessionVerdict] = []
+    /// The latest verdicts, newest first, one per touch session.
+    @Published private(set) var history = TouchVerdictHistory()
     /// The name typed for the next touch recording.
     @Published var label = ""
     /// The recording this window saved last.
@@ -57,7 +54,7 @@ final class TouchVisualizerModel: ObservableObject {
         startedRecording = false
         update = nil
         trail = TouchTrail()
-        history = []
+        history.clear()
         savedRecording = nil
     }
 
@@ -68,14 +65,9 @@ final class TouchVisualizerModel: ObservableObject {
         if !reduceMotion {
             trail.add(update, on: surface(for: update))
         }
-        if let latest = update.latest, history.first != latest {
-            let isNew = history.first?.session != latest.session
-            if isNew {
-                history.insert(latest, at: 0)
-                if history.count > Self.historyLength { history.removeLast(history.count - Self.historyLength) }
-            } else {
-                history[0] = latest
-            }
+        // An update without fingers and without a verdict: the feed stopped or the device went. The
+        // fingers go; the verdicts stay.
+        if let latest = update.latest, history.add(latest) {
             announce(latest.verdict)
         }
     }
@@ -85,11 +77,13 @@ final class TouchVisualizerModel: ObservableObject {
         TouchSurface(device: update?.device, settings: app.gestures)
     }
 
-    /// VoiceOver says what was recognized, never where the fingers are.
+    /// VoiceOver says what was recognized and why, never where the fingers are. Each reason is read as the
+    /// gesture's name, then the sentence, as the window shows them.
     private func announce(_ verdict: TouchVerdict) {
         guard NSWorkspace.shared.isVoiceOverEnabled, let window = NSApp.windows.first(where: { $0.isVisible && $0.isKeyWindow }) else { return }
+        let spoken = ([verdict.headline] + verdict.misses.flatMap { [$0.kind.title, $0.miss.message] }).joined(separator: "\n")
         NSAccessibility.post(element: window, notification: .announcementRequested, userInfo: [
-            .announcement: verdict.headline,
+            .announcement: spoken,
             .priority: NSAccessibilityPriorityLevel.high.rawValue
         ])
     }
