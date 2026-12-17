@@ -1,7 +1,10 @@
 import SwiftUI
+import DexterityCore
 
 @main
 struct DexterityApp: App {
+    // Every scene formats numbers and lists in the app's language (`Loc.locale`), not the system's: on a
+    // Russian Mac Dexterity runs in English and must not write "0,25" or "A и B" into English text.
     @StateObject private var model = AppModel()
     @StateObject private var updater = UpdaterModel()
 
@@ -10,6 +13,7 @@ struct DexterityApp: App {
             MenuView()
                 .environmentObject(model)
                 .environmentObject(updater)
+                .environment(\.locale, Loc.locale)
         } label: {
             MenuBarIcon(model: model)
         }
@@ -21,6 +25,7 @@ struct DexterityApp: App {
                 .environmentObject(model)
                 .environmentObject(model.editor)
                 .environmentObject(model.editor.apps)
+                .environment(\.locale, Loc.locale)
         }
         .defaultSize(width: 920, height: 620)
 
@@ -28,6 +33,7 @@ struct DexterityApp: App {
         Window("Report a Problem", id: ProblemReportWindow.id) {
             ProblemReportWindow()
                 .environmentObject(model.problemReport)
+                .environment(\.locale, Loc.locale)
         }
         .defaultSize(width: 560, height: 620)
         .windowResizability(.contentMinSize)
@@ -36,6 +42,7 @@ struct DexterityApp: App {
             SettingsView()
                 .environmentObject(model)
                 .environmentObject(updater)
+                .environment(\.locale, Loc.locale)
         }
     }
 }

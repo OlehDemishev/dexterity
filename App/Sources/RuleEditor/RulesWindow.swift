@@ -205,7 +205,7 @@ private struct RuleRow: View {
     private var conflictText: String? {
         let gestures = editor.systemGestureConflicts(row.draft)
         guard !gestures.isEmpty else { return nil }
-        let names = gestures.map(\.title).formatted(.list(type: .and))
+        let names = Loc.list(gestures.map(\.title))
         return String(localized: "macOS also uses this gesture: \(names)", comment: "Tooltip of a warning sign in the rule list. The value lists macOS gesture names, e.g. “Mission Control”.")
     }
 

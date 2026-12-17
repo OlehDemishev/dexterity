@@ -130,9 +130,24 @@ public enum Loc {
         return segments
     }
 
+    /// The locale every formatted value uses: the app's language, never the system's (`Locale.current` is
+    /// Russian on a Russian Mac, where Dexterity runs in English). The app sets it as SwiftUI's
+    /// `\.locale` too, so `Text` interpolations agree (#42 review).
+    public static var locale: Locale { Locale(identifier: language) }
+
     /// A number as the language writes it: "0.5" in English, "0,5" in German. At most two decimals.
     public static func number(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: language)))
+        value.formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+    }
+
+    /// A whole number with the language's grouping: "12,345" in English, "12.345" in German.
+    public static func integer(_ value: Int) -> String {
+        value.formatted(.number.locale(locale))
+    }
+
+    /// "A, B and C" in the app's language: "A, B und C" in German, never the system's conjunction.
+    public static func list(_ items: [String]) -> String {
+        items.formatted(.list(type: .and).locale(locale))
     }
 
     /// The same text in English, for orders and keys that must not depend on the language.

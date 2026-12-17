@@ -53,7 +53,8 @@ public struct RuleSentence: Hashable, Sendable {
 
     /// "A", "A, then B", "A, then B, then C".
     static func then(_ titles: [String]) -> String {
-        titles.dropFirst().reduce(titles[0]) { result, title in
+        guard let first = titles.first else { return "" }
+        return titles.dropFirst().reduce(first) { result, title in
             Loc.format("%1$@, then %2$@", result, title, comment: "Joins the actions of a rule in order: “Quit app, then Open Mail”. Also used for the name of a rule without a typed name.")
         }
     }

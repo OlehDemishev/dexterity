@@ -11,7 +11,8 @@
    literals or glued with `+` is a plain `String`, shown as it is. Lines with `verbatim:` (deliberately not
    translated) or `String(localized:` are skipped.
 
-Limits: texts built in other ways (a `String` variable from elsewhere passed to `Text`) are not found;
+Limits: the look is line by line, so a view text split over several lines (`Text(flag` newline
+`? "A" : "B")`) is not seen; texts built in other ways (a `String` variable from elsewhere passed to `Text`) are not found;
 the screenshots of each window in each language are the last check.
 """
 import glob
@@ -22,7 +23,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CATALOG = os.path.join(ROOT, "App/Resources/Localizable.xcstrings")
-SOURCES = os.path.join(ROOT, "App/Sources")
+SOURCES = os.path.realpath(os.path.join(ROOT, "App/Sources"))
+# Only the app target of the Debug build that check.sh makes: a Release build or another target left in the
+# same derived data must not add or hide keys.
+STRINGSDATA = os.path.join("Build", "Intermediates.noindex", "Dexterity.build", "Debug", "Dexterity.build")
 
 VIEW_CALL = r"(?:\bText|\bButton|\bLabel|\bToggle|\bSection|\bLabeledContent|\bPicker|\bTextField|\.help|" \
             r"\.accessibilityLabel|\.accessibilityHint|\.accessibilityValue|\.navigationTitle|\.navigationSubtitle|" \
@@ -33,13 +37,14 @@ GLUED = re.compile(VIEW_CALL + r'[^\n]*("\s*\+|\+\s*")')
 
 def extracted_keys(derived_data):
     keys = {}
-    files = glob.glob(os.path.join(derived_data, "**", "Dexterity.build", "**", "*.stringsdata"), recursive=True)
+    files = glob.glob(os.path.join(derived_data, STRINGSDATA, "**", "*.stringsdata"), recursive=True)
     for path in files:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-        source = data.get("source", "")
-        # Stale files of sources that were deleted or moved since an earlier build.
-        if not source.startswith(SOURCES) or not os.path.exists(source):
+        source = os.path.realpath(data.get("source", "")) if data.get("source") else ""
+        # Stale files of sources that were deleted or moved since an earlier build. realpath: /tmp and
+        # /private/tmp, or a symlinked checkout, are the same folder.
+        if not source.startswith(SOURCES + os.sep) or not os.path.exists(source):
             continue
         for table, items in data.get("tables", {}).items():
             for item in items:
@@ -71,12 +76,12 @@ def main():
         return 1
     with open(CATALOG, encoding="utf-8") as f:
         catalog = set(json.load(f)["strings"])
-    tables = {table for table, _ in keys}
     failed = False
-    if tables != {"Localizable"}:
-        print("Texts in other tables than Localizable: %s" % sorted(tables - {"Localizable"}))
+    for table, key in sorted(k for k in keys if k[0] != "Localizable"):
+        print("Text in table %s, not Localizable: %s (%s)"
+              % (table, json.dumps(key, ensure_ascii=False), ", ".join(sorted(keys[(table, key)]))))
         failed = True
-    code = {key for _, key in keys}
+    code = {key for table, key in keys if table == "Localizable"}
     for key in sorted(code - catalog):
         where = ", ".join(sorted(keys[("Localizable", key)]))
         print("Not in App/Resources/Localizable.xcstrings: %s (%s)" % (json.dumps(key, ensure_ascii=False), where))

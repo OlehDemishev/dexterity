@@ -53,7 +53,9 @@ public enum TriggerCatalog {
     /// in German (#41).
     public static func entry(for trigger: Trigger) -> Entry {
         let localized = keywords(for: trigger)
-        let english = Loc.inEnglish { keywords(for: trigger) }
+        // The English title too, as ActionCatalog does: "pinch in" must find the pinch in, not only the
+        // pinch out whose English keywords hold "in" (#42 review).
+        let english = Loc.inEnglish { CatalogSearch.words(trigger.title) + keywords(for: trigger) }
         return Entry(trigger: trigger, title: trigger.title,
                      keywords: localized == english ? localized : localized + english,
                      symbol: symbol(for: trigger), group: group(of: trigger))

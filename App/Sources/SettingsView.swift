@@ -122,7 +122,7 @@ private struct ModulesTab: View {
                             if module.missingPermissions.isEmpty {
                                 Text("not running")
                             } else {
-                                Text("needs \(module.missingPermissions.map(permissionName).formatted(.list(type: .and)))")
+                                Text("needs \(Loc.list(module.missingPermissions.map(permissionName)))")
                             }
                         }
                             .font(.caption)

@@ -112,7 +112,7 @@ struct UnreadableRuleDetail: View {
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
                     .accessibilityLabel("JSON of the rule")
                 if shown.isCut {
-                    Text("Only the first \(shown.text.count.formatted()) of \(shown.totalCharacters.formatted()) characters are shown. The whole rule is kept in the file.")
+                    Text("Only the first \(Loc.integer(shown.text.count)) of \(Loc.integer(shown.totalCharacters)) characters are shown. The whole rule is kept in the file.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

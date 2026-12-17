@@ -44,7 +44,9 @@ enum Catalogs {
     }
 }
 
-/// `%@`, `%lld`, `%1$@`, `%.2f` → (position, kind). `%%` is not a placeholder.
+/// `%@`, `%lld`, `%1$@`, `%.2f` → (position, kind). `%%` is not a placeholder. The kind keeps the length
+/// and the conversion exactly ("lld", "d", "x", "c", "f", "object"): `%d` where English has `%lld` truncates
+/// a 64-bit value, `%c` prints a character (#42 review). Precision and flags may differ between languages.
 enum Placeholders {
     struct Placeholder: Hashable, CustomStringConvertible {
         var position: Int
@@ -52,27 +54,35 @@ enum Placeholders {
         var description: String { "\(position):\(kind)" }
     }
 
+    private static let pattern = try! NSRegularExpression(
+        pattern: #"%(?:(\d+)\$)?[-+ 0#]*\d*(?:\.\d+)?(hh|h|ll|l|q|z|t|j)?([@dDiuUxXoOfFeEgGcCsSp%])"#)
+
+    private static func matches(_ text: String) -> [(position: Int?, kind: String)] {
+        let range = NSRange(text.startIndex..., in: text)
+        return pattern.matches(in: text, range: range).compactMap { match in
+            let conversion = String(text[Range(match.range(at: 3), in: text)!])
+            if conversion == "%" { return nil }
+            let length = Range(match.range(at: 2), in: text).map { String(text[$0]) } ?? ""
+            let position = Range(match.range(at: 1), in: text).map { Int(text[$0])! }
+            return (position, conversion == "@" ? "object" : length + conversion)
+        }
+    }
+
     static func parse(_ text: String) -> [Placeholder] {
-        let pattern = try! NSRegularExpression(pattern: #"%(?:(\d+)\$)?[-+ 0#]*\d*(?:\.\d+)?(hh|h|ll|l|q|z|t|j)?([@dDiuUxXoOfFeEgGcCsSp%])"#)
         var result: [Placeholder] = []
         var next = 1
-        let range = NSRange(text.startIndex..., in: text)
-        for match in pattern.matches(in: text, range: range) {
-            let conversion = String(text[Range(match.range(at: 3), in: text)!])
-            if conversion == "%" { continue }
-            var position = next
-            if let r = Range(match.range(at: 1), in: text) { position = Int(text[r])! }
+        for match in matches(text) {
+            let position = match.position ?? next
             next = position + 1
-            let kind: String
-            switch conversion {
-            case "@": kind = "object"
-            case "d", "D", "i", "u", "U", "x", "X", "o", "O", "c", "C": kind = "integer"
-            case "f", "F", "e", "E", "g", "G": kind = "double"
-            default: kind = conversion
-            }
-            result.append(Placeholder(position: position, kind: kind))
+            result.append(Placeholder(position: position, kind: match.kind))
         }
         return result.sorted { $0.position < $1.position }
+    }
+
+    /// `%1$@ %@`: positional and plain placeholders in one text, undefined for `String(format:)`.
+    static func mixesPositions(_ text: String) -> Bool {
+        let found = matches(text)
+        return found.contains { $0.position != nil } && found.contains { $0.position == nil }
     }
 }
 
@@ -92,6 +102,7 @@ final class CatalogCompletenessTests: XCTestCase {
                 let expected = Placeholders.parse(english.first!)
                 for form in english {
                     XCTAssertEqual(Placeholders.parse(form), expected, "\(key): English forms disagree")
+                    XCTAssertFalse(Placeholders.mixesPositions(form), "\(key): mixes %1$@ and %@")
                 }
                 for language in Loc.languages where language != "en" {
                     let where_ = "\(url.lastPathComponent) “\(key)” [\(language)]"
@@ -102,6 +113,7 @@ final class CatalogCompletenessTests: XCTestCase {
                     for value in try values(localization, language: language, where: where_) {
                         XCTAssertFalse(value.trimmingCharacters(in: .whitespaces).isEmpty, "\(where_): empty")
                         XCTAssertEqual(Placeholders.parse(value), expected, "\(where_): placeholders of “\(value)”")
+                        XCTAssertFalse(Placeholders.mixesPositions(value), "\(where_): mixes %1$@ and %@ in “\(value)”")
                     }
                 }
                 let unknown = Set(localizations.keys).subtracting(Loc.languages)
@@ -152,13 +164,55 @@ final class CatalogCompletenessTests: XCTestCase {
         }
     }
 
+    /// Every plural text, in every language, at run time: for counts that fall in each of the language's
+    /// categories, `Loc` gives exactly the catalog's form for that category (#42 review). Catches a
+    /// stringsdict the system does not read (wrong value type, a missing category) for every key, not just
+    /// the few that `testPluralForms` spells out.
+    func testEveryPluralKeyInEveryLanguageAtRunTime() throws {
+        // CLDR categories of whole numbers: fr/es 1000000 is "many"; uk/pl 21 is "one"/"many".
+        let counts: [String: [Int: String]] = [
+            "en": [1: "one", 2: "other", 5: "other", 21: "other"],
+            "de": [1: "one", 2: "other", 5: "other", 21: "other"],
+            "fr": [0: "one", 1: "one", 2: "other", 21: "other", 1_000_000: "many"],
+            "es": [1: "one", 2: "other", 21: "other", 1_000_000: "many"],
+            "uk": [1: "one", 21: "one", 2: "few", 22: "few", 5: "many", 11: "many", 12: "many"],
+            "pl": [1: "one", 2: "few", 22: "few", 5: "many", 12: "many", 21: "many"]
+        ]
+        XCTAssertEqual(Set(counts.keys), Set(Loc.languages))
+        var checked = 0
+        for (key, entry) in try Catalogs.strings(Catalogs.kit) {
+            let localizations = entry["localizations"] as? [String: Any] ?? [:]
+            for language in Loc.languages {
+                guard let plural = ((localizations[language] as? [String: Any])?["variations"] as? [String: Any])?["plural"]
+                        as? [String: [String: Any]] else { continue }
+                for (count, category) in counts[language]! {
+                    let form = try XCTUnwrap((plural[category]?["stringUnit"] as? [String: Any])?["value"] as? String,
+                                             "“\(key)” [\(language)] has no \(category)")
+                    let locale = Locale(identifier: language)
+                    let expected = String(format: form, locale: locale, count)
+                    let actual = String(format: Loc.lookup(key, language: language), locale: locale, count)
+                    XCTAssertEqual(actual, expected, "“\(key)” [\(language)] with \(count) (\(category))")
+                    checked += 1
+                }
+            }
+        }
+        XCTAssertGreaterThan(checked, 14 * 6 * 4, "every plural key in every language was checked")
+    }
+
     /// The placeholder parser itself.
     func testPlaceholderParser() {
         XCTAssertEqual(Placeholders.parse("When %1$@ in %2$@, do %3$@").map(\.description), ["1:object", "2:object", "3:object"])
         XCTAssertEqual(Placeholders.parse("%2$@ und %1$@").map(\.description), ["1:object", "2:object"])
-        XCTAssertEqual(Placeholders.parse("%lld of %lld on").map(\.description), ["1:integer", "2:integer"])
-        XCTAssertEqual(Placeholders.parse("Max: %.2f s, 100%%").map(\.description), ["1:double"])
+        XCTAssertEqual(Placeholders.parse("%lld of %lld on").map(\.description), ["1:lld", "2:lld"])
+        XCTAssertEqual(Placeholders.parse("Max: %.2f s, 100%%").map(\.description), ["1:f"])
+        XCTAssertEqual(Placeholders.parse("%.3f"), Placeholders.parse("%.2f"), "precision may differ")
         XCTAssertNotEqual(Placeholders.parse("%@ %lld"), Placeholders.parse("%lld %@"))
+        XCTAssertNotEqual(Placeholders.parse("%d"), Placeholders.parse("%lld"))
+        XCTAssertNotEqual(Placeholders.parse("%c"), Placeholders.parse("%lld"))
+        XCTAssertNotEqual(Placeholders.parse("%llx"), Placeholders.parse("%lld"))
+        XCTAssertTrue(Placeholders.mixesPositions("%1$@ %@"))
+        XCTAssertFalse(Placeholders.mixesPositions("%2$@ %1$@, 100%%"))
+        XCTAssertFalse(Placeholders.mixesPositions("%@ and %lld"))
     }
 
     /// Every `Loc` key in the Kit's sources is in the Kit's catalog, and every catalog key is used.
@@ -263,6 +317,13 @@ final class LocalizedTextTests: XCTestCase {
     }
 
     /// The sentence's pieces mark the three values, so the editor can set them in bold in any order.
+    /// A rule without actions (only reachable through a hand-edited file) must not crash the sentence.
+    func testThenOfNoActions() {
+        XCTAssertEqual(RuleSentence.then([]), "")
+        XCTAssertEqual(RuleSentence.then(["Quit app"]), "Quit app")
+        XCTAssertEqual(RuleSentence.then(["Quit app", "Open Mail"]), "Quit app, then Open Mail")
+    }
+
     func testSentenceSegmentsMarkTheValues() {
         let segments = Loc.$override.withValue("de") { RuleSentence(RuleDraft(trigger: .trackpadTap(fingers: 3))).segments }
         XCTAssertEqual(segments.filter { $0.argument != nil }.map(\.text), ["Tippen mit 3 Fingern", "jeder App", "…"])
@@ -319,6 +380,26 @@ final class LocalizedTextTests: XCTestCase {
                        "Attendre entre 0,1 et 30\u{a0}secondes")
     }
 
+    /// Lists and numbers follow the app's language, never the Mac's: a Russian Mac runs Dexterity in English
+    /// and must not get "A и B" (#42 review).
+    func testListsAndNumbersFollowTheAppLanguage() {
+        let items = ["Mission Control", "App Exposé"]
+        XCTAssertEqual(Loc.list(items), "Mission Control and App Exposé")
+        XCTAssertEqual(Loc.list(["A", "B", "C"]), "A, B, and C")
+        let expected = ["de": "Mission Control und App Exposé", "fr": "Mission Control et App Exposé",
+                        "uk": "Mission Control і App Exposé", "pl": "Mission Control i App Exposé",
+                        "es": "Mission Control y App Exposé"]
+        for (language, text) in expected {
+            XCTAssertEqual(Loc.$override.withValue(language) { Loc.list(items) }, text, language)
+        }
+        XCTAssertEqual(Loc.list([]), "")
+        XCTAssertEqual(Loc.list(["Accessibility"]), "Accessibility")
+        XCTAssertEqual(Loc.integer(12345), "12,345")
+        XCTAssertEqual(Loc.$override.withValue("de") { Loc.integer(12345) }, "12.345")
+        XCTAssertEqual(Loc.locale.identifier, "en")
+        XCTAssertEqual(Loc.$override.withValue("uk") { Loc.locale.identifier }, "uk")
+    }
+
     /// The pickers find entries by the translated words and still by the English ones.
     func testSearchFindsTranslatedAndEnglishWords() {
         Loc.$override.withValue("de") {
@@ -327,6 +408,18 @@ final class LocalizedTextTests: XCTestCase {
             XCTAssertTrue(ActionCatalog.search("Fenster").contains(.closeFrontWindow))
             XCTAssertTrue(TriggerCatalog.search("streichen 4 oben").map(\.trigger).contains(.trackpadSwipe(fingers: 4, direction: .up)))
             XCTAssertTrue(TriggerCatalog.search("4 swipe up").map(\.trigger).contains(.trackpadSwipe(fingers: 4, direction: .up)))
+        }
+        // The English titles are searchable too, in every language: "pinch in", "3-finger" (#42 review).
+        for language in Loc.languages {
+            Loc.$override.withValue(language) {
+                let pinchIn = TriggerCatalog.search("pinch in").map(\.trigger)
+                XCTAssertTrue(pinchIn.contains(.trackpadPinch(fingers: 2, direction: .inward)), "\(language): pinch in")
+                let pinchOut = TriggerCatalog.search("pinch out").map(\.trigger)
+                XCTAssertTrue(pinchOut.contains(.trackpadPinch(fingers: 2, direction: .outward)), "\(language): pinch out")
+                XCTAssertEqual(TriggerCatalog.search("3-finger tap").map(\.trigger), [.trackpadTap(fingers: 3)], "\(language): 3-finger tap")
+                XCTAssertEqual(Loc.inEnglish { TriggerCatalog.search("pinch in") }.map(\.trigger), pinchIn,
+                               "\(language): the same English query finds the same triggers")
+            }
         }
         Loc.$override.withValue("uk") {
             XCTAssertTrue(ActionCatalog.search("вікно").contains(.closeFrontWindow))

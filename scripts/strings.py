@@ -22,12 +22,32 @@ CATALOG = os.path.join(RESOURCES, "Localizable.xcstrings")
 COMMAND = "make strings"
 
 
-def value_type(text):
-    """The printf length and conversion of the one placeholder in a plural form, e.g. "lld"."""
-    found = {m.group(1) for m in re.finditer(r"%(?:\d+\$)?((?:ll|l|h|hh|q|z)?[dDiuUxXoOfFeEgG@])", text)}
-    if len(found) != 1:
-        raise SystemExit("A plural form needs exactly one kind of placeholder: %r" % text)
-    return found.pop()
+PLACEHOLDER = re.compile(r"%(?:%|(\d+\$)?[-+ 0#]*\d*(?:\.\d+)?(hh|h|ll|l|q|z|t|j)?([dDiuUxXoOfFeEgGcCsSp@]))")
+
+
+def placeholders(text):
+    """[(position or None, length + conversion)] of a format string; `%%` is not a placeholder."""
+    return [(m.group(1), (m.group(2) or "") + m.group(3)) for m in PLACEHOLDER.finditer(text) if m.group(3)]
+
+
+def value_type(key, forms):
+    """The printf length and conversion of the one counted value, e.g. "lld".
+
+    A plural text has exactly one placeholder (in "other"; another form may leave the number out), at
+    position 1 if positional. More would need one stringsdict variable per value, which this script does
+    not write, so it refuses instead of writing a broken file."""
+    kinds = set()
+    for category, text in forms.items():
+        found = placeholders(text)
+        if len(found) > 1 or (category == "other" and len(found) != 1):
+            raise SystemExit("A plural text needs exactly one placeholder: %r (%s: %r)" % (key, category, text))
+        for position, kind in found:
+            if position not in (None, "1$"):
+                raise SystemExit("A plural text's placeholder must be the first value: %r (%s: %r)" % (key, category, text))
+            kinds.add(kind)
+    if len(kinds) != 1:
+        raise SystemExit("The plural forms of %r use different placeholders: %s" % (key, sorted(kinds)))
+    return kinds.pop()
 
 
 def compile_catalog(catalog):
@@ -49,7 +69,7 @@ def compile_catalog(catalog):
                 "NSStringLocalizedFormatKey": "%#@value@",
                 "value": dict(
                     NSStringFormatSpecTypeKey="NSStringPluralRuleType",
-                    NSStringFormatValueTypeKey=value_type(values["other"]),
+                    NSStringFormatValueTypeKey=value_type(key, values),
                     **values,
                 ),
             }
@@ -77,6 +97,9 @@ def existing():
             continue
         for file in sorted(os.listdir(folder)):
             path = os.path.join(folder, file)
+            # Finder's .DS_Store and other hidden files are not ours; folders inside an .lproj neither.
+            if file.startswith(".") or not os.path.isfile(path):
+                continue
             with open(path, "rb") as f:
                 try:
                     found[os.path.join(name, file)] = plistlib.load(f)
@@ -91,6 +114,10 @@ def main():
     if sys.argv[1:] == ["--check"]:
         have = existing()
         problems = []
+        wanted_folders = {os.path.dirname(path) for path in wanted}
+        for name in sorted(os.listdir(RESOURCES)):
+            if name.endswith(".lproj") and os.path.isdir(os.path.join(RESOURCES, name)) and name not in wanted_folders:
+                problems.append("not from the catalog: %s" % name)
         for path in sorted(set(wanted) | set(have)):
             if path not in have:
                 problems.append("missing: %s" % path)
@@ -112,6 +139,12 @@ def main():
     for path in existing():
         if path not in wanted:
             os.remove(os.path.join(RESOURCES, path))
+            # A language that is gone leaves no empty folder: SwiftPM would still list the language.
+            folder = os.path.dirname(os.path.join(RESOURCES, path))
+            if not [f for f in os.listdir(folder) if not f.startswith(".")]:
+                for hidden in os.listdir(folder):
+                    os.remove(os.path.join(folder, hidden))
+                os.rmdir(folder)
     for path, data in wanted.items():
         target = os.path.join(RESOURCES, path)
         os.makedirs(os.path.dirname(target), exist_ok=True)
