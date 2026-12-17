@@ -21,6 +21,15 @@
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
 
+## 2026-12-17 — One release at a time (branch `fix/release-lock`)
+
+Done: `release.sh` takes a lock shared by all worktrees and refuses a second run, dry runs included (#44). Two sessions had
+released the first beta at the same time and one deleted the other's build; the published beta was not affected. The tag is
+checked again right before publishing.
+Checked: `./scripts/check.sh`; `release_test.sh` 20 times in a row and 20 times under load; Gemini and orchestrator review
+(the first version could steal a live lock from a shell with another language or time zone); CI on PR #46.
+Left: a process paused for over a minute in the middle of taking over a dead lock could still remove a newer one; accepted.
+
 ## 2026-12-17 — Key remaps after a crash, size limit for config files (branch `fix/audit-hardening`)
 
 Done: two items of #39. D5: key remaps made with `hidutil` that a crash left on are cleared at the next start; a marker file
