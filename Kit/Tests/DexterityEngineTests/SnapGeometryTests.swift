@@ -125,7 +125,7 @@ final class SnapGeometryTests: XCTestCase {
     func testDisplayIsPickedByTheWindowCentre() {
         let screens = [primary, left, right]
         let displays = SnapGeometry.Displays(screens: screens, main: primary)
-        // Mostly on the left display, its origin on the primary.
+        // Mostly on the left display, its right edge on the primary.
         let straddling = CGRect(x: -900, y: 100, width: 1000, height: 300)
         XCTAssertEqual(SnapGeometry.screen(containing: straddling, displays: displays), left)
         // Mostly on the primary, its origin on the left display.

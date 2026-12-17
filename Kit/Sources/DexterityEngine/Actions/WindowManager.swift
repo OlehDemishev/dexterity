@@ -41,10 +41,12 @@ enum WindowManager {
         }
         AXHelpers.setTimeout(window)
 
-        // An unreadable frame is not fatal: the main display and a default size are used, as before.
+        // A window without a readable frame goes to the main display at a default size, as before. But if the
+        // app did not answer, stop: guessing could move the window to another display.
         let (current, frameError) = AXHelpers.frame(of: window)
         if current == nil {
             NSLog("Dexterity: snap window: reading the window frame failed: AX error \(frameError.rawValue)")
+            if AXHelpers.isFatal(frameError) { return }
         }
         guard let target = SnapGeometry.targetFrame(for: position, window: current, displays: displays) else {
             NSLog("Dexterity: snap window: no display")

@@ -1,4 +1,5 @@
 import ApplicationServices
+import Foundation
 
 /// Accessibility helpers shared by the window actions (WindowMinimizer, WindowManager).
 ///
@@ -19,6 +20,15 @@ enum AXHelpers {
         guard error == .success else { return (nil, error) }
         guard let value, CFGetTypeID(value) == AXUIElementGetTypeID() else { return (nil, .noValue) }
         return ((value as! AXUIElement), .success)
+    }
+
+    /// The app did not answer in time, the window is gone or the permission is missing: every further call
+    /// would fail too, or act on a guess. Other errors are about one attribute only.
+    static func isFatal(_ error: AXError) -> Bool {
+        switch error {
+        case .cannotComplete, .invalidUIElement, .apiDisabled: return true
+        default: return false
+        }
     }
 
     static func boolAttribute(_ element: AXUIElement, _ attribute: String) -> Bool? {
@@ -53,7 +63,8 @@ enum AXHelpers {
     }
 
     /// Sets position, then size, then position again: some apps clamp the size against the old position.
-    /// Returns the first error, if any (`.success` otherwise).
+    /// Returns the first error, if any (`.success` otherwise). Stops at a fatal one, so a hung app costs one
+    /// timeout and not three.
     @discardableResult
     static func setFrame(_ rect: CGRect, of window: AXUIElement) -> AXError {
         var origin = rect.origin
@@ -63,9 +74,11 @@ enum AXHelpers {
         if let position = AXValueCreate(.cgPoint, &origin) {
             record(AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, position))
         }
+        if isFatal(firstError) { return firstError }
         if let sizeValue = AXValueCreate(.cgSize, &size) {
             record(AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, sizeValue))
         }
+        if isFatal(firstError) { return firstError }
         if let position = AXValueCreate(.cgPoint, &origin) {
             record(AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, position))
         }
