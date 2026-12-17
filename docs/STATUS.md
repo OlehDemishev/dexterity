@@ -18,8 +18,16 @@
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on v0.1.0-beta.22 (steps in PR #14)
 - #41: read the Ukrainian texts in the app
+- #38: approve ADR-0034, including a provisioning profile for Dexterity in the Apple account
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Decision on rules from outside the app (branch `docs/adr-0034-confirm-outside-rules`)
+
+Done: ADR-0034 proposed: rules that run code or press keys and were added or changed outside the app wait for the user's
+approval in the Rules window (#38). No code yet.
+Checked: text only; CI on the pull request.
+Left: the first step is to prove that a notarized build can keep the approvals in the data protection keychain.
 
 ## 2026-12-17 — One release at a time (branch `fix/release-lock`)
 

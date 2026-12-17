@@ -36,3 +36,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0031. Problem reports are read by the user first](0031-problem-reports-are-read-by-the-user-first.md)
 - [0032. One signed appcast with a beta channel](0032-one-signed-appcast-with-a-beta-channel.md)
 - [0033. Unreadable rules are for the user's eyes](0033-unreadable-rules-are-for-the-users-eyes.md)
+- [0034. Rules from outside ask before they act](0034-rules-from-outside-ask-before-they-act.md) (proposed)
