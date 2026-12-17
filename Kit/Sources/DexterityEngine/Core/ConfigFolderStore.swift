@@ -88,6 +88,21 @@ public final class ConfigFolderStore {
         return url
     }
 
+    /// The newest touch recording, if any: for "Report a Problem…" (#10). Lists one small folder.
+    public func latestRecording() -> URL? {
+        let keys: Set<URLResourceKey> = [.contentModificationDateKey]
+        guard let files = try? FileManager.default.contentsOfDirectory(
+            at: recordingsDirectory, includingPropertiesForKeys: Array(keys), options: [.skipsHiddenFiles]
+        ) else { return nil }
+        return files
+            .filter { $0.lastPathComponent.hasSuffix(".dexterity-touches.jsonl") }
+            .max { a, b in
+                let da = (try? a.resourceValues(forKeys: keys).contentModificationDate) ?? .distantPast
+                let db = (try? b.resourceValues(forKeys: keys).contentModificationDate) ?? .distantPast
+                return (da, a.lastPathComponent) < (db, b.lastPathComponent)
+            }
+    }
+
     // MARK: - Watching
 
     /// Calls `onChange` (main thread, debounced) when someone else edits the files: a text editor,

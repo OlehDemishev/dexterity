@@ -27,6 +27,7 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 project.yml                 XcodeGen spec of the app (ADR-0020)
 App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the engine ONLY via commands.
   RuleEditor/               Rules window (#6): thin views + RuleEditorModel; installed-apps scan
+  ProblemReport/            Report a Problem window (#10): shows the exact issue text, opens a prefilled link
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
 Kit/                        Swift package
   Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
@@ -37,6 +38,7 @@ Kit/                        Swift package
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording)
     Gestures/               TouchFrame, recognizers, GestureArbiter, TouchRecording (ADR-0005, 0007)
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
+    Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
     Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
   Sources/DexterityEngine/  the engine
     Core/Engine.swift       command door, config, modules, firing (ADR-0001)
@@ -45,6 +47,7 @@ Kit/                        Swift package
     Modules/                DexterityModule protocol; trackpad, keyboard, windows modules (ADR-0002)
     Input/                  MultitouchSource (dlopen), KeyEventTap, HIDRemapper (ADR-0008)
     Actions/                ActionExecutor + handlers, WindowManager
+    System/                 login item, permissions, other apps' preferences, crash logs (read-only)
   Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl replayed on every run (ADR-0007)
   Tests/DexterityEngineTests/ engine + config store with fakes (EngineDependencies), temp folders only
 ```
@@ -66,6 +69,8 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 5. **Gestures (ADR-0005, 0007).** Any change to recognizers or thresholds must keep every fixture in
    `Fixtures/touches` passing. New gesture = recognizer + arbiter wiring + fixtures.
 6. **Privacy (ADR-0015).** Key presses that match no rule are never stored, logged or shown.
+   Problem reports go into a public issue: only the fields listed in `ProblemReport`, every string
+   through `ReportScrubber`, and the privacy tests in `ProblemReportTests` must keep passing.
 7. **Secrets (ADR-0028).** No keys, certificates, tokens or passwords in the repo or in CI. Ever.
 8. **Synthetic events** carry `syntheticEventMarker`, or the tap will catch them.
 9. **Tests are not negotiable.** Never delete, skip or weaken a test to make CI green.

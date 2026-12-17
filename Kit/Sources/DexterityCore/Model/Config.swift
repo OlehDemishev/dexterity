@@ -60,6 +60,10 @@ public struct AppSettings: Codable, Hashable, Sendable {
     /// (LaunchAtLoginDefault), or once the user chose for themselves. Never auto-enabled again after that.
     /// The on/off state itself is not stored here: the system owns it.
     public var launchAtLoginDefaultApplied: Bool
+    /// Crash logs written up to this moment were already offered as a report, sent or not (#10).
+    /// Missing (an older file, or the first launch with crash reports) means "now": crashes from
+    /// before are never brought up.
+    public var crashReportsShownUntil: Timestamp?
 
     public init(
         schemaVersion: Int = ConfigSchema.currentVersion,
@@ -67,7 +71,8 @@ public struct AppSettings: Codable, Hashable, Sendable {
         showHUD: Bool = true,
         excludedApps: [String] = [],
         gestures: GestureSettings = GestureSettings(),
-        launchAtLoginDefaultApplied: Bool = false
+        launchAtLoginDefaultApplied: Bool = false,
+        crashReportsShownUntil: Timestamp? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.activeProfile = activeProfile
@@ -75,10 +80,12 @@ public struct AppSettings: Codable, Hashable, Sendable {
         self.excludedApps = excludedApps
         self.gestures = gestures
         self.launchAtLoginDefaultApplied = launchAtLoginDefaultApplied
+        self.crashReportsShownUntil = crashReportsShownUntil
     }
 
     enum CodingKeys: String, CodingKey {
         case schemaVersion, activeProfile, showHUD, excludedApps, gestures, launchAtLoginDefaultApplied
+        case crashReportsShownUntil
     }
 
     public init(from decoder: Decoder) throws {
@@ -90,6 +97,45 @@ public struct AppSettings: Codable, Hashable, Sendable {
         gestures = try c.decodeIfPresent(GestureSettings.self, forKey: .gestures) ?? GestureSettings()
         // Added after schema version 1 as an optional key: a missing key means "not yet applied".
         launchAtLoginDefaultApplied = try c.decodeIfPresent(Bool.self, forKey: .launchAtLoginDefaultApplied) ?? false
+        // Added after schema version 1 as an optional key. A value that cannot be read counts as missing.
+        crashReportsShownUntil = (try? c.decodeIfPresent(Timestamp.self, forKey: .crashReportsShownUntil)) ?? nil
+    }
+}
+
+/// A moment in time, written as readable ISO 8601 text ("2026-12-17T00:07:15Z") instead of
+/// JSONEncoder's default number of seconds, so config files stay readable (ADR-0004).
+public struct Timestamp: Codable, Hashable, Comparable, Sendable {
+    public var date: Date
+
+    public init(_ date: Date) {
+        self.date = date
+    }
+
+    public init(from decoder: Decoder) throws {
+        let text = try decoder.singleValueContainer().decode(String.self)
+        guard let date = Self.formatter().date(from: text) ?? Self.plainFormatter().date(from: text) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Not an ISO 8601 date"))
+        }
+        self.date = date
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        try c.encode(Self.formatter().string(from: date))
+    }
+
+    public static func < (lhs: Timestamp, rhs: Timestamp) -> Bool { lhs.date < rhs.date }
+
+    /// With fractions of a second, so a crash a moment after the mark is still newer.
+    private static func formatter() -> ISO8601DateFormatter {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }
+
+    /// Hand-written dates without fractions.
+    private static func plainFormatter() -> ISO8601DateFormatter {
+        ISO8601DateFormatter()
     }
 }
 
