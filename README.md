@@ -24,12 +24,12 @@ keys.
 
 **Actions**
 
-- Apps: quit, force quit or hide the front app; open an app; open a link.
-- Windows: close, minimize, or move the front window to a half, a quarter, the center, or make it fill the screen.
+- Apps: quit, force quit (at once, unsaved work is lost) or hide the front app; open an app; open a link.
+- Windows: close (presses ⌘W, so in an app with tabs it closes the tab), minimize, or move the front window to a half, a quarter, the center, or make it fill the screen.
 - Keyboard: press a key combination.
-- System: Mission Control, lock screen, sleep display.
-- Scripts: run a shell command or an AppleScript.
-- Other: show a short text on screen, wait a few seconds before the next action.
+- System: Mission Control, lock screen (presses ⌃⌘Q), sleep display.
+- Scripts: run a shell command (in the background, the next action does not wait for it) or an AppleScript.
+- Other: show a short text on screen, wait up to 30 seconds before the next action (other rules wait too).
 
 One rule can run several actions in a row. When a rule runs, its name appears briefly on screen.
 
@@ -45,12 +45,16 @@ delete them in **Rules…**.
 | Maximize window | ⌃⌥Return | Make the front window fill the screen | on |
 | Center window | ⌃⌥C | Center the front window | on |
 
-"Quit app" quits normally, so an app still asks about unsaved changes. Dexterity never quits Finder or
-itself by a gesture.
+**Careful:** "Quit app" works as soon as Dexterity is open, before you grant any permission: four fingers
+tapped on the trackpad quit the app in front. It is a normal quit, like ⌘Q: most apps ask about unsaved
+changes, some just close. The quit actions never quit Finder or Dexterity itself.
 
 Rules are also plain JSON files (**Settings… → Rules → Open Config Folder**); changes you make there show
 up in the app right away. The rule editor warns you when a rule clashes with another rule, with a macOS
 trackpad gesture, or runs code.
+
+**Do not use rule files from people you do not trust.** A rule can run any command as you, with the
+permissions you gave Dexterity, and a file put into the folder works at once, without a warning.
 
 ## Install
 
@@ -75,15 +79,15 @@ channel:
 
 If you installed a beta, you are on the Beta channel until you switch. Switching never installs an older
 version; you get the next newer release. Every update and the update feed itself are signed, and an update
-is checked before it is unpacked.
+is checked before it is unpacked. Dexterity asks on its second launch whether to check automatically.
 
 ## Permissions
 
 | Permission | Why | Without it |
 | --- | --- | --- |
-| **Accessibility** | To see keyboard shortcuts, to press keys for you, and to move and minimize windows. | Keyboard shortcuts do nothing; "Press keys", "Close window", "Lock screen" and the window actions do not work. Trackpad gestures and the other actions still work. |
+| **Accessibility** | To see keyboard shortcuts, to press keys for you (also to close windows and lock the screen), and to move and minimize windows. | Keyboard shortcuts do nothing; "Press keys", "Close window", "Lock screen" and the window actions do not work. Trackpad gestures and the other actions still work. |
 | **Input Monitoring** | Not used yet. It is listed in Settings because later versions need it for mouse buttons and trackpad clicks. | Nothing changes today. |
-| **Automation** (per app) | Only if one of your rules runs an AppleScript that controls another app. macOS asks the first time. | That AppleScript fails. |
+| **Automation** (per app) | Only if one of your rules runs an AppleScript, or a command, that controls another app. macOS asks the first time. | That script fails. |
 
 On first launch Dexterity asks for Accessibility. Turn **Dexterity** on in
 **System Settings → Privacy & Security → Accessibility**; the keyboard starts working within a few seconds,
@@ -116,7 +120,7 @@ never turns it back on.
   - An update check downloads one small file from GitHub Pages
     (`olehdemishev.github.io/dexterity/appcast.xml`). GitHub sees your IP address and the Dexterity
     version. No system profile is sent. An update itself downloads from GitHub Releases.
-  - A problem report leaves only if you send it yourself (next section).
+  - A problem report leaves only when you press **Open GitHub Issue…** (next section).
   - Your own rules can open links or run scripts; that is up to you.
 
 ## Report a problem
@@ -127,8 +131,10 @@ and the menu says **Dexterity quit unexpectedly last time. See the report…**.
 The window shows the full text of the report before anything happens. It holds only the Dexterity version,
 macOS version, Mac model, processor type, which features are on, and for a crash the technical crash
 details. Names, paths, identifiers, your rules, apps and keys are never in it. Add what happened if you
-like, then press **Open GitHub Issue…**: your browser opens a new public issue with that text. Nothing is
-posted until you press Submit on GitHub, and you can still edit it there. **Don't Send** closes the window.
+like, but nothing personal: your own words are not checked. Then press **Open GitHub Issue…**: your browser
+opens GitHub with the text filled in. The text is part of the link, so GitHub receives it at that moment, but
+nothing is public until you press Submit there (you need a GitHub account), and you can still edit it. A
+very long report is shortened to fit the link. **Don't Send** closes the window.
 
 You can also [open an issue](https://github.com/OlehDemishev/dexterity/issues) directly.
 
@@ -144,7 +150,8 @@ trackpad reported.
 4. Choose **Stop recording**. The file is saved in
    `~/Library/Application Support/Dexterity/recordings/` as `<date and time>.dexterity-touches.jsonl`.
 5. Choose **Report a Problem…**, turn on **Attach a touch recording**, open the issue and drag the file
-   into it (**Show in Finder** helps). Turn Pause off again.
+   into it (**Show in Finder** helps). If GitHub refuses the file, compress it in Finder and drag the zip.
+   Turn Pause off again.
 
 A recording holds only finger numbers, their positions on the trackpad (0 to 1) and timestamps. It holds
 no keys, no text, no app names and nothing from your screen; open it in any text editor to see.
@@ -161,7 +168,7 @@ no keys, no text, no app names and nothing from your screen; open it in any text
   shortcuts do not depend on it.
 - **Connecting a Magic Trackpad.** One connected while Dexterity runs is picked up only after the Mac wakes
   from sleep or Dexterity restarts.
-- **Gesture tuning.** If taps or swipes are missed or fire too easily, adjust the thresholds in
+- **Gesture tuning.** If taps, swipes or pinches are missed or fire too easily, adjust the thresholds in
   **Settings… → Gestures**. There is also an **Invert Y axis** switch in case up and down are swapped.
   The menu's **Last gesture** line shows what Dexterity recognized.
 - **Pause and quit.** **Pause** in the menu stops all rules until you turn it off or Dexterity restarts;
@@ -173,7 +180,7 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 1. Turn off **Open Dexterity at login** in **Settings… → General**, then choose **Quit** in the menu.
 2. Move **Dexterity** from Applications to the Trash.
 3. Remove it from **System Settings → Privacy & Security → Accessibility** (select it, press **–**), and
-   from **Input Monitoring** if you granted that.
+   from **Input Monitoring** and **Automation** if it is listed there.
 4. Delete your rules and settings: the folder `~/Library/Application Support/Dexterity`, and the
    preferences file `~/Library/Preferences/app.dexterity.plist`. Sparkle may also have left
    `~/Library/Caches/app.dexterity`.

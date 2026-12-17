@@ -23,8 +23,8 @@
 Done: the README is written for users: what works today, install, updates, permissions, privacy, reporting a problem, known
 limits, uninstall, what is not there yet. The Accessibility text in Settings no longer claims that quitting by gesture needs
 it. Oleh stored the notary profile on the Mac mini.
-Checked: every feature, label and default in the README against the code; links; `./scripts/check.sh`; orchestrator review;
-CI on PR #36. `release.sh beta --dry-run` passed on main: 0.1.0-beta.18, signed with the same cloud-managed certificate.
+Checked: every feature, label and default in the README against the code; links; `./scripts/check.sh`; Gemini cross-review +
+orchestrator review; CI on PR #36. `release.sh beta --dry-run` passed on main: 0.1.0-beta.18, signed with the same cloud-managed certificate.
 Left: notarization itself runs for the first time with the real beta. Intel and Magic Mouse are untested.
 
 ## 2026-12-17 — Cloud signing for releases (branch `chore/cloud-signing`)
