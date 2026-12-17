@@ -1,6 +1,6 @@
 # 0032. One signed appcast with a beta channel
 
-Status: Proposed, 2026-12-17
+Status: Accepted, 2026-12-17
 
 ## Context
 

@@ -296,17 +296,26 @@ expect_exit "unknown flag" 2 bash "$ROOT/scripts/release.sh" beta --force
 # The stable confirmation: no terminal, wrong answer and end of input all abort.
 out="$(confirm_stable 0.1.0 </dev/null 2>&1)" && fail "confirm_stable without a terminal should abort"
 [[ "$out" == *"person at the keyboard"* ]] || fail "confirm_stable without a terminal: got '$out'"
-if command -v script >/dev/null; then
-  # `script` gives the shell a terminal; its input ends at once (end of input) or sends a line.
-  q() { printf '%q' "$1"; }
-  cmd="source $(q "$ROOT/scripts/release.sh"); confirm_stable 0.1.0 && echo CONFIRMED"
-  out="$(script -q /dev/null bash -c "$cmd" </dev/null 2>&1 || true)"
-  [[ "$out" == *"Aborted: no answer."* && "$out" != *CONFIRMED* ]] || fail "end of input should abort, got: $out"
-  out="$( (sleep 1; printf '0.2.0\n') | script -q /dev/null bash -c "$cmd" 2>&1 || true)"
-  [[ "$out" == *"Aborted."* && "$out" != *CONFIRMED* ]] || fail "a wrong version should abort, got: $out"
-  out="$( (sleep 1; printf '0.1.0\n') | script -q /dev/null bash -c "$cmd" 2>&1 || true)"
-  [[ "$out" == *CONFIRMED* ]] || fail "the right version should confirm, got: $out"
-fi
+# `expect` (part of macOS) gives the shell a terminal, waits for the question, then answers. Piping into
+# `script` instead is a race: it may send end of input before the answer.
+#   confirm_with keys -> prints what the terminal showed
+confirm_with() {
+  RELEASE_SH="$ROOT/scripts/release.sh" ANSWER="$1" expect -c '
+    set timeout 20
+    spawn -noecho bash -c {source "$RELEASE_SH"; confirm_stable 0.1.0 && echo CONFIRMED}
+    expect {
+      "STABLE channel: " { send -- $env(ANSWER) }
+      timeout { puts "NO QUESTION"; exit 1 }
+      eof { puts "NO QUESTION"; exit 1 }
+    }
+    expect eof' 2>&1 || true
+}
+out="$(confirm_with $'\x04')"
+[[ "$out" == *"Aborted: no answer."* && "$out" != *CONFIRMED* ]] || fail "end of input should abort, got: $out"
+out="$(confirm_with $'0.2.0\r')"
+[[ "$out" == *"Aborted."* && "$out" != *CONFIRMED* ]] || fail "a wrong version should abort, got: $out"
+out="$(confirm_with $'0.1.0\r')"
+[[ "$out" == *CONFIRMED* ]] || fail "the right version should confirm, got: $out"
 # Without a public key the script stops before building anything (the key check comes first).
 if [[ -z "$repo_key" ]]; then
   out="$(DEXTERITY_TEAM_ID=TEST bash "$ROOT/scripts/release.sh" beta --dry-run 2>&1 || true)"

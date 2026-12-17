@@ -5,7 +5,6 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #9 Sparkle updates: PR #30 is reviewed and waits for ADR-0032
 - #26, #31 Rules window: unreadable rules, opening and closing
 
 **Next:**
@@ -13,7 +12,7 @@
 - #11 First beta (needs #4 and the Sparkle setup)
 
 **Needs Oleh:**
-- #9: approve ADR-0032; then the one-time Sparkle setup (update key on the Mac mini, GitHub Pages)
+- #9: one-time Sparkle setup before the first beta (update key on the Mac mini, GitHub Pages)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
@@ -23,7 +22,7 @@
 
 Done: Sparkle 2.11.0 with Stable and Beta channels, "Check for Updates…" in the menu and update settings.
 `scripts/release.sh` builds, signs, notarizes, publishes and only then adds the version to one signed appcast (ADR-0032,
-proposed). Without a public key in project.yml the updater does not start and release.sh refuses to run.
+approved by Oleh). Without a public key in project.yml the updater does not start and release.sh refuses to run.
 Checked: `./scripts/check.sh`, which now also runs the release script tests and an appcast smoke test with Sparkle's real
 tools and a throwaway key (beta, stable, beta; changed feeds are rejected); Gemini cross-review + orchestrator review; CI
 on PR #30.
