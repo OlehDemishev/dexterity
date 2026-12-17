@@ -3,6 +3,7 @@ import Combine
 import Sparkle
 import SwiftUI
 import DexterityCore
+import DexterityEngine
 
 /// Sparkle updates (#9, ADR-0014, ADR-0032). The only file that imports Sparkle; the decisions it relies on
 /// (channel, feed URL, "may the updater run?") are in DexterityCore's `UpdateConfiguration` and tested there.
@@ -57,7 +58,7 @@ final class UpdaterModel: NSObject, ObservableObject {
         do {
             try controller.updater.start()
         } catch {
-            NSLog("Dexterity: updater did not start: %@", error.localizedDescription)
+            dexLog("Dexterity: updater did not start: \(error.localizedDescription)")
             availability = .failedToStart(error.localizedDescription)
             self.controller = nil
             return

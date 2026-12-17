@@ -26,6 +26,7 @@ final class AppModel: ObservableObject {
     private(set) lazy var problemReport = ProblemReportModel(app: self)
 
     let engine = Engine(autoEnableLaunchAtLogin: AppModel.autoEnableLaunchAtLogin)
+    private var terminationObserver: NSObjectProtocol?
 
     /// Debug builds (`make run`) never turn launch at login on by themselves: the login item would point
     /// at a build product. The toggle in Settings still works there.
@@ -53,6 +54,14 @@ final class AppModel: ObservableObject {
         }
         engine.start()
         refreshLists()
+        // Quitting stops the engine: the key tap and devices close, and hidutil remaps, which would
+        // otherwise last until logout, are cleared (security audit, #11). `queue: nil`: delivered right
+        // away on the posting (main) thread, before the app exits. `stop` never waits on the actions queue.
+        terminationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: nil
+        ) { [weak self] _ in
+            self?.engine.stop()
+        }
     }
 
     @discardableResult
@@ -111,10 +120,10 @@ final class AppModel: ObservableObject {
     }
 
     func openRulesFile() {
-        NSWorkspace.shared.open(engine.store.ruleFileURL(engine.settings.activeProfile))
+        NSWorkspace.shared.open(engine.store.ruleFileURL(engine.ruleFile.profile))
     }
 
     func revealRulesFile() {
-        NSWorkspace.shared.activateFileViewerSelecting([engine.store.ruleFileURL(engine.settings.activeProfile)])
+        NSWorkspace.shared.activateFileViewerSelecting([engine.store.ruleFileURL(engine.ruleFile.profile)])
     }
 }

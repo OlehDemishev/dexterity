@@ -424,7 +424,8 @@ public final class Engine {
         if let recorded = recordIfRecording(trigger) { return recorded }
         if paused.value { return false }
         guard let rule = index.value.match(trigger, frontBundleID: frontApp.bundleID.value) else {
-            if reportUnmatched {
+            // A key press that matches no rule is never shown, whatever the module asked (ADR-0015).
+            if reportUnmatched, trigger.sourceModuleID != "keyboard" {
                 DispatchQueue.main.async { [weak self] in
                     self?.status.lastEvent = trigger.title
                     self?.publish()
@@ -473,7 +474,7 @@ public final class Engine {
     private func deleteUnreadableRule(_ id: UnreadableRuleID) -> CommandResult {
         // An outside edit the watcher has not reloaded yet: saving now would undo it, and the list the
         // user chose from may be out of date. Read the file and let the user look again.
-        if store.hasChangedOnDisk(store.ruleFileURL(settings.activeProfile)) {
+        if store.hasChangedOnDisk(store.ruleFileURL(ruleFile.profile)) {
             reload()
             return .failed(message: "The rules file changed on disk, so nothing was deleted. "
                 + "The list now shows the file as it is. Check it and try again.")
@@ -539,7 +540,7 @@ public final class Engine {
             }
         )
         if !module.start(context: context) {
-            NSLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
+            dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
         }
     }
 
@@ -616,7 +617,7 @@ public final class Engine {
             // Remembered even if registering fails, so a broken setup does not retry on every launch.
             markLaunchAtLoginDefaultApplied()
             if case .failed(let message) = setLaunchAtLogin(true) {
-                NSLog("Dexterity: \(message)")
+                dexLog("Dexterity: \(message)")
             }
         }
     }

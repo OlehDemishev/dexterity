@@ -5,10 +5,12 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- Preparing the first beta: security audit
+- First beta 0.1.0: everything is ready, waiting for Oleh's go-ahead
 
 **Next:**
-- #11 First beta (needs the security audit and Oleh's go-ahead)
+- #11 First beta (needs Oleh's go-ahead)
+- #38 Confirm rules with code that were added outside the app (before the first stable release)
+- #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
 - #11: go-ahead for the first beta, then open it on the MacBook Air (no Gatekeeper warning)
@@ -17,6 +19,15 @@
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Security audit before the first beta (branch `chore/security-audit`)
+
+Done: `docs/SECURITY-AUDIT.md` covers the shared checklist and the risks of this app. Fixed with tests: text from rules used
+as a log format (could crash), profile names that led outside the rules folder, `file:` links not counted as running code,
+release.sh building on a tampered or missing update feed, key remaps left on after Quit.
+Checked: `./scripts/check.sh`; gitleaks over the whole history (only the public update key); the signed Release build read-only;
+Gemini cross-review (11 findings, fixed or answered) + orchestrator review; CI on PR #37.
+Left: #38 (accepted by Oleh for betas) and #39. No external penetration test. Quit clearing the remaps is not tried on a real Mac.
 
 ## 2026-12-17 — Quit rule off for new users (branch `fix/quit-rule-off-by-default`)
 

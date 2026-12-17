@@ -61,7 +61,7 @@ final class MultitouchSource {
     func start() -> Int {
         stop()
         guard let handle = dlopen(frameworkPath, RTLD_NOW) else {
-            NSLog("Dexterity: MultitouchSupport.framework is not available")
+            dexLog("Dexterity: MultitouchSupport.framework is not available")
             return 0
         }
         self.handle = handle
@@ -71,7 +71,7 @@ final class MultitouchSource {
             let register = symbol(handle, "MTRegisterContactFrameCallback", as: MTRegisterCallbackFn.self),
             let startDevice = symbol(handle, "MTDeviceStart", as: MTDeviceStartFn.self)
         else {
-            NSLog("Dexterity: MultitouchSupport functions not found")
+            dexLog("Dexterity: MultitouchSupport functions not found")
             return 0
         }
         unregisterFn = symbol(handle, "MTUnregisterContactFrameCallback", as: MTRegisterCallbackFn.self)

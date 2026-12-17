@@ -23,7 +23,7 @@ enum WindowMinimizer {
         var frontPID: pid_t?
         onMain { frontPID = NSWorkspace.shared.frontmostApplication?.processIdentifier }
         guard let pid = frontPID else {
-            NSLog("Dexterity: minimize window: no front app")
+            dexLog("Dexterity: minimize window: no front app")
             return
         }
         if pid == ProcessInfo.processInfo.processIdentifier {
@@ -31,7 +31,7 @@ enum WindowMinimizer {
             return
         }
         guard AXIsProcessTrusted() else {
-            NSLog("Dexterity: minimize window: Accessibility permission is missing")
+            dexLog("Dexterity: minimize window: Accessibility permission is missing")
             return
         }
         let app = AXUIElementCreateApplication(pid)
@@ -47,7 +47,7 @@ enum WindowMinimizer {
                 // noValue: the app has no such window. Anything else (cannotComplete: a hung app,
                 // apiDisabled…) is logged with its code only.
                 let which = attribute == kAXFocusedWindowAttribute ? "focused" : "main"
-                NSLog("Dexterity: minimize window: reading the \(which) window failed: AX error \(error.rawValue)")
+                dexLog("Dexterity: minimize window: reading the \(which) window failed: AX error \(error.rawValue)")
             }
         }
         let chosen = pickWindow(
@@ -57,14 +57,14 @@ enum WindowMinimizer {
             canMinimize: { AXHelpers.isSettable($0, kAXMinimizedAttribute) }
         )
         guard let window = chosen else {
-            NSLog(candidates.isEmpty
+            dexLog(candidates.isEmpty
                 ? "Dexterity: minimize window: the front app has no window"
                 : "Dexterity: minimize window: the front window cannot be minimized (full screen, sheet or panel)")
             return
         }
         let result = AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
         if result != .success {
-            NSLog("Dexterity: minimize window failed: AX error \(result.rawValue)")
+            dexLog("Dexterity: minimize window failed: AX error \(result.rawValue)")
         }
     }
 
@@ -98,7 +98,7 @@ enum WindowMinimizer {
             canMinimize: { $0.styleMask.contains(.miniaturizable) && !$0.isMiniaturized && $0.isVisible }
         )
         guard let window else {
-            NSLog("Dexterity: minimize window: no Dexterity window can be minimized")
+            dexLog("Dexterity: minimize window: no Dexterity window can be minimized")
             return
         }
         window.miniaturize(nil)

@@ -322,6 +322,19 @@ if [[ -z "$repo_key" ]]; then
   [[ "$out" == *"SPARKLE_PUBLIC_ED_KEY"* ]] || fail "release.sh without a key should stop with a clear message, got: $out"
 fi
 
+# --- check_feed_present ---------------------------------------------------------------------------
+(
+  released_tags_other_than() { [[ "$1" == "v1.0.0" ]] && return 0; echo "v0.1.0-beta.5"; }
+  touch "$TMP/feed-present.xml"
+  check_feed_present "$TMP/feed-present.xml" v0.1.0-beta.9 2>/dev/null || fail "an existing feed should pass"
+  check_feed_present "$TMP/no-feed.xml" v1.0.0 2>/dev/null || fail "no feed and no other release: the very first release"
+  out="$(check_feed_present "$TMP/no-feed.xml" v0.1.0-beta.9 2>&1)" && fail "a missing feed after a release should stop"
+  [[ "$out" == *"v0.1.0-beta.5"* && "$out" == *"Restore it"* ]] || fail "missing-feed message should name the releases: $out"
+  released_tags_other_than() { return 1; }
+  check_feed_present "$TMP/no-feed.xml" v0.1.0-beta.9 2>/dev/null && fail "tags that cannot be listed must stop, not count as none"
+  exit "$FAILURES"
+) || FAILURES=$((FAILURES + 1))
+
 # --- publish_appcast ------------------------------------------------------------------------------
 # Against a local bare repository; the signing step is replaced, appcast_smoke_test.sh covers it.
 (
@@ -330,6 +343,8 @@ fi
   export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.com
   prepare_appcast() { mkdir -p "$3" && { cat "$2" 2>/dev/null || true; echo "item $7"; } >"$3/$APPCAST_NAME"; }
   sleep() { :; }
+  # No release tags yet (offline): the first publish starts the feed.
+  released_tags_other_than() { :; }
   origin="$TMP/origin.git" pages="$TMP/pages" other="$TMP/other"
   published() { git -C "$origin" show "$PAGES_BRANCH:$APPCAST_NAME" 2>/dev/null; }
   publish() { publish_appcast bin "$pages" "$TMP/publish-stage" zip "v$1" beta "$1" key 2>/dev/null; }

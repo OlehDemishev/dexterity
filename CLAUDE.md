@@ -96,6 +96,8 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).
 - TCC grants are tied to the signature: always sign local builds with the team certificate.
+- Log with `dexLog("…")` (Core/Log.swift), never `NSLog(text)`: NSLog's first argument is a format, and a `%@`
+  from a rules file would crash the app. A test fails on any NSLog with interpolation (docs/SECURITY-AUDIT.md).
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh
   refuses. The private key is in the Mac Mini Keychain only; never run `generate_keys` without the owner.
 - The skeleton was written without a compiler. Expect a first round of compile fixes (issue #1).

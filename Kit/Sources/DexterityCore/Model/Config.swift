@@ -189,6 +189,23 @@ public struct RuleFile: Codable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey { case schemaVersion, profile, rules }
 
+    /// The profile used when config.json names one that cannot be a file name.
+    public static let defaultProfile = "default"
+    /// In UTF-8 bytes: "<name>.json" must fit the 255 bytes a file name may have.
+    public static let maxProfileNameBytes = 250
+
+    /// Whether `name` can name `rules/<name>.json` and nothing outside `rules/`: not empty, no spaces at
+    /// either end, not starting with a dot (`..`, hidden files), no `/`, `\`, `:` or control characters, at
+    /// most `maxProfileNameBytes` UTF-8 bytes. The name comes from config.json, which any program can edit.
+    public static func isValidProfileName(_ name: String) -> Bool {
+        guard !name.isEmpty, name.utf8.count <= maxProfileNameBytes, !name.hasPrefix("."),
+              name.trimmingCharacters(in: .whitespacesAndNewlines) == name else { return false }
+        return !name.unicodeScalars.contains { scalar in
+            scalar == "/" || scalar == "\\" || scalar == ":"
+                || CharacterSet.controlCharacters.contains(scalar) || CharacterSet.newlines.contains(scalar)
+        }
+    }
+
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? ConfigSchema.currentVersion
