@@ -9,6 +9,14 @@ public enum RuleWarning: Hashable, Sendable {
     case plainKey
     /// The rule runs a shell command or AppleScript.
     case runsCode
+    /// macOS uses the same gesture (#7). We cannot stop it, so both happen.
+    case systemGesture(SystemGesture)
+
+    /// Whether the editor should offer to open Trackpad settings next to this warning.
+    public var opensTrackpadSettings: Bool {
+        if case .systemGesture = self { return true }
+        return false
+    }
 
     public var message: String {
         switch self {
@@ -18,13 +26,20 @@ public enum RuleWarning: Hashable, Sendable {
             return "This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works."
         case .runsCode:
             return "This rule runs code with your permissions. Only use code you trust."
+        case .systemGesture(let gesture):
+            return "macOS uses this gesture for \(gesture.title). Both will happen: \(gesture.effect), and this rule runs."
         }
     }
 }
 
 public enum RuleWarnings {
-    /// Warnings for `draft` against the saved `rules` (the draft's own saved version is skipped).
-    public static func check(_ draft: RuleDraft, against rules: [Rule]) -> [RuleWarning] {
+    /// Warnings for `draft` against the saved `rules` (the draft's own saved version is skipped) and the
+    /// gestures macOS uses (`SystemGestureMap.uses`). A switched-off rule collides with nothing.
+    public static func check(
+        _ draft: RuleDraft,
+        against rules: [Rule],
+        systemGestures: [SystemGestureUse] = []
+    ) -> [RuleWarning] {
         var list: [RuleWarning] = []
         // "Only in" with no app yet works nowhere: nothing to collide with until an app is chosen.
         let worksSomewhere = !(draft.scope == .onlyIn && draft.apps.isEmpty)
@@ -35,6 +50,12 @@ public enum RuleWarnings {
             }
             if case .keyboardShortcut(let combo) = trigger, isPlainKey(combo) {
                 list.append(.plainKey)
+            }
+        }
+        if let trigger = draft.trigger, draft.enabled {
+            // Even a rule for no app yet: the system gesture happens everywhere, whatever the rule's apps.
+            for gesture in SystemGestureMap.gestures(using: trigger, in: systemGestures) {
+                list.append(.systemGesture(gesture))
             }
         }
         if draft.executesCode { list.append(.runsCode) }

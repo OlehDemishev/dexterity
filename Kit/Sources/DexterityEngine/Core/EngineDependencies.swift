@@ -1,8 +1,8 @@
 import Foundation
 import DexterityCore
 
-/// What the engine needs from the real Mac: modules, action handlers, the Accessibility permission
-/// and the login item.
+/// What the engine needs from the real Mac: modules, action handlers, the Accessibility permission,
+/// the login item and the system's trackpad preferences.
 /// `live` is what the app uses. Tests pass fakes, so they never open devices, install event taps,
 /// ask for permissions or perform real actions.
 struct EngineDependencies {
@@ -16,6 +16,9 @@ struct EngineDependencies {
     var loginItem: LoginItemControlling
     /// How long a trigger recording waits before it times out (#5). Tests make it short.
     var triggerRecordingTimeout: TimeInterval = TriggerRecording.defaultTimeout
+    /// Other apps' preferences, read-only: the trackpad settings for system gesture conflicts (#7).
+    /// Tests pass a fake, so they never depend on the real Mac's settings.
+    var systemPreferences: SystemPreferencesReading = SystemPreferencesReader()
 
     static let live = EngineDependencies(
         makeModules: { [TrackpadModule(), KeyboardModule(), WindowsModule()] },

@@ -1,0 +1,243 @@
+import XCTest
+@testable import DexterityCore
+
+/// System gesture conflicts (#7). Every value here is made up for the test; only the key names are real.
+final class SystemGestureMapTests: XCTestCase {
+    private typealias Prefs = [String: PreferenceValue]
+
+    /// A trackpad domain where every gesture we map is off, plus `on`.
+    private func trackpad(_ on: Prefs = [:]) -> Prefs {
+        var all: Prefs = [:]
+        for key in SystemGestureMap.trackpadKeys { all[key] = .number(0) }
+        return all.merging(on) { _, new in new }
+    }
+
+    private func uses(builtIn: Prefs? = nil, bluetooth: Prefs? = nil, dock: Prefs = [:]) -> Set<SystemGestureUse> {
+        Set(SystemGestureMap.uses(TrackpadPreferences(builtIn: builtIn, bluetooth: bluetooth, dock: dock)))
+    }
+
+    private func swipes(_ gesture: SystemGesture, _ fingers: Int, _ directions: [SwipeDirection]) -> Set<SystemGestureUse> {
+        Set(directions.map { SystemGestureUse(gesture, .trackpadSwipe(fingers: fingers, direction: $0)) })
+    }
+
+    // MARK: - Defaults
+
+    func testNoPreferencesAtAllMeansMacOSDefaults() {
+        let expected = swipes(.missionControl, 3, [.up])
+            .union(swipes(.missionControl, 4, [.up]))
+            .union(swipes(.switchSpaces, 3, [.left, .right]))
+            .union(swipes(.switchSpaces, 4, [.left, .right]))
+            .union([
+                SystemGestureUse(.apps, .trackpadPinch(fingers: 4, direction: .inward)),
+                SystemGestureUse(.apps, .trackpadPinch(fingers: 5, direction: .inward)),
+                SystemGestureUse(.showDesktop, .trackpadPinch(fingers: 4, direction: .outward)),
+                SystemGestureUse(.showDesktop, .trackpadPinch(fingers: 5, direction: .outward)),
+                SystemGestureUse(.zoom, .trackpadPinch(fingers: 2, direction: .inward)),
+                SystemGestureUse(.zoom, .trackpadPinch(fingers: 2, direction: .outward))
+            ])
+        // App Exposé, Look up by tap, three-finger drag and tap to click are off on a new Mac.
+        XCTAssertEqual(uses(), expected)
+    }
+
+    func testMissingKeyInADomainThatExistsIsTheDefault() {
+        // Only one key stored: everything else is the default, so Mission Control is on.
+        let set = uses(builtIn: [SystemGestureMap.Key.pinch: .number(0)])
+        XCTAssertTrue(set.contains(SystemGestureUse(.missionControl, .trackpadSwipe(fingers: 3, direction: .up))))
+        XCTAssertFalse(set.contains { $0.gesture == .zoom })
+    }
+
+    func testEverythingOffGivesNothing() {
+        let dockOff: Prefs = [
+            "showMissionControlGestureEnabled": .number(0), "showAppExposeGestureEnabled": .number(0),
+            "showLaunchpadGestureEnabled": .number(0), "showDesktopGestureEnabled": .number(0)
+        ]
+        XCTAssertEqual(uses(builtIn: trackpad(), dock: dockOff), [])
+    }
+
+    // MARK: - Each gesture
+
+    func testMissionControlAndAppExpose() {
+        let three = trackpad(["TrackpadThreeFingerVertSwipeGesture": .number(2)])
+        XCTAssertEqual(uses(builtIn: three), swipes(.missionControl, 3, [.up]))
+        XCTAssertEqual(uses(builtIn: three, dock: ["showAppExposeGestureEnabled": .number(1)]),
+                       swipes(.missionControl, 3, [.up]).union(swipes(.appExpose, 3, [.down])))
+        XCTAssertEqual(uses(builtIn: three, dock: ["showMissionControlGestureEnabled": .number(0)]), [],
+                       "Mission Control switched off in the Dock settings")
+        let four = trackpad(["TrackpadFourFingerVertSwipeGesture": .number(2)])
+        XCTAssertEqual(uses(builtIn: four), swipes(.missionControl, 4, [.up]))
+    }
+
+    func testThreeFingersSidewaysIsPagesOrSpaces() {
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadThreeFingerHorizSwipeGesture": .number(1)])),
+                       swipes(.pageSwipe, 3, [.left, .right]))
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadThreeFingerHorizSwipeGesture": .number(2)])),
+                       swipes(.switchSpaces, 3, [.left, .right]))
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadFourFingerHorizSwipeGesture": .number(2)])),
+                       swipes(.switchSpaces, 4, [.left, .right]))
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadFourFingerHorizSwipeGesture": .number(1)])), [],
+                       "1 means pages only for three fingers; for four it is unknown")
+    }
+
+    func testPinchesOpenAppsAndShowDesktop() {
+        let four = trackpad(["TrackpadFourFingerPinchGesture": .number(2)])
+        XCTAssertEqual(uses(builtIn: four), [
+            SystemGestureUse(.apps, .trackpadPinch(fingers: 4, direction: .inward)),
+            SystemGestureUse(.showDesktop, .trackpadPinch(fingers: 4, direction: .outward))
+        ])
+        XCTAssertEqual(uses(builtIn: four, dock: ["showLaunchpadGestureEnabled": .number(0)]), [
+            SystemGestureUse(.showDesktop, .trackpadPinch(fingers: 4, direction: .outward))
+        ])
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadPinch": .number(1)])), [
+            SystemGestureUse(.zoom, .trackpadPinch(fingers: 2, direction: .inward)),
+            SystemGestureUse(.zoom, .trackpadPinch(fingers: 2, direction: .outward))
+        ])
+    }
+
+    func testLookUpTap() {
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadThreeFingerTapGesture": .number(2)])),
+                       [SystemGestureUse(.lookUp, .trackpadTap(fingers: 3))])
+    }
+
+    func testSecondaryClickTapNeedsTapToClick() {
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadRightClick": .number(1)])), [])
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadRightClick": .number(1), "Clicking": .number(1)])),
+                       [SystemGestureUse(.secondaryClick, .trackpadTap(fingers: 2))])
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadRightClick": .number(0), "Clicking": .number(1)])), [])
+    }
+
+    func testThreeFingerDragTakesEveryThreeFingerSwipe() {
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadThreeFingerDrag": .number(1)])),
+                       swipes(.threeFingerDrag, 3, SwipeDirection.allCases))
+    }
+
+    // MARK: - Unknown values
+
+    func testUnknownValuesNeverWarn() {
+        let odd = trackpad([
+            "TrackpadThreeFingerVertSwipeGesture": .number(7),
+            "TrackpadFourFingerVertSwipeGesture": .other,
+            "TrackpadThreeFingerHorizSwipeGesture": .number(-1),
+            "TrackpadFourFingerPinchGesture": .number(Int.max),
+            "TrackpadThreeFingerTapGesture": .number(1),
+            "TrackpadThreeFingerDrag": .other,
+            "TrackpadPinch": .number(2)
+        ])
+        XCTAssertEqual(uses(builtIn: odd), [])
+        let set = uses(builtIn: trackpad(["TrackpadThreeFingerVertSwipeGesture": .number(2)]),
+                       dock: ["showMissionControlGestureEnabled": .other])
+        XCTAssertEqual(set, [], "an unknown Dock switch counts as off")
+    }
+
+    func testUnknownKeysAreIgnored() {
+        var prefs = trackpad()
+        prefs["SomeFutureGesture"] = .number(2)
+        XCTAssertEqual(uses(builtIn: prefs), [])
+    }
+
+    // MARK: - Two trackpads
+
+    func testEitherTrackpadDomainCounts() {
+        let off = trackpad()
+        let on = trackpad(["TrackpadThreeFingerVertSwipeGesture": .number(2)])
+        XCTAssertEqual(uses(builtIn: off, bluetooth: on), swipes(.missionControl, 3, [.up]))
+        XCTAssertEqual(uses(builtIn: on, bluetooth: off), swipes(.missionControl, 3, [.up]))
+        XCTAssertEqual(uses(builtIn: on, bluetooth: on), swipes(.missionControl, 3, [.up]), "no duplicates")
+    }
+
+    func testADomainWithoutOurKeysIsATrackpadNeverSetUp() {
+        // The Bluetooth domain exists but holds none of our keys: its defaults must not add warnings.
+        let off = trackpad()
+        XCTAssertEqual(uses(builtIn: off, bluetooth: [:]), [])
+        XCTAssertEqual(uses(builtIn: off, bluetooth: ["version": .number(5)]), [])
+    }
+
+    func testResultIsSortedAndStable() {
+        let list = SystemGestureMap.uses(TrackpadPreferences())
+        XCTAssertEqual(list, SystemGestureMap.uses(TrackpadPreferences()))
+        XCTAssertEqual(list.count, Set(list).count)
+    }
+
+    // MARK: - Matching triggers
+
+    func testTapsConflictInEveryZone() {
+        let uses = [SystemGestureUse(.lookUp, .trackpadTap(fingers: 3))]
+        for zone in TriggerCatalog.tapZoneChoices {
+            XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadTap(fingers: 3, zone: zone), in: uses), [.lookUp],
+                           "zone \(String(describing: zone))")
+        }
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadTap(fingers: 4, zone: .upper), in: uses), [])
+    }
+
+    func testOtherTriggersMatchExactly() {
+        let uses = SystemGestureMap.uses(TrackpadPreferences())
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadSwipe(fingers: 3, direction: .up), in: uses), [.missionControl])
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadSwipe(fingers: 5, direction: .up), in: uses), [])
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadPinch(fingers: 3, direction: .inward), in: uses), [])
+        XCTAssertEqual(SystemGestureMap.gestures(
+            using: .keyboardShortcut(combo: KeyCombo(key: "a", modifiers: [.cmd])), in: uses), [])
+    }
+
+    func testOneTriggerCanHitTwoGestures() {
+        let uses = SystemGestureMap.uses(TrackpadPreferences(builtIn: trackpad([
+            "TrackpadThreeFingerHorizSwipeGesture": .number(2), "TrackpadThreeFingerDrag": .number(1)
+        ])))
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadSwipe(fingers: 3, direction: .left), in: uses),
+                       [.switchSpaces, .threeFingerDrag])
+    }
+
+    func testEveryGestureHasWords() {
+        for gesture in SystemGesture.allCases {
+            XCTAssertFalse(gesture.title.isEmpty)
+            XCTAssertFalse(gesture.effect.isEmpty)
+        }
+    }
+
+    func testUsesRoundTripAsJSON() throws {
+        let list = SystemGestureMap.uses(TrackpadPreferences(builtIn: trackpad(["TrackpadThreeFingerTapGesture": .number(2)])))
+        let data = try JSONEncoder().encode(CommandResult.systemGestures(list))
+        XCTAssertEqual(try JSONDecoder().decode(CommandResult.self, from: data), .systemGestures(list))
+    }
+}
+
+/// The rule editor's warning for a rule whose gesture macOS also uses (#7).
+final class SystemGestureWarningTests: XCTestCase {
+    private let missionControl = [SystemGestureUse(.missionControl, .trackpadSwipe(fingers: 3, direction: .up))]
+    private let lookUp = [SystemGestureUse(.lookUp, .trackpadTap(fingers: 3))]
+
+    private func draft(_ trigger: Trigger?, enabled: Bool = true) -> RuleDraft {
+        var d = RuleDraft()
+        d.trigger = trigger
+        d.enabled = enabled
+        return d
+    }
+
+    func testEnabledRuleWithASystemGestureWarns() {
+        let warnings = RuleWarnings.check(draft(.trackpadSwipe(fingers: 3, direction: .up)), against: [],
+                                          systemGestures: missionControl)
+        XCTAssertEqual(warnings, [.systemGesture(.missionControl)])
+        XCTAssertTrue(warnings[0].opensTrackpadSettings)
+        XCTAssertEqual(warnings[0].message,
+                       "macOS uses this gesture for Mission Control. Both will happen: Mission Control opens, and this rule runs.")
+    }
+
+    func testSwitchedOffRuleDoesNotWarn() {
+        XCTAssertEqual(RuleWarnings.check(draft(.trackpadSwipe(fingers: 3, direction: .up), enabled: false),
+                                          against: [], systemGestures: missionControl), [])
+    }
+
+    func testNoTriggerOrOtherTriggerDoesNotWarn() {
+        XCTAssertEqual(RuleWarnings.check(draft(nil), against: [], systemGestures: missionControl), [])
+        XCTAssertEqual(RuleWarnings.check(draft(.trackpadSwipe(fingers: 4, direction: .up)), against: [],
+                                          systemGestures: missionControl), [])
+    }
+
+    func testZonedTapWarns() {
+        XCTAssertEqual(RuleWarnings.check(draft(.trackpadTap(fingers: 3, zone: .bottomRight)), against: [],
+                                          systemGestures: lookUp), [.systemGesture(.lookUp)])
+    }
+
+    func testWithoutSystemGesturesNothingChanges() {
+        XCTAssertEqual(RuleWarnings.check(draft(.trackpadSwipe(fingers: 3, direction: .up)), against: []), [])
+        XCTAssertFalse(RuleWarning.plainKey.opensTrackpadSettings)
+    }
+}

@@ -70,7 +70,9 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 
 - MultitouchSupport is private: `MTFinger` layout is undocumented. Odd coordinates → check `CMultitouch.h`.
   Y axis: 0 at the bottom; `invertY` exists in case it is wrong on some device.
-- System gestures cannot be intercepted; ours and the system's both fire. Warn the user instead.
+- System gestures cannot be intercepted; ours and the system's both fire. Warn the user instead:
+  `SystemGestureMap` (Gestures/SystemGestures.swift) maps the trackpad preferences, read-only, to triggers.
+  Never write the user's system settings.
 - Secure Input hides keys from event taps; simple remaps use hidutil, which still works.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).

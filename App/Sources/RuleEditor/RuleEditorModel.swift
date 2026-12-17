@@ -15,6 +15,9 @@ final class RuleEditorModel: ObservableObject {
     @Published private(set) var notice: (target: RuleEditorSession.RecordingTarget, message: String)?
     /// A command that failed (save, delete, switch, duplicate), shown at the top of the Rules window.
     @Published var failure: String?
+    /// The macOS trackpad gestures that are on (#7). Read when the Rules window opens or becomes active,
+    /// because that is when the user may come back from Trackpad settings. Never polled.
+    @Published private(set) var systemGestures: [SystemGestureUse] = []
     /// The Rules window is in front and the app is active. See `windowActivityChanged`.
     private var windowActive = true
 
@@ -71,7 +74,26 @@ final class RuleEditorModel: ObservableObject {
 
     func warnings(_ id: UUID) -> [RuleWarning] {
         guard let draft = session.draft(for: id) else { return [] }
-        return RuleWarnings.check(draft, against: session.rules)
+        return RuleWarnings.check(draft, against: session.rules, systemGestures: systemGestures)
+    }
+
+    /// The system gestures that also fire on this draft's trigger; empty for a switched-off rule.
+    func systemGestureConflicts(_ draft: RuleDraft) -> [SystemGesture] {
+        guard draft.enabled, let trigger = draft.trigger else { return [] }
+        return SystemGestureMap.gestures(using: trigger, in: systemGestures)
+    }
+
+    /// Reads the trackpad preferences again through the engine (`listSystemGestures`).
+    func refreshSystemGestures() {
+        if case .systemGestures(let uses) = app.run(.listSystemGestures), uses != systemGestures {
+            systemGestures = uses
+        }
+    }
+
+    /// Opens System Settings → Trackpad. We never change the settings ourselves.
+    func openTrackpadSettings() {
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.Trackpad-Settings.extension") else { return }
+        NSWorkspace.shared.open(url)
     }
 
     func sentence(_ draft: RuleDraft) -> RuleSentence {
@@ -193,6 +215,8 @@ final class RuleEditorModel: ObservableObject {
     /// the recording must get that gesture first.
     func windowActivityChanged(active: Bool) {
         windowActive = active
+        // Back from Trackpad settings, perhaps: read the gestures again.
+        if active { refreshSystemGestures() }
         guard !active, recording != nil else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self, !self.windowActive, self.recording != nil else { return }

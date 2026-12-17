@@ -8,6 +8,8 @@ public enum Command: Codable, Hashable, Sendable {
     case getStatus
     case listRules
     case listModules
+    /// The macOS trackpad gestures that are on, with the triggers they use (#7). Read fresh every time.
+    case listSystemGestures
 
     // Run
     case runRule(name: String)
@@ -32,7 +34,7 @@ public enum Command: Codable, Hashable, Sendable {
     /// How dangerous the command is. Transports have a ceiling (ADR-0016).
     public var risk: RiskLevel {
         switch self {
-        case .getStatus, .listRules, .listModules:
+        case .getStatus, .listRules, .listModules, .listSystemGestures:
             return .read
         case .runRule:
             return .run
@@ -53,6 +55,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .getStatus: return "Read status"
         case .listRules: return "List rules"
         case .listModules: return "List modules"
+        case .listSystemGestures: return "List macOS trackpad gestures"
         case .runRule(let name): return "Run rule “\(name)”"
         case .runActions(let actions): return "Run: " + actions.map(\.title).joined(separator: ", ")
         case .upsertRule(let rule): return "Save rule: " + rule.sentence
@@ -198,6 +201,7 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case status(EngineStatus)
     case rules([Rule])
     case modules([ModuleInfo])
+    case systemGestures([SystemGestureUse])
     case recordingSaved(path: String)
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)

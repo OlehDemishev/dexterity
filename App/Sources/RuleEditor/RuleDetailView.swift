@@ -115,6 +115,7 @@ private struct OutsideChangeBanner: View {
 
 /// Why the draft cannot be saved, and what to know before saving.
 private struct DraftMessages: View {
+    @EnvironmentObject var editor: RuleEditorModel
     let problems: [DraftProblem]
     let warnings: [RuleWarning]
 
@@ -130,12 +131,19 @@ private struct DraftMessages: View {
                     .accessibilityLabel("Cannot save: \(problem.message)")
                 }
                 ForEach(warnings, id: \.self) { warning in
-                    Label {
-                        Text(warning.message)
-                    } icon: {
-                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    HStack(alignment: .firstTextBaseline) {
+                        Label {
+                            Text(warning.message)
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        }
+                        .accessibilityLabel("Warning: \(warning.message)")
+                        if warning.opensTrackpadSettings {
+                            Spacer()
+                            Button("Trackpad Settings…") { editor.openTrackpadSettings() }
+                                .help("Open System Settings → Trackpad to turn the macOS gesture off")
+                        }
                     }
-                    .accessibilityLabel("Warning: \(warning.message)")
                 }
             }
         }

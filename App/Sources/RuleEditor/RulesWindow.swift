@@ -26,6 +26,8 @@ struct RulesWindow: View {
         .onAppear {
             // Every time the window opens, so apps installed meanwhile show up.
             editor.apps.scan(extraBundleIDs: AppCatalog.bundleIDs(in: editor.session.rules))
+            // Trackpad settings may have changed since the window was last open (#7).
+            editor.refreshSystemGestures()
             NSApp.activate(ignoringOtherApps: true)
         }
         // The editor no longer needs the recording: stop it so the trackpad and keys work as usual.
@@ -131,6 +133,13 @@ private struct RuleRow: View {
                     Text(row.draft.displayName(isNew: row.state == .new))
                         .font(.headline)
                         .lineLimit(1)
+                    if let conflict = conflictText {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel(conflict)
+                            .help(conflict)
+                    }
                     if row.state.hasUnsavedChanges {
                         Image(systemName: "circle.fill")
                             .font(.system(size: 6))
@@ -147,6 +156,13 @@ private struct RuleRow: View {
         }
         .padding(.vertical, 3)
         .opacity(row.draft.enabled ? 1 : 0.6)
+    }
+
+    /// "macOS also uses this gesture: Mission Control", or nil.
+    private var conflictText: String? {
+        let gestures = editor.systemGestureConflicts(row.draft)
+        guard !gestures.isEmpty else { return nil }
+        return "macOS also uses this gesture: " + gestures.map(\.title).joined(separator: ", ")
     }
 }
 
