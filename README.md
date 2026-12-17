@@ -34,14 +34,14 @@ trackpad reported.
 
 1. Turn **Pause** on in the Dexterity menu, so the gesture does not run your rules while you record.
 2. Choose **Record touches**. Use a mouse for the menu if you have one; if you click with the trackpad,
-   that click is recorded too, which is fine: just say so in the report.
+   the clicks on the menu (here and in step 4) are recorded too, which is fine: just say so in the report.
 3. Repeat the gesture several times, the way you normally make it.
 4. Choose **Stop recording**. The file is saved in
    `~/Library/Application Support/Dexterity/recordings/` as `<date and time>.dexterity-touches.jsonl`.
 5. Choose **Report a Problem…**, turn on **Attach a touch recording**, open the issue and drag the file
    into it (**Show in Finder** helps). Turn Pause off again.
 
-A recording holds only finger positions on the trackpad (0 to 1) and the time between frames. It holds
+A recording holds only finger numbers, their positions on the trackpad (0 to 1) and timestamps. It holds
 no keys, no text, no app names and nothing from your screen; open it in any text editor to see.
 
 ## Updates

@@ -39,7 +39,7 @@ def read_recording(path):
     if not lines:
         raise ValueError(f"{path}: empty file")
     header = json.loads(lines[0])
-    if header.get("format") != FORMAT:
+    if not isinstance(header, dict) or header.get("format") != FORMAT:
         raise ValueError(f"{path}: not a {FORMAT} file")
     return header, [json.loads(line) for line in lines[1:]]
 
@@ -71,12 +71,16 @@ def parse_indices(spec, count):
             first, last = (int(v) for v in part.split("-", 1))
             if last < first:
                 raise ValueError(f"bad range {part}")
+            if last >= count:
+                raise ValueError(f"session {last} does not exist (there are {count}, counted from 0)")
             indices.extend(range(first, last + 1))
         else:
             indices.append(int(part))
     for index in indices:
         if not 0 <= index < count:
-            raise ValueError(f"session {index} does not exist (0-{count - 1})")
+            raise ValueError(f"session {index} does not exist (there are {count}, counted from 0)")
+    if not indices:
+        raise ValueError("no sessions selected")
     if len(set(indices)) != len(indices):
         raise ValueError("a session is listed twice")
     return indices
@@ -170,7 +174,8 @@ def main(argv=None):
         indices = parse_indices(args.sessions, len(sessions))
         if args.window and len(indices) != 1:
             raise ValueError("--window needs exactly one session")
-        os.makedirs(args.outdir, exist_ok=True)
+        # Everything is checked before the first file is written.
+        outputs = []
         for number, index in enumerate(indices, start=args.first):
             session = sessions[index]
             if args.window:
@@ -178,8 +183,11 @@ def main(argv=None):
             path = os.path.join(args.outdir, f"{args.name}-{number:02d}{SUFFIX}")
             if os.path.exists(path):
                 raise ValueError(f"{path} exists; pick another --name or --first")
+            outputs.append((index, path, fixture_text(normalize(session, args.digits), expected, args.note)))
+        os.makedirs(args.outdir, exist_ok=True)
+        for index, path, text in outputs:
             with open(path, "w", encoding="utf-8") as f:
-                f.write(fixture_text(normalize(session, args.digits), expected, args.note))
+                f.write(text)
             print(f"session {index} -> {path}")
     except (OSError, ValueError) as error:
         print(f"split-touches: {error}", file=sys.stderr)

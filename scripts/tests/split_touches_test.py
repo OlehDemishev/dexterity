@@ -67,7 +67,7 @@ class SplitTouchesTests(unittest.TestCase):
 
     def test_indices(self):
         self.assertEqual(st.parse_indices("0-2,5", 6), [0, 1, 2, 5])
-        for bad in ["6", "2-1", "1,1", "0-6"]:
+        for bad in ["6", "2-1", "1,1", "0-6", "0-999999999999", "", ","]:
             with self.assertRaises(ValueError):
                 st.parse_indices(bad, 6)
 
@@ -111,6 +111,11 @@ class SplitTouchesTests(unittest.TestCase):
         code, _, err = self.run_main(*args)
         self.assertEqual(code, 1)
         self.assertIn("exists", err)
+        # A collision later in the list: nothing at all is written.
+        code, _, _ = self.run_main("split", self.recording, self.out, "--sessions", "1-2", "--name", "a",
+                                   "--expected", "null", "--first", "0")
+        self.assertEqual(code, 1)
+        self.assertEqual(os.listdir(self.out), ["a-01.dexterity-touches.jsonl"])
 
     def test_bad_expected_and_bad_file(self):
         code, _, _ = self.run_main("split", self.recording, self.out, "--sessions", "0", "--name", "a",

@@ -15,13 +15,14 @@ import Foundation
 ///    fresh session with the new recognizers and could fire a second trigger (trigger recording, #5).
 /// 5. A stale first frame starts the session over (#4). After the trackpad has been idle, the first
 ///    frame of a touch can carry an old timestamp: the next frame, with the same fingers in the same
-///    places, comes minutes later. A tap would then look minutes long and be lost. So when a session has
-///    exactly one frame and the next frame with fingers comes more than `staleFirstFrameGap` later, or
-///    earlier at all (a clock that goes backwards makes the first timestamp just as useless), the
-///    session starts over at that frame. Never with two or more frames: fingers
-///    resting through a Bluetooth dropout also leave a gap, and restarting then could turn the lift into
-///    a tap, and a 4-finger tap may quit an app. A decided session is never started over either. The rule
-///    lives here, so live input, trigger recording and replayed recordings behave the same.
+///    places, comes minutes later. A tap would then look minutes long and be lost. So when the second
+///    frame with fingers comes more than `staleFirstFrameGap` after the first, and every finger of the
+///    first is still there and has not moved, the session starts over at the second. At most once per
+///    touch and never later: fingers resting through a Bluetooth dropout also leave a gap, and
+///    restarting then could turn the lift into a tap, and a 4-finger tap may quit an app.
+/// 6. If time goes backwards during a touch, its length is unknown: nothing fires until all fingers lift.
+///    A long rest could otherwise look like a short tap.
+/// Rules 5 and 6 live here, so live input, trigger recording and replayed recordings behave the same.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
 public final class GestureArbiter {
@@ -33,10 +34,10 @@ public final class GestureArbiter {
     private var fingersDown = false
     /// Reconfigured mid-gesture: ignore frames until all fingers lift (rule 4).
     private var waitingForLift = false
-    /// Frames with fingers in the current session, counted up to 2: only "exactly one" matters (rule 5).
-    private var sessionFrames = 0
-    /// Timestamp of the session's first frame.
-    private var sessionStart: Double = 0
+    /// The session's first frame while it is the only one; nil from the second frame on (rule 5).
+    private var onlyFrame: TouchFrame?
+    /// Timestamp of the session's latest frame (rule 6).
+    private var lastTimestamp: Double = 0
 
     /// Rule 5: a second frame this much later than the first means the first one was stale.
     /// While fingers are down the trackpad sends a frame every ~15 ms, even when they rest, so a real
@@ -80,7 +81,7 @@ public final class GestureArbiter {
         recognizers = built.sorted { $0.priority < $1.priority }
         sessionActive = false
         sessionDecided = false
-        sessionFrames = 0
+        onlyFrame = nil
         if fingersDown { waitingForLift = true }
     }
 
@@ -89,7 +90,7 @@ public final class GestureArbiter {
     public func reset() {
         sessionActive = false
         sessionDecided = false
-        sessionFrames = 0
+        onlyFrame = nil
         fingersDown = false
         waitingForLift = false
     }
@@ -104,7 +105,7 @@ public final class GestureArbiter {
         if frame.touches.isEmpty {
             guard sessionActive else { return [] }
             sessionActive = false
-            if sessionDecided { return [] }
+            if sessionDecided || frame.timestamp < lastTimestamp { return [] }
             for recognizer in recognizers where recognizer.state == .possible {
                 recognizer.end(at: frame.timestamp)
             }
@@ -114,14 +115,17 @@ public final class GestureArbiter {
         if !sessionActive {
             sessionActive = true
             sessionDecided = false
-            startSession(at: frame)
-        } else if sessionFrames == 1, !sessionDecided,
-                  frame.timestamp - sessionStart > Self.staleFirstFrameGap || frame.timestamp < sessionStart {
-            // Rule 5: the only frame so far was stale; this one is where the touch really starts.
-            startSession(at: frame)
+            onlyFrame = frame
+            recognizers.forEach { $0.begin(at: frame) }
         } else {
-            sessionFrames = min(sessionFrames + 1, 2)
+            if frame.timestamp < lastTimestamp {
+                sessionDecided = true // rule 6
+            } else if !sessionDecided, let first = onlyFrame, isStale(first, before: frame) {
+                recognizers.forEach { $0.begin(at: frame) } // rule 5
+            }
+            onlyFrame = nil
         }
+        lastTimestamp = frame.timestamp
         guard !sessionDecided else { return [] }
         for recognizer in recognizers where recognizer.state == .possible {
             recognizer.update(with: frame)
@@ -131,10 +135,16 @@ public final class GestureArbiter {
         return fired
     }
 
-    private func startSession(at frame: TouchFrame) {
-        sessionFrames = 1
-        sessionStart = frame.timestamp
-        recognizers.forEach { $0.begin(at: frame) }
+    /// Rule 5: `next` comes much later than `first`, yet every finger of `first` is where it was. More
+    /// fingers may have landed; a lifted or moved one means the time in between was real.
+    private func isStale(_ first: TouchFrame, before next: TouchFrame) -> Bool {
+        guard next.timestamp - first.timestamp > Self.staleFirstFrameGap else { return false }
+        return first.touches.allSatisfy { old in
+            next.touches.contains { new in
+                let dx = new.x - old.x, dy = new.y - old.y
+                return new.id == old.id && (dx * dx + dy * dy).squareRoot() <= settings.tapMaxMovement
+            }
+        }
     }
 
     private func firstRecognized() -> [Trigger] {

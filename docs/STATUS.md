@@ -5,11 +5,10 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- Preparing the first beta: Apple signing setup and touch recordings
+- Preparing the first beta: waiting for the Apple signing setup
 
 **Next:**
-- #4 Touch fixtures from real fingers (needs about 15 minutes of Oleh)
-- #11 First beta (needs #4 and the Apple signing setup)
+- #11 First beta (needs the Apple signing setup)
 
 **Needs Oleh:**
 - #11: Developer ID Application certificate and the notary profile `dexterity-notary` on the Mac mini (first beta)
@@ -18,6 +17,19 @@
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Touch fixtures from real fingers (branch `issue/4-touch-fixtures`)
+
+Done: Oleh's Magic Trackpad recording is split into 122 fixtures (4-finger taps on the upper and lower part, 5-finger taps,
+4-finger swipes down, noise) and the synthetic example is gone. Each is replayed with only its trigger and with every
+3-5 finger trigger armed. Fixed: the first tap after the trackpad was idle was lost, because its first frame carries an
+old timestamp; `GestureArbiter` now starts such a session over, once, if the same fingers have not moved. If time goes
+backwards during a touch, nothing fires until the lift. `scripts/split-touches.py` splits new recordings.
+Checked: `./scripts/check.sh`; 3 test runs in a row; every fixture compared with the original recording; the new tests
+fail on the old arbiter; Gemini cross-review (a rest during a Bluetooth dropout could become a tap: fixed) + orchestrator review; CI on PR #34.
+Left: thresholds unchanged, the recordings gave no reason to tune them. One swipe in which a fifth finger touched is still
+missed (`known-misses/`). Noise is 16 whole sessions plus one long one cut into 4. The first tap after idle is not yet
+confirmed on the real trackpad.
 
 ## 2026-12-17 — Sparkle setup (branch `chore/sparkle-public-key`)
 

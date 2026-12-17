@@ -111,23 +111,51 @@ final class GestureArbiterTests: XCTestCase {
     }
 
     func testStaleFirstFrameKeepsTheZone() {
+        // The stale frame is just below the split line, the real touch just above: the zone is the latter's.
         let a = arbiter([.trackpadTap(fingers: 4, zone: .upper), .trackpadTap(fingers: 4, zone: .lower)])
-        XCTAssertEqual(run(a, tap(firstAt: 0, restAt: 30)), [.trackpadTap(fingers: 4, zone: .upper)])
+        let below = fingers(4, x: 0.3, y: TapZone.splitY - 0.01), above = fingers(4, x: 0.3, y: TapZone.splitY + 0.01)
+        XCTAssertEqual(run(a, [(0, below), (30, above), (30.015, above), (30.1, [])]),
+                       [.trackpadTap(fingers: 4, zone: .upper)])
     }
 
-    func testStaleFirstFrameFromTheFuture() {
-        // Timestamps going backwards by more than the gap: the first frame is just as stale.
-        let a = arbiter([.trackpadTap(fingers: 4)])
-        XCTAssertEqual(run(a, tap(firstAt: 500, restAt: 10)), [.trackpadTap(fingers: 4)])
+    func testSessionStartsOverAtMostOnce() {
+        // A stale first frame, then a dropout while the fingers rest: only the first gap is forgiven.
+        let hand = fingers(4, x: 0.3, y: 0.8)
+        XCTAssertEqual(run(arbiter([.trackpadTap(fingers: 4)]), [(0, hand), (940, hand), (942, hand), (942.05, [])]), [])
+        // A frame now and then while the fingers rest.
+        XCTAssertEqual(run(arbiter([.trackpadTap(fingers: 4)]), [(0, hand), (1.5, hand), (3, hand), (3.05, [])]), [])
     }
 
-    func testAnyStepBackAfterTheFirstFrameStartsOver() {
-        // A small step back also makes the first timestamp useless; durations count from the second frame.
-        let a = arbiter([.trackpadTap(fingers: 4)])
-        XCTAssertEqual(run(a, tap(firstAt: 0.5, restAt: 0)), [.trackpadTap(fingers: 4)])
-        // Measured from the stale first frame this 1 s hold would look 0.15 s long and fire.
-        let b = arbiter([.trackpadTap(fingers: 4)])
-        XCTAssertEqual(run(b, tap(firstAt: 0.9, restAt: 0, frames: 70)), [])
+    func testGapWithLiftedOrMovedFingersIsNotStale() {
+        let lifted = fingers(5, x: 0.3, y: 0.8)
+        XCTAssertEqual(run(arbiter([.trackpadTap(fingers: 4)]),
+                           [(0, lifted), (1.2, Array(lifted.prefix(4))), (1.25, [])]), [], "a finger lifted meanwhile")
+        let moved = fingers(4, x: 0.8, y: 0.8)
+        XCTAssertEqual(run(arbiter([.trackpadTap(fingers: 4)]),
+                           [(0, fingers(4, x: 0.1, y: 0.8)), (1.2, moved), (1.25, [])]), [], "the hand moved meanwhile")
+    }
+
+    func testFingersMayLandAfterAStaleFirstFrame() {
+        let hand = fingers(4, x: 0.3, y: 0.8)
+        XCTAssertEqual(run(arbiter([.trackpadTap(fingers: 4)]),
+                           [(0, Array(hand.prefix(2))), (60, hand), (60.015, hand), (60.1, [])]), [.trackpadTap(fingers: 4)])
+    }
+
+    func testTimeGoingBackwardsFiresNothingUntilTheLift() {
+        let hand = fingers(4, x: 0.3, y: 0.8)
+        let touches: [(String, [(Double, [TouchPoint])])] = [
+            ("on the second frame", tap(firstAt: 500, restAt: 10)),
+            ("by a little", tap(firstAt: 0.5, restAt: 0)),
+            ("on the third frame, then a 5 s hold", [(10, hand), (10.015, hand), (5, hand), (10.1, hand), (10.115, [])]),
+            ("on the lift", [(10, hand), (10.015, hand), (4, [])]),
+        ]
+        for (name, frames) in touches {
+            let a = arbiter([.trackpadTap(fingers: 4)])
+            XCTAssertEqual(run(a, frames), [], name)
+            XCTAssertEqual(run(a, [(20, hand), (20.015, hand), (20.1, [])]), [.trackpadTap(fingers: 4)], "the next tap, \(name)")
+        }
+        let swipe = arbiter([.trackpadSwipe(fingers: 4, direction: .down)])
+        XCTAssertEqual(run(swipe, [(10, hand), (5, hand), (5.1, fingers(4, x: 0.3, y: 0.3)), (5.2, [])]), [])
     }
 
     func testGapUpToTheLimitIsNotStale() {
@@ -179,11 +207,16 @@ final class GestureArbiterTests: XCTestCase {
         XCTAssertEqual(run(a, tap(firstAt: 61, restAt: 90)), [.trackpadTap(fingers: 4)], "the next one")
     }
 
-    func testResetForgetsTheFirstFrame() {
+    func testResetForgetsTheSession() {
+        let hand = fingers(4, x: 0.3, y: 0.8)
         let a = arbiter([.trackpadTap(fingers: 4)])
-        XCTAssertEqual(run(a, [(0, fingers(4, x: 0.3, y: 0.8))]), [])
+        XCTAssertEqual(run(a, [(0, hand), (0.015, hand)]), [])
         a.reset()
-        XCTAssertEqual(run(a, tap(firstAt: 0.015, restAt: 0.03)), [.trackpadTap(fingers: 4)])
+        XCTAssertEqual(run(a, tap(firstAt: 0.03, restAt: 60)), [.trackpadTap(fingers: 4)], "a stale frame after a reset")
+        let b = arbiter([.trackpadTap(fingers: 4)])
+        XCTAssertEqual(run(b, [(0, hand)]), [])
+        b.reset()
+        XCTAssertEqual(run(b, tap(firstAt: 0.5, restAt: 0.515)), [.trackpadTap(fingers: 4)], "counted from the new touch")
     }
 
     func testTriggerRecordingCatchesTheFirstTapAfterIdle() {
