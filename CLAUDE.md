@@ -15,6 +15,8 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
   Must be green before a PR is opened and before it is merged.
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
   so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`.
+- `scripts/split-touches.py list|split RECORDING …` — cut a "Record touches" file into one fixture per touch
+  session (see `Kit/Tests/DexterityCoreTests/Fixtures/touches/README.md`).
 - `./scripts/release.sh beta` — signed + notarized beta, Sparkle-signed and added to the appcast. Mac Mini only.
   `stable` is for the owner only. `--dry-run` stops before notarization and publishing. Its helpers are
   tested by `scripts/tests/release_test.sh`, its appcast step with Sparkle's real tools and a throwaway key
@@ -51,7 +53,8 @@ Kit/                        Swift package
     Input/                  MultitouchSource (dlopen), KeyEventTap, HIDRemapper (ADR-0008)
     Actions/                ActionExecutor + handlers, WindowManager
     System/                 login item, permissions, other apps' preferences, crash logs (read-only)
-  Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl replayed on every run (ADR-0007)
+  Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl, real fingers, replayed on every run
+                            with the expected trigger and with every 3-5 finger trigger armed (ADR-0007)
   Tests/DexterityEngineTests/ engine + config store with fakes (EngineDependencies), temp folders only
 ```
 
@@ -83,6 +86,9 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 
 - MultitouchSupport is private: `MTFinger` layout is undocumented. Odd coordinates → check `CMultitouch.h`.
   Y axis: 0 at the bottom; `invertY` exists in case it is wrong on some device.
+- After the trackpad has been idle, the first frame of a touch can carry a stale timestamp (minutes old).
+  `GestureArbiter` rule 5 starts such a session over, once, and only if the same fingers have not moved:
+  a dropout while fingers rest must never become a tap. Keep `tap4-upper-01` (that real case) passing.
 - System gestures cannot be intercepted; ours and the system's both fire. Warn the user instead:
   `SystemGestureMap` (Gestures/SystemGestures.swift) maps the trackpad preferences, read-only, to triggers.
   Never write the user's system settings.

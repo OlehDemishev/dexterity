@@ -7,6 +7,9 @@ cd "$(dirname "$0")/.."
 echo "==> Kit: build and test"
 (cd Kit && swift build && swift test)
 
+echo "==> Touch recording splitter: tests (Python standard library)"
+python3 scripts/tests/split_touches_test.py
+
 echo "==> Release script: syntax and tests (no keys, no network)"
 bash -n scripts/release.sh
 scripts/tests/release_test.sh
