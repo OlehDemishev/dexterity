@@ -20,6 +20,7 @@ struct RulesWindow: View {
                     Divider()
                 }
                 detail
+                    .frame(maxHeight: .infinity)
             }
         }
         .frame(minWidth: 760, minHeight: 480)

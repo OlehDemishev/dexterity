@@ -11,8 +11,12 @@ struct UnreadableSectionHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Label("Could not be read", systemImage: "exclamationmark.triangle")
-                .foregroundStyle(.orange)
+            // Not a Label: a list tints its icon with the accent color.
+            HStack(spacing: 4) {
+                Image(systemName: "exclamationmark.triangle")
+                Text("Could not be read")
+            }
+            .foregroundStyle(.orange)
             Text(count == 1
                  ? "This rule is off. It stays in the rules file as it is."
                  : "These rules are off. They stay in the rules file as they are.")
@@ -92,6 +96,9 @@ struct UnreadableRuleDetail: View {
             }
         }
         .padding(16)
+        // The split view asks for the smallest size at almost no width. The text above never truncates, so
+        // without a minimum it would wrap letter by letter and make the content taller than the window.
+        .frame(minWidth: 320)
         .navigationTitle(UnreadableRuleDisplay.title(rule))
         .navigationSubtitle("Could not be read")
         .confirmDeleteUnreadableRule(id: $confirmDelete)
