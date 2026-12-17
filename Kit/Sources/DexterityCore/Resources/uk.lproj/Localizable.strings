@@ -18,12 +18,22 @@
 	<string>%@ копія</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; містить завелике число, яке не буде збережено разом із файлом</string>
+	<key>A slide along an edge needs exactly one action: Adjust level.</key>
+	<string>Ковзанню вздовж краю потрібна рівно одна дія: «Змінити рівень».</string>
 	<key>Accessibility Settings…</key>
 	<string>Параметри доступності…</string>
 	<key>Action %1$lld: %2$@.</key>
 	<string>Дія %1$lld: %2$@.</string>
 	<key>Add at least one action.</key>
 	<string>Додайте принаймні одну дію.</string>
+	<key>Adjust brightness</key>
+	<string>Змінити яскравість</string>
+	<key>Adjust level</key>
+	<string>Змінити рівень</string>
+	<key>Adjust level works only with a slide along an edge.</key>
+	<string>«Змінити рівень» працює лише з ковзанням уздовж краю.</string>
+	<key>Adjust volume</key>
+	<string>Змінити гучність</string>
 	<key>Any app</key>
 	<string>Будь-яка програма</string>
 	<key>Any app except</key>
@@ -46,6 +56,8 @@
 	<string>Нижня ліва чверть</string>
 	<key>Bottom right quarter</key>
 	<string>Нижня права чверть</string>
+	<key>Brightness</key>
+	<string>Яскравість</string>
 	<key>Center</key>
 	<string>По центру</string>
 	<key>Center window</key>
@@ -70,6 +82,8 @@
 	<string>Не вдалося зберегти файл правил, тому правило не збережено.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Не вдалося зберегти правила: неприпустима назва профілю.</string>
+	<key>Edge slide</key>
+	<string>Ковзання вздовж краю</string>
 	<key>Enter a link to open</key>
 	<string>Введіть посилання для відкриття</string>
 	<key>Enter a shell command</key>
@@ -102,6 +116,8 @@
 	<string>відкривається Mission Control</string>
 	<key>Move window</key>
 	<string>Перемістити вікно</string>
+	<key>Muted</key>
+	<string>Звук вимкнено</string>
 	<key>Neither the trackpad nor the keyboard module is running</key>
 	<string>Не працює ні модуль трекпеда, ні модуль клавіатури</string>
 	<key>New rule</key>
@@ -144,6 +160,8 @@
 	<string>Правило %1$lld «%2$@»</string>
 	<key>Rule %lld</key>
 	<string>Правило %lld</string>
+	<key>Rule “%@” follows a finger on the trackpad and cannot be run by name.</key>
+	<string>Правило «%@» стежить за пальцем на трекпеді, його не можна запустити за назвою.</string>
 	<key>Rule “%@” waits for your approval in the Rules window.</key>
 	<string>Правило «%@» чекає на схвалення у вікні «Правила».</string>
 	<key>Run AppleScript</key>
@@ -160,6 +178,10 @@
 	<string>Показати текст</string>
 	<key>Show “%@”</key>
 	<string>Показати «%@»</string>
+	<key>Slide along the left edge</key>
+	<string>Ковзання вздовж лівого краю</string>
+	<key>Slide along the right edge</key>
+	<string>Ковзання вздовж правого краю</string>
 	<key>Space</key>
 	<string>Пробіл</string>
 	<key>Stable</key>
@@ -184,6 +206,10 @@
 	<string>Файл більший за %lld МБ — найбільший розмір, який читає Dexterity</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл правил змінився на диску, тому нічого не видалено. Тепер список відображає актуальний вміст файлу. Перевірте список і спробуйте ще раз.</string>
+	<key>There is no sound output.</key>
+	<string>Немає пристрою виведення звуку.</string>
+	<key>This Mac has no display whose brightness macOS can change.</key>
+	<string>У цього Mac немає дисплея, яскравість якого може змінювати macOS.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Ця клавіша без ⌘, ⌃ чи ⌥: там, де діє правило, її не вдасться ввести.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
@@ -214,6 +240,8 @@
 	<string>Оновлення вимкнено: адреса оновлень незахищена.</string>
 	<key>Updates could not start: %@</key>
 	<string>Не вдалося запустити оновлення: %@</string>
+	<key>Volume</key>
+	<string>Гучність</string>
 	<key>Wait</key>
 	<string>Зачекати</string>
 	<key>Wait %@ s</key>
@@ -254,6 +282,8 @@
 	<string>нижня ліва чверть</string>
 	<key>bottom right quarter</key>
 	<string>нижня права чверть</string>
+	<key>brightness volume sound display slider edge</key>
+	<string>яскравість гучність звук дисплей повзунок край</string>
 	<key>close exit front</key>
 	<string>закрити вийти вихід активна передня</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
@@ -262,6 +292,8 @@
 	<string>затримка пауза секунди</string>
 	<key>down</key>
 	<string>вниз</string>
+	<key>edge slider brightness volume sound display</key>
+	<string>край повзунок яскравість гучність звук дисплей</string>
 	<key>fingers</key>
 	<string>пальці пальцями</string>
 	<key>front</key>
@@ -280,6 +312,8 @@
 	<string>вліво ліворуч</string>
 	<key>lower part</key>
 	<string>нижня частина</string>
+	<key>macOS cannot change the volume of this sound output.</key>
+	<string>macOS не може змінювати гучність цього пристрою виведення звуку.</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS шукає тлумачення слова під вказівником</string>
 	<key>macOS moves to the next desktop or full-screen app</key>

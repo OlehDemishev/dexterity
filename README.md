@@ -17,6 +17,8 @@ everywhere except some apps.
   or one of four quarters.
 - Trackpad swipes up, down, left or right with 3–5 fingers.
 - Trackpad pinches in or out with 2–5 fingers.
+- Edge sliders: one finger slides up or down along the very left or right edge of the trackpad and
+  changes the display brightness or the volume while it moves (off until you switch it on, see below).
 - Keyboard shortcuts.
 
 Instead of picking a trigger from the list, you can press **Record** and just make the gesture or press the
@@ -44,6 +46,17 @@ window shortcuts are on; switch the two gestures on in **Rules…** if you want 
 | Window right half | ⌃⌥→ | Move the front window to the right half | on |
 | Maximize window | ⌃⌥Return | Make the front window fill the screen | on |
 | Center window | ⌃⌥C | Center the front window | on |
+| Adjust brightness | Slide along the left edge | Display brightness follows the finger | off |
+| Adjust volume | Slide along the right edge | Volume follows the finger | off |
+
+**Edge sliders.** A slide counts only when it starts on its own: all fingers off the trackpad, then one
+finger lands on the edge and moves along it. A finger that moves to the edge from elsewhere, a tap or a
+click at the edge, and a finger that moves inwards at once stay what they were. While you slide, the
+pointer stays where it is; a second finger or lifting the finger ends the slide. Brightness works on the
+Mac's built-in display (a MacBook, an iMac); with no built-in display, for example a Mac mini with a monitor
+over DisplayPort or HDMI, the slider says so instead of pretending. Volume works for
+the sound output that macOS can set (not for some HDMI and DisplayPort outputs). **Settings… → Gestures →
+Edge sliders** shows which edge works on your Mac.
 
 **Careful with "Quit app":** once it is on, four fingers tapped on the trackpad quit the app in front, even
 without any permission. It is a normal quit, like ⌘Q: most apps ask about unsaved
@@ -209,7 +222,7 @@ If Dexterity still shows up in **System Settings → General → Login Items**, 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
 - Trackpad clicks, Force Click, corner and edge taps, rotate, drawn shapes; Magic Mouse gestures (not
-  tested yet).
+  tested yet). Edge sliders for other levels (keyboard backlight, external monitors over DDC).
 - Keyboard remaps in the app, Hyper key, tap-hold, layers, snippets.
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and

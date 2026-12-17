@@ -18,12 +18,22 @@
 	<string>%@ kopia</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; zawiera zbyt dużą liczbę, która zostanie pominięta przy zachowywaniu pliku</string>
+	<key>A slide along an edge needs exactly one action: Adjust level.</key>
+	<string>Przesunięcie wzdłuż krawędzi wymaga dokładnie jednej czynności: Zmień poziom.</string>
 	<key>Accessibility Settings…</key>
 	<string>Ustawienia dostępności…</string>
 	<key>Action %1$lld: %2$@.</key>
 	<string>Czynność %1$lld: %2$@.</string>
 	<key>Add at least one action.</key>
 	<string>Dodaj co najmniej jedną czynność.</string>
+	<key>Adjust brightness</key>
+	<string>Zmień jasność</string>
+	<key>Adjust level</key>
+	<string>Zmień poziom</string>
+	<key>Adjust level works only with a slide along an edge.</key>
+	<string>„Zmień poziom” działa tylko z przesunięciem wzdłuż krawędzi.</string>
+	<key>Adjust volume</key>
+	<string>Zmień głośność</string>
 	<key>Any app</key>
 	<string>Dowolna aplikacja</string>
 	<key>Any app except</key>
@@ -46,6 +56,8 @@
 	<string>Lewa dolna ćwiartka</string>
 	<key>Bottom right quarter</key>
 	<string>Prawa dolna ćwiartka</string>
+	<key>Brightness</key>
+	<string>Jasność</string>
 	<key>Center</key>
 	<string>Wyśrodkuj</string>
 	<key>Center window</key>
@@ -70,6 +82,8 @@
 	<string>Nie udało się zachować pliku reguł, więc reguła nie została zachowana.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Nie udało się zachować reguł: nazwa profilu jest nieprawidłowa.</string>
+	<key>Edge slide</key>
+	<string>Przesunięcie wzdłuż krawędzi</string>
 	<key>Enter a link to open</key>
 	<string>Wpisz łącze do otwarcia</string>
 	<key>Enter a shell command</key>
@@ -102,6 +116,8 @@
 	<string>otworzy się Mission Control</string>
 	<key>Move window</key>
 	<string>Przenieś okno</string>
+	<key>Muted</key>
+	<string>Wyciszony</string>
 	<key>Neither the trackpad nor the keyboard module is running</key>
 	<string>Nie działa ani moduł gładzika, ani moduł klawiatury</string>
 	<key>New rule</key>
@@ -144,6 +160,8 @@
 	<string>Reguła %1$lld „%2$@”</string>
 	<key>Rule %lld</key>
 	<string>Reguła %lld</string>
+	<key>Rule “%@” follows a finger on the trackpad and cannot be run by name.</key>
+	<string>Reguła „%@” podąża za palcem na gładziku i nie można jej uruchomić po nazwie.</string>
 	<key>Rule “%@” waits for your approval in the Rules window.</key>
 	<string>Reguła „%@” czeka na zatwierdzenie w oknie Reguły.</string>
 	<key>Run AppleScript</key>
@@ -160,6 +178,10 @@
 	<string>Pokaż tekst</string>
 	<key>Show “%@”</key>
 	<string>Pokaż „%@”</string>
+	<key>Slide along the left edge</key>
+	<string>Przesunięcie wzdłuż lewej krawędzi</string>
+	<key>Slide along the right edge</key>
+	<string>Przesunięcie wzdłuż prawej krawędzi</string>
 	<key>Space</key>
 	<string>Spacja</string>
 	<key>Stable</key>
@@ -184,6 +206,10 @@
 	<string>Plik jest większy niż %lld MB — tyle maksymalnie odczytuje Dexterity</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik reguł zmienił się na dysku, więc nic nie usunięto. Lista pokazuje teraz plik w obecnej postaci. Sprawdź ją i spróbuj ponownie.</string>
+	<key>There is no sound output.</key>
+	<string>Brak wyjścia dźwięku.</string>
+	<key>This Mac has no display whose brightness macOS can change.</key>
+	<string>Ten Mac nie ma wyświetlacza, którego jasność macOS może zmienić.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: tam, gdzie działa reguła, nie będzie można go wpisać.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
@@ -214,6 +240,8 @@
 	<string>Uaktualnienia wyłączone: adres uaktualnień nie jest bezpieczny.</string>
 	<key>Updates could not start: %@</key>
 	<string>Nie udało się uruchomić uaktualnień: %@</string>
+	<key>Volume</key>
+	<string>Głośność</string>
 	<key>Wait</key>
 	<string>Czekaj</string>
 	<key>Wait %@ s</key>
@@ -254,6 +282,8 @@
 	<string>lewa dolna ćwiartka</string>
 	<key>bottom right quarter</key>
 	<string>prawa dolna ćwiartka</string>
+	<key>brightness volume sound display slider edge</key>
+	<string>jasność głośność dźwięk wyświetlacz suwak krawędź</string>
 	<key>close exit front</key>
 	<string>zamknij wyjdź zakończ aktywna</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
@@ -262,6 +292,8 @@
 	<string>opóźnienie pauza sekundy</string>
 	<key>down</key>
 	<string>dół</string>
+	<key>edge slider brightness volume sound display</key>
+	<string>krawędź suwak jasność głośność dźwięk wyświetlacz</string>
 	<key>fingers</key>
 	<string>palce palcami</string>
 	<key>front</key>
@@ -280,6 +312,8 @@
 	<string>lewo</string>
 	<key>lower part</key>
 	<string>dolna część</string>
+	<key>macOS cannot change the volume of this sound output.</key>
+	<string>macOS nie może zmienić głośności tego wyjścia dźwięku.</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS sprawdzi słowo pod wskaźnikiem</string>
 	<key>macOS moves to the next desktop or full-screen app</key>

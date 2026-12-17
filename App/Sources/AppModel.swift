@@ -51,6 +51,10 @@ final class AppModel: ObservableObject {
         engine.onShowHUD = { text in
             HUD.show(text)
         }
+        // An edge slide's level (#65): shown whatever "Show HUD" says, as macOS shows its own levels.
+        engine.onLevelIndicator = { indicator in
+            HUD.showLevel(indicator)
+        }
         engine.onTriggerRecordingFinished = { [weak self] outcome in
             self?.onTriggerRecordingFinished?(outcome)
         }
@@ -98,6 +102,12 @@ final class AppModel: ObservableObject {
             waitingRules = list
         }
         gestures = engine.settings.gestures
+    }
+
+    /// Which levels edge slides can change on this Mac (#65), read fresh.
+    func systemLevels() -> [SystemLevelInfo] {
+        if case .systemLevels(let list) = engine.execute(.listSystemLevels, from: .ui) { return list }
+        return []
     }
 
     func setPaused(_ paused: Bool) {

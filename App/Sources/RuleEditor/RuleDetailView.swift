@@ -25,7 +25,11 @@ struct RuleDetailView: View {
                 }
 
                 Section("When") {
-                    TriggerField(ruleID: ruleID, trigger: binding.trigger)
+                    // Through `setTrigger`: an edge chosen for a rule without actions gets its level (#65).
+                    TriggerField(ruleID: ruleID, trigger: Binding(
+                        get: { binding.wrappedValue.trigger },
+                        set: { binding.wrappedValue.setTrigger($0) }
+                    ))
                 }
 
                 Section("In") {

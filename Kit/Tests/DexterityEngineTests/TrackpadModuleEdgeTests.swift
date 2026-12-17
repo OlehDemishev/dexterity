@@ -1,0 +1,147 @@
+import XCTest
+@testable import DexterityCore
+@testable import DexterityEngine
+
+/// The real trackpad module with a fake multitouch backend (#65): a slide begins once, follows, and its end
+/// reaches the engine on every way out the module sees: lift, device gone, module stopped, rules changed.
+final class TrackpadModuleEdgeTests: XCTestCase {
+    private enum Seen: Equatable {
+        case begin(Trigger, Int?)
+        case changed(Int?)
+        case ended(Int?)
+    }
+
+    private var backend: FakeMultitouchBackend!
+    private var scheduler: FakeScheduler!
+    private var router: FrameRouter!
+    private var module: TrackpadModule!
+    private var input: InputThread!
+    private var folder: URL!
+    private let seen = Atomic<[Seen]>([])
+    private let fired = Atomic<[Trigger]>([])
+    private let accept = Atomic(true)
+
+    override func setUp() {
+        backend = FakeMultitouchBackend()
+        scheduler = FakeScheduler()
+        router = FrameRouter()
+        backend.router = router
+        module = TrackpadModule(source: MultitouchSource(backend: backend, router: router, scheduler: scheduler))
+        input = InputThread()
+        input.startAndWait()
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    }
+
+    override func tearDown() {
+        module.stop()
+        input.performSync {}
+        input.cancel()
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    private func start(_ devices: [FakeMultitouchBackend.Device], rules: [Rule]) {
+        let seen = self.seen, fired = self.fired, accept = self.accept
+        let context = ModuleContext(
+            inputThread: input,
+            settings: ModuleSettings(),
+            hidRemaps: HIDRemapController(markerURL: folder.appendingPathComponent("marker"), hidutil: NoHIDUtil(),
+                                          currentBoot: { nil }),
+            fire: { trigger, _ in fired.set(fired.value + [trigger]); return true },
+            continuous: ModuleContext.ContinuousHandler(
+                begin: { trigger, device in
+                    seen.set(seen.value + [.begin(trigger, device)])
+                    return accept.value
+                },
+                changed: { device, _ in
+                    if seen.value.last != .changed(device) { seen.set(seen.value + [.changed(device)]) }
+                },
+                ended: { device in seen.set(seen.value + [.ended(device)]) }
+            ),
+            statusChanged: {}
+        )
+        backend.present = devices
+        XCTAssertTrue(module.start(context: context))
+        module.rulesDidChange(RuleIndex(rules: rules, excludedApps: []), settings: AppSettings())
+        settle()
+    }
+
+    private let edgeRule = Rule(name: "Volume", trigger: .trackpadEdgeSlide(edge: .right), actions: [.adjustLevel(level: .volume)])
+
+    private func settle() { input.performSync {} }
+
+    @discardableResult
+    private func send(_ key: UInt64, _ touches: [TouchPoint], at time: Double) -> Int? {
+        guard let pointer = backend.outstanding.first(where: { $0.value == key }).map({ UnsafeMutableRawPointer(bitPattern: $0.key)! }),
+              let route = router.route(for: pointer) else { return nil }
+        route.sink(TouchFrame(timestamp: time, touches: touches, device: route.device))
+        return route.device
+    }
+
+    /// One finger on the right edge moving up, without the lift.
+    private func slideUp(_ key: UInt64, frames: Int = 20) {
+        for i in 0..<frames {
+            send(key, [TouchPoint(id: 1, x: 0.99, y: 0.2 + Double(i) * 0.01)], at: Double(i) * 0.01)
+        }
+        settle()
+    }
+
+    func testASlideBeginsOnceFollowsAndEndsOnTheLift() {
+        start([.init(key: 10)], rules: [edgeRule])
+        slideUp(10)
+        let device = send(10, [], at: 0.5)
+        settle()
+        XCTAssertEqual(seen.value, [.begin(edgeRule.trigger, device), .changed(device), .ended(device)])
+        XCTAssertEqual(fired.value, [])
+    }
+
+    func testAGoneDeviceEndsItsSlide() {
+        start([.init(key: 10), .init(key: 20)], rules: [edgeRule])
+        slideUp(10)
+        let first = seen.value.first
+        backend.present = [.init(key: 20)]
+        backend.notify()
+        scheduler.runPending()
+        settle()
+        guard case .begin(_, let device)? = first else { return XCTFail("no begin") }
+        XCTAssertEqual(seen.value.last, .ended(device))
+    }
+
+    func testStoppingTheModuleEndsTheSlide() {
+        start([.init(key: 10)], rules: [edgeRule])
+        slideUp(10)
+        module.stop()
+        settle()
+        guard case .ended? = seen.value.last else { return XCTFail("\(seen.value)") }
+    }
+
+    func testRulesChangingMidSlideEndIt() {
+        start([.init(key: 10)], rules: [edgeRule])
+        slideUp(10)
+        module.rulesDidChange(RuleIndex(rules: [], excludedApps: []), settings: AppSettings())
+        settle()
+        guard case .ended? = seen.value.last else { return XCTFail("\(seen.value)") }
+        // The rest of that touch does nothing, and nothing waits for an edge any more.
+        slideUp(10)
+        send(10, [], at: 0.5)
+        settle()
+        XCTAssertEqual(seen.value.filter { if case .begin = $0 { return true } else { return false } }.count, 1)
+    }
+
+    func testARefusedStartGivesNoChangesAndNoEnd() {
+        accept.set(false)
+        start([.init(key: 10)], rules: [edgeRule])
+        slideUp(10)
+        send(10, [], at: 0.5)
+        settle()
+        XCTAssertEqual(seen.value.count, 1)
+        guard case .begin? = seen.value.first else { return XCTFail("\(seen.value)") }
+    }
+
+    func testAMagicMouseNeverSlides() {
+        start([.init(key: 30, kind: .magicMouse)], rules: [edgeRule])
+        slideUp(30)
+        send(30, [], at: 0.5)
+        settle()
+        XCTAssertEqual(seen.value, [])
+    }
+}

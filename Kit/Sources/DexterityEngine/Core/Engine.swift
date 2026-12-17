@@ -16,6 +16,8 @@ public final class Engine {
     public var onRuleFired: ((Rule) -> Void)?
     /// An action asked to show text. Main thread.
     public var onShowHUD: ((String) -> Void)?
+    /// A slide changed a level, or found it cannot (#65): for the indicator. Main thread, newest only.
+    public var onLevelIndicator: ((LevelIndicator) -> Void)?
     /// A trigger recording ended: exactly once per accepted `startTriggerRecording`. Main thread.
     /// A recorded key combo is a key press (ADR-0015): it goes only here, never to status or logs.
     public var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
@@ -33,6 +35,9 @@ public final class Engine {
     private let index = Atomic<RuleIndex>(.empty)
     private let paused = Atomic<Bool>(false)
     private let triggerRecording = TriggerRecordingSlot()
+    /// Follows continuous gestures and holds the pointer meanwhile (ADR-0036). Internal for tests.
+    let slider: LevelSlider
+    private var sleepObservers: [NSObjectProtocol] = []
 
     // Approvals (ADR-0034). `gate` is the one check before any rule runs; the input thread only reads it.
     // The store (the keychain) is read on main, at start and on every reload, never on the input thread.
@@ -83,6 +88,10 @@ public final class Engine {
         self.loginItem = dependencies.loginItem
         self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
         self.approvalStore = dependencies.ruleApprovals
+        self.slider = LevelSlider(pointer: dependencies.pointer, levels: dependencies.levels,
+                                  markerURL: store.pointerHoldMarkerURL, timing: dependencies.sliderTiming,
+                                  now: dependencies.monotonicNow)
+        slider.onIndicator = { [weak self] indicator in self?.onLevelIndicator?(indicator) }
     }
 
     // MARK: - Lifecycle
@@ -91,6 +100,8 @@ public final class Engine {
         guard !started else { return }
         started = true
         inputThread.startAndWait()
+        // A pointer a crash left held mid-slide is released; otherwise the pointer is not touched.
+        slider.releaseLeftover()
         loadConfiguration()
         // Remaps a crash left on are cleared before the keyboard module applies the configured ones
         // (security audit D5). Queued, never waited for.
@@ -107,6 +118,14 @@ public final class Engine {
         ) { [weak self] _ in
             self?.trackpad?.restartDevices()
         }
+        // A slide never outlives the screen or the session: sleep, display sleep, a switch to another user.
+        let center = NSWorkspace.shared.notificationCenter
+        sleepObservers = [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
+                          NSWorkspace.sessionDidResignActiveNotification].map { name in
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                self?.slider.endAll()
+            }
+        }
         if !dependencies.isAccessibilityTrusted() {
             dependencies.requestAccessibility()
             pollPermissions()
@@ -120,6 +139,9 @@ public final class Engine {
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
+        // The pointer is released before Quit goes on (ADR-0036).
+        slider.endAll()
+        slider.waitForPointer()
         modules.filter(\.isRunning).forEach { $0.stop() }
         // On Quit the app exits right after this: give hidutil a moment to clear the remaps, or launchd
         // may kill it first (security audit F6). If it does, the marker stays and the next start clears.
@@ -129,6 +151,8 @@ public final class Engine {
         crashScan = nil
         permissionTimer?.invalidate()
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        sleepObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
+        sleepObservers = []
         inputThread.cancel()
         started = false
         // Reported last, with the slot closed right here (the input thread is gone): a callback that
@@ -188,9 +212,21 @@ public final class Engine {
             // Read now, not cached: the user may have just changed Trackpad settings. Never written.
             return .systemGestures(SystemGestureMap.uses(dependencies.systemPreferences.trackpadPreferences()))
 
+        case .listSystemLevels:
+            // Read now: the output or the displays may have changed. Nothing is written.
+            return .systemLevels(SystemLevel.allCases.map { level in
+                if case .unavailable(let reason) = dependencies.levels.read(level) {
+                    return SystemLevelInfo(level: level, unavailable: reason)
+                }
+                return SystemLevelInfo(level: level, unavailable: nil)
+            })
+
         case .runRule(let name):
             guard let rule = ruleFile.rules.first(where: { $0.name == name }) else {
                 return .failed(message: "No rule named “\(name)”")
+            }
+            guard !rule.trigger.isContinuous else {
+                return .failed(message: Loc.format("Rule “%@” follows a finger on the trackpad and cannot be run by name.", name, comment: "Error when a rule with an edge slide was asked to run by name (a link, a script). %@ is the rule's name."))
             }
             guard transport.mayRun(rule) else {
                 return .denied(reason: transport == .url
@@ -254,6 +290,7 @@ public final class Engine {
                 startModule(module)
                 module.rulesDidChange(index.value, settings: self.settings)
             } else if !enabled && module.isRunning {
+                if module is TouchSourceModule { slider.endAll() }
                 module.stop()
             }
             cancelTriggerRecordingIfNothingListens()
@@ -269,6 +306,7 @@ public final class Engine {
 
         case .setPaused(let value):
             paused.set(value)
+            if value { slider.endAll() }
             refreshStatus()
             return .ok
 
@@ -485,6 +523,25 @@ public final class Engine {
         return true
     }
 
+    /// Called by the trackpad module on the input thread when a continuous gesture would begin (ADR-0036).
+    /// Every check happens here, once: trigger recording, pause, excluded apps and the app filter, the
+    /// approval gate (in `runIfApproved`). Nothing is checked per frame.
+    private func beginContinuous(_ trigger: Trigger, device: Int?) -> Bool {
+        if let recorded = recordIfRecording(trigger) { return recorded }
+        if paused.value { return false }
+        let index = self.index.value
+        guard let rule = index.match(trigger, frontBundleID: frontApp.bundleID.value),
+              runIfApproved(rule, fingerprint: index.fingerprint(of: rule), slideOn: .some(device)) else {
+            return false
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+            self.publish()
+        }
+        return true
+    }
+
     // MARK: - Configuration
 
     private func loadConfiguration() {
@@ -505,7 +562,10 @@ public final class Engine {
         for module in modules {
             let enabled = moduleSettings[module.id]?.enabled ?? true
             if enabled && !module.isRunning { startModule(module) }
-            if !enabled && module.isRunning { module.stop() }
+            if !enabled && module.isRunning {
+                if module is TouchSourceModule { slider.endAll() }
+                module.stop()
+            }
         }
         rebuildIndex()
         cancelTriggerRecordingIfNothingListens()
@@ -567,6 +627,8 @@ public final class Engine {
     }
 
     private func rebuildIndex() {
+        // Rules changed or were reloaded: a slide under way ends; its rule may be gone or different.
+        slider.endAll()
         // Waiting rules are left out: their triggers are not armed and their keys pass through.
         let gate = self.gate.value
         status.waitingRules = gate.waiting(in: ruleFile.rules).count
@@ -581,8 +643,14 @@ public final class Engine {
 
     /// The only way a saved rule runs, from a trigger or any transport. Any thread: reads the gate only.
     /// `fingerprint`: from the index on the input thread, worked out on main; never hashed here.
-    private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?) -> Bool {
+    /// A continuous rule (ADR-0036) starts following the slide on `slideOn` (a device, or nil for frames
+    /// without one) instead of the action queue; without a slide (`slideOn` .none) it does nothing.
+    private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?, slideOn: Int?? = .none) -> Bool {
         guard gate.value.allows(rule, fingerprint: fingerprint) else { return false }
+        if rule.trigger.isContinuous {
+            guard case .some(let device) = slideOn, let level = rule.followedLevel else { return false }
+            return slider.begin(level: level, device: device)
+        }
         executor.run(rule.actions)
         return true
     }
@@ -767,6 +835,11 @@ public final class Engine {
             fire: { [weak self] trigger, reportUnmatched in
                 self?.fire(trigger, reportUnmatched: reportUnmatched) ?? false
             },
+            continuous: ModuleContext.ContinuousHandler(
+                begin: { [weak self] trigger, device in self?.beginContinuous(trigger, device: device) ?? false },
+                changed: { [weak self] device, progress in self?.slider.changed(device: device, progress: progress) },
+                ended: { [weak self] device in self?.slider.end(device: device) }
+            ),
             statusChanged: { [weak self] in
                 DispatchQueue.main.async { self?.refreshStatus() }
             }

@@ -18,19 +18,24 @@ public struct GestureSettings: Codable, Hashable, Sendable {
     public var swipeMinDistance: Double
     public var pinchMinRatioChange: Double
     public var invertY: Bool
+    /// Where an edge slide starts (#65). Not written to config.json: the first values are tuned on
+    /// recordings, in code, until a setting is worth showing.
+    public var edgeSlide: EdgeSlideSettings
 
     public init(
         tapMaxDuration: Double = 0.25,
         tapMaxMovement: Double = 0.04,
         swipeMinDistance: Double = 0.12,
         pinchMinRatioChange: Double = 0.35,
-        invertY: Bool = false
+        invertY: Bool = false,
+        edgeSlide: EdgeSlideSettings = EdgeSlideSettings()
     ) {
         self.tapMaxDuration = tapMaxDuration
         self.tapMaxMovement = tapMaxMovement
         self.swipeMinDistance = swipeMinDistance
         self.pinchMinRatioChange = pinchMinRatioChange
         self.invertY = invertY
+        self.edgeSlide = edgeSlide
     }
 
     enum CodingKeys: String, CodingKey {
@@ -45,6 +50,7 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         swipeMinDistance = try c.decodeIfPresent(Double.self, forKey: .swipeMinDistance) ?? d.swipeMinDistance
         pinchMinRatioChange = try c.decodeIfPresent(Double.self, forKey: .pinchMinRatioChange) ?? d.pinchMinRatioChange
         invertY = try c.decodeIfPresent(Bool.self, forKey: .invertY) ?? d.invertY
+        edgeSlide = d.edgeSlide
     }
 }
 
@@ -323,6 +329,19 @@ public struct RuleFile: Codable, Hashable, Sendable {
                 enabled: false,
                 trigger: .trackpadSwipe(fingers: 4, direction: .down),
                 actions: [.closeFrontWindow]
+            ),
+            // Edge sliders (#65): off, so nothing is armed and no pointer or level is touched until switched on.
+            Rule(
+                name: Action.adjustLevel(level: .brightness).title,
+                enabled: false,
+                trigger: .trackpadEdgeSlide(edge: SystemLevel.brightness.defaultEdge),
+                actions: [.adjustLevel(level: .brightness)]
+            ),
+            Rule(
+                name: Action.adjustLevel(level: .volume).title,
+                enabled: false,
+                trigger: .trackpadEdgeSlide(edge: SystemLevel.volume.defaultEdge),
+                actions: [.adjustLevel(level: .volume)]
             ),
             Rule(
                 name: SnapPosition.leftHalf.actionTitle,

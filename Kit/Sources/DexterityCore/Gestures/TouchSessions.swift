@@ -8,6 +8,8 @@ import Foundation
 /// - Frames without a device (recordings made before #53, tests) share one session of their own.
 /// - `configure` and `reset` apply to every session; a session mid-touch stays silent until its own
 ///   fingers lift (GestureArbiter rule 4).
+/// - A continuous gesture under way (ADR-0036) ends when its device goes, and on `configure` and `reset`:
+///   those return its `ended` event, tagged with the device, so whoever follows it lets go.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
 public final class TouchSessions {
@@ -22,39 +24,62 @@ public final class TouchSessions {
         unnamed = GestureArbiter(settings: settings)
     }
 
+    /// An event of one device's session; `device` nil for the session of frames without a device.
+    public typealias DeviceEvent = (device: Int?, event: GestureEvent)
+
     /// Arms every session, those of devices that appear later too, for exactly these triggers (ADR-0005).
-    public func configure(activeTriggers: Set<Trigger>, settings: GestureSettings) {
+    @discardableResult
+    public func configure(activeTriggers: Set<Trigger>, settings: GestureSettings) -> [DeviceEvent] {
         self.activeTriggers = activeTriggers
         self.settings = settings
-        unnamed.configure(activeTriggers: activeTriggers, settings: settings)
-        arbiters.values.forEach { $0.configure(activeTriggers: activeTriggers, settings: settings) }
+        var events = unnamed.configure(activeTriggers: activeTriggers, settings: settings).map { (Int?.none, $0) }
+        for id in arbiters.keys.sorted() {
+            events += (arbiters[id]?.configure(activeTriggers: activeTriggers, settings: settings) ?? []).map { (Int?(id), $0) }
+        }
+        return events
     }
 
     /// Forgets every touch in progress, e.g. when the device streams restart and lifts may have been lost.
-    public func reset() {
-        unnamed.reset()
-        arbiters.values.forEach { $0.reset() }
+    @discardableResult
+    public func reset() -> [DeviceEvent] {
+        var events = unnamed.reset().map { (Int?.none, $0) }
+        for id in arbiters.keys.sorted() {
+            events += (arbiters[id]?.reset() ?? []).map { (Int?(id), $0) }
+        }
+        return events
     }
 
     /// The devices present now. A new one gets a fresh session; one that is gone loses its session,
-    /// so fingers it had down never fire; the others keep theirs, mid-touch or not.
-    public func setDevices(_ list: [TouchDevice]) {
+    /// so fingers it had down never fire; the others keep theirs, mid-touch or not. Returns the end of a
+    /// continuous gesture a gone device had under way.
+    @discardableResult
+    public func setDevices(_ list: [TouchDevice]) -> [DeviceEvent] {
         let present = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
-        for id in arbiters.keys where present[id] == nil {
+        var events: [DeviceEvent] = []
+        for id in arbiters.keys.sorted() where present[id] == nil {
+            events += (arbiters[id]?.close() ?? []).map { (Int?(id), $0) }
             arbiters[id] = nil
         }
         for id in present.keys where arbiters[id] == nil {
-            let arbiter = GestureArbiter(settings: settings)
+            let arbiter = GestureArbiter(settings: settings, device: present[id])
             arbiter.configure(activeTriggers: activeTriggers, settings: settings)
             arbiters[id] = arbiter
         }
         devices = present
+        return events
     }
 
-    /// Feeds a frame to its device's session. Returns the triggers that fired.
+    /// Feeds a frame to its device's session. Returns the triggers that fired (a continuous gesture
+    /// counts when it begins).
     public func process(_ frame: TouchFrame) -> [Trigger] {
         guard let id = frame.device else { return unnamed.process(frame) }
         return arbiters[id]?.process(frame) ?? []
+    }
+
+    /// Feeds a frame to its device's session; `shouldBegin` as in `GestureArbiter.processEvents`.
+    public func processEvents(_ frame: TouchFrame, shouldBegin: (Trigger) -> Bool) -> [GestureEvent] {
+        guard let id = frame.device else { return unnamed.processEvents(frame, shouldBegin: shouldBegin) }
+        return arbiters[id]?.processEvents(frame, shouldBegin: shouldBegin) ?? []
     }
 
     /// The device a frame came from, if it is present.

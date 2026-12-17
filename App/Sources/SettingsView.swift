@@ -189,12 +189,60 @@ private struct GesturesTab: View {
                     }
                 ))
             }
+            EdgeSlidersSection()
             Section("Check") {
                 Text("Last gesture: \(model.status.lastEvent)")
                     .font(.system(.body, design: .monospaced))
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+/// Which edge can work on this Mac (#65): what each edge's rule changes, and whether macOS lets it.
+struct EdgeSlidersSection: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.openWindow) private var openWindow
+    @State private var levels: [SystemLevelInfo] = []
+
+    /// The rule that runs for an edge: the first one that is on, as the index picks it.
+    private func rule(for edge: TrackpadEdge) -> Rule? {
+        model.rules.first { $0.enabled && $0.trigger == .trackpadEdgeSlide(edge: edge) && $0.followedLevel != nil }
+    }
+
+    var body: some View {
+        Section("Edge sliders") {
+            ForEach(TrackpadEdge.allCases, id: \.self) { edge in
+                LabeledContent(edge == .left ? String(localized: "Left edge", comment: "Settings → Gestures → Edge sliders: the row of the trackpad's left edge.") : String(localized: "Right edge", comment: "Settings → Gestures → Edge sliders: the row of the trackpad's right edge.")) {
+                    if let rule = rule(for: edge), let level = rule.followedLevel {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(level.title)
+                            if let reason = levels.first(where: { $0.level == level })?.unavailable {
+                                Text(reason.message)
+                                    .font(.caption)
+                                    .foregroundStyle(.orange)
+                                    .multilineTextAlignment(.trailing)
+                            } else {
+                                Text("Works on this Mac.", comment: "Settings → Gestures → Edge sliders: macOS can change this level here.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    } else {
+                        Text("Off", comment: "Settings → Gestures → Edge sliders: no rule for this edge is on.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Text("Put one finger on the very edge of the trackpad and slide it up or down. Turn the edges on, or choose what they change, in the Rules window.", comment: "Settings → Gestures → Edge sliders: how to use them.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button("Open Rule Editor…") {
+                openWindow(id: RulesWindow.id)
+                NSApp.activate(ignoringOtherApps: true)
+            }
+        }
+        .onAppear { levels = model.systemLevels() }
     }
 }
 

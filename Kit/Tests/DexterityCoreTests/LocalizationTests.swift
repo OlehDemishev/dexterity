@@ -467,7 +467,8 @@ final class LocalizedTextTests: XCTestCase {
     func testDefaultRuleNamesFollowTheLanguage() {
         let english = RuleFile.defaultRules.rules
         let german = Loc.$override.withValue("de") { RuleFile.defaultRules.rules }
-        XCTAssertEqual(german.map(\.name), ["App beenden", "Fenster schließen", "Fenster in die linke Hälfte",
+        XCTAssertEqual(german.map(\.name), ["App beenden", "Fenster schließen", "Helligkeit ändern",
+                                            "Lautstärke ändern", "Fenster in die linke Hälfte",
                                             "Fenster in die rechte Hälfte", "Fenster maximieren", "Fenster zentrieren"])
         XCTAssertEqual(german.map(\.trigger), english.map(\.trigger))
         XCTAssertEqual(german.map(\.actions), english.map(\.actions))

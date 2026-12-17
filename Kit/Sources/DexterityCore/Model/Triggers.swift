@@ -9,6 +9,11 @@ public enum PinchDirection: String, Codable, CaseIterable, Sendable {
     case outward = "out"
 }
 
+/// An edge of the trackpad that a finger can slide along (#65, ADR-0036). Top and bottom may follow.
+public enum TrackpadEdge: String, Codable, CaseIterable, Sendable {
+    case left, right
+}
+
 /// What starts a rule. JSON example: {"trackpadSwipe": {"fingers": 4, "direction": "down"}}.
 /// Adding a case: give it a `title`, teach a module to emit it, add a JSON test (CLAUDE.md).
 ///
@@ -20,6 +25,9 @@ public enum Trigger: Codable, Hashable, Sendable {
     case trackpadSwipe(fingers: Int, direction: SwipeDirection)
     case trackpadPinch(fingers: Int, direction: PinchDirection)
     case keyboardShortcut(combo: KeyCombo)
+    /// One finger lands on the edge strip and slides along it (#65). Continuous (ADR-0036): its rule has
+    /// exactly one action that follows the finger (`Action.adjustLevel`). Up is more.
+    case trackpadEdgeSlide(edge: TrackpadEdge)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -50,13 +58,24 @@ public enum Trigger: Codable, Hashable, Sendable {
             }
         case .keyboardShortcut(let combo):
             return combo.title
+        case .trackpadEdgeSlide(let edge):
+            switch edge {
+            case .left: return Loc.string("Slide along the left edge", comment: "Trigger: one finger lands on the left edge of the trackpad and slides up or down along it. A noun phrase: it also stands first in the rule sentence.")
+            case .right: return Loc.string("Slide along the right edge", comment: "Trigger: one finger lands on the right edge of the trackpad and slides up or down along it. A noun phrase.")
+            }
         }
+    }
+
+    /// The trigger goes on while the finger moves and its rule follows it (ADR-0036), instead of firing once.
+    public var isContinuous: Bool {
+        if case .trackpadEdgeSlide = self { return true }
+        return false
     }
 
     /// Which module produces this trigger. Used to tell a module which triggers it must watch for.
     public var sourceModuleID: String {
         switch self {
-        case .trackpadTap, .trackpadSwipe, .trackpadPinch: return "trackpad"
+        case .trackpadTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide: return "trackpad"
         case .keyboardShortcut: return "keyboard"
         }
     }

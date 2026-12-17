@@ -10,6 +10,31 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     case missionControl, lockScreen, sleepDisplay
 }
 
+/// A level of the system that a continuous gesture can follow (#65, ADR-0036): the same levels as the
+/// brightness and volume keys.
+public enum SystemLevel: String, Codable, CaseIterable, Sendable {
+    /// Brightness of the Mac's built-in display.
+    case brightness
+    /// Volume of the current sound output.
+    case volume
+
+    /// In the level picker and the indicator: "Brightness", "Volume".
+    public var title: String {
+        switch self {
+        case .brightness: return Loc.string("Brightness", comment: "A level an edge slide can change: the display brightness, as in Control Center. Also the indicator's name.")
+        case .volume: return Loc.string("Volume", comment: "A level an edge slide can change: the sound volume, as in Control Center. Also the indicator's name.")
+        }
+    }
+
+    /// The rule a new user gets for this level, and the edge the editor suggests it for.
+    public var defaultEdge: TrackpadEdge {
+        switch self {
+        case .brightness: return .left
+        case .volume: return .right
+        }
+    }
+}
+
 /// What a rule does. Actions without parameters are written as {"quitFrontApp": {}} in JSON.
 public enum Action: Codable, Hashable, Sendable {
     case quitFrontApp
@@ -27,6 +52,8 @@ public enum Action: Codable, Hashable, Sendable {
     case system(command: SystemCommand)
     case showHUD(text: String)
     case delay(seconds: Double)
+    /// Follows a continuous gesture with a system level (ADR-0036). Only under a continuous trigger, alone.
+    case adjustLevel(level: SystemLevel)
 
     /// The action as the rule list and the rule sentence show it, in the app's language (#41).
     public var title: String {
@@ -46,7 +73,18 @@ public enum Action: Codable, Hashable, Sendable {
             return Loc.format("Show “%@”", text, comment: "Action title: show this text on screen. Use the quotation marks of your language.")
         case .delay(let seconds):
             return Loc.format("Wait %@ s", Loc.number(seconds), comment: "Action title: wait this many seconds, e.g. “Wait 0.5 s”. %@ is a number; “s” is the abbreviation for seconds.")
+        case .adjustLevel(let level):
+            switch level {
+            case .brightness: return Loc.string("Adjust brightness", comment: "Action title: the display brightness follows the finger. Also a default rule name.")
+            case .volume: return Loc.string("Adjust volume", comment: "Action title: the sound volume follows the finger. Also a default rule name.")
+            }
         }
+    }
+
+    /// Follows a continuous gesture instead of running once (ADR-0036).
+    public var isContinuous: Bool {
+        if case .adjustLevel = self { return true }
+        return false
     }
 
     /// Actions that run arbitrary code. They raise the risk of any command that contains them (ADR-0016).
@@ -58,7 +96,7 @@ public enum Action: Codable, Hashable, Sendable {
         case .runShell, .runAppleScript: return true
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay:
+             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel:
             return false
         }
     }

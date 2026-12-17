@@ -213,7 +213,7 @@ public struct RuleEditorSession: Sendable {
             guard draft(for: target.ruleID) != nil else { return nil }
             switch target {
             case .trigger(let ruleID):
-                updateDraft(ruleID) { $0.trigger = trigger }
+                updateDraft(ruleID) { $0.setTrigger(trigger) }
                 return nil
             case .keys(let ruleID, let actionID):
                 guard case .keyboardShortcut(let combo) = trigger else { return .notAKeyCombo }

@@ -15,7 +15,7 @@ final class SecurityAuditTests: XCTestCase {
         case setRuleEnabled, setModuleEnabled, updateGestureSettings, setPaused, reloadConfig
         case startTouchRecording, stopTouchRecording, setLaunchAtLogin, startTriggerRecording
         case cancelTriggerRecording, getProblemReport, markCrashReportShown, listUnreadableRules
-        case deleteUnreadableRule, listWaitingRules, approveRules
+        case deleteUnreadableRule, listWaitingRules, approveRules, listSystemLevels
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -44,6 +44,7 @@ final class SecurityAuditTests: XCTestCase {
         case .deleteUnreadableRule: return .deleteUnreadableRule
         case .listWaitingRules: return .listWaitingRules
         case .approveRules: return .approveRules
+        case .listSystemLevels: return .listSystemLevels
         }
     }
 
@@ -52,6 +53,7 @@ final class SecurityAuditTests: XCTestCase {
         let plain = Rule(name: "plain", trigger: tap, actions: [.hideFrontApp])
         let code = Rule(name: "code", trigger: tap, actions: [.runShell(command: "true")])
         let link = Rule(name: "link", trigger: tap, actions: [.openURL(url: "file:///Applications/Calculator.app")])
+        let edge = Rule(name: "edge", trigger: .trackpadEdgeSlide(edge: .right), actions: [.adjustLevel(level: .volume)])
         return [
             .getStatus, .listRules, .listModules, .listSystemGestures,
             .runRule(name: "plain"),
@@ -60,7 +62,8 @@ final class SecurityAuditTests: XCTestCase {
             .runActions(actions: [.runAppleScript(source: "beep")]),
             .runActions(actions: [.openURL(url: "file:///tmp/x.command")]),
             .runActions(actions: [.openURL(url: "https://example.com")]),
-            .upsertRule(rule: plain), .upsertRule(rule: code), .upsertRule(rule: link),
+            .upsertRule(rule: plain), .upsertRule(rule: code), .upsertRule(rule: link), .upsertRule(rule: edge),
+            .runActions(actions: [.adjustLevel(level: .brightness)]), .runRule(name: "edge"), .listSystemLevels,
             .deleteRule(id: UUID()), .setRuleEnabled(id: UUID(), enabled: true),
             .setModuleEnabled(moduleID: "keyboard", enabled: false),
             .updateGestureSettings(settings: GestureSettings()),
@@ -78,7 +81,9 @@ final class SecurityAuditTests: XCTestCase {
 
     /// The commands MCP may run without asking: plain reads that return no script text, report or key.
     /// `listWaitingRules` returns the same rules `listRules` does, only fewer.
-    private let mcpFreeReads: Set<CaseName> = [.getStatus, .listRules, .listModules, .listSystemGestures, .listWaitingRules]
+    /// `listSystemLevels` says only whether brightness and volume can be changed here.
+    private let mcpFreeReads: Set<CaseName> = [.getStatus, .listRules, .listModules, .listSystemGestures, .listWaitingRules,
+                                               .listSystemLevels]
     /// Only the user in the Rules window approves rules (ADR-0034): denied everywhere else, never "confirm".
     private let uiOnly: Set<CaseName> = [.approveRules]
 

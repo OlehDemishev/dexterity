@@ -38,3 +38,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0033. Unreadable rules are for the user's eyes](0033-unreadable-rules-are-for-the-users-eyes.md)
 - [0034. Rules from outside ask before they act](0034-rules-from-outside-ask-before-they-act.md)
 - [0035. Multitouch devices come and go, each with its own touch session](0035-multitouch-devices-come-and-go.md)
+- [0036. Continuous gestures start once and follow the finger](0036-continuous-gestures-start-once-and-follow-the-finger.md)

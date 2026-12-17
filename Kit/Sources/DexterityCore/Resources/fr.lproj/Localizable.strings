@@ -18,12 +18,22 @@
 	<string>%@ copie</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@ ; contient un nombre trop grand, qui sera omis à l’enregistrement du fichier</string>
+	<key>A slide along an edge needs exactly one action: Adjust level.</key>
+	<string>Un glissement le long d’un bord demande exactement une action : Régler un niveau.</string>
 	<key>Accessibility Settings…</key>
 	<string>Réglages d’accessibilité…</string>
 	<key>Action %1$lld: %2$@.</key>
 	<string>Action %1$lld : %2$@.</string>
 	<key>Add at least one action.</key>
 	<string>Ajoutez au moins une action.</string>
+	<key>Adjust brightness</key>
+	<string>Régler la luminosité</string>
+	<key>Adjust level</key>
+	<string>Régler un niveau</string>
+	<key>Adjust level works only with a slide along an edge.</key>
+	<string>« Régler un niveau » ne fonctionne qu’avec un glissement le long d’un bord.</string>
+	<key>Adjust volume</key>
+	<string>Régler le volume</string>
 	<key>Any app</key>
 	<string>Toutes les apps</string>
 	<key>Any app except</key>
@@ -46,6 +56,8 @@
 	<string>Quart inférieur gauche</string>
 	<key>Bottom right quarter</key>
 	<string>Quart inférieur droit</string>
+	<key>Brightness</key>
+	<string>Luminosité</string>
 	<key>Center</key>
 	<string>Centrer</string>
 	<key>Center window</key>
@@ -70,6 +82,8 @@
 	<string>Impossible d’enregistrer le fichier des règles, la règle n’a donc pas été enregistrée.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Impossible d’enregistrer les règles : le nom du profil n’est pas valide.</string>
+	<key>Edge slide</key>
+	<string>Glisser sur un bord</string>
 	<key>Enter a link to open</key>
 	<string>Saisir le lien à ouvrir</string>
 	<key>Enter a shell command</key>
@@ -102,6 +116,8 @@
 	<string>Mission Control s’ouvre</string>
 	<key>Move window</key>
 	<string>Déplacer la fenêtre</string>
+	<key>Muted</key>
+	<string>Muet</string>
 	<key>Neither the trackpad nor the keyboard module is running</key>
 	<string>Ni le module trackpad ni le module clavier ne fonctionnent</string>
 	<key>New rule</key>
@@ -144,6 +160,8 @@
 	<string>Règle %1$lld « %2$@ »</string>
 	<key>Rule %lld</key>
 	<string>Règle %lld</string>
+	<key>Rule “%@” follows a finger on the trackpad and cannot be run by name.</key>
+	<string>La règle « %@ » suit un doigt sur le trackpad et ne peut pas être exécutée par son nom.</string>
 	<key>Rule “%@” waits for your approval in the Rules window.</key>
 	<string>La règle « %@ » attend votre approbation dans la fenêtre Règles.</string>
 	<key>Run AppleScript</key>
@@ -160,6 +178,10 @@
 	<string>Afficher un texte</string>
 	<key>Show “%@”</key>
 	<string>Afficher « %@ »</string>
+	<key>Slide along the left edge</key>
+	<string>Glisser le long du bord gauche</string>
+	<key>Slide along the right edge</key>
+	<string>Glisser le long du bord droit</string>
 	<key>Space</key>
 	<string>Espace</string>
 	<key>Stable</key>
@@ -184,6 +206,10 @@
 	<string>Le fichier dépasse %lld Mo, le maximum que Dexterity lit</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des règles a changé sur le disque, rien n’a donc été supprimé. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
+	<key>There is no sound output.</key>
+	<string>Aucune sortie audio.</string>
+	<key>This Mac has no display whose brightness macOS can change.</key>
+	<string>Ce Mac n’a aucun écran dont macOS peut régler la luminosité.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Cette touche n’a ni ⌘, ni ⌃, ni ⌥ : là où la règle s’applique, elle ne pourra plus être tapée.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
@@ -214,6 +240,8 @@
 	<string>Mises à jour désactivées : l’adresse de mise à jour n’est pas sécurisée.</string>
 	<key>Updates could not start: %@</key>
 	<string>Impossible de lancer les mises à jour : %@</string>
+	<key>Volume</key>
+	<string>Volume</string>
 	<key>Wait</key>
 	<string>Attendre</string>
 	<key>Wait %@ s</key>
@@ -254,6 +282,8 @@
 	<string>quart inférieur gauche</string>
 	<key>bottom right quarter</key>
 	<string>quart inférieur droit</string>
+	<key>brightness volume sound display slider edge</key>
+	<string>luminosité volume son écran curseur bord</string>
 	<key>close exit front</key>
 	<string>fermer sortir quitter avant active</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
@@ -262,6 +292,8 @@
 	<string>délai pause secondes</string>
 	<key>down</key>
 	<string>bas</string>
+	<key>edge slider brightness volume sound display</key>
+	<string>bord curseur luminosité volume son écran</string>
 	<key>fingers</key>
 	<string>doigts</string>
 	<key>front</key>
@@ -280,6 +312,8 @@
 	<string>gauche</string>
 	<key>lower part</key>
 	<string>partie inférieure</string>
+	<key>macOS cannot change the volume of this sound output.</key>
+	<string>macOS ne peut pas régler le volume de cette sortie audio.</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS recherche le mot sous le pointeur</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
