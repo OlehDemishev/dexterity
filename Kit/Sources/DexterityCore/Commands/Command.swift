@@ -31,10 +31,17 @@ public enum Command: Codable, Hashable, Sendable {
     case startTriggerRecording
     case cancelTriggerRecording
 
+    // Problem reports (#10, ADR-0015)
+    /// The report "Report a Problem…" shows: this Mac, the modules that are on and the crash from the
+    /// previous run if it was not shown yet. Answered with `CommandResult.problemReport`.
+    case getProblemReport
+    /// The crash written at `crashDate` (and every earlier one) was shown: never offer it again.
+    case markCrashReportShown(crashDate: Date)
+
     /// How dangerous the command is. Transports have a ceiling (ADR-0016).
     public var risk: RiskLevel {
         switch self {
-        case .getStatus, .listRules, .listModules, .listSystemGestures:
+        case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport:
             return .read
         case .runRule:
             return .run
@@ -44,7 +51,7 @@ public enum Command: Codable, Hashable, Sendable {
             return rule.executesCode ? .execute : .modify
         case .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings,
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
-             .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording:
+             .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown:
             return .modify
         }
     }
@@ -70,6 +77,16 @@ public enum Command: Codable, Hashable, Sendable {
         case .setLaunchAtLogin(let enabled): return enabled ? "Open Dexterity at login" : "Do not open Dexterity at login"
         case .startTriggerRecording: return "Record the next gesture or key combo"
         case .cancelTriggerRecording: return "Cancel trigger recording"
+        case .getProblemReport: return "Read the problem report (Mac, modules and the last crash)"
+        case .markCrashReportShown: return "Do not offer the last crash report again"
+        }
+    }
+
+    /// Problem reports are for the user to read before anything leaves the Mac (ADR-0015).
+    public var isProblemReport: Bool {
+        switch self {
+        case .getProblemReport, .markCrashReportShown: return true
+        default: return false
         }
     }
 }
@@ -112,8 +129,13 @@ public enum Transport: String, Codable, Sendable {
             // Never trigger recording either: it hands over the next key press, so a local process
             // could read the keyboard one key at a time (ADR-0015).
             if case .startTriggerRecording = command { return .deny }
+            // Nor problem reports: the user reads them first, then decides where they go (ADR-0015).
+            if command.isProblemReport { return .deny }
             return risk <= .modify ? .allow : .deny
         case .mcp:
+            // A problem report read over MCP leaves the Mac for the AI service: only with the user's yes,
+            // although reading is otherwise free (ADR-0015).
+            if command.isProblemReport { return .confirm }
             // Reading is free; anything that changes or runs needs the user's yes.
             return risk == .read ? .allow : .confirm
         }
@@ -170,6 +192,9 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var unreadableRules: [String]
     /// Read from the system on every status refresh (SMAppService is the source of truth).
     public var launchAtLogin: LaunchAtLoginState
+    /// A crash from the previous run waits to be shown (#10). The report itself comes from
+    /// `getProblemReport`, never with the status.
+    public var crashReportPending: Bool
 
     public init(
         paused: Bool = false,
@@ -181,7 +206,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         lastEvent: String = "—",
         configError: String? = nil,
         unreadableRules: [String] = [],
-        launchAtLogin: LaunchAtLoginState = .disabled
+        launchAtLogin: LaunchAtLoginState = .disabled,
+        crashReportPending: Bool = false
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -193,6 +219,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.configError = configError
         self.unreadableRules = unreadableRules
         self.launchAtLogin = launchAtLogin
+        self.crashReportPending = crashReportPending
     }
 }
 
@@ -203,6 +230,9 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case modules([ModuleInfo])
     case systemGestures([SystemGestureUse])
     case recordingSaved(path: String)
+    /// `getProblemReport`. `latestTouchRecording` is a local path for the window's "Show in Finder";
+    /// it is never part of the report.
+    case problemReport(ProblemReport, latestTouchRecording: String?)
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)
     case denied(reason: String)

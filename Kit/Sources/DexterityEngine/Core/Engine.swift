@@ -47,6 +47,10 @@ public final class Engine {
     private var wakeObserver: NSObjectProtocol?
     private var started = false
 
+    /// The crash from the previous run, found by `crashScan`, until it is marked shown (#10). Main thread.
+    private var pendingCrash: CrashLog?
+    private var crashScan: CrashReportScan?
+
     /// - Parameter autoEnableLaunchAtLogin: turn launch at login on once after the first successful setup.
     ///   The app passes false in Debug builds, so `make run` never registers a build product.
     public convenience init(store: ConfigFolderStore = ConfigFolderStore(), autoEnableLaunchAtLogin: Bool = false) {
@@ -86,6 +90,7 @@ public final class Engine {
             pollPermissions()
         }
         applyLaunchAtLoginDefault()
+        startCrashReportScan()
         refreshStatus()
     }
 
@@ -95,6 +100,8 @@ public final class Engine {
         triggerRecording.claim(outcome: .cancelled)
         modules.filter(\.isRunning).forEach { $0.stop() }
         store.stopWatching()
+        crashScan?.cancel()
+        crashScan = nil
         permissionTimer?.invalidate()
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
         inputThread.cancel()
@@ -131,6 +138,20 @@ public final class Engine {
 
         case .listModules:
             return .modules(modules.map(info(for:)))
+
+        case .getProblemReport:
+            return .problemReport(
+                ProblemReport.make(
+                    system: dependencies.systemInfo(),
+                    modules: modules.filter { moduleSettings[$0.id]?.enabled ?? true }.map(\.id),
+                    crashLog: pendingCrash
+                ),
+                latestTouchRecording: store.latestRecording()?.path
+            )
+
+        case .markCrashReportShown(let crashDate):
+            markCrashReportShown(crashDate)
+            return .ok
 
         case .listSystemGestures:
             // Read now, not cached: the user may have just changed Trackpad settings. Never written.
@@ -244,6 +265,44 @@ public final class Engine {
         case .cancelTriggerRecording:
             finishTriggerRecording(.cancelled)
             return .ok
+        }
+    }
+
+    // MARK: - Crash reports (#10, ADR-0015)
+
+    /// Looks for a crash log of an earlier run that was not offered yet. On the first launch with this
+    /// feature (no mark in config.json) the mark is set to now and nothing is looked for: crashes from
+    /// before are never brought up.
+    private func startCrashReportScan() {
+        guard let source = dependencies.crashLogs else { return }
+        guard let shownUntil = settings.crashReportsShownUntil else {
+            settings.crashReportsShownUntil = Timestamp(dependencies.now())
+            store.save(settings)
+            return
+        }
+        let scrubber = ReportScrubber(privateWords: dependencies.systemInfo().privateWords)
+        let scan = CrashReportScan(source: source, after: shownUntil.date, scrubber: scrubber,
+                                   delays: dependencies.crashScanDelays) { [weak self] log in
+            guard let self, self.started else { return }
+            self.pendingCrash = log
+            self.status.crashReportPending = true
+            self.publish()
+        }
+        crashScan = scan
+        scan.start()
+    }
+
+    /// Shown once, whether sent or not: the mark moves to the crash's date and never back.
+    private func markCrashReportShown(_ date: Date) {
+        let current = settings.crashReportsShownUntil?.date ?? .distantPast
+        if date > current {
+            settings.crashReportsShownUntil = Timestamp(date)
+            store.save(settings)
+        }
+        if let crash = pendingCrash, crash.crash.date <= max(date, current) {
+            pendingCrash = nil
+            status.crashReportPending = false
+            publish()
         }
     }
 

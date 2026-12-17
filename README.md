@@ -23,7 +23,9 @@ in one app, as modules you switch on and off.
 
 Dexterity needs Accessibility access to see your keyboard and move windows. It never stores, logs or sends
 key presses that are not part of your rules. It has no analytics and no server. Crash reports are only
-sent if you say yes, after you have seen exactly what is in them. Read the code: it is all here.
+sent if you say yes, after you have seen exactly what is in them: after a crash, or with **Report a
+Problem…** in the menu, Dexterity shows the full text and can open a prefilled GitHub issue, which you
+then submit yourself. Read the code: it is all here.
 
 ## Requirements
 

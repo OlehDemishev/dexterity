@@ -43,6 +43,11 @@ struct MenuView: View {
                     .font(.caption).foregroundStyle(.orange)
                     .help(model.status.unreadableRules.joined(separator: "\n"))
             }
+            Button(model.status.crashReportPending
+                   ? "Dexterity quit unexpectedly last time. See the report…"
+                   : "Report a Problem…") { openProblemReport() }
+                .buttonStyle(.link)
+                .font(.caption)
             if let message = model.message {
                 Text(message).font(.caption).foregroundStyle(.secondary)
             }
@@ -64,5 +69,11 @@ struct MenuView: View {
         }
         .padding(14)
         .frame(width: 360)
+    }
+
+    private func openProblemReport() {
+        model.problemReport.openedByUser = true
+        openWindow(id: ProblemReportWindow.id)
+        NSApp.activate(ignoringOtherApps: true)
     }
 }

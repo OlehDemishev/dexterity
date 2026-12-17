@@ -19,6 +19,15 @@ struct EngineDependencies {
     /// Other apps' preferences, read-only: the trackpad settings for system gesture conflicts (#7).
     /// Tests pass a fake, so they never depend on the real Mac's settings.
     var systemPreferences: SystemPreferencesReading = SystemPreferencesReader()
+    /// Crash logs of earlier runs (#10). nil: no crash reports (most tests). Tests that need them pass a
+    /// fake, so they never read the real DiagnosticReports folder.
+    var crashLogs: CrashLogReading? = nil
+    /// When to look for a crash log after launch. Tests make it short.
+    var crashScanDelays: [TimeInterval] = CrashReportScan.defaultDelays
+    /// This Mac and the running app, for problem reports.
+    var systemInfo: () -> SystemInfo = { SystemInfo() }
+    /// The clock for the crash report mark.
+    var now: () -> Date = Date.init
 
     static let live = EngineDependencies(
         makeModules: { [TrackpadModule(), KeyboardModule(), WindowsModule()] },
@@ -33,7 +42,9 @@ struct EngineDependencies {
         },
         isAccessibilityTrusted: { Permissions.isAccessibilityTrusted },
         requestAccessibility: { Permissions.requestAccessibility() },
-        loginItem: SystemLoginItem()
+        loginItem: SystemLoginItem(),
+        crashLogs: DiagnosticReportsReader(),
+        systemInfo: { SystemInfo.current() }
     )
 }
 
