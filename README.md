@@ -224,6 +224,13 @@ Local builds are signed with your Apple Development certificate, so permissions 
 builds never check for updates. The Xcode project is generated from `project.yml` (`make project`); do not
 edit or commit it.
 
+Rules that run code or press keys need the user's approval, kept in the keychain group of the team that
+signs the app (ADR-0034). That group needs a provisioning profile. With `DEXTERITY_TEAM_ID` set, `make run`
+lets Xcode make a development profile for your team and, the first time, register this Mac in it. Without a
+team id, `make run` builds without the group. If signing fails for your team, build without the group too:
+`make run DEXTERITY_ENTITLEMENTS=App/Resources/DexterityNoTeam.entitlements`. Such a build runs, but cannot
+keep approvals.
+
 ### Contributing
 
 Issues and pull requests are welcome. Read [`CLAUDE.md`](CLAUDE.md) first: architecture, rules and

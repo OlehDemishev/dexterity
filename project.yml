@@ -42,6 +42,7 @@ targets:
         excludes:
           - Info.plist
           - Dexterity.entitlements
+          - DexterityNoTeam.entitlements
       # Licence notices of bundled third-party code (Sparkle), shipped inside the app.
       - path: THIRD-PARTY-NOTICES.md
         buildPhase: resources
@@ -58,7 +59,10 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.dexterity
         PRODUCT_NAME: Dexterity
         INFOPLIST_FILE: App/Resources/Info.plist
-        CODE_SIGN_ENTITLEMENTS: App/Resources/Dexterity.entitlements
+        # With the team's keychain group for rule approvals (ADR-0034), which needs a provisioning profile.
+        # Contributors of another team: DEXTERITY_ENTITLEMENTS=App/Resources/DexterityNoTeam.entitlements.
+        DEXTERITY_ENTITLEMENTS: App/Resources/Dexterity.entitlements
+        CODE_SIGN_ENTITLEMENTS: $(DEXTERITY_ENTITLEMENTS)
         # Local builds sign with your "Apple Development" certificate of the same team, so TCC grants
         # survive rebuilds. Releases are exported with "Developer ID Application" (scripts/release.sh).
         CODE_SIGN_STYLE: Automatic

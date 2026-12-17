@@ -8,6 +8,12 @@ struct DexterityApp: App {
     @StateObject private var model = AppModel()
     @StateObject private var updater = UpdaterModel()
 
+    init() {
+        #if DEXTERITY_KEYCHAIN_PROBE
+        KeychainProbe.runIfRequested()  // ADR-0034 proof builds only; exits before the model is made
+        #endif
+    }
+
     var body: some Scene {
         MenuBarExtra {
             MenuView()

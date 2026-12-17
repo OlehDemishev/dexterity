@@ -8,5 +8,12 @@
     <!-- Hardened runtime (required for notarization) blocks Apple Events without this. -->
     <key>com.apple.security.automation.apple-events</key>
     <true/>
+    <!-- Rule approvals live in the data protection keychain, in the team's group (ADR-0034). The team prefix
+         comes from DEVELOPMENT_TEAM at build time. Needs a provisioning profile: builds by another team use
+         DexterityNoTeam.entitlements instead (DEXTERITY_ENTITLEMENTS, see README). -->
+    <key>keychain-access-groups</key>
+    <array>
+        <string>$(AppIdentifierPrefix)app.dexterity</string>
+    </array>
 </dict>
 </plist>

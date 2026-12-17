@@ -1,0 +1,166 @@
+import CryptoKit
+import Foundation
+
+// Rules from outside ask before they act (ADR-0034, #38): which rules need an approval, and the fingerprint
+// of what a rule does, which is what gets approved. Pure; the engine keeps approvals in the keychain.
+
+extension Action {
+    /// Runs code (`executesCode`) or presses keys: a few key presses can open Terminal and type a command.
+    public var needsApproval: Bool {
+        if executesCode { return true }
+        if case .sendShortcut = self { return true }
+        return false
+    }
+}
+
+extension Rule {
+    /// The rule may run only once its fingerprint has been approved (ADR-0034). Window, app, HUD, delay and
+    /// system actions, and links to web pages or new mails, never ask.
+    public var needsApproval: Bool {
+        actions.contains(where: \.needsApproval)
+    }
+
+    /// What is approved: trigger, app filter, actions and `allowExternalRun`. Not the id, the name or on/off.
+    public var fingerprint: RuleFingerprint {
+        RuleFingerprint(rule: self)
+    }
+}
+
+/// SHA-256 over a canonical, versioned encoding of what a rule does (ADR-0034), written as "v1:<64 hex>".
+///
+/// The encoding is written by hand, not by `JSONEncoder`: key order, number formatting and the lenient
+/// decoding of the rule file must never change it, and adding a JSON field must not silently change every
+/// approval. Each value is one atom, `<UTF-8 byte count>:<bytes>`, so no text inside a value can look like
+/// the boundary between two values. Lists start with their count. Equal rules give equal fingerprints:
+/// app lists are sorted and without duplicates (their order means nothing), nil and an empty list are both
+/// "no filter", a key combo is lowercased with its modifiers sorted (as `KeyCombo ==` compares them).
+///
+/// Changing the encoding of anything that already exists would ask the user to approve every such rule
+/// again. If that is ever wanted, bump `version`; new trigger or action cases just add new tags.
+public struct RuleFingerprint: Hashable, Sendable, Codable, CustomStringConvertible {
+    public static let version = 1
+    static let prefix = "v\(version):"
+
+    /// "v1:" followed by 64 lowercase hex digits.
+    public let value: String
+
+    public init(rule: Rule) {
+        let digest = SHA256.hash(data: Self.canonicalEncoding(of: rule))
+        value = Self.prefix + digest.map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// A fingerprint read back from storage; nil unless it has the exact form this version writes.
+    public init?(storedValue: String) {
+        guard storedValue.hasPrefix(Self.prefix) else { return nil }
+        let hex = storedValue.dropFirst(Self.prefix.count)
+        guard hex.count == 64, hex.allSatisfy({ "0123456789abcdef".contains($0) }) else { return nil }
+        value = storedValue
+    }
+
+    public var description: String { value }
+
+    /// The bytes that are hashed. Internal so that tests can see them.
+    static func canonicalEncoding(of rule: Rule) -> Data {
+        var w = CanonicalWriter()
+        w.atom("dexterity-rule")
+        w.atom(String(version))
+        w.atom("trigger")
+        w.trigger(rule.trigger)
+        w.atom("onlyInApps")
+        w.appList(rule.onlyInApps)
+        w.atom("exceptApps")
+        w.appList(rule.exceptApps)
+        w.atom("actions")
+        w.atom(String(rule.actions.count))
+        for action in rule.actions { w.action(action) }
+        w.atom("allowExternalRun")
+        w.atom(rule.allowExternalRun ? "true" : "false")
+        return w.data
+    }
+}
+
+/// Writes the atoms of the canonical encoding. The switches have no `default`: a new trigger or action
+/// case does not compile until it says how it is encoded.
+private struct CanonicalWriter {
+    var data = Data()
+
+    mutating func atom(_ text: String) {
+        let bytes = Data(text.utf8)
+        data.append(Data("\(bytes.count):".utf8))
+        data.append(bytes)
+    }
+
+    mutating func number(_ value: Int) { atom(String(value)) }
+
+    /// The exact bits, so no formatting can change it.
+    mutating func number(_ value: Double) { atom(String(value.bitPattern, radix: 16)) }
+
+    mutating func appList(_ apps: [String]?) {
+        let sorted = Array(Set(apps ?? [])).sorted()
+        number(sorted.count)
+        for app in sorted { atom(app) }
+    }
+
+    mutating func combo(_ combo: KeyCombo) {
+        atom(combo.key.lowercased())
+        let modifiers = Array(Set(combo.modifiers)).sorted()
+        number(modifiers.count)
+        for modifier in modifiers { atom(modifier.rawValue) }
+    }
+
+    mutating func trigger(_ trigger: Trigger) {
+        switch trigger {
+        case .trackpadTap(let fingers, let zone):
+            atom("trackpadTap"); number(fingers); atom(zone?.rawValue ?? "")
+        case .trackpadSwipe(let fingers, let direction):
+            atom("trackpadSwipe"); number(fingers); atom(direction.rawValue)
+        case .trackpadPinch(let fingers, let direction):
+            atom("trackpadPinch"); number(fingers); atom(direction.rawValue)
+        case .keyboardShortcut(let combo):
+            atom("keyboardShortcut"); self.combo(combo)
+        }
+    }
+
+    mutating func action(_ action: Action) {
+        switch action {
+        case .quitFrontApp: atom("quitFrontApp")
+        case .forceQuitFrontApp: atom("forceQuitFrontApp")
+        case .hideFrontApp: atom("hideFrontApp")
+        case .closeFrontWindow: atom("closeFrontWindow")
+        case .minimizeFrontWindow: atom("minimizeFrontWindow")
+        case .sendShortcut(let combo): atom("sendShortcut"); self.combo(combo)
+        case .openApp(let bundleID): atom("openApp"); atom(bundleID)
+        case .openURL(let url): atom("openURL"); atom(url)
+        case .runShell(let command): atom("runShell"); atom(command)
+        case .runAppleScript(let source): atom("runAppleScript"); atom(source)
+        case .snapWindow(let position): atom("snapWindow"); atom(position.rawValue)
+        case .system(let command): atom("system"); atom(command.rawValue)
+        case .showHUD(let text): atom("showHUD"); atom(text)
+        case .delay(let seconds): atom("delay"); number(seconds)
+        }
+    }
+}
+
+/// The approvals as read from their store (ADR-0034). A store that cannot be read is not the same as an
+/// empty one, so the app can say why rules wait, but both approve nothing.
+public enum RuleApprovals: Equatable, Sendable {
+    case loaded(Set<RuleFingerprint>)
+    /// Why the store could not be read, for the log and the Rules window. Never contains a fingerprint.
+    case unreadable(reason: String)
+
+    public var isReadable: Bool {
+        if case .loaded = self { return true }
+        return false
+    }
+
+    /// Whether this rule may run: it needs no approval, or its fingerprint was approved.
+    public func allows(_ rule: Rule) -> Bool {
+        guard rule.needsApproval else { return true }
+        return contains(rule.fingerprint)
+    }
+
+    public func contains(_ fingerprint: RuleFingerprint) -> Bool {
+        guard case .loaded(let approved) = self else { return false }
+        return approved.contains(fingerprint)
+    }
+}

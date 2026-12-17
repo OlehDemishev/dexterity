@@ -651,6 +651,94 @@ done
   exit "$FAILURES"
 ) || FAILURES=$((FAILURES + 1))
 
+# --- The provisioning profile (ADR-0034) ------------------------------------------------------------
+# Profiles are signed with a throwaway self-signed key made here (openssl), never a real one; the app is
+# signed ad hoc. No keychain, no network.
+PT="$TMP/profiles"
+mkdir -p "$PT"
+NOW="$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' 2030-01-01T00:00:00Z +%s)"
+# make_profile_plist name team group expiry
+make_profile_plist() {
+  cat >"$PT/$1.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Name</key><string>Test profile</string>
+  <key>TeamIdentifier</key><array><string>$2</string></array>
+  <key>Entitlements</key><dict>
+    <key>com.apple.application-identifier</key><string>$2.app.dexterity</string>
+    <key>keychain-access-groups</key><array><string>$3</string></array>
+  </dict>
+  <key>ExpirationDate</key><date>$4</date>
+</dict></plist>
+PLIST
+}
+make_profile_plist wildcard TEAM123456 'TEAM123456.*' 2044-12-12T05:45:35Z
+make_profile_plist explicit TEAM123456 TEAM123456.app.dexterity 2044-12-12T05:45:35Z
+make_profile_plist otherteam OTHER65432 'OTHER65432.*' 2044-12-12T05:45:35Z
+make_profile_plist mixed OTHER65432 'TEAM123456.*' 2044-12-12T05:45:35Z
+make_profile_plist othergroup TEAM123456 TEAM123456.app.other 2044-12-12T05:45:35Z
+make_profile_plist expired TEAM123456 'TEAM123456.*' 2029-12-31T23:59:59Z
+make_profile_plist soon TEAM123456 'TEAM123456.*' 2030-02-15T00:00:00Z
+make_profile_plist edge TEAM123456 'TEAM123456.*' 2030-03-02T00:00:00Z
+sed '/ExpirationDate/d' "$PT/wildcard.plist" >"$PT/nodate.plist"
+
+expect_ok "profile: team wildcard group" check_profile_plist "$PT/wildcard.plist" TEAM123456 "$NOW"
+expect_ok "profile: explicit group" check_profile_plist "$PT/explicit.plist" TEAM123456 "$NOW"
+expect_eq "profile: prints the expiry" "$(check_profile_plist "$PT/wildcard.plist" TEAM123456 "$NOW" 2>/dev/null)" "2044-12-12T05:45:35Z"
+expect_fail "profile: another team" check_profile_plist "$PT/otherteam.plist" TEAM123456 "$NOW"
+expect_fail "profile: our group, but issued to another team" check_profile_plist "$PT/mixed.plist" TEAM123456 "$NOW"
+expect_fail "profile: our profile, another team asked" check_profile_plist "$PT/wildcard.plist" OTHER65432 "$NOW"
+expect_fail "profile: another group" check_profile_plist "$PT/othergroup.plist" TEAM123456 "$NOW"
+expect_fail "profile: expired" check_profile_plist "$PT/expired.plist" TEAM123456 "$NOW"
+expect_fail "profile: no expiry date" check_profile_plist "$PT/nodate.plist" TEAM123456 "$NOW"
+expect_fail "profile: no team" check_profile_plist "$PT/wildcard.plist" "" "$NOW"
+expect_fail "profile: no file" check_profile_plist "$PT/missing.plist" TEAM123456 "$NOW"
+out="$(check_profile_plist "$PT/soon.plist" TEAM123456 "$NOW" 2>&1 >/dev/null)" || fail "a profile that expires soon still passes"
+[[ "$out" == *"warning: the provisioning profile expires on 2030-02-15T00:00:00Z, in 45 days"* ]] || fail "expiry warning, got: $out"
+out="$(check_profile_plist "$PT/edge.plist" TEAM123456 "$NOW" 2>&1 >/dev/null)" || fail "a profile 60 days away passes"
+[[ -z "$out" ]] || fail "no warning at 60 days, got: $out"
+out="$(check_profile_plist "$PT/wildcard.plist" TEAM123456 "$NOW" 2>&1 >/dev/null)"
+[[ -z "$out" ]] || fail "no warning for a profile far away, got: $out"
+
+# A fake app: /usr/bin/true, signed ad hoc with or without the keychain group, and a CMS-signed profile.
+openssl req -x509 -newkey rsa:2048 -nodes -keyout "$PT/key.pem" -out "$PT/cert.pem" -days 1 \
+  -subj "/CN=release_test throwaway" >/dev/null 2>&1 || fail "openssl cannot make a throwaway certificate"
+# make_fake_app name profile-plist(or "") entitlements-group(or "")
+make_fake_app() {
+  local app="$PT/$1/Dexterity.app" ents="$PT/$1.entitlements"
+  mkdir -p "$app/Contents/MacOS"
+  cp /usr/bin/true "$app/Contents/MacOS/Dexterity"
+  printf '%s' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>app.dexterity.test</string><key>CFBundleExecutable</key><string>Dexterity</string></dict></plist>' >"$app/Contents/Info.plist"
+  if [[ -n "$2" ]]; then
+    openssl smime -sign -nodetach -binary -in "$2" -signer "$PT/cert.pem" -inkey "$PT/key.pem" -outform DER \
+      -out "$app/Contents/embedded.provisionprofile" >/dev/null 2>&1 || fail "openssl cannot sign a test profile"
+  fi
+  if [[ -n "$3" ]]; then
+    printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>keychain-access-groups</key><array><string>%s</string></array></dict></plist>' "$3" >"$ents"
+  else
+    printf '%s' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict></dict></plist>' >"$ents"
+  fi
+  codesign --force -s - --entitlements "$ents" "$app" >/dev/null 2>&1 || fail "cannot sign the fake app $1 ad hoc"
+}
+make_fake_app good "$PT/wildcard.plist" TEAM123456.app.dexterity
+make_fake_app noprofile "" TEAM123456.app.dexterity
+make_fake_app nogroup "$PT/wildcard.plist" ""
+make_fake_app wronggroup "$PT/wildcard.plist" TEAM123456.app.other
+make_fake_app expiredapp "$PT/expired.plist" TEAM123456.app.dexterity
+expect_eq "profile_plist decodes a CMS file" \
+  "$(profile_plist "$PT/good/Dexterity.app/Contents/embedded.provisionprofile" | plutil -extract Name raw -o - -)" "Test profile"
+expect_fail "profile_plist: not CMS" profile_plist "$PT/wildcard.plist"
+expect_ok "app: profile and group" verify_app_profile "$PT/good/Dexterity.app" TEAM123456 "$NOW"
+expect_fail "app: no profile" verify_app_profile "$PT/noprofile/Dexterity.app" TEAM123456 "$NOW"
+expect_fail "app: not signed with the group" verify_app_profile "$PT/nogroup/Dexterity.app" TEAM123456 "$NOW"
+expect_fail "app: signed with another group" verify_app_profile "$PT/wronggroup/Dexterity.app" TEAM123456 "$NOW"
+expect_fail "app: expired profile" verify_app_profile "$PT/expiredapp/Dexterity.app" TEAM123456 "$NOW"
+expect_fail "app: another team" verify_app_profile "$PT/good/Dexterity.app" OTHER65432 "$NOW"
+[[ -z "$(find "$PT" -name 'Dexterity.app.*.plist')" ]] || fail "verify_app_profile leaves no temp files"
+# shellcheck disable=SC2016
+grep -qF 'verify_app_profile "$APP" "$DEXTERITY_TEAM_ID" || exit 1' "$ROOT/scripts/release.sh" || fail "main must check the profile"
+
 if (( FAILURES )); then
   echo "release_test: $FAILURES failure(s)" >&2
   exit 1
