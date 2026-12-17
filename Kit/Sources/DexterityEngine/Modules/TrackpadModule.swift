@@ -2,19 +2,22 @@ import Foundation
 import DexterityCore
 
 /// Trackpad and Magic Mouse gestures (spec: "Trackpad and Magic Mouse").
-/// Frames arrive on the MultitouchSupport thread and are processed on the input thread (ADR-0006).
+/// Frames arrive on the MultitouchSupport thread and are processed on the input thread (ADR-0006), one
+/// touch session per device (#53). Magic Mouse touches go through the same recognizers as a trackpad's,
+/// in a session of their own, until it has triggers of its own (#63).
 final class TrackpadModule: TouchSourceModule {
     let id = "trackpad"
     var title: String { Loc.string("Trackpad & Magic Mouse", comment: "Module name in Settings → Modules. Use the macOS word for trackpad; Magic Mouse is a product name.") }
     let requiredPermissions: [Permission] = []
     private(set) var isRunning = false
 
-    private let source = MultitouchSource()
-    private let arbiter = GestureArbiter(settings: GestureSettings())
+    private let source: MultitouchSource
+    /// Touched only on the input thread.
+    private let sessions = TouchSessions(settings: GestureSettings())
     private var context: ModuleContext?
     /// Touched only on the input thread.
     private var recorder: TouchRecorder?
-    // What to arm. Main thread only; the arbiter gets a copy on the input thread.
+    // What to arm. Main thread only; the sessions get a copy on the input thread.
     private var ruleTriggers = Set<Trigger>()
     private var gestureSettings = GestureSettings()
     private var recordingTriggers = false
@@ -23,21 +26,31 @@ final class TrackpadModule: TouchSourceModule {
         recordingTriggers ? TriggerRecording.recordableTrackpadTriggers : ruleTriggers
     }
 
+    /// Tests pass a source with a fake backend, so they never open a device.
+    init(source: MultitouchSource = MultitouchSource()) {
+        self.source = source
+    }
+
     var deviceCount: Int { source.deviceCount }
 
     func start(context: ModuleContext) -> Bool {
         self.context = context
         let input = context.inputThread
+        let sessions = self.sessions
         source.onFrame = { [weak self] frame in
             input.perform { self?.handle(frame) }
         }
+        // On main, from the source: before a new device's first frame, after a gone one left the router.
+        source.onDevicesChanged = { [weak self] devices in
+            input.perform { sessions.setDevices(devices) }
+            self?.context?.statusChanged()
+        }
         let triggers = armedTriggers
         let settings = gestureSettings
-        let arbiter = self.arbiter
         input.perform {
             // The lift that ended the last session may have been lost while the module was stopped.
-            arbiter.reset()
-            arbiter.configure(activeTriggers: triggers, settings: settings)
+            sessions.reset()
+            sessions.configure(activeTriggers: triggers, settings: settings)
         }
         source.start()
         isRunning = true
@@ -46,18 +59,18 @@ final class TrackpadModule: TouchSourceModule {
     }
 
     func stop() {
+        // Tells the sessions that every device is gone: a frame still on its way is dropped.
         source.stop()
         source.onFrame = nil
+        source.onDevicesChanged = nil
         isRunning = false
         context?.statusChanged()
     }
 
-    /// After sleep, devices have to be opened again.
+    /// After sleep, devices have to be opened again. They come back with new numbers and fresh sessions:
+    /// the lift that ended the last touch may have been lost during sleep.
     func restartDevices() {
         guard isRunning else { return }
-        // The lift that ended the last session may have been lost during sleep.
-        let arbiter = self.arbiter
-        context?.inputThread.perform { arbiter.reset() }
         source.start()
         context?.statusChanged()
     }
@@ -75,13 +88,13 @@ final class TrackpadModule: TouchSourceModule {
     }
 
     /// Before `start` there is no input thread yet; `start` applies the configuration then.
-    /// Mid-gesture, the arbiter stays silent until the fingers lift (GestureArbiter rule 4).
+    /// Mid-gesture, a session stays silent until its fingers lift (GestureArbiter rule 4).
     private func applyConfiguration() {
         let triggers = armedTriggers
         let settings = gestureSettings
-        let arbiter = self.arbiter
+        let sessions = self.sessions
         context?.inputThread.perform {
-            arbiter.configure(activeTriggers: triggers, settings: settings)
+            sessions.configure(activeTriggers: triggers, settings: settings)
         }
     }
 
@@ -104,8 +117,10 @@ final class TrackpadModule: TouchSourceModule {
     // MARK: - Input thread
 
     private func handle(_ frame: TouchFrame) {
-        recorder?.append(frame)
-        for trigger in arbiter.process(frame) {
+        // A late frame of a device that is gone is neither recorded nor recognized.
+        guard let device = sessions.device(frame.device) else { return }
+        recorder?.append(frame, device: device)
+        for trigger in sessions.process(frame) {
             context?.fire(trigger)
         }
     }

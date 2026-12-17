@@ -20,6 +20,10 @@ script cuts a recording at the frames with no touches and writes the sessions yo
 
 Each fixture: line 1 the header {"expected", "format", "note", "version"}, then the frames with
 timestamps relative to the session's first frame and coordinates rounded to --digits (default 4).
+
+Recordings made since #53 name each frame's device ("device") and describe the devices in the header
+("devices": kind and surface size only). A session is one device's: frames of two trackpads used at once
+are never mixed. A fixture keeps its device and the finger's "size" (rounded) and "phase".
 Standard library only.
 """
 
@@ -45,19 +49,22 @@ def read_recording(path):
 
 
 def split_sessions(frames):
-    """Cuts frames into touch sessions. A session is the frames with fingers plus the empty frame that
-    ends it. Empty frames between sessions are dropped; a last session that never lifted stays open."""
-    sessions, current = [], []
-    for frame in frames:
+    """Cuts frames into touch sessions, one device at a time. A session is the frames of one device with
+    fingers plus the empty frame that ends it. Empty frames between sessions are dropped; a last session
+    that never lifted stays open. Sessions are in the order they began. Frames without "device" (made
+    before #53) are one device."""
+    sessions, current, started = [], {}, {}
+    for index, frame in enumerate(frames):
+        device = frame.get("device")
         if frame["touches"]:
-            current.append(frame)
-        elif current:
-            current.append(frame)
-            sessions.append(current)
-            current = []
-    if current:
-        sessions.append(current)
-    return sessions
+            if device not in current:
+                current[device], started[device] = [], index
+            current[device].append(frame)
+        elif device in current:
+            current[device].append(frame)
+            sessions.append((started.pop(device), current.pop(device)))
+    sessions += [(started[device], session) for device, session in current.items()]
+    return [session for _, session in sorted(sessions, key=lambda pair: pair[0])]
 
 
 def parse_indices(spec, count):
@@ -96,16 +103,31 @@ def window(session, start, end):
 
 
 def normalize(session, digits):
-    """Timestamps relative to the first frame (a stale gap stays as it is), coordinates rounded."""
+    """Timestamps relative to the first frame (a stale gap stays as it is), coordinates and contact size
+    rounded; the frame's device and the finger's phase kept if the recording has them."""
     origin = session[0]["timestamp"]
     out = []
     for frame in session:
-        touches = [
-            {"id": t["id"], "x": round(t["x"], digits), "y": round(t["y"], digits)}
-            for t in frame["touches"]
-        ]
-        out.append({"timestamp": round(frame["timestamp"] - origin, 6), "touches": touches})
+        touches = []
+        for t in frame["touches"]:
+            touch = {"id": t["id"], "x": round(t["x"], digits), "y": round(t["y"], digits)}
+            if t.get("size") is not None:
+                touch["size"] = round(t["size"], digits)
+            if t.get("phase") is not None:
+                touch["phase"] = t["phase"]
+            touches.append(touch)
+        normalized = {"timestamp": round(frame["timestamp"] - origin, 6), "touches": touches}
+        if frame.get("device") is not None:
+            normalized["device"] = frame["device"]
+        out.append(normalized)
     return out
+
+
+def session_devices(header, session):
+    """What the recording's header says about the session's device, or None (made before #53)."""
+    ids = {frame.get("device") for frame in session} - {None}
+    described = [d for d in header.get("devices") or [] if d.get("id") in ids]
+    return described or None
 
 
 def dumps(value):
@@ -121,10 +143,12 @@ def dumps(value):
     return json.dumps(clean(value), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
-def fixture_text(frames, expected, note):
+def fixture_text(frames, expected, note, devices=None):
     header = {"expected": expected, "format": FORMAT, "note": note, "version": 1}
     if note is None:
         del header["note"]
+    if devices:
+        header["devices"] = devices
     return "\n".join([dumps(header)] + [dumps(f) for f in frames]) + "\n"
 
 
@@ -133,15 +157,20 @@ def centroid(frame):
     return (sum(p["x"] for p in t) / len(t), sum(p["y"] for p in t) / len(t))
 
 
-def describe(index, session):
+def describe(index, session, header=None):
     down = [f for f in session if f["touches"]]
     fingers = max(len(f["touches"]) for f in down)
     duration = session[-1]["timestamp"] - session[0]["timestamp"]
     gaps = [b["timestamp"] - a["timestamp"] for a, b in zip(session, session[1:])]
     (x0, y0), (x1, y1) = centroid(down[0]), centroid(down[-1])
     lifted = "" if not session[-1]["touches"] else "  (no lift)"
+    devices = session_devices(header or {}, session)
+    device = session[0].get("device")
+    on = ""
+    if device is not None:
+        on = f"  device {device}" + (f" ({devices[0].get('kind', 'unknown')})" if devices else "")
     return (f"{index:4d}  {len(session):5d} frames  {duration:8.3f} s  max {fingers} fingers  "
-            f"moved dx {x1 - x0:+.3f} dy {y1 - y0:+.3f}  longest gap {max(gaps, default=0):.3f} s{lifted}")
+            f"moved dx {x1 - x0:+.3f} dy {y1 - y0:+.3f}  longest gap {max(gaps, default=0):.3f} s{on}{lifted}")
 
 
 def main(argv=None):
@@ -163,11 +192,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     try:
-        _, frames = read_recording(args.recording)
+        header, frames = read_recording(args.recording)
         sessions = split_sessions(frames)
         if args.command == "list":
             for index, session in enumerate(sessions):
-                print(describe(index, session))
+                print(describe(index, session, header))
             return 0
 
         expected = json.loads(args.expected)
@@ -183,7 +212,8 @@ def main(argv=None):
             path = os.path.join(args.outdir, f"{args.name}-{number:02d}{SUFFIX}")
             if os.path.exists(path):
                 raise ValueError(f"{path} exists; pick another --name or --first")
-            outputs.append((index, path, fixture_text(normalize(session, args.digits), expected, args.note)))
+            devices = session_devices(header, session)
+            outputs.append((index, path, fixture_text(normalize(session, args.digits), expected, args.note, devices)))
         os.makedirs(args.outdir, exist_ok=True)
         for index, path, text in outputs:
             with open(path, "w", encoding="utf-8") as f:

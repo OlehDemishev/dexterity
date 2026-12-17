@@ -64,7 +64,8 @@ Kit/                        Swift package
     Editor/                 rule editor logic (ADR-0017): RuleDraft, validation, warnings, search,
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording),
                             UnreadableRuleDisplay (JSON cap, selection that never jumps)
-    Gestures/               TouchFrame, recognizers, GestureArbiter, TouchRecording (ADR-0005, 0007)
+    Gestures/               TouchFrame (+ TouchDevice, finger size and phase), recognizers, GestureArbiter,
+                            TouchSessions (one arbiter per device), TouchRecording (ADR-0005, 0007, 0035)
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
     Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
     Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
@@ -78,7 +79,9 @@ Kit/                        Swift package
     Core/ConfigFolderStore  config folder, backups, migrations, file watching (ADR-0004); files over
                             10 MB are broken, unread (D6); state/ is not config and not watched
     Modules/                DexterityModule protocol; trackpad, keyboard, windows modules (ADR-0002)
-    Input/                  MultitouchSource (dlopen), KeyEventTap, HIDRemapController (ADR-0008):
+    Input/                  MultitouchSource (hot-plug: settled refresh, FrameRouter) over a MultitouchBackend;
+                            MultitouchFramework = dlopen + IOKit notifications (ADR-0035); KeyEventTap,
+                            HIDRemapController (ADR-0008):
                             hidutil off the main thread, a marker so a crash cannot leave remaps on (D5)
     Actions/                ActionExecutor + handlers, WindowManager
     System/                 login item, permissions, other apps' preferences, crash logs (read-only),
@@ -89,7 +92,8 @@ Kit/                        Swift package
   Tests/DexterityEngineTests/ engine + config store with fakes (EngineDependencies), temp folders only
 ```
 
-Data flow: device → MultitouchSource / KeyEventTap → (input thread) module → GestureArbiter → Trigger →
+Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
+the device's GestureArbiter → Trigger →
 `Engine.fire` → RuleIndex snapshot → `runIfApproved` (ApprovalGate snapshot) → ActionExecutor (actions
 queue) → handlers (AppKit on main). `runRule` from every transport goes through `runIfApproved` too: it is
 the one place a saved rule is run. Waiting rules are also left out of the index, so their keys pass through.
@@ -124,6 +128,10 @@ the one place a saved rule is run. Waiting rules are also left out of the index,
 
 - MultitouchSupport is private: `MTFinger` layout is undocumented. Odd coordinates → check `CMultitouch.h`.
   Y axis: 0 at the bottom; `invertY` exists in case it is wrong on some device.
+- Multitouch devices come and go (ADR-0035): only `MultitouchSource` starts, stops and releases them, on main.
+  A frame callback may run during a stop: a device leaves the `FrameRouter` before it is stopped and released,
+  and `TouchSessions` drops frames of devices it was told are gone. Never log or record a serial number,
+  Bluetooth address or device name; `TouchDevice` has only a number, the kind and the size.
 - After the trackpad has been idle, the first frame of a touch can carry a stale timestamp (minutes old).
   `GestureArbiter` rule 5 starts such a session over, once, and only if the same fingers have not moved:
   a dropout while fingers rest must never become a tap. Keep `tap4-upper-01` (that real case) passing.
