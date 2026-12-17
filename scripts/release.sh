@@ -274,13 +274,13 @@ prepare_appcast() {
   zip_name="$(basename "$zip")"
   url="$(release_download_url "$tag" "$zip_name")"
   set_key_args "$key" || return 1
-  rm -rf "$stage"
-  mkdir -p "$stage"
+  rm -rf "$stage" && mkdir -p "$stage" || return 1
   if [[ -f "$current" ]]; then
-    cp "$current" "$stage/$APPCAST_NAME"
+    # Without the current feed the new one would lose every older item.
+    cp "$current" "$stage/$APPCAST_NAME" || return 1
   fi
   check_build_is_newest "$stage/$APPCAST_NAME" "$build" || return 1
-  cp "$zip" "$stage/$zip_name"
+  cp "$zip" "$stage/$zip_name" || return 1
   local channel_args=()
   [[ "$channel" == "$BETA_CHANNEL" ]] && channel_args=(--channel "$BETA_CHANNEL")
   # --maximum-versions 0 keeps every item (the default would prune per channel); no deltas.
@@ -311,10 +311,13 @@ publish_appcast() {
   for attempt in 1 2 3; do
     refresh_pages "$pages" || { echo "error: cannot fetch $PAGES_BRANCH" >&2; return 1; }
     prepare_appcast "$bin" "$pages/$APPCAST_NAME" "$stage" "$zip" "$tag" "$channel" "$build" "$key" || return 1
-    cp "$stage/$APPCAST_NAME" "$pages/$APPCAST_NAME"
-    touch "$pages/.nojekyll"
-    git -C "$pages" add "$APPCAST_NAME" .nojekyll
-    git -C "$pages" commit --quiet -m "Appcast: $tag ($channel)"
+    # `set -e` is off in here (callers use `||`): without this check a failed commit would push nothing
+    # and still look like a published appcast.
+    cp "$stage/$APPCAST_NAME" "$pages/$APPCAST_NAME" \
+      && touch "$pages/.nojekyll" \
+      && git -C "$pages" add "$APPCAST_NAME" .nojekyll \
+      && git -C "$pages" commit --quiet -m "Appcast: $tag ($channel)" \
+      || { echo "error: cannot commit the appcast in $pages" >&2; return 1; }
     if git -C "$pages" push --quiet origin "HEAD:$PAGES_BRANCH"; then
       return 0
     fi

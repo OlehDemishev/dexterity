@@ -313,6 +313,48 @@ if [[ -z "$repo_key" ]]; then
   [[ "$out" == *"SPARKLE_PUBLIC_ED_KEY"* ]] || fail "release.sh without a key should stop with a clear message, got: $out"
 fi
 
+# --- publish_appcast ------------------------------------------------------------------------------
+# Against a local bare repository; the signing step is replaced, appcast_smoke_test.sh covers it.
+(
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+  export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.com
+  export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.com
+  prepare_appcast() { mkdir -p "$3" && { cat "$2" 2>/dev/null || true; echo "item $7"; } >"$3/$APPCAST_NAME"; }
+  sleep() { :; }
+  origin="$TMP/origin.git" pages="$TMP/pages" other="$TMP/other"
+  published() { git -C "$origin" show "$PAGES_BRANCH:$APPCAST_NAME" 2>/dev/null; }
+  publish() { publish_appcast bin "$pages" "$TMP/publish-stage" zip "v$1" beta "$1" key 2>/dev/null; }
+
+  git init --quiet --bare "$origin"
+  git init --quiet "$other"
+  git -C "$other" checkout --quiet -b "$PAGES_BRANCH"
+  touch "$other/.nojekyll"
+  git -C "$other" add .nojekyll
+  git -C "$other" commit --quiet -m start
+  git -C "$other" push --quiet "$origin" "$PAGES_BRANCH"
+  git clone --quiet --branch "$PAGES_BRANCH" "$origin" "$pages"
+
+  publish 1 || fail "publish_appcast should publish"
+  expect_eq "published feed" "$(published)" "item 1"
+
+  # A commit that fails must not be reported as published.
+  printf '#!/bin/sh\nexit 1\n' >"$pages/.git/hooks/pre-commit"
+  chmod +x "$pages/.git/hooks/pre-commit"
+  publish 2 && fail "publish_appcast should fail when the commit fails"
+  expect_eq "feed after a failed commit" "$(published)" "item 1"
+  rm "$pages/.git/hooks/pre-commit"
+
+  # Someone else pushes between our fetch and our push: the first push is rejected, the second attempt
+  # starts from their version and keeps it.
+  git -C "$other" pull --quiet "$origin" "$PAGES_BRANCH"
+  printf '#!/bin/sh\nrm "$0"\nunset GIT_DIR\ncd "%s" && echo "item other" >>%s && git commit --quiet -am other && git push --quiet "%s" %s\n' \
+    "$other" "$APPCAST_NAME" "$origin" "$PAGES_BRANCH" >"$pages/.git/hooks/pre-push"
+  chmod +x "$pages/.git/hooks/pre-push"
+  publish 3 || fail "publish_appcast should retry after a rejected push"
+  expect_eq "feed after a rejected push" "$(published | tr '\n' ',')" "item 1,item other,item 3,"
+  exit "$FAILURES"
+) || FAILURES=$((FAILURES + 1))
+
 if (( FAILURES )); then
   echo "release_test: $FAILURES failure(s)" >&2
   exit 1
