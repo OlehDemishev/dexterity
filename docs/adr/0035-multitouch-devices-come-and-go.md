@@ -1,6 +1,6 @@
 # 0035. Multitouch devices come and go, each with its own touch session
 
-Status: Proposed, 2026-12-17
+Status: Accepted, 2026-12-17
 
 ## Context
 

@@ -13,7 +13,6 @@
 
 **Needs Oleh:**
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
-- ADR-0035 (touch devices come and go): accept or reject
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on the MacBook Air (steps in PR #14)
@@ -24,7 +23,7 @@
 ## 2026-12-17 — Trackpads that connect and disconnect (#53, branch `feat/touch-devices`)
 
 Done: Dexterity notices a trackpad that connects, disconnects or wakes, without a restart; every device has its own touch session;
-frames carry the device, finger size and phase (ADR-0035, proposed). Touch recordings no longer keep an absolute time after the
+frames carry the device, finger size and phase (ADR-0035, accepted by Oleh). Touch recordings no longer keep an absolute time after the
 first frame. New issues: #65 edge sliders (requested by Oleh), #67 key remaps against other apps'. #63 Magic Mouse postponed: no mouse.
 Checked: check.sh, CI, thread sanitizer; Gemini's review found that a lift during a disconnect could still fire a tap: fixed, with a
 test that fails on the old code. Oleh switched the Magic Trackpad off and on: the 4-finger tap works without a restart.
