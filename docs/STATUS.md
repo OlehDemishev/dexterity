@@ -5,18 +5,27 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- Preparing the first beta: Sparkle setup and touch recordings
+- Preparing the first beta: Apple signing setup and touch recordings
 
 **Next:**
 - #4 Touch fixtures from real fingers (needs about 15 minutes of Oleh)
-- #11 First beta (needs #4 and the Sparkle setup)
+- #11 First beta (needs #4 and the Apple signing setup)
 
 **Needs Oleh:**
-- #9: one-time Sparkle setup before the first beta (update key on the Mac mini, GitHub Pages)
+- #11: Developer ID Application certificate and the notary profile `dexterity-notary` on the Mac mini (first beta)
+- #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Sparkle setup (branch `chore/sparkle-public-key`)
+
+Done, with Oleh's approval: the update signing key was created in the Mac mini's login Keychain (account `dexterity`) and
+its public half is in project.yml; the `gh-pages` branch and GitHub Pages (HTTPS enforced) are on.
+Checked: the public key in a Release build's Info.plist matches the Keychain key; `./scripts/check.sh`; Pages answers over
+HTTPS (404 for the appcast until the first release).
+Left: nothing was signed with the real key yet; macOS may ask to allow Keychain access on the first release.
 
 ## 2026-12-17 — Unreadable rules in the Rules window (branch `issue/26-31-rules-window`)
 

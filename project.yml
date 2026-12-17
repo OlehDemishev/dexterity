@@ -20,7 +20,7 @@ settings:
     # Sparkle EdDSA public key (ADR-0014, ADR-0032): the ONE place it lives; Info.plist reads it as
     # SUPublicEDKey. It is public and safe to commit. Empty = updates are off and release.sh refuses to
     # publish. The private key stays in the Mac Mini Keychain only (ADR-0028); see scripts/release.sh.
-    SPARKLE_PUBLIC_ED_KEY: ""
+    SPARKLE_PUBLIC_ED_KEY: "lFB6og01wGZcH44tuXc0xuBtbCc7w2WfjmaDl3ODD0k="
     # The channel this build is released on; release.sh overrides it. Becomes the default update channel.
     DEXTERITY_BUILD_CHANNEL: stable
 
