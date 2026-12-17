@@ -1,10 +1,12 @@
 #!/bin/bash
 # Builds, signs, notarizes and publishes a release, then adds it to the Sparkle appcast. Runs ONLY on the
-# Mac Mini: signing, notarization and Sparkle keys never leave it and never go to GitHub Actions (ADR-0028).
+# Mac Mini, never in GitHub Actions: the Sparkle key and the notary password live in its Keychain, and the app
+# is signed through the Apple account in its Xcode, with a Developer ID key that Apple keeps (ADR-0028).
 #
 #   ./scripts/release.sh beta              agents may run this (ADR-0024)
 #   ./scripts/release.sh stable            a human only: asks you to type the version to confirm
-#   ./scripts/release.sh beta --dry-run    every check, archive, export and signature check; stops before
+#   ./scripts/release.sh beta --dry-run    every check, archive, export (signs through the Apple account) and
+#                                          signature check; stops before
 #                                          notarization, update signing and publishing (stable --dry-run
 #                                          does not ask for the version: it publishes nothing)
 #
@@ -27,6 +29,9 @@
 #
 # One-time setup on the Mac Mini (the owner; never on CI, never by an agent without approval):
 #   export DEXTERITY_TEAM_ID=XXXXXXXXXX                       # your Apple team id
+#   Xcode → Settings → Apple Accounts: signed in to that team as its Account Holder. The archive needs an
+#   Apple Development certificate in the Keychain (as `make run` does). Developer ID needs none: the export
+#   uses the team's cloud-managed certificate, and Xcode creates it when there is none.
 #   xcrun notarytool store-credentials dexterity-notary \
 #       --apple-id you@example.com --team-id "$DEXTERITY_TEAM_ID"   # app-specific password, stored in Keychain
 #   brew install xcodegen gh
@@ -413,8 +418,11 @@ main() {
     archive -quiet
 
   echo "==> Export with Developer ID"
+  # -allowProvisioningUpdates lets Xcode sign with the cloud-managed certificate: no local private key (ADR-0028).
   xcodebuild -exportArchive -archivePath "$BUILD_DIR/Dexterity.xcarchive" \
-    -exportOptionsPlist scripts/ExportOptions.plist -exportPath "$BUILD_DIR/export" -quiet
+    -exportOptionsPlist scripts/ExportOptions.plist -exportPath "$BUILD_DIR/export" \
+    -allowProvisioningUpdates -quiet \
+    || die "the Developer ID export failed: is Xcode signed in to team $DEXTERITY_TEAM_ID (Settings → Apple Accounts)?"
 
   local APP="$BUILD_DIR/export/Dexterity.app"
   local ZIP_NAME="Dexterity-${TAG}.zip"
@@ -430,7 +438,7 @@ main() {
   [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" == "$BUILD" ]] || die "CFBundleVersion in the app is wrong"
 
   if (( DRY_RUN )); then
-    echo "==> Dry run: $TAG ($CHANNEL) built and checked in $APP. Stopped before notarization, signing and publishing."
+    echo "==> Dry run: $TAG ($CHANNEL) built and checked in $APP. Stopped before notarization, update signing and publishing."
     exit 0
   fi
 
