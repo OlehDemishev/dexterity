@@ -218,7 +218,7 @@ final class SmallTapTests: XCTestCase {
     func testAOneFingerTapInACornerAndOnAnEdge() {
         let triggers: Set<Trigger> = [.trackpadTap(fingers: 1, zone: .topLeftCorner)]
         XCTAssertEqual(run(arbiter(triggers, device: trackpad), still([(0.03, 0.97)])), [.trackpadTap(fingers: 1, zone: .topLeftCorner)])
-        XCTAssertEqual(run(arbiter(triggers, device: trackpad), still([(0.5, 0.97)])), [.trackpadTap(fingers: 1, zone: .topEdge)])
+        XCTAssertEqual(run(arbiter(triggers, device: trackpad), still([(0.5, 0.97)])), [.trackpadTap(fingers: 1, zone: .topEdgeRight)])
         XCTAssertEqual(run(arbiter(triggers, device: trackpad), still([(0.5, 0.5)])), [.trackpadTap(fingers: 1, zone: .bottomRight)])
     }
 }
@@ -421,14 +421,41 @@ final class BorderZoneTests: XCTestCase {
         XCTAssertEqual(zone(0.95, 0.95), .topRightCorner)
         XCTAssertEqual(zone(0.05, 0.05), .bottomLeftCorner)
         XCTAssertEqual(zone(0.95, 0.05), .bottomRightCorner)
-        XCTAssertEqual(zone(0.5, 0.95), .topEdge)
-        XCTAssertEqual(zone(0.5, 0.05), .bottomEdge)
-        XCTAssertEqual(zone(0.05, 0.5), .leftEdge)
-        XCTAssertEqual(zone(0.95, 0.5), .rightEdge)
+        // On an edge outside the corners: the half of the edge, so its quarter stays known (ADR-0039).
+        XCTAssertEqual(zone(0.5, 0.95), .topEdgeRight)
+        XCTAssertEqual(zone(0.49, 0.95), .topEdgeLeft)
+        XCTAssertEqual(zone(0.5, 0.05), .bottomEdgeRight)
+        XCTAssertEqual(zone(0.3, 0.05), .bottomEdgeLeft)
+        XCTAssertEqual(zone(0.05, 0.5), .leftEdgeLower)
+        XCTAssertEqual(zone(0.05, 0.7), .leftEdgeUpper)
+        XCTAssertEqual(zone(0.95, 0.5), .rightEdgeLower)
+        XCTAssertEqual(zone(0.95, 0.61), .rightEdgeUpper)
+        XCTAssertEqual(zone(0.05, 0.6), .leftEdgeLower, "on the part line: lower, as for parts")
         XCTAssertEqual(zone(0.3, 0.8), .topLeft, "inside: the quarter")
-        XCTAssertEqual(zone(0.1, 0.5), .leftEdge, "on the strip's inner border: inside")
+        XCTAssertEqual(zone(0.1, 0.5), .leftEdgeLower, "on the strip's inner border: inside")
         XCTAssertEqual(zone(0.1 + 1e-9, 0.5), .bottomLeft)
-        XCTAssertEqual(zone(0.5, 0.9), .topEdge)
+        XCTAssertEqual(zone(0.5, 0.9), .topEdgeRight)
+        XCTAssertEqual(TapZone.leftEdgeUpper.named, .leftEdge)
+        XCTAssertEqual(TapZone.topEdgeRight.named, .topEdge)
+        XCTAssertEqual(TapZone.topLeftCorner.named, .topLeftCorner)
+    }
+
+    func testLandingZonesAreNeverInARule() throws {
+        XCTAssertTrue(TapZone.landingZones.allSatisfy { !TapZone.allCases.contains($0) && $0.isLanding })
+        XCTAssertFalse(TapZone.allCases.contains { $0.isLanding })
+        XCTAssertEqual(TapZone.allCases.count, 14)
+        XCTAssertEqual(TriggerCatalog.tapZoneChoices.count, 15, "the picker: whole trackpad and the 14 zones")
+        // Read like an unknown zone: the trigger cannot be read, so the rule is unreadable (ADR-0030).
+        for landing in TapZone.landingZones {
+            let json = #"{"trackpadTap": {"fingers": 3, "zone": "\#(landing.rawValue)"}}"#
+            XCTAssertThrowsError(try JSONDecoder().decode(Trigger.self, from: Data(json.utf8)), landing.rawValue)
+        }
+        // Written as the edge.
+        let written = String(decoding: try JSONEncoder().encode(Trigger.trackpadTap(fingers: 1, zone: .leftEdgeUpper)), as: UTF8.self)
+        XCTAssertTrue(written.contains(#""zone":"leftEdge""#), written)
+        XCTAssertEqual(Trigger.trackpadTap(fingers: 2, zone: .rightEdgeLower).title, "2-finger tap on the right edge")
+        XCTAssertEqual(Trigger.trackpadDoubleTap(fingers: 2, zone: .topEdgeLeft).title, "2-finger double tap on the top edge")
+        XCTAssertEqual(TapZone.bottomEdgeLeft.title, "bottom edge")
     }
 
     func testEveryZoneLiesInTheZonesOfItsChain() {
@@ -440,9 +467,7 @@ final class BorderZoneTests: XCTestCase {
                 let chain = [finest] + finest.lessSpecificZones
                 for precision in [TapZone.Precision.part, .quarter] {
                     let coarse = TapZone.zone(x: x, y: y, precision: precision, border: b)!
-                    // A top or bottom edge crosses the middle line: its chain skips the quarter (ADR-0039).
-                    if precision == .quarter, finest == .topEdge || finest == .bottomEdge { continue }
-                    if precision == .quarter || precision == .part, finest == .leftEdge || finest == .rightEdge { continue }
+                    // Every point keeps its quarter and part, on an edge too (ADR-0039).
                     XCTAssertTrue(chain.contains(coarse), "(\(x), \(y)): \(finest) → \(coarse)")
                 }
                 for edge in [TapZone.topEdge, .bottomEdge, .leftEdge, .rightEdge] where isIn(edge, x, y, b) {
@@ -468,6 +493,10 @@ final class BorderZoneTests: XCTestCase {
         XCTAssertEqual(TapZone.topEdge.lessSpecificZones, [.upper])
         XCTAssertEqual(TapZone.bottomEdge.lessSpecificZones, [.lower])
         XCTAssertEqual(TapZone.leftEdge.lessSpecificZones, [])
+        XCTAssertEqual(TapZone.leftEdgeUpper.lessSpecificZones, [.leftEdge, .topLeft, .upper])
+        XCTAssertEqual(TapZone.rightEdgeLower.lessSpecificZones, [.rightEdge, .bottomRight, .lower])
+        XCTAssertEqual(TapZone.topEdgeRight.lessSpecificZones, [.topEdge, .topRight, .upper])
+        XCTAssertEqual(TapZone.bottomEdgeLeft.lessSpecificZones, [.bottomEdge, .bottomLeft, .lower])
         XCTAssertEqual(TapZone.topLeft.lessSpecificZones, [.upper])
         XCTAssertEqual(TapZone.upper.lessSpecificZones, [])
         XCTAssertEqual(TapZone.topLeftCorner.enclosing, .topLeft)
@@ -479,6 +508,99 @@ final class BorderZoneTests: XCTestCase {
         ])
         XCTAssertEqual(Trigger.trackpadSwipe(fingers: 3, direction: .up).matchChain, [.trackpadSwipe(fingers: 3, direction: .up)])
         XCTAssertEqual(TapZone.allCases.filter { $0.precision == .border }.count, 8)
+    }
+
+    /// Every 0.04 of the surface, plus each side of the split lines and of every strip border the three
+    /// devices have (12 mm of 160, 115, 120 and 75 mm; 10% when the size is unknown).
+    static let gridLine: [Double] = {
+        var values = Set(stride(from: 0.0, through: 1.0, by: 0.04).map { ($0 * 1e6).rounded() / 1e6 })
+        values.insert(1)
+        let strips = [12.0 / 160, 12.0 / 115, 12.0 / 120, 12.0 / 75, 0.1]
+        for line in [TapZone.splitX, TapZone.splitY] + strips + strips.map({ 1 - $0 }) {
+            values.formUnion([line - 0.001, line, line + 0.001])
+        }
+        return values.sorted()
+    }()
+
+    /// Review of #55, blocker 1: a tap's fallback is decided by where it landed, never by which other rules
+    /// exist. For every point of a grid, on both trackpad sizes and on a device of unknown size, and for every
+    /// set of other zoned rules with as many fingers (parts, quarters, corners and edges, any mix, limited to
+    /// another app so they only change how precisely the tap is reported): a rule for a quarter, a part or the
+    /// whole trackpad matches exactly when it matched before #55, where its quarter and part come from the
+    /// point alone.
+    func testQuarterPartAndWholeRulesMatchAsBeforeWhateverElseIsArmed() {
+        let devices: [TouchDevice?] = [TouchDevice(id: 1, kind: .magicTrackpad, width: 160, height: 115),
+                                       TouchDevice(id: 1, kind: .builtInTrackpad, width: 120, height: 75), nil]
+        let others: [[TapZone]] = [[], [.upper], [.topLeft], [.bottomRightCorner], [.leftEdge], [.topEdge],
+                                   [.upper, .rightEdge], [.bottomLeft, .topLeftCorner, .bottomEdge],
+                                   [.lower, .topRight, .leftEdge, .rightEdge, .topEdge, .bottomEdge, .topLeftCorner]]
+        let ruled: [TapZone?] = [nil, .upper, .lower, .topLeft, .topRight, .bottomLeft, .bottomRight]
+        let settings = GestureSettings()
+        var checked = 0
+        for device in devices {
+            // What a 3-finger tap at each point fires, by the arbiter armed with a rule set: the arbiter of a
+            // rule set differs from another's only by its precision, so one arbiter per precision is enough.
+            var firedAt: [TapZone.Precision: [Trigger]] = [:]
+            for zone in ruled {
+                let rule = Rule(name: "the rule", trigger: .trackpadTap(fingers: 3, zone: zone), actions: [.hideFrontApp])
+                for other in others {
+                    let extra = other.map { Rule(name: "other", trigger: .trackpadTap(fingers: 3, zone: $0),
+                                                 onlyInApps: ["other.app"], actions: [.hideFrontApp]) }
+                    let index = RuleIndex(rules: [rule] + extra, excludedApps: [])
+                    let precision = index.activeTriggers.map { $0.tapZone?.precision ?? .none }.max() ?? .none
+                    if firedAt[precision] == nil {
+                        let arbiter = GestureArbiter(settings: settings, device: device)
+                        arbiter.configure(activeTriggers: index.activeTriggers, settings: settings)
+                        var list: [Trigger] = []
+                        var t = 0.0
+                        for x in Self.gridLine {
+                            for y in Self.gridLine {
+                                let touches = (1...3).map { TouchPoint(id: $0, x: x, y: y) }
+                                let fired = [TouchFrame(timestamp: t, touches: touches), TouchFrame(timestamp: t + 0.05, touches: touches),
+                                             TouchFrame(timestamp: t + 0.1, touches: [])].flatMap { arbiter.process($0) }
+                                t += 1
+                                guard fired.count == 1 else { return XCTFail("(\(x), \(y)): \(fired)") }
+                                list.append(fired[0])
+                            }
+                        }
+                        firedAt[precision] = list
+                    }
+                    var fired = firedAt[precision]!.makeIterator()
+                    for x in Self.gridLine {
+                        for y in Self.gridLine {
+                            let tap = fired.next()!
+                            // Before #55: a quarter and a part come from the split lines, nothing else.
+                            let upper = y > TapZone.splitY, right = x >= TapZone.splitX
+                            let quarter: TapZone = upper ? (right ? .topRight : .topLeft) : (right ? .bottomRight : .bottomLeft)
+                            let part: TapZone = upper ? .upper : .lower
+                            let matchedBefore = zone == nil || zone == quarter || zone == part
+                            let matched = index.match(tap, frontBundleID: "front.app")?.name == "the rule"
+                            if matched != matchedBefore {
+                                return XCTFail("(\(x), \(y)) on \(device?.kind.rawValue ?? "unknown"), rule \(zone?.rawValue ?? "whole"), "
+                                               + "others \(other): fired \(tap), matched \(matched), before \(matchedBefore)")
+                            }
+                            checked += 1
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(checked, 3 * Self.gridLine.count * Self.gridLine.count * 7 * 9)
+    }
+
+    /// The same for double taps: whether a tap waits depends only on where it landed.
+    func testADoubleTapRuleForAPartMakesTapsWaitOnItsEdgesToo() {
+        let trackpad = TouchDevice(id: 1, kind: .magicTrackpad, width: 160, height: 115)
+        let a = GestureArbiter(settings: GestureSettings(), device: trackpad)
+        a.configure(activeTriggers: [.trackpadTap(fingers: 2), .trackpadDoubleTap(fingers: 2, zone: .upper),
+                                     .trackpadTap(fingers: 2, zone: .bottomRightCorner)], settings: GestureSettings())
+        for (x, y) in [(0.02, 0.8), (0.98, 0.8), (0.3, 0.98), (0.02, 0.98)] {
+            let touches = [TouchPoint(id: 1, x: x, y: y, phase: .touching), TouchPoint(id: 2, x: x, y: y, phase: .touching)]
+            let events = [TouchFrame(timestamp: 0, touches: touches, pressed: false), TouchFrame(timestamp: 0.05, touches: touches, pressed: false),
+                          TouchFrame(timestamp: 0.1, touches: [])].flatMap { a.processEvents($0) }
+            guard case .waiting? = events.last else { return XCTFail("(\(x), \(y)) is in the upper part: \(events)") }
+            a.dropWaitingTap()
+        }
     }
 
     func testTheMostSpecificRuleWinsAlongTheChain() {

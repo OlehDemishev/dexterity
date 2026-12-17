@@ -9,11 +9,16 @@ import Foundation
 ///   where the device reports its size, a fraction of the surface otherwise);
 /// - corners (#55): where two edge strips cross.
 ///
-/// A tap is matched from the most specific zone to the least (`lessSpecificZones`, ADR-0039):
-/// - corner → its top or bottom edge → its left or right edge → its quarter → its part → whole trackpad;
-/// - top or bottom edge → its part → whole trackpad (an edge crosses the middle line, so it lies in no quarter);
-/// - left or right edge → whole trackpad (it crosses the part line too);
-/// - quarter → its part → whole trackpad; part → whole trackpad.
+/// A tap is matched by where it landed, from the most specific zone to the least (`lessSpecificZones`,
+/// ADR-0039): its corner (if in one), its edge or edges, its quarter, its part, the whole trackpad. Which
+/// other rules exist never changes that: a rule for a quarter, a part or the whole trackpad matches exactly
+/// the taps it matched before corners and edges existed.
+///
+/// An edge crosses a split line, so "left edge" alone does not say which quarter and part a tap lies in.
+/// Recognizers therefore report a tap on an edge outside the corners as one of eight **landing zones**,
+/// half an edge each (`leftEdgeUpper`, `topEdgeLeft`, …). They are never offered, never read from a file
+/// (decoding refuses them, like any unknown zone) and written as their edge (`named`); their titles are
+/// the edge's. Their chain: the edge, the quarter, the part.
 ///
 /// The set of zones, the split lines and the chains live only in this file: `splitX`, `splitY`,
 /// `zone(x:y:precision:border:)` and `lessSpecificZones`. Code and tests elsewhere refer to them by name.
@@ -22,6 +27,52 @@ public enum TapZone: String, Codable, CaseIterable, Hashable, Sendable {
     case topLeft, topRight, bottomLeft, bottomRight
     case topEdge, bottomEdge, leftEdge, rightEdge
     case topLeftCorner, topRightCorner, bottomLeftCorner, bottomRightCorner
+    // Landing zones: only reported by recognizers, never in a rule (see above).
+    case leftEdgeUpper, leftEdgeLower, rightEdgeUpper, rightEdgeLower
+    case topEdgeLeft, topEdgeRight, bottomEdgeLeft, bottomEdgeRight
+
+    /// The zones a rule can use, in the order the zone picker shows them. Landing zones are left out.
+    public static let allCases: [TapZone] = [
+        .upper, .lower, .topLeft, .topRight, .bottomLeft, .bottomRight,
+        .topEdge, .bottomEdge, .leftEdge, .rightEdge,
+        .topLeftCorner, .topRightCorner, .bottomLeftCorner, .bottomRightCorner,
+    ]
+
+    /// The half-edges a recognizer reports for a tap on an edge outside the corners.
+    public static let landingZones: [TapZone] = [
+        .leftEdgeUpper, .leftEdgeLower, .rightEdgeUpper, .rightEdgeLower,
+        .topEdgeLeft, .topEdgeRight, .bottomEdgeLeft, .bottomEdgeRight,
+    ]
+
+    /// Only a recognizer reports it; no rule can use it.
+    public var isLanding: Bool { named != self }
+
+    /// The zone a rule can name that this one stands for: a landing zone's edge, itself otherwise.
+    public var named: TapZone {
+        switch self {
+        case .leftEdgeUpper, .leftEdgeLower: return .leftEdge
+        case .rightEdgeUpper, .rightEdgeLower: return .rightEdge
+        case .topEdgeLeft, .topEdgeRight: return .topEdge
+        case .bottomEdgeLeft, .bottomEdgeRight: return .bottomEdge
+        default: return self
+        }
+    }
+
+    /// Reads a zone a rule can use; a landing zone is refused like an unknown one (the rule is unreadable).
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = try container.decode(String.self)
+        guard let zone = TapZone(rawValue: raw), !zone.isLanding else {
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown tap zone \(raw)")
+        }
+        self = zone
+    }
+
+    /// A landing zone is written as its edge, so nothing that reads the file ever sees one.
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(named.rawValue)
+    }
 
     /// The line between the upper and the lower part, in normalized units with 0 at the bottom (after
     /// `invertY`). A point exactly on the line counts as lower, the harmless side.
@@ -52,12 +103,15 @@ public enum TapZone: String, Codable, CaseIterable, Hashable, Sendable {
         case .topLeft, .topRight, .bottomLeft, .bottomRight: return .quarter
         case .topEdge, .bottomEdge, .leftEdge, .rightEdge,
              .topLeftCorner, .topRightCorner, .bottomLeftCorner, .bottomRightCorner: return .border
+        case .leftEdgeUpper, .leftEdgeLower, .rightEdgeUpper, .rightEdgeLower,
+             .topEdgeLeft, .topEdgeRight, .bottomEdgeLeft, .bottomEdgeRight: return .border
         }
     }
 
     /// The smallest zone that holds every point of this one: a corner's quarter, a quarter's part, a top or
-    /// bottom edge's part; nil (the whole trackpad) for a part and for a left or right edge. Matching uses
-    /// the longer `lessSpecificZones`, which also tries a corner's two edges.
+    /// bottom edge's part, a landing zone's edge; nil (the whole trackpad) for a part and for a left or right
+    /// edge. Matching uses the longer `lessSpecificZones`, which also tries a corner's two edges and a
+    /// landing zone's quarter.
     public var enclosing: TapZone? {
         switch self {
         case .topLeft, .topRight, .topEdge: return .upper
@@ -67,6 +121,8 @@ public enum TapZone: String, Codable, CaseIterable, Hashable, Sendable {
         case .bottomLeftCorner: return .bottomLeft
         case .bottomRightCorner: return .bottomRight
         case .upper, .lower, .leftEdge, .rightEdge: return nil
+        case .leftEdgeUpper, .leftEdgeLower, .rightEdgeUpper, .rightEdgeLower,
+             .topEdgeLeft, .topEdgeRight, .bottomEdgeLeft, .bottomEdgeRight: return named
         }
     }
 
@@ -78,12 +134,20 @@ public enum TapZone: String, Codable, CaseIterable, Hashable, Sendable {
 
     private static let chains: [TapZone: [TapZone]] = {
         var chains: [TapZone: [TapZone]] = [:]
-        for zone in TapZone.allCases {
+        for zone in TapZone.allCases + TapZone.landingZones {
             switch zone {
             case .topLeftCorner: chains[zone] = [.topEdge, .leftEdge, .topLeft, .upper]
             case .topRightCorner: chains[zone] = [.topEdge, .rightEdge, .topRight, .upper]
             case .bottomLeftCorner: chains[zone] = [.bottomEdge, .leftEdge, .bottomLeft, .lower]
             case .bottomRightCorner: chains[zone] = [.bottomEdge, .rightEdge, .bottomRight, .lower]
+            case .leftEdgeUpper: chains[zone] = [.leftEdge, .topLeft, .upper]
+            case .leftEdgeLower: chains[zone] = [.leftEdge, .bottomLeft, .lower]
+            case .rightEdgeUpper: chains[zone] = [.rightEdge, .topRight, .upper]
+            case .rightEdgeLower: chains[zone] = [.rightEdge, .bottomRight, .lower]
+            case .topEdgeLeft: chains[zone] = [.topEdge, .topLeft, .upper]
+            case .topEdgeRight: chains[zone] = [.topEdge, .topRight, .upper]
+            case .bottomEdgeLeft: chains[zone] = [.bottomEdge, .bottomLeft, .lower]
+            case .bottomEdgeRight: chains[zone] = [.bottomEdge, .bottomRight, .lower]
             default:
                 var chain: [TapZone] = []
                 var next = zone.enclosing
@@ -132,10 +196,11 @@ public enum TapZone: String, Codable, CaseIterable, Hashable, Sendable {
             case (true, _, _, true): return .topRightCorner
             case (_, true, true, _): return .bottomLeftCorner
             case (_, true, _, true): return .bottomRightCorner
-            case (true, _, _, _): return .topEdge
-            case (_, true, _, _): return .bottomEdge
-            case (_, _, true, _): return .leftEdge
-            case (_, _, _, true): return .rightEdge
+            // Half an edge: the quarter and part it lies in stay known (landing zones, see the type's notes).
+            case (true, _, _, _): return right ? .topEdgeRight : .topEdgeLeft
+            case (_, true, _, _): return right ? .bottomEdgeRight : .bottomEdgeLeft
+            case (_, _, true, _): return upper ? .leftEdgeUpper : .leftEdgeLower
+            case (_, _, _, true): return upper ? .rightEdgeUpper : .rightEdgeLower
             default: return quarter(upper: upper, right: right)
             }
         }
@@ -153,7 +218,7 @@ public enum TapZone: String, Codable, CaseIterable, Hashable, Sendable {
     /// The zone's name in lower case, for the zone picker (`TriggerCatalog.tapZoneTitle` capitalizes it).
     /// Trigger titles have their own whole texts per zone (`Trigger.title`).
     public var title: String {
-        switch self {
+        switch named {
         case .upper: return Loc.string("upper part", comment: "Tap zone: the upper part of the trackpad (top 40 %). Lower case; shown capitalized in the zone picker.")
         case .lower: return Loc.string("lower part", comment: "Tap zone: the lower part of the trackpad. Lower case; shown capitalized in the zone picker.")
         case .topLeft: return Loc.string("top left quarter", comment: "Tap zone: the top left quarter of the trackpad. Lower case; shown capitalized.")
@@ -168,6 +233,7 @@ public enum TapZone: String, Codable, CaseIterable, Hashable, Sendable {
         case .topRightCorner: return Loc.string("top right corner", comment: "Tap zone: the small square in the top right corner of the trackpad. Lower case; shown capitalized.")
         case .bottomLeftCorner: return Loc.string("bottom left corner", comment: "Tap zone: the small square in the bottom left corner of the trackpad. Lower case; shown capitalized.")
         case .bottomRightCorner: return Loc.string("bottom right corner", comment: "Tap zone: the small square in the bottom right corner of the trackpad. Lower case; shown capitalized.")
+        default: return named.title
         }
     }
 }

@@ -102,7 +102,8 @@ public enum Trigger: Codable, Hashable, Sendable {
 
     /// "4-finger tap on the upper part": a whole text per zone (#41).
     private static func tapTitle(_ n: Int, _ zone: TapZone?) -> String {
-        switch zone {
+        // A landing zone has its edge's title (TapZone.named).
+        switch zone?.named {
         case nil: return Loc.format("%lld-finger tap", n, comment: "Trigger: a tap with this many fingers on the whole trackpad. A noun phrase: it also stands first in the rule sentence.")
         case .upper?: return Loc.format("%lld-finger tap on the upper part", n, comment: "Trigger: a tap in the upper part of the trackpad (the top 40 %).")
         case .lower?: return Loc.format("%lld-finger tap on the lower part", n, comment: "Trigger: a tap in the lower part of the trackpad.")
@@ -118,12 +119,14 @@ public enum Trigger: Codable, Hashable, Sendable {
         case .topRightCorner?: return Loc.format("%lld-finger tap in the top right corner", n, comment: "Trigger: a tap in the small square in the top right corner of the trackpad.")
         case .bottomLeftCorner?: return Loc.format("%lld-finger tap in the bottom left corner", n, comment: "Trigger: a tap in the small square in the bottom left corner of the trackpad.")
         case .bottomRightCorner?: return Loc.format("%lld-finger tap in the bottom right corner", n, comment: "Trigger: a tap in the small square in the bottom right corner of the trackpad.")
+        default: return tapTitle(n, nil) // never: `named` is never a landing zone
         }
     }
 
     /// "2-finger double tap on the upper part": a whole text per zone (#41).
     private static func doubleTapTitle(_ n: Int, _ zone: TapZone?) -> String {
-        switch zone {
+        // A landing zone has its edge's title (TapZone.named).
+        switch zone?.named {
         case nil: return Loc.format("%lld-finger double tap", n, comment: "Trigger: two quick taps with this many fingers on the whole trackpad. A noun phrase: it also stands first in the rule sentence.")
         case .upper?: return Loc.format("%lld-finger double tap on the upper part", n, comment: "Trigger: two quick taps in the upper part of the trackpad (the top 40 %).")
         case .lower?: return Loc.format("%lld-finger double tap on the lower part", n, comment: "Trigger: two quick taps in the lower part of the trackpad.")
@@ -139,6 +142,7 @@ public enum Trigger: Codable, Hashable, Sendable {
         case .topRightCorner?: return Loc.format("%lld-finger double tap in the top right corner", n, comment: "Trigger: two quick taps in the small square in the top right corner of the trackpad.")
         case .bottomLeftCorner?: return Loc.format("%lld-finger double tap in the bottom left corner", n, comment: "Trigger: two quick taps in the small square in the bottom left corner of the trackpad.")
         case .bottomRightCorner?: return Loc.format("%lld-finger double tap in the bottom right corner", n, comment: "Trigger: two quick taps in the small square in the bottom right corner of the trackpad.")
+        default: return doubleTapTitle(n, nil) // never: `named` is never a landing zone
         }
     }
 }
