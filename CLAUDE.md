@@ -57,7 +57,8 @@ App/Resources/              Info.plist, Localizable.xcstrings (SwiftUI texts), I
 Kit/                        Swift package
   Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
   Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested
-    Model/                  Trigger (+ TapZone: parts, quarters, edges, corners and their match chain, ADR-0039),
+    Model/                  Trigger (+ TapZone: parts, quarters, edges, corners, internal half-edge landing
+                            zones and the match chain by where a tap landed, ADR-0039),
                             Action, Rule, RuleIndex, config file types + migrations
     Approvals/              which rules need an approval, RuleFingerprint (pinned canonical encoding v1),
                             RuleApprovals (loaded vs unreadable), ApprovalGate (the one check: store +
@@ -203,7 +204,9 @@ update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed,
 - 1-2 finger taps (ADR-0039) fire only with each finger's phase and the button state (`TouchFrame.pressed`):
   missing information means no tap. A tap waiting for a double tap is dropped, never fired, on every stop,
   reload, pause, sleep and device change; a new way the module can stop must drop it too (`dropWaitingTaps`)
-  and get a test in `TapModuleTests`. Never read the buttons when no small tap is armed.
+  and get a test in `TapModuleTests`. A tap waits only if `ModuleContext.mayWaitForDoubleTap` says yes
+  (engine snapshots: pause, sleep, the double-tap rule in the front app). Never read the buttons when no
+  small tap is armed. Landing zones (`TapZone.landingZones`) are never offered, decoded or written.
 - A continuous rule is exactly one `adjustLevel` on an edge trigger (`Rule.isWellFormed`); anything else is
   never run. The executor skips `adjustLevel`, `runRule` refuses edge rules: a level only follows a finger.
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh
