@@ -112,6 +112,8 @@
 	<string>Nie udało się zachować reguł: nazwa profilu jest nieprawidłowa.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity jest wstrzymany: dotknięcia są pokazywane i rozpoznawane, ale żadna reguła nie działa.</string>
+	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
+	<string>Dexterity potrzebuje uprawnienia Dostępność, aby naciskać klawisze jasności.</string>
 	<key>Edge slide</key>
 	<string>Przesunięcie wzdłuż krawędzi</string>
 	<key>Enter a link to open</key>

@@ -112,6 +112,8 @@
 	<string>Не вдалося зберегти правила: неприпустима назва профілю.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity на паузі: дотики показуються й розпізнаються, але жодне правило не спрацьовує.</string>
+	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
+	<string>Dexterity потрібен дозвіл «Доступність», щоб натискати клавіші яскравості.</string>
 	<key>Edge slide</key>
 	<string>Ковзання вздовж краю</string>
 	<key>Enter a link to open</key>
