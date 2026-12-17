@@ -17,7 +17,7 @@ final class LanguageModel: ObservableObject {
     @Published private(set) var restartNeeded = false
 
     private let key = AppLanguage.defaultsKey as CFString
-    private var domain: CFString { (Bundle.main.bundleIdentifier ?? "app.dexterity") as CFString }
+    private let domain = kCFPreferencesCurrentApplication
 
     init() {
         refresh()
@@ -35,7 +35,7 @@ final class LanguageModel: ObservableObject {
 
     func choose(_ newChoice: LanguageChoice) {
         let value = AppLanguage.storedValue(for: newChoice, globalLanguages: globalLanguages(),
-                                            region: Locale.current.region?.identifier)
+                                            region: Locale.autoupdatingCurrent.region?.identifier)
         // Only the app's own domain. "Same as macOS" removes our value; the global list is never written.
         CFPreferencesSetValue(key, value as CFArray?, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         CFPreferencesAppSynchronize(domain)
@@ -63,15 +63,21 @@ enum AppRestart {
         model.prepareForRestart()
         let pid = ProcessInfo.processInfo.processIdentifier
         let bundlePath = Bundle.main.bundleURL.path
+        // One helper at most, even if an earlier try did not quit.
+        if let observer { NotificationCenter.default.removeObserver(observer) }
         // Started only once quitting is certain, so a cancelled quit never leaves a helper behind.
         // `queue: nil`: runs on the posting (main) thread, before the app exits.
         observer = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: nil
         ) { _ in
-            let spec = AppRelaunch.helper(pid: pid, bundlePath: bundlePath)
+            let spec = AppRelaunch.helper(pid: pid, bundlePath: bundlePath,
+                                          bundleID: Bundle.main.bundleIdentifier ?? "app.dexterity")
             let helper = Process()
             helper.executableURL = URL(fileURLWithPath: spec.executable)
             helper.arguments = spec.arguments
+            helper.standardInput = FileHandle.nullDevice
+            helper.standardOutput = FileHandle.nullDevice
+            helper.standardError = FileHandle.nullDevice
             do {
                 try helper.run()
             } catch {
@@ -80,6 +86,9 @@ enum AppRestart {
         }
         // The engine stops on the same notification (AppModel): hidutil remaps cleared, taps closed.
         NSApp.terminate(nil)
+        // Still here: something stopped the quit. A later, ordinary Quit must not open Dexterity again.
+        if let observer { NotificationCenter.default.removeObserver(observer) }
+        observer = nil
     }
 }
 
@@ -92,11 +101,11 @@ struct LanguageSettingsSection: View {
     @State private var loss: RestartLoss?
 
     /// Work the user has not saved, found before restarting (#51). Never thrown away without a question.
-    enum RestartLoss: Equatable {
+    struct RestartLoss: Equatable {
         /// A rule in the Rules window with unsaved changes, a new rule never saved included.
-        case ruleDraft(UUID)
+        var ruleDraft: UUID?
         /// Words typed in the open Report a Problem window.
-        case reportText
+        var reportText = false
     }
 
     var body: some View {
@@ -139,8 +148,11 @@ struct LanguageSettingsSection: View {
             titleVisibility: .visible,
             presenting: loss
         ) { loss in
-            Button("Discard Changes and Restart", role: .destructive) { AppRestart.now(model: model) }
-            if case .ruleDraft(let id) = loss {
+            Button("Discard Changes and Restart", role: .destructive) {
+                // After the question's sheet is gone: AppKit may refuse to quit while one is open.
+                DispatchQueue.main.async { AppRestart.now(model: model) }
+            }
+            if let id = loss.ruleDraft {
                 Button("Show Rule") {
                     model.editor.selection = id
                     self.loss = nil
@@ -149,12 +161,16 @@ struct LanguageSettingsSection: View {
                 }
             }
         } message: { loss in
-            switch loss {
-            case .ruleDraft:
-                Text("A rule in the Rules window has unsaved changes. A restart discards them.")
-            case .reportText:
-                Text("The Report a Problem window has text you typed. A restart discards it.",
+            // Everything that would be lost, each in a sentence of its own.
+            let rule = Text("A rule in the Rules window has unsaved changes. A restart discards them.")
+            let report = Text("The Report a Problem window has text you typed. A restart discards it.",
                      comment: "Message of the question before restarting Dexterity while a problem report is being written.")
+            if loss.ruleDraft != nil && loss.reportText {
+                rule + Text(verbatim: "\n") + report
+            } else if loss.reportText {
+                report
+            } else {
+                rule
             }
         }
         // On open, on switching back to this tab and after a change in System Settings.
@@ -165,12 +181,12 @@ struct LanguageSettingsSection: View {
     }
 
     private func restart() {
-        if let id = model.editor.session.rows.first(where: { $0.state.hasUnsavedChanges })?.id {
-            loss = .ruleDraft(id)
-        } else if model.problemReport.hasTypedText {
-            loss = .reportText
-        } else {
+        let found = RestartLoss(ruleDraft: model.editor.session.rows.first(where: { $0.state.hasUnsavedChanges })?.id,
+                                reportText: model.problemReport.hasTypedText)
+        if found == RestartLoss() {
             AppRestart.now(model: model)
+        } else {
+            loss = found
         }
     }
 }

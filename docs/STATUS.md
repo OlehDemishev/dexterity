@@ -5,7 +5,7 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- v0.1.0-beta.28 is published; next the plan of Step 2
+- #51: language picker and Russian, merged and going into the third beta; then the plan of Step 2
 
 **Next:**
 - #39 Remaining hardening from the security audit
@@ -19,6 +19,16 @@
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Language picker and Russian (#51, branch `feat/language-picker-russian`)
+
+Done: Settings → General → Language: "Same as macOS" and seven languages, the same setting as the per-app language in System
+Settings; Restart Dexterity asks first when a rule or a problem report has unsaved text. Russian is the sixth translation, with
+macOS's own terms. ADR-0013 amended.
+Checked: check.sh, CI; Gemini's review: a cancelled restart no longer reopens the app at a later Quit, a moved app is found by its
+bundle id, unsaved rule and report text are both named in the question, about 25 Russian texts reworded. Its other macOS terms
+were not taken: System Settings itself uses the ones in the catalog.
+Left: System Settings showing the choice made in Dexterity (look by hand).
 
 ## 2026-12-17 — Second public beta, v0.1.0-beta.28 (branch `docs/status-beta-28`)
 

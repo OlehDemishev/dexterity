@@ -41,7 +41,8 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertEqual(AppLanguage.choice(stored: ["en-GB"]), .language("en"))
         // A language Dexterity does not have: the first one it has, as macOS would.
         XCTAssertEqual(AppLanguage.choice(stored: ["pt-BR", "fr-FR"]), .language("fr"))
-        XCTAssertEqual(AppLanguage.choice(stored: ["pt-BR", "zh-Hans-CN"]), .system)
+        XCTAssertEqual(AppLanguage.choice(stored: ["pt-BR", "zh-Hans-CN"]), .language("en"),
+                       "the app's own list hides the Mac's, so the app is in English and the picker says so")
     }
 
     func testStoredValueHasTheShapeSystemSettingsWrites() {
@@ -87,10 +88,10 @@ final class AppLanguageTests: XCTestCase {
     // MARK: - Relaunch helper
 
     func testRelaunchHelperPassesValuesAsArguments() {
-        let helper = AppRelaunch.helper(pid: 42, bundlePath: "/Apps/Dex \"x\"; rm -rf ~.app")
+        let helper = AppRelaunch.helper(pid: 42, bundlePath: "/Apps/Dex \"x\"; rm -rf ~.app", bundleID: "app.x")
         XCTAssertEqual(helper.executable, "/bin/sh")
         XCTAssertEqual(helper.arguments.first, "-c")
-        XCTAssertEqual(Array(helper.arguments.suffix(3)), ["42", "/Apps/Dex \"x\"; rm -rf ~.app", "/usr/bin/open"])
+        XCTAssertEqual(Array(helper.arguments.suffix(4)), ["42", "/Apps/Dex \"x\"; rm -rf ~.app", "/usr/bin/open", "app.x"])
         XCTAssertFalse(helper.arguments[1].contains("Dex"), "the path is never part of the script")
     }
 
@@ -109,9 +110,10 @@ final class AppLanguageTests: XCTestCase {
         old.executableURL = URL(fileURLWithPath: "/bin/sleep")
         old.arguments = ["30"]
         try old.run()
+        defer { if old.isRunning { old.terminate() } }
 
         let bundle = "/Applications/Some Folder/Dexterity.app"
-        let spec = AppRelaunch.helper(pid: old.processIdentifier, bundlePath: bundle, opener: opener.path)
+        let spec = AppRelaunch.helper(pid: old.processIdentifier, bundlePath: bundle, bundleID: "app.x", opener: opener.path)
         let helper = Process()
         helper.executableURL = URL(fileURLWithPath: spec.executable)
         helper.arguments = spec.arguments
@@ -126,5 +128,30 @@ final class AppLanguageTests: XCTestCase {
         helper.waitUntilExit()
         XCTAssertEqual(helper.terminationStatus, 0)
         XCTAssertEqual(try String(contentsOf: log, encoding: .utf8), bundle + "\n", "opened once, the same path")
+    }
+
+    /// `open` fails because the bundle is no longer where it was: the app is opened by its bundle id.
+    func testRelaunchHelperFindsAMovedAppByItsBundleID() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("relaunch-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let log = folder.appendingPathComponent("opened.txt")
+        let opener = folder.appendingPathComponent("open.sh")
+        try "#!/bin/sh\necho \"$*\" >> \"\(log.path)\"\n[ \"$1\" = -b ]\n".write(to: opener, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: opener.path)
+        let old = Process()
+        old.executableURL = URL(fileURLWithPath: "/usr/bin/true")
+        try old.run()
+        old.waitUntilExit()
+
+        let moved = folder.appendingPathComponent("Moved.app").path
+        let spec = AppRelaunch.helper(pid: old.processIdentifier, bundlePath: moved, bundleID: "app.x", opener: opener.path)
+        let helper = Process()
+        helper.executableURL = URL(fileURLWithPath: spec.executable)
+        helper.arguments = spec.arguments
+        try helper.run()
+        helper.waitUntilExit()
+        XCTAssertEqual(helper.terminationStatus, 0)
+        XCTAssertEqual(try String(contentsOf: log, encoding: .utf8), "\(moved)\n-b app.x\n")
     }
 }

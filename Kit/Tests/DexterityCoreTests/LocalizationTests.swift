@@ -344,7 +344,7 @@ final class LocalizedTextTests: XCTestCase {
             "uk": "macOS використовує цей жест для функції «Mission Control». Відбувається і те, і те: відкривається Mission Control, і спрацьовує це правило.",
             "pl": "macOS używa tego gestu do funkcji „Mission Control”. Stanie się jedno i drugie: otworzy się Mission Control, a ta reguła zadziała.",
             "es": "macOS usa este gesto para «Mission Control». Ocurren ambas cosas: se abre Mission Control, y se ejecuta esta regla.",
-            "ru": "macOS использует этот жест для функции «Mission Control». Произойдет и то, и другое: откроется Mission Control, и сработает это правило."
+            "ru": "Этот жест уже использует macOS: «Mission Control». Произойдет и то, и другое: откроется Mission Control, и сработает это правило."
         ]
         for (language, text) in expected {
             XCTAssertEqual(Loc.$override.withValue(language) { warning.message }, text, language)

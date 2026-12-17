@@ -49,13 +49,13 @@ public enum AppLanguage {
 
     /// The choice that the app's own `AppleLanguages` value means: nil or empty is "Same as macOS";
     /// otherwise the first entry Dexterity has a translation for, whatever its region ("de-DE" is German).
-    /// A list of languages Dexterity does not have (someone wrote "pt-BR") is "Same as macOS" too: macOS
-    /// then falls back the same way.
+    /// A list with none of Dexterity's languages (someone wrote only "pt-BR") is English: the app's list
+    /// hides the Mac's, so that is what the app shows, and "Same as macOS" can then be chosen to remove it.
     public static func choice(stored: [String]?) -> LanguageChoice {
         for identifier in stored ?? [] {
             if let code = languageCode(identifier), Loc.languages.contains(code) { return .language(code) }
         }
-        return .system
+        return stored?.isEmpty == false ? .language("en") : .system
     }
 
     /// What to write into the app's domain for `choice`: nil means remove the key ("Same as macOS").
@@ -90,15 +90,17 @@ public enum AppLanguage {
 /// The app quits the normal way (`NSApp.terminate`: the engine stops, hidutil remaps are cleared, files are
 /// saved). Only once termination is certain (`willTerminate`) it starts this small helper, which waits until
 /// the old process has exited and then opens the same app bundle again. `open` without `-n` never starts
-/// a second copy, and the bundle is the same file in the same place, so macOS keeps its Accessibility and
-/// Input Monitoring grants. If the old process does not exit within the time limit, nothing is opened.
+/// a second copy. macOS can refuse for a moment while it still clears up the old process, so a failed `open`
+/// is tried again; if the path is gone (the app was moved, or ran from a temporary place macOS gives apps
+/// opened in Downloads), the app is looked up by its bundle id. The bundle is the same file in the same
+/// place, so macOS keeps its Accessibility and Input Monitoring grants. If the old process does not exit within the time limit, nothing is opened.
 public enum AppRelaunch {
     /// How long the helper waits for the old process, in tenths of a second (30 s).
     public static let waitLimit = 300
 
     /// The helper's executable and arguments. The process id and the bundle path are passed as arguments,
     /// never pasted into the script, so a path with quotes or spaces cannot change what runs.
-    public static func helper(pid: Int32, bundlePath: String, opener: String = "/usr/bin/open") -> (executable: String, arguments: [String]) {
+    public static func helper(pid: Int32, bundlePath: String, bundleID: String, opener: String = "/usr/bin/open") -> (executable: String, arguments: [String]) {
         let script = """
         pid="$1"; app="$2"; opener="$3"; i=0
         while kill -0 "$pid" 2>/dev/null; do
@@ -106,8 +108,13 @@ public enum AppRelaunch {
           if [ "$i" -gt \(waitLimit) ]; then exit 1; fi
           sleep 0.1
         done
-        exec "$opener" "$app"
+        for i in 1 2 3 4 5; do
+          "$opener" "$app" && exit 0
+          [ -e "$app" ] || break
+          sleep 0.5
+        done
+        exec "$opener" -b "$4"
         """
-        return ("/bin/sh", ["-c", script, "dexterity-relaunch", String(pid), bundlePath, opener])
+        return ("/bin/sh", ["-c", script, "dexterity-relaunch", String(pid), bundlePath, opener, bundleID])
     }
 }

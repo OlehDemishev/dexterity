@@ -11,9 +11,9 @@
 	<key>%1$@: %2$@</key>
 	<string>%1$@: %2$@</string>
 	<key>%1$@: %2$@. It could not be moved to backups/, so it was left as it is and is not saved over.</key>
-	<string>%1$@: %2$@. Не удалось переместить его в backups/, поэтому он оставлен как есть и не перезаписывается.</string>
+	<string>%1$@: %2$@. Не удалось переместить файл в backups/, поэтому он оставлен как есть и не будет перезаписан.</string>
 	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
-	<string>%1$@: %2$@. Перемещено в backups/%3$@.</string>
+	<string>%1$@: %2$@. Файл перемещен в backups/%3$@.</string>
 	<key>%@ copy</key>
 	<string>%@ копия</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
@@ -29,9 +29,9 @@
 	<key>Any app except</key>
 	<string>Любое приложение, кроме</string>
 	<key>App Exposé</key>
-	<string>App Exposé</string>
+	<string>Функция Exposé</string>
 	<key>App Exposé shows the app's windows</key>
-	<string>App Exposé покажет окна приложения</string>
+	<string>функция Exposé покажет окна приложения</string>
 	<key>Apps</key>
 	<string>Приложения</string>
 	<key>Apps (Launchpad)</key>
@@ -89,7 +89,7 @@
 	<key>Lock screen</key>
 	<string>Заблокировать экран</string>
 	<key>Look up</key>
-	<string>Поиск</string>
+	<string>Поиск и детекторы данных</string>
 	<key>Maximize</key>
 	<string>Развернуть</string>
 	<key>Maximize window</key>
@@ -111,7 +111,7 @@
 	<key>No such rule</key>
 	<string>Такого правила нет</string>
 	<key>Only finished releases.</key>
-	<string>Только готовые выпуски.</string>
+	<string>Только стабильные выпуски.</string>
 	<key>Only in</key>
 	<string>Только в</string>
 	<key>Open %@</key>
@@ -177,11 +177,11 @@
 	<key>Tap</key>
 	<string>Касание</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
-	<string>Этого правила больше нет в файле правил в показанном виде, поэтому ничего не удалено. Проверьте список и попробуйте еще раз.</string>
+	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте еще раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>Это был жест. Запишите сочетание клавиш, которое нужно нажать.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
-	<string>Файл больше %lld МБ — это предел, который читает Dexterity</string>
+	<string>Файл больше %lld МБ, а файлы большего размера Dexterity не читает</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте еще раз.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
@@ -257,7 +257,7 @@
 	<key>close exit front</key>
 	<string>закрыть выйти выход активное переднее</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
-	<string>config.json: activeProfile — недопустимое имя профиля, поэтому используются правила «%1$@». Имя не может быть пустым, начинаться или заканчиваться пробелом, содержать /, \ или :, начинаться с точки; наибольшая длина — %2$lld Б.</string>
+	<string>config.json: activeProfile — недопустимое имя профиля, поэтому используются правила «%1$@». Имя не может быть пустым, начинаться с пробела или точки, заканчиваться пробелом или содержать /, \ или :; максимальная длина — %2$lld Б.</string>
 	<key>delay pause seconds</key>
 	<string>задержка пауза секунды ждать</string>
 	<key>down</key>
@@ -287,7 +287,7 @@
 	<key>macOS right-clicks</key>
 	<string>macOS выполнит вспомогательное нажатие</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
-	<string>macOS использует этот жест для функции «%1$@». Произойдет и то, и другое: %2$@, и сработает это правило.</string>
+	<string>Этот жест уже использует macOS: «%1$@». Произойдет и то, и другое: %2$@, и сработает это правило.</string>
 	<key>missing</key>
 	<string>отсутствует</string>
 	<key>missing value</key>
@@ -325,13 +325,13 @@
 	<key>url web website browser</key>
 	<string>url веб сайт браузер</string>
 	<key>windows move aside to show the desktop</key>
-	<string>окна раздвинутся и покажут рабочий стол</string>
+	<string>окна раздвинутся и покажут Рабочий стол</string>
 	<key>zoom in spread</key>
 	<string>увеличить развести</string>
 	<key>zoom out squeeze</key>
 	<string>уменьшить свести щипок</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
-	<string>У правила «%@» тот же триггер в тех же приложениях. Сработает только одно из них.</string>
+	<string>У правила «%@» тот же триггер в тех же приложениях. Сработает только одно из этих правил.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>
 	<string>«%@» — не полная ссылка вида https://example.com</string>
 	<key>…</key>

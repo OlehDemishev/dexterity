@@ -76,7 +76,7 @@ and do not find it. This replaces "No language picker in Dexterity" above; every
   change in System Settings or of the Mac's language), the section says so and offers "Restart Dexterity";
   the user may do it later. The restart quits the normal way (`NSApp.terminate`: engine stopped, hidutil
   remaps cleared, files saved); only on `willTerminate` a small `/bin/sh` helper starts, waits up to 30 s
-  for the old process to exit, then runs `open` on the same bundle path (`AppRelaunch`), which starts one
+  for the old process to exit, then runs `open` on the same bundle path (`AppRelaunch`; by bundle id if the app was moved meanwhile), which starts one
   copy, from the same place, with the same signature, so TCC grants (Accessibility) stay. Nothing unsaved
   is lost silently: if a rule in the Rules window has unsaved changes (a new, never saved rule included),
   or the Report a Problem window holds typed text, the restart asks first (discard and restart, show the

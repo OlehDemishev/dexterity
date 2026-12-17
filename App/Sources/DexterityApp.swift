@@ -3,8 +3,8 @@ import DexterityCore
 
 @main
 struct DexterityApp: App {
-    // Every scene formats numbers and lists in the app's language (`Loc.locale`), not the system's: on a
-    // Russian Mac Dexterity runs in English and must not write "0,25" or "A и B" into English text.
+    // Every scene formats numbers and lists in the app's language (`Loc.locale`), not the system's: on an
+    // Italian Mac Dexterity runs in English and must not write "0,25" or "A e B" into English text.
     @StateObject private var model = AppModel()
     @StateObject private var updater = UpdaterModel()
     @StateObject private var language = LanguageModel()
