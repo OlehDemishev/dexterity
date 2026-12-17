@@ -1,5 +1,4 @@
 import Foundation
-import Security
 import DexterityCore
 
 /// Runs `hidutil property --set <json>`. `SystemHIDUtil` is the real one; tests pass a fake, so they never
@@ -10,9 +9,19 @@ protocol HIDUtilRunning: AnyObject {
 }
 
 final class SystemHIDUtil: HIDUtilRunning {
+    /// How long a hidutil that timed out gets to end after SIGTERM, and again after SIGKILL.
+    static let killGrace: TimeInterval = 1
+
+    private let executableURL: URL
+
+    /// Tests pass a script of their own; nothing else changes the path.
+    init(executableURL: URL = URL(fileURLWithPath: "/usr/bin/hidutil")) {
+        self.executableURL = executableURL
+    }
+
     func set(_ json: String, timeout: TimeInterval) -> Bool {
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/hidutil")
+        process.executableURL = executableURL
         process.arguments = ["property", "--set", json]
         process.standardOutput = FileHandle.nullDevice
         do {
@@ -21,12 +30,16 @@ final class SystemHIDUtil: HIDUtilRunning {
             dexLog("Dexterity: hidutil failed: \(error)")
             return false
         }
-        let deadline = Date().addingTimeInterval(timeout)
-        while process.isRunning && Date() < deadline {
-            Thread.sleep(forTimeInterval: 0.01)
-        }
-        if process.isRunning {
-            dexLog("Dexterity: hidutil did not finish within \(timeout) s")
+        // DispatchTime is monotonic: a clock change cannot cut the wait short or stretch it.
+        guard Self.waitForExit(process, upTo: timeout) else {
+            // A hidutil left running could set its mapping after a later run, with no marker to match.
+            // End it before the next run starts.
+            dexLog("Dexterity: hidutil did not finish within \(timeout) s; stopping it")
+            process.terminate()
+            if !Self.waitForExit(process, upTo: Self.killGrace) {
+                kill(process.processIdentifier, SIGKILL)
+                _ = Self.waitForExit(process, upTo: Self.killGrace)
+            }
             return false
         }
         if process.terminationStatus != 0 {
@@ -35,38 +48,42 @@ final class SystemHIDUtil: HIDUtilRunning {
         }
         return true
     }
+
+    private static func waitForExit(_ process: Process, upTo seconds: TimeInterval) -> Bool {
+        let deadline = DispatchTime.now() + seconds
+        while process.isRunning && DispatchTime.now() < deadline {
+            Thread.sleep(forTimeInterval: 0.01)
+        }
+        return !process.isRunning
+    }
 }
 
-/// One login session on one boot of the Mac. `hidutil` remaps end with it (they are reset on logout and
-/// restart), so a marker from another session says nothing about the remaps that are on now.
-struct LoginSession: Codable, Equatable {
-    /// When the Mac started, in microseconds since 1970 (`kern.boottime`).
-    var bootTime: Int64
-    /// The audit session of this login (`SessionGetInfo`): a new one on every login.
-    var auditSession: UInt32
-
+/// This boot of the Mac. hidutil remaps apply to every user and last until the Mac restarts (or the keyboard
+/// service is removed), not only until logout (Apple TN2450). So a marker from another boot says nothing
+/// about the remaps that are on now.
+enum BootSession {
+    /// `kern.bootsessionuuid`: made once per boot, unchanged by clock changes (unlike `kern.boottime`).
     /// nil if the system does not say.
-    static func current() -> LoginSession? {
-        var boot = timeval()
-        var size = MemoryLayout<timeval>.size
-        var mib: [Int32] = [CTL_KERN, KERN_BOOTTIME]
-        guard sysctl(&mib, 2, &boot, &size, nil, 0) == 0 else { return nil }
-        var session = SecuritySessionId()
-        var attributes = SessionAttributeBits()
-        guard SessionGetInfo(callerSecuritySession, &session, &attributes) == errSecSuccess else { return nil }
-        return LoginSession(bootTime: Int64(boot.tv_sec) * 1_000_000 + Int64(boot.tv_usec), auditSession: session)
+    static func current() -> String? {
+        var size = 0
+        guard sysctlbyname("kern.bootsessionuuid", nil, &size, nil, 0) == 0, size > 0 else { return nil }
+        var buffer = [CChar](repeating: 0, count: size)
+        guard sysctlbyname("kern.bootsessionuuid", &buffer, &size, nil, 0) == 0 else { return nil }
+        let uuid = String(cString: buffer)
+        return uuid.isEmpty ? nil : uuid
     }
 }
 
 /// Applies and clears simple remaps through `hidutil` (ADR-0008) and makes sure a crash cannot leave them on
 /// (security audit D5).
 ///
-/// hidutil remaps outlive the app: after a crash or `kill -9` they stay on until logout. So a marker file is
-/// written before remaps are applied and removed only after clearing them succeeded. On the next start, a
-/// marker from the same login session means Dexterity's remaps may still be on, and they are cleared before
-/// any module starts (the keyboard module then applies the configured ones, if any). A marker from another
-/// session is only removed: those remaps ended with it, and clearing now could remove remaps someone else set
-/// since. Without a marker hidutil is never run at start, so remaps the user set outside Dexterity stay.
+/// hidutil remaps outlive the app: after a crash or `kill -9` they stay on until the Mac restarts, also across
+/// logout. So a marker file is written before remaps are applied and removed only after clearing them
+/// succeeded. On the next start, a marker from this boot (or one whose boot cannot be told) means Dexterity's
+/// remaps may still be on, and they are cleared before any module starts (the keyboard module then applies
+/// the configured ones, if any). A marker from another boot is only removed: a restart ended those remaps,
+/// and clearing now could remove remaps someone else set since. Without a marker, and without having applied
+/// any itself, Dexterity never runs hidutil to clear, so remaps the user set outside Dexterity stay.
 ///
 /// Threads: call from the main thread. hidutil and the marker run in order on a serial queue of their own,
 /// so neither the main thread nor the input thread ever waits for them; only `waitUntilIdle` (Quit) waits.
@@ -79,13 +96,15 @@ final class HIDRemapController {
 
     let markerURL: URL
     private let hidutil: HIDUtilRunning
-    private let currentSession: () -> LoginSession?
+    private let currentBoot: () -> String?
     private let queue = DispatchQueue(label: "app.dexterity.hidutil", qos: .userInitiated)
+    /// On the queue only: this run wrote the marker and ran hidutil to apply, and has not cleared since.
+    private var applied = false
 
-    init(markerURL: URL, hidutil: HIDUtilRunning, currentSession: @escaping () -> LoginSession?) {
+    init(markerURL: URL, hidutil: HIDUtilRunning, currentBoot: @escaping () -> String?) {
         self.markerURL = markerURL
         self.hidutil = hidutil
-        self.currentSession = currentSession
+        self.currentBoot = currentBoot
     }
 
     /// The remaps in the keyboard module's option "hidRemaps" (a JSON array of HIDKeyRemap); empty if there
@@ -103,15 +122,21 @@ final class HIDRemapController {
         let json = HIDKeyRemap.hidutilJSON(remaps)
         queue.async { [self] in
             guard writeMarker() else { return }
+            // Set before hidutil runs: even a failed or timed-out run may have changed the mapping.
+            applied = true
             if !hidutil.set(json, timeout: Self.runTimeout) {
                 dexLog("Dexterity: could not apply the key remaps")
             }
         }
     }
 
-    /// Clears every hidutil remap; the marker goes only once that succeeded.
+    /// Clears every hidutil remap, but only if this run applied some or a marker says an earlier one did:
+    /// otherwise the remaps that are on are someone else's. The marker goes only once clearing succeeded.
     func clear() {
-        queue.async { [self] in clearNow() }
+        queue.async { [self] in
+            guard applied || FileManager.default.fileExists(atPath: markerURL.path) else { return }
+            clearNow()
+        }
     }
 
     /// Call once at start, before the modules start: clears remaps an earlier run left on (crash, kill,
@@ -119,12 +144,12 @@ final class HIDRemapController {
     func clearLeftovers() {
         queue.async { [self] in
             guard FileManager.default.fileExists(atPath: markerURL.path) else { return }
-            if let marked = readMarker(), let now = currentSession(), marked != now {
-                // That session's remaps ended with it.
+            if let marked = readMarker(), let now = currentBoot(), marked != now {
+                // A restart ended those remaps.
                 removeMarker()
                 return
             }
-            // Same session, or it cannot be told: clearing is harmless if they are already gone.
+            // This boot (also after a logout), or it cannot be told: clearing is harmless if they are gone.
             clearNow()
         }
     }
@@ -141,6 +166,7 @@ final class HIDRemapController {
 
     private func clearNow() {
         if hidutil.set(HIDKeyRemap.hidutilJSON([]), timeout: Self.runTimeout) {
+            applied = false
             removeMarker()
         } else {
             dexLog("Dexterity: could not clear the key remaps; trying again at the next start")
@@ -149,17 +175,17 @@ final class HIDRemapController {
 
     private struct Marker: Encodable {
         let note = "Dexterity applied key remaps with hidutil. If Dexterity does not clear them, it does at its next start."
-        var session: LoginSession?
+        var bootSessionUUID: String?
     }
 
-    /// Reads only the session, so the note's text can change.
-    private struct MarkerSession: Decodable {
-        var session: LoginSession?
+    /// Reads only the boot, so the note's text can change.
+    private struct MarkerBoot: Decodable {
+        var bootSessionUUID: String?
     }
 
     private func writeMarker() -> Bool {
         do {
-            let data = try JSONEncoder().encode(Marker(session: currentSession()))
+            let data = try JSONEncoder().encode(Marker(bootSessionUUID: currentBoot()))
             try data.write(to: markerURL, options: .atomic)
             return true
         } catch {
@@ -168,12 +194,12 @@ final class HIDRemapController {
         }
     }
 
-    /// nil if the marker cannot be read or names no session. Our own small file; read at most 64 KB.
-    private func readMarker() -> LoginSession? {
+    /// nil if the marker cannot be read or names no boot. Our own small file; read at most 64 KB.
+    private func readMarker() -> String? {
         guard let handle = try? FileHandle(forReadingFrom: markerURL) else { return nil }
         defer { try? handle.close() }
         guard let data = try? handle.read(upToCount: 64 * 1024) else { return nil }
-        return (try? JSONDecoder().decode(MarkerSession.self, from: data))?.session
+        return (try? JSONDecoder().decode(MarkerBoot.self, from: data))?.bootSessionUUID
     }
 
     private func removeMarker() {

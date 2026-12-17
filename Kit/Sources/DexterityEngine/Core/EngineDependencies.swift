@@ -31,8 +31,8 @@ struct EngineDependencies {
     /// Runs hidutil for key remaps (ADR-0008). The default never runs it and reports failure, so a test
     /// cannot change the Mac's key mapping by accident; `live` runs the real one.
     var hidutil: HIDUtilRunning = NoHIDUtil()
-    /// This login session, to tell whether a remap marker is from an earlier one (security audit D5).
-    var loginSession: () -> LoginSession? = LoginSession.current
+    /// This boot of the Mac, to tell whether a remap marker is from an earlier one (security audit D5).
+    var bootSession: () -> String? = BootSession.current
 
     static let live = EngineDependencies(
         makeModules: { [TrackpadModule(), KeyboardModule(), WindowsModule()] },

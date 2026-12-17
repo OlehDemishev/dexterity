@@ -187,6 +187,8 @@ public final class ConfigFolderStore {
 
     private func read<T: Codable>(_ url: URL, default fallback: T) -> T {
         guard FileManager.default.fileExists(atPath: url.path) else {
+            // Gone (the user removed it, or a link that leads nowhere): nothing is left to protect.
+            keptAsIs.remove(url)
             write(fallback, to: url)
             return fallback
         }
@@ -221,15 +223,27 @@ public final class ConfigFolderStore {
     }
 
     /// Moves a file that cannot be read to backups/broken-…, where pruning never removes it. nil if it
-    /// could not be moved.
+    /// could not be moved. Never onto another file: config.json and rules/config.json, or two moves within
+    /// the same millisecond, get "-2", "-3", … instead.
     private func moveAside(_ url: URL) -> URL? {
-        let broken = backupsDirectory.appendingPathComponent("broken-\(timestamp())-\(url.lastPathComponent)")
-        do {
-            try FileManager.default.moveItem(at: url, to: broken)
-            return broken
-        } catch {
-            return nil
+        let fm = FileManager.default
+        let stamp = timestamp()
+        let name = url.lastPathComponent
+        for attempt in 1...100 {
+            let suffix = attempt == 1 ? "" : "-\(attempt)"
+            let broken = backupsDirectory.appendingPathComponent("broken-\(stamp)\(suffix)-\(name)")
+            // Checked without following links, so a dangling link in the way counts too.
+            if (try? fm.attributesOfItem(atPath: broken.path)) != nil { continue }
+            do {
+                try fm.moveItem(at: url, to: broken)
+                return broken
+            } catch CocoaError.fileWriteFileExists {
+                continue // taken in between
+            } catch {
+                return nil
+            }
         }
+        return nil
     }
 
     struct FileTooLarge: LocalizedError {

@@ -9,7 +9,16 @@ let syntheticEventMarker: Int64 = 0x4445_5854 // "DEXT"
 ///
 /// Known limit: while Secure Input is on (password fields, Terminal "Secure Keyboard Entry") macOS
 /// hides keys from every event tap. Simple remaps therefore go through hidutil, which still works.
-final class KeyEventTap {
+/// What `KeyboardModule` needs from a key tap. Tests pass a fake.
+protocol KeyTapping: AnyObject {
+    var onKey: ((KeyCombo) -> Bool)? { get set }
+    var isRunning: Bool { get }
+    /// Call on the thread that owns `runLoop`.
+    func start(on runLoop: CFRunLoop) -> Bool
+    func stop()
+}
+
+final class KeyEventTap: KeyTapping {
     /// Return true if the combo was handled and must be swallowed. Called on the input thread; be fast.
     var onKey: ((KeyCombo) -> Bool)?
 

@@ -108,7 +108,7 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
   Never write the user's system settings.
 - Secure Input hides keys from event taps; simple remaps use hidutil, which still works. hidutil remaps
   outlive the app: apply and clear them only through `context.hidRemaps` (`HIDRemapController`), never
-  with `Process` directly, or a crash leaves them on until logout. Tests use `FakeHIDUtil`; the default
+  with `Process` directly, or a crash leaves them on until the Mac restarts. Tests use `FakeHIDUtil`; the default
   `EngineDependencies.hidutil` never runs it.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).

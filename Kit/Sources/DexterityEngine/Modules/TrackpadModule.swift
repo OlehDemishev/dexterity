@@ -118,15 +118,23 @@ final class KeyboardModule: KeyTapModule {
     let requiredPermissions: [Permission] = [.accessibility]
     private(set) var isRunning = false
 
-    private let tap = KeyEventTap()
+    private let tap: KeyTapping
+    /// nil: the real permissions (`missingPermissions`).
+    private let permissionsGranted: (() -> Bool)?
     private var context: ModuleContext?
     private var appliedRemaps = false
 
     var tapActive: Bool { tap.isRunning }
 
+    /// Tests pass a fake tap and permission, so they never install an event tap.
+    init(tap: KeyTapping = KeyEventTap(), permissionsGranted: (() -> Bool)? = nil) {
+        self.tap = tap
+        self.permissionsGranted = permissionsGranted
+    }
+
     func start(context: ModuleContext) -> Bool {
         self.context = context
-        guard missingPermissions.isEmpty else { return false }
+        guard permissionsGranted?() ?? missingPermissions.isEmpty else { return false }
         tap.onKey = { [weak self] combo in
             // Unmatched keys are never reported or logged: Dexterity is not a key logger (ADR-0015).
             self?.context?.fire(.keyboardShortcut(combo: combo), reportUnmatched: false) ?? false

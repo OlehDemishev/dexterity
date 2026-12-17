@@ -176,6 +176,38 @@ final class ConfigFileSizeTests: XCTestCase {
         XCTAssertTrue(store.save(rules))
     }
 
+    func testAKeptFileTheUserRemovedIsSavedAgain() throws {
+        let original = store.ruleFileURL("default")
+        try writeBigFile(original, size: cap + 1, start: #"{"rules": []}"#)
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: store.backupsDirectory.path)
+        store.beginLoad()
+        let rules = store.loadRules(profile: "default")
+        XCTAssertFalse(store.save(rules))
+
+        // The user deals with it: the file is gone, backups/ is still read-only.
+        try fm.removeItem(at: original)
+        store.beginLoad()
+        _ = store.loadRules(profile: "default")
+        XCTAssertTrue(fm.fileExists(atPath: original.path), "the defaults are written again")
+        XCTAssertTrue(store.save(rules), "nothing left to protect")
+    }
+
+    func testMovedAsideFilesNeverOverwriteEachOther() throws {
+        // config.json and rules/config.json share a name, and the clock stands still: same timestamp.
+        try writeBigFile(store.configURL, size: cap + 1)
+        try writeBigFile(store.ruleFileURL("config"), size: cap + 2, start: #"{"rules": []}"#)
+        try writeText("{ broken", to: store.modulesDirectory.appendingPathComponent("config.json"))
+        store.beginLoad()
+        _ = store.loadSettings()
+        _ = store.loadRules(profile: "config")
+        _ = store.loadModuleSettings(id: "config")
+        XCTAssertEqual(store.errors.count, 3)
+        XCTAssertTrue(store.errors.allSatisfy { $0.contains("Moved to backups/broken-") }, "\(store.errors)")
+        let moved = try brokenBackups()
+        XCTAssertEqual(Set(moved.map(\.lastPathComponent)).count, 3)
+        XCTAssertEqual(Set(moved.compactMap(size)), [cap + 1, cap + 2, 8])
+    }
+
     func testABrokenFileThatCannotBeMovedAsideIsNotSavedOverEither() throws {
         // The same rule for every unreadable file, not only too large ones.
         let broken = "{ this is not json"

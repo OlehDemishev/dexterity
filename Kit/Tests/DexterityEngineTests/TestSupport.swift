@@ -124,29 +124,8 @@ final class FakeTrackpadModule: FakeModule, TouchSourceModule {
 
 final class FakeKeyboardModule: FakeModule, KeyTapModule {
     var tapActive = true
-    /// Apply and clear the configured hidutil remaps as `KeyboardModule` does (security audit D5).
-    var handlesRemaps = false
-    private var appliedRemaps = false
 
     init() { super.init(id: "keyboard") }
-
-    override func start(context: ModuleContext) -> Bool {
-        let started = super.start(context: context)
-        let remaps = HIDRemapController.configuredRemaps(context.settings)
-        if handlesRemaps && !remaps.isEmpty {
-            context.hidRemaps.apply(remaps)
-            appliedRemaps = true
-        }
-        return started
-    }
-
-    override func stop() {
-        if appliedRemaps {
-            context?.hidRemaps.clear()
-            appliedRemaps = false
-        }
-        super.stop()
-    }
 }
 
 /// The Accessibility permission as the fake engine sees it.
@@ -222,13 +201,16 @@ final class EngineHarness {
         root: URL? = nil,
         triggerRecordingTimeout: TimeInterval = TriggerRecording.defaultTimeout,
         hidutil: HIDUtilRunning = NoHIDUtil(),
-        loginSession: @escaping () -> LoginSession? = { nil }
+        bootSession: @escaping () -> String? = { nil },
+        /// Used instead of the fake keyboard module, e.g. the real `KeyboardModule` with a fake tap.
+        keyboardModule: DexterityModule? = nil
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
         store = makeStore(root: self.root, clock: clock)
         permissions = FakePermissions(trusted: accessibilityTrusted)
-        let modules: [DexterityModule] = withTouchModule ? [trackpad, keyboard, windows] : [keyboard, windows]
+        let keyboardModule = keyboardModule ?? keyboard
+        let modules: [DexterityModule] = withTouchModule ? [trackpad, keyboardModule, windows] : [keyboardModule, windows]
         let handler = self.handler
         let permissions = self.permissions
         let systemPreferences = self.systemPreferences
@@ -242,7 +224,7 @@ final class EngineHarness {
             triggerRecordingTimeout: triggerRecordingTimeout,
             systemPreferences: systemPreferences,
             hidutil: hidutil,
-            loginSession: loginSession
+            bootSession: bootSession
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

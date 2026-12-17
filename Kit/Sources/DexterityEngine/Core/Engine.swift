@@ -67,7 +67,7 @@ public final class Engine {
         self.store = store
         self.dependencies = dependencies
         self.hidRemaps = HIDRemapController(
-            markerURL: store.hidRemapMarkerURL, hidutil: dependencies.hidutil, currentSession: dependencies.loginSession
+            markerURL: store.hidRemapMarkerURL, hidutil: dependencies.hidutil, currentBoot: dependencies.bootSession
         )
         self.modules = dependencies.makeModules()
         self.loginItem = dependencies.loginItem
