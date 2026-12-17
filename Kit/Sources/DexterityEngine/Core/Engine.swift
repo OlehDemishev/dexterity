@@ -48,8 +48,11 @@ public final class Engine {
     let touchFeed: TouchVisualizerFeed
     /// The window asked for it.
     private var touchVisualizerWanted = false
-    /// The display or the Mac sleeps, or another user is in front: the visualizer waits.
-    private var asleep = false
+    /// The visualizer waits while any of these holds (each has its own end: a Mac that wakes with its
+    /// screens off, or screens that wake while another user is in front, still wait).
+    private var systemAsleep = false
+    private var screensAsleep = false
+    private var sessionInactive = false
     /// The trackpad module holds the feed now.
     private(set) var touchVisualizerActive = false
     /// Why the last gesture only the check recognized has no rule, by session: worked out once.
@@ -136,22 +139,26 @@ public final class Engine {
             self?.trackpad?.restartDevices()
         }
         // A slide never outlives the screen or the session: sleep, display sleep, a switch to another user.
+        // The touch visualizer stops reading too, until that same condition ends (#54).
         let center = NSWorkspace.shared.notificationCenter
-        sleepObservers = [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
-                          NSWorkspace.sessionDidResignActiveNotification].map { name in
-            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                self?.slider.endAll()
-                // The touch visualizer stops reading too, until the Mac wakes (#54).
-                self?.asleep = true
-                self?.updateTouchVisualizer()
-            }
-        }
-        sleepObservers += [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification,
-                           NSWorkspace.sessionDidBecomeActiveNotification].map { name in
-            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                self?.asleep = false
-                self?.updateTouchVisualizer()
-            }
+        let conditions: [(start: Notification.Name, end: Notification.Name, set: (Engine, Bool) -> Void)] = [
+            (NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification, { $0.systemAsleep = $1 }),
+            (NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification, { $0.screensAsleep = $1 }),
+            (NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.sessionDidBecomeActiveNotification,
+             { $0.sessionInactive = $1 })
+        ]
+        for condition in conditions {
+            sleepObservers.append(center.addObserver(forName: condition.start, object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                self.slider.endAll()
+                condition.set(self, true)
+                self.updateTouchVisualizer()
+            })
+            sleepObservers.append(center.addObserver(forName: condition.end, object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                condition.set(self, false)
+                self.updateTouchVisualizer()
+            })
         }
         if !dependencies.isAccessibilityTrusted() {
             dependencies.requestAccessibility()
@@ -606,12 +613,21 @@ public final class Engine {
     /// Hands the feed to the trackpad module while the window wants it, the module runs and the Mac is
     /// awake; takes it back otherwise. Main thread. Call after anything that changes one of those.
     private func updateTouchVisualizer() {
-        let active = touchVisualizerWanted && !asleep && started && trackpad?.isRunning == true
-        if !active { touchFeed.clear() }
-        if !touchVisualizerWanted { unarmedReason = nil }
+        let awake = !systemAsleep && !screensAsleep && !sessionInactive
+        let active = touchVisualizerWanted && awake && started && trackpad?.isRunning == true
+        let wasActive = touchVisualizerActive
+        if !active {
+            touchFeed.clear()
+            unarmedReason = nil
+        }
         // Set again after every change: a module that was stopped and started dropped it.
         trackpad?.setTouchObserver(active ? touchFeed : nil)
         touchVisualizerActive = active
+        // Stopped while the window stays open: its fingers go (the verdicts it listed stay).
+        if wasActive && !active && touchVisualizerWanted {
+            onTouchVisualizer?(TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: []), device: nil,
+                                                     session: 0, touching: false, fingers: 0, latest: nil))
+        }
     }
 
     /// Main thread. A gesture only the check recognized gets its reason from the rules, once per session.

@@ -20,6 +20,9 @@ final class TrackpadModule: TouchSourceModule {
     /// The touch visualizer's check and where its updates go (#54, ADR-0037). Only while the visualizer is
     /// open; nil otherwise, and then reading it is all the visualizer costs per frame. Input thread only.
     private var watcher: (diagnostics: TouchDiagnostics, feed: TouchObserving)?
+    /// Touch sessions the visualizer's checks have numbered so far: the next check goes on from here, so a
+    /// number never names two touches (sleep, module restarts). Input thread only.
+    private var sessionsSeen = 0
     // What to arm. Main thread only; the sessions get a copy on the input thread.
     private var ruleTriggers = Set<Trigger>()
     private var gestureSettings = GestureSettings()
@@ -48,7 +51,10 @@ final class TrackpadModule: TouchSourceModule {
             // A gone device's slide ends here (ADR-0036).
             input.perform {
                 self?.deliver(sessions.setDevices(devices))
-                self?.watcher?.diagnostics.setDevices(devices)
+                // A device gone mid-touch: the visualizer drops its fingers (#54).
+                if let watcher = self?.watcher, let cleared = watcher.diagnostics.setDevices(devices) {
+                    watcher.feed.post(cleared)
+                }
             }
             self?.context?.statusChanged()
         }
@@ -76,7 +82,7 @@ final class TrackpadModule: TouchSourceModule {
             let sessions = self.sessions
             input.perform { [weak self] in
                 self?.deliver(sessions.reset())
-                self?.watcher = nil
+                self?.dropWatcher()
             }
         }
         isRunning = false
@@ -128,15 +134,22 @@ final class TrackpadModule: TouchSourceModule {
         input.perform { [weak self] in
             guard let self else { return }
             guard let feed else {
-                self.watcher = nil
+                self.dropWatcher()
                 return
             }
             if self.watcher?.feed === feed { return }
-            let diagnostics = TouchDiagnostics(settings: settings)
+            self.dropWatcher()
+            let diagnostics = TouchDiagnostics(settings: settings, sessionsBefore: self.sessionsSeen)
             diagnostics.configure(realTriggers: triggers, settings: settings)
             diagnostics.setDevices(sessions.devices.values.sorted { $0.id < $1.id })
             self.watcher = (diagnostics, feed)
         }
+    }
+
+    /// Input thread. Keeps the check's session count for the next one.
+    private func dropWatcher() {
+        if let watcher { sessionsSeen = watcher.diagnostics.sessionCount }
+        watcher = nil
     }
 
     /// Whether the visualizer's check is running. Input thread (tests).

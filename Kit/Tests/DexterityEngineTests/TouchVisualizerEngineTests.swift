@@ -88,6 +88,73 @@ final class TouchVisualizerEngineTests: XCTestCase {
         XCTAssertNil(h.trackpad.touchObserver)
     }
 
+    /// Sleep, screens off and another user in front each end on their own (#54): screens that wake while
+    /// another user is in front, or a Mac that wakes with its screens off, still give nothing.
+    func testEachWaitingConditionEndsOnItsOwn() {
+        engine.execute(.setTouchVisualizer(active: true), from: .ui)
+        let center = NSWorkspace.shared.notificationCenter
+        center.post(name: NSWorkspace.sessionDidResignActiveNotification, object: nil)
+        center.post(name: NSWorkspace.screensDidSleepNotification, object: nil)
+        center.post(name: NSWorkspace.screensDidWakeNotification, object: nil)
+        XCTAssertNil(h.trackpad.touchObserver, "another user is still in front")
+        center.post(name: NSWorkspace.didWakeNotification, object: nil)
+        XCTAssertNil(h.trackpad.touchObserver, "a wake does not end another user's session")
+        center.post(name: NSWorkspace.sessionDidBecomeActiveNotification, object: nil)
+        XCTAssertTrue(holdsFeed)
+
+        center.post(name: NSWorkspace.screensDidSleepNotification, object: nil)
+        center.post(name: NSWorkspace.willSleepNotification, object: nil)
+        center.post(name: NSWorkspace.didWakeNotification, object: nil)
+        XCTAssertNil(h.trackpad.touchObserver, "awake (dark wake), screens still off")
+        center.post(name: NSWorkspace.screensDidWakeNotification, object: nil)
+        XCTAssertTrue(holdsFeed)
+    }
+
+    /// While the feed is off (sleep), the fingers go and the cached reason of a session is forgotten.
+    func testStoppingDropsTheFingersAndTheCachedReason() {
+        setRules([Rule(name: "Quit", enabled: false, trigger: .trackpadTap(fingers: 4, zone: .upper), actions: [.quitFrontApp])])
+        var received: [TouchVisualizerUpdate] = []
+        engine.onTouchVisualizer = { received.append($0) }
+        engine.execute(.setTouchVisualizer(active: true), from: .ui)
+        let tap = Trigger.trackpadTap(fingers: 4, zone: .topRight)
+        deliverAndWait(update(session: 1, verdict: .unarmed(tap, nil)))
+        XCTAssertEqual(received.last?.latest?.verdict, .unarmed(tap, .ruleOff(rule: "Quit")))
+
+        let center = NSWorkspace.shared.notificationCenter
+        center.post(name: NSWorkspace.screensDidSleepNotification, object: nil)
+        XCTAssertEqual(received.last?.frame.touches, [], "the window's fingers go")
+        XCTAssertNil(received.last?.latest, "its verdicts stay")
+        setRules([])
+        center.post(name: NSWorkspace.screensDidWakeNotification, object: nil)
+        deliverAndWait(update(session: 1, verdict: .unarmed(tap, nil)))
+        XCTAssertEqual(received.last?.latest?.verdict, .unarmed(tap, .noRule), "worked out again, not taken from before")
+    }
+
+    func testTurningTheModuleOffDropsTheFingers() {
+        var received: [TouchVisualizerUpdate] = []
+        engine.onTouchVisualizer = { received.append($0) }
+        engine.execute(.setTouchVisualizer(active: true), from: .ui)
+        engine.execute(.setModuleEnabled(moduleID: "trackpad", enabled: false), from: .ui)
+        XCTAssertEqual(received.count, 1)
+        XCTAssertEqual(received.last?.frame.touches, [])
+        // Closing the window sends nothing: the window drops everything itself.
+        engine.execute(.setModuleEnabled(moduleID: "trackpad", enabled: true), from: .ui)
+        engine.execute(.setTouchVisualizer(active: false), from: .ui)
+        XCTAssertEqual(received.count, 1)
+    }
+
+    private func deliverAndWait(_ update: TouchVisualizerUpdate) {
+        let delivered = expectation(description: "delivered")
+        let before = engine.onTouchVisualizer
+        engine.onTouchVisualizer = { update in
+            before?(update)
+            delivered.fulfill()
+        }
+        engine.touchFeed.post(update)
+        wait(for: [delivered], timeout: 5)
+        engine.onTouchVisualizer = before
+    }
+
     func testQuitTakesItBack() {
         engine.execute(.setTouchVisualizer(active: true), from: .ui)
         engine.stop()
@@ -215,6 +282,7 @@ final class TrackpadModuleVisualizerTests: XCTestCase {
     }
 
     private var backend: FakeMultitouchBackend!
+    private var scheduler: FakeScheduler!
     private var router: FrameRouter!
     private var module: TrackpadModule!
     private var input: InputThread!
@@ -227,7 +295,8 @@ final class TrackpadModuleVisualizerTests: XCTestCase {
         backend = FakeMultitouchBackend()
         router = FrameRouter()
         backend.router = router
-        module = TrackpadModule(source: MultitouchSource(backend: backend, router: router, scheduler: FakeScheduler()))
+        scheduler = FakeScheduler()
+        module = TrackpadModule(source: MultitouchSource(backend: backend, router: router, scheduler: scheduler))
         input = InputThread()
         input.startAndWait()
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -283,7 +352,8 @@ final class TrackpadModuleVisualizerTests: XCTestCase {
         (0..<count).map { TouchPoint(id: $0, x: x + Double($0) * 0.05 + dx, y: 0.5) }
     }
 
-    /// A 4-finger tap (a rule), a 3-finger tap (none), a slide on the right edge (a rule), pointing.
+    /// A 4-finger tap (a rule), a 3-finger tap (none), a slide on the right edge (a rule), pointing, a finger
+    /// near the left edge.
     /// Returns the number of frames sent.
     @discardableResult
     private func play(from start: Double) -> Int {
@@ -299,6 +369,9 @@ final class TrackpadModuleVisualizerTests: XCTestCase {
         for i in 0..<10 { frame([TouchPoint(id: 9, x: 0.99, y: 0.2 + Double(i) * 0.02)]) }
         frame([])
         for i in 0..<5 { frame([TouchPoint(id: 7, x: 0.5 + Double(i) * 0.03, y: 0.5)]) }
+        frame([])
+        // One finger near the left strip (0.12 × 156 mm ≈ 19 mm from the edge): not ordinary pointing.
+        for i in 0..<3 { frame([TouchPoint(id: 8, x: 0.12 + Double(i) * 0.03, y: 0.5)]) }
         frame([])
         settle()
         return count
@@ -320,14 +393,16 @@ final class TrackpadModuleVisualizerTests: XCTestCase {
         XCTAssertEqual(seen.value, closed, "the same calls, in the same order, as with the window closed")
         XCTAssertEqual(feed.updates.value.count, frames, "one update per frame")
 
-        // Verdicts: the rule ran; a 3-finger tap with no rule; the slide; pointing.
+        // Verdicts: the rule ran; a 3-finger tap with no rule; the slide; none for pointing; a finger near
+        // the edge that did not start a slide.
         let verdicts = Dictionary(feed.updates.value.compactMap { $0.latest }.map { ($0.session, $0.verdict) },
                                   uniquingKeysWith: { _, last in last })
-        XCTAssertEqual(verdicts.keys.sorted(), [1, 2, 3, 4])
+        XCTAssertEqual(verdicts.keys.sorted(), [1, 2, 3, 5])
         XCTAssertEqual(verdicts[1], .handled(.trackpadTap(fingers: 4), .ran(rule: "R")))
         XCTAssertEqual(verdicts[2]?.trigger, .trackpadTap(fingers: 3, zone: .bottomLeft))
         XCTAssertEqual(verdicts[3], .handled(.trackpadEdgeSlide(edge: .right), .ran(rule: "Volume")))
-        guard case .nothing(1, let misses)? = verdicts[4] else { return XCTFail("\(String(describing: verdicts[4]))") }
+        XCTAssertTrue(feed.updates.value.contains { $0.session == 4 }, "pointing is drawn, only not judged")
+        guard case .nothing(1, let misses)? = verdicts[5] else { return XCTFail("\(String(describing: verdicts[5]))") }
         XCTAssertEqual(misses.map(\.kind), [.edgeSlide])
         XCTAssertEqual(feed.updates.value.last?.device?.kind, .magicTrackpad, "named by kind, nothing else")
     }
@@ -366,5 +441,58 @@ final class TrackpadModuleVisualizerTests: XCTestCase {
         send([], at: 0.1)
         settle()
         XCTAssertEqual(feed.updates.value.last?.latest?.verdict, .handled(.trackpadTap(fingers: 4), .paused))
+    }
+
+    // MARK: - Review fixes (#54)
+
+    /// After sleep or a module restart the feed comes back: the touches go on being numbered, never from 1.
+    func testSessionNumbersNeverRepeat() {
+        let feed = CollectingFeed()
+        module.setTouchObserver(feed)
+        settle()
+        send(fingers(3), at: 0)
+        send([], at: 0.1)
+        settle()
+        XCTAssertEqual(feed.updates.value.last?.session, 1)
+        module.setTouchObserver(nil)
+        settle()
+        module.setTouchObserver(feed)
+        settle()
+        send(fingers(3), at: 1)
+        send([], at: 1.1)
+        settle()
+        XCTAssertEqual(feed.updates.value.last?.session, 2)
+        XCTAssertEqual(feed.updates.value.last?.latest?.session, 2)
+    }
+
+    /// The real 4-finger tap fires for the lower part (a rule uses 4-finger taps), finds no rule there: the
+    /// verdict leaves it to the rules, with the quarter, so an off or waiting quarter rule is named.
+    func testNoRuleGoesToTheRulesWithTheQuarter() {
+        outcome.set(.noRule)
+        let feed = CollectingFeed()
+        module.setTouchObserver(feed)
+        settle()
+        send(fingers(4), at: 0)
+        send(fingers(4), at: 0.05)
+        send([], at: 0.1)
+        settle()
+        XCTAssertEqual(feed.updates.value.last?.latest?.verdict, .unarmed(.trackpadTap(fingers: 4, zone: .bottomLeft), nil))
+    }
+
+    /// A device unplugged with fingers on it: the visualizer gets an update without them.
+    func testAGoneDeviceClearsTheFingers() {
+        let feed = CollectingFeed()
+        module.setTouchObserver(feed)
+        settle()
+        send(fingers(2), at: 0)
+        settle()
+        XCTAssertEqual(feed.updates.value.last?.frame.touches.count, 2)
+        backend.present = []
+        backend.notify()
+        scheduler.runPending()
+        settle()
+        let last = feed.updates.value.last
+        XCTAssertEqual(last?.frame.touches, [])
+        XCTAssertNil(last?.device)
     }
 }
