@@ -33,20 +33,20 @@ keys.
 
 One rule can run several actions in a row. When a rule runs, its name appears briefly on screen.
 
-**Rules on first launch.** Dexterity starts with these rules, so you can see it work right away. Change or
-delete them in **Rules…**.
+**Rules on first launch.** Dexterity starts with these rules, so you have something to try. The
+window shortcuts are on; switch the two gestures on in **Rules…** if you want them.
 
 | Rule | Trigger | Action | On? |
 | --- | --- | --- | --- |
-| Quit app | 4-finger tap | Quit the front app (never Finder) | on |
+| Quit app | 4-finger tap | Quit the front app (never Finder) | off |
 | Close window | 4-finger swipe down | Close the front window | off |
 | Window left half | ⌃⌥← | Move the front window to the left half | on |
 | Window right half | ⌃⌥→ | Move the front window to the right half | on |
 | Maximize window | ⌃⌥Return | Make the front window fill the screen | on |
 | Center window | ⌃⌥C | Center the front window | on |
 
-**Careful:** "Quit app" works as soon as Dexterity is open, before you grant any permission: four fingers
-tapped on the trackpad quit the app in front. It is a normal quit, like ⌘Q: most apps ask about unsaved
+**Careful with "Quit app":** once it is on, four fingers tapped on the trackpad quit the app in front, even
+without any permission. It is a normal quit, like ⌘Q: most apps ask about unsaved
 changes, some just close. The quit actions never quit Finder or Dexterity itself.
 
 Rules are also plain JSON files (**Settings… → Rules → Open Config Folder**); changes you make there show

@@ -104,6 +104,16 @@ final class GestureArbiterTests: XCTestCase {
         return out
     }
 
+    func testNoDefaultRuleClosesAnythingOrRunsCodeUntilSwitchedOn() {
+        // A new user has not read anything yet: only moving windows is on from the start (#11).
+        for rule in RuleFile.defaultRules.rules where rule.enabled {
+            for action in rule.actions {
+                guard case .snapWindow = action else { return XCTFail("\(rule.name) is on by default") }
+            }
+        }
+        XCTAssertTrue(RuleFile.defaultRules.rules.contains { $0.enabled })
+    }
+
     func testStaleFirstFrameStartsTheSessionOver() {
         // The owner's first tap after an idle trackpad: the next frame came 940.669 s later.
         let a = arbiter([.trackpadTap(fingers: 4)])
