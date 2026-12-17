@@ -35,15 +35,17 @@ public struct LevelStep: Hashable, Sendable {
     }
 }
 
-/// Why a level cannot be changed on this Mac (ADR-0036). macOS offers no control for it: an external
-/// display's brightness, sound over DisplayPort or HDMI. DDC and other apps are not used here.
+/// Why a level cannot be changed on this Mac (ADR-0036, 0038). macOS offers no control for it and no app
+/// answers its keys: an external display's brightness, sound over DisplayPort or HDMI. DDC is not used here.
 public enum LevelUnavailable: String, Codable, Hashable, Sendable {
-    /// No built-in display, or DisplayServices cannot change its brightness.
+    /// No display whose brightness DisplayServices can change, and no app that answers the brightness keys.
     case noAdjustableDisplay
     /// No default sound output.
     case noOutput
     /// The output has no volume macOS can change (e.g. a display's speakers over DisplayPort).
     case noVolumeControl
+    /// The brightness keys would work, but pressing keys needs the Accessibility permission (ADR-0038).
+    case needsAccessibilityForKeys
 
     /// One short sentence for the indicator and Settings.
     public var message: String {
@@ -51,6 +53,7 @@ public enum LevelUnavailable: String, Codable, Hashable, Sendable {
         case .noAdjustableDisplay: return Loc.string("This Mac has no display whose brightness macOS can change.", comment: "Shown by the edge slider and in Settings when brightness cannot be changed, e.g. a Mac mini with an external display.")
         case .noOutput: return Loc.string("There is no sound output.", comment: "Shown by the edge slider and in Settings when there is no sound output device at all.")
         case .noVolumeControl: return Loc.string("macOS cannot change the volume of this sound output.", comment: "Shown by the edge slider and in Settings when the current sound output has no volume control, e.g. a display's speakers over DisplayPort.")
+        case .needsAccessibilityForKeys: return Loc.string("Dexterity needs the Accessibility permission to press the brightness keys.", comment: "Shown by the edge slider and in Settings when another app (such as BetterDisplay) changes the display's brightness through the brightness keys, and Dexterity may not press keys yet. Accessibility is the name of the permission in System Settings → Privacy & Security.")
         }
     }
 }
@@ -60,6 +63,9 @@ public enum LevelReading: Hashable, Sendable {
     /// `value` 0…1. `target` names what it belongs to (the display or the output device), so a change
     /// of output during a slide is noticed. `muted`: volume only.
     case available(value: Double, muted: Bool, target: UInt32)
+    /// Brightness only (ADR-0038): macOS has none for the display, but `app` answers the brightness keys, so
+    /// a slide presses them. The level itself cannot be read: there is no value, and no indicator of ours.
+    case pressesKeys(app: String, target: UInt32)
     case unavailable(LevelUnavailable)
 }
 
@@ -68,10 +74,21 @@ public struct SystemLevelInfo: Codable, Hashable, Sendable {
     public var level: SystemLevel
     /// nil: it can be changed.
     public var unavailable: LevelUnavailable?
+    /// The app whose brightness keys a slide presses (ADR-0038); nil: macOS changes the level itself.
+    public var pressesKeysFor: String?
 
-    public init(level: SystemLevel, unavailable: LevelUnavailable?) {
+    public init(level: SystemLevel, unavailable: LevelUnavailable?, pressesKeysFor: String? = nil) {
         self.level = level
         self.unavailable = unavailable
+        self.pressesKeysFor = pressesKeysFor
+    }
+
+    public init(level: SystemLevel, reading: LevelReading) {
+        switch reading {
+        case .available: self.init(level: level, unavailable: nil)
+        case .pressesKeys(let app, _): self.init(level: level, unavailable: nil, pressesKeysFor: app)
+        case .unavailable(let reason): self.init(level: level, unavailable: reason)
+        }
     }
 }
 
@@ -94,10 +111,17 @@ public struct LevelIndicator: Hashable, Sendable {
         switch reading {
         case .available(let value, let muted, _):
             self.init(level: level, value: value, muted: muted)
+        case .pressesKeys:
+            // Another app shows its own indicator; there is no value to show (ADR-0038).
+            self.init(level: level, value: nil)
         case .unavailable(let reason):
             self.init(level: level, value: nil, unavailable: reason)
         }
     }
+
+    /// False when there is nothing to show: the slide presses another app's brightness keys, and that app
+    /// shows the level (ADR-0038).
+    public var isShown: Bool { value != nil || unavailable != nil }
 
     /// SF Symbol for the indicator.
     public var symbol: String {

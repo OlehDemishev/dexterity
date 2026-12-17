@@ -232,6 +232,11 @@ struct EdgeSlidersSection: View {
                                     .font(.caption)
                                     .foregroundStyle(.orange)
                                     .multilineTextAlignment(.trailing)
+                            } else if let app = info?.pressesKeysFor {
+                                Text("\(app) changes the brightness of this display; the slide presses the brightness keys for it.", comment: "Settings → Gestures → Edge sliders: macOS cannot change the display's brightness, but another app does when the brightness keys are pressed, so the edge slide presses those keys. The value is the app's name, e.g. BetterDisplay.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.trailing)
                             } else if info != nil {
                                 Text("Works on this Mac.", comment: "Settings → Gestures → Edge sliders: macOS can change this level here.")
                                     .font(.caption)
@@ -253,6 +258,13 @@ struct EdgeSlidersSection: View {
             }
         }
         .onAppear { levels = model.systemLevels() }
+        // An app that answers the brightness keys may start or quit while Settings is open (ADR-0038).
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in
+            levels = model.systemLevels()
+        }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in
+            levels = model.systemLevels()
+        }
     }
 }
 

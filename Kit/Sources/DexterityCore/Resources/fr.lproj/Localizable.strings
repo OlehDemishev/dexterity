@@ -112,6 +112,8 @@
 	<string>Impossible d’enregistrer les règles : le nom du profil n’est pas valide.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity est en pause : les contacts sont affichés et reconnus, mais aucune règle ne s’exécute.</string>
+	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
+	<string>Dexterity a besoin de l’autorisation « Accessibilité » pour appuyer sur les touches de luminosité.</string>
 	<key>Edge slide</key>
 	<string>Glisser sur un bord</string>
 	<key>Enter a link to open</key>

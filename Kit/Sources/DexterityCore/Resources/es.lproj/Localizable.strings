@@ -112,6 +112,8 @@
 	<string>No se han podido guardar las reglas: el nombre del perfil no es válido.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity está en pausa: los toques se muestran y se reconocen, pero no se ejecuta ninguna regla.</string>
+	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
+	<string>Dexterity necesita el permiso de Accesibilidad para pulsar las teclas de brillo.</string>
 	<key>Edge slide</key>
 	<string>Deslizar por un borde</string>
 	<key>Enter a link to open</key>

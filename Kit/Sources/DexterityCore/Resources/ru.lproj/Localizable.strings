@@ -112,6 +112,8 @@
 	<string>Не удалось сохранить правила: недопустимое имя профиля.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity на паузе: касания показываются и распознаются, но ни одно правило не срабатывает.</string>
+	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
+	<string>Dexterity нужно разрешение «Универсальный доступ», чтобы нажимать клавиши яркости.</string>
 	<key>Edge slide</key>
 	<string>Скольжение вдоль края</string>
 	<key>Enter a link to open</key>

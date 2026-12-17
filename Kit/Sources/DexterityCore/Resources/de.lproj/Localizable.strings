@@ -112,6 +112,8 @@
 	<string>Regeln konnten nicht gesichert werden: Der Profilname ist ungültig.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity ist pausiert: Berührungen werden angezeigt und erkannt, aber keine Regel wird ausgeführt.</string>
+	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
+	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um die Helligkeitstasten zu drücken.</string>
 	<key>Edge slide</key>
 	<string>Am Rand streichen</string>
 	<key>Enter a link to open</key>

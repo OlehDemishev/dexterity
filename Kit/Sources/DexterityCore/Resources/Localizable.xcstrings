@@ -5059,6 +5059,47 @@
         }
       }
     },
+    "Dexterity needs the Accessibility permission to press the brightness keys." : {
+      "comment" : "Shown by the edge slider and in Settings when another app (such as BetterDisplay) changes the display's brightness through the brightness keys, and Dexterity may not press keys yet. Accessibility is the name of the permission in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity braucht die Berechtigung „Bedienungshilfen“, um die Helligkeitstasten zu drücken."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity necesita el permiso de Accesibilidad para pulsar las teclas de brillo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity a besoin de l’autorisation « Accessibilité » pour appuyer sur les touches de luminosité."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity potrzebuje uprawnienia Dostępność, aby naciskać klawisze jasności."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity нужно разрешение «Универсальный доступ», чтобы нажимать клавиши яркости."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity потрібен дозвіл «Доступність», щоб натискати клавіші яскравості."
+          }
+        }
+      }
+    },
     "Edge slide" : {
       "localizations" : {
         "de" : {

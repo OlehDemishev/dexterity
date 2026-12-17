@@ -8,6 +8,8 @@ import DexterityCore
 /// - `begin`, `changed`, `end` come from the input thread and only take a short lock and queue work.
 /// - Levels are read and written on `levelsQueue`. The input thread adds each frame's change to one
 ///   pending `LevelStep`; at most one drain is queued at a time and takes the newest step: no backlog.
+///   It also counts brightness key presses (`KeyStepper`, ADR-0038) from the finger's position, so the
+///   presses a drain makes are exactly those of every frame. Keys are pressed only while the slide goes on.
 /// - The pointer is held, kept and released on `pointerQueue`, in the order the slides began and ended, and a
 ///   watchdog runs there that does not depend on frames: a slide without a frame for `frameTimeout`, or
 ///   longer than `maxDuration`, is ended.
@@ -62,6 +64,9 @@ final class LevelSlider {
     private var lastID: UInt64 = 0
     /// Frames not applied yet. Lock.
     private var pending = LevelStep()
+    /// Key presses of the slide (ADR-0038), counted on every frame, and those not made yet. Lock.
+    private var stepper = KeyStepper()
+    private var pendingPresses = 0
     private var drainQueued = false
     /// When the indicator was last asked for. Lock.
     private var lastShown: TimeInterval = 0
@@ -100,6 +105,8 @@ final class LevelSlider {
         let time = now()
         session = Session(id: id, device: device, level: level, progress: 0, lastFrame: time, began: time)
         pending = LevelStep()
+        stepper = KeyStepper()
+        pendingPresses = 0
         drainQueued = false
         lastShown = time
         // Queued under the lock, so the pointer queue sees holds and releases in the order they happened.
@@ -114,6 +121,7 @@ final class LevelSlider {
         defer { lock.unlock() }
         guard var current = session, current.device == device else { return }
         pending.add(progress - current.progress)
+        pendingPresses += stepper.move(to: progress)
         current.progress = progress
         let time = now()
         current.lastFrame = time
@@ -167,7 +175,7 @@ final class LevelSlider {
         pointerQueue.sync {}
     }
 
-    /// Blocks until the levels queue is idle. Tests only.
+    /// Blocks until the levels queue is idle: on Quit, so no key is pressed after the engine stopped; tests.
     func waitForLevels() {
         levelsQueue.sync {}
     }
@@ -237,6 +245,13 @@ final class LevelSlider {
         return lastID == id
     }
 
+    /// The slide `id` is still under way: keys are pressed only then.
+    private func isSliding(_ id: UInt64) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return session?.id == id
+    }
+
     private func startFollowing(_ id: UInt64, _ level: SystemLevel) {
         guard isNewest(id) else { return }
         let target = levels.target(of: level)
@@ -259,15 +274,26 @@ final class LevelSlider {
         }
         let step = pending
         pending = LevelStep()
+        var presses = pendingPresses
+        pendingPresses = 0
         drainQueued = false
         lock.unlock()
 
         guard var follow = following, follow.id == id, !step.isIdentity else { return }
-        // The output (or the display) changed during the slide: go on from the new one's level.
+        // The output, the display or the app that answers the brightness keys changed during the slide: go on
+        // from the new one's level. Presses counted before a switch to the keys are not made.
         let target = levels.target(of: follow.level)
         if target != follow.target {
             follow.reading = levels.read(follow.level)
             follow.target = target
+            presses = 0
+        }
+        if case .pressesKeys(_, let target) = follow.reading, presses != 0 {
+            if !levels.press(follow.level, presses: presses, target: target, stillSliding: { self.isSliding(id) }),
+               !follow.writeFailed {
+                follow.writeFailed = true
+                dexLog("Dexterity: could not press the \(follow.level.rawValue) keys")
+            }
         }
         if case .available(let value, let muted, let target) = follow.reading {
             let new = step.apply(to: value)
@@ -290,6 +316,8 @@ final class LevelSlider {
     }
 
     private func publish(_ indicator: LevelIndicator) {
+        // Another app's keys: that app shows the level (ADR-0038).
+        guard indicator.isShown else { return }
         lock.lock()
         let queued = undelivered != nil
         undelivered = indicator

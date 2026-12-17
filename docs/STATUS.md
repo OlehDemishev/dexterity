@@ -5,10 +5,10 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #69: brightness slide on a Mac without a display macOS can adjust: press the brightness keys (BetterDisplay answers them)
+- #55: taps with 1–5 fingers
 
 **Next:**
-- #55 taps with 1–5 fingers, #56 clicks, then the rest of `docs/plan/step-2.md`
+- #56 clicks, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
@@ -20,6 +20,17 @@
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Brightness keys where macOS has no brightness (#69, branch `feat/brightness-keys`)
+
+Done: on a Mac whose display macOS cannot adjust (a Mac mini with a monitor), the left edge slide presses the brightness keys F14 and
+F15 while BetterDisplay runs, 16 presses for the full slide. No percentage of our own is shown, since the level cannot be read there.
+Settings name the app. A display macOS can adjust works as before (ADR-0038, accepted).
+Checked: check.sh, CI, Gemini's review (five findings, two fixed), tests with fakes only.
+The first try did nothing: keys went out without the Fn flag a real F14 carries, and hot keys compare it. Fixed for every key Dexterity
+presses, so shortcuts in rules with function keys and arrows now match too.
+Oleh tried it on the Mac mini with the LG: works.
+Left: the built-in display of a MacBook.
 
 ## 2026-12-17 — Touch Visualizer (#54, branch `issue/54-touch-visualizer`)
 

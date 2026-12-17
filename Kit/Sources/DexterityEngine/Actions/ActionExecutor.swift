@@ -174,15 +174,35 @@ enum KeySender {
             dexLog("Dexterity: unknown key \(combo.key)")
             return
         }
+        press(keyCode: code, flags: combo.cgFlags)
+    }
+
+    /// The flags a key carries on a real keyboard with nothing held: Fn for the function keys, Fn and the
+    /// keypad flag for the arrows. Hot keys compare them: one for F15 does not answer an F15 without Fn (#69).
+    static func ownFlags(of code: UInt16) -> CGEventFlags {
+        // A private source: keys the user holds right now do not count.
+        let source = CGEventSource(stateID: .privateState)
+        guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: true) else { return [] }
+        return event.flags.intersection([.maskSecondaryFn, .maskNumericPad])
+    }
+
+    /// One key down and up, marked as Dexterity's own so the key tap lets it through. False if an event
+    /// could not be made.
+    @discardableResult
+    static func press(keyCode code: UInt16, flags: CGEventFlags = []) -> Bool {
         let source = CGEventSource(stateID: .hidSystemState)
-        for isDown in [true, false] {
-            guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: isDown) else {
-                continue
-            }
-            event.flags = combo.cgFlags
+        // Both first, then post: a key that went down must come up.
+        let events = [true, false].compactMap {
+            CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: $0)
+        }
+        guard events.count == 2 else { return false }
+        let flags = flags.union(ownFlags(of: code))
+        for event in events {
+            event.flags = flags
             event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
             event.post(tap: .cghidEventTap)
         }
+        return true
     }
 }
 
