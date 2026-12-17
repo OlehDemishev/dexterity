@@ -98,7 +98,11 @@ class FakeModule: DexterityModule {
         isRunning = false
     }
 
+    /// Every index the module was given, in order.
+    private(set) var indexHistory: [RuleIndex] = []
+
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {
+        indexHistory.append(index)
         lastIndex = index
         lastSettings = settings
     }

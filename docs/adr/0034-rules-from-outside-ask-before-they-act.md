@@ -41,16 +41,20 @@ quits; the window says so while it is the case. After a restart the rule waits a
   never content that waits in the file. So a rule changed or deleted outside while its draft was open, a
   copy of a waiting rule, or any rule saved from another transport is saved and waits. This is the second
   line behind the read-only window. A save, delete or switch whose file write fails changes nothing, in
-  memory either, and says so.
+  memory either, and says so. Order: write the file, then approve or withdraw, then rebuild the index and
+  publish the status once, so a rule the user just saved is never shown as waiting and its trigger never
+  goes off on the way.
 - `approveRules` takes the fingerprints the window showed. A rule that changed since then has another
   fingerprint and keeps waiting; the window says how many.
 - Every waiting entry is its own: its place in the file and its fingerprint. Rules that share an id in the
   file get their own ids when read (derived from the old id, the same on every read, written on the next
   save), so Approve, Delete and the mark in the list act on the one shown.
 - The full text of what a waiting rule would run is shown with nothing hidden: lines wrap (no text hides
-  to the right, very long texts scroll down, their size is shown), line breaks and tabs are marked,
+  to the right), the box grows to the height the laid-out text needs at its current width, up to a cap;
+  a taller text scrolls with the scroller always shown, a line under the box says there is more below, and
+  the size is shown. Line breaks are marked, each tab is a fixed-width mark (never a raw tab),
   invisible and direction characters, enclosing marks, a second combining mark on one letter and runs of
-  eight or more spaces are shown as `⟨…⟩`, and right-to-left text (its Unicode blocks as a whole, as Swift
+  eight or more spaces, four or more tabs or three or more empty lines are shown as `⟨…⟩`, and right-to-left text (its Unicode blocks as a whole, as Swift
   exposes no bidi class) is marked and isolated. Accented text of the supported languages, precomposed or
   decomposed, stays as it is.
 - The rules Dexterity writes on the first start never wait: their fingerprints come from the code, not
@@ -59,7 +63,9 @@ quits; the window says so while it is the case. After a restart the rule waits a
   the same fingerprint. A rule that disappears through an outside edit keeps its approval: a restored backup
   then runs as before, and an approval alone runs nothing.
 - Approvals held for the session are written to the keychain as soon as it can be read and written again
-  (on the next reload or approval); the window's notice stays until every one is kept.
+  (on the next reload, approval or withdrawal: a store that could not be read is read again first, with
+  no reload needed); a write that just failed is not tried again in the same step. The window's notice
+  stays until every one is kept.
 - The status and the problem report hold only the number of waiting rules, never what they are (ADR-0015).
 
 ## Consequences

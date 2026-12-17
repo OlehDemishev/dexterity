@@ -63,6 +63,11 @@ public enum VisibleText {
     /// From this many spaces in a row on, the run is shown as "⟨␣×N⟩": hundreds of spaces could push the
     /// rest of a command out of sight.
     public static let longSpaceRun = 8
+    /// The same for tabs: each tab shows as one "⇥", never as a raw tab, whose width depends on where it is.
+    public static let longTabRun = 4
+    /// From this many empty lines in a row on, they are shown as one line "⟨↵×N⟩": many empty lines could
+    /// push a command below the visible part of the box.
+    public static let longBlankLineRun = 3
 
     public static func make(_ text: String) -> Result {
         var out = String.UnicodeScalarView()
@@ -75,6 +80,7 @@ public enum VisibleText {
         var previousWasCR = false
         var inRTL = false
         var spaces = 0
+        var tabs = 0
         // The last thing written was a letter or symbol that may carry one combining mark, and how many
         // it carries. "ü" written as u + U+0308 stays as it is; a second mark on the same letter, a mark
         // with nothing under it, and every enclosing mark are shown as code points.
@@ -82,21 +88,39 @@ public enum VisibleText {
         var marksOnBase = 0
 
         func flushSpaces() {
-            guard spaces > 0 else { return }
-            if spaces >= longSpaceRun {
-                emit("⟨␣×\(spaces)⟩")
-                hidden = true
-            } else {
-                emit(String(repeating: " ", count: spaces))
+            if spaces > 0 {
+                if spaces >= longSpaceRun {
+                    emit("⟨␣×\(spaces)⟩")
+                    hidden = true
+                } else {
+                    emit(String(repeating: " ", count: spaces))
+                }
+                spaces = 0
+                base = false
             }
-            spaces = 0
-            base = false
+            if tabs > 0 {
+                if tabs >= longTabRun {
+                    emit("⟨⇥×\(tabs)⟩")
+                    hidden = true
+                } else {
+                    emit(String(repeating: "⇥", count: tabs))
+                }
+                tabs = 0
+                base = false
+            }
         }
 
         for scalar in text.unicodeScalars {
             defer { previousWasCR = scalar == "\r" }
+            // Runs of one kind: a space after tabs (or a tab after spaces) ends the run before it.
             if scalar == " " {
+                if tabs > 0 { flushSpaces() }
                 spaces += 1
+                continue
+            }
+            if scalar == "\t" {
+                if spaces > 0 { flushSpaces() }
+                tabs += 1
                 continue
             }
             // A run of right-to-left text is marked and isolated (FSI … PDI, added here, never taken from
@@ -106,8 +130,10 @@ public enum VisibleText {
                 flushSpaces()
                 emit("⟨RTL \u{2068}")
                 hidden = true
+                base = false
             } else if !rtl && inRTL {
                 emit("\u{2069}⟩")
+                base = false
                 flushSpaces()
             } else {
                 flushSpaces()
@@ -121,9 +147,6 @@ public enum VisibleText {
             case "\r":
                 emit("⟨CR⟩↵\n")
                 hidden = true
-                base = false
-            case "\t":
-                emit("⇥\t")
                 base = false
             default:
                 switch kind(of: scalar) {
@@ -147,7 +170,36 @@ public enum VisibleText {
         }
         if inRTL { emit("\u{2069}⟩") }
         flushSpaces()
-        return Result(text: String(out), markedHidden: hidden)
+        let lines = collapsingBlankLines(String(out))
+        return Result(text: lines.text, markedHidden: hidden || lines.collapsed)
+    }
+
+    /// Runs of `longBlankLineRun` or more lines that hold nothing but a line break (after the marks above,
+    /// "↵", maybe with spaces or "⇥" before it) become one line "⟨↵×N⟩↵".
+    private static func collapsingBlankLines(_ text: String) -> (text: String, collapsed: Bool) {
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+        func isBlank(_ line: Substring) -> Bool {
+            line.hasSuffix("↵") && line.dropLast().allSatisfy { $0 == " " || $0 == "⇥" }
+        }
+        var result: [Substring] = []
+        var collapsed = false
+        var i = 0
+        while i < lines.count {
+            var j = i
+            while j < lines.count, isBlank(lines[j]) { j += 1 }
+            if j - i >= longBlankLineRun {
+                result.append("⟨↵×\(j - i)⟩↵")
+                collapsed = true
+                i = j
+            } else if j > i {
+                result.append(contentsOf: lines[i..<j])
+                i = j
+            } else {
+                result.append(lines[i])
+                i += 1
+            }
+        }
+        return (result.joined(separator: "\n"), collapsed)
     }
 
     /// Scripts written right to left, as whole Unicode blocks: Hebrew, Arabic, Syriac, Thaana, N'Ko,
@@ -156,7 +208,8 @@ public enum VisibleText {
     /// punctuation such as the Hebrew maqaf or the Arabic question mark is right-to-left too.
     static func isRightToLeft(_ scalar: Unicode.Scalar) -> Bool {
         switch scalar.value {
-        case 0x0590...0x08FF, 0xFB1D...0xFDFF, 0xFE70...0xFEFF, 0x10800...0x10FFF, 0x1E800...0x1EFFF:
+        // FE70…FEFE: the BOM (FEFF) is not right-to-left, it is shown as a code point.
+        case 0x0590...0x08FF, 0xFB1D...0xFDFF, 0xFE70...0xFEFE, 0x10800...0x10FFF, 0x1E800...0x1EFFF:
             return true
         default:
             return false

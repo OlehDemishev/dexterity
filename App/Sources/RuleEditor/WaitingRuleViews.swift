@@ -179,6 +179,11 @@ struct WaitingRuleCard: View {
 /// One action's full text, in a box that scrolls both ways, with what could hide in it said aloud.
 private struct ApprovalItemView: View {
     let item: ApprovalDisplay.Item
+    /// The height the whole text needs at the box's width, measured by the text view. nil until measured.
+    @State private var needed: CGFloat?
+
+    /// The box grows with its text up to this; a taller text scrolls, and a line under the box says so.
+    static let maxHeight: CGFloat = 320
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -195,12 +200,19 @@ private struct ApprovalItemView: View {
                 .foregroundStyle(.secondary)
             }
             // Lines wrap: nothing can hide to the right. Very long texts scroll down; the size is above.
-            ReadOnlyTextView(text: item.text, wraps: true)
-                .frame(height: height)
+            ReadOnlyTextView(text: item.text, wraps: true) { needed = $0 }
+                .frame(height: min(needed ?? Self.maxHeight, Self.maxHeight))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
                 .accessibilityLabel(Text(kind))
+            // Not yet measured counts as more: the line never claims that everything is in view.
+            if (needed ?? .infinity) > Self.maxHeight + 1 {
+                Label("There is more below. Scroll in the box to read all of it.", systemImage: "arrow.down.to.line")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if item.hasHiddenCharacters {
-                Label("It contains invisible characters, stacked marks, right-to-left text or long runs of spaces. They are shown as ⟨…⟩.", systemImage: "eye.trianglebadge.exclamationmark")
+                Label("It contains invisible characters, stacked marks, right-to-left text, or long runs of spaces, tabs or empty lines. They are shown as ⟨…⟩.", systemImage: "eye.trianglebadge.exclamationmark")
                     .font(.caption)
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -215,13 +227,6 @@ private struct ApprovalItemView: View {
         case .link: return String(localized: "Opens", comment: "Kind of action shown for approval: a file or a link that is not a web page.")
         case .keys: return String(localized: "Presses keys", comment: "Kind of action shown for approval.")
         }
-    }
-
-    /// Room for about twelve wrapped lines (about 70 characters each at the narrowest); longer texts scroll.
-    private var height: CGFloat {
-        let rows = item.text.split(separator: "\n", omittingEmptySubsequences: false)
-            .reduce(0) { $0 + max(1, ($1.count + 69) / 70) }
-        return CGFloat(max(1, min(rows, 12))) * 16 + 20
     }
 }
 

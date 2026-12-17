@@ -491,6 +491,70 @@ final class ApprovalEngineTests: XCTestCase {
         XCTAssertNil(status().approvalStoreProblem)
     }
 
+    // MARK: - One step for the user (second review, 2 and 3)
+
+    /// Save, approve, then one rebuild and one published status: the user's own rule is never shown as
+    /// waiting, and its trigger is never off on the way.
+    func testASaveFromTheRulesWindowPublishesOnceAndNeverAsWaiting() throws {
+        try start(with: [outside], approved: [outside.fingerprint])
+        var published: [EngineStatus] = []
+        engine.onStatusChange = { published.append($0) }
+        let indexesBefore = h.trackpad.indexHistory.count
+
+        var edited = outside
+        edited.actions = [.runShell(command: "echo edited")]
+        XCTAssertEqual(engine.execute(.upsertRule(rule: edited, basedOn: outside.fingerprint.value), from: .ui), .ok)
+        var added = Rule(name: "New", trigger: .trackpadTap(fingers: 5), actions: [.runAppleScript(source: "beep")])
+        XCTAssertEqual(engine.execute(.upsertRule(rule: added), from: .ui), .ok)
+        added.enabled = false
+        XCTAssertEqual(engine.execute(.setRuleEnabled(id: added.id, enabled: false), from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.deleteRule(id: added.id), from: .ui), .ok)
+
+        XCTAssertEqual(published.count, 4, "one status per command")
+        XCTAssertTrue(published.allSatisfy { $0.waitingRules == 0 }, "\(published.map(\.waitingRules))")
+        let indexes = h.trackpad.indexHistory.dropFirst(indexesBefore)
+        XCTAssertEqual(indexes.count, 4, "one rebuild per command")
+        XCTAssertTrue(indexes.allSatisfy { $0.activeTriggers.contains(self.tap) }, "the edited rule's trigger stays on")
+        XCTAssertTrue(indexes.first!.activeTriggers.contains(.trackpadTap(fingers: 4)))
+        XCTAssertTrue(Array(indexes)[1].activeTriggers.contains(.trackpadTap(fingers: 5)), "the new rule is on at once")
+    }
+
+    func testTheKeychainWorkingAgainIsNoticedByTheNextApproval() throws {
+        var second = outside
+        second.id = UUID()
+        second.trigger = .trackpadTap(fingers: 5)
+        second.actions = [.runShell(command: "echo second")]
+        try start(with: [outside, second], unreadable: "keychain locked")
+        XCTAssertEqual(engine.execute(.approveRules(fingerprints: [outside.fingerprint.value]), from: .ui), .ok)
+        XCTAssertEqual(approvals.stored, [])
+
+        approvals.unreadableReason = nil
+        XCTAssertEqual(engine.execute(.approveRules(fingerprints: [second.fingerprint.value]), from: .ui), .ok)
+        XCTAssertEqual(approvals.stored, [outside.fingerprint, second.fingerprint], "no reload needed")
+        XCTAssertNil(status().approvalStoreProblem)
+    }
+
+    func testTheKeychainWorkingAgainIsNoticedByTheNextSave() throws {
+        try start(with: [], unreadable: "keychain locked")
+        XCTAssertEqual(engine.execute(.upsertRule(rule: outside), from: .ui), .ok)
+        XCTAssertEqual(approvals.stored, [])
+        approvals.unreadableReason = nil
+        var second = outside
+        second.id = UUID()
+        second.actions = [.runShell(command: "echo second")]
+        XCTAssertEqual(engine.execute(.upsertRule(rule: second), from: .ui), .ok)
+        XCTAssertEqual(approvals.stored, [outside.fingerprint, second.fingerprint])
+        XCTAssertNil(status().approvalStoreProblem)
+    }
+
+    func testAWriteThatJustFailedIsNotTriedAgainInTheSameStep() throws {
+        try start(with: [])
+        approvals.writeFailure = "write refused"
+        XCTAssertEqual(engine.execute(.upsertRule(rule: outside), from: .ui), .ok)
+        XCTAssertEqual(approvals.approveCalls, 1)
+        XCTAssertEqual(status().approvalStoreProblem, "write refused")
+    }
+
     // MARK: - Threads and privacy
 
     func testTheStoreIsOnlyEverUsedOnMain() throws {

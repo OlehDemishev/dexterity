@@ -3380,37 +3380,37 @@
         }
       }
     },
-    "It contains invisible characters, stacked marks, right-to-left text or long runs of spaces. They are shown as ⟨…⟩." : {
+    "It contains invisible characters, stacked marks, right-to-left text, or long runs of spaces, tabs or empty lines. They are shown as ⟨…⟩." : {
       "comment" : "Warning under a command shown for approval. Keep the ⟨…⟩ marks as they are.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enthält unsichtbare Zeichen, gestapelte Akzente, Text von rechts nach links oder lange Folgen von Leerzeichen. Sie werden als ⟨…⟩ angezeigt."
+            "value" : "Enthält unsichtbare Zeichen, gestapelte Akzente, Text von rechts nach links oder lange Folgen von Leerzeichen, Tabulatoren oder Leerzeilen. Sie werden als ⟨…⟩ angezeigt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contiene caracteres invisibles, acentos apilados, texto de derecha a izquierda o largas series de espacios. Se muestran como ⟨…⟩."
+            "value" : "Contiene caracteres invisibles, acentos apilados, texto de derecha a izquierda o largas series de espacios, tabulaciones o líneas vacías. Se muestran como ⟨…⟩."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contient des caractères invisibles, des accents empilés, du texte de droite à gauche ou de longues suites d’espaces. Ils sont affichés sous la forme ⟨…⟩."
+            "value" : "Contient des caractères invisibles, des accents empilés, du texte de droite à gauche ou de longues suites d’espaces, de tabulations ou de lignes vides. Ils sont affichés sous la forme ⟨…⟩."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zawiera niewidoczne znaki, nałożone znaki diakrytyczne, tekst pisany od prawej do lewej lub długie ciągi spacji. Są pokazane jako ⟨…⟩."
+            "value" : "Zawiera niewidoczne znaki, nałożone znaki diakrytyczne, tekst pisany od prawej do lewej lub długie ciągi spacji, tabulatorów albo pustych wierszy. Są pokazane jako ⟨…⟩."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Містить невидимі символи, накладені діакритичні знаки, текст справа наліво або довгі послідовності пробілів. Їх показано як ⟨…⟩."
+            "value" : "Містить невидимі символи, накладені діакритичні знаки, текст справа наліво або довгі послідовності пробілів, табуляцій чи порожніх рядків. Їх показано як ⟨…⟩."
           }
         }
       }
@@ -6920,6 +6920,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текст для показу"
+          }
+        }
+      }
+    },
+    "There is more below. Scroll in the box to read all of it." : {
+      "comment" : "Shown under a command for approval that is taller than its box.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter unten geht es weiter. Im Feld scrollen, um alles zu lesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay más abajo. Desplázate por el recuadro para leerlo todo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La suite est plus bas. Faites défiler la zone pour tout lire."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poniżej jest więcej. Przewiń pole, aby przeczytać całość."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нижче є ще. Прокрутіть поле, щоб прочитати все."
           }
         }
       }

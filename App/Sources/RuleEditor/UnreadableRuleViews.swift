@@ -132,6 +132,11 @@ struct ReadOnlyTextView: NSViewRepresentable {
     let text: String
     /// Wrap long lines instead of scrolling sideways (the approval list: nothing may hide to the right).
     var wraps = false
+    /// With `wraps`: called on main with the height the whole text needs at the box's current width, as
+    /// the layout manager lays it out, each time it changes (text or width).
+    var onContentHeight: ((CGFloat) -> Void)?
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSTextView.scrollableTextView()
@@ -149,15 +154,20 @@ struct ReadOnlyTextView: NSViewRepresentable {
         view.backgroundColor = .textBackgroundColor
         view.textContainerInset = NSSize(width: 6, height: 6)
         if wraps {
-            // Wrapped at the box's width, also inside a long word; the vertical scroller always shows, so
-            // more below is never a surprise.
+            // Wrapped at the box's width, also inside a long word. Legacy scrollers: the vertical scroller
+            // shows at rest, also on a Mac with a trackpad, so more below is never a surprise.
             scroll.hasHorizontalScroller = false
+            scroll.hasVerticalScroller = true
             scroll.autohidesScrollers = false
+            scroll.scrollerStyle = .legacy
             view.isHorizontallyResizable = false
             view.textContainer?.widthTracksTextView = true
             let style = NSMutableParagraphStyle()
             style.lineBreakMode = .byCharWrapping
+            // The paragraph style replaces the view's direction: left to right here too.
+            style.baseWritingDirection = .leftToRight
             view.defaultParagraphStyle = style
+            context.coordinator.watch(scroll, view: view)
         } else {
             // No wrapping: lines scroll sideways like in a code editor.
             view.isHorizontallyResizable = true
@@ -167,12 +177,57 @@ struct ReadOnlyTextView: NSViewRepresentable {
                                                        height: CGFloat.greatestFiniteMagnitude)
         }
         view.string = text
+        context.coordinator.onContentHeight = onContentHeight
+        context.coordinator.measure()
         return scroll
     }
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
+        context.coordinator.onContentHeight = onContentHeight
         guard let view = scroll.documentView as? NSTextView, view.string != text else { return }
         view.string = text
+        context.coordinator.measure()
+    }
+
+    /// Measures the laid-out text when the text view's frame changes (new width, new text), and keeps the
+    /// legacy scroller if the system preference changes.
+    final class Coordinator: NSObject {
+        var onContentHeight: ((CGFloat) -> Void)?
+        private weak var scroll: NSScrollView?
+        private weak var view: NSTextView?
+        private var lastHeight: CGFloat = -1
+        private var observers: [NSObjectProtocol] = []
+
+        func watch(_ scroll: NSScrollView, view: NSTextView) {
+            self.scroll = scroll
+            self.view = view
+            view.postsFrameChangedNotifications = true
+            scroll.contentView.postsFrameChangedNotifications = true
+            let center = NotificationCenter.default
+            for object in [view, scroll.contentView] as [NSView] {
+                observers.append(center.addObserver(forName: NSView.frameDidChangeNotification, object: object,
+                                                    queue: .main) { [weak self] _ in self?.measure() })
+            }
+            observers.append(center.addObserver(forName: NSScroller.preferredScrollerStyleDidChangeNotification,
+                                                object: nil, queue: .main) { [weak self] _ in
+                self?.scroll?.scrollerStyle = .legacy
+            })
+        }
+
+        func measure() {
+            guard let view, let manager = view.layoutManager, let container = view.textContainer else { return }
+            manager.ensureLayout(for: container)
+            let height = ceil(manager.usedRect(for: container).height + view.textContainerInset.height * 2)
+            guard abs(height - lastHeight) >= 1 else { return }
+            lastHeight = height
+            let report = onContentHeight
+            // Not during SwiftUI's own update of the view.
+            DispatchQueue.main.async { report?(height) }
+        }
+
+        deinit {
+            observers.forEach(NotificationCenter.default.removeObserver)
+        }
     }
 }
 
