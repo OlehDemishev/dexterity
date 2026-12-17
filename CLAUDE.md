@@ -77,7 +77,8 @@ Kit/                        Swift package
                             words), TouchSurface/TouchTrail (drawing geometry), LatestValueMailbox (newest
                             only), TouchRecordingLabel (slug + suggestions), notices, device titles by kind
     Levels/                 SystemLevels: LevelStep (clamped relative steps), LevelReading, LevelIndicator,
-                            why a level is unavailable (ADR-0036)
+                            why a level is unavailable (ADR-0036); BrightnessWay: macOS, the brightness
+                            keys for a known app (BetterDisplay) or nothing; KeyStepper: 16 presses (ADR-0038)
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
     Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
     Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
@@ -98,11 +99,13 @@ Kit/                        Swift package
                             PointerHold: keeps the pointer still by repeated warps (ADR-0036);
                             TouchVisualizerFeed: input thread → main, newest only, 60/s (ADR-0037)
     Actions/                ActionExecutor + handlers, WindowManager; LevelSlider: one edge slide at a time,
-                            pointer held from start to end + watchdog, coalesced level writes (ADR-0036)
+                            pointer held from start to end + watchdog, coalesced level writes (ADR-0036),
+                            brightness key presses counted per frame, pressed only while it slides (ADR-0038)
     System/                 login item, permissions, other apps' preferences, crash logs (read-only),
                             RuleApprovalStore: keychain (team group, data protection keychain) + in-memory
                             default for tests; read on main only, at start and on every reload (ADR-0034);
-                            SystemLevelAccess: CoreAudio volume, DisplayServices brightness (dlsym, optional)
+                            SystemLevelAccess: CoreAudio volume; SystemBrightness: DisplayServices (dlsym,
+                            optional) or F14/F15 for BetterDisplay (ADR-0038)
   Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl, real fingers, replayed on every run
                             with the expected trigger and with every 3-5 finger trigger armed (ADR-0007)
   Tests/DexterityEngineTests/ engine + config store with fakes (EngineDependencies), temp folders only
@@ -186,6 +189,11 @@ update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed,
   slide can stop (a module, a pause, a reload, sleep, quit) must call `slider.endAll()` and get a test in
   `EdgeSliderEngineTests`. Tests use `FakePointer`/`FakeLevels`; the default `EngineDependencies` never
   holds the pointer or writes a level, and no test or probe may change the Mac's real volume or brightness.
+- Brightness keys (ADR-0038): where macOS has no brightness, a slide presses F14/F15 for an app on
+  `BrightnessKeyApp.known` (BetterDisplay only; add one only with evidence it answers F14/F15). That mode has
+  no value: never show or invent a percentage. A key is pressed only on the levels queue and only while
+  `LevelSlider` says the slide goes on; Quit waits for the levels queue. Tests use `FakeBrightnessMac`; no
+  test or probe may press a real key.
 - A continuous rule is exactly one `adjustLevel` on an edge trigger (`Rule.isWellFormed`); anything else is
   never run. The executor skips `adjustLevel`, `runRule` refuses edge rules: a level only follows a finger.
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh

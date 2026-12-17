@@ -53,8 +53,11 @@ window shortcuts are on; switch the two gestures on in **Rules…** if you want 
 finger lands on the edge and moves along it. A finger that moves to the edge from elsewhere, a tap or a
 click at the edge, and a finger that moves inwards at once stay what they were. While you slide, the
 pointer stays where it is; a second finger or lifting the finger ends the slide. Brightness works on the
-Mac's built-in display (a MacBook, an iMac); with no built-in display, for example a Mac mini with a monitor
-over DisplayPort or HDMI, the slider says so instead of pretending. Volume works for
+Mac's built-in display (a MacBook, an iMac) and on external displays whose brightness macOS can change.
+On a Mac mini with a monitor over DisplayPort or HDMI, macOS has no brightness for the monitor: if
+BetterDisplay runs, the slide presses the brightness keys for it (16 steps over the slide's full length;
+Dexterity needs Accessibility for that, and BetterDisplay shows the level); otherwise the slider says so
+instead of pretending. Volume works for
 the sound output that macOS can set (not for some HDMI and DisplayPort outputs). **Settings… → Gestures →
 Edge sliders** shows which edge works on your Mac.
 

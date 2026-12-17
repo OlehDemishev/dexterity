@@ -55,6 +55,8 @@ Raising the volume unmutes it, as the volume keys do, also at 100 %. If the defa
 the slide goes on from the new device's level. A level macOS offers no control for (no built-in
 display, an output without volume such as DisplayPort audio) is not changed: the indicator says so in
 one sentence and Settings tells which edge can work on this Mac (`listSystemLevels`, a read).
+(Amended by ADR-0038: where macOS has no brightness for any display but an app that answers the
+brightness keys runs, such as BetterDisplay, the slide presses those keys.)
 
 **The pointer.** Between the touch and the start the pointer moves as usual; from the start to the end
 it stays. Mechanism (`WarpPointerHold`): `CGWarpMouseCursorPosition` to where the pointer is, at the start
