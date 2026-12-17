@@ -35,6 +35,8 @@ public struct RuleEditorSession: Sendable {
         var draft: RuleDraft
         /// The saved rule the draft started from, or last matched. nil for a new rule.
         var base: Rule?
+        /// For a new draft copied from a saved rule (Duplicate): that rule, as it was.
+        var madeFrom: Rule?
     }
 
     public private(set) var rules: [Rule]
@@ -57,6 +59,15 @@ public struct RuleEditorSession: Sendable {
     public func draft(for id: UUID) -> RuleDraft? {
         if let edit = edits[id] { return edit.draft }
         return savedRule(id).map(RuleDraft.init(rule:))
+    }
+
+    /// The saved rule the draft of `id` was made from, as the user saw it: the base of an open draft, the
+    /// rule a new draft was copied from, or the saved rule itself. nil for a rule started empty. Sent with
+    /// a save (`upsertRule(basedOn:)`, ADR-0034): the engine approves only what was made from something
+    /// allowed to run and still in the file.
+    public func madeFrom(_ id: UUID) -> Rule? {
+        if let edit = edits[id] { return edit.base ?? edit.madeFrom }
+        return savedRule(id)
     }
 
     public func state(of id: UUID) -> DraftState? {
@@ -105,8 +116,8 @@ public struct RuleEditorSession: Sendable {
 
     /// Starts a new, unsaved rule and returns its id.
     @discardableResult
-    public mutating func newDraft(_ draft: RuleDraft = RuleDraft()) -> UUID {
-        edits[draft.id] = Edit(draft: draft, base: nil)
+    public mutating func newDraft(_ draft: RuleDraft = RuleDraft(), madeFrom: Rule? = nil) -> UUID {
+        edits[draft.id] = Edit(draft: draft, base: nil, madeFrom: madeFrom)
         newIDs.append(draft.id)
         return draft.id
     }

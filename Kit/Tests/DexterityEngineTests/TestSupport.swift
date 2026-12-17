@@ -98,7 +98,11 @@ class FakeModule: DexterityModule {
         isRunning = false
     }
 
+    /// Every index the module was given, in order.
+    private(set) var indexHistory: [RuleIndex] = []
+
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {
+        indexHistory.append(index)
         lastIndex = index
         lastSettings = settings
     }
@@ -203,7 +207,9 @@ final class EngineHarness {
         hidutil: HIDUtilRunning = NoHIDUtil(),
         bootSession: @escaping () -> String? = { nil },
         /// Used instead of the fake keyboard module, e.g. the real `KeyboardModule` with a fake tap.
-        keyboardModule: DexterityModule? = nil
+        keyboardModule: DexterityModule? = nil,
+        /// Rule approvals (ADR-0034). In memory, never the real keychain.
+        ruleApprovals: RuleApprovalStoring = InMemoryRuleApprovalStore()
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -224,7 +230,8 @@ final class EngineHarness {
             triggerRecordingTimeout: triggerRecordingTimeout,
             systemPreferences: systemPreferences,
             hidutil: hidutil,
-            bootSession: bootSession
+            bootSession: bootSession,
+            ruleApprovals: ruleApprovals
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

@@ -34,6 +34,16 @@ public final class Engine {
     private let paused = Atomic<Bool>(false)
     private let triggerRecording = TriggerRecordingSlot()
 
+    // Approvals (ADR-0034). `gate` is the one check before any rule runs; the input thread only reads it.
+    // The store (the keychain) is read on main, at start and on every reload, never on the input thread.
+    private let gate = Atomic<ApprovalGate>(ApprovalGate())
+    private let approvalStore: RuleApprovalStoring
+    private var storedApprovals: RuleApprovals = .loaded([])
+    /// Approved by the user while the store could not keep it: lasts until Dexterity quits.
+    private var sessionApprovals: Set<RuleFingerprint> = []
+    /// The last approval the store refused to write, if any.
+    private var approvalWriteProblem: String?
+
     private let dependencies: EngineDependencies
     /// Internal, not private, so tests can wait for hidutil runs.
     let hidRemaps: HIDRemapController
@@ -72,6 +82,7 @@ public final class Engine {
         self.modules = dependencies.makeModules()
         self.loginItem = dependencies.loginItem
         self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
+        self.approvalStore = dependencies.ruleApprovals
     }
 
     // MARK: - Lifecycle
@@ -186,33 +197,49 @@ public final class Engine {
                     ? "Rule “\(name)” is not allowed to run from links"
                     : "\(transport.rawValue) may not run rule “\(name)”: it runs code")
             }
-            executor.run(rule.actions)
+            guard runIfApproved(rule, fingerprint: rule.fingerprint) else {
+                return .denied(reason: Loc.format("Rule “%@” waits for your approval in the Rules window.", name, comment: "Error when a rule that waits for approval was asked to run. %@ is the rule's name."))
+            }
             return .ok
 
         case .runActions(let actions):
             executor.run(actions)
             return .ok
 
-        case .upsertRule(let rule):
-            if let i = ruleFile.rules.firstIndex(where: { $0.id == rule.id }) {
-                ruleFile.rules[i] = rule
-            } else {
-                ruleFile.rules.append(rule)
-            }
-            saveRulesAndRebuild()
-            return .ok
+        case .upsertRule(let rule, let basedOn):
+            return upsertRule(rule, basedOn: basedOn, from: transport)
 
         case .deleteRule(let id):
+            // Ids are unique once read (`Rule.withUniqueIDs`): this is the one rule the window showed.
+            let before = ruleFile.rules
+            let removed = before.filter { $0.id == id }
             ruleFile.rules.removeAll { $0.id == id }
-            saveRulesAndRebuild()
+            guard saveRules() else {
+                rollBack(to: before)
+                return .failed(message: Loc.string("Could not save the rules file, so nothing was deleted.", comment: "Error when deleting a rule."))
+            }
+            revokeUnlessStillUsed(removed.map(\.fingerprint))
+            publishRules()
             return .ok
+
+        case .listWaitingRules:
+            return .waitingRules(gate.value.waitingEntries(in: ruleFile.rules))
+
+        case .approveRules(let fingerprints):
+            return approveRules(fingerprints)
 
         case .setRuleEnabled(let id, let enabled):
             guard let i = ruleFile.rules.firstIndex(where: { $0.id == id }) else {
                 return .failed(message: Loc.string("No such rule", comment: "Error: the rule to switch on or off is no longer in the rules file."))
             }
+            // Never an approval: on or off, the rule does the same thing (ADR-0034).
+            let before = ruleFile.rules
             ruleFile.rules[i].enabled = enabled
-            saveRulesAndRebuild()
+            guard saveRules() else {
+                rollBack(to: before)
+                return .failed(message: Loc.string("Could not save the rules file, so the rule was not changed.", comment: "Error when switching a rule on or off."))
+            }
+            publishRules()
             return .ok
 
         case .setModuleEnabled(let moduleID, let enabled):
@@ -434,7 +461,8 @@ public final class Engine {
     private func fire(_ trigger: Trigger, reportUnmatched: Bool) -> Bool {
         if let recorded = recordIfRecording(trigger) { return recorded }
         if paused.value { return false }
-        guard let rule = index.value.match(trigger, frontBundleID: frontApp.bundleID.value) else {
+        let index = self.index.value
+        guard let rule = index.match(trigger, frontBundleID: frontApp.bundleID.value) else {
             // A key press that matches no rule is never shown, whatever the module asked (ADR-0015).
             if reportUnmatched, trigger.sourceModuleID != "keyboard" {
                 DispatchQueue.main.async { [weak self] in
@@ -444,7 +472,10 @@ public final class Engine {
             }
             return false
         }
-        executor.run(rule.actions)
+        // The index holds no waiting rule; checked again in case an approval was withdrawn meanwhile. A
+        // waiting rule is as if it did not exist: its key press goes on to the app.
+        // The fingerprint comes from the index, worked out on main: no hashing here (ADR-0006).
+        guard runIfApproved(rule, fingerprint: index.fingerprint(of: rule)) else { return false }
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.status.lastEvent = "\(trigger.title) → \(rule.name)"
@@ -465,6 +496,7 @@ public final class Engine {
         }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
         unreadableRulesChanged(saved: false)
+        loadApprovals()
     }
 
     private func reload() {
@@ -487,15 +519,15 @@ public final class Engine {
         // user chose from may be out of date. Read the file and let the user look again.
         if store.hasChangedOnDisk(store.ruleFileURL(ruleFile.profile)) {
             reload()
-            return .failed(message: Loc.string("The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.", comment: "Error when deleting a rule that could not be read."))
+            return .failed(message: Loc.string("The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.", comment: "Error when deleting a rule."))
         }
         guard ruleFile.removeUnreadableRule(id) else {
-            return .failed(message: Loc.string("That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.", comment: "Error when deleting a rule that could not be read."))
+            return .failed(message: Loc.string("That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.", comment: "Error when deleting a rule."))
         }
         guard saveRulesAndRebuild() else {
             // Go back to what the file says: the rule is still in it.
             reload()
-            return .failed(message: Loc.string("Could not save the rules file, so nothing was deleted.", comment: "Error when deleting a rule that could not be read."))
+            return .failed(message: Loc.string("Could not save the rules file, so nothing was deleted.", comment: "Error when deleting a rule."))
         }
         return .ok
     }
@@ -503,11 +535,24 @@ public final class Engine {
     /// False if the file could not be written.
     @discardableResult
     private func saveRulesAndRebuild() -> Bool {
+        let saved = saveRules()
+        publishRules()
+        return saved
+    }
+
+    /// Writes the rules file and nothing else: the index and the status still show the rules as they were.
+    /// Callers approve or withdraw what the save changes, then call `publishRules` once, so no moment shows a
+    /// half-done change (a rule the user just saved counted as waiting, its trigger off).
+    private func saveRules() -> Bool {
         let saved = store.save(ruleFile)
         unreadableRulesChanged(saved: saved)
+        return saved
+    }
+
+    /// The index and the status follow `ruleFile` and the approvals: one rebuild, one published status.
+    private func publishRules() {
         rebuildIndex()
         refreshStatus()
-        return saved
     }
 
     /// Call whenever `ruleFile` was loaded or saved. Unreadable rules are not in `ruleFile.rules`, so no
@@ -522,11 +567,188 @@ public final class Engine {
     }
 
     private func rebuildIndex() {
-        let newIndex = RuleIndex(rules: ruleFile.rules, excludedApps: settings.excludedApps)
+        // Waiting rules are left out: their triggers are not armed and their keys pass through.
+        let gate = self.gate.value
+        status.waitingRules = gate.waiting(in: ruleFile.rules).count
+        let newIndex = RuleIndex(rules: ruleFile.rules.filter(gate.allows), excludedApps: settings.excludedApps)
         index.set(newIndex)
         for module in modules where module.isRunning {
             module.rulesDidChange(newIndex, settings: settings)
         }
+    }
+
+    // MARK: - Approvals (ADR-0034)
+
+    /// The only way a saved rule runs, from a trigger or any transport. Any thread: reads the gate only.
+    /// `fingerprint`: from the index on the input thread, worked out on main; never hashed here.
+    private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?) -> Bool {
+        guard gate.value.allows(rule, fingerprint: fingerprint) else { return false }
+        executor.run(rule.actions)
+        return true
+    }
+
+    /// The rules as they were before a change that could not be saved: memory follows the file.
+    private func rollBack(to rules: [Rule]) {
+        ruleFile.rules = rules
+        publishRules()
+    }
+
+    /// Reads the store (main thread). Unreadable: every such rule waits, and the status says why.
+    /// Readable again: what was approved this session is written to it now.
+    private func loadApprovals() {
+        storedApprovals = approvalStore.load()
+        if case .unreadable(let reason) = storedApprovals {
+            dexLog("Dexterity: rule approvals cannot be read: \(reason)")
+        }
+        keepSessionApprovals()
+        updateGate()
+    }
+
+    /// Writes approvals that are held only for this session into a store that can be read, and drops them
+    /// from the session once kept. The problem clears when none is left.
+    private func keepSessionApprovals() {
+        guard case .loaded(var set) = storedApprovals else { return }
+        for fingerprint in sessionApprovals.sorted(by: { $0.value < $1.value }) {
+            do {
+                if !set.contains(fingerprint) { try approvalStore.approve(fingerprint) }
+                set.insert(fingerprint)
+                sessionApprovals.remove(fingerprint)
+            } catch {
+                approvalWriteProblem = "\(error)"
+                dexLog("Dexterity: an approval could not be saved: \(error)")
+            }
+        }
+        storedApprovals = .loaded(set)
+        if sessionApprovals.isEmpty { approvalWriteProblem = nil }
+    }
+
+    /// Publishes the approvals to the gate. Call `rebuildIndex` afterwards so the index follows. The
+    /// status names a problem as long as the store cannot be read or one approval is not kept in it.
+    private func updateGate() {
+        gate.set(ApprovalGate(stored: storedApprovals, session: sessionApprovals))
+        if case .unreadable(let reason) = storedApprovals {
+            status.approvalStoreProblem = reason
+        } else if !sessionApprovals.isEmpty {
+            status.approvalStoreProblem = approvalWriteProblem ?? "approvals not saved yet"
+        } else {
+            status.approvalStoreProblem = nil
+        }
+    }
+
+    /// Saves a rule. From the Rules window (`ui`) the save approves what it saves when the user wrote it
+    /// from something allowed to run: a rule started empty (`basedOn` nil, no rule with this id yet), or a
+    /// draft of a rule whose fingerprint `basedOn` is still in the file, allowed, and (for an edit) still
+    /// the rule with this id. So nothing that came from outside is approved by a save: not a waiting rule,
+    /// not a copy of one, not a rule changed or deleted outside while its draft was open. The window keeps
+    /// waiting rules read-only besides; this is the second line. From any other transport the rule is
+    /// saved and waits. A save that fails changes nothing, in memory either. The old fingerprint is
+    /// withdrawn unless another rule still has it.
+    private func upsertRule(_ rule: Rule, basedOn: String?, from transport: Transport) -> CommandResult {
+        let before = ruleFile.rules
+        let old = before.first { $0.id == rule.id }
+        let gate = self.gate.value
+        if let i = ruleFile.rules.firstIndex(where: { $0.id == rule.id }) {
+            ruleFile.rules[i] = rule
+        } else {
+            ruleFile.rules.append(rule)
+        }
+        guard saveRules() else {
+            rollBack(to: before)
+            return .failed(message: Loc.string("Could not save the rules file, so the rule was not saved.", comment: "Error when saving a rule."))
+        }
+        defer { publishRules() }
+        let fingerprint = rule.fingerprint
+        if transport == .ui, rule.needsApproval, !gate.approved.contains(fingerprint),
+           userWrote(rule, basedOn: basedOn, old: old, in: before, gate: gate) {
+            approve([fingerprint])
+        }
+        if let old, old.fingerprint != fingerprint {
+            revokeUnlessStillUsed([old.fingerprint])
+        }
+        return .ok
+    }
+
+    /// See `upsertRule`. `rules` and `gate` as they were before the save.
+    private func userWrote(_ rule: Rule, basedOn: String?, old: Rule?, in rules: [Rule], gate: ApprovalGate) -> Bool {
+        // Content that waits in the file is never approved by a save, whatever the draft says.
+        let fingerprint = rule.fingerprint
+        guard !gate.waiting(in: rules).contains(where: { $0.fingerprint == fingerprint }) else { return false }
+        guard let basedOn else { return old == nil }
+        guard let source = rules.first(where: { $0.fingerprint.value == basedOn }), gate.allows(source) else {
+            return false
+        }
+        if let old { return old.fingerprint.value == basedOn }
+        return true
+    }
+
+    /// `approveRules` (UI only). Approves the fingerprints that belong to rules that wait now; one that
+    /// matches no rule (the rule changed after it was shown) approves nothing and is counted.
+    private func approveRules(_ values: [String]) -> CommandResult {
+        let waiting = Set(gate.value.waiting(in: ruleFile.rules).map(\.fingerprint))
+        let shown = Set(values)
+        let matched = Set(shown.compactMap(RuleFingerprint.init(storedValue:))).filter(waiting.contains)
+        let changed = shown.count - matched.count
+        if !matched.isEmpty {
+            approve(Array(matched))
+            publishRules()
+        }
+        guard changed == 0 else {
+            return .failed(message: Loc.format("%lld rules changed after they were shown and still wait. Look at them again.", changed, comment: "After clicking Approve: some rules in the list were changed (by another app or in the file) before the click. Plural."))
+        }
+        return .ok
+    }
+
+    /// Approves on main. If the store cannot keep an approval, it holds until Dexterity quits. A store
+    /// that could not be read is read again first, and what this session held so far is written before
+    /// the new ones, so the keychain working again is noticed without a reload. A write that fails here is
+    /// not tried again in the same call. Updates the gate; the caller publishes (`publishRules`).
+    private func approve(_ fingerprints: [RuleFingerprint]) {
+        retryUnreadableStore()
+        keepSessionApprovals()
+        for fingerprint in fingerprints {
+            if case .loaded(var set) = storedApprovals {
+                do {
+                    try approvalStore.approve(fingerprint)
+                    set.insert(fingerprint)
+                    storedApprovals = .loaded(set)
+                    continue
+                } catch {
+                    approvalWriteProblem = "\(error)"
+                    dexLog("Dexterity: an approval could not be saved: \(error)")
+                }
+            }
+            sessionApprovals.insert(fingerprint)
+        }
+        updateGate()
+    }
+
+    /// The store could not be read: try again (main thread; the keychain may be unlocked by now).
+    private func retryUnreadableStore() {
+        guard case .unreadable = storedApprovals else { return }
+        let fresh = approvalStore.load()
+        if case .loaded = fresh { storedApprovals = fresh }
+    }
+
+    /// Withdraws approvals of rules that were deleted or changed, unless another rule still does the same.
+    /// Rules that disappear from the file by an outside edit keep theirs: nothing here runs then. Updates
+    /// the gate; the caller publishes (`publishRules`).
+    private func revokeUnlessStillUsed(_ fingerprints: [RuleFingerprint]) {
+        let inUse = Set(ruleFile.rules.map(\.fingerprint))
+        let unused = Set(fingerprints.filter { !inUse.contains($0) })
+        guard !unused.isEmpty else { return }
+        retryUnreadableStore()
+        for fingerprint in unused {
+            sessionApprovals.remove(fingerprint)
+            guard case .loaded(var set) = storedApprovals, set.contains(fingerprint) else { continue }
+            do {
+                try approvalStore.revoke(fingerprint)
+                set.remove(fingerprint)
+                storedApprovals = .loaded(set)
+            } catch {
+                dexLog("Dexterity: an approval could not be withdrawn: \(error)")
+            }
+        }
+        updateGate()
     }
 
     // MARK: - Modules

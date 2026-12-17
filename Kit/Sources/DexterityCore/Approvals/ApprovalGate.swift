@@ -1,0 +1,68 @@
+import Foundation
+
+/// Which rules may run (ADR-0034): a rule that needs an approval runs only if its fingerprint is approved.
+/// The engine keeps one in an `Atomic` and asks it before every run of a rule, from any trigger or transport.
+///
+/// Approved are: what the store holds, what the user approved this session when the store could not keep
+/// it (`session`), and the rules Dexterity itself writes on the first start (`builtIn`). The built-in ones
+/// come from the code, never from a file: another program can only "use" them by writing exactly those
+/// rules, which are Dexterity's own.
+public struct ApprovalGate: Sendable {
+    public let approved: Set<RuleFingerprint>
+
+    /// The fingerprints of `RuleFile.defaultRules`, from the code. Names are not part of a fingerprint, so
+    /// the language the names were written in does not matter.
+    public static let builtIn: Set<RuleFingerprint> = Set(RuleFile.defaultRules.rules.map(\.fingerprint))
+
+    public init(stored: RuleApprovals = .loaded([]), session: Set<RuleFingerprint> = []) {
+        var all = Self.builtIn.union(session)
+        if case .loaded(let set) = stored { all.formUnion(set) }
+        approved = all
+    }
+
+    /// Whether this rule may run: it needs no approval, or what it does was approved. Hashes the rule.
+    public func allows(_ rule: Rule) -> Bool {
+        guard rule.needsApproval else { return true }
+        return approved.contains(rule.fingerprint)
+    }
+
+    /// The same with the fingerprint worked out before (`RuleIndex.fingerprint(of:)`), so the input thread
+    /// only looks it up. No fingerprint for a rule that needs one: it does not run.
+    public func allows(_ rule: Rule, fingerprint: RuleFingerprint?) -> Bool {
+        guard rule.needsApproval else { return true }
+        guard let fingerprint else { return false }
+        return approved.contains(fingerprint)
+    }
+
+    /// The rules that wait for an approval, in file order.
+    public func waiting(in rules: [Rule]) -> [Rule] {
+        rules.filter { !allows($0) }
+    }
+
+    /// The waiting rules as the Rules window lists them, each with its place in the file.
+    public func waitingEntries(in rules: [Rule]) -> [WaitingRule] {
+        rules.enumerated().compactMap { position, rule in
+            allows(rule) ? nil : WaitingRule(rule: rule, position: position)
+        }
+    }
+}
+
+/// A rule that waits for an approval, with the fingerprint the Rules window shows and sends back with
+/// `approveRules` (`RuleFingerprint.value`). If the rule changes before the user clicks, the fingerprint
+/// no longer matches and the changed rule keeps waiting.
+///
+/// Its identity in a list is its place in the file and its fingerprint, never the rule's id alone: a
+/// list keyed by an id two entries share would show one of them twice and hide the other.
+public struct WaitingRule: Codable, Hashable, Sendable, Identifiable {
+    public var rule: Rule
+    public var fingerprint: String
+    /// Index among the readable rules of the file.
+    public var position: Int
+    public var id: String { "\(position)/\(fingerprint)" }
+
+    public init(rule: Rule, position: Int) {
+        self.rule = rule
+        fingerprint = rule.fingerprint.value
+        self.position = position
+    }
+}

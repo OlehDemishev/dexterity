@@ -2,6 +2,22 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%lld rules changed after they were shown and still wait. Look at them again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Regel wurde nach dem Anzeigen geändert und wartet weiter. Bitte erneut prüfen.</string>
+			<key>other</key>
+			<string>%lld Regeln wurden nach dem Anzeigen geändert und warten weiter. Bitte erneut prüfen.</string>
+		</dict>
+	</dict>
 	<key>%lld-finger pinch in</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

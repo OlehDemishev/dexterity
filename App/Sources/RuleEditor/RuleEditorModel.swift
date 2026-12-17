@@ -7,16 +7,37 @@ import DexterityCore
 /// (DexterityCore). Every change to saved rules is a command sent through `AppModel.run` (ADR-0003).
 final class RuleEditorModel: ObservableObject {
     @Published private(set) var session: RuleEditorSession
-    /// The selected rule. Selecting one clears `unreadableSelection`: one thing is selected at a time.
+    /// The selected rule. Selecting one clears the other selections: one thing is selected at a time.
     @Published var selection: UUID? {
-        didSet { if selection != nil { unreadableSelection = nil } }
+        didSet {
+            if selection != nil {
+                unreadableSelection = nil
+                if waitingListSelected { waitingListSelected = false }
+            }
+        }
     }
+    /// The list of rules that wait for approval is shown (ADR-0034).
+    @Published var waitingListSelected = false {
+        didSet {
+            if waitingListSelected {
+                selection = nil
+                unreadableSelection = nil
+            }
+        }
+    }
+    /// Rules that wait for approval, in file order, with the fingerprints the window shows.
+    @Published private(set) var waitingRules: [WaitingRule] = []
     /// Rules in the file that could not be read (#26), in file order. Listed below the others, read-only.
     @Published private(set) var unreadableRules: [UnreadableRule] = []
     /// The selected rule that could not be read. Follows the rule when the list changes, or clears
     /// (`UnreadableRuleDisplay.follow`); never jumps to another rule.
     @Published var unreadableSelection: UnreadableRuleID? {
-        didSet { if unreadableSelection != nil { selection = nil } }
+        didSet {
+            if unreadableSelection != nil {
+                selection = nil
+                if waitingListSelected { waitingListSelected = false }
+            }
+        }
     }
     /// What a trigger recording in progress is for. nil when not recording.
     @Published private(set) var recording: RuleEditorSession.RecordingTarget?
@@ -54,6 +75,9 @@ final class RuleEditorModel: ObservableObject {
             .store(in: &cancellables)
         app.$unreadableRules
             .sink { [weak self] rules in self?.unreadableRulesChanged(rules) }
+            .store(in: &cancellables)
+        app.$waitingRules
+            .sink { [weak self] rules in self?.waitingRules = rules }
             .store(in: &cancellables)
         app.onTriggerRecordingFinished = { [weak self] outcome in
             self?.recordingFinished(outcome)
@@ -110,11 +134,33 @@ final class RuleEditorModel: ObservableObject {
     func deleteUnreadable(_ id: UnreadableRuleID) {
         let index = unreadableRules.firstIndex { $0.id == id }
         let wasSelected = unreadableSelection == id
-        guard report(app.run(.deleteUnreadableRule(id: id)), doing: "Could not delete the rule") else { return }
+        guard report(app.run(.deleteUnreadableRule(id: id)), doing: .deleteRule) else { return }
         // Select the next one in its place, if any, as deleting a rule does.
         if wasSelected, let index, !unreadableRules.isEmpty {
             unreadableSelection = unreadableRules[min(index, unreadableRules.count - 1)].id
         }
+    }
+
+    // MARK: - Rules that wait for approval (ADR-0034)
+
+    func isWaiting(_ id: UUID) -> Bool {
+        waitingEntry(id) != nil
+    }
+
+    /// The waiting rule with this id (ids are unique once read, `Rule.withUniqueIDs`).
+    func waitingEntry(_ id: UUID) -> WaitingRule? {
+        waitingRules.first { $0.rule.id == id }
+    }
+
+    /// Shows the list of waiting rules (the menu's "Review…", the banner of a waiting rule).
+    func selectWaitingList() {
+        waitingListSelected = true
+    }
+
+    /// Approves exactly the rules shown, by the fingerprints shown. A rule that changed since then keeps
+    /// waiting, and the window says so.
+    func approve(_ shown: [WaitingRule]) {
+        report(app.run(.approveRules(fingerprints: shown.map(\.fingerprint))), doing: .approve)
     }
 
     // MARK: - Drafts
@@ -188,10 +234,13 @@ final class RuleEditorModel: ObservableObject {
     func save(_ id: UUID) {
         // What is being recorded would land after the save, unsaved: stop it first.
         if recording?.ruleID == id { cancelRecording(silently: true) }
-        guard let rule = session.draft(for: id)?.rule else { return }
+        // A waiting rule is read-only (ADR-0034): it is approved or deleted in the waiting list.
+        guard !isWaiting(id), let rule = session.draft(for: id)?.rule else { return }
         // The engine saves the file and reports the new rules; the session then sees the draft is clean.
-        // On failure nothing was saved: the draft keeps its changes.
-        report(app.run(.upsertRule(rule: rule)), doing: "Could not save the rule")
+        // On failure nothing was saved: the draft keeps its changes. `basedOn` lets the engine approve only
+        // what was made from a rule allowed to run that is still in the file.
+        let basedOn = session.madeFrom(id)?.fingerprint.value
+        report(app.run(.upsertRule(rule: rule, basedOn: basedOn)), doing: .save)
     }
 
     func discardChanges(_ id: UUID) {
@@ -206,7 +255,7 @@ final class RuleEditorModel: ObservableObject {
         let rows = session.rows.map(\.id)
         if session.savedRule(id) != nil {
             // A failed delete keeps the rule and its unsaved edits.
-            guard report(app.run(.deleteRule(id: id)), doing: "Could not delete the rule") else { return }
+            guard report(app.run(.deleteRule(id: id)), doing: .deleteRule) else { return }
         }
         session.discardChanges(id)
         if selection == id, let index = rows.firstIndex(of: id) {
@@ -217,13 +266,15 @@ final class RuleEditorModel: ObservableObject {
 
     /// Saves a copy, switched off, and selects it. A copy of an incomplete draft stays an unsaved draft.
     func duplicate(_ id: UUID) {
-        guard let copy = session.draft(for: id)?.duplicated() else { return }
+        // A waiting rule cannot be copied: a copy would be a way around its approval (ADR-0034).
+        guard !isWaiting(id), let copy = session.draft(for: id)?.duplicated() else { return }
+        let source = session.madeFrom(id)
         if let rule = copy.rule {
-            if report(app.run(.upsertRule(rule: rule)), doing: "Could not duplicate the rule") {
+            if report(app.run(.upsertRule(rule: rule, basedOn: source?.fingerprint.value)), doing: .duplicate) {
                 selection = copy.id
             }
         } else {
-            selection = session.newDraft(copy)
+            selection = session.newDraft(copy, madeFrom: source)
         }
     }
 
@@ -233,7 +284,7 @@ final class RuleEditorModel: ObservableObject {
             // Noted before the command: its reload must not look like an outside change. Undone on failure.
             session.noteEnabledChange(id, enabled: enabled)
             if !report(app.run(.setRuleEnabled(id: id, enabled: enabled)),
-                       doing: enabled ? "Could not turn the rule on" : "Could not turn the rule off") {
+                       doing: enabled ? .turnOn : .turnOff) {
                 session.noteEnabledChange(id, enabled: !enabled)
             }
         } else {
@@ -241,19 +292,37 @@ final class RuleEditorModel: ObservableObject {
         }
     }
 
+    /// What a command shown in the Rules window was for, to say what failed in a whole sentence (#41).
+    enum Doing {
+        case save, duplicate, deleteRule, turnOn, turnOff, approve
+
+        /// "Could not save the rule: <why>". `reason` is already translated (it comes from the engine).
+        func failure(_ reason: String) -> String {
+            switch self {
+            case .save: return String(localized: "Could not save the rule: \(reason)", comment: "Error in the Rules window. The value is the reason, a sentence.")
+            case .duplicate: return String(localized: "Could not duplicate the rule: \(reason)", comment: "Error in the Rules window. The value is the reason, a sentence.")
+            case .deleteRule: return String(localized: "Could not delete the rule: \(reason)", comment: "Error in the Rules window. The value is the reason, a sentence.")
+            case .turnOn: return String(localized: "Could not turn the rule on: \(reason)", comment: "Error in the Rules window. The value is the reason, a sentence.")
+            case .turnOff: return String(localized: "Could not turn the rule off: \(reason)", comment: "Error in the Rules window. The value is the reason, a sentence.")
+            case .approve: return String(localized: "Could not approve: \(reason)", comment: "Error in the Rules window after Approve. The value is the reason, a sentence.")
+            }
+        }
+    }
+
     /// True if the command succeeded; otherwise shows why in the Rules window.
     @discardableResult
-    private func report(_ result: CommandResult, doing what: String) -> Bool {
+    private func report(_ result: CommandResult, doing what: Doing) -> Bool {
         switch result {
         case .ok:
             failure = nil
             return true
         case .failed(let message), .denied(let message):
-            failure = "\(what): \(message)"
+            failure = what.failure(message)
         case .needsConfirmation(let summary):
-            failure = "\(what): needs confirmation (\(summary))"
+            // Never from the Rules window (`ui` is allowed everything); the summary is English by design.
+            failure = what.failure(summary)
         default:
-            failure = "\(what)."
+            failure = what.failure(String(localized: "Dexterity gave an unexpected answer.", comment: "Reason in an error of the Rules window, when the engine answered something it should not."))
         }
         return false
     }

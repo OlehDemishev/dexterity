@@ -311,6 +311,25 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Transport.mcp.decision(for: shell), .confirm)
     }
 
+    /// ADR-0034: only the user in the Rules window approves rules. Denied on every other transport,
+    /// with no confirmation a program could click itself, whatever the fingerprints.
+    func testOnlyTheRulesWindowMayApproveRules() {
+        let fingerprint = Rule(name: "c", trigger: .trackpadTap(fingers: 5), actions: [.runShell(command: "echo hi")]).fingerprint.value
+        for command in [Command.approveRules(fingerprints: [fingerprint]), .approveRules(fingerprints: [])] {
+            XCTAssertEqual(command.risk, .execute)
+            XCTAssertTrue(command.isApproval)
+            XCTAssertEqual(Transport.ui.decision(for: command), .allow)
+            for transport in [Transport.cli, .url, .http, .mcp] {
+                XCTAssertEqual(transport.decision(for: command), .deny, "\(transport)")
+            }
+        }
+        // Listing what waits is a read like listRules; it approves nothing.
+        XCTAssertEqual(Command.listWaitingRules.risk, .read)
+        XCTAssertFalse(Command.listWaitingRules.isApproval)
+        XCTAssertEqual(Transport.url.decision(for: .listWaitingRules), .deny)
+        XCTAssertEqual(Transport.mcp.decision(for: .listWaitingRules), .allow)
+    }
+
     func testWhichTransportsMayRunASavedRule() {
         let plain = Rule(name: "p", trigger: .trackpadTap(fingers: 4), actions: [.hideFrontApp])
         let code = Rule(name: "c", trigger: .trackpadTap(fingers: 5), actions: [.runShell(command: "echo hi")])

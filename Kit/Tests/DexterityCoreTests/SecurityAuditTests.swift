@@ -15,7 +15,7 @@ final class SecurityAuditTests: XCTestCase {
         case setRuleEnabled, setModuleEnabled, updateGestureSettings, setPaused, reloadConfig
         case startTouchRecording, stopTouchRecording, setLaunchAtLogin, startTriggerRecording
         case cancelTriggerRecording, getProblemReport, markCrashReportShown, listUnreadableRules
-        case deleteUnreadableRule
+        case deleteUnreadableRule, listWaitingRules, approveRules
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -42,6 +42,8 @@ final class SecurityAuditTests: XCTestCase {
         case .markCrashReportShown: return .markCrashReportShown
         case .listUnreadableRules: return .listUnreadableRules
         case .deleteUnreadableRule: return .deleteUnreadableRule
+        case .listWaitingRules: return .listWaitingRules
+        case .approveRules: return .approveRules
         }
     }
 
@@ -68,12 +70,17 @@ final class SecurityAuditTests: XCTestCase {
             .startTriggerRecording, .cancelTriggerRecording,
             .getProblemReport, .markCrashReportShown(crashDate: Date()),
             .listUnreadableRules,
-            .deleteUnreadableRule(id: UnreadableRuleID(position: 0, contentHash: String(repeating: "0", count: 64)))
+            .deleteUnreadableRule(id: UnreadableRuleID(position: 0, contentHash: String(repeating: "0", count: 64))),
+            .listWaitingRules,
+            .approveRules(fingerprints: [code.fingerprint.value]), .approveRules(fingerprints: [])
         ]
     }
 
     /// The commands MCP may run without asking: plain reads that return no script text, report or key.
-    private let mcpFreeReads: Set<CaseName> = [.getStatus, .listRules, .listModules, .listSystemGestures]
+    /// `listWaitingRules` returns the same rules `listRules` does, only fewer.
+    private let mcpFreeReads: Set<CaseName> = [.getStatus, .listRules, .listModules, .listSystemGestures, .listWaitingRules]
+    /// Only the user in the Rules window approves rules (ADR-0034): denied everywhere else, never "confirm".
+    private let uiOnly: Set<CaseName> = [.approveRules]
 
     func testEveryCommandCaseHasASample() {
         XCTAssertEqual(Set(everyCommand.map(caseName)), Set(CaseName.allCases))
@@ -102,7 +109,8 @@ final class SecurityAuditTests: XCTestCase {
 
     func testMCPDoesNothingButPlainReadsWithoutTheUsersYes() {
         for command in everyCommand {
-            let expected: Transport.Decision = mcpFreeReads.contains(caseName(command)) ? .allow : .confirm
+            let name = caseName(command)
+            let expected: Transport.Decision = uiOnly.contains(name) ? .deny : mcpFreeReads.contains(name) ? .allow : .confirm
             XCTAssertEqual(Transport.mcp.decision(for: command), expected, command.summary)
         }
     }
@@ -110,7 +118,8 @@ final class SecurityAuditTests: XCTestCase {
     func testTheUserAndTheirOwnSocketMayDoEverything() {
         for command in everyCommand {
             XCTAssertEqual(Transport.ui.decision(for: command), .allow, command.summary)
-            XCTAssertEqual(Transport.cli.decision(for: command), .allow, command.summary)
+            let cli: Transport.Decision = uiOnly.contains(caseName(command)) ? .deny : .allow
+            XCTAssertEqual(Transport.cli.decision(for: command), cli, command.summary)
         }
     }
 
@@ -119,8 +128,11 @@ final class SecurityAuditTests: XCTestCase {
             switch command {
             case .runActions(let actions):
                 XCTAssertEqual(command.risk == .execute, actions.contains(where: \.executesCode), command.summary)
-            case .upsertRule(let rule):
+            case .upsertRule(let rule, _):
                 XCTAssertEqual(command.risk == .execute, rule.executesCode, command.summary)
+            case .approveRules:
+                // Approving lets rules run code or press keys.
+                XCTAssertEqual(command.risk, .execute, command.summary)
             default:
                 XCTAssertNotEqual(command.risk, .execute, command.summary)
             }

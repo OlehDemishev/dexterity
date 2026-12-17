@@ -51,6 +51,20 @@ struct MenuView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .help(model.status.unreadableRules.joined(separator: "\n"))
             }
+            if model.status.waitingRules > 0 {
+                // Leads to the list of rules that wait for approval (ADR-0034). Never a pop-up of its own.
+                Button {
+                    model.editor.selectWaitingList()
+                    openRules()
+                } label: {
+                    Text("\(model.status.waitingRules) rules wait for your approval before they can run. Review…",
+                         comment: "Link in the menu when rules wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.")
+                }
+                .buttonStyle(.link)
+                .font(.caption).foregroundStyle(.orange)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            }
             Button {
                 openProblemReport()
             } label: {
