@@ -5,14 +5,13 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #69: brightness keys for a display macOS cannot adjust (BetterDisplay answers them), waits for Oleh's check
+- #55: taps with 1–5 fingers
 
 **Next:**
-- #55 taps with 1–5 fingers, #56 clicks, then the rest of `docs/plan/step-2.md`
+- #56 clicks, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #69: try the left edge slide on the Mac mini with BetterDisplay, accept ADR-0038
 - #65: try brightness on the left edge on the MacBook Air (its own display); record edge movements for tests
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
@@ -26,11 +25,12 @@
 
 Done: on a Mac whose display macOS cannot adjust (a Mac mini with a monitor), the left edge slide presses the brightness keys F14 and
 F15 while BetterDisplay runs, 16 presses for the full slide. No percentage of our own is shown, since the level cannot be read there.
-Settings name the app. A display macOS can adjust works as before (ADR-0038, proposed).
+Settings name the app. A display macOS can adjust works as before (ADR-0038, accepted).
 Checked: check.sh, CI, Gemini's review (five findings, two fixed), tests with fakes only.
 The first try did nothing: keys went out without the Fn flag a real F14 carries, and hot keys compare it. Fixed for every key Dexterity
 presses, so shortcuts in rules with function keys and arrows now match too.
-Left: the second try with BetterDisplay on the real monitor, and how large its step is.
+Oleh tried it on the Mac mini with the LG: works.
+Left: the built-in display of a MacBook.
 
 ## 2026-12-17 — Touch Visualizer (#54, branch `issue/54-touch-visualizer`)
 

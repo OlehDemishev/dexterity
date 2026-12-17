@@ -1,6 +1,6 @@
 # 0038. Where macOS has no brightness, press the brightness keys
 
-Status: Proposed, 2026-12-17. Amends ADR-0036 ("a level macOS offers no control for is not changed").
+Status: Accepted, 2026-12-17 (approved by Oleh). Amends ADR-0036 ("a level macOS offers no control for is not changed").
 
 ## Context
 
@@ -67,6 +67,5 @@ read again when Settings opens and when any app launches or quits.
 
 ## Consequences
 
-Without BetterDisplay (or another app on the list) nothing changes for a Mac mini: the slide says so. Whether
-BetterDisplay answers posted F14/F15 exactly as it answers the keyboard has to be checked by hand on the real
-monitor, as do the step size it uses and its own indicator.
+Without BetterDisplay (or another app on the list) nothing changes for a Mac mini: the slide says so. Checked on
+the owner's Mac mini with the LG: without the Fn flag nothing happened, with it the brightness changes.
