@@ -13,14 +13,14 @@
 # What it does, in order (ADR-0014, ADR-0032):
 #   1. Refuses to start without SPARKLE_PUBLIC_ED_KEY in project.yml, before building anything.
 #   2. Checks: tools, `gh` login, the notary profile, a clean checkout of a commit that is on main, the tag
-#      is new, gh-pages exists, the Keychain holds the private key that matches the public key, the new
-#      build number is above everything in the appcast.
+#      is new, gh-pages exists and holds the feed (unless no release tag exists yet), the Keychain holds
+#      the private key that matches the public key, the new build number is above everything in the appcast.
 #   3. ./scripts/check.sh, archive, export with Developer ID, verify the app, Sparkle.framework, Autoupdate
 #      and Updater.app (and the XPC services, when present) are signed with Developer ID of this team,
 #      a secure timestamp and the hardened runtime.
 #   4. Notarize and staple, zip.
-#   5. gh-pages is fetched again, then generate_appcast signs the zip and the appcast with the EdDSA key from
-#      the Keychain and adds one item (beta items get <sparkle:channel>beta</sparkle:channel>). The result
+#   5. gh-pages is fetched again; the published feed must be a regular file that verifies with our key.
+#      Then generate_appcast signs the zip and the appcast with the EdDSA key from the Keychain and adds one item (beta items get <sparkle:channel>beta</sparkle:channel>). The result
 #      is checked before anything goes public.
 #   6. GitHub release with the zip; waits until the zip is downloadable.
 #   7. Only then: gh-pages is fetched again, the appcast regenerated and checked, and pushed in one commit
@@ -280,6 +280,11 @@ prepare_appcast() {
   url="$(release_download_url "$tag" "$zip_name")"
   set_key_args "$key" || return 1
   rm -rf "$stage" && mkdir -p "$stage" || return 1
+  # A folder or a link where the feed belongs would otherwise count as "no feed yet" and start a new one.
+  if [[ -L "$current" || ( -e "$current" && ! -f "$current" ) ]]; then
+    echo "error: $current is not a regular file" >&2
+    return 1
+  fi
   if [[ -f "$current" ]]; then
     # The published feed must carry our own signature. generate_appcast signs the whole new feed, items it
     # keeps included, so an item someone changed on gh-pages (a beta moved to stable, another file) would
@@ -306,6 +311,27 @@ prepare_appcast() {
     || { echo "error: the appcast signature does not verify" >&2; return 1; }
 }
 
+# The release tags on origin other than $1, one per line. Fails if origin cannot be asked.
+released_tags_other_than() {
+  local refs
+  refs="$(git ls-remote --tags --refs origin 'refs/tags/v*')" || return 1
+  awk '{ sub("^refs/tags/", "", $2); print $2 }' <<<"$refs" | grep -vxF "$1" || true
+}
+
+# The published feed may be missing only before the very first release: decided from the tags on origin,
+# not from a flag. A feed deleted from gh-pages later would otherwise be replaced by a new one holding only
+# this release, and every older item would be gone.
+#   appcast tag-of-this-release
+check_feed_present() {
+  local appcast="$1" tag="$2" others
+  [[ -e "$appcast" || -L "$appcast" ]] && return 0
+  others="$(released_tags_other_than "$tag")" || { echo "error: cannot list the release tags on origin" >&2; return 1; }
+  if [[ -n "$others" ]]; then
+    echo "error: $APPCAST_NAME is missing on $PAGES_BRANCH, but releases exist (${others//$'\n'/ }). Restore it from the $PAGES_BRANCH history; a new feed would drop them." >&2
+    return 1
+  fi
+}
+
 # Makes the gh-pages clone match GitHub again.
 refresh_pages() {
   local pages="$1"
@@ -320,6 +346,7 @@ publish_appcast() {
   local bin="$1" pages="$2" stage="$3" zip="$4" tag="$5" channel="$6" build="$7" key="$8" attempt
   for attempt in 1 2 3; do
     refresh_pages "$pages" || { echo "error: cannot fetch $PAGES_BRANCH" >&2; return 1; }
+    check_feed_present "$pages/$APPCAST_NAME" "$tag" || return 1
     prepare_appcast "$bin" "$pages/$APPCAST_NAME" "$stage" "$zip" "$tag" "$channel" "$build" "$key" || return 1
     # `set -e` is off in here (callers use `||`): without this check a failed commit would push nothing
     # and still look like a published appcast.
@@ -411,6 +438,7 @@ main() {
     || die "the Keychain key does not match SPARKLE_PUBLIC_ED_KEY in project.yml; updates would be rejected"
 
   git clone --quiet --depth 1 --branch "$PAGES_BRANCH" "$(git remote get-url origin)" "$PAGES_DIR"
+  check_feed_present "$PAGES_DIR/$APPCAST_NAME" "$TAG" || exit 1
   check_build_is_newest "$PAGES_DIR/$APPCAST_NAME" "$BUILD" || exit 1
 
   # 3. Build.

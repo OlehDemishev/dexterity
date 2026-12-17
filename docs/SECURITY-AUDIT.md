@@ -14,12 +14,12 @@ the same power, or is latent (the transport that could reach it does not exist y
 
 | # | Severity | Finding | Where | Status |
 |---|---|---|---|---|
-| F1 | Medium | A design-level issue in how the config folder is trusted. Details go to the owner first; they will be added here once a decision is made. | `Kit/Sources/DexterityEngine/Core/ConfigFolderStore.swift`, ADR-0004 | **Open, owner's decision** |
-| F2 | Medium | Log lines were built as `NSLog("… \(text)")`, so text from a rules file (a bundle id, a key name, a link, an AppleScript error) became NSLog's *format*. A `%@`/`%s` in it reads random memory: a crash when the rule fires, or memory contents in the system log. | 26 calls in `Kit/Sources/DexterityEngine` | **Fixed**: `dexLog(_:)` (`Kit/Sources/DexterityEngine/Core/Log.swift:7`) logs with a fixed `"%@"`; a test fails on any `NSLog` whose format is not a literal or contains interpolation (`SecurityAttackEngineTests.testNoNSLogUsesTextAsItsFormat`) |
-| F3 | Low | `activeProfile` in config.json became a path unchecked: `"../../x"` or `"/x"` read and wrote `<name>.json` outside `rules/` (defaults are written when the file is missing). | `ConfigFolderStore.swift:54`, `:66`, `:81` | **Fixed**: `RuleFile.isValidProfileName` (`Kit/Sources/DexterityCore/Model/Config.swift:199`); an invalid name falls back to `default` with a message that does not repeat the value; `ruleFileURL` never leaves `rules/` |
-| F4 | Low (latent) | `openURL` counted as "no code", but `file:` opens `.app`/`.command` files and other schemes (`ssh:`, app schemes) hand text to other programs. Through http (`run` ≤ ceiling) this would have been code execution, against ADR-0016's "http never runs code". | `Kit/Sources/DexterityCore/Model/Actions.swift:53` | **Fixed**: only `http`, `https` and `mailto` links are "no code"; anything else is `executesCode` (execute risk, "runs code" warning in the editor) |
-| F5 | Low | `release.sh` built the new appcast on top of the one on gh-pages without checking its signature, and `generate_appcast` re-signs everything it keeps. Whoever can push to gh-pages could move a beta into the stable channel, and the next release would sign that. | `scripts/release.sh:287` | **Fixed**: the published feed must verify with our key before anything is built on it; `appcast_smoke_test.sh` tampers a feed and expects the refusal |
-| F6 | Low | Quitting Dexterity never stopped the engine, so `hidutil` remaps (keyboard module option `hidRemaps`) stayed active after Quit until logout. | `App/Sources/AppModel.swift:59` | **Fixed** for Quit (engine stops on `willTerminate`). **Open** after a crash or kill: see D5 |
+| F1 | Medium | Dexterity trusts every rule in its config folder (`~/Library/Application Support/Dexterity`). The folder is watched and outside edits load at once, without asking (ADR-0004). Any program that runs as the same user, sandboxed apps excepted, can add or change a rule there, and the rule's shell commands, AppleScript or key presses then run inside Dexterity, with the permissions the user gave Dexterity (Accessibility, Apple Events), which that program may not have itself. The same holds for a rules file the user copies in from someone else. | `Kit/Sources/DexterityEngine/Core/ConfigFolderStore.swift:149` (watcher), ADR-0004 | **Accepted for betas** by the owner (2026-12-17); the README warns against rule files from untrusted people. **Planned before the first stable release**: rules that run code and were added or changed outside the app stay off until the user confirms them in the app. Needs an ADR amending ADR-0004 |
+| F2 | Medium | Log lines were built as `NSLog("… \(text)")`, so text from a rules file (a bundle id, a key name, a link, an AppleScript error) became NSLog's *format*. A `%@`/`%s` in it reads random memory: a crash when the rule fires, or memory contents in the system log. | 26 calls in `Kit/Sources/DexterityEngine`, 1 in `App/Sources/Updater.swift` | **Fixed**: `dexLog(_:)` (`Kit/Sources/DexterityEngine/Core/Log.swift:7`, public, used by the app too) logs with a fixed `"%@"`; a test fails on any `NSLog`/`NSLogv` in Kit or the app outside `Log.swift` (`SecurityAttackEngineTests.testNSLogIsOnlyUsedByDexLog`) |
+| F3 | Low | `activeProfile` in config.json became a path unchecked: `"../../x"` or `"/x"` read and wrote `<name>.json` outside `rules/` (defaults are written when the file is missing). | `ConfigFolderStore.swift:56`, `:68`, `:84`, `:98` | **Fixed**: `RuleFile.isValidProfileName` (`Kit/Sources/DexterityCore/Model/Config.swift:200`: not empty, no spaces at the ends, no leading dot, no `/` `\` `:` or control characters, at most 250 UTF-8 bytes so `<name>.json` fits 255). An invalid name reads the default profile's rules with a message that does not repeat the value; the name stays in config.json as written (settings saves keep it); saving rules under an invalid name is refused, never redirected. A canary file at the target is not read (test) |
+| F4 | Low (latent) | `openURL` counted as "no code", but `file:` opens `.app`/`.command` files and other schemes (`ssh:`, app schemes) hand text to other programs. Through http (`run` ≤ ceiling) this would have been code execution, against ADR-0016's "http never runs code". | `Kit/Sources/DexterityCore/Model/Actions.swift:53` | **Fixed**: only `http`, `https` and `mailto` links are "no code"; anything else is `executesCode` (execute risk, "runs code" warning in the editor); the action handler opens the link trimmed exactly as it was judged (`ActionExecutor.swift:73`) |
+| F5 | Low | `release.sh` built the new appcast on top of the one on gh-pages without checking it, and `generate_appcast` re-signs everything it keeps. Whoever can push to gh-pages could move a beta into the stable channel, and the next release would sign that; a deleted feed, or a folder or link in its place, would have started a new feed without the older items. | `scripts/release.sh:283-293`, `:325` | **Fixed**: the published feed must be a regular file that verifies with our key; a missing feed is accepted only while origin has no release tag (`check_feed_present`, failing closed if the tags cannot be listed). Tests: `appcast_smoke_test.sh` (tampered feed, folder, link), `release_test.sh`. **Residual**: an older feed we signed ourselves, put back on gh-pages, still verifies; the next release would then drop the items published after it. Users cannot be downgraded (Sparkle never installs an older version) and the new release is still the newest; the dropped versions just stop being offered. Needs push access to the repository |
+| F6 | Low | Quitting Dexterity never stopped the engine, so `hidutil` remaps (keyboard module option `hidRemaps`) stayed active after Quit until logout. | `App/Sources/AppModel.swift:60`, `Kit/Sources/DexterityEngine/Input/KeyEventTap.swift:134` | **Fixed** for Quit: the engine stops on `willTerminate` (delivered on the main thread, `queue: nil`), and clearing waits for `hidutil` at most 1 s so the app does not exit first; applying never waits. `Engine.stop()` does not wait on the actions queue, so Quit cannot deadlock on an action that is waiting for the main thread. **Open** after a crash or kill: see D5 |
 | F7 | Low | A key press that matched no rule was kept out of the status only because the keyboard module passes `reportUnmatched: false`; the engine itself would have shown it. | `Kit/Sources/DexterityEngine/Core/Engine.swift:428` | **Fixed**: the engine never reports an unmatched keyboard trigger, whatever the module asks (test) |
 | F8 | Info | "Turn display off" ran `pmset` through `zsh -lc`, so the user's shell profile and PATH decided which `pmset` ran. | `Kit/Sources/DexterityEngine/Actions/ActionExecutor.swift:141` | **Fixed**: `/usr/bin/pmset` directly, no shell |
 | F9 | Info | gitleaks flags the Sparkle **public** key in `project.yml:23`; `.gitignore` missed `.env.*`, `*.pem`, `*.p8`, `*.keychain-db`. | `.gitleaksignore`, `.gitignore` | **Fixed** (false positive recorded; patterns added) |
@@ -28,7 +28,7 @@ Owner's decisions and recommendations that are not fixed here:
 
 | # | What | Why it matters | Recommendation |
 |---|---|---|---|
-| D1 | F1 | See above. | Decide before the first public beta, or accept and document it. |
+| D1 | F1 | Accepted for betas; fix before the first stable release. | Follow-up issue and an ADR amending ADR-0004: confirm in the app every rule that runs code and was added or changed outside it. |
 | D2 | `listRules` (read) returns every rule with its shell commands, AppleScript and HUD text. ADR-0016 lets MCP read freely and HTTP allows reads; ADR-0033 already protects the same kind of text in unreadable rules. | Scripts can hold tokens and paths; over MCP they leave the Mac. Latent: no MCP or HTTP transport exists today. | Before MCP/HTTP ship: confirm on MCP and deny on HTTP for rule bodies that contain code or text, or return rules with script text removed. Needs an ADR. |
 | D3 | HTTP may `runActions` of `run` risk and `upsertRule` of `modify` risk. A sequence of `sendShortcut` actions types arbitrary text (into Terminal, for example), which is code execution in effect. | Latent: no HTTP transport yet. | When HTTP is built: deny `runActions` on HTTP (saved rules only), or count `sendShortcut` sequences as `execute`. Needs an ADR amendment to 0016. |
 | D4 | `runRule` ignores `enabled`: a switched-off rule still runs from a link (if `allowExternalRun`), MCP or CLI. | The user may switch a rule off to stop it. | Refuse disabled rules on url/http/mcp, or say in the UI that "off" only stops the trigger. |
@@ -45,7 +45,7 @@ Owner's decisions and recommendations that are not fixed here:
 | 1 | No secrets in the client bundle | OK | Release binary and Info.plist checked with `strings`/`plutil`: only the Sparkle public key (`project.yml:23`, `Info.plist` `SUPublicEDKey`) and the public team id | — |
 | 2 | Passwords hashed | n/a | No accounts, no passwords | — |
 | 3 | Sessions | n/a | No server, no sessions | — |
-| 4 | Validate every input | partial | Lenient decoding with defaults (ADR-0004), unreadable rules skipped and kept (ADR-0030), crash logs cut at 2 MB (`CrashLog.swift:39`), profile names now validated (F3) | Fixed F3. Left: no size cap on config files (D6) |
+| 4 | Validate every input | partial | Lenient decoding with defaults (ADR-0004), unreadable rules skipped and kept (ADR-0030), crash logs cut at 2 MB (`CrashLog.swift:39`), profile names validated (F3) | Fixed F3. Left: no size cap on config files (D6); rules from outside the app are trusted (F1) |
 | 5 | Parameterized queries | n/a | No database. Analogue checked: nothing from files is spliced into a shell; `hidutil` JSON is built from integers (`KeyCombo.swift:73`); `pmset` now without a shell (F8); shell actions run exactly what the user wrote | — |
 | 6 | XSS | n/a | No web UI. Analogues: Sparkle release notes without JavaScript (`Info.plist:45`); problem-report Markdown cannot be broken by crash-log text (test) | — |
 | 7 | CSRF | n/a | No web server. Analogue: the `dexterity://` scheme is not registered yet (`Info.plist:31`); its policy allows only `runRule` of rules with `allowExternalRun` (test) | — |
@@ -79,7 +79,7 @@ Owner's decisions and recommendations that are not fixed here:
 | 35 | Mail (SPF/DKIM) | n/a | The app sends no mail | — |
 | 36 | Server updates | n/a | No servers. CI: GitHub-hosted runner, `permissions: contents: read`, `checkout` pinned by SHA, `persist-credentials: false`, `pull_request` (not `pull_request_target`) | — |
 | 37 | Incident response plan | partial | Draft below | Owner to confirm |
-| 38 | GDPR / privacy | partial | Nothing is collected or sent automatically; problem reports are read by the user and opened as public GitHub issues by the user (ADR-0015, 0031) | Left: a short privacy statement for users (README, not part of this branch) |
+| 38 | GDPR / privacy | OK | Nothing is collected or sent automatically; problem reports are read by the user and opened as public GitHub issues by the user (ADR-0015, 0031). The README's Privacy section says what is kept on the Mac, what is read and what leaves it | — |
 | 39 | Self-audit attack | OK | Section below; repeated by tests on every `check.sh` | — |
 | 40 | External pentest | no | Not done | D9, owner |
 
@@ -87,28 +87,30 @@ Owner's decisions and recommendations that are not fixed here:
 
 Everything marked *test* runs on every `./scripts/check.sh` and in CI.
 
-**Command door** (*test*: `Kit/Tests/DexterityCoreTests/SecurityAuditTests.swift`). Today only the UI calls
+**Command door** (*test*: `Kit/Tests/DexterityCoreTests/SecurityAuditTests.swift`; a command case without a sample fails the tests). Today only the UI calls
 `Engine.execute` (`from: .ui` in `App/Sources/AppModel.swift`); no URL scheme, socket, HTTP or MCP listener
 exists in the code or in the built app's Info.plist, so nothing outside the app can send a command or change
 its rights. For the transports to come, every `Command` case (an exhaustive switch makes new cases fail to
 compile until listed) was run through every transport: links may only ask `runRule`; HTTP never gets
 `execute`, trigger recording, problem reports or unreadable rules and never "confirm"s (nobody to ask);
-MCP needs a yes for everything but plain reads; only running or saving code is `execute`. That found F4.
+MCP needs a yes for everything but the four plain reads listed in the test (status, rules, modules, system gestures); only running or saving code is `execute`. That found F4.
 Updates and the update channel are not commands (ADR-0032), so no transport can reach them. Open: D2, D3, D4.
 
 **Hostile and changed config files** (*test*: `Kit/Tests/DexterityEngineTests/SecurityAttackEngineTests.swift`
 plus the existing `ConfigFolderStoreTests`, `UnreadableRule*Tests`).
-- Profile names `../../x`, an absolute path, `..`: nothing is read or written outside the config folder (F3).
+- Profile names `../../x`, an absolute path, `..`, ` work`: a canary rules file planted at the target is never read,
+  nothing is written outside the config folder, the user's value survives a settings save, and saving rules under it is refused (F3).
 - 200 000 levels of nesting in config.json and a rules file: no crash; both are moved to `backups/` and the defaults load.
-- A rules file with a shell rule and a `file:` link rule: neither runs from HTTP or a link; ad-hoc shell,
-  AppleScript and `file:` actions are refused on HTTP.
+- A rules file with shell and `file:` link rules, also ones open to links (`allowExternalRun`): none runs from HTTP,
+  the closed ones not from a link; ad-hoc shell, AppleScript and `file:` actions are refused on HTTP. Reverting F4
+  makes this test fail (checked once).
 - Unknown actions, zones, malformed app filters: the rule is skipped and never run, kept on save (existing tests, ADR-0030).
 - Symlinks: writes are atomic renames, so a symlinked config file is replaced, not followed; reads follow it.
   The folder belongs to the user, so this gives no one more than they had.
 - File permissions: `~/Library` is `0700`, so the config, backups and touch recordings are not readable by other users.
 - Shell and AppleScript actions: they run as written, with the user's rights and Dexterity's permissions; the
   editor warns "runs code" (now also for non-web links). Nothing from a key event or a file is interpolated into them.
-- Changed on disk while running: the folder is watched and reloaded (ADR-0004). See F1.
+- Changed on disk while running: the folder is watched and reloaded without asking (ADR-0004): F1, accepted for betas.
 
 **Keyboard privacy** (*test*). Searched every `NSLog`, `print`, `os_log`, `Logger`, file write and the status:
 no unmatched key press is stored, logged or shown in any build. The key tap passes unmatched keys on and reports
@@ -129,7 +131,9 @@ JavaScript off, no system profile (built app's Info.plist checked). `release.sh`
 arguments or output (Keychain account names and a notary profile only); builds only a clean commit that is on
 `origin/main`, so a hostile branch name never reaches a command; the tag comes from a validated `x.y.z`;
 hostile appcast versions that are not numbers stop the release; the new item's channel, URL, size and
-signature are checked before publishing; stable needs a person typing the version. F5 fixed the one gap.
+signature are checked before publishing; stable needs a person typing the version. F5 fixed the gaps around the
+published feed (tampered, missing, not a file); an older feed we signed remains a residual risk. `KEY_ARGS` is
+never empty (`set_key_args` sets it or fails), so `set -u` cannot trip on it.
 Temp files: everything goes to `build/release`, wiped at start.
 
 **The built app** (read-only). `codesign -dvvv`: Developer ID of team 365835Q3S6, hardened runtime

@@ -474,7 +474,7 @@ public final class Engine {
     private func deleteUnreadableRule(_ id: UnreadableRuleID) -> CommandResult {
         // An outside edit the watcher has not reloaded yet: saving now would undo it, and the list the
         // user chose from may be out of date. Read the file and let the user look again.
-        if store.hasChangedOnDisk(store.ruleFileURL(settings.activeProfile)) {
+        if store.hasChangedOnDisk(store.ruleFileURL(ruleFile.profile)) {
             reload()
             return .failed(message: "The rules file changed on disk, so nothing was deleted. "
                 + "The list now shows the file as it is. Check it and try again.")

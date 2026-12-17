@@ -7,13 +7,50 @@ import XCTest
 final class SecurityAuditTests: XCTestCase {
     private let tap = Trigger.trackpadTap(fingers: 4)
 
-    /// One or more samples of EVERY command case, with and without code. The switch has no `default`:
-    /// a new case does not compile until it is added here, and then every policy test below covers it.
+    /// Every case of `Command` by name. `caseName` maps each command to one of these with a switch that has
+    /// no `default`, so a new command does not compile until it gets a name here, and then
+    /// `testEveryCommandCaseHasASample` fails until `everyCommand` holds a sample of it.
+    private enum CaseName: CaseIterable {
+        case getStatus, listRules, listModules, listSystemGestures, runRule, runActions, upsertRule, deleteRule
+        case setRuleEnabled, setModuleEnabled, updateGestureSettings, setPaused, reloadConfig
+        case startTouchRecording, stopTouchRecording, setLaunchAtLogin, startTriggerRecording
+        case cancelTriggerRecording, getProblemReport, markCrashReportShown, listUnreadableRules
+        case deleteUnreadableRule
+    }
+
+    private func caseName(_ command: Command) -> CaseName {
+        switch command {
+        case .getStatus: return .getStatus
+        case .listRules: return .listRules
+        case .listModules: return .listModules
+        case .listSystemGestures: return .listSystemGestures
+        case .runRule: return .runRule
+        case .runActions: return .runActions
+        case .upsertRule: return .upsertRule
+        case .deleteRule: return .deleteRule
+        case .setRuleEnabled: return .setRuleEnabled
+        case .setModuleEnabled: return .setModuleEnabled
+        case .updateGestureSettings: return .updateGestureSettings
+        case .setPaused: return .setPaused
+        case .reloadConfig: return .reloadConfig
+        case .startTouchRecording: return .startTouchRecording
+        case .stopTouchRecording: return .stopTouchRecording
+        case .setLaunchAtLogin: return .setLaunchAtLogin
+        case .startTriggerRecording: return .startTriggerRecording
+        case .cancelTriggerRecording: return .cancelTriggerRecording
+        case .getProblemReport: return .getProblemReport
+        case .markCrashReportShown: return .markCrashReportShown
+        case .listUnreadableRules: return .listUnreadableRules
+        case .deleteUnreadableRule: return .deleteUnreadableRule
+        }
+    }
+
+    /// One or more samples of every command case, with and without code.
     private var everyCommand: [Command] {
         let plain = Rule(name: "plain", trigger: tap, actions: [.hideFrontApp])
         let code = Rule(name: "code", trigger: tap, actions: [.runShell(command: "true")])
         let link = Rule(name: "link", trigger: tap, actions: [.openURL(url: "file:///Applications/Calculator.app")])
-        let samples: [Command] = [
+        return [
             .getStatus, .listRules, .listModules, .listSystemGestures,
             .runRule(name: "plain"),
             .runActions(actions: [.hideFrontApp]),
@@ -33,17 +70,13 @@ final class SecurityAuditTests: XCTestCase {
             .listUnreadableRules,
             .deleteUnreadableRule(id: UnreadableRuleID(position: 0, contentHash: String(repeating: "0", count: 64)))
         ]
-        for command in samples {
-            switch command {
-            case .getStatus, .listRules, .listModules, .listSystemGestures, .runRule, .runActions, .upsertRule,
-                 .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings, .setPaused, .reloadConfig,
-                 .startTouchRecording, .stopTouchRecording, .setLaunchAtLogin, .startTriggerRecording,
-                 .cancelTriggerRecording, .getProblemReport, .markCrashReportShown, .listUnreadableRules,
-                 .deleteUnreadableRule:
-                break
-            }
-        }
-        return samples
+    }
+
+    /// The commands MCP may run without asking: plain reads that return no script text, report or key.
+    private let mcpFreeReads: Set<CaseName> = [.getStatus, .listRules, .listModules, .listSystemGestures]
+
+    func testEveryCommandCaseHasASample() {
+        XCTAssertEqual(Set(everyCommand.map(caseName)), Set(CaseName.allCases))
     }
 
     // MARK: - Command door (ADR-0003, 0016, 0031, 0033)
@@ -69,11 +102,8 @@ final class SecurityAuditTests: XCTestCase {
 
     func testMCPDoesNothingButPlainReadsWithoutTheUsersYes() {
         for command in everyCommand {
-            let decision = Transport.mcp.decision(for: command)
-            XCTAssertNotEqual(decision, .deny, "mcp asks instead: \(command.summary)")
-            if command.risk != .read || command.isProblemReport || command.isUnreadableRuleAccess {
-                XCTAssertEqual(decision, .confirm, command.summary)
-            }
+            let expected: Transport.Decision = mcpFreeReads.contains(caseName(command)) ? .allow : .confirm
+            XCTAssertEqual(Transport.mcp.decision(for: command), expected, command.summary)
         }
     }
 
@@ -127,11 +157,14 @@ final class SecurityAuditTests: XCTestCase {
     // MARK: - Profile names (config.json is writable by any program)
 
     func testProfileNamesNeverLeaveTheRulesFolder() {
-        for name in ["default", "work", "Work 2", "Профиль", "a.b", "my-profile_1", String(repeating: "x", count: 100)] {
+        for name in ["default", "work", "Work 2", "Профиль", "a.b", "my-profile_1",
+                     String(repeating: "x", count: 250), String(repeating: "й", count: 125)] {
             XCTAssertTrue(RuleFile.isValidProfileName(name), name)
         }
         for name in ["", ".", "..", "../x", "../../Library/LaunchAgents/x", "/etc/x", "a/b", "a\\b", "a:b",
-                     ".hidden", " default", "default ", "a\nb", "a\u{0}b", String(repeating: "x", count: 101)] {
+                     ".hidden", " default", "default ", "a\nb", "a\u{0}b", "\tdefault", "default\n",
+                     // "<name>.json" must fit 255 bytes: 251 bytes, 126 two-byte letters, 63 four-byte emoji.
+                     String(repeating: "x", count: 251), String(repeating: "й", count: 126), String(repeating: "🙂", count: 63)] {
             XCTAssertFalse(RuleFile.isValidProfileName(name), name.debugDescription)
         }
     }

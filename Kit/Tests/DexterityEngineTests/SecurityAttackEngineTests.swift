@@ -34,20 +34,38 @@ final class SecurityAttackEngineTests: XCTestCase {
     func testAProfileNameCannotReadOrWriteOutsideTheRulesFolder() throws {
         let outside = makeTempRoot()
         defer { try? fm.removeItem(at: outside) }
-        for name in ["../../\(outside.lastPathComponent)/escape", outside.appendingPathComponent("abs").path, ".."] {
+        // Canary rules files where the hostile names point: they must never be read.
+        let canary = #"{"rules": [{"name": "canary", "trigger": {"trackpadTap": {"fingers": 5}}, "actions": [{"hideFrontApp": {}}]}]}"#
+        try writeText(canary, to: outside.appendingPathComponent("escape.json"))
+        try writeText(canary, to: outside.appendingPathComponent("abs.json"))
+        let planted = files(under: outside)
+
+        for name in ["../../\(outside.lastPathComponent)/escape", outside.appendingPathComponent("abs").path, "..", " work"] {
             h?.tearDown()
             let profile = try XCTUnwrap(String(data: JSONEncoder().encode(name), encoding: .utf8))
             try start(configJSON: #"{"schemaVersion": 1, "activeProfile": \#(profile)}"#)
 
-            XCTAssertEqual(engine.settings.activeProfile, "default", name)
+            // The default profile's rules are used; the name is kept as the user wrote it.
             XCTAssertEqual(engine.ruleFile.profile, "default", name)
+            XCTAssertFalse(engine.ruleFile.rules.contains { $0.name == "canary" }, "a rules file outside rules/ was read for \(name)")
+            XCTAssertEqual(engine.settings.activeProfile, name)
             XCTAssertEqual(engine.store.ruleFileURL(name), engine.store.ruleFileURL("default"))
             XCTAssertTrue(engine.status.configError?.contains("activeProfile is not a valid profile name") == true, name)
             XCTAssertFalse(engine.status.configError?.contains(name) == true, "the value from the file is not repeated")
-            XCTAssertEqual(files(under: outside), [], "a file was written outside the config folder for \(name)")
-            // Saving goes to rules/default.json as well.
+
+            // An unrelated settings save keeps the user's value instead of writing "default".
+            engine.execute(.updateGestureSettings(settings: GestureSettings()), from: .ui)
+            let saved = try JSONDecoder().decode(AppSettings.self, from: Data(contentsOf: h.store.configURL))
+            XCTAssertEqual(saved.activeProfile, name)
+
+            // Saving rules under the bad name is refused, never redirected to another profile's file.
+            let before = try Data(contentsOf: h.store.ruleFileURL("default"))
+            XCTAssertFalse(h.store.save(RuleFile(profile: name, rules: [])), name)
+            XCTAssertEqual(try Data(contentsOf: h.store.ruleFileURL("default")), before, name)
+
+            // The editor's save goes to the profile in use, the default one.
             engine.execute(.upsertRule(rule: Rule(name: "x", trigger: .trackpadTap(fingers: 3), actions: [.hideFrontApp])), from: .ui)
-            XCTAssertEqual(files(under: outside), [], name)
+            XCTAssertEqual(files(under: outside), planted, "a file was written outside the config folder for \(name)")
             XCTAssertEqual(Set(try fm.contentsOfDirectory(atPath: h.store.rulesDirectory.path)), ["default.json"], name)
         }
     }
@@ -67,21 +85,30 @@ final class SecurityAttackEngineTests: XCTestCase {
     }
 
     func testRulesFromAFileNeverRunCodeOverHTTPOrLinks() throws {
+        // Two of them are open to links (`allowExternalRun`): HTTP must still refuse them because they run
+        // code, which for "program" only holds since a `file:` link counts as code (F4).
         let rules = """
         {"schemaVersion": 1, "rules": [
           {"name": "shell", "trigger": {"trackpadTap": {"fingers": 4}}, "allowExternalRun": false,
            "actions": [{"runShell": {"command": "touch /tmp/dexterity-must-not-exist"}}]},
           {"name": "program", "trigger": {"trackpadTap": {"fingers": 5}}, "allowExternalRun": false,
+           "actions": [{"openURL": {"url": "file:///System/Applications/Calculator.app"}}]},
+          {"name": "open shell", "trigger": {"trackpadTap": {"fingers": 3}}, "allowExternalRun": true,
+           "actions": [{"runShell": {"command": "touch /tmp/dexterity-must-not-exist"}}]},
+          {"name": "open program", "trigger": {"trackpadSwipe": {"fingers": 3, "direction": "up"}}, "allowExternalRun": true,
            "actions": [{"openURL": {"url": "file:///System/Applications/Calculator.app"}}]}
         ]}
         """
         try start(rulesJSON: rules)
-        XCTAssertEqual(engine.ruleFile.rules.map(\.name), ["shell", "program"])
+        XCTAssertEqual(engine.ruleFile.rules.map(\.name), ["shell", "program", "open shell", "open program"])
+        for name in ["shell", "program", "open shell", "open program"] {
+            guard case .denied = engine.execute(.runRule(name: name), from: .http) else {
+                return XCTFail("http ran “\(name)”")
+            }
+        }
         for name in ["shell", "program"] {
-            for transport in [Transport.http, .url] {
-                guard case .denied = engine.execute(.runRule(name: name), from: transport) else {
-                    return XCTFail("\(transport) ran “\(name)”")
-                }
+            guard case .denied = engine.execute(.runRule(name: name), from: .url) else {
+                return XCTFail("a link ran “\(name)”, which is not open to links")
             }
         }
         for action in [Action.runShell(command: "true"), .openURL(url: "file:///tmp/x.command"), .runAppleScript(source: "beep")] {
@@ -125,31 +152,23 @@ final class SecurityAttackEngineTests: XCTestCase {
         dexLog("Dexterity: security audit test %@ %s %d %n %x %p %%")
     }
 
-    /// NSLog reads its first argument as a format: it must always be a literal without interpolation,
-    /// so text from rules, files or errors can never become the format (`dexLog`).
-    func testNoNSLogUsesTextAsItsFormat() throws {
+    /// NSLog reads its first argument as a format, so text from rules, files or errors could become it.
+    /// Strict on purpose: no `NSLog` or `NSLogv` anywhere in Kit or the app, comments included, except in
+    /// `Core/Log.swift`, which logs with a fixed "%@" (`dexLog`).
+    func testNSLogIsOnlyUsedByDexLog() throws {
         let kit = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let roots = [kit.appendingPathComponent("Sources"), kit.deletingLastPathComponent().appendingPathComponent("App/Sources")]
+        let allowed = kit.appendingPathComponent("Sources/DexterityEngine/Core/Log.swift").standardizedFileURL.path
         var checked = 0
         for root in roots {
             for case let path as String in fm.enumerator(atPath: root.path) ?? NSEnumerator() where path.hasSuffix(".swift") {
-                let source = try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
+                let file = root.appendingPathComponent(path).standardizedFileURL
                 checked += 1
-                var rest = source[...]
-                while let call = rest.range(of: "NSLog(") {
-                    let after = rest[call.upperBound...].drop { $0 == " " || $0 == "\n" }
-                    let line = after.prefix { $0 != "\n" }
-                    let isComment = source[..<call.lowerBound].split(separator: "\n", omittingEmptySubsequences: false).last?
-                        .contains("//") == true
-                    if !isComment {
-                        XCTAssertTrue(after.hasPrefix("\""), "\(path): NSLog with a format that is not a literal: \(line)")
-                        let literal = after.dropFirst().prefix { $0 != "\"" }
-                        XCTAssertFalse(literal.contains("\\("), "\(path): NSLog with interpolation in its format: \(line)")
-                    }
-                    rest = rest[call.upperBound...]
-                }
+                guard file.path != allowed else { continue }
+                let source = try String(contentsOf: file, encoding: .utf8)
+                XCTAssertNil(source.range(of: "NSLog"), "\(file.path): use dexLog, never NSLog")
             }
         }
-        XCTAssertGreaterThan(checked, 20, "the sources were not found from \(#filePath)")
+        XCTAssertGreaterThan(checked, 40, "the sources were not found from \(#filePath)")
     }
 }

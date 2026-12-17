@@ -170,6 +170,17 @@ if prepare_appcast "$SPARKLE_BIN" "$TMP/pages-tampered.xml" "$TMP/stage" "$(make
 fi
 grep -q "does not verify with our key" "$TMP/tampered.log" || fail "a tampered feed is refused for another reason: $(tail -1 "$TMP/tampered.log")"
 
+step "a folder or a link where the feed belongs is refused, not taken as a first release"
+mkdir "$TMP/feed-dir"
+ln -s "$TMP/pages/appcast.xml" "$TMP/feed-link"
+for odd in "$TMP/feed-dir" "$TMP/feed-link" ; do
+  if prepare_appcast "$SPARKLE_BIN" "$odd" "$TMP/stage" "$(make_zip 41 beta)" v0.1.0-beta.41 beta 41 "$KEY" \
+       >"$TMP/odd.log" 2>&1; then
+    fail "prepare_appcast accepted $(basename "$odd") as the published feed"
+  fi
+  grep -q "is not a regular file" "$TMP/odd.log" || fail "$(basename "$odd") refused for another reason: $(tail -1 "$TMP/odd.log")"
+done
+
 # To look at the result: SMOKE_KEEP_APPCAST=/some/file scripts/tests/appcast_smoke_test.sh
 if [[ -n "${SMOKE_KEEP_APPCAST:-}" ]]; then
   cp "$TMP/pages/appcast.xml" "$SMOKE_KEEP_APPCAST"

@@ -51,14 +51,16 @@ public final class ConfigFolderStore {
         errors = []
     }
 
+    /// `activeProfile` is returned as written, even when it is not a valid name: `loadRules` then reads the
+    /// default profile, and saving the settings keeps the user's value instead of replacing it.
     public func loadSettings() -> AppSettings {
-        var settings = read(configURL, default: AppSettings())
+        let settings = read(configURL, default: AppSettings())
         // The profile name becomes a path: one like "../x" or "/x" would read and write files outside
         // rules/. The name itself is not repeated, it is text from the file (ADR-0015).
         if !RuleFile.isValidProfileName(settings.activeProfile) {
-            errors.append("config.json: activeProfile is not a valid profile name, so “\(RuleFile.defaultProfile)” is used. "
-                + "A name has no /, \\ or :, does not start with a dot and is at most \(RuleFile.maxProfileNameLength) characters.")
-            settings.activeProfile = RuleFile.defaultProfile
+            errors.append("config.json: activeProfile is not a valid profile name, so the rules of “\(RuleFile.defaultProfile)” are used. "
+                + "A name is not empty, has no spaces at either end, no /, \\ or :, does not start with a dot "
+                + "and is at most \(RuleFile.maxProfileNameBytes) bytes long.")
         }
         return settings
     }
@@ -77,7 +79,8 @@ public final class ConfigFolderStore {
         read(modulesDirectory.appendingPathComponent("\(id).json"), default: ModuleSettings())
     }
 
-    /// Always inside rules/: a name that is not valid (`RuleFile.isValidProfileName`) gives the default file.
+    /// Always inside rules/: a name that is not valid (`RuleFile.isValidProfileName`) gives the default file,
+    /// the one `loadRules` reads for it. `save(_: RuleFile)` refuses such a name instead.
     public func ruleFileURL(_ profile: String) -> URL {
         let name = RuleFile.isValidProfileName(profile) ? profile : RuleFile.defaultProfile
         return rulesDirectory.appendingPathComponent("\(name).json")
@@ -89,10 +92,15 @@ public final class ConfigFolderStore {
         write(settings, to: configURL)
     }
 
-    /// False if the file could not be written; it is then as it was, and `errors` says why.
+    /// False if the file could not be written; it is then as it was, and `errors` says why. A profile name
+    /// that is not valid is refused: the rules are never written to another profile's file.
     @discardableResult
     public func save(_ rules: RuleFile) -> Bool {
-        write(rules, to: ruleFileURL(rules.profile))
+        guard RuleFile.isValidProfileName(rules.profile) else {
+            errors.append("Could not save the rules: the profile name is not valid.")
+            return false
+        }
+        return write(rules, to: ruleFileURL(rules.profile))
     }
 
     public func save(_ module: ModuleSettings, id: String) {

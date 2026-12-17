@@ -71,7 +71,8 @@ final class AppActionHandler: ActionHandler {
                     dexLog("Dexterity: app \(bundleID) not found")
                 }
             case .openURL(let string):
-                if let url = URL(string: string) { workspace.open(url) }
+                // Trimmed as `Action.executesCode` reads it, so the link judged is the link opened.
+                if let url = URL(string: string.trimmingCharacters(in: .whitespacesAndNewlines)) { workspace.open(url) }
             default:
                 break
             }
