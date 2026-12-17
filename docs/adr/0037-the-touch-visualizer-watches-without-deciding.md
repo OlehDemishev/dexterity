@@ -1,6 +1,6 @@
 # 0037. The touch visualizer watches without deciding
 
-Status: Proposed, 2026-12-17
+Status: Accepted, 2026-12-17 (approved by Oleh)
 
 ## Context
 

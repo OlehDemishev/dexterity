@@ -5,7 +5,6 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #54: touch visualizer, waits for Oleh's check and ADR-0037
 - #69: brightness slide on a Mac without a display macOS can adjust: press the brightness keys (BetterDisplay answers them)
 
 **Next:**
@@ -13,7 +12,6 @@
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #54: try the Touch Visualizer, accept ADR-0037
 - #65: try brightness on the left edge on the MacBook Air (its own display); record edge movements for tests
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
@@ -27,9 +25,10 @@
 
 Done: a window (menu, Settings → Gestures) that draws the trackpad with the fingers live, the zones and the edge strips, and says in
 plain words what was recognized and whether a rule ran, or why nothing was recognized. Touches can be recorded there under a name.
-It only watches: nothing it does changes which rules run, and nothing is kept (ADR-0037, proposed).
+It only watches: nothing it does changes which rules run, and nothing is kept (ADR-0037, accepted).
 Checked: check.sh, CI, Gemini's review twice and the orchestrator's (11 defects fixed, each with a test where one is possible), renders in German and Russian.
-Left: the check on a real trackpad; sleep and a switch of user with the window open.
+Oleh tried it on the Mac mini: works.
+Left: sleep and a switch of user with the window open.
 
 ## 2026-12-17 — Edge sliders for brightness and volume (#65, branch `feat/edge-sliders`)
 
