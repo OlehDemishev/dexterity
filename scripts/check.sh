@@ -7,6 +7,13 @@ cd "$(dirname "$0")/.."
 echo "==> Kit: build and test"
 (cd Kit && swift build && swift test)
 
+echo "==> Release script: syntax and tests (no keys, no network)"
+bash -n scripts/release.sh
+scripts/tests/release_test.sh
+if command -v shellcheck >/dev/null; then
+  shellcheck scripts/release.sh scripts/check.sh scripts/tests/release_test.sh
+fi
+
 echo "==> Generate Xcode project"
 if ! command -v xcodegen >/dev/null; then
   echo "xcodegen not found: brew install xcodegen" >&2

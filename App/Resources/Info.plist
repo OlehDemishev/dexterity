@@ -30,6 +30,31 @@
     <key>NSAppleEventsUsageDescription</key>
     <string>Dexterity runs the AppleScript actions in your rules.</string>
     <!-- TODO (step 5): CFBundleURLTypes for dexterity:// once the URL transport exists (ADR-0016). -->
-    <!-- TODO (step 1/7): SUFeedURL + SUPublicEDKey when Sparkle is added (ADR-0014). -->
+    <!-- Sparkle updates (ADR-0014, ADR-0031). The feed URL comes from DexterityCore's
+         UpdateConfiguration.feedURL through the updater delegate, so there is no SUFeedURL here. -->
+    <!-- From SPARKLE_PUBLIC_ED_KEY in project.yml. Empty: the updater does not start. -->
+    <key>SUPublicEDKey</key>
+    <string>$(SPARKLE_PUBLIC_ED_KEY)</string>
+    <!-- The channel this build was released on; the default update channel. -->
+    <key>DexterityBuildChannel</key>
+    <string>$(DEXTERITY_BUILD_CHANNEL)</string>
+    <!-- Privacy (ADR-0015): never send a system profile. -->
+    <key>SUEnableSystemProfiling</key>
+    <false/>
+    <!-- No scripts in release notes. -->
+    <key>SUEnableJavaScript</key>
+    <false/>
+    <!-- Verify the EdDSA signature before unpacking an update. -->
+    <key>SUVerifyUpdateBeforeExtraction</key>
+    <true/>
+    <!-- The appcast itself must be signed with the same key (generate_appcast signs it), so whoever
+         controls the web host cannot move a beta into the stable channel or point to another file. -->
+    <key>SURequireSignedFeed</key>
+    <true/>
+    <key>SURequireFeedBundleIdentifier</key>
+    <true/>
+    <!-- We ship zip archives only; never accept installer packages. -->
+    <key>SUAllowsPackageUpdates</key>
+    <false/>
 </dict>
 </plist>

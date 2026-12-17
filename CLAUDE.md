@@ -15,7 +15,9 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
   Must be green before a PR is opened and before it is merged.
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
   so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`.
-- `./scripts/release.sh beta` — signed + notarized beta. Mac Mini only. `stable` is for the owner only.
+- `./scripts/release.sh beta` — signed + notarized beta, Sparkle-signed and added to the appcast. Mac Mini only.
+  `stable` is for the owner only. `--dry-run` stops before notarization and publishing. Its helpers are
+  tested by `scripts/tests/release_test.sh` (part of check.sh).
 - `Dexterity.xcodeproj` is generated from `project.yml`; never edit or commit it.
 
 ## Architecture
@@ -24,6 +26,7 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 project.yml                 XcodeGen spec of the app (ADR-0020)
 App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the engine ONLY via commands.
   RuleEditor/               Rules window (#6): thin views + RuleEditorModel; installed-apps scan
+  Updater.swift             Sparkle (ADR-0014, 0031): the only file that imports it. UI-only, not a Command
 Kit/                        Swift package
   Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
   Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested
@@ -33,6 +36,7 @@ Kit/                        Swift package
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording)
     Gestures/               TouchFrame, recognizers, GestureArbiter, TouchRecording (ADR-0005, 0007)
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
+    Updates/                update channel, feed URL, "may the updater run?" (ADR-0031)
   Sources/DexterityEngine/  the engine
     Core/Engine.swift       command door, config, modules, firing (ADR-0001)
     Core/Concurrency.swift  InputThread, Atomic (ADR-0006)
@@ -77,6 +81,8 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).
 - TCC grants are tied to the signature: always sign local builds with the team certificate.
+- Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh
+  refuses. The private key is in the Mac Mini Keychain only; never run `generate_keys` without the owner.
 - The skeleton was written without a compiler. Expect a first round of compile fixes (issue #1).
 
 ## Definition of done

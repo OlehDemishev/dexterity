@@ -48,6 +48,7 @@ private struct GeneralTab: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            UpdatesSettingsSection()
             if let message = model.message {
                 Section {
                     HStack(alignment: .top) {

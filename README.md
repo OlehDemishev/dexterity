@@ -25,6 +25,12 @@ Dexterity needs Accessibility access to see your keyboard and move windows. It n
 key presses that are not part of your rules. It has no analytics and no server. Crash reports are only
 sent if you say yes, after you have seen exactly what is in them. Read the code: it is all here.
 
+## Updates
+
+Dexterity updates itself with [Sparkle](https://sparkle-project.org). Choose the Stable or Beta channel in
+Settings → General. Every update is signed, and so is the update feed. A check downloads one file from
+GitHub Pages; no system profile or other data is sent.
+
 ## Requirements
 
 macOS 14 Sonoma or newer. Apple Silicon (Intel builds are provided on a best-effort basis).
@@ -50,6 +56,7 @@ Issues and pull requests are welcome. Please read `CLAUDE.md` first; every pull 
 
 - Ideas and, where noted in file headers, adapted code from [Vorssaint](https://github.com/vorssaint/vorssaint-utils) (GPL-3.0).
 - The MultitouchSupport struct layout comes from the work of the MiddleClick and OpenMultitouchSupport projects.
+- Updates by [Sparkle](https://github.com/sparkle-project/Sparkle) (MIT); licence notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Inspired by BetterTouchTool, Karabiner-Elements and Rectangle.
 
 ## License

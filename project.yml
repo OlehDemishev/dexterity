@@ -17,10 +17,20 @@ settings:
     # Your Apple Developer team id. Set it in your shell: export DEXTERITY_TEAM_ID=XXXXXXXXXX (ADR-0029).
     DEVELOPMENT_TEAM: ${DEXTERITY_TEAM_ID}
     MACOSX_DEPLOYMENT_TARGET: "14.0"
+    # Sparkle EdDSA public key (ADR-0014, ADR-0031): the ONE place it lives; Info.plist reads it as
+    # SUPublicEDKey. It is public and safe to commit. Empty = updates are off and release.sh refuses to
+    # publish. The private key stays in the Mac Mini Keychain only (ADR-0028); see scripts/release.sh.
+    SPARKLE_PUBLIC_ED_KEY: ""
+    # The channel this build is released on; release.sh overrides it. Becomes the default update channel.
+    DEXTERITY_BUILD_CHANNEL: stable
 
 packages:
   DexterityKit:
     path: Kit
+  # Updates (ADR-0014). Pinned to an exact release; MIT-style licence, see THIRD-PARTY-NOTICES.md.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.11.0
 
 targets:
   Dexterity:
@@ -32,11 +42,17 @@ targets:
         excludes:
           - Info.plist
           - Dexterity.entitlements
+      # Licence notices of bundled third-party code (Sparkle), shipped inside the app.
+      - path: THIRD-PARTY-NOTICES.md
+        buildPhase: resources
     dependencies:
       - package: DexterityKit
         product: DexterityCore
       - package: DexterityKit
         product: DexterityEngine
+      # Imported only by the app target; pure update logic lives in DexterityCore/Updates.
+      - package: Sparkle
+        product: Sparkle
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.dexterity
