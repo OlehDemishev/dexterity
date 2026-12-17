@@ -1,6 +1,6 @@
 # 0036. Continuous gestures start once and follow the finger
 
-Status: Proposed, 2026-12-17
+Status: Accepted, 2026-12-17
 
 ## Context
 
