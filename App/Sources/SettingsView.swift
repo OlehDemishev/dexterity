@@ -188,7 +188,7 @@ private struct PermissionsTab: View {
         Form {
             Section("Accessibility") {
                 LabeledContent("Status", value: model.status.accessibilityGranted ? "granted" : "not granted")
-                Text("Needed for shortcuts, sending keys, quitting apps by gesture and moving windows.")
+                Text("Needed for keyboard shortcuts, pressing keys, locking the screen, and closing, minimizing or moving windows. Trackpad gestures work without it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack {

@@ -5,18 +5,27 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- Preparing the first beta: waiting for the notary profile
+- Preparing the first beta: security audit
 
 **Next:**
-- #11 First beta (needs the notary profile)
+- #11 First beta (needs the security audit and Oleh's go-ahead)
 
 **Needs Oleh:**
-- #11: the notary profile `dexterity-notary` on the Mac mini (app-specific password, first beta)
+- #11: go-ahead for the first beta, then open it on the MacBook Air (no Gatekeeper warning)
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — User README (branch `docs/user-readme`)
+
+Done: the README is written for users: what works today, install, updates, permissions, privacy, reporting a problem, known
+limits, uninstall, what is not there yet. The Accessibility text in Settings no longer claims that quitting by gesture needs
+it. Oleh stored the notary profile on the Mac mini.
+Checked: every feature, label and default in the README against the code; links; `./scripts/check.sh`; Gemini cross-review +
+orchestrator review; CI on PR #36. `release.sh beta --dry-run` passed on main: 0.1.0-beta.18, signed with the same cloud-managed certificate.
+Left: notarization itself runs for the first time with the real beta. Intel and Magic Mouse are untested.
 
 ## 2026-12-17 — Cloud signing for releases (branch `chore/cloud-signing`)
 
