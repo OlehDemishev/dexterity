@@ -16,6 +16,10 @@ two or three.
 - [ ] A frame knows its device (built-in trackpad, Magic Trackpad, Magic Mouse), its size, and each finger's
       contact size and phase. Recordings keep them; old recordings still load.
 
+## A2. #65 Edge sliders: brightness left, volume right (needs A)
+
+Requested by the owner. The first continuous gesture; its ADR lays the ground for H. Details in the issue.
+
 ## B. #54 Touch visualizer (needs A)
 
 - [ ] A window that draws the fingers live, the zones, and the gesture Dexterity recognized or why it did not.
