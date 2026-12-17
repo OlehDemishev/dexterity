@@ -369,6 +369,16 @@ final class EdgeSliderEngineTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path))
     }
 
+    /// A finger may start a slide just as the app quits: the input thread still runs for a moment after the
+    /// pointer was released for the last time.
+    func testNoSlideBeginsOnceQuitHasReleasedThePointer() {
+        let context = self.context
+        engine.stop()
+        XCTAssertFalse(context.beginContinuous(leftEdge, device: 1))
+        settle()
+        XCTAssertEqual(pointer.counts.holds, 0)
+    }
+
     func testDeviceGoneThroughTheRealTouchSessions() {
         // The module's path: a gone device's session reports the end, the module passes it on.
         let sessions = TouchSessions(settings: GestureSettings())

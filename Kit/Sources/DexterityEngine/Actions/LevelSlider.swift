@@ -54,6 +54,8 @@ final class LevelSlider {
     private let lock = NSLock()
     /// The slide under way. Lock.
     private var session: Session?
+    /// False after `close`: no slide begins while the app quits. Lock.
+    private var accepting = true
     /// The newest slide, under way or ended: level work of older ones is dropped. Lock.
     private var lastID: UInt64 = 0
     /// Frames not applied yet. Lock.
@@ -87,7 +89,7 @@ final class LevelSlider {
     func begin(level: SystemLevel, device: Int?) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard session == nil else { return false }
+        guard accepting, session == nil else { return false }
         lastID += 1
         let id = lastID
         let time = now()
@@ -130,6 +132,15 @@ final class LevelSlider {
     func endAll() {
         lock.lock()
         defer { lock.unlock() }
+        if session != nil { finishLocked() }
+    }
+
+    /// Quit: ends the slide under way and refuses new ones, so none can begin on the input thread after
+    /// the pointer was released for the last time.
+    func close() {
+        lock.lock()
+        defer { lock.unlock() }
+        accepting = false
         if session != nil { finishLocked() }
     }
 

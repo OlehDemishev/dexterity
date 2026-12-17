@@ -139,8 +139,8 @@ public final class Engine {
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
-        // The pointer is released before Quit goes on (ADR-0036).
-        slider.endAll()
+        // The pointer is released before Quit goes on (ADR-0036), and no slide begins after that.
+        slider.close()
         slider.waitForPointer()
         modules.filter(\.isRunning).forEach { $0.stop() }
         // On Quit the app exits right after this: give hidutil a moment to clear the remaps, or launchd
