@@ -105,16 +105,16 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
     /// The name in Trackpad settings.
     public var title: String {
         switch self {
-        case .missionControl: return "Mission Control"
-        case .appExpose: return "App Exposé"
-        case .switchSpaces: return "Swipe between full-screen apps"
-        case .pageSwipe: return "Swipe between pages"
-        case .apps: return "Apps (Launchpad)"
-        case .showDesktop: return "Show Desktop"
-        case .lookUp: return "Look up"
-        case .threeFingerDrag: return "Three-finger drag"
-        case .secondaryClick: return "Secondary click"
-        case .zoom: return "Zoom in or out"
+        case .missionControl: return Loc.string("Mission Control", comment: "System command and macOS feature name. Use the name macOS uses in your language.")
+        case .appExpose: return Loc.string("App Exposé", comment: "macOS trackpad gesture, as named in System Settings → Trackpad → More Gestures. Use the macOS name.")
+        case .switchSpaces: return Loc.string("Swipe between full-screen apps", comment: "macOS trackpad gesture, as named in System Settings → Trackpad → More Gestures. Use the macOS name.")
+        case .pageSwipe: return Loc.string("Swipe between pages", comment: "macOS trackpad gesture, as named in System Settings → Trackpad → More Gestures. Use the macOS name.")
+        case .apps: return Loc.string("Apps (Launchpad)", comment: "macOS trackpad gesture “Apps” (formerly Launchpad), as named in System Settings → Trackpad → More Gestures.")
+        case .showDesktop: return Loc.string("Show Desktop", comment: "macOS trackpad gesture, as named in System Settings → Trackpad → More Gestures. Use the macOS name.")
+        case .lookUp: return Loc.string("Look up", comment: "macOS trackpad gesture “Look up & data detectors”, as named in System Settings → Trackpad.")
+        case .threeFingerDrag: return Loc.string("Three-finger drag", comment: "macOS setting in Accessibility → Pointer Control → Trackpad Options. Use the macOS name.")
+        case .secondaryClick: return Loc.string("Secondary click", comment: "macOS trackpad gesture, as named in System Settings → Trackpad. Use the macOS name.")
+        case .zoom: return Loc.string("Zoom in or out", comment: "macOS trackpad gesture, as named in System Settings → Trackpad → Scroll & Zoom. Use the macOS name.")
         }
     }
 
@@ -126,16 +126,16 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
     /// What macOS does on the gesture, as a clause: "Mission Control opens".
     public var effect: String {
         switch self {
-        case .missionControl: return "Mission Control opens"
-        case .appExpose: return "App Exposé shows the app's windows"
-        case .switchSpaces: return "macOS moves to the next desktop or full-screen app"
-        case .pageSwipe: return "apps like Safari go back or forward a page"
-        case .apps: return "Apps (Launchpad) opens"
-        case .showDesktop: return "windows move aside to show the desktop"
-        case .lookUp: return "macOS looks up the word under the pointer"
-        case .threeFingerDrag: return "the pointer moves and may drag what is under it"
-        case .secondaryClick: return "macOS right-clicks"
-        case .zoom: return "the app under the pointer zooms"
+        case .missionControl: return Loc.string("Mission Control opens", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .appExpose: return Loc.string("App Exposé shows the app's windows", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .switchSpaces: return Loc.string("macOS moves to the next desktop or full-screen app", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .pageSwipe: return Loc.string("apps like Safari go back or forward a page", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .apps: return Loc.string("Apps (Launchpad) opens", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .showDesktop: return Loc.string("windows move aside to show the desktop", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .lookUp: return Loc.string("macOS looks up the word under the pointer", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .threeFingerDrag: return Loc.string("the pointer moves and may drag what is under it", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .secondaryClick: return Loc.string("macOS right-clicks", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .zoom: return Loc.string("the app under the pointer zooms", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
         }
     }
 }
@@ -147,16 +147,16 @@ public enum SystemSettingsPane: Hashable, Sendable {
 
     public var buttonTitle: String {
         switch self {
-        case .trackpad: return "Trackpad Settings…"
-        case .accessibility: return "Accessibility Settings…"
+        case .trackpad: return Loc.string("Trackpad Settings…", comment: "Button next to a warning: opens System Settings → Trackpad. Use the macOS name of the pane.")
+        case .accessibility: return Loc.string("Accessibility Settings…", comment: "Button next to a warning: opens System Settings → Accessibility. Use the macOS name of the pane.")
         }
     }
 
     /// Where to look, for the button's tooltip.
     public var help: String {
         switch self {
-        case .trackpad: return "Open System Settings → Trackpad to turn the macOS gesture off"
-        case .accessibility: return "Open System Settings → Accessibility, then Pointer Control → Trackpad Options"
+        case .trackpad: return Loc.string("Open System Settings → Trackpad to turn the macOS gesture off", comment: "Tooltip of the Trackpad Settings… button. Use the macOS names of System Settings and its panes.")
+        case .accessibility: return Loc.string("Open System Settings → Accessibility, then Pointer Control → Trackpad Options", comment: "Tooltip of the Accessibility Settings… button. Use the macOS names of System Settings, Accessibility, Pointer Control and Trackpad Options.")
         }
     }
 
@@ -233,8 +233,11 @@ public enum SystemGestureMap {
             }
             all.formUnion(uses(trackpad: Values(stored: domain, defaults: defaults), dock: dock))
         }
-        return all.sorted { a, b in
-            (a.gesture.rawValue, a.trigger.title) < (b.gesture.rawValue, b.trigger.title)
+        // English titles: the same order in every language.
+        return Loc.inEnglish {
+            all.sorted { a, b in
+                (a.gesture.rawValue, a.trigger.title) < (b.gesture.rawValue, b.trigger.title)
+            }
         }
     }
 

@@ -14,10 +14,10 @@ public enum TriggerCatalog {
 
         public var title: String {
             switch self {
-            case .tap: return "Tap"
-            case .swipe: return "Swipe"
-            case .pinch: return "Pinch"
-            case .keyboard: return "Keyboard"
+            case .tap: return Loc.string("Tap", comment: "Section of the trigger list: taps on the trackpad. A noun.")
+            case .swipe: return Loc.string("Swipe", comment: "Section of the trigger list: swipes on the trackpad. A noun.")
+            case .pinch: return Loc.string("Pinch", comment: "Section of the trigger list: pinches on the trackpad. A noun.")
+            case .keyboard: return Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.")
             }
         }
     }
@@ -32,34 +32,58 @@ public enum TriggerCatalog {
         public var id: String { title }
     }
 
-    /// All list entries, grouped tap → swipe → pinch, then by finger count.
-    public static let entries: [Entry] = {
-        let all = TriggerRecording.recordableTrackpadTriggers.map(entry(for:))
-        return all.sorted { a, b in
-            let ga = Group.allCases.firstIndex(of: a.group)!, gb = Group.allCases.firstIndex(of: b.group)!
-            if ga != gb { return ga < gb }
-            return a.title.localizedStandardCompare(b.title) == .orderedAscending
+    /// All list entries in the app's language, grouped tap → swipe → pinch, then by finger count. Ordered by
+    /// the English titles, so the order is the same in every language.
+    public static var entries: [Entry] {
+        let all = TriggerRecording.recordableTrackpadTriggers.map { trigger in
+            (entry: entry(for: trigger), english: Loc.inEnglish { trigger.title })
         }
-    }()
+        return all.sorted { a, b in
+            let ga = Group.allCases.firstIndex(of: a.entry.group)!, gb = Group.allCases.firstIndex(of: b.entry.group)!
+            if ga != gb { return ga < gb }
+            return a.english.localizedStandardCompare(b.english) == .orderedAscending
+        }.map { $0.entry }
+    }
 
     public static func search(_ query: String) -> [Entry] {
         entries.filter { CatalogSearch.matches(query, title: $0.title, keywords: $0.keywords) }
     }
 
+    /// The entry with its search words in the app's language and in English, so "swipe" still finds swipes
+    /// in German (#41).
     public static func entry(for trigger: Trigger) -> Entry {
+        let localized = keywords(for: trigger)
+        // The English title too, as ActionCatalog does: "pinch in" must find the pinch in, not only the
+        // pinch out whose English keywords hold "in" (#42 review).
+        let english = Loc.inEnglish { CatalogSearch.words(trigger.title) + keywords(for: trigger) }
+        return Entry(trigger: trigger, title: trigger.title,
+                     keywords: localized == english ? localized : localized + english,
+                     symbol: symbol(for: trigger), group: group(of: trigger))
+    }
+
+    private static func keywords(for trigger: Trigger) -> [String] {
         let group = group(of: trigger)
-        var keywords = ["trackpad", "fingers", group.title]
+        var keywords = [Loc.string("trackpad", comment: "Search word for every trackpad trigger. Not shown. Use the macOS word for trackpad."),
+                        Loc.string("fingers", comment: "Search word for every trackpad trigger. Not shown."),
+                        group.title]
         switch trigger {
         case .trackpadSwipe(_, let direction):
-            keywords.append(direction.rawValue)
+            switch direction {
+            case .up: keywords.append(Loc.string("up", comment: "Search word for swipes up. Not shown."))
+            case .down: keywords.append(Loc.string("down", comment: "Search word for swipes down. Not shown."))
+            case .left: keywords.append(Loc.string("left", comment: "Search word for swipes to the left. Not shown."))
+            case .right: keywords.append(Loc.string("right", comment: "Search word for swipes to the right. Not shown."))
+            }
         case .trackpadPinch(_, let direction):
-            keywords += direction == .inward ? ["zoom out", "squeeze"] : ["zoom in", "spread"]
+            keywords.append(direction == .inward
+                ? Loc.string("zoom out squeeze", comment: "Search words for a pinch in, separated by spaces. Not shown.")
+                : Loc.string("zoom in spread", comment: "Search words for a pinch out, separated by spaces. Not shown."))
         case .keyboardShortcut:
-            keywords = ["key", "shortcut", "combo"]
+            keywords = [Loc.string("key shortcut combo", comment: "Search words for a key combo trigger, separated by spaces. Not shown.")]
         default:
             break
         }
-        return Entry(trigger: trigger, title: trigger.title, keywords: keywords, symbol: symbol(for: trigger), group: group)
+        return keywords.flatMap { $0.split(separator: " ").map(String.init) }
     }
 
     public static func group(of trigger: Trigger) -> Group {
@@ -118,7 +142,7 @@ extension TriggerCatalog {
     public static let tapZoneChoices: [TapZone?] = [nil] + TapZone.allCases.map { Optional($0) }
 
     public static func tapZoneTitle(_ zone: TapZone?) -> String {
-        guard let zone else { return "Whole trackpad" }
+        guard let zone else { return Loc.string("Whole trackpad", comment: "Tap zone picker: the tap counts anywhere on the trackpad.") }
         return zone.title.prefix(1).uppercased() + zone.title.dropFirst()
     }
 }

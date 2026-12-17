@@ -5,7 +5,7 @@ import DexterityCore
 /// Frames arrive on the MultitouchSupport thread and are processed on the input thread (ADR-0006).
 final class TrackpadModule: TouchSourceModule {
     let id = "trackpad"
-    let title = "Trackpad & Magic Mouse"
+    var title: String { Loc.string("Trackpad & Magic Mouse", comment: "Module name in Settings → Modules. Use the macOS word for trackpad; Magic Mouse is a product name.") }
     let requiredPermissions: [Permission] = []
     private(set) var isRunning = false
 
@@ -114,7 +114,7 @@ final class TrackpadModule: TouchSourceModule {
 /// Keyboard shortcuts and remaps (spec: "Keyboard"). Step 3 adds Hyper key, tap-hold, layers, snippets.
 final class KeyboardModule: KeyTapModule {
     let id = "keyboard"
-    let title = "Keyboard"
+    var title: String { Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.") }
     let requiredPermissions: [Permission] = [.accessibility]
     private(set) var isRunning = false
 

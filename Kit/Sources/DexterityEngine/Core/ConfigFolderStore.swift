@@ -58,9 +58,7 @@ public final class ConfigFolderStore {
         // The profile name becomes a path: one like "../x" or "/x" would read and write files outside
         // rules/. The name itself is not repeated, it is text from the file (ADR-0015).
         if !RuleFile.isValidProfileName(settings.activeProfile) {
-            errors.append("config.json: activeProfile is not a valid profile name, so the rules of “\(RuleFile.defaultProfile)” are used. "
-                + "A name is not empty, has no spaces at either end, no /, \\ or :, does not start with a dot "
-                + "and is at most \(RuleFile.maxProfileNameBytes) bytes long.")
+            errors.append(Loc.format("config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \\ or :, does not start with a dot and is at most %2$lld bytes long.", RuleFile.defaultProfile, RuleFile.maxProfileNameBytes, comment: "Error in the menu. Keep config.json and activeProfile as they are: they are a file name and a key in it. %1$@ is a profile name (“default”), %2$lld a number."))
         }
         return settings
     }
@@ -97,7 +95,7 @@ public final class ConfigFolderStore {
     @discardableResult
     public func save(_ rules: RuleFile) -> Bool {
         guard RuleFile.isValidProfileName(rules.profile) else {
-            errors.append("Could not save the rules: the profile name is not valid.")
+            errors.append(Loc.string("Could not save the rules: the profile name is not valid.", comment: "Error in the menu."))
             return false
         }
         return write(rules, to: ruleFileURL(rules.profile))
@@ -189,7 +187,7 @@ public final class ConfigFolderStore {
         } catch {
             let broken = backupsDirectory.appendingPathComponent("broken-\(timestamp())-\(url.lastPathComponent)")
             try? FileManager.default.moveItem(at: url, to: broken)
-            errors.append("\(url.lastPathComponent): \(error.localizedDescription). Moved to backups/\(broken.lastPathComponent).")
+            errors.append(Loc.format("%1$@: %2$@. Moved to backups/%3$@.", url.lastPathComponent, error.localizedDescription, broken.lastPathComponent, comment: "Error in the menu: a config file could not be read and was moved aside. %1$@ is its file name, %2$@ the system's error text, %3$@ the new file name in the backups folder. Keep “backups/” as it is: it is a folder name."))
             write(fallback, to: url)
             return fallback
         }
@@ -215,7 +213,7 @@ public final class ConfigFolderStore {
             knownContents[url] = data
             return true
         } catch {
-            errors.append("Could not save \(url.lastPathComponent): \(error.localizedDescription)")
+            errors.append(Loc.format("Could not save %1$@: %2$@", url.lastPathComponent, error.localizedDescription, comment: "Error in the menu. %1$@ is a file name, %2$@ the system's error text."))
             return false
         }
     }

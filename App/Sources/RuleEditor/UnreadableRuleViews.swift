@@ -17,9 +17,9 @@ struct UnreadableSectionHeader: View {
                 Text("Could not be read")
             }
             .foregroundStyle(.orange)
-            Text(count == 1
-                 ? "This rule is off. It stays in the rules file as it is."
-                 : "These rules are off. They stay in the rules file as they are.")
+            (count == 1
+                 ? Text("This rule is off. It stays in the rules file as it is.")
+                 : Text("These rules are off. They stay in the rules file as they are."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .textCase(nil)
@@ -100,7 +100,7 @@ struct UnreadableRuleDetail: View {
         // without a minimum it would wrap letter by letter and make the content taller than the window.
         .frame(minWidth: 320)
         .navigationTitle(UnreadableRuleDisplay.title(rule))
-        .navigationSubtitle("Could not be read")
+        .navigationSubtitle(Text("Unreadable rule", comment: "Subtitle of the window while one rule that could not be read is selected."))
         .confirmDeleteUnreadableRule(id: $confirmDelete)
     }
 
@@ -112,7 +112,7 @@ struct UnreadableRuleDetail: View {
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
                     .accessibilityLabel("JSON of the rule")
                 if shown.isCut {
-                    Text("Only the first \(shown.text.count.formatted()) of \(shown.totalCharacters.formatted()) characters are shown. The whole rule is kept in the file.")
+                    Text("Only the first \(Loc.integer(shown.text.count)) of \(Loc.integer(shown.totalCharacters)) characters are shown. The whole rule is kept in the file.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -172,9 +172,12 @@ private struct ConfirmDeleteUnreadableRule: ViewModifier {
     @Binding var id: UnreadableRuleID?
 
     func body(content: Content) -> some View {
-        let title = id.flatMap { editor.unreadableRule($0) }.map(UnreadableRuleDisplay.title) ?? "this rule"
+        // Whole sentences: "this rule" would start the German title in lower case (#41).
+        let title: Text = id.flatMap { editor.unreadableRule($0) }.map(UnreadableRuleDisplay.title)
+            .map { Text("Delete \($0)?", comment: "Title of the confirmation. The value is “Rule 3 “Name”” or “Rule 3”.") }
+            ?? Text("Delete this rule?", comment: "Title of the confirmation when the rule is gone meanwhile.")
         content.confirmationDialog(
-            "Delete \(title)?",
+            title,
             isPresented: Binding(get: { id != nil }, set: { if !$0 { id = nil } }),
             titleVisibility: .visible
         ) {

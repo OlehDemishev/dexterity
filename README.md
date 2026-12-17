@@ -171,6 +171,10 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 - **Gesture tuning.** If taps, swipes or pinches are missed or fire too easily, adjust the thresholds in
   **Settings… → Gestures**. There is also an **Invert Y axis** switch in case up and down are swapped.
   The menu's **Last gesture** line shows what Dexterity recognized.
+- **Languages.** Dexterity speaks English, German, French, Ukrainian, Polish and Spanish, following the
+  Mac's language. To use another language for Dexterity only, choose it in **System Settings → General →
+  Language & Region → Applications**. A problem report stays in English (see
+  [Report a problem](#report-a-problem)); what you write in it can be in any language.
 - **Pause and quit.** **Pause** in the menu stops all rules until you turn it off or Dexterity restarts;
   the icon changes while paused. **Quit** is in the menu too. Single features can be switched off in
   **Settings… → Modules**.
@@ -198,7 +202,7 @@ These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
   Rectangle.
 - Utilities such as keep awake, clipboard history and per-app volume.
-- Homebrew install, other languages than English.
+- Homebrew install, more languages.
 
 ---
 
@@ -223,6 +227,33 @@ Issues and pull requests are welcome. Read [`CLAUDE.md`](CLAUDE.md) first: archi
 commands. Every pull request must pass `./scripts/check.sh`. New gestures come with touch recordings in
 [`Kit/Tests/DexterityCoreTests/Fixtures/touches`](Kit/Tests/DexterityCoreTests/Fixtures/touches).
 Decisions and their reasons: [`docs/adr`](docs/adr/README.md).
+
+Every feature and fix ends with translations: a new or changed text is added in all supported languages
+in the same pull request, or `./scripts/check.sh` fails.
+
+### Translations
+
+Texts live in three string catalogs, keyed by the English text, with a comment for translators on each:
+[`Kit/Sources/DexterityCore/Resources/Localizable.xcstrings`](Kit/Sources/DexterityCore/Resources/Localizable.xcstrings)
+(triggers, actions, rule sentences, warnings, errors), [`App/Resources/Localizable.xcstrings`](App/Resources/Localizable.xcstrings)
+(windows, menu, settings) and [`App/Resources/InfoPlist.xcstrings`](App/Resources/InfoPlist.xcstrings)
+(the permission prompt). Open them in Xcode, or edit the JSON. The Kit also has generated
+`Kit/Sources/DexterityCore/Resources/<lang>.lproj` folders: never edit those, run `make strings` after a
+change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when you forgot).
+
+- **Correct a translation:** change its `value` in the catalog, keep the placeholders (`%@`, `%1$@`,
+  `%lld`) and the state `translated`; for the Kit's catalog, run `make strings`. Use the words macOS itself
+  uses in that language (System Settings, Finder). Run `./scripts/check.sh`, and look at the window the
+  text appears in: a longer text must still fit.
+- **Add a language:** add its code to `Loc.languages` (`Kit/Sources/DexterityCore/Localization/Loc.swift`),
+  to `CFBundleLocalizations` in `App/Resources/Info.plist` and to the language loops in
+  `scripts/check.sh`, its plural categories to `LocalizationTests`, and a translation for every key in all
+  three catalogs, then `make strings`. The tests list every key that is missing.
+- **Add a text in code:** in the Kit, `Loc.string("English text", comment: "…")` or `Loc.format` with
+  positional placeholders for whole sentences; in the app, SwiftUI's `Text("…")` or
+  `String(localized: "…", comment: "…")`. Then add it to the catalog in every language. Text that must not
+  be translated (file formats, logs, the problem report itself) stays out of `Loc` and uses
+  `Text(verbatim:)`.
 
 ### Credits
 

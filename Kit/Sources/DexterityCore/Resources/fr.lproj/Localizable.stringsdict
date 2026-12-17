@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld-finger pinch in</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Pincer avec %lld doigts</string>
+			<key>one</key>
+			<string>Pincer avec %lld doigt</string>
+			<key>other</key>
+			<string>Pincer avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger pinch out</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Écarter %lld doigts</string>
+			<key>one</key>
+			<string>Écarter %lld doigt</string>
+			<key>other</key>
+			<string>Écarter %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe down</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Balayer vers le bas avec %lld doigts</string>
+			<key>one</key>
+			<string>Balayer vers le bas avec %lld doigt</string>
+			<key>other</key>
+			<string>Balayer vers le bas avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Balayer vers la gauche avec %lld doigts</string>
+			<key>one</key>
+			<string>Balayer vers la gauche avec %lld doigt</string>
+			<key>other</key>
+			<string>Balayer vers la gauche avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Balayer vers la droite avec %lld doigts</string>
+			<key>one</key>
+			<string>Balayer vers la droite avec %lld doigt</string>
+			<key>other</key>
+			<string>Balayer vers la droite avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe up</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Balayer vers le haut avec %lld doigts</string>
+			<key>one</key>
+			<string>Balayer vers le haut avec %lld doigt</string>
+			<key>other</key>
+			<string>Balayer vers le haut avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Toucher avec %lld doigts</string>
+			<key>one</key>
+			<string>Toucher avec %lld doigt</string>
+			<key>other</key>
+			<string>Toucher avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the bottom left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Toucher avec %lld doigts dans le quart inférieur gauche</string>
+			<key>one</key>
+			<string>Toucher avec %lld doigt dans le quart inférieur gauche</string>
+			<key>other</key>
+			<string>Toucher avec %lld doigts dans le quart inférieur gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the bottom right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Toucher avec %lld doigts dans le quart inférieur droit</string>
+			<key>one</key>
+			<string>Toucher avec %lld doigt dans le quart inférieur droit</string>
+			<key>other</key>
+			<string>Toucher avec %lld doigts dans le quart inférieur droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the lower part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Toucher avec %lld doigts dans la partie inférieure</string>
+			<key>one</key>
+			<string>Toucher avec %lld doigt dans la partie inférieure</string>
+			<key>other</key>
+			<string>Toucher avec %lld doigts dans la partie inférieure</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the top left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Toucher avec %lld doigts dans le quart supérieur gauche</string>
+			<key>one</key>
+			<string>Toucher avec %lld doigt dans le quart supérieur gauche</string>
+			<key>other</key>
+			<string>Toucher avec %lld doigts dans le quart supérieur gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the top right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Toucher avec %lld doigts dans le quart supérieur droit</string>
+			<key>one</key>
+			<string>Toucher avec %lld doigt dans le quart supérieur droit</string>
+			<key>other</key>
+			<string>Toucher avec %lld doigts dans le quart supérieur droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the upper part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Toucher avec %lld doigts dans la partie supérieure</string>
+			<key>one</key>
+			<string>Toucher avec %lld doigt dans la partie supérieure</string>
+			<key>other</key>
+			<string>Toucher avec %lld doigts dans la partie supérieure</string>
+		</dict>
+	</dict>
+	<key>Nothing was recorded in %lld seconds. Try again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Rien n’a été enregistré en %lld secondes. Réessayez.</string>
+			<key>one</key>
+			<string>Rien n’a été enregistré en %lld seconde. Réessayez.</string>
+			<key>other</key>
+			<string>Rien n’a été enregistré en %lld secondes. Réessayez.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -198,7 +198,7 @@ public final class Engine {
 
         case .setRuleEnabled(let id, let enabled):
             guard let i = ruleFile.rules.firstIndex(where: { $0.id == id }) else {
-                return .failed(message: "No such rule")
+                return .failed(message: Loc.string("No such rule", comment: "Error: the rule to switch on or off is no longer in the rules file."))
             }
             ruleFile.rules[i].enabled = enabled
             saveRulesAndRebuild()
@@ -206,7 +206,7 @@ public final class Engine {
 
         case .setModuleEnabled(let moduleID, let enabled):
             guard let module = modules.first(where: { $0.id == moduleID }) else {
-                return .failed(message: "No module “\(moduleID)”")
+                return .failed(message: Loc.format("No module “%@”", moduleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
             }
             var settings = moduleSettings[moduleID] ?? ModuleSettings()
             settings.enabled = enabled
@@ -342,7 +342,7 @@ public final class Engine {
         // another here would drop it without a report.
         if case .recording = triggerRecording.state { return .ok }
         guard trackpad?.isRunning == true || keyboard?.isRunning == true else {
-            return .failed(message: "Neither the trackpad nor the keyboard module is running")
+            return .failed(message: Loc.string("Neither the trackpad nor the keyboard module is running", comment: "Error when recording a trigger: both modules that can record are off or lack permissions. See Settings → Modules."))
         }
         let id = triggerRecording.begin()
         trackpad?.setTriggerRecording(true)
@@ -476,17 +476,15 @@ public final class Engine {
         // user chose from may be out of date. Read the file and let the user look again.
         if store.hasChangedOnDisk(store.ruleFileURL(ruleFile.profile)) {
             reload()
-            return .failed(message: "The rules file changed on disk, so nothing was deleted. "
-                + "The list now shows the file as it is. Check it and try again.")
+            return .failed(message: Loc.string("The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.", comment: "Error when deleting a rule that could not be read."))
         }
         guard ruleFile.removeUnreadableRule(id) else {
-            return .failed(message: "That rule is no longer in the rules file as shown, so nothing was deleted. "
-                + "Check the list and try again.")
+            return .failed(message: Loc.string("That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.", comment: "Error when deleting a rule that could not be read."))
         }
         guard saveRulesAndRebuild() else {
             // Go back to what the file says: the rule is still in it.
             reload()
-            return .failed(message: "Could not save the rules file, so nothing was deleted.")
+            return .failed(message: Loc.string("Could not save the rules file, so nothing was deleted.", comment: "Error when deleting a rule that could not be read."))
         }
         return .ok
     }
@@ -596,7 +594,7 @@ public final class Engine {
             }
             return .ok
         } catch {
-            return .failed(message: "Could not change Open at Login: \(error.localizedDescription)")
+            return .failed(message: Loc.format("Could not change Open at Login: %@", error.localizedDescription, comment: "Error from the Open Dexterity at login switch. %@ is the system's error text."))
         }
     }
 

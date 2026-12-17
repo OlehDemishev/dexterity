@@ -304,11 +304,12 @@ public struct RuleFile: Codable, Hashable, Sendable {
         init?(stringValue: String) { nil }
     }
 
-    /// Rules on first launch.
+    /// Rules on first launch. Their names are written into the user's file once, in the app's language
+    /// at that moment (#41); from then on they are the user's names and never translated again.
     public static var defaultRules: RuleFile {
         RuleFile(profile: "default", rules: [
             Rule(
-                name: "Quit app",
+                name: Action.quitFrontApp.title,
                 // Off: four fingers resting or tapping by accident would quit a new user's app (#11).
                 enabled: false,
                 trigger: .trackpadTap(fingers: 4),
@@ -316,29 +317,29 @@ public struct RuleFile: Codable, Hashable, Sendable {
                 actions: [.quitFrontApp]
             ),
             Rule(
-                name: "Close window",
+                name: Action.closeFrontWindow.title,
                 // Off: a 4-finger swipe down is often taken by App Exposé.
                 enabled: false,
                 trigger: .trackpadSwipe(fingers: 4, direction: .down),
                 actions: [.closeFrontWindow]
             ),
             Rule(
-                name: "Window left half",
+                name: SnapPosition.leftHalf.actionTitle,
                 trigger: .keyboardShortcut(combo: KeyCombo(key: "left", modifiers: [.ctrl, .opt])),
                 actions: [.snapWindow(position: .leftHalf)]
             ),
             Rule(
-                name: "Window right half",
+                name: SnapPosition.rightHalf.actionTitle,
                 trigger: .keyboardShortcut(combo: KeyCombo(key: "right", modifiers: [.ctrl, .opt])),
                 actions: [.snapWindow(position: .rightHalf)]
             ),
             Rule(
-                name: "Maximize window",
+                name: SnapPosition.maximize.actionTitle,
                 trigger: .keyboardShortcut(combo: KeyCombo(key: "return", modifiers: [.ctrl, .opt])),
                 actions: [.snapWindow(position: .maximize)]
             ),
             Rule(
-                name: "Center window",
+                name: SnapPosition.center.actionTitle,
                 trigger: .keyboardShortcut(combo: KeyCombo(key: "c", modifiers: [.ctrl, .opt])),
                 actions: [.snapWindow(position: .center)]
             )

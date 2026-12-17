@@ -16,7 +16,8 @@ public enum UnreadableRuleDisplay {
 
     /// "Rule 3 “Quit”", or "Rule 3" if it has no readable name. The name is the user's (ADR-0030).
     public static func title(_ rule: UnreadableRule) -> String {
-        rule.name.map { "Rule \(rule.position + 1) “\($0)”" } ?? "Rule \(rule.position + 1)"
+        rule.name.map { Loc.format("Rule %1$lld “%2$@”", rule.position + 1, $0, comment: "A rule that could not be read: its number in the rules file and the name it has there. Use the quotation marks of your language.") }
+            ?? Loc.format("Rule %lld", rule.position + 1, comment: "A rule that could not be read and has no readable name: its number in the rules file.")
     }
 
     /// The rule's JSON, pretty-printed with sorted keys like the rules file, at most `limit` characters

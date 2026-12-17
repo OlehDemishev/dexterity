@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%1$@ or %2$@</key>
+	<string>%1$@ ou %2$@</string>
+	<key>%1$@, %2$@</key>
+	<string>%1$@, %2$@</string>
+	<key>%1$@, then %2$@</key>
+	<string>%1$@, puis %2$@</string>
+	<key>%1$@: %2$@</key>
+	<string>%1$@ : %2$@</string>
+	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
+	<string>%1$@ : %2$@. Déplacé vers backups/%3$@.</string>
+	<key>%@ copy</key>
+	<string>%@ copie</string>
+	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
+	<string>%@ ; contient un nombre trop grand, qui sera omis à l’enregistrement du fichier</string>
+	<key>Accessibility Settings…</key>
+	<string>Réglages d’accessibilité…</string>
+	<key>Action %1$lld: %2$@.</key>
+	<string>Action %1$lld : %2$@.</string>
+	<key>Add at least one action.</key>
+	<string>Ajoutez au moins une action.</string>
+	<key>Any app</key>
+	<string>Toutes les apps</string>
+	<key>Any app except</key>
+	<string>Toutes les apps sauf</string>
+	<key>App Exposé</key>
+	<string>App Exposé</string>
+	<key>App Exposé shows the app's windows</key>
+	<string>App Exposé affiche les fenêtres de l’app</string>
+	<key>Apps</key>
+	<string>Apps</string>
+	<key>Apps (Launchpad)</key>
+	<string>Apps (Launchpad)</string>
+	<key>Apps (Launchpad) opens</key>
+	<string>Apps (Launchpad) s’ouvre</string>
+	<key>Beta</key>
+	<string>Bêta</string>
+	<key>Bottom half</key>
+	<string>Moitié inférieure</string>
+	<key>Bottom left quarter</key>
+	<string>Quart inférieur gauche</string>
+	<key>Bottom right quarter</key>
+	<string>Quart inférieur droit</string>
+	<key>Center</key>
+	<string>Centrer</string>
+	<key>Center window</key>
+	<string>Centrer la fenêtre</string>
+	<key>Choose an app to open</key>
+	<string>Choisir l’app à ouvrir</string>
+	<key>Choose at least one app, or choose Any app.</key>
+	<string>Choisissez au moins une app ou « Toutes les apps ».</string>
+	<key>Choose or record a trigger.</key>
+	<string>Choisissez ou enregistrez un déclencheur.</string>
+	<key>Close window</key>
+	<string>Fermer la fenêtre</string>
+	<key>Could not change Open at Login: %@</key>
+	<string>Impossible de modifier « Ouvrir avec la session » : %@</string>
+	<key>Could not save %1$@: %2$@</key>
+	<string>Impossible d’enregistrer %1$@ : %2$@</string>
+	<key>Could not save the rules file, so nothing was deleted.</key>
+	<string>Impossible d’enregistrer le fichier des règles, rien n’a donc été supprimé.</string>
+	<key>Could not save the rules: the profile name is not valid.</key>
+	<string>Impossible d’enregistrer les règles : le nom du profil n’est pas valide.</string>
+	<key>Enter a link to open</key>
+	<string>Saisir le lien à ouvrir</string>
+	<key>Enter a shell command</key>
+	<string>Saisir une commande shell</string>
+	<key>Enter an AppleScript</key>
+	<string>Saisir un AppleScript</string>
+	<key>Enter the text to show</key>
+	<string>Saisir le texte à afficher</string>
+	<key>Force quit app</key>
+	<string>Forcer l’app à quitter</string>
+	<key>Hide app</key>
+	<string>Masquer l’app</string>
+	<key>Keyboard</key>
+	<string>Clavier</string>
+	<key>Left half</key>
+	<string>Moitié gauche</string>
+	<key>Lock screen</key>
+	<string>Verrouiller l’écran</string>
+	<key>Look up</key>
+	<string>Recherche</string>
+	<key>Maximize</key>
+	<string>Agrandir</string>
+	<key>Maximize window</key>
+	<string>Agrandir la fenêtre</string>
+	<key>Minimize window</key>
+	<string>Placer la fenêtre dans le Dock</string>
+	<key>Mission Control</key>
+	<string>Mission Control</string>
+	<key>Mission Control opens</key>
+	<string>Mission Control s’ouvre</string>
+	<key>Move window</key>
+	<string>Déplacer la fenêtre</string>
+	<key>Neither the trackpad nor the keyboard module is running</key>
+	<string>Ni le module trackpad ni le module clavier ne fonctionnent</string>
+	<key>New rule</key>
+	<string>Nouvelle règle</string>
+	<key>No module “%@”</key>
+	<string>Aucun module « %@ »</string>
+	<key>No such rule</key>
+	<string>Cette règle n’existe pas</string>
+	<key>Only finished releases.</key>
+	<string>Uniquement les versions finales.</string>
+	<key>Only in</key>
+	<string>Uniquement dans</string>
+	<key>Open %@</key>
+	<string>Ouvrir %@</string>
+	<key>Open System Settings → Accessibility, then Pointer Control → Trackpad Options</key>
+	<string>Ouvrir Réglages Système → Accessibilité, puis Contrôle du pointeur → Options du trackpad</string>
+	<key>Open System Settings → Trackpad to turn the macOS gesture off</key>
+	<string>Ouvrir Réglages Système → Trackpad pour désactiver le geste de macOS</string>
+	<key>Open app</key>
+	<string>Ouvrir une app</string>
+	<key>Open link</key>
+	<string>Ouvrir un lien</string>
+	<key>Other</key>
+	<string>Autres</string>
+	<key>Pinch</key>
+	<string>Pincer</string>
+	<key>Press %@</key>
+	<string>Appuyer sur %@</string>
+	<key>Press keys</key>
+	<string>Appuyer sur des touches</string>
+	<key>Quit app</key>
+	<string>Quitter l’app</string>
+	<key>Record the keys to press</key>
+	<string>Enregistrer les touches à envoyer</string>
+	<key>Recording cancelled.</key>
+	<string>Enregistrement annulé.</string>
+	<key>Right half</key>
+	<string>Moitié droite</string>
+	<key>Rule %1$lld “%2$@”</key>
+	<string>Règle %1$lld « %2$@ »</string>
+	<key>Rule %lld</key>
+	<string>Règle %lld</string>
+	<key>Run AppleScript</key>
+	<string>Exécuter un AppleScript</string>
+	<key>Run shell command</key>
+	<string>Exécuter une commande shell</string>
+	<key>Scripts</key>
+	<string>Scripts</string>
+	<key>Secondary click</key>
+	<string>Clic secondaire</string>
+	<key>Show Desktop</key>
+	<string>Afficher le bureau</string>
+	<key>Show text</key>
+	<string>Afficher un texte</string>
+	<key>Show “%@”</key>
+	<string>Afficher « %@ »</string>
+	<key>Space</key>
+	<string>Espace</string>
+	<key>Stable</key>
+	<string>Stable</string>
+	<key>Swipe</key>
+	<string>Balayer</string>
+	<key>Swipe between full-screen apps</key>
+	<string>Balayer entre les applications en plein écran</string>
+	<key>Swipe between pages</key>
+	<string>Balayer entre les pages</string>
+	<key>System</key>
+	<string>Système</string>
+	<key>System command</key>
+	<string>Commande système</string>
+	<key>Tap</key>
+	<string>Toucher</string>
+	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
+	<string>Cette règle ne figure plus telle quelle dans le fichier des règles, rien n’a donc été supprimé. Vérifiez la liste et réessayez.</string>
+	<key>That was a gesture. Record a key combo to press.</key>
+	<string>C’était un geste. Enregistrez une combinaison de touches.</string>
+	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
+	<string>Le fichier des règles a changé sur le disque, rien n’a donc été supprimé. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
+	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
+	<string>Cette touche n’a ni ⌘, ni ⌃, ni ⌥ : là où la règle s’applique, elle ne pourra plus être tapée.</string>
+	<key>This rule runs code with your permissions. Only use code you trust.</key>
+	<string>Cette règle exécute du code avec vos autorisations. N’utilisez que du code de confiance.</string>
+	<key>Three-finger drag</key>
+	<string>Faire glisser avec 3 doigts</string>
+	<key>Top half</key>
+	<string>Moitié supérieure</string>
+	<key>Top left quarter</key>
+	<string>Quart supérieur gauche</string>
+	<key>Top right quarter</key>
+	<string>Quart supérieur droit</string>
+	<key>Trackpad &amp; Magic Mouse</key>
+	<string>Trackpad et Magic Mouse</string>
+	<key>Trackpad Settings…</key>
+	<string>Réglages du trackpad…</string>
+	<key>Try new features early. You also get every newer stable release.</key>
+	<string>Essayez les nouveautés en avant-première. Les versions stables plus récentes sont aussi proposées.</string>
+	<key>Turn display off</key>
+	<string>Éteindre l’écran</string>
+	<key>Untitled</key>
+	<string>Sans titre</string>
+	<key>Updates are not set up in this build yet.</key>
+	<string>Les mises à jour ne sont pas encore configurées dans cette version.</string>
+	<key>Updates are off in development builds.</key>
+	<string>Les mises à jour sont désactivées dans les versions de développement.</string>
+	<key>Updates are off: the update address is not secure.</key>
+	<string>Mises à jour désactivées : l’adresse de mise à jour n’est pas sécurisée.</string>
+	<key>Updates could not start: %@</key>
+	<string>Impossible de lancer les mises à jour : %@</string>
+	<key>Wait</key>
+	<string>Attendre</string>
+	<key>Wait %@ s</key>
+	<string>Attendre %@ s</string>
+	<key>Wait between %1$@ and %2$@ seconds</key>
+	<string>Attendre entre %1$@ et %2$@ secondes</string>
+	<key>When %1$@ in %2$@, do %3$@</key>
+	<string>%1$@ dans %2$@ : %3$@</string>
+	<key>Whole trackpad</key>
+	<string>Tout le trackpad</string>
+	<key>Window bottom half</key>
+	<string>Fenêtre sur la moitié inférieure</string>
+	<key>Window bottom left quarter</key>
+	<string>Fenêtre dans le quart inférieur gauche</string>
+	<key>Window bottom right quarter</key>
+	<string>Fenêtre dans le quart inférieur droit</string>
+	<key>Window left half</key>
+	<string>Fenêtre sur la moitié gauche</string>
+	<key>Window right half</key>
+	<string>Fenêtre sur la moitié droite</string>
+	<key>Window top half</key>
+	<string>Fenêtre sur la moitié supérieure</string>
+	<key>Window top left quarter</key>
+	<string>Fenêtre dans le quart supérieur gauche</string>
+	<key>Window top right quarter</key>
+	<string>Fenêtre dans le quart supérieur droit</string>
+	<key>Windows</key>
+	<string>Fenêtres</string>
+	<key>Zoom in or out</key>
+	<string>Zoom avant ou arrière</string>
+	<key>any app</key>
+	<string>toutes les apps</string>
+	<key>any app except %@</key>
+	<string>toutes les apps sauf %@</string>
+	<key>apps like Safari go back or forward a page</key>
+	<string>les apps comme Safari reculent ou avancent d’une page</string>
+	<key>bottom left quarter</key>
+	<string>quart inférieur gauche</string>
+	<key>bottom right quarter</key>
+	<string>quart inférieur droit</string>
+	<key>close exit front</key>
+	<string>fermer sortir quitter avant active</string>
+	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
+	<string>config.json : activeProfile n’est pas un nom de profil valide, les règles de « %1$@ » sont donc utilisées. Un nom ne doit pas être vide, avoir d’espace au début ou à la fin, contenir /, \ ou :, ni commencer par un point, et fait au plus %2$lld octets.</string>
+	<key>delay pause seconds</key>
+	<string>délai pause secondes</string>
+	<key>down</key>
+	<string>bas</string>
+	<key>fingers</key>
+	<string>doigts</string>
+	<key>front</key>
+	<string>active avant</string>
+	<key>front dock minimise</key>
+	<string>active dock minimiser réduire</string>
+	<key>hud message notify</key>
+	<string>hud message notification</string>
+	<key>key shortcut combo</key>
+	<string>touche raccourci combinaison</string>
+	<key>kill terminate front</key>
+	<string>tuer terminer forcer active</string>
+	<key>launch start application</key>
+	<string>lancer démarrer application</string>
+	<key>left</key>
+	<string>gauche</string>
+	<key>lower part</key>
+	<string>partie inférieure</string>
+	<key>macOS looks up the word under the pointer</key>
+	<string>macOS recherche le mot sous le pointeur</string>
+	<key>macOS moves to the next desktop or full-screen app</key>
+	<string>macOS passe au bureau suivant ou à l’app en plein écran suivante</string>
+	<key>macOS right-clicks</key>
+	<string>macOS effectue un clic secondaire</string>
+	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
+	<string>macOS utilise ce geste pour « %1$@ ». Les deux se produisent : %2$@, et cette règle s’exécute.</string>
+	<key>missing</key>
+	<string>manquant</string>
+	<key>missing value</key>
+	<string>valeur manquante</string>
+	<key>mission control lock sleep display</key>
+	<string>mission control verrouiller veille écran</string>
+	<key>right</key>
+	<string>droite</string>
+	<key>script osascript</key>
+	<string>script osascript</string>
+	<key>shortcut send keyboard combo</key>
+	<string>raccourci envoyer clavier combinaison</string>
+	<key>snap half maximize center left right resize</key>
+	<string>aligner moitié maximiser centrer gauche droite redimensionner</string>
+	<key>terminal bash zsh script</key>
+	<string>terminal bash zsh script</string>
+	<key>the app under the pointer zooms</key>
+	<string>l’app sous le pointeur zoome</string>
+	<key>the pointer moves and may drag what is under it</key>
+	<string>le pointeur se déplace et peut faire glisser ce qui se trouve dessous</string>
+	<key>top left quarter</key>
+	<string>quart supérieur gauche</string>
+	<key>top right quarter</key>
+	<string>quart supérieur droit</string>
+	<key>trackpad</key>
+	<string>trackpad</string>
+	<key>unknown or invalid value</key>
+	<string>valeur inconnue ou non valide</string>
+	<key>unreadable</key>
+	<string>illisible</string>
+	<key>up</key>
+	<string>haut</string>
+	<key>upper part</key>
+	<string>partie supérieure</string>
+	<key>url web website browser</key>
+	<string>url web site navigateur</string>
+	<key>windows move aside to show the desktop</key>
+	<string>les fenêtres s’écartent pour afficher le bureau</string>
+	<key>zoom in spread</key>
+	<string>zoom avant écarter</string>
+	<key>zoom out squeeze</key>
+	<string>zoom arrière pincer</string>
+	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
+	<string>« %@ » a le même déclencheur dans les mêmes apps. Une seule des deux règles s’exécutera.</string>
+	<key>“%@” is not a full link, such as https://example.com</key>
+	<string>« %@ » n’est pas un lien complet, comme https://example.com</string>
+	<key>…</key>
+	<string>…</string>
+</dict>
+</plist>

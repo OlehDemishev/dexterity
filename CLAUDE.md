@@ -5,13 +5,16 @@ keyboard, mouse, windows, automation) plus Vorssaint-style utilities, as switcha
 Spec: the "Dexterity — спецификация" Claude Doc (Russian). Decisions: `docs/adr/` (read the index first).
 Plan: `docs/plan/ROADMAP.md`. Orchestration: `docs/agents/ORCHESTRATOR.md`.
 
-Language: code, comments, commits, issues, PR descriptions and UI strings in **English**.
+Language: code, comments, commits, issues and PR descriptions in **English**. UI strings are written in
+English (the source language); their translations (de, fr, uk, pl, es) live in string catalogs (ADR-0013).
 Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 
 ## Commands
 
 - `cd Kit && swift test` — fast tests of the core (no Xcode needed).
-- `./scripts/check.sh` — everything CI checks: Kit build + tests, `xcodegen generate`, unsigned app build.
+- `make strings` — after editing the Kit's string catalog: writes its .lproj folders (check.sh fails without).
+- `./scripts/check.sh` — everything CI checks: Kit build + tests, `xcodegen generate`, unsigned app build,
+  the app's string catalog against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
   Must be green before a PR is opened and before it is merged.
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
   so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`.
@@ -33,6 +36,7 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             unreadable rules listed read-only, deletable (#26, ADR-0033)
   ProblemReport/            Report a Problem window (#10): shows the exact issue text, opens a prefilled link
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
+App/Resources/              Info.plist, Localizable.xcstrings (SwiftUI texts), InfoPlist.xcstrings (#41)
 Kit/                        Swift package
   Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
   Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested
@@ -45,6 +49,9 @@ Kit/                        Swift package
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
     Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
     Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
+    Localization/Loc.swift  translated texts of the core and engine, the app's language (ADR-0013, #41)
+  Sources/DexterityCore/Resources/Localizable.xcstrings   the Kit's string catalog (edit this one)
+  Sources/DexterityCore/Resources/*.lproj   generated from it by `make strings`; commit them (ADR-0013)
   Sources/DexterityEngine/  the engine
     Core/Engine.swift       command door, config, modules, firing (ADR-0001)
     Core/Concurrency.swift  InputThread, Atomic (ADR-0006)
@@ -80,7 +87,12 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 7. **Secrets (ADR-0028).** No keys, certificates, tokens or passwords in the repo or in CI. Ever.
 8. **Synthetic events** carry `syntheticEventMarker`, or the tap will catch them.
 9. **Tests are not negotiable.** Never delete, skip or weaken a test to make CI green.
-10. **Decisions.** Do not silently contradict an ADR. Propose a new ADR in the PR and ask the owner.
+10. **Translations (ADR-0013).** Every user-visible text goes through a catalog: `Loc.string`/`Loc.format`
+   in the Kit, `Text("…")`/`String(localized:)` in the app, with a comment for translators. Whole
+   sentences with positional placeholders, counts as plural variations; never glue translated words.
+   Not translated: file formats, command summaries, logs (`dexLog`), the problem report text, rule names.
+   Tests run in English or in a language they set with `Loc.$override`; never on the Mac's language.
+11. **Decisions.** Do not silently contradict an ADR. Propose a new ADR in the PR and ask the owner.
 
 ## Pitfalls
 
@@ -106,6 +118,11 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 
 - Acceptance criteria of the issue met; `./scripts/check.sh` green; CI green.
 - New logic in DexterityCore has tests; new gestures have fixtures.
+- Every feature and update ends with translations: each new or changed user-visible text is in the
+  catalogs in all supported languages (de, fr, uk, pl, es), with macOS's own terms, in the same PR.
+  `LocalizationTests` and `scripts/tests/app_catalog_test.py` (in check.sh) fail otherwise. After a change
+  to the Kit's catalog, run `make strings` and commit the .lproj folders with it. Look at new
+  windows in the longest language (usually German) for cut-off text.
 - Docs updated: this file if architecture changed, an ADR if a decision changed, README if users see it.
 - The PR description says what to check by hand on a real Mac (in English) and a 2–3 line summary for
   the owner (in Russian).

@@ -142,11 +142,13 @@ struct UpdatesMenuRow: View {
 
     var body: some View {
         HStack {
-            Button(updater.updateWaiting ? "Install Update…" : "Check for Updates…") {
+            Button {
                 updater.checkForUpdates()
+            } label: {
+                updater.updateWaiting ? Text("Install Update…") : Text("Check for Updates…")
             }
             .disabled(!updater.availability.isReady || !updater.canCheckForUpdates)
-            .accessibilityHint(updater.availability.explanation ?? "Looks for a newer version of Dexterity.")
+            .accessibilityHint(updater.availability.explanation.map { Text($0) } ?? Text("Looks for a newer version of Dexterity."))
             if updater.updateWaiting {
                 Label("Update available", systemImage: "arrow.down.circle.fill")
                     .font(.caption)
@@ -184,8 +186,7 @@ struct UpdatesSettingsSection: View {
             .pickerStyle(.segmented)
             .disabled(!ready)
             .accessibilityHint(updater.channel.explanation)
-            Text(updater.channel.explanation
-                 + " Switching channels never installs an older version: you get the next newer release.")
+            Text("\(updater.channel.explanation) Switching channels never installs an older version: you get the next newer release.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {

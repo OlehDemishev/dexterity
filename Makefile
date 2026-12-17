@@ -1,4 +1,4 @@
-.PHONY: bootstrap project test check run release-beta clean
+.PHONY: bootstrap project test check run release-beta clean strings
 
 # One-time setup on a new Mac
 bootstrap:
@@ -10,6 +10,10 @@ project:
 
 test:
 	cd Kit && swift test
+
+# The Kit's translations: compile Kit/Sources/DexterityCore/Resources/Localizable.xcstrings into .lproj (#41)
+strings:
+	python3 scripts/strings.py
 
 # Everything CI checks
 check:

@@ -71,7 +71,7 @@ final class AppModel: ObservableObject {
         case .failed(let text), .denied(let text):
             message = text
         case .recordingSaved(let path):
-            message = "Recording saved: \(path)"
+            message = String(localized: "Recording saved: \(path)", comment: "After recording touches. The value is the file's path.")
             NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
         default:
             break

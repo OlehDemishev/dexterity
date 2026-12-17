@@ -127,7 +127,9 @@ private struct ActionParameterInline: View {
         case .keyCombo:
             let target = RuleEditorSession.RecordingTarget.keys(ruleID: ruleID, actionID: actionID)
             let combo = action.keyCombo
-            Text(combo?.key.isEmpty == false ? combo!.title : "Not set")
+            Group {
+                if let combo, !combo.key.isEmpty { Text(combo.title) } else { Text("Not set") }
+            }
                 .font(.body.monospaced())
                 .foregroundStyle(combo?.key.isEmpty == false ? .primary : .secondary)
             if !editor.isRecording(target) {
@@ -169,7 +171,7 @@ private struct ActionParameterBlock: View {
     var body: some View {
         switch action.kind.parameter {
         case .url:
-            TextField("Link", text: text, prompt: Text("https://example.com"))
+            TextField("Link", text: text, prompt: Text(verbatim: "https://example.com"))
                 .labelsHidden()
         case .text:
             TextField("Text", text: text, prompt: Text("Text to show"))
@@ -182,11 +184,11 @@ private struct ActionParameterBlock: View {
                 .padding(4)
                 .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 5))
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))
-                .accessibilityLabel(action.kind == .runShell ? "Shell command" : "AppleScript")
+                .accessibilityLabel(action.kind == .runShell ? Text("Shell command") : Text(verbatim: "AppleScript"))
         case .keyCombo:
             let target = RuleEditorSession.RecordingTarget.keys(ruleID: ruleID, actionID: actionID)
             if editor.isRecording(target) {
-                RecordingStatus(prompt: "Press the keys to send.")
+                RecordingStatus(prompt: String(localized: "Press the keys to send.", comment: "While recording the keys of a Press keys action."))
             } else if let notice = editor.notice(for: target) {
                 Label(notice, systemImage: "info.circle")
                     .foregroundStyle(.secondary)

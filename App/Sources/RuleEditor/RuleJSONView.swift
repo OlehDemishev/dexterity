@@ -12,19 +12,21 @@ struct RuleJSONView: View {
 
     private var content: (json: String?, note: String) {
         if let rule = draft.rule {
-            let note = state.hasUnsavedChanges ? "With your unsaved changes." : "As saved in the rules file."
+            let note = state.hasUnsavedChanges
+                ? String(localized: "With your unsaved changes.", comment: "Above a rule's JSON.")
+                : String(localized: "As saved in the rules file.", comment: "Above a rule's JSON.")
             return (RuleJSON.string(for: rule), note)
         }
         if let saved {
-            return (RuleJSON.string(for: saved), "As saved. Your changes are not complete yet, so they are not shown.")
+            return (RuleJSON.string(for: saved), String(localized: "As saved. Your changes are not complete yet, so they are not shown.", comment: "Above a rule's JSON."))
         }
-        return (nil, "Choose a trigger and add an action to see the JSON.")
+        return (nil, String(localized: "Choose a trigger and add an action to see the JSON.", comment: "Instead of a rule's JSON."))
     }
 
     var body: some View {
         let content = content
         VStack(alignment: .leading, spacing: 10) {
-            Text("JSON").font(.headline)
+            Text(verbatim: "JSON").font(.headline)
             Text(content.note).foregroundStyle(.secondary)
             if let json = content.json {
                 ScrollView([.vertical, .horizontal]) {

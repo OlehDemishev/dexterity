@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld-finger pinch in</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Zusammenziehen mit %lld Finger</string>
+			<key>other</key>
+			<string>Zusammenziehen mit %lld Fingern</string>
+		</dict>
+	</dict>
+	<key>%lld-finger pinch out</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Auseinanderziehen mit %lld Finger</string>
+			<key>other</key>
+			<string>Auseinanderziehen mit %lld Fingern</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe down</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Streichen mit %lld Finger nach unten</string>
+			<key>other</key>
+			<string>Streichen mit %lld Fingern nach unten</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Streichen mit %lld Finger nach links</string>
+			<key>other</key>
+			<string>Streichen mit %lld Fingern nach links</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Streichen mit %lld Finger nach rechts</string>
+			<key>other</key>
+			<string>Streichen mit %lld Fingern nach rechts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe up</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Streichen mit %lld Finger nach oben</string>
+			<key>other</key>
+			<string>Streichen mit %lld Fingern nach oben</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Tippen mit %lld Finger</string>
+			<key>other</key>
+			<string>Tippen mit %lld Fingern</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the bottom left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Tippen mit %lld Finger im Viertel unten links</string>
+			<key>other</key>
+			<string>Tippen mit %lld Fingern im Viertel unten links</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the bottom right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Tippen mit %lld Finger im Viertel unten rechts</string>
+			<key>other</key>
+			<string>Tippen mit %lld Fingern im Viertel unten rechts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the lower part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Tippen mit %lld Finger im unteren Bereich</string>
+			<key>other</key>
+			<string>Tippen mit %lld Fingern im unteren Bereich</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the top left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Tippen mit %lld Finger im Viertel oben links</string>
+			<key>other</key>
+			<string>Tippen mit %lld Fingern im Viertel oben links</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the top right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Tippen mit %lld Finger im Viertel oben rechts</string>
+			<key>other</key>
+			<string>Tippen mit %lld Fingern im Viertel oben rechts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger tap on the upper part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Tippen mit %lld Finger im oberen Bereich</string>
+			<key>other</key>
+			<string>Tippen mit %lld Fingern im oberen Bereich</string>
+		</dict>
+	</dict>
+	<key>Nothing was recorded in %lld seconds. Try again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Innerhalb von %lld Sekunde wurde nichts aufgenommen. Erneut versuchen.</string>
+			<key>other</key>
+			<string>Innerhalb von %lld Sekunden wurde nichts aufgenommen. Erneut versuchen.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -168,7 +168,7 @@ private struct RuleRow: View {
             .labelsHidden()
             .toggleStyle(.switch)
             .controlSize(.mini)
-            .help(row.draft.enabled ? "Turn this rule off" : "Turn this rule on")
+            .help(row.draft.enabled ? Text("Turn this rule off") : Text("Turn this rule on"))
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
@@ -190,7 +190,8 @@ private struct RuleRow: View {
                             .help("Unsaved changes")
                     }
                 }
-                Text("When \(Text(sentence.trigger).fontWeight(.medium)) in \(Text(sentence.apps).fontWeight(.medium)), do \(Text(sentence.actions).fontWeight(.medium))")
+                // One localized sentence from DexterityCore; its three values in medium weight (#41).
+                Text(Self.styled(sentence))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .lineLimit(3)
@@ -204,7 +205,19 @@ private struct RuleRow: View {
     private var conflictText: String? {
         let gestures = editor.systemGestureConflicts(row.draft)
         guard !gestures.isEmpty else { return nil }
-        return "macOS also uses this gesture: " + gestures.map(\.title).joined(separator: ", ")
+        let names = Loc.list(gestures.map(\.title))
+        return String(localized: "macOS also uses this gesture: \(names)", comment: "Tooltip of a warning sign in the rule list. The value lists macOS gesture names, e.g. “Mission Control”.")
+    }
+
+    /// The rule sentence with the trigger, the apps and the actions in medium weight.
+    static func styled(_ sentence: RuleSentence) -> AttributedString {
+        var result = AttributedString()
+        for segment in sentence.segments {
+            var part = AttributedString(segment.text)
+            if segment.argument != nil { part.font = .callout.weight(.medium) }
+            result += part
+        }
+        return result
     }
 }
 

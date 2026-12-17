@@ -9,7 +9,7 @@ struct MenuView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Dexterity").font(.headline)
+                Text(verbatim: "Dexterity").font(.headline)
                 Spacer()
                 Toggle("Pause", isOn: Binding(
                     get: { model.status.paused },
@@ -20,10 +20,11 @@ struct MenuView: View {
             }
 
             Label("Multitouch devices: \(model.status.trackpadDevices)", systemImage: "hand.point.up.left")
-            Label(
-                model.status.keyboardTapActive ? "Keyboard: active" : "Keyboard: needs Accessibility",
-                systemImage: "keyboard"
-            )
+            Label {
+                model.status.keyboardTapActive ? Text("Keyboard: active") : Text("Keyboard: needs Accessibility")
+            } icon: {
+                Image(systemName: "keyboard")
+            }
             if !model.status.accessibilityGranted {
                 Button("Grant Accessibility…") { Permissions.requestAccessibility() }
             }
@@ -40,7 +41,7 @@ struct MenuView: View {
             }
             if !model.status.unreadableRules.isEmpty {
                 // Leads to the rules that could not be read in the Rules window (#26).
-                Button("Could not read \(model.status.unreadableRules.count) rule(s); they are off and kept in the file. Show…") {
+                Button("Could not read \(model.status.unreadableRules.count) rules; they are off and kept in the file. Show…") {
                     model.editor.selectFirstUnreadable()
                     openRules()
                 }
@@ -50,9 +51,13 @@ struct MenuView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .help(model.status.unreadableRules.joined(separator: "\n"))
             }
-            Button(model.status.crashReportPending
-                   ? "Dexterity quit unexpectedly last time. See the report…"
-                   : "Report a Problem…") { openProblemReport() }
+            Button {
+                openProblemReport()
+            } label: {
+                model.status.crashReportPending
+                    ? Text("Dexterity quit unexpectedly last time. See the report…")
+                    : Text("Report a Problem…")
+            }
                 .buttonStyle(.link)
                 .font(.caption)
             if let message = model.message {
@@ -63,18 +68,43 @@ struct MenuView: View {
 
             UpdatesMenuRow()
 
-            HStack {
-                Button("Rules…") { openRules() }
-                SettingsLink { Text("Settings…") }
-                Button(model.status.recordingTouches ? "Stop recording" : "Record touches") {
-                    model.toggleRecording()
+            // One row when the buttons fit (English); two rows in longer languages, never cut off (#41).
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    rulesAndSettingsButtons
+                    recordButton
+                    Spacer()
+                    quitButton
                 }
-                Spacer()
-                Button("Quit") { NSApp.terminate(nil) }
+                VStack(alignment: .leading) {
+                    HStack {
+                        rulesAndSettingsButtons
+                        Spacer()
+                        quitButton
+                    }
+                    recordButton
+                }
             }
         }
         .padding(14)
         .frame(width: 360)
+    }
+
+    @ViewBuilder private var rulesAndSettingsButtons: some View {
+        Button("Rules…") { openRules() }
+        SettingsLink { Text("Settings…") }
+    }
+
+    private var recordButton: some View {
+        Button {
+            model.toggleRecording()
+        } label: {
+            model.status.recordingTouches ? Text("Stop recording") : Text("Record touches")
+        }
+    }
+
+    private var quitButton: some View {
+        Button("Quit") { NSApp.terminate(nil) }
     }
 
     private func openRules() {

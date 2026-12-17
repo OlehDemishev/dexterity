@@ -17,8 +17,18 @@
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on the first beta build (steps in PR #14)
+- #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Five languages (branch `feat/translations`)
+
+Done: the app is translated into German, French, Ukrainian, Polish and Spanish (#41); macOS picks the language, also per
+app. Requested by Oleh now instead of after 1.0, ADR-0013 amended. New rule from Oleh in the Definition of done: every
+feature and update ends with its translations. Tests fail when a language misses a text or a placeholder differs.
+Checked: `./scripts/check.sh`; every window and settings tab rendered in every language; system terms looked up in macOS
+itself; Gemini reviewed each language and the code; orchestrator review; a Release archive contains all languages; CI on PR #42.
+Left: no native speaker has read the texts yet (Oleh: Ukrainian). The per-app language in System Settings is not tried.
 
 ## 2026-12-17 — Security audit before the first beta (branch `chore/security-audit`)
 

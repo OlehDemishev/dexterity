@@ -28,22 +28,24 @@ public enum Action: Codable, Hashable, Sendable {
     case showHUD(text: String)
     case delay(seconds: Double)
 
+    /// The action as the rule list and the rule sentence show it, in the app's language (#41).
     public var title: String {
         switch self {
-        case .quitFrontApp: return "Quit app"
-        case .forceQuitFrontApp: return "Force quit app"
-        case .hideFrontApp: return "Hide app"
-        case .closeFrontWindow: return "Close window"
-        case .minimizeFrontWindow: return "Minimize window"
-        case .sendShortcut(let combo): return "Press \(combo.title)"
-        case .openApp(let bundleID): return "Open \(bundleID)"
-        case .openURL(let url): return "Open \(url)"
-        case .runShell: return "Run shell command"
-        case .runAppleScript: return "Run AppleScript"
+        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
+             .runShell, .runAppleScript:
+            return kind.title
+        case .sendShortcut(let combo):
+            return Loc.format("Press %@", combo.title, comment: "Action title: press these keys, e.g. “Press ⌘C”. %@ is the key combo in symbols.")
+        case .openApp(let bundleID):
+            return Loc.format("Open %@", bundleID, comment: "Action title: open an app or a link. %@ is an app name, a bundle ID or a link.")
+        case .openURL(let url):
+            return Loc.format("Open %@", url, comment: "Action title: open an app or a link. %@ is an app name, a bundle ID or a link.")
         case .snapWindow(let position): return position.actionTitle
         case .system(let command): return command.title
-        case .showHUD(let text): return "Show “\(text)”"
-        case .delay(let seconds): return "Wait \(String(format: "%g", seconds)) s"
+        case .showHUD(let text):
+            return Loc.format("Show “%@”", text, comment: "Action title: show this text on screen. Use the quotation marks of your language.")
+        case .delay(let seconds):
+            return Loc.format("Wait %@ s", Loc.number(seconds), comment: "Action title: wait this many seconds, e.g. “Wait 0.5 s”. %@ is a number; “s” is the abbreviation for seconds.")
         }
     }
 

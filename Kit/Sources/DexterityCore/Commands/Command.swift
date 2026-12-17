@@ -65,8 +65,13 @@ public enum Command: Codable, Hashable, Sendable {
         }
     }
 
-    /// One line for confirmation dialogs and logs.
+    /// One line for confirmation dialogs and logs. Always English, like the logs: commands come from
+    /// links, scripts and agents too (#41).
     public var summary: String {
+        Loc.inEnglish { englishSummary }
+    }
+
+    private var englishSummary: String {
         switch self {
         case .getStatus: return "Read status"
         case .listRules: return "List rules"

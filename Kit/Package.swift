@@ -5,6 +5,8 @@ import PackageDescription
 
 let package = Package(
     name: "Dexterity",
+    // English is the source language; translations live in string catalogs (ADR-0013, #41).
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "DexterityCore", targets: ["DexterityCore"]),
@@ -16,7 +18,14 @@ let package = Package(
 
         // Pure logic, no AppKit: models, commands, gesture recognizers, touch recordings, rule index.
         // Fast tests with `swift test`.
-        .target(name: "DexterityCore", path: "Sources/DexterityCore"),
+        // Texts the user sees come from Resources/Localizable.xcstrings through `Loc` (#41). SwiftPM compiles a
+        // catalog only in some toolchains, so the target ships the .lproj folders `make strings` makes from it.
+        .target(
+            name: "DexterityCore",
+            path: "Sources/DexterityCore",
+            exclude: ["Resources/Localizable.xcstrings"],
+            resources: [.process("Resources")]
+        ),
 
         // The engine: input thread, modules, command bus, config folder, action execution.
         // No SwiftUI here (ADR-0001): the UI talks to the engine only through commands.
