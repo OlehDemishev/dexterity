@@ -55,9 +55,11 @@ Kit/                        Swift package
   Sources/DexterityEngine/  the engine
     Core/Engine.swift       command door, config, modules, firing (ADR-0001)
     Core/Concurrency.swift  InputThread, Atomic (ADR-0006)
-    Core/ConfigFolderStore  config folder, backups, migrations, file watching (ADR-0004)
+    Core/ConfigFolderStore  config folder, backups, migrations, file watching (ADR-0004); files over
+                            10 MB are broken, unread (D6); state/ is not config and not watched
     Modules/                DexterityModule protocol; trackpad, keyboard, windows modules (ADR-0002)
-    Input/                  MultitouchSource (dlopen), KeyEventTap, HIDRemapper (ADR-0008)
+    Input/                  MultitouchSource (dlopen), KeyEventTap, HIDRemapController (ADR-0008):
+                            hidutil off the main thread, a marker so a crash cannot leave remaps on (D5)
     Actions/                ActionExecutor + handlers, WindowManager
     System/                 login item, permissions, other apps' preferences, crash logs (read-only)
   Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl, real fingers, replayed on every run
@@ -104,7 +106,10 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 - System gestures cannot be intercepted; ours and the system's both fire. Warn the user instead:
   `SystemGestureMap` (Gestures/SystemGestures.swift) maps the trackpad preferences, read-only, to triggers.
   Never write the user's system settings.
-- Secure Input hides keys from event taps; simple remaps use hidutil, which still works.
+- Secure Input hides keys from event taps; simple remaps use hidutil, which still works. hidutil remaps
+  outlive the app: apply and clear them only through `context.hidRemaps` (`HIDRemapController`), never
+  with `Process` directly, or a crash leaves them on until the Mac restarts. Tests use `FakeHIDUtil`; the default
+  `EngineDependencies.hidutil` never runs it.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).
 - TCC grants are tied to the signature: always sign local builds with the team certificate.

@@ -9,6 +9,15 @@ public final class ConfigFolderStore {
     public var rulesDirectory: URL { root.appendingPathComponent("rules", isDirectory: true) }
     public var backupsDirectory: URL { root.appendingPathComponent("backups", isDirectory: true) }
     public var recordingsDirectory: URL { root.appendingPathComponent("recordings", isDirectory: true) }
+    /// Dexterity's own state, not configuration: never read as config and not watched, so writing here
+    /// never reloads anything.
+    public var stateDirectory: URL { root.appendingPathComponent("state", isDirectory: true) }
+    /// Exists while hidutil remaps Dexterity applied may be on (security audit D5, `HIDRemapController`).
+    var hidRemapMarkerURL: URL { stateDirectory.appendingPathComponent("hidutil-remaps-applied.json") }
+
+    /// The largest config or rules file that is read (security audit D6). A bigger one is treated like a
+    /// broken one: moved to backups/, never read into memory, never overwritten.
+    public static let maxFileSize = 10 * 1024 * 1024
 
     /// Errors from the last load, shown in the UI. A broken file is moved to backups/, never overwritten.
     public private(set) var errors: [String] = []
@@ -18,6 +27,9 @@ public final class ConfigFolderStore {
     /// edit that was not reloaded yet (the watcher waits, and ignores events just after our own write).
     private var knownContents: [URL: Data] = [:]
     private var lastOwnWrite = Date.distantPast
+    /// Files that could not be read and could not be moved to backups/ either: never written over, so the
+    /// user's file is not lost. Cleared when the file is read again.
+    private var keptAsIs: Set<URL> = []
     private let maxBackupsPerFile = 20
     /// File events this soon after our own write are ours, not someone else's.
     private let quietPeriod: TimeInterval
@@ -40,7 +52,8 @@ public final class ConfigFolderStore {
             let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             self.root = base.appendingPathComponent("Dexterity", isDirectory: true)
         }
-        for dir in [self.root, modulesDirectory, rulesDirectory, backupsDirectory, recordingsDirectory] {
+        // state/ exists before anything is watched: creating it later would look like an outside edit.
+        for dir in [self.root, modulesDirectory, rulesDirectory, backupsDirectory, recordingsDirectory, stateDirectory] {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         }
     }
@@ -130,9 +143,15 @@ public final class ConfigFolderStore {
     }
 
     /// True if `url` is not exactly what this store last read or wrote there: someone else changed,
-    /// removed or created it since. Reads the file.
+    /// removed or created it since. Reads the file, at most `maxFileSize` of it: a bigger one has changed,
+    /// since this store never keeps one.
     public func hasChangedOnDisk(_ url: URL) -> Bool {
-        knownContents[url] != (try? Data(contentsOf: url))
+        do {
+            return knownContents[url] != (try Self.readCapped(url))
+        } catch {
+            // Gone, too large or unreadable: changed, unless it was never known and is not there.
+            return knownContents[url] != nil || FileManager.default.fileExists(atPath: url.path)
+        }
     }
 
     // MARK: - Watching
@@ -168,12 +187,15 @@ public final class ConfigFolderStore {
 
     private func read<T: Codable>(_ url: URL, default fallback: T) -> T {
         guard FileManager.default.fileExists(atPath: url.path) else {
+            // Gone (the user removed it, or a link that leads nowhere): nothing is left to protect.
+            keptAsIs.remove(url)
             write(fallback, to: url)
             return fallback
         }
         do {
-            var data = try Data(contentsOf: url)
+            var data = try Self.readCapped(url)
             knownContents[url] = data
+            keptAsIs.remove(url)
             // The version is read with JSONDecoder, which only checks the parts it reads: JSONSerialization
             // rejects a whole file for one number it cannot hold (1e400), and that must only make the
             // rule holding it unreadable (#21). JSONSerialization runs only when a migration is due.
@@ -185,12 +207,69 @@ public final class ConfigFolderStore {
             }
             return try JSONDecoder().decode(T.self, from: data)
         } catch {
-            let broken = backupsDirectory.appendingPathComponent("broken-\(timestamp())-\(url.lastPathComponent)")
-            try? FileManager.default.moveItem(at: url, to: broken)
+            guard let broken = moveAside(url) else {
+                // Not moved, so writing the defaults would destroy the user's file: leave it, and refuse to
+                // save over it until it can be read.
+                knownContents[url] = nil
+                keptAsIs.insert(url)
+                errors.append(Loc.format("%1$@: %2$@. It could not be moved to backups/, so it was left as it is and is not saved over.", url.lastPathComponent, error.localizedDescription, comment: "Error in the menu: a config file could not be read, and could not be moved aside either. %1$@ is its file name, %2$@ the system's error text. Keep “backups/” as it is: it is a folder name."))
+                return fallback
+            }
+            keptAsIs.remove(url)
             errors.append(Loc.format("%1$@: %2$@. Moved to backups/%3$@.", url.lastPathComponent, error.localizedDescription, broken.lastPathComponent, comment: "Error in the menu: a config file could not be read and was moved aside. %1$@ is its file name, %2$@ the system's error text, %3$@ the new file name in the backups folder. Keep “backups/” as it is: it is a folder name."))
             write(fallback, to: url)
             return fallback
         }
+    }
+
+    /// Moves a file that cannot be read to backups/broken-…, where pruning never removes it. nil if it
+    /// could not be moved. Never onto another file: config.json and rules/config.json, or two moves within
+    /// the same millisecond, get "-2", "-3", … instead.
+    private func moveAside(_ url: URL) -> URL? {
+        let fm = FileManager.default
+        let stamp = timestamp()
+        let name = url.lastPathComponent
+        for attempt in 1...100 {
+            let suffix = attempt == 1 ? "" : "-\(attempt)"
+            let broken = backupsDirectory.appendingPathComponent("broken-\(stamp)\(suffix)-\(name)")
+            // Checked without following links, so a dangling link in the way counts too.
+            if (try? fm.attributesOfItem(atPath: broken.path)) != nil { continue }
+            do {
+                try fm.moveItem(at: url, to: broken)
+                return broken
+            } catch CocoaError.fileWriteFileExists {
+                continue // taken in between
+            } catch {
+                return nil
+            }
+        }
+        return nil
+    }
+
+    struct FileTooLarge: LocalizedError {
+        var errorDescription: String? {
+            Loc.format("The file is larger than %lld MB, the most Dexterity reads", ConfigFolderStore.maxFileSize / (1024 * 1024), comment: "Why a config file could not be read; it is followed by “. Moved to backups/…”. %lld is a number of megabytes (10).")
+        }
+    }
+
+    /// The file's bytes, or `FileTooLarge` without reading more than `maxFileSize + 1` bytes into memory.
+    /// Follows links, as reading always did. The size is checked before reading and again by what was read,
+    /// so a file that grows in between is caught too.
+    static func readCapped(_ url: URL) throws -> Data {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        if let size = try? handle.seekToEnd() {
+            guard size <= UInt64(maxFileSize) else { throw FileTooLarge() }
+            try handle.seek(toOffset: 0)
+        }
+        let data = try handle.read(upToCount: maxFileSize + 1) ?? Data()
+        guard data.count <= maxFileSize else { throw FileTooLarge() }
+        return data
+    }
+
+    /// The size of the file at `url` (following links), or nil if there is none.
+    private static func fileSize(_ url: URL) -> UInt64? {
+        (try? FileManager.default.attributesOfItem(atPath: url.resolvingSymlinksInPath().path))?[.size] as? UInt64
     }
 
     private struct SchemaVersionOnly: Decodable {
@@ -199,8 +278,21 @@ public final class ConfigFolderStore {
 
     @discardableResult
     private func write<T: Encodable>(_ value: T, to url: URL) -> Bool {
+        // The load already said why (“… is not saved over”).
+        guard !keptAsIs.contains(url) else {
+            dexLog("Dexterity: not saving \(url.lastPathComponent): it could not be read or moved to backups/")
+            return false
+        }
         do {
-            if FileManager.default.fileExists(atPath: url.path) {
+            if let size = Self.fileSize(url), size > UInt64(Self.maxFileSize) {
+                // Too big to read (D6), so it was never ours: keep it where pruning cannot remove it.
+                guard let broken = moveAside(url) else {
+                    keptAsIs.insert(url)
+                    errors.append(Loc.format("%1$@: %2$@. It could not be moved to backups/, so it was left as it is and is not saved over.", url.lastPathComponent, FileTooLarge().localizedDescription, comment: "Error in the menu: a config file could not be read, and could not be moved aside either. %1$@ is its file name, %2$@ the system's error text. Keep “backups/” as it is: it is a folder name."))
+                    return false
+                }
+                errors.append(Loc.format("%1$@: %2$@. Moved to backups/%3$@.", url.lastPathComponent, FileTooLarge().localizedDescription, broken.lastPathComponent, comment: "Error in the menu: a config file could not be read and was moved aside. %1$@ is its file name, %2$@ the system's error text, %3$@ the new file name in the backups folder. Keep “backups/” as it is: it is a folder name."))
+            } else if FileManager.default.fileExists(atPath: url.path) {
                 let backup = backupsDirectory.appendingPathComponent("\(url.deletingPathExtension().lastPathComponent)-\(timestamp()).json")
                 try? FileManager.default.copyItem(at: url, to: backup)
                 pruneBackups(prefix: url.deletingPathExtension().lastPathComponent)

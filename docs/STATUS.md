@@ -21,6 +21,15 @@
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
 
+## 2026-12-17 — Key remaps after a crash, size limit for config files (branch `fix/audit-hardening`)
+
+Done: two items of #39. D5: key remaps made with `hidutil` that a crash left on are cleared at the next start; a marker file
+in `state/` tells them from remaps the user set elsewhere. D6: config and rules files over 10 MB are treated as broken, moved
+to `backups/` unread. Also fixed: a broken file that could not be moved to `backups/` was overwritten with the defaults.
+Checked: `./scripts/check.sh`, Gemini and orchestrator review (the first version missed leftovers after a clock change), CI on
+PR #45. `hidutil` itself was never run by the tests.
+Left: the steps with real key remaps in PR #45 are not tried on a Mac. Open in #39: D4, D2 and D3 (before MCP or HTTP), D7.
+
 ## 2026-12-17 — First public beta (branch `chore/beta-1-status`)
 
 Done: `./scripts/release.sh beta` published v0.1.0-beta.22 (build 22, commit 5bccf18) as a GitHub pre-release and added

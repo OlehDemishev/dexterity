@@ -35,6 +35,8 @@ public final class Engine {
     private let triggerRecording = TriggerRecordingSlot()
 
     private let dependencies: EngineDependencies
+    /// Internal, not private, so tests can wait for hidutil runs.
+    let hidRemaps: HIDRemapController
     private let modules: [DexterityModule]
     private var trackpad: TouchSourceModule? { modules.lazy.compactMap { $0 as? TouchSourceModule }.first }
     private var keyboard: KeyTapModule? { modules.lazy.compactMap { $0 as? KeyTapModule }.first }
@@ -64,6 +66,9 @@ public final class Engine {
     init(store: ConfigFolderStore, dependencies: EngineDependencies, autoEnableLaunchAtLogin: Bool = false) {
         self.store = store
         self.dependencies = dependencies
+        self.hidRemaps = HIDRemapController(
+            markerURL: store.hidRemapMarkerURL, hidutil: dependencies.hidutil, currentBoot: dependencies.bootSession
+        )
         self.modules = dependencies.makeModules()
         self.loginItem = dependencies.loginItem
         self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
@@ -76,6 +81,9 @@ public final class Engine {
         started = true
         inputThread.startAndWait()
         loadConfiguration()
+        // Remaps a crash left on are cleared before the keyboard module applies the configured ones
+        // (security audit D5). Queued, never waited for.
+        hidRemaps.clearLeftovers()
         startEnabledModules()
         rebuildIndex()
         updateActionHandlers()
@@ -102,6 +110,9 @@ public final class Engine {
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
         modules.filter(\.isRunning).forEach { $0.stop() }
+        // On Quit the app exits right after this: give hidutil a moment to clear the remaps, or launchd
+        // may kill it first (security audit F6). If it does, the marker stays and the next start clears.
+        hidRemaps.waitUntilIdle(timeout: HIDRemapController.quitTimeout)
         store.stopWatching()
         crashScan?.cancel()
         crashScan = nil
@@ -530,6 +541,7 @@ public final class Engine {
         let context = ModuleContext(
             inputThread: inputThread,
             settings: moduleSettings[module.id] ?? ModuleSettings(),
+            hidRemaps: hidRemaps,
             fire: { [weak self] trigger, reportUnmatched in
                 self?.fire(trigger, reportUnmatched: reportUnmatched) ?? false
             },

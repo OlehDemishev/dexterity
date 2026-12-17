@@ -10,6 +10,8 @@
 	<string>%1$@, puis %2$@</string>
 	<key>%1$@: %2$@</key>
 	<string>%1$@ : %2$@</string>
+	<key>%1$@: %2$@. It could not be moved to backups/, so it was left as it is and is not saved over.</key>
+	<string>%1$@ : %2$@. Impossible de le déplacer vers backups/ : il est laissé tel quel et ne sera pas écrasé.</string>
 	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
 	<string>%1$@ : %2$@. Déplacé vers backups/%3$@.</string>
 	<key>%@ copy</key>
@@ -172,6 +174,8 @@
 	<string>Cette règle ne figure plus telle quelle dans le fichier des règles, rien n’a donc été supprimé. Vérifiez la liste et réessayez.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>C’était un geste. Enregistrez une combinaison de touches.</string>
+	<key>The file is larger than %lld MB, the most Dexterity reads</key>
+	<string>Le fichier dépasse %lld Mo, le maximum que Dexterity lit</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des règles a changé sur le disque, rien n’a donc été supprimé. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>

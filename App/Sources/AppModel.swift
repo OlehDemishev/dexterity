@@ -55,7 +55,7 @@ final class AppModel: ObservableObject {
         engine.start()
         refreshLists()
         // Quitting stops the engine: the key tap and devices close, and hidutil remaps, which would
-        // otherwise last until logout, are cleared (security audit, #11). `queue: nil`: delivered right
+        // otherwise last until the Mac restarts, are cleared (security audit, #11). `queue: nil`: delivered right
         // away on the posting (main) thread, before the app exits. `stop` never waits on the actions queue.
         terminationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: nil
