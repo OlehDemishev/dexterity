@@ -1,26 +1,63 @@
 import Foundation
 
-/// One finger in normalized trackpad coordinates (0…1, origin bottom-left).
+/// Where a finger is in its contact with the surface, as the multitouch device reports it (MTFinger.state).
+/// Carried, not yet used to decide which fingers count (#53): every reported finger counts as a touch.
+public enum TouchPhase: String, Codable, Hashable, Sendable, CaseIterable {
+    case notTracking, starting, hovering, making, touching, breaking, lingering, leaving
+    /// A value this version does not know, from the device or from a newer recording.
+    case unknown
+
+    /// MultitouchSupport's numbers: 0 not tracking … 7 leaving the surface's range.
+    public init(rawState: Int) {
+        switch rawState {
+        case 0: self = .notTracking
+        case 1: self = .starting
+        case 2: self = .hovering
+        case 3: self = .making
+        case 4: self = .touching
+        case 5: self = .breaking
+        case 6: self = .lingering
+        case 7: self = .leaving
+        default: self = .unknown
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        self = TouchPhase(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+    }
+}
+
+/// One finger in normalized coordinates (0…1, origin bottom-left).
 public struct TouchPoint: Codable, Hashable, Sendable {
     public var id: Int
     public var x: Double
     public var y: Double
+    /// Contact size as the device reports it (MTFinger.size, no unit). nil in recordings made before #53.
+    public var size: Double?
+    /// nil in recordings made before #53.
+    public var phase: TouchPhase?
 
-    public init(id: Int, x: Double, y: Double) {
+    public init(id: Int, x: Double, y: Double, size: Double? = nil, phase: TouchPhase? = nil) {
         self.id = id
         self.x = x
         self.y = y
+        self.size = size
+        self.phase = phase
     }
 }
 
-/// Everything the trackpad reported at one moment. An empty `touches` means all fingers lifted.
+/// Everything one device reported at one moment. An empty `touches` means all its fingers lifted.
 public struct TouchFrame: Codable, Hashable, Sendable {
     public var timestamp: Double
     public var touches: [TouchPoint]
+    /// `TouchDevice.id` of the device that sent it. nil: one unnamed device (recordings made before #53,
+    /// tests). Frames of different devices are never mixed in one touch session (`TouchSessions`).
+    public var device: Int?
 
-    public init(timestamp: Double, touches: [TouchPoint]) {
+    public init(timestamp: Double, touches: [TouchPoint], device: Int? = nil) {
         self.timestamp = timestamp
         self.touches = touches
+        self.device = device
     }
 
     public var centroid: (x: Double, y: Double) {
@@ -39,5 +76,58 @@ public struct TouchFrame: Codable, Hashable, Sendable {
             return sum + (dx * dx + dy * dy).squareRoot()
         }
         return total / Double(touches.count)
+    }
+}
+
+/// A multitouch device as touch sessions and recordings see it (#53). Nothing in it identifies the
+/// hardware or its owner: no serial number, address or name (ADR-0015; recordings go into public issues).
+public struct TouchDevice: Codable, Hashable, Sendable {
+    public enum Kind: String, Codable, Hashable, Sendable, CaseIterable {
+        case builtInTrackpad, magicTrackpad, magicMouse, unknown
+
+        public init(from decoder: Decoder) throws {
+            self = Kind(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+        }
+
+        /// Magic Mouse family ids, from open-source MultitouchSupport users (Jitouch, MiddleClick).
+        static let magicMouseFamilies: ClosedRange<Int> = 112...113
+        /// Magic Trackpad family ids; this Mac's Magic Trackpad (2) reports 129.
+        static let magicTrackpadFamilies: ClosedRange<Int> = 128...130
+
+        /// What a device is, from what MultitouchSupport and the IORegistry say. Each fact may be
+        /// missing (a private symbol gone after a macOS update); with none of them it is `.unknown`.
+        /// - Parameters:
+        ///   - builtIn: MTDeviceIsBuiltIn.
+        ///   - familyID: MTDeviceGetFamilyID.
+        ///   - driverClass: IORegistry class of the device's parent, e.g. AppleMultitouchTrackpadHIDEventDriver
+        ///     or AppleMultitouchMouseHIDEventDriver. Kept for models whose family id is not in the lists.
+        public init(builtIn: Bool?, familyID: Int?, driverClass: String?) {
+            let driver = driverClass?.lowercased() ?? ""
+            if driver.contains("mouse") || familyID.map(Self.magicMouseFamilies.contains) == true {
+                self = .magicMouse
+            } else if builtIn == true {
+                self = .builtInTrackpad
+            } else if familyID.map(Self.magicTrackpadFamilies.contains) == true
+                        || (builtIn == false && driver.contains("trackpad")) {
+                self = .magicTrackpad
+            } else {
+                self = .unknown
+            }
+        }
+    }
+
+    /// Small number given when the device appears, unique while Dexterity runs; a device that
+    /// reconnects gets a new one. Not a hardware id.
+    public var id: Int
+    public var kind: Kind
+    /// Size of the touch surface in millimetres, if the device reports it.
+    public var width: Double?
+    public var height: Double?
+
+    public init(id: Int, kind: Kind, width: Double? = nil, height: Double? = nil) {
+        self.id = id
+        self.kind = kind
+        self.width = width
+        self.height = height
     }
 }

@@ -136,5 +136,65 @@ class SplitTouchesTests(unittest.TestCase):
         self.assertIn("(no lift)", lines[2])
 
 
+# Since #53: two devices at once, each frame naming its device, fingers with size and phase.
+def dframe(t, device, *points):
+    return {"device": device, "timestamp": t,
+            "touches": [{"id": i, "phase": "touching", "size": 0.123456, "x": x, "y": y}
+                        for i, (x, y) in enumerate(points)]}
+
+
+TWO_DEVICES_HEADER = {"format": "dexterity-touches", "version": 1, "devices": [
+    {"id": 1, "kind": "magicTrackpad", "width": 156, "height": 110.4},
+    {"id": 2, "kind": "builtInTrackpad"},
+]}
+TWO_DEVICES = [
+    dframe(0.0, 1, (0.1, 0.1)),
+    dframe(0.01, 2, (0.9, 0.9)),
+    dframe(0.02, 1),               # device 1 lifts while device 2 still has a finger down
+    dframe(0.03, 2, (0.9, 0.8)),
+    dframe(0.04, 1, (0.2, 0.2)),   # device 1 starts again
+    dframe(0.05, 2),
+    dframe(0.06, 1),
+]
+
+
+class TwoDeviceTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.recording = os.path.join(self.dir.name, "two.dexterity-touches.jsonl")
+        with open(self.recording, "w") as f:
+            f.write(json.dumps(TWO_DEVICES_HEADER) + "\n")
+            for fr in TWO_DEVICES:
+                f.write(json.dumps(fr) + "\n")
+        self.out = os.path.join(self.dir.name, "out")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_sessions_never_mix_devices(self):
+        sessions = st.split_sessions(TWO_DEVICES)
+        self.assertEqual([[f["device"] for f in s] for s in sessions], [[1, 1], [2, 2, 2], [1, 1]])
+        self.assertEqual([s[0]["timestamp"] for s in sessions], [0.0, 0.01, 0.04], "in the order they began")
+
+    def test_fixture_keeps_device_size_and_phase(self):
+        code = st.main(["split", self.recording, self.out, "--sessions", "1", "--name", "two",
+                        "--expected", "null"])
+        self.assertEqual(code, 0)
+        with open(os.path.join(self.out, "two-01.dexterity-touches.jsonl")) as f:
+            lines = f.read().splitlines()
+        header = json.loads(lines[0])
+        self.assertEqual(header["devices"], [{"id": 2, "kind": "builtInTrackpad"}], "only the session's device")
+        self.assertEqual(lines[1], '{"device":2,"timestamp":0,"touches":'
+                                   '[{"id":0,"phase":"touching","size":0.1235,"x":0.9,"y":0.9}]}')
+
+    def test_list_names_the_device(self):
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            self.assertEqual(st.main(["list", self.recording]), 0)
+        lines = stdout.getvalue().splitlines()
+        self.assertIn("device 1 (magicTrackpad)", lines[0])
+        self.assertIn("device 2 (builtInTrackpad)", lines[1])
+
+
 if __name__ == "__main__":
     unittest.main()

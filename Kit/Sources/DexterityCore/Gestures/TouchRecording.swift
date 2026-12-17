@@ -6,26 +6,33 @@ import Foundation
 ///   line 1: header  {"format":"dexterity-touches","version":1,"expected":<Trigger or null>,"note":"…"}
 ///   line 2…: one TouchFrame per line
 /// `expected` is what the recording should be recognized as; null means "must recognize nothing".
+///
+/// Since #53, all optional (absent in older recordings, which load unchanged): `devices` in the header
+/// (kind and surface size of each device that sent frames, never a serial number, address or name),
+/// `device` on a frame (its `TouchDevice.id`), `size` and `phase` on a finger.
 public struct TouchRecording: Equatable, Sendable {
     public struct Header: Codable, Equatable, Sendable {
         public var format: String
         public var version: Int
         public var expected: Trigger?
         public var note: String?
+        /// The devices the frames name, by `TouchDevice.id`. nil in recordings made before #53.
+        public var devices: [TouchDevice]?
 
-        public init(expected: Trigger?, note: String? = nil) {
+        public init(expected: Trigger?, note: String? = nil, devices: [TouchDevice]? = nil) {
             self.format = "dexterity-touches"
             self.version = 1
             self.expected = expected
             self.note = note
+            self.devices = devices
         }
     }
 
     public var header: Header
     public var frames: [TouchFrame]
 
-    public init(expected: Trigger?, note: String? = nil, frames: [TouchFrame]) {
-        self.header = Header(expected: expected, note: note)
+    public init(expected: Trigger?, note: String? = nil, devices: [TouchDevice]? = nil, frames: [TouchFrame]) {
+        self.header = Header(expected: expected, note: note, devices: devices)
         self.frames = frames
     }
 
@@ -56,38 +63,60 @@ public struct TouchRecording: Equatable, Sendable {
         return recording
     }
 
-    /// Replays the frames through an arbiter armed for `activeTriggers`; returns everything that fired.
+    /// Replays the frames through touch sessions armed for `activeTriggers`, one per device as live
+    /// input has them (#53); returns everything that fired.
     public func replay(activeTriggers: Set<Trigger>, settings: GestureSettings) -> [Trigger] {
-        let arbiter = GestureArbiter(settings: settings)
-        arbiter.configure(activeTriggers: activeTriggers, settings: settings)
+        let sessions = TouchSessions(settings: settings)
+        sessions.configure(activeTriggers: activeTriggers, settings: settings)
+        // Every device a frame names, with what the header says about it.
+        let described = Dictionary((header.devices ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let ids = Set(frames.compactMap(\.device))
+        sessions.setDevices(ids.sorted().map { described[$0] ?? TouchDevice(id: $0, kind: .unknown) })
         var fired: [Trigger] = []
+        var last: [Int?: TouchFrame] = [:]
         for frame in frames {
-            fired += arbiter.process(frame)
+            fired += sessions.process(frame)
+            last[frame.device] = frame
         }
-        // A recording that ends with fingers down still gets its lift.
-        if let last = frames.last, !last.touches.isEmpty {
-            fired += arbiter.process(TouchFrame(timestamp: last.timestamp + 0.01, touches: []))
+        // A device whose recording ends with fingers down still gets its lift.
+        let open = last.values.filter { !$0.touches.isEmpty }.sorted { ($0.device ?? -1) < ($1.device ?? -1) }
+        for frame in open {
+            fired += sessions.process(TouchFrame(timestamp: frame.timestamp + 0.01, touches: [], device: frame.device))
         }
         return fired
     }
 }
 
-/// Collects frames while recording is on. Used by the trackpad module.
+/// Collects frames while recording is on. Used by the trackpad module, on the input thread.
 public final class TouchRecorder {
     public private(set) var frames: [TouchFrame] = []
     public let label: String?
+    /// The devices that sent frames, by id; kept after a device is gone.
+    private var devices: [Int: TouchDevice] = [:]
+    /// Timestamp of the first frame, as the device gave it.
+    private var origin: Double?
 
     public init(label: String?) {
         self.label = label
     }
 
-    public func append(_ frame: TouchFrame) {
-        // Store timestamps relative to the first frame so recordings are stable across machines.
-        let origin = frames.first?.timestamp ?? frame.timestamp
-        frames.append(TouchFrame(timestamp: frame.timestamp - origin, touches: frame.touches))
+    /// - Parameter device: what is known about the frame's device, for the header.
+    public func append(_ frame: TouchFrame, device: TouchDevice? = nil) {
+        // Store timestamps relative to the first frame so recordings are stable across machines. (Before
+        // #53 the origin was read back from the stored first frame, which is 0: later frames kept their
+        // absolute times.)
+        let origin = self.origin ?? frame.timestamp
+        self.origin = origin
+        var stored = frame
+        stored.timestamp = frame.timestamp - origin
+        frames.append(stored)
+        if let device, devices[device.id] == nil {
+            devices[device.id] = device
+        }
     }
 
     public func finish(expected: Trigger?) -> TouchRecording {
-        TouchRecording(expected: expected, note: label, frames: frames)
+        let list = devices.values.sorted { $0.id < $1.id }
+        return TouchRecording(expected: expected, note: label, devices: list.isEmpty ? nil : list, frames: frames)
     }
 }

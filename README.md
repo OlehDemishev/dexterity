@@ -169,8 +169,9 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 - **Private framework.** Dexterity reads the trackpad through MultitouchSupport, a part of macOS that
   Apple does not document. A macOS update can break gestures until Dexterity is updated. Keyboard
   shortcuts do not depend on it.
-- **Connecting a Magic Trackpad.** One connected while Dexterity runs is picked up only after the Mac wakes
-  from sleep or Dexterity restarts.
+- **Connecting a Magic Trackpad.** A trackpad or Magic Mouse that connects, sleeps or reconnects while
+  Dexterity runs is picked up within a second or two; the menu's **Multitouch devices** line shows how many
+  are read. Each device has its own touches: two trackpads used at once never mix their fingers.
 - **Gesture tuning.** If taps, swipes or pinches are missed or fire too easily, adjust the thresholds in
   **Settings… → Gestures**. There is also an **Invert Y axis** switch in case up and down are swapped.
   The menu's **Last gesture** line shows what Dexterity recognized.

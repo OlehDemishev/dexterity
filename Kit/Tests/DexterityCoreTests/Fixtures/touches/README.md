@@ -11,6 +11,11 @@ then one frame per line, timestamps relative to the session's first frame, coord
 bottom left, rounded to 4 decimals (the replay results are the same as with the raw values). A file
 that ends with fingers down is replayed with a lift.
 
+Recordings made since #53 also carry, all optional: `devices` in the header (number, kind and surface size
+of each device; nothing that identifies it), `device` on each frame, and `size` and `phase` on each finger.
+A session is one device's; the replay gives each device its own session. The files below were made before
+#53 and have none of these; they load and replay exactly as before.
+
 ## What the tests check
 
 - `testFixtureRecordings`: each file is replayed twice, once with only the expected trigger armed and
@@ -36,7 +41,9 @@ All from one recording by the owner on a Magic Trackpad with real fingers (Decem
 | `noise-pointer-long-01…04` | 4 | `null`: one 5.7 s touch of one finger moving and resting, cut into four consecutive parts |
 
 `tap4-upper-01` is the first tap after the trackpad had been idle: its first frame is stale, the next one
-comes 940.669 s later. `GestureArbiter` starts such a session over at the second frame (its rule 5).
+comes 940.669 s later. (Found in #53: before it, "Record touches" stored the first frame at 0 and every
+later frame at its absolute time, so the first session of every recording showed such a gap. The gap here
+may come from that rather than from the device.) `GestureArbiter` starts such a session over at the second frame (its rule 5).
 
 `known-misses/` is not replayed: `swipe4-down-fifth-finger-01` is a 4-finger swipe down in which a fifth
 finger touched for 3 frames, so no 4-finger swipe is recognized. The recognizers were left as they are
