@@ -124,8 +124,29 @@ final class FakeTrackpadModule: FakeModule, TouchSourceModule {
 
 final class FakeKeyboardModule: FakeModule, KeyTapModule {
     var tapActive = true
+    /// Apply and clear the configured hidutil remaps as `KeyboardModule` does (security audit D5).
+    var handlesRemaps = false
+    private var appliedRemaps = false
 
     init() { super.init(id: "keyboard") }
+
+    override func start(context: ModuleContext) -> Bool {
+        let started = super.start(context: context)
+        let remaps = HIDRemapController.configuredRemaps(context.settings)
+        if handlesRemaps && !remaps.isEmpty {
+            context.hidRemaps.apply(remaps)
+            appliedRemaps = true
+        }
+        return started
+    }
+
+    override func stop() {
+        if appliedRemaps {
+            context?.hidRemaps.clear()
+            appliedRemaps = false
+        }
+        super.stop()
+    }
 }
 
 /// The Accessibility permission as the fake engine sees it.
@@ -199,7 +220,9 @@ final class EngineHarness {
         loginItem: FakeLoginItem = FakeLoginItem(),
         autoEnableLaunchAtLogin: Bool = false,
         root: URL? = nil,
-        triggerRecordingTimeout: TimeInterval = TriggerRecording.defaultTimeout
+        triggerRecordingTimeout: TimeInterval = TriggerRecording.defaultTimeout,
+        hidutil: HIDUtilRunning = NoHIDUtil(),
+        loginSession: @escaping () -> LoginSession? = { nil }
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -217,7 +240,9 @@ final class EngineHarness {
             requestAccessibility: { permissions.request() },
             loginItem: loginItem,
             triggerRecordingTimeout: triggerRecordingTimeout,
-            systemPreferences: systemPreferences
+            systemPreferences: systemPreferences,
+            hidutil: hidutil,
+            loginSession: loginSession
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

@@ -111,7 +111,10 @@ never turns it back on.
 - **What it keeps on your Mac**, in `~/Library/Application Support/Dexterity/`:
   - `config.json` (settings), `modules/` (which features are on), `rules/` (your rules);
   - `backups/`: a copy of a file before each change, up to 20 per file;
-  - `recordings/`: touch recordings, only when you make one (see below).
+  - `recordings/`: touch recordings, only when you make one (see below);
+  - `state/`: a note that key remaps are on, so they can be switched off after a crash.
+
+  A config or rules file larger than 10 MB is not read: it is moved to `backups/` like a broken one.
 
   The update channel and Sparkle's own settings are in the app's preferences (`app.dexterity`).
 - **What it reads, without changing:** your trackpad and Mission Control settings, to warn about clashing

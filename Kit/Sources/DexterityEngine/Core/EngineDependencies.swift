@@ -28,6 +28,11 @@ struct EngineDependencies {
     var systemInfo: () -> SystemInfo = { SystemInfo() }
     /// The clock for the crash report mark.
     var now: () -> Date = Date.init
+    /// Runs hidutil for key remaps (ADR-0008). The default never runs it and reports failure, so a test
+    /// cannot change the Mac's key mapping by accident; `live` runs the real one.
+    var hidutil: HIDUtilRunning = NoHIDUtil()
+    /// This login session, to tell whether a remap marker is from an earlier one (security audit D5).
+    var loginSession: () -> LoginSession? = LoginSession.current
 
     static let live = EngineDependencies(
         makeModules: { [TrackpadModule(), KeyboardModule(), WindowsModule()] },
@@ -44,7 +49,8 @@ struct EngineDependencies {
         requestAccessibility: { Permissions.requestAccessibility() },
         loginItem: SystemLoginItem(),
         crashLogs: DiagnosticReportsReader(),
-        systemInfo: { SystemInfo.current() }
+        systemInfo: { SystemInfo.current() },
+        hidutil: SystemHIDUtil()
     )
 }
 
@@ -63,4 +69,9 @@ protocol TouchSourceModule: DexterityModule {
 /// A module with a keyboard event tap whose state the engine shows in its status.
 protocol KeyTapModule: DexterityModule {
     var tapActive: Bool { get }
+}
+
+/// Never runs hidutil; every run fails. The default outside `EngineDependencies.live`.
+final class NoHIDUtil: HIDUtilRunning {
+    func set(_ json: String, timeout: TimeInterval) -> Bool { false }
 }

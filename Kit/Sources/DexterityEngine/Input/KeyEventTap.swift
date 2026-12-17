@@ -118,39 +118,3 @@ extension KeyCombo {
         return flags
     }
 }
-
-/// Applies simple remaps through `hidutil` (ADR-0008). Reset on logout/reboot, so applied at start.
-enum HIDRemapper {
-    /// The longest `clear` waits for hidutil, so a stuck hidutil cannot hang Quit.
-    static let clearTimeout: TimeInterval = 1
-
-    /// Does not wait: starting the module must not block.
-    static func apply(_ remaps: [HIDKeyRemap]) {
-        run(HIDKeyRemap.hidutilJSON(remaps), waitUpTo: 0)
-    }
-
-    /// Waits for hidutil, at most `clearTimeout`: on Quit the app exits right after, and launchd may kill a
-    /// hidutil still running, which would leave the remaps on until logout (security audit, #11).
-    static func clear() {
-        run(HIDKeyRemap.hidutilJSON([]), waitUpTo: clearTimeout)
-    }
-
-    private static func run(_ json: String, waitUpTo timeout: TimeInterval) {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/hidutil")
-        process.arguments = ["property", "--set", json]
-        do {
-            try process.run()
-        } catch {
-            dexLog("Dexterity: hidutil failed: \(error)")
-            return
-        }
-        let deadline = Date().addingTimeInterval(timeout)
-        while process.isRunning && Date() < deadline {
-            Thread.sleep(forTimeInterval: 0.01)
-        }
-        if process.isRunning {
-            dexLog("Dexterity: hidutil did not finish within \(timeout) s")
-        }
-    }
-}

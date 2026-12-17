@@ -141,6 +141,41 @@
         }
       }
     },
+    "%1$@: %2$@. It could not be moved to backups/, so it was left as it is and is not saved over." : {
+      "comment" : "Error in the menu: a config file could not be read, and could not be moved aside either. %1$@ is its file name, %2$@ the system's error text. Keep “backups/” as it is: it is a folder name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@. Sie konnte nicht nach backups/ verschoben werden, bleibt daher unverändert und wird nicht überschrieben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@. No se pudo mover a backups/, así que se deja tal como está y no se sobrescribe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : %2$@. Impossible de le déplacer vers backups/ : il est laissé tel quel et ne sera pas écrasé."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@. Nie udało się go przenieść do backups/, więc pozostaje bez zmian i nie zostanie nadpisany."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@. Не вдалося перемістити його в backups/, тому він залишається як є і не перезаписується."
+          }
+        }
+      }
+    },
     "%1$@: %2$@. Moved to backups/%3$@." : {
       "comment" : "Error in the menu: a config file could not be read and was moved aside. %1$@ is its file name, %2$@ the system's error text, %3$@ the new file name in the backups folder. Keep “backups/” as it is: it is a folder name.",
       "localizations" : {
@@ -4824,6 +4859,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це був жест. Запишіть комбінацію клавіш."
+          }
+        }
+      }
+    },
+    "The file is larger than %lld MB, the most Dexterity reads" : {
+      "comment" : "Why a config file could not be read; it is followed by “. Moved to backups/…”. %lld is a number of megabytes (10).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist größer als %lld MB, das Maximum, das Dexterity liest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo supera los %lld MB, el máximo que lee Dexterity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier dépasse %lld Mo, le maximum que Dexterity lit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik jest większy niż %lld MB — tyle maksymalnie odczytuje Dexterity"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл більший за %lld МБ — найбільший розмір, який читає Dexterity"
           }
         }
       }

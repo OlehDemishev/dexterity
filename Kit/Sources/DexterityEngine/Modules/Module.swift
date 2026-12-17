@@ -51,17 +51,21 @@ public extension DexterityModule {
 public final class ModuleContext {
     public let inputThread: InputThread
     public let settings: ModuleSettings
+    /// Applies and clears hidutil remaps without blocking; covers a crash (security audit D5).
+    let hidRemaps: HIDRemapController
     private let fireHandler: (Trigger, Bool) -> Bool
     private let statusHandler: () -> Void
 
     init(
         inputThread: InputThread,
         settings: ModuleSettings,
+        hidRemaps: HIDRemapController,
         fire: @escaping (Trigger, Bool) -> Bool,
         statusChanged: @escaping () -> Void
     ) {
         self.inputThread = inputThread
         self.settings = settings
+        self.hidRemaps = hidRemaps
         self.fireHandler = fire
         self.statusHandler = statusChanged
     }

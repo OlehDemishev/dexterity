@@ -135,11 +135,11 @@ final class KeyboardModule: KeyTapModule {
         let tap = self.tap
         let started = input.performSync { tap.start(on: CFRunLoopGetCurrent()) }
 
-        // Simple 1:1 remaps through hidutil. Option "hidRemaps" = JSON array of HIDKeyRemap.
-        if let json = context.settings.options["hidRemaps"],
-           let remaps = try? JSONDecoder().decode([HIDKeyRemap].self, from: Data(json.utf8)),
-           !remaps.isEmpty {
-            HIDRemapper.apply(remaps)
+        // Simple 1:1 remaps through hidutil. Option "hidRemaps" = JSON array of HIDKeyRemap. Does not wait;
+        // a marker covers a crash before `stop` (HIDRemapController).
+        let remaps = HIDRemapController.configuredRemaps(context.settings)
+        if !remaps.isEmpty {
+            context.hidRemaps.apply(remaps)
             appliedRemaps = true
         }
 
@@ -154,7 +154,8 @@ final class KeyboardModule: KeyTapModule {
             input.performSync { tap.stop() }
         }
         if appliedRemaps {
-            HIDRemapper.clear()
+            // Does not wait; Quit waits for it in `Engine.stop` (security audit F6).
+            context?.hidRemaps.clear()
             appliedRemaps = false
         }
         isRunning = false
