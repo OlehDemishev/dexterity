@@ -593,6 +593,16 @@ final class TouchDiagnosticsSessionTests: XCTestCase {
         diagnostics.setDevices([one, two])
         XCTAssertEqual(diagnostics.observe(frame(2, row(2), device: 1), real: .none).session, 3)
     }
+
+    /// A trackpad nobody touches any more goes to sleep: the fingers on the other one stay on the screen.
+    func testAnIdleDeviceThatGoesClearsNothing() {
+        let diagnostics = TouchDiagnostics(settings: settings)
+        let one = TouchDevice(id: 1, kind: .magicTrackpad), two = TouchDevice(id: 2, kind: .builtInTrackpad)
+        diagnostics.setDevices([one, two])
+        _ = run(diagnostics, [frame(0, row(3), device: 1), frame(0.1, [], device: 1)])
+        _ = diagnostics.observe(frame(1, row(2), device: 2), real: .none)
+        XCTAssertNil(diagnostics.setDevices([two]))
+    }
 }
 
 final class TouchVerdictHistoryTests: XCTestCase {

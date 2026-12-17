@@ -81,15 +81,16 @@ public final class TouchDiagnostics {
         }
     }
 
-    /// The devices present, as the real sessions have them. When a device that was touched is gone, returns
+    /// The devices present, as the real sessions have them. When a device goes with fingers on it, returns
     /// an update without fingers (and without a device), so nothing stays frozen on the screen; nil otherwise.
     @discardableResult
     public func setDevices(_ list: [TouchDevice]) -> TouchVisualizerUpdate? {
         check.setDevices(list)
         let present = Set(list.map(\.id))
         let gone = sessions.filter { $0.key != Self.unnamed && !present.contains($0.key) }
-        guard !gone.isEmpty else { return nil }
         sessions = sessions.filter { gone[$0.key] == nil }
+        // An idle device that goes must not take the fingers on another one off the screen.
+        guard gone.values.contains(where: \.touching) else { return nil }
         return TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: []), device: nil, session: sessionCount,
                                      touching: false, fingers: 0, latest: latest)
     }
