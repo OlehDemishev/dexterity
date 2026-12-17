@@ -221,6 +221,18 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Transport.mcp.decision(for: cancel), .confirm)
     }
 
+    // System gesture conflicts (#7): reading the trackpad settings changes nothing.
+    func testListSystemGesturesIsReadOnEveryTransport() {
+        let list = Command.listSystemGestures
+        XCTAssertEqual(list.risk, .read)
+        XCTAssertEqual(Transport.ui.decision(for: list), .allow)
+        XCTAssertEqual(Transport.cli.decision(for: list), .allow)
+        XCTAssertEqual(Transport.url.decision(for: list), .deny)
+        XCTAssertEqual(Transport.http.decision(for: list), .allow)
+        XCTAssertEqual(Transport.mcp.decision(for: list), .allow)
+        XCTAssertEqual(list.summary, "List macOS trackpad gestures")
+    }
+
     func testCommandsRoundTripAsJSON() throws {
         let commands: [Command] = [
             .getStatus,
@@ -228,7 +240,8 @@ final class CommandPolicyTests: XCTestCase {
             .upsertRule(rule: Rule(name: "x", trigger: .trackpadTap(fingers: 4), actions: [.quitFrontApp])),
             .startTouchRecording(label: "4-finger taps"),
             .setLaunchAtLogin(enabled: true),
-            .setLaunchAtLogin(enabled: false)
+            .setLaunchAtLogin(enabled: false),
+            .listSystemGestures
         ]
         for command in commands {
             let data = try JSONEncoder().encode(command)

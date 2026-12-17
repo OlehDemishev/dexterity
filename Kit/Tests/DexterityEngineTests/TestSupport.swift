@@ -165,6 +165,19 @@ final class FakeLoginItem: LoginItemControlling {
     }
 }
 
+/// Other apps' preferences as the fake engine sees them (#7). Never reads the real Mac's settings.
+final class FakeSystemPreferences: SystemPreferencesReading {
+    var domains: [String: [String: PreferenceValue]] = [:]
+    private(set) var reads: [String] = []
+
+    func values(domain: String, keys: [String]) -> [String: PreferenceValue]? {
+        reads.append(domain)
+        guard let stored = domains[domain] else { return nil }
+        let wanted = stored.filter { keys.contains($0.key) }
+        return wanted.isEmpty ? nil : wanted
+    }
+}
+
 /// An engine wired to fakes in a temp folder.
 final class EngineHarness {
     let root: URL
@@ -176,6 +189,7 @@ final class EngineHarness {
     let handler = RecordingActionHandler()
     let permissions: FakePermissions
     let loginItem: FakeLoginItem
+    let systemPreferences = FakeSystemPreferences()
     let engine: Engine
 
     /// - Parameter root: reuse an existing config folder, to simulate the next launch.
@@ -194,6 +208,7 @@ final class EngineHarness {
         let modules: [DexterityModule] = withTouchModule ? [trackpad, keyboard, windows] : [keyboard, windows]
         let handler = self.handler
         let permissions = self.permissions
+        let systemPreferences = self.systemPreferences
         engine = Engine(store: store, dependencies: EngineDependencies(
             makeModules: { modules },
             // The real HUD handler only calls back into the engine; everything else is recorded.
@@ -201,7 +216,8 @@ final class EngineHarness {
             isAccessibilityTrusted: { permissions.trusted },
             requestAccessibility: { permissions.request() },
             loginItem: loginItem,
-            triggerRecordingTimeout: triggerRecordingTimeout
+            triggerRecordingTimeout: triggerRecordingTimeout,
+            systemPreferences: systemPreferences
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

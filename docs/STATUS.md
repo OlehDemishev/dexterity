@@ -5,18 +5,30 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #7 System gesture conflicts
+- #10 Crash reports by consent
 
 **Next:**
-- #9 Sparkle, #10 Crash reports
+- #9 Sparkle updates
 - #26 Rule editor: list the rules that could not be read
 - #4 Touch fixtures from real fingers (needs about 15 minutes of Oleh)
 
 **Needs Oleh:**
 - #6: try the rule editor on the Mac (steps in PR #24)
+- #7, #23: check the gesture warnings and window snapping in the next build (steps in PR #28 and PR #27)
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Warnings about macOS trackpad gestures (branch `issue/7-system-gestures`)
+
+Done: the rule editor warns when macOS uses a rule's gesture too, marks such rules in the list and offers a button to
+the right System Settings pane. The trackpad and Dock preferences are only read, when the Rules window opens or
+becomes active. New read command `listSystemGestures`.
+Checked: `./scripts/check.sh` (305 tests); the warning looked at in an isolated copy of the editor; Gemini cross-review
+(five findings, four fixed) + orchestrator review; CI on PR #28.
+Left: what most preference values mean comes from general knowledge, not from toggling each setting. If macOS updates
+only one of the two trackpad domains, a warning may stay after the gesture is turned off. The settings buttons were
+not pressed yet.
 
 ## 2026-12-17 — Window snapping off the main thread (branch `issue/23-snap-off-main`)
 

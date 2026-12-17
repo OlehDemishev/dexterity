@@ -132,6 +132,10 @@ public final class Engine {
         case .listModules:
             return .modules(modules.map(info(for:)))
 
+        case .listSystemGestures:
+            // Read now, not cached: the user may have just changed Trackpad settings. Never written.
+            return .systemGestures(SystemGestureMap.uses(dependencies.systemPreferences.trackpadPreferences()))
+
         case .runRule(let name):
             guard let rule = ruleFile.rules.first(where: { $0.name == name }) else {
                 return .failed(message: "No rule named “\(name)”")
