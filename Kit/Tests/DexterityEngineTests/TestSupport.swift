@@ -199,13 +199,18 @@ final class EngineHarness {
         loginItem: FakeLoginItem = FakeLoginItem(),
         autoEnableLaunchAtLogin: Bool = false,
         root: URL? = nil,
-        triggerRecordingTimeout: TimeInterval = TriggerRecording.defaultTimeout
+        triggerRecordingTimeout: TimeInterval = TriggerRecording.defaultTimeout,
+        hidutil: HIDUtilRunning = NoHIDUtil(),
+        bootSession: @escaping () -> String? = { nil },
+        /// Used instead of the fake keyboard module, e.g. the real `KeyboardModule` with a fake tap.
+        keyboardModule: DexterityModule? = nil
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
         store = makeStore(root: self.root, clock: clock)
         permissions = FakePermissions(trusted: accessibilityTrusted)
-        let modules: [DexterityModule] = withTouchModule ? [trackpad, keyboard, windows] : [keyboard, windows]
+        let keyboardModule = keyboardModule ?? keyboard
+        let modules: [DexterityModule] = withTouchModule ? [trackpad, keyboardModule, windows] : [keyboardModule, windows]
         let handler = self.handler
         let permissions = self.permissions
         let systemPreferences = self.systemPreferences
@@ -217,7 +222,9 @@ final class EngineHarness {
             requestAccessibility: { permissions.request() },
             loginItem: loginItem,
             triggerRecordingTimeout: triggerRecordingTimeout,
-            systemPreferences: systemPreferences
+            systemPreferences: systemPreferences,
+            hidutil: hidutil,
+            bootSession: bootSession
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

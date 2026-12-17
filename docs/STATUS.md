@@ -1,25 +1,43 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 1 — Foundation: runs on real hardware, first features landing
+**Stage:** Step 1 — Foundation: first public beta is out (v0.1.0-beta.22)
 **Updated:** 2026-12-17
 
 **Now:**
-- First beta 0.1.0: everything is ready, waiting for Oleh's go-ahead
+- First beta v0.1.0-beta.22 is published; waiting for Oleh's check on the MacBook Air (#11)
 
 **Next:**
-- #11 First beta (needs Oleh's go-ahead)
+- #11 Close after the check on the MacBook Air
 - #38 Confirm rules with code that were added outside the app (before the first stable release)
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #11: go-ahead for the first beta, then open it on the MacBook Air (no Gatekeeper warning)
+- #11: download the beta on the MacBook Air and open it (no Gatekeeper warning expected)
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
-- #8: check launch at login on the first beta build (steps in PR #14)
+- #8: check launch at login on v0.1.0-beta.22 (steps in PR #14)
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Key remaps after a crash, size limit for config files (branch `fix/audit-hardening`)
+
+Done: two items of #39. D5: key remaps made with `hidutil` that a crash left on are cleared at the next start; a marker file
+in `state/` tells them from remaps the user set elsewhere. D6: config and rules files over 10 MB are treated as broken, moved
+to `backups/` unread. Also fixed: a broken file that could not be moved to `backups/` was overwritten with the defaults.
+Checked: `./scripts/check.sh`, Gemini and orchestrator review (the first version missed leftovers after a clock change), CI on
+PR #45. `hidutil` itself was never run by the tests.
+Left: the steps with real key remaps in PR #45 are not tried on a Mac. Open in #39: D4, D2 and D3 (before MCP or HTTP), D7.
+
+## 2026-12-17 — First public beta (branch `chore/beta-1-status`)
+
+Done: `./scripts/release.sh beta` published v0.1.0-beta.22 (build 22, commit 5bccf18) as a GitHub pre-release and added
+the first item to the update feed, on the beta channel. Oleh gave the go-ahead.
+Checked: dry run, then the real run, both with the full `./scripts/check.sh`. The published zip was downloaded again: same
+checksum as the local build, notarized and stapled, accepted by `spctl`, arm64 and x86_64. The feed is live and its signature
+verifies.
+Left: opening it on a clean Mac (MacBook Air). An update from inside the app cannot be tried until there is a second beta.
 
 ## 2026-12-17 — Five languages (branch `feat/translations`)
 
