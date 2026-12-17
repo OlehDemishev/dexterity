@@ -187,6 +187,44 @@ class TwoDeviceTests(unittest.TestCase):
         self.assertEqual(lines[1], '{"device":2,"timestamp":0,"touches":'
                                    '[{"id":0,"phase":"touching","size":0.1235,"x":0.9,"y":0.9}]}')
 
+    def test_fixture_keeps_the_button_state(self):
+        # Since #55 a frame may say whether a mouse button was down: a click is never a 1-2 finger tap.
+        frames = [dict(dframe(0.0, 1, (0.5, 0.5)), pressed=False), dict(dframe(0.01, 1, (0.5, 0.5)), pressed=True),
+                  dframe(0.02, 1)]
+        path = os.path.join(self.dir.name, "click.dexterity-touches.jsonl")
+        with open(path, "w") as f:
+            f.write(json.dumps(TWO_DEVICES_HEADER) + "\n")
+            for fr in frames:
+                f.write(json.dumps(fr) + "\n")
+        self.assertEqual(st.main(["split", path, self.out, "--sessions", "0", "--name", "click", "--expected", "null"]), 0)
+        with open(os.path.join(self.out, "click-01.dexterity-touches.jsonl")) as f:
+            lines = [json.loads(line) for line in f.read().splitlines()[1:]]
+        self.assertEqual([frame.get("pressed") for frame in lines], [False, True, None])
+
+    def test_pairs_write_a_session_and_the_next_in_one_file(self):
+        frames = [dframe(0.0, 1, (0.5, 0.5)), dframe(0.05, 1), dframe(0.2, 1, (0.5, 0.5)), dframe(0.26, 1),
+                  dframe(1.0, 2, (0.1, 0.1)), dframe(1.05, 2)]
+        path = os.path.join(self.dir.name, "double.dexterity-touches.jsonl")
+        with open(path, "w") as f:
+            f.write(json.dumps(TWO_DEVICES_HEADER) + "\n")
+            for fr in frames:
+                f.write(json.dumps(fr) + "\n")
+        expected = '{"trackpadDoubleTap":{"fingers":1}}'
+        self.assertEqual(st.main(["split", path, self.out, "--sessions", "0", "--pairs", "--name", "double",
+                                  "--expected", expected]), 0)
+        with open(os.path.join(self.out, "double-01.dexterity-touches.jsonl")) as f:
+            lines = [json.loads(line) for line in f.read().splitlines()]
+        self.assertEqual(lines[0]["expected"], json.loads(expected))
+        self.assertEqual([frame["timestamp"] for frame in lines[1:]], [0, 0.05, 0.2, 0.26], "the gap is kept")
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            self.assertEqual(st.main(["split", path, self.out, "--sessions", "1", "--pairs", "--name", "x",
+                                      "--expected", "null"]), 1)
+            self.assertEqual(st.main(["split", path, self.out, "--sessions", "2", "--pairs", "--name", "y",
+                                      "--expected", "null"]), 1)
+        self.assertIn("different devices", stderr.getvalue())
+        self.assertIn("no next session", stderr.getvalue())
+
     def test_list_names_the_device(self):
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):

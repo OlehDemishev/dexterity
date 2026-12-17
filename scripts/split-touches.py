@@ -15,6 +15,7 @@ script cuts a recording at the frames with no touches and writes the sessions yo
       --note "Magic Trackpad, real fingers: 4-finger tap on the upper part"
 
   # Noise must fire nothing: --expected null.
+  # --pairs writes each listed session together with the next one into one file: a double tap (#55).
   # --window START END keeps only the frames START <= t < END seconds into one long session
   # (a file that ends with fingers down is replayed with a lift).
 
@@ -23,7 +24,8 @@ timestamps relative to the session's first frame and coordinates rounded to --di
 
 Recordings made since #53 name each frame's device ("device") and describe the devices in the header
 ("devices": kind and surface size only). A session is one device's: frames of two trackpads used at once
-are never mixed. A fixture keeps its device and the finger's "size" (rounded) and "phase".
+are never mixed. A fixture keeps its device and the finger's "size" (rounded) and "phase", and since #55
+the frame's "pressed" (was a mouse button down: a physical click).
 Standard library only.
 """
 
@@ -93,6 +95,19 @@ def parse_indices(spec, count):
     return indices
 
 
+def pair(sessions, index):
+    """Session INDEX and the next one as one fixture: both taps of a double tap (#55). They must be the
+    same device's, and the first must have lifted."""
+    if index + 1 >= len(sessions):
+        raise ValueError(f"session {index} has no next session to pair it with")
+    first, second = sessions[index], sessions[index + 1]
+    if first[-1]["touches"]:
+        raise ValueError(f"session {index} never lifted")
+    if first[0].get("device") != second[0].get("device"):
+        raise ValueError(f"sessions {index} and {index + 1} are on different devices")
+    return first + second
+
+
 def window(session, start, end):
     """The frames START <= t < END seconds after the session's first frame."""
     origin = session[0]["timestamp"]
@@ -104,7 +119,7 @@ def window(session, start, end):
 
 def normalize(session, digits):
     """Timestamps relative to the first frame (a stale gap stays as it is), coordinates and contact size
-    rounded; the frame's device and the finger's phase kept if the recording has them."""
+    rounded; the frame's device and button state and the finger's phase kept if the recording has them."""
     origin = session[0]["timestamp"]
     out = []
     for frame in session:
@@ -119,6 +134,8 @@ def normalize(session, digits):
         normalized = {"timestamp": round(frame["timestamp"] - origin, 6), "touches": touches}
         if frame.get("device") is not None:
             normalized["device"] = frame["device"]
+        if frame.get("pressed") is not None:
+            normalized["pressed"] = frame["pressed"]
         out.append(normalized)
     return out
 
@@ -189,6 +206,8 @@ def main(argv=None):
     p_split.add_argument("--digits", type=int, default=4, help="round coordinates (default 4)")
     p_split.add_argument("--window", type=float, nargs=2, metavar=("START", "END"),
                          help="only these seconds of one session")
+    p_split.add_argument("--pairs", action="store_true",
+                         help="each listed session together with the next one in one file (double taps)")
     args = parser.parse_args(argv)
 
     try:
@@ -203,10 +222,12 @@ def main(argv=None):
         indices = parse_indices(args.sessions, len(sessions))
         if args.window and len(indices) != 1:
             raise ValueError("--window needs exactly one session")
+        if args.window and args.pairs:
+            raise ValueError("--window and --pairs do not go together")
         # Everything is checked before the first file is written.
         outputs = []
         for number, index in enumerate(indices, start=args.first):
-            session = sessions[index]
+            session = pair(sessions, index) if args.pairs else sessions[index]
             if args.window:
                 session = window(session, *args.window)
             path = os.path.join(args.outdir, f"{args.name}-{number:02d}{SUFFIX}")
