@@ -71,15 +71,16 @@ public enum TapZone: String, Codable, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// For trigger titles: "4-finger tap on the upper part".
+    /// The zone's name in lower case, for the zone picker (`TriggerCatalog.tapZoneTitle` capitalizes it).
+    /// Trigger titles have their own whole texts per zone (`Trigger.title`).
     public var title: String {
         switch self {
-        case .upper: return "upper part"
-        case .lower: return "lower part"
-        case .topLeft: return "top left quarter"
-        case .topRight: return "top right quarter"
-        case .bottomLeft: return "bottom left quarter"
-        case .bottomRight: return "bottom right quarter"
+        case .upper: return Loc.string("upper part", comment: "Tap zone: the upper part of the trackpad (top 40 %). Lower case; shown capitalized in the zone picker.")
+        case .lower: return Loc.string("lower part", comment: "Tap zone: the lower part of the trackpad. Lower case; shown capitalized in the zone picker.")
+        case .topLeft: return Loc.string("top left quarter", comment: "Tap zone: the top left quarter of the trackpad. Lower case; shown capitalized.")
+        case .topRight: return Loc.string("top right quarter", comment: "Tap zone: the top right quarter of the trackpad. Lower case; shown capitalized.")
+        case .bottomLeft: return Loc.string("bottom left quarter", comment: "Tap zone: the bottom left quarter of the trackpad. Lower case; shown capitalized.")
+        case .bottomRight: return Loc.string("bottom right quarter", comment: "Tap zone: the bottom right quarter of the trackpad. Lower case; shown capitalized.")
         }
     }
 }

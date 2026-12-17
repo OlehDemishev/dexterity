@@ -81,7 +81,9 @@ private struct RulesTab: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Rules", value: "\(model.rules.count), \(model.rules.filter(\.enabled).count) on")
+                LabeledContent("Rules") {
+                    Text("\(model.rules.filter(\.enabled).count) of \(model.rules.count) on")
+                }
                 Button("Open Rule Editor…") {
                     openWindow(id: RulesWindow.id)
                     NSApp.activate(ignoringOtherApps: true)
@@ -116,7 +118,13 @@ private struct ModulesTab: View {
                     ))
                     Spacer()
                     if module.enabled && !module.running {
-                        Text(module.missingPermissions.isEmpty ? "not running" : "needs " + module.missingPermissions.joined(separator: ", "))
+                        Group {
+                            if module.missingPermissions.isEmpty {
+                                Text("not running")
+                            } else {
+                                Text("needs \(module.missingPermissions.map(permissionName).formatted(.list(type: .and)))")
+                            }
+                        }
                             .font(.caption)
                             .foregroundStyle(.orange)
                     }
@@ -124,6 +132,16 @@ private struct ModulesTab: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+/// A permission's name as System Settings → Privacy & Security shows it. `raw` is `Permission.rawValue`.
+private func permissionName(_ raw: String) -> String {
+    switch raw {
+    case "accessibility": return String(localized: "Accessibility", comment: "macOS privacy permission, as named in System Settings → Privacy & Security.")
+    case "inputMonitoring": return String(localized: "Input Monitoring", comment: "macOS privacy permission, as named in System Settings → Privacy & Security.")
+    case "screenRecording": return String(localized: "Screen Recording", comment: "macOS privacy permission, as named in System Settings → Privacy & Security.")
+    default: return raw
     }
 }
 
@@ -187,7 +205,9 @@ private struct PermissionsTab: View {
     var body: some View {
         Form {
             Section("Accessibility") {
-                LabeledContent("Status", value: model.status.accessibilityGranted ? "granted" : "not granted")
+                LabeledContent("Status") {
+                    model.status.accessibilityGranted ? Text("granted") : Text("not granted")
+                }
                 Text("Needed for keyboard shortcuts, pressing keys, locking the screen, and closing, minimizing or moving windows. Trackpad gestures work without it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -197,7 +217,9 @@ private struct PermissionsTab: View {
                 }
             }
             Section("Input Monitoring") {
-                LabeledContent("Status", value: Permissions.isInputMonitoringGranted ? "granted" : "not granted")
+                LabeledContent("Status") {
+                    Permissions.isInputMonitoringGranted ? Text("granted") : Text("not granted")
+                }
                 Text("Needed later for mouse buttons and trackpad clicks.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

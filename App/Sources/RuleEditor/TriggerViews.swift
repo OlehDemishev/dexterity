@@ -63,7 +63,7 @@ struct TriggerField: View {
             }
 
             if editor.isRecording(target) {
-                RecordingStatus(prompt: "Do a gesture on the trackpad or press a key combo.")
+                RecordingStatus(prompt: String(localized: "Do a gesture on the trackpad or press a key combo.", comment: "While recording a rule's trigger."))
             } else if let notice = editor.notice(for: target) {
                 Label(notice, systemImage: "info.circle")
                     .foregroundStyle(.secondary)
@@ -94,7 +94,7 @@ struct RecordingStatus: View {
             }
             // One element for the texts, read once: the countdown changes every second and is not read.
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(prompt) Recording for up to \(Int(TriggerRecording.defaultTimeout)) seconds. Press Escape to cancel.")
+            .accessibilityLabel(prompt + " " + String(localized: "Recording for up to \(Int(TriggerRecording.defaultTimeout)) seconds. Press Escape to cancel.", comment: "Read by VoiceOver while recording a trigger, after what to do. The value is a number of seconds (10)."))
             Spacer()
             // Esc normally reaches the engine and cancels there; this button also works without the keyboard module.
             Button("Cancel") { editor.cancelRecording() }

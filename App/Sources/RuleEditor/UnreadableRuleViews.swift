@@ -17,9 +17,9 @@ struct UnreadableSectionHeader: View {
                 Text("Could not be read")
             }
             .foregroundStyle(.orange)
-            Text(count == 1
-                 ? "This rule is off. It stays in the rules file as it is."
-                 : "These rules are off. They stay in the rules file as they are.")
+            (count == 1
+                 ? Text("This rule is off. It stays in the rules file as it is.")
+                 : Text("These rules are off. They stay in the rules file as they are."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .textCase(nil)
@@ -100,7 +100,7 @@ struct UnreadableRuleDetail: View {
         // without a minimum it would wrap letter by letter and make the content taller than the window.
         .frame(minWidth: 320)
         .navigationTitle(UnreadableRuleDisplay.title(rule))
-        .navigationSubtitle("Could not be read")
+        .navigationSubtitle(Text("Unreadable rule", comment: "Subtitle of the window while one rule that could not be read is selected."))
         .confirmDeleteUnreadableRule(id: $confirmDelete)
     }
 
@@ -172,7 +172,8 @@ private struct ConfirmDeleteUnreadableRule: ViewModifier {
     @Binding var id: UnreadableRuleID?
 
     func body(content: Content) -> some View {
-        let title = id.flatMap { editor.unreadableRule($0) }.map(UnreadableRuleDisplay.title) ?? "this rule"
+        let title = id.flatMap { editor.unreadableRule($0) }.map(UnreadableRuleDisplay.title)
+            ?? String(localized: "this rule", comment: "In “Delete this rule?” when the rule is gone meanwhile.")
         content.confirmationDialog(
             "Delete \(title)?",
             isPresented: Binding(get: { id != nil }, set: { if !$0 { id = nil } }),

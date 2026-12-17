@@ -178,9 +178,9 @@ public struct RuleEditorSession: Sendable {
 
         public var message: String {
             switch self {
-            case .cancelled: return "Recording cancelled."
-            case .timedOut(let seconds): return "Nothing was recorded in \(seconds) seconds. Try again."
-            case .notAKeyCombo: return "That was a gesture. Record a key combo to press."
+            case .cancelled: return Loc.string("Recording cancelled.", comment: "After recording a trigger was cancelled (Esc, or the Cancel button).")
+            case .timedOut(let seconds): return Loc.format("Nothing was recorded in %lld seconds. Try again.", seconds, comment: "Recording a trigger timed out. %lld is the number of seconds (10).")
+            case .notAKeyCombo: return Loc.string("That was a gesture. Record a key combo to press.", comment: "Recording the keys of a Press keys action caught a trackpad gesture instead.")
             }
         }
     }

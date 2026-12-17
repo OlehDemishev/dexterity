@@ -21,15 +21,33 @@ public enum Trigger: Codable, Hashable, Sendable {
     case trackpadPinch(fingers: Int, direction: PinchDirection)
     case keyboardShortcut(combo: KeyCombo)
 
+    /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
+    /// never glued words: other languages put them in another order and form.
     public var title: String {
         switch self {
         case .trackpadTap(let fingers, let zone):
-            guard let zone else { return "\(fingers)-finger tap" }
-            return "\(fingers)-finger tap on the \(zone.title)"
+            let n = fingers
+            switch zone {
+            case nil: return Loc.format("%lld-finger tap", n, comment: "Trigger: a tap with this many fingers on the whole trackpad. A noun phrase: it also stands first in the rule sentence.")
+            case .upper?: return Loc.format("%lld-finger tap on the upper part", n, comment: "Trigger: a tap in the upper part of the trackpad (the top 40 %).")
+            case .lower?: return Loc.format("%lld-finger tap on the lower part", n, comment: "Trigger: a tap in the lower part of the trackpad.")
+            case .topLeft?: return Loc.format("%lld-finger tap on the top left quarter", n, comment: "Trigger: a tap in the top left quarter of the trackpad.")
+            case .topRight?: return Loc.format("%lld-finger tap on the top right quarter", n, comment: "Trigger: a tap in the top right quarter of the trackpad.")
+            case .bottomLeft?: return Loc.format("%lld-finger tap on the bottom left quarter", n, comment: "Trigger: a tap in the bottom left quarter of the trackpad.")
+            case .bottomRight?: return Loc.format("%lld-finger tap on the bottom right quarter", n, comment: "Trigger: a tap in the bottom right quarter of the trackpad.")
+            }
         case .trackpadSwipe(let fingers, let direction):
-            return "\(fingers)-finger swipe \(direction.rawValue)"
+            switch direction {
+            case .up: return Loc.format("%lld-finger swipe up", fingers, comment: "Trigger: a swipe up on the trackpad with this many fingers. A noun phrase.")
+            case .down: return Loc.format("%lld-finger swipe down", fingers, comment: "Trigger: a swipe down on the trackpad with this many fingers.")
+            case .left: return Loc.format("%lld-finger swipe left", fingers, comment: "Trigger: a swipe to the left on the trackpad with this many fingers.")
+            case .right: return Loc.format("%lld-finger swipe right", fingers, comment: "Trigger: a swipe to the right on the trackpad with this many fingers.")
+            }
         case .trackpadPinch(let fingers, let direction):
-            return "\(fingers)-finger pinch \(direction.rawValue)"
+            switch direction {
+            case .inward: return Loc.format("%lld-finger pinch in", fingers, comment: "Trigger: fingers move together on the trackpad (zoom out). A noun phrase.")
+            case .outward: return Loc.format("%lld-finger pinch out", fingers, comment: "Trigger: fingers spread apart on the trackpad (zoom in). A noun phrase.")
+            }
         case .keyboardShortcut(let combo):
             return combo.title
         }

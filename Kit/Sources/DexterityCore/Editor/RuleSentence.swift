@@ -1,37 +1,61 @@
 import Foundation
 
-/// The three parts of "When <trigger> in <apps> do <actions>" for a draft, with app names (#6, ADR-0017).
+/// The three parts of "When <trigger> in <apps> do <actions>" for a draft, with app names (#6, ADR-0017),
+/// in the app's language (#41). The sentence is one text with three values, so every language puts them
+/// where its grammar wants them.
 public struct RuleSentence: Hashable, Sendable {
     public var trigger: String
     public var apps: String
     public var actions: String
 
     public init(_ draft: RuleDraft, appName: (String) -> String = { $0 }) {
-        trigger = draft.trigger?.title ?? "…"
+        let missing = Loc.string("…", comment: "Stands for a part of the rule sentence that is not chosen yet (no trigger, no app, no action).")
+        trigger = draft.trigger?.title ?? missing
         let names = draft.apps.map(appName)
         switch draft.scope {
         case .onlyIn where !names.isEmpty:
             apps = Self.list(names)
         case .except where !names.isEmpty:
-            apps = "any app except " + Self.list(names)
+            apps = Loc.format("any app except %@", Self.list(names), comment: "Rule sentence, the apps part after “in”: every app but these. %@ is a list of app names, e.g. “Finder or Mail”.")
         case .onlyIn:
-            apps = "…"
+            apps = missing
         default:
-            apps = "any app"
+            apps = Loc.string("any app", comment: "Rule sentence, the apps part after “in”: the rule works in every app. Must fit the grammar of “in %2$@” in the rule sentence.")
         }
         let titles = draft.actions.map { item -> String in
-            if case .openApp(let bundleID) = item.action, !bundleID.isEmpty { return "Open \(appName(bundleID))" }
+            if case .openApp(let bundleID) = item.action, !bundleID.isEmpty {
+                return Loc.format("Open %@", appName(bundleID), comment: "Action title: open an app or a link. %@ is an app name, a bundle ID or a link.")
+            }
             return item.action.title
         }
-        actions = titles.isEmpty ? "…" : titles.joined(separator: ", then ")
+        actions = titles.isEmpty ? missing : Self.then(titles)
     }
 
-    public var text: String { "When \(trigger) in \(apps), do \(actions)" }
+    /// The whole sentence: "When 4-finger tap in any app, do Quit app".
+    public var text: String {
+        segments.map(\.text).joined()
+    }
+
+    /// The sentence in pieces, so the editor can set the three values in bold: argument 0 is the trigger,
+    /// 1 the apps, 2 the actions.
+    public var segments: [Loc.Segment] {
+        Loc.segments("When %1$@ in %2$@, do %3$@", [trigger, apps, actions], comment: "The rule sentence. %1$@ is the trigger (e.g. “4-finger tap”), %2$@ the apps (e.g. “any app” or “Safari or Mail”), %3$@ the actions (e.g. “Quit app, then Open Mail”). Titles inside keep their capital letters, so a form like “%1$@ in %2$@: %3$@” may read better than a literal translation.")
+    }
 
     /// "A", "A or B", "A, B or C".
     static func list(_ names: [String]) -> String {
         guard names.count > 1 else { return names.first ?? "" }
-        return names.dropLast().joined(separator: ", ") + " or " + names.last!
+        let head = names.dropLast().dropFirst().reduce(names[0]) { result, name in
+            Loc.format("%1$@, %2$@", result, name, comment: "Joins app names in a list before the last one: “Safari, Mail”.")
+        }
+        return Loc.format("%1$@ or %2$@", head, names.last!, comment: "Joins the last app name to a list of apps a rule works in: “Safari, Mail or Notes”.")
+    }
+
+    /// "A", "A, then B", "A, then B, then C".
+    static func then(_ titles: [String]) -> String {
+        titles.dropFirst().reduce(titles[0]) { result, title in
+            Loc.format("%1$@, then %2$@", result, title, comment: "Joins the actions of a rule in order: “Quit app, then Open Mail”. Also used for the name of a rule without a typed name.")
+        }
     }
 }
 

@@ -11,9 +11,9 @@ public enum AppScopeMode: String, CaseIterable, Hashable, Sendable {
 
     public var title: String {
         switch self {
-        case .anyApp: return "Any app"
-        case .onlyIn: return "Only in"
-        case .except: return "Any app except"
+        case .anyApp: return Loc.string("Any app", comment: "“Works in” picker of a rule: every app.")
+        case .onlyIn: return Loc.string("Only in", comment: "“Works in” picker of a rule: only in the apps listed below.")
+        case .except: return Loc.string("Any app except", comment: "“Works in” picker of a rule: every app but the ones listed below.")
         }
     }
 }
@@ -168,7 +168,9 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         let typed = name.trimmed
         if !typed.isEmpty { return typed }
         let titles = actions.map(\.action.title)
-        return titles.isEmpty ? "Untitled" : titles.joined(separator: ", then ")
+        return titles.isEmpty
+            ? Loc.string("Untitled", comment: "Name of a rule that has no name and no actions.")
+            : RuleSentence.then(titles)
     }
 
     /// Why the draft cannot be saved. Empty if it can.
@@ -205,7 +207,7 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
     /// The name shown in the list, the title bar and the name field's placeholder: "New rule" for a new
     /// draft with no name typed, otherwise the name that would be saved.
     public func displayName(isNew: Bool) -> String {
-        isNew && name.trimmed.isEmpty ? "New rule" : effectiveName
+        isNew && name.trimmed.isEmpty ? Loc.string("New rule", comment: "Name shown for a new rule before a name is typed.") : effectiveName
     }
 
     /// Whether the draft says the same as `rule` (action identities and the hidden app list of
@@ -232,7 +234,7 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
     public func duplicated() -> RuleDraft {
         var copy = self
         copy.id = UUID()
-        copy.name = effectiveName + " copy"
+        copy.name = Loc.format("%@ copy", effectiveName, comment: "Name of a duplicated rule, like Finder's “copy” suffix. %@ is the original name.")
         copy.enabled = false
         copy.actions = actions.map { DraftAction(action: $0.action) }
         return copy
@@ -251,10 +253,11 @@ public enum DraftProblem: Hashable, Sendable {
 
     public var message: String {
         switch self {
-        case .noTrigger: return "Choose or record a trigger."
-        case .noApps: return "Choose at least one app, or choose Any app."
-        case .noActions: return "Add at least one action."
-        case .action(_, let position, let message): return "Action \(position): \(message)."
+        case .noTrigger: return Loc.string("Choose or record a trigger.", comment: "Why a rule cannot be saved.")
+        case .noApps: return Loc.string("Choose at least one app, or choose Any app.", comment: "Why a rule cannot be saved. “Any app” is a choice of the Works in picker: use the same words.")
+        case .noActions: return Loc.string("Add at least one action.", comment: "Why a rule cannot be saved.")
+        case .action(_, let position, let message):
+            return Loc.format("Action %1$lld: %2$@.", position, message, comment: "Why a rule cannot be saved: a problem with one action. %1$lld is the action's number in the list, %2$@ the problem, e.g. “Enter a link to open”.")
         }
     }
 }

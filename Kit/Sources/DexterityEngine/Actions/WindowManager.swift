@@ -88,7 +88,7 @@ enum WindowManager {
 /// The windows module: window snapping and minimizing actions (ADR-0002). Step 4 adds layouts, Alt-Tab, Dock previews.
 final class WindowsModule: DexterityModule {
     let id = "windows"
-    let title = "Windows"
+    var title: String { Loc.string("Windows", comment: "Section of the action list: actions on windows. Also the windows module's name in Settings → Modules.") }
     let requiredPermissions: [Permission] = [.accessibility]
     private(set) var isRunning = false
     private let handler = WindowActionHandler()

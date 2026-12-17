@@ -53,12 +53,32 @@ struct RuleDetailView: View {
         .confirmDeleteRule(id: $confirmDelete)
     }
 
+    /// One row when it fits; in longer languages and a narrow window, two rows, never cut off (#41).
     private func bottomBar(draft: RuleDraft, state: RuleEditorSession.DraftState) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                ruleButtons
+                Spacer()
+                saveButtons(draft: draft, state: state)
+            }
+            VStack(alignment: .trailing) {
+                HStack {
+                    ruleButtons
+                    Spacer()
+                }
+                saveButtons(draft: draft, state: state)
+            }
+        }
+    }
+
+    @ViewBuilder private var ruleButtons: some View {
+        Button("Show JSON") { showJSON = true }
+        Button("Duplicate") { editor.duplicate(ruleID) }
+        Button("Delete…", role: .destructive) { confirmDelete = ruleID }
+    }
+
+    @ViewBuilder private func saveButtons(draft: RuleDraft, state: RuleEditorSession.DraftState) -> some View {
         HStack {
-            Button("Show JSON") { showJSON = true }
-            Button("Duplicate") { editor.duplicate(ruleID) }
-            Button("Delete…", role: .destructive) { confirmDelete = ruleID }
-            Spacer()
             if state == .new {
                 Button("Discard") { editor.discardChanges(ruleID) }
             } else {
@@ -75,7 +95,7 @@ struct RuleDetailView: View {
                 .keyboardShortcut("s", modifiers: .command)
                 .buttonStyle(.borderedProminent)
                 .disabled(!draft.canSave || !state.hasUnsavedChanges)
-                .help(draft.canSave ? "Save this rule" : "Fix the problems listed above to save")
+                .help(draft.canSave ? Text("Save this rule") : Text("Fix the problems listed above to save"))
         }
     }
 }
@@ -99,7 +119,7 @@ private struct OutsideChangeBanner: View {
         }
     }
 
-    private func banner(_ text: String, button: String) -> some View {
+    private func banner(_ text: LocalizedStringKey, button: LocalizedStringKey) -> some View {
         Section {
             HStack(alignment: .firstTextBaseline) {
                 Image(systemName: "exclamationmark.triangle.fill")

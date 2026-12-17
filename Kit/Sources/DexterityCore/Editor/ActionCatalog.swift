@@ -39,53 +39,62 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
 
         public var title: String {
             switch self {
-            case .apps: return "Apps"
-            case .windows: return "Windows"
-            case .keyboard: return "Keyboard"
-            case .system: return "System"
-            case .scripts: return "Scripts"
-            case .flow: return "Other"
+            case .apps: return Loc.string("Apps", comment: "Section of the action list: actions on apps.")
+            case .windows: return Loc.string("Windows", comment: "Section of the action list: actions on windows.")
+            case .keyboard: return Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.")
+            case .system: return Loc.string("System", comment: "Section of the action list: system commands and links.")
+            case .scripts: return Loc.string("Scripts", comment: "Section of the action list: shell commands and AppleScript.")
+            case .flow: return Loc.string("Other", comment: "Section of the action list: show text, wait.")
             }
         }
     }
 
+    /// The action's name in the list, the rule sentence and new rule names. Imperative, like a menu command.
     public var title: String {
         switch self {
-        case .quitFrontApp: return "Quit app"
-        case .forceQuitFrontApp: return "Force quit app"
-        case .hideFrontApp: return "Hide app"
-        case .closeFrontWindow: return "Close window"
-        case .minimizeFrontWindow: return "Minimize window"
-        case .snapWindow: return "Move window"
-        case .sendShortcut: return "Press keys"
-        case .openApp: return "Open app"
-        case .openURL: return "Open link"
-        case .system: return "System command"
-        case .showHUD: return "Show text"
-        case .delay: return "Wait"
-        case .runShell: return "Run shell command"
-        case .runAppleScript: return "Run AppleScript"
+        case .quitFrontApp: return Loc.string("Quit app", comment: "Action: quit the app in front. Like the Quit menu command.")
+        case .forceQuitFrontApp: return Loc.string("Force quit app", comment: "Action: force quit the app in front. Use the macOS term for Force Quit.")
+        case .hideFrontApp: return Loc.string("Hide app", comment: "Action: hide the app in front. Like the Hide menu command.")
+        case .closeFrontWindow: return Loc.string("Close window", comment: "Action: close the front window.")
+        case .minimizeFrontWindow: return Loc.string("Minimize window", comment: "Action: minimize the front window into the Dock. Use the macOS term for Minimize.")
+        case .snapWindow: return Loc.string("Move window", comment: "Action: move and resize the front window to a half, a quarter, maximize or center.")
+        case .sendShortcut: return Loc.string("Press keys", comment: "Action: press a key combination, as if typed.")
+        case .openApp: return Loc.string("Open app", comment: "Action: open (launch) an app.")
+        case .openURL: return Loc.string("Open link", comment: "Action: open a link (URL).")
+        case .system: return Loc.string("System command", comment: "Action: a system command such as Mission Control or Lock Screen.")
+        case .showHUD: return Loc.string("Show text", comment: "Action: show a short text on screen.")
+        case .delay: return Loc.string("Wait", comment: "Action: wait a number of seconds before the next action.")
+        case .runShell: return Loc.string("Run shell command", comment: "Action: run a command in the shell (zsh).")
+        case .runAppleScript: return Loc.string("Run AppleScript", comment: "Action: run an AppleScript. “AppleScript” is a name.")
         }
     }
 
-    /// Extra words the search knows.
+    /// Extra words the search knows: the translated ones and the English ones, so an English word still
+    /// finds the action in any language.
     public var keywords: [String] {
+        let localized = localizedKeywords
+        let english = Loc.inEnglish { localizedKeywords }
+        return localized == english ? localized : localized + english
+    }
+
+    private var localizedKeywords: [String] {
+        let words: String
         switch self {
-        case .quitFrontApp: return ["close", "exit", "front"]
-        case .forceQuitFrontApp: return ["kill", "terminate", "front"]
-        case .hideFrontApp: return ["front"]
-        case .closeFrontWindow: return ["front"]
-        case .minimizeFrontWindow: return ["front", "dock", "minimise"]
-        case .snapWindow: return ["snap", "half", "maximize", "center", "left", "right", "resize"]
-        case .sendShortcut: return ["shortcut", "send", "keyboard", "combo"]
-        case .openApp: return ["launch", "start", "application"]
-        case .openURL: return ["url", "web", "website", "browser"]
-        case .system: return ["mission control", "lock", "sleep", "display"]
-        case .showHUD: return ["hud", "message", "notify"]
-        case .delay: return ["delay", "pause", "seconds"]
-        case .runShell: return ["terminal", "bash", "zsh", "script"]
-        case .runAppleScript: return ["script", "osascript"]
+        case .quitFrontApp: words = Loc.string("close exit front", comment: "Search words for the Quit app action, separated by spaces. Not shown. Add synonyms users of your language would type.")
+        case .forceQuitFrontApp: words = Loc.string("kill terminate front", comment: "Search words for the Force quit app action, separated by spaces. Not shown.")
+        case .hideFrontApp, .closeFrontWindow: words = Loc.string("front", comment: "Search word for actions on the front app or window. Not shown.")
+        case .minimizeFrontWindow: words = Loc.string("front dock minimise", comment: "Search words for the Minimize window action, separated by spaces. Not shown.")
+        case .snapWindow: words = Loc.string("snap half maximize center left right resize", comment: "Search words for the Move window action, separated by spaces. Not shown.")
+        case .sendShortcut: words = Loc.string("shortcut send keyboard combo", comment: "Search words for the Press keys action, separated by spaces. Not shown.")
+        case .openApp: words = Loc.string("launch start application", comment: "Search words for the Open app action, separated by spaces. Not shown.")
+        case .openURL: words = Loc.string("url web website browser", comment: "Search words for the Open link action, separated by spaces. Not shown.")
+        case .system: words = Loc.string("mission control lock sleep display", comment: "Search words for the System command action, separated by spaces. Not shown.")
+        case .showHUD: words = Loc.string("hud message notify", comment: "Search words for the Show text action, separated by spaces. Not shown.")
+        case .delay: words = Loc.string("delay pause seconds", comment: "Search words for the Wait action, separated by spaces. Not shown.")
+        case .runShell: words = Loc.string("terminal bash zsh script", comment: "Search words for the Run shell command action, separated by spaces. Not shown.")
+        case .runAppleScript: words = Loc.string("script osascript", comment: "Search words for the Run AppleScript action, separated by spaces. Not shown.")
         }
+        return words.split(separator: " ").map(String.init)
     }
 
     /// SF Symbol name.
@@ -165,8 +174,12 @@ public enum ActionCatalog {
         ActionKind.allCases.filter { $0.category == category }
     }
 
+    /// Finds actions by their translated words and by the English ones (#41).
     public static func search(_ query: String) -> [ActionKind] {
-        kinds.filter { CatalogSearch.matches(query, title: $0.title, keywords: $0.keywords + [$0.category.title]) }
+        kinds.filter { kind in
+            let english = Loc.inEnglish { [kind.title, kind.category.title] }
+            return CatalogSearch.matches(query, title: kind.title, keywords: kind.keywords + [kind.category.title] + english)
+        }
     }
 
     /// The longest wait the action queue honours (`ActionExecutor` clamps to it).
@@ -177,26 +190,26 @@ public enum ActionCatalog {
     public static func problem(in action: Action) -> String? {
         switch action {
         case .sendShortcut(let combo):
-            return combo.key.isEmpty ? "Record the keys to press" : nil
+            return combo.key.isEmpty ? Loc.string("Record the keys to press", comment: "Why a rule cannot be saved: a Press keys action has no keys yet. Shown after “Action 1: ”.") : nil
         case .openApp(let bundleID):
-            return bundleID.trimmed.isEmpty ? "Choose an app to open" : nil
+            return bundleID.trimmed.isEmpty ? Loc.string("Choose an app to open", comment: "Why a rule cannot be saved: an Open app action has no app yet.") : nil
         case .openURL(let url):
             let text = url.trimmed
-            if text.isEmpty { return "Enter a link to open" }
+            if text.isEmpty { return Loc.string("Enter a link to open", comment: "Why a rule cannot be saved: an Open link action has no link yet.") }
             guard let parsed = URL(string: text), let scheme = parsed.scheme, !scheme.isEmpty else {
-                return "“\(text)” is not a full link, such as https://example.com"
+                return Loc.format("“%@” is not a full link, such as https://example.com", text, comment: "Why a rule cannot be saved: the text typed is not a complete link. %@ is the text typed. Keep https://example.com as it is.")
             }
             return nil
         case .runShell(let command):
-            return command.trimmed.isEmpty ? "Enter a shell command" : nil
+            return command.trimmed.isEmpty ? Loc.string("Enter a shell command", comment: "Why a rule cannot be saved: a Run shell command action is empty.") : nil
         case .runAppleScript(let source):
-            return source.trimmed.isEmpty ? "Enter an AppleScript" : nil
+            return source.trimmed.isEmpty ? Loc.string("Enter an AppleScript", comment: "Why a rule cannot be saved: a Run AppleScript action is empty.") : nil
         case .showHUD(let text):
-            return text.trimmed.isEmpty ? "Enter the text to show" : nil
+            return text.trimmed.isEmpty ? Loc.string("Enter the text to show", comment: "Why a rule cannot be saved: a Show text action has no text.") : nil
         case .delay(let seconds):
             return (minDelay...maxDelay).contains(seconds)
                 ? nil
-                : "Wait between \(String(format: "%g", minDelay)) and \(Int(maxDelay)) seconds"
+                : Loc.format("Wait between %1$@ and %2$@ seconds", Loc.number(minDelay), Loc.number(maxDelay), comment: "Why a rule cannot be saved: the wait is too short or too long. %1$@ and %2$@ are numbers (0.1 and 30).")
         default:
             return nil
         }
@@ -304,27 +317,35 @@ extension Action {
 }
 
 extension SnapPosition {
-    /// In action titles and rule sentences: "Window left half", "Maximize window".
+    /// In action titles, rule sentences and default rule names: "Window left half", "Maximize window".
     public var actionTitle: String {
         switch self {
-        case .maximize: return "Maximize window"
-        case .center: return "Center window"
-        default: return "Window " + title.lowercased()
+        case .leftHalf: return Loc.string("Window left half", comment: "Action title: move the front window to the left half of the screen. Also a default rule name.")
+        case .rightHalf: return Loc.string("Window right half", comment: "Action title: move the front window to the right half of the screen. Also a default rule name.")
+        case .topHalf: return Loc.string("Window top half", comment: "Action title: move the front window to the top half of the screen.")
+        case .bottomHalf: return Loc.string("Window bottom half", comment: "Action title: move the front window to the bottom half of the screen.")
+        case .topLeft: return Loc.string("Window top left quarter", comment: "Action title: move the front window to the top left quarter of the screen.")
+        case .topRight: return Loc.string("Window top right quarter", comment: "Action title: move the front window to the top right quarter of the screen.")
+        case .bottomLeft: return Loc.string("Window bottom left quarter", comment: "Action title: move the front window to the bottom left quarter of the screen.")
+        case .bottomRight: return Loc.string("Window bottom right quarter", comment: "Action title: move the front window to the bottom right quarter of the screen.")
+        case .maximize: return Loc.string("Maximize window", comment: "Action title: make the front window fill the screen (not full screen). Also a default rule name.")
+        case .center: return Loc.string("Center window", comment: "Action title: move the front window to the middle of the screen. Also a default rule name.")
         }
     }
 
+    /// In the Move window action's position picker.
     public var title: String {
         switch self {
-        case .leftHalf: return "Left half"
-        case .rightHalf: return "Right half"
-        case .topHalf: return "Top half"
-        case .bottomHalf: return "Bottom half"
-        case .topLeft: return "Top left quarter"
-        case .topRight: return "Top right quarter"
-        case .bottomLeft: return "Bottom left quarter"
-        case .bottomRight: return "Bottom right quarter"
-        case .maximize: return "Maximize"
-        case .center: return "Center"
+        case .leftHalf: return Loc.string("Left half", comment: "Window position picker: the left half of the screen.")
+        case .rightHalf: return Loc.string("Right half", comment: "Window position picker: the right half of the screen.")
+        case .topHalf: return Loc.string("Top half", comment: "Window position picker: the top half of the screen.")
+        case .bottomHalf: return Loc.string("Bottom half", comment: "Window position picker: the bottom half of the screen.")
+        case .topLeft: return Loc.string("Top left quarter", comment: "Window position picker: the top left quarter of the screen.")
+        case .topRight: return Loc.string("Top right quarter", comment: "Window position picker: the top right quarter of the screen.")
+        case .bottomLeft: return Loc.string("Bottom left quarter", comment: "Window position picker: the bottom left quarter of the screen.")
+        case .bottomRight: return Loc.string("Bottom right quarter", comment: "Window position picker: the bottom right quarter of the screen.")
+        case .maximize: return Loc.string("Maximize", comment: "Window position picker: fill the screen (not full screen).")
+        case .center: return Loc.string("Center", comment: "Window position picker: the middle of the screen, size unchanged.")
         }
     }
 }
@@ -332,9 +353,9 @@ extension SnapPosition {
 extension SystemCommand {
     public var title: String {
         switch self {
-        case .missionControl: return "Mission Control"
-        case .lockScreen: return "Lock screen"
-        case .sleepDisplay: return "Turn display off"
+        case .missionControl: return Loc.string("Mission Control", comment: "System command and macOS feature name. Use the name macOS uses in your language.")
+        case .lockScreen: return Loc.string("Lock screen", comment: "System command: lock the screen, like Lock Screen in the Apple menu.")
+        case .sleepDisplay: return Loc.string("Turn display off", comment: "System command: put the display to sleep.")
         }
     }
 }

@@ -39,7 +39,7 @@ public enum KeyCodes {
         let symbols: [String: String] = [
             "left": "←", "right": "→", "up": "↑", "down": "↓",
             "return": "↩", "escape": "⎋", "delete": "⌫", "forwarddelete": "⌦",
-            "tab": "⇥", "space": "Space", "capslock": "⇪",
+            "tab": "⇥", "space": Loc.string("Space", comment: "The space bar in a key combo, e.g. “⌃Space”. Use the macOS name of the key."), "capslock": "⇪",
             "home": "↖", "end": "↘", "pageup": "⇞", "pagedown": "⇟"
         ]
         let lower = name.lowercased()

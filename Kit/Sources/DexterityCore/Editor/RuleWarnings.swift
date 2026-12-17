@@ -21,13 +21,13 @@ public enum RuleWarning: Hashable, Sendable {
     public var message: String {
         switch self {
         case .sameTrigger(_, let name):
-            return "“\(name)” has the same trigger in the same apps. Only one of them will run."
+            return Loc.format("“%@” has the same trigger in the same apps. Only one of them will run.", name, comment: "Warning in the rule editor. %@ is the name of the other rule. Use the quotation marks of your language.")
         case .plainKey:
-            return "This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works."
+            return Loc.string("This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.", comment: "Warning in the rule editor: a key combo without Command, Control or Option takes that key away from typing.")
         case .runsCode:
-            return "This rule runs code with your permissions. Only use code you trust."
+            return Loc.string("This rule runs code with your permissions. Only use code you trust.", comment: "Warning in the rule editor for shell commands, AppleScript and links that can run programs.")
         case .systemGesture(let gesture):
-            return "macOS uses this gesture for \(gesture.title). Both will happen: \(gesture.effect), and this rule runs."
+            return Loc.format("macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.", gesture.title, gesture.effect, comment: "Warning in the rule editor. %1$@ is the name of a macOS trackpad gesture as in Trackpad settings (e.g. “Mission Control”), %2$@ a clause saying what macOS does (e.g. “Mission Control opens”).")
         }
     }
 }

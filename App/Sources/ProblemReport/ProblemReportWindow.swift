@@ -41,7 +41,7 @@ struct ProblemReportWindow: View {
                 .foregroundStyle(isCrash ? .orange : .secondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(isCrash ? "Dexterity quit unexpectedly last time" : "Report a Problem")
+                (isCrash ? Text("Dexterity quit unexpectedly last time") : Text("Report a Problem"))
                     .font(.headline)
                 Text("Nothing has been sent. “Open GitHub Issue…” opens a new public issue in your browser with the text below. Anyone can read it. You can still change it there, and nothing is posted until you press Submit on GitHub.")
                     .font(.callout)
@@ -99,6 +99,11 @@ struct ProblemReportWindow: View {
     private var issueText: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("This is the full text that will be in the issue").font(.subheadline.weight(.semibold))
+            // The issue stays in English for the maintainers (#41); the window says so.
+            Text("It is in English, so everyone who works on Dexterity can read it. Your own words can be in any language.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             if let draft = problem.draft {
                 Text(verbatim: "Title: " + draft.title)
                     .font(.callout.monospaced())

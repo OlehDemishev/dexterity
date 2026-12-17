@@ -23,17 +23,17 @@ public enum UpdateChannel: String, CaseIterable, Codable, Hashable, Sendable {
 
     public var title: String {
         switch self {
-        case .stable: return "Stable"
-        case .beta: return "Beta"
+        case .stable: return Loc.string("Stable", comment: "Update channel: finished releases only.")
+        case .beta: return Loc.string("Beta", comment: "Update channel: test versions before release.")
         }
     }
 
     public var explanation: String {
         switch self {
         case .stable:
-            return "Only finished releases."
+            return Loc.string("Only finished releases.", comment: "Explains the Stable update channel. Followed by another sentence.")
         case .beta:
-            return "Try new features early. You also get every newer stable release."
+            return Loc.string("Try new features early. You also get every newer stable release.", comment: "Explains the Beta update channel. Followed by another sentence.")
         }
     }
 }
@@ -60,13 +60,13 @@ public enum UpdaterAvailability: Equatable, Sendable {
         case .ready:
             return nil
         case .debugBuild:
-            return "Updates are off in development builds."
+            return Loc.string("Updates are off in development builds.", comment: "Next to Check for Updates… in a build made from the source code.")
         case .missingPublicKey, .invalidPublicKey:
-            return "Updates are not set up in this build yet."
+            return Loc.string("Updates are not set up in this build yet.", comment: "Next to Check for Updates… when the build has no update key.")
         case .insecureFeed:
-            return "Updates are off: the update address is not secure."
+            return Loc.string("Updates are off: the update address is not secure.", comment: "Next to Check for Updates… when the update address is not HTTPS.")
         case .failedToStart(let reason):
-            return "Updates could not start: \(reason)"
+            return Loc.format("Updates could not start: %@", reason, comment: "Next to Check for Updates…. %@ is the error from the updater (Sparkle), in the system's language.")
         }
     }
 }

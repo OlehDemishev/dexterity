@@ -70,11 +70,8 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
     }
 
     /// The sentence shown in the rule editor.
+    /// With bundle IDs for apps, in the app's language (#41). `Command.summary` asks for it in English.
     public var sentence: String {
-        var scope = "any app"
-        if let only = onlyInApps, !only.isEmpty { scope = only.joined(separator: ", ") }
-        if let except = exceptApps, !except.isEmpty { scope += " except " + except.joined(separator: ", ") }
-        let doing = actions.map(\.title).joined(separator: ", then ")
-        return "When \(trigger.title) in \(scope), do \(doing)"
+        RuleSentence(RuleDraft(rule: self)).text
     }
 }

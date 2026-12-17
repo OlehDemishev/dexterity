@@ -91,8 +91,9 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
     /// One line for the status and the rule editor:
     /// `Rule 3 “Quit”: trigger.trackpadTap.zone: unknown or invalid value`.
     public var summary: String {
-        let label = name.map { "Rule \(position + 1) “\($0)”" } ?? "Rule \(position + 1)"
-        return "\(label): \(reason)"
+        let label = name.map { Loc.format("Rule %1$lld “%2$@”", position + 1, $0, comment: "A rule that could not be read: its number in the rules file and the name it has there. Use the quotation marks of your language.") }
+            ?? Loc.format("Rule %lld", position + 1, comment: "A rule that could not be read and has no readable name: its number in the rules file.")
+        return Loc.format("%1$@: %2$@", label, reason, comment: "Joins a thing and what is wrong with it: “trigger: missing”, “Rule 2: trigger: missing”. Keep the order; French puts a space before the colon.")
     }
 
     /// Reads one element of a rules array: the rule, or what is needed to keep it if it is unreadable.
@@ -114,7 +115,7 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
     init(position: Int, slot: Slot, error: Error, slotPath: [CodingKey]) {
         var reason = Self.reason(for: error, below: slotPath)
         if slot.json == nil {
-            reason += "; holds a number too large to keep, so it is left out when the file is saved"
+            reason = Loc.format("%@; holds a number too large to keep, so it is left out when the file is saved", reason, comment: "Why a rule could not be read, with more: %@ is the first problem, e.g. “trigger: missing”.")
         }
         self.init(position: position, name: Self.displayName(slot.name), reason: reason, json: slot.json)
     }
@@ -134,29 +135,29 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
     /// Coding keys plus a fixed text per kind of error. The error's own description is not used: it can
     /// quote the value from the file, such as a key name or a script.
     static func reason(for error: Error, below slotPath: [CodingKey]) -> String {
-        guard let error = error as? DecodingError else { return "unreadable" }
+        guard let error = error as? DecodingError else { return Loc.string("unreadable", comment: "Why a rule could not be read: no more detail is known. Lower case, may follow a key path and a colon.") }
         var path: [CodingKey]
         let what: String
         switch error {
         case .keyNotFound(let key, let c):
             path = c.codingPath + [key]
-            what = "missing"
+            what = Loc.string("missing", comment: "Why a rule could not be read: a key is missing. Follows a key path and a colon, e.g. “trigger: missing”. Lower case.")
         case .valueNotFound(_, let c):
             path = c.codingPath
-            what = "missing value"
+            what = Loc.string("missing value", comment: "Why a rule could not be read: a value is missing (null). Follows a key path and a colon. Lower case.")
         case .typeMismatch(_, let c), .dataCorrupted(let c):
             // A synthesized enum reports an unknown case as a type mismatch at the enum itself.
             path = c.codingPath
-            what = "unknown or invalid value"
+            what = Loc.string("unknown or invalid value", comment: "Why a rule could not be read: a value is unknown or invalid. Follows a key path and a colon, e.g. “trigger.trackpadTap.zone: unknown or invalid value”. Lower case.")
         @unknown default:
-            return "unreadable"
+            return Loc.string("unreadable", comment: "Why a rule could not be read: no more detail is known. Lower case, may follow a key path and a colon.")
         }
         path = Array(path.dropFirst(min(slotPath.count, path.count)))
         let text = path.map { key in key.intValue.map { "[\($0)]" } ?? key.stringValue }
             .reduce(into: "") { result, part in
                 if result.isEmpty || part.hasPrefix("[") { result += part } else { result += "." + part }
             }
-        return text.isEmpty ? what : "\(text): \(what)"
+        return text.isEmpty ? what : Loc.format("%1$@: %2$@", text, what, comment: "Joins a thing and what is wrong with it: “trigger: missing”, “Rule 2: trigger: missing”. Keep the order; French puts a space before the colon.")
     }
 }
 

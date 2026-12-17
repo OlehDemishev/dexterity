@@ -26,8 +26,22 @@ xcodegen generate --quiet
 
 echo "==> App: build (unsigned)"
 # Packages go to build/SourcePackages so the appcast smoke test can use Sparkle's tools (no extra download).
+# Derived data in build/DerivedData: the catalog check below reads the texts the compiler extracted.
 xcodebuild -project Dexterity.xcodeproj -scheme Dexterity -configuration Debug \
-  -destination 'platform=macOS' -clonedSourcePackagesDirPath build/SourcePackages CODE_SIGNING_ALLOWED=NO build -quiet
+  -destination 'platform=macOS' -derivedDataPath build/DerivedData -clonedSourcePackagesDirPath build/SourcePackages \
+  CODE_SIGNING_ALLOWED=NO build -quiet
+
+echo "==> Translations: the app's catalog against its code (#41)"
+python3 scripts/tests/app_catalog_test.py build/DerivedData
+APP=build/DerivedData/Build/Products/Debug/Dexterity.app
+for lang in en de fr uk pl es; do
+  for dir in "$APP/Contents/Resources/$lang.lproj" "$APP/Contents/Resources/Dexterity_DexterityCore.bundle/Contents/Resources/$lang.lproj"; do
+    if [ ! -d "$dir" ]; then
+      echo "Missing in the built app: $dir" >&2
+      exit 1
+    fi
+  done
+done
 
 echo "==> Appcast smoke test (Sparkle's real tools, throwaway key, no network)"
 scripts/tests/appcast_smoke_test.sh build/SourcePackages
