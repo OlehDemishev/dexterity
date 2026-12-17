@@ -1,3 +1,4 @@
+import ApplicationServices
 import XCTest
 import DexterityCore
 @testable import DexterityEngine
@@ -50,5 +51,14 @@ final class WindowMinimizerTests: XCTestCase {
     func testTimeoutIsShort() {
         XCTAssertGreaterThan(WindowMinimizer.messagingTimeout, 0)
         XCTAssertLessThanOrEqual(WindowMinimizer.messagingTimeout, 2)
+    }
+
+    func testOnlyErrorsAboutTheWholeAppOrWindowAreFatal() {
+        for error in [AXError.cannotComplete, .invalidUIElement, .apiDisabled] {
+            XCTAssertTrue(AXHelpers.isFatal(error), "\(error.rawValue)")
+        }
+        for error in [AXError.success, .noValue, .attributeUnsupported, .failure, .illegalArgument] {
+            XCTAssertFalse(AXHelpers.isFatal(error), "\(error.rawValue)")
+        }
     }
 }
