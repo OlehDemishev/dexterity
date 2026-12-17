@@ -1,24 +1,34 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 1 — Foundation: first public beta is out (v0.1.0-beta.22)
+**Stage:** Step 1 — Foundation: second public beta is out (v0.1.0-beta.28)
 **Updated:** 2026-12-17
 
 **Now:**
-- #38 Rules added outside the app wait for approval: done, in the next beta
+- v0.1.0-beta.28 is published; next the plan of Step 2
 
 **Next:**
 - #39 Remaining hardening from the security audit
 - Step 2 of the roadmap: the rest of the trackpad gestures
 
 **Needs Oleh:**
-- #38: look at the list of waiting rules in the running build (steps in PR #49)
+- v0.1.0-beta.28: update the MacBook Air from v0.1.0-beta.22 with Check for Updates… (the first in-app update)
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
-- #8: check launch at login on v0.1.0-beta.22 (steps in PR #14)
+- #8: check launch at login on the MacBook Air (steps in PR #14)
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Second public beta, v0.1.0-beta.28 (branch `docs/status-beta-28`)
+
+Done: v0.1.0-beta.28 published from 79c3584 with Oleh's go-ahead: rules from outside wait for approval (#38), hardening from
+#39 (D5, D6), translated errors in the Rules window.
+Checked: the published zip is the one built here; Developer ID, timestamp, hardened runtime, stapled, accepted by Gatekeeper,
+both architectures, six languages, profile valid until 2044. Before the release, in the running local build on the Mac mini: a rule
+added to the file waits and the menu says so, runs after Approve and after a restart, waits again after an outside change, and
+can be deleted.
+Left: the first in-app update (beta.22 to beta.28) on the MacBook Air.
 
 ## 2026-12-17 — Rules from outside wait for approval (branch `feat/confirm-outside-rules`)
 
