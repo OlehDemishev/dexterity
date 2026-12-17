@@ -1,0 +1,6 @@
+{"expected":null,"format":"dexterity-touches","note":"Magic Trackpad, real fingers: one finger, no movement (a click or a touch)","version":1}
+{"timestamp":0,"touches":[{"id":6,"x":0.7278,"y":0.5694}]}
+{"timestamp":0.015,"touches":[{"id":6,"x":0.7284,"y":0.5694}]}
+{"timestamp":0.03,"touches":[{"id":6,"x":0.728,"y":0.5718}]}
+{"timestamp":0.045,"touches":[{"id":6,"x":0.728,"y":0.5718}]}
+{"timestamp":0.06,"touches":[]}

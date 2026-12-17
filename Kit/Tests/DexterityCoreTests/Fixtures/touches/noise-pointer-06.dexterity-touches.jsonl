@@ -1,0 +1,24 @@
+{"expected":null,"format":"dexterity-touches","note":"Magic Trackpad, real fingers: moving the pointer with one finger","version":1}
+{"timestamp":0,"touches":[{"id":11,"x":0.6053,"y":0.3826}]}
+{"timestamp":0.015,"touches":[{"id":11,"x":0.6053,"y":0.3816}]}
+{"timestamp":0.03,"touches":[{"id":11,"x":0.606,"y":0.3777}]}
+{"timestamp":0.045,"touches":[{"id":11,"x":0.6076,"y":0.3714}]}
+{"timestamp":0.06,"touches":[{"id":11,"x":0.6097,"y":0.3627}]}
+{"timestamp":0.075,"touches":[{"id":11,"x":0.612,"y":0.3536}]}
+{"timestamp":0.09,"touches":[{"id":11,"x":0.6144,"y":0.3449}]}
+{"timestamp":0.105,"touches":[{"id":11,"x":0.6167,"y":0.336}]}
+{"timestamp":0.12,"touches":[{"id":11,"x":0.6192,"y":0.3256}]}
+{"timestamp":0.135,"touches":[{"id":11,"x":0.6216,"y":0.3141}]}
+{"timestamp":0.15,"touches":[{"id":11,"x":0.6245,"y":0.2989}]}
+{"timestamp":0.165,"touches":[{"id":11,"x":0.6274,"y":0.2819}]}
+{"timestamp":0.18,"touches":[{"id":11,"x":0.6304,"y":0.2642}]}
+{"timestamp":0.195,"touches":[{"id":11,"x":0.6326,"y":0.2503}]}
+{"timestamp":0.21,"touches":[{"id":11,"x":0.635,"y":0.2349}]}
+{"timestamp":0.225,"touches":[{"id":11,"x":0.637,"y":0.2223}]}
+{"timestamp":0.24,"touches":[{"id":11,"x":0.6383,"y":0.2142}]}
+{"timestamp":0.255,"touches":[{"id":11,"x":0.6395,"y":0.2071}]}
+{"timestamp":0.27,"touches":[{"id":11,"x":0.6399,"y":0.2028}]}
+{"timestamp":0.285,"touches":[{"id":11,"x":0.64,"y":0.2014}]}
+{"timestamp":0.3,"touches":[{"id":11,"x":0.6405,"y":0.2041}]}
+{"timestamp":0.315,"touches":[{"id":11,"x":0.6405,"y":0.2041}]}
+{"timestamp":0.33,"touches":[]}
