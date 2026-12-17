@@ -1,24 +1,34 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 1 — Foundation: second public beta is out (v0.1.0-beta.28)
+**Stage:** Step 2 — Trackpad, complete: started; third public beta is out (v0.1.0-beta.30)
 **Updated:** 2026-12-17
 
 **Now:**
-- #51: language picker and Russian, merged and going into the third beta; then the plan of Step 2
+- #53: trackpads that connect and disconnect, a session per device (branch `feat/touch-devices`)
 
 **Next:**
+- #54 touch visualizer, #55 taps with 1–5 fingers, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
-- Step 2 of the roadmap: the rest of the trackpad gestures
 
 **Needs Oleh:**
-- v0.1.0-beta.28: update the MacBook Air from v0.1.0-beta.22 with Check for Updates… (the first in-app update)
+- v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
+- #63: is there a Magic Mouse to record with? Without one its gestures wait
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on the MacBook Air (steps in PR #14)
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Third public beta, v0.1.0-beta.30, and the plan of Step 2 (branch `docs/step-2-plan`)
+
+Done: v0.1.0-beta.30 published from b2afb25 at Oleh's request: language picker and Russian (#51). Step 2 split into issues #53–#63
+(`docs/plan/step-2.md`).
+Checked: the published zip is the one built here; Developer ID, timestamp, hardened runtime, stapled, accepted by Gatekeeper,
+both architectures, seven languages; the feed offers it on the beta channel. Oleh switched the language in the running build on
+the Mac mini. Dexterity also started by itself there after the Mac restarted (launch at login).
+Left: the first in-app update, on the MacBook Air.
 
 ## 2026-12-17 — Language picker and Russian (#51, branch `feat/language-picker-russian`)
 
