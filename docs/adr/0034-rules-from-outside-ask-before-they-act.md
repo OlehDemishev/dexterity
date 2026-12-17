@@ -1,6 +1,6 @@
 # 0034. Rules from outside ask before they act
 
-Status: Proposed, 2026-12-17
+Status: Accepted, 2026-12-17
 
 ## Context
 
