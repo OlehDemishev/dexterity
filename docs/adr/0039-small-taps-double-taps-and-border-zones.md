@@ -127,6 +127,11 @@ pointing (moved or rested, far from the edges) still gets no verdict. A tap that
 when it fires, in its own session's place. Corner and edge lines are drawn only when a rule uses such a
 zone, so the picture of everyone else stays as it is.
 
+When the arbiter begins a touch again after a stale first frame (rule 5), "held from before" is what that
+first frame showed: a button that went down since then is this touch's click. A click whose button is
+already down on the very first frame of a fresh touch cannot be told from a held button; real `click1`
+recordings will show whether that ever happens.
+
 ## Consequences
 
 - One- and two-finger taps work only from live input and from recordings made since #55. The fixtures made

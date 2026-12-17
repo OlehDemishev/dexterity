@@ -166,6 +166,20 @@ final class SmallTapTests: XCTestCase {
         XCTAssertEqual(misses(a), [.tapClicked])
     }
 
+    /// The trackpad's first frame after a pause can be old (arbiter rule 5): a click that comes with the
+    /// touch's real start is still a click, not a button held from before.
+    func testAClickAfterAStaleFirstFrameIsNoTap() {
+        var frames = still([(0.5, 0.5)], pressed: true)
+        frames[0].pressed = false
+        for i in 1..<frames.count { frames[i].timestamp += GestureArbiter.staleFirstFrameGap + 1 }
+        let a = arbiter([tap1])
+        XCTAssertEqual(run(a, frames), [])
+        XCTAssertEqual(misses(a), [.tapClicked])
+        // Held before the stale frame too: still not this touch's click.
+        frames[0].pressed = true
+        XCTAssertEqual(run(arbiter([tap1]), frames), [tap1])
+    }
+
     func testAPalmIsNoTap() {
         let maxSize = settings.taps.smallTapMaxContactSize
         XCTAssertEqual(run(arbiter([tap1]), still([(0.5, 0.2)], size: maxSize + 0.5)), [])

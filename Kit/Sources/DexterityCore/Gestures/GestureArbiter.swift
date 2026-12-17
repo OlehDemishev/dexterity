@@ -241,6 +241,7 @@ public final class GestureArbiter {
                 }
             } else if !sessionDecided, let first = onlyFrame, isStale(first, before: frame) {
                 recognizers.forEach { $0.begin(at: frame) } // rule 5
+                for case let tap as TapRecognizer in recognizers { tap.restarted(after: first) }
                 // The touch begins now, not at its stale first frame: is it still in time to be the second tap?
                 if waiting?.contested == true {
                     waiting?.contested = false

@@ -161,6 +161,13 @@ public final class TapRecognizer: GestureRecognizer {
         if isSmall { checkSmall(frame) }
     }
 
+    /// The arbiter began this touch again because its first frame was stale (rule 5). Whether a button was
+    /// down before the touch is what that first frame showed: a button that went down since is a click of
+    /// these fingers, however long ago the stale frame was.
+    func restarted(after first: TouchFrame) {
+        if first.pressed != true { buttonHeldFromBefore = false }
+    }
+
     /// The landing position (normalized, as the device reports it): the tracker restarts its start centroid
     /// whenever more fingers land, so once all N are down it holds the centroid of the first frame with N.
     public var landing: (x: Double, y: Double) { tracker.startCentroid }
