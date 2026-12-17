@@ -51,7 +51,12 @@ for it; it is kept for whoever improves them.
 
 ## Adding recordings
 
-Record with "Record touches" in the Dexterity menu (README: "How to record a gesture for a bug report").
+Record with "Record touches" in the Dexterity menu (README: "How to record a gesture for a bug report"),
+or in the Touch Visualizer window (#54), which names the file after the gesture (`edge-left-up`,
+`scroll-near-edge`, `tap-at-edge`, …; `TouchRecordingLabel.suggestions`) and shows what each touch was
+recognized as while you record. For noise near the edges (pointing, scrolling, resting, tapping, clicking),
+turn Pause on first. Every fixture is also replayed through the visualizer's check
+(`TouchDiagnosticsTests.testTheCheckAgreesWithEveryFixture`).
 Then split the recording into sessions and write the ones you want here:
 
 ```bash

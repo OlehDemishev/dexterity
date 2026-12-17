@@ -154,6 +154,21 @@ very long report is shortened to fit the link. **Don't Send** closes the window.
 
 You can also [open an issue](https://github.com/OlehDemishev/dexterity/issues) directly.
 
+### Why didn't my gesture work? The Touch Visualizer
+
+Choose **Touch Visualizer…** in the Dexterity menu (or **Open Touch Visualizer…** in Settings → Gestures).
+The window draws your trackpad at its real proportions with your fingers on it, the lines of the tap zones
+(upper and lower part, quarters) and the strips along the edges where an edge slide starts. After each
+touch it says in plain words what Dexterity recognized and what came of it: the rule ran, no rule uses the
+gesture, the rule is off or waits for your approval, it only works in other apps, the app in front is
+excluded, or Dexterity is paused. If nothing was recognized, it says why: the fingers moved too far for a
+tap, not far enough for a swipe, the last finger came too late, the finger started outside the edge strip,
+and so on. It reads the trackpad only while the window is open and keeps nothing after you close it.
+
+You can record touches there too: type a name (or pick one of the suggestions, such as `edge-left-up`),
+press **Start recording**, repeat the gesture, press **Stop recording**. The file is named after it, and
+**Show in Finder** shows it.
+
 ### How to record a gesture for a bug report
 
 If a gesture is not recognized, or fires when it should not, a touch recording shows exactly what the
@@ -164,7 +179,8 @@ trackpad reported.
    the clicks on the menu (here and in step 4) are recorded too, which is fine: just say so in the report.
 3. Repeat the gesture several times, the way you normally make it.
 4. Choose **Stop recording**. The file is saved in
-   `~/Library/Application Support/Dexterity/recordings/` as `<date and time>.dexterity-touches.jsonl`.
+   `~/Library/Application Support/Dexterity/recordings/` as `<date and time>.dexterity-touches.jsonl`
+   (with the name you gave, if you recorded from the Touch Visualizer).
 5. Choose **Report a Problem…**, turn on **Attach a touch recording**, open the issue and drag the file
    into it (**Show in Finder** helps). If GitHub refuses the file, compress it in Finder and drag the zip.
    Turn Pause off again.
