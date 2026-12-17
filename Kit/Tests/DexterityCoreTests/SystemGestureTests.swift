@@ -110,6 +110,23 @@ final class SystemGestureMapTests: XCTestCase {
                        swipes(.threeFingerDrag, 3, SwipeDirection.allCases))
     }
 
+    func testThreeFingerDragTurnsOffTheDefaultThreeFingerSwipes() {
+        // Nothing stored about the three-finger swipes: their defaults must not add warnings.
+        let uses = SystemGestureMap.uses(TrackpadPreferences(builtIn: ["TrackpadThreeFingerDrag": .number(1)]))
+        for direction in SwipeDirection.allCases {
+            XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadSwipe(fingers: 3, direction: direction), in: uses),
+                           [.threeFingerDrag])
+        }
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadSwipe(fingers: 4, direction: .up), in: uses), [.missionControl])
+    }
+
+    func testOnlyThreeFingerDragIsInAccessibilitySettings() {
+        for gesture in SystemGesture.allCases {
+            XCTAssertEqual(gesture.settingsPane, gesture == .threeFingerDrag ? .accessibility : .trackpad)
+            XCTAssertNotNil(URL(string: gesture.settingsPane.urlString))
+        }
+    }
+
     // MARK: - Unknown values
 
     func testUnknownValuesNeverWarn() {
@@ -215,7 +232,7 @@ final class SystemGestureWarningTests: XCTestCase {
         let warnings = RuleWarnings.check(draft(.trackpadSwipe(fingers: 3, direction: .up)), against: [],
                                           systemGestures: missionControl)
         XCTAssertEqual(warnings, [.systemGesture(.missionControl)])
-        XCTAssertTrue(warnings[0].opensTrackpadSettings)
+        XCTAssertEqual(warnings[0].settingsPane, .trackpad)
         XCTAssertEqual(warnings[0].message,
                        "macOS uses this gesture for Mission Control. Both will happen: Mission Control opens, and this rule runs.")
     }
@@ -238,6 +255,6 @@ final class SystemGestureWarningTests: XCTestCase {
 
     func testWithoutSystemGesturesNothingChanges() {
         XCTAssertEqual(RuleWarnings.check(draft(.trackpadSwipe(fingers: 3, direction: .up)), against: []), [])
-        XCTAssertFalse(RuleWarning.plainKey.opensTrackpadSettings)
+        XCTAssertNil(RuleWarning.plainKey.settingsPane)
     }
 }

@@ -27,7 +27,12 @@ struct SystemPreferencesReader: SystemPreferencesReading {
         CFPreferencesAppSynchronize(app)
         var result: [String: PreferenceValue] = [:]
         for key in keys {
-            guard let value = CFPreferencesCopyAppValue(key as CFString, app) else { continue }
+            // Not CFPreferencesCopyAppValue: that also looks in the global domain, so one key set there would
+            // make a trackpad that was never set up look set up.
+            let user = kCFPreferencesCurrentUser
+            guard let value = CFPreferencesCopyValue(key as CFString, app, user, kCFPreferencesCurrentHost)
+                ?? CFPreferencesCopyValue(key as CFString, app, user, kCFPreferencesAnyHost)
+            else { continue }
             result[key] = Self.convert(value)
         }
         return result.isEmpty ? nil : result
@@ -45,7 +50,7 @@ struct SystemPreferencesReader: SystemPreferencesReading {
             return .number(Int(double))
         }
         if type == CFStringGetTypeID(), let string = value as? String,
-           let number = Int(string.trimmingCharacters(in: .whitespaces)) {
+           let number = Int(string.trimmingCharacters(in: .whitespacesAndNewlines)) {
             return .number(number)
         }
         return .other

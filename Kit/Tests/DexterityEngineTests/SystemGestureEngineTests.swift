@@ -66,13 +66,19 @@ final class SystemGestureEngineTests: XCTestCase {
     }
 }
 
-/// The live reader's conversion of preference values. No real domain is read.
+/// The live reader. No trackpad or Dock domain of the real Mac is read.
 final class SystemPreferencesReaderTests: XCTestCase {
     func testConvertsNumbersBooleansAndNumericStrings() {
         XCTAssertEqual(SystemPreferencesReader.convert(NSNumber(value: 2)), .number(2))
         XCTAssertEqual(SystemPreferencesReader.convert(kCFBooleanTrue), .number(1))
         XCTAssertEqual(SystemPreferencesReader.convert(kCFBooleanFalse), .number(0))
         XCTAssertEqual(SystemPreferencesReader.convert("3" as CFString), .number(3))
+    }
+
+    func testGlobalPreferencesDoNotLeakIntoADomain() {
+        // Every Mac has AppleLanguages in the global domain; this made-up domain has nothing.
+        XCTAssertNotNil(CFPreferencesCopyAppValue("AppleLanguages" as CFString, "com.example.dexterity.none" as CFString))
+        XCTAssertNil(SystemPreferencesReader().values(domain: "com.example.dexterity.none", keys: ["AppleLanguages"]))
     }
 
     func testAnythingElseIsUnknown() {

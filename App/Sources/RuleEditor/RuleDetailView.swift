@@ -138,10 +138,11 @@ private struct DraftMessages: View {
                             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                         }
                         .accessibilityLabel("Warning: \(warning.message)")
-                        if warning.opensTrackpadSettings {
+                        if let pane = warning.settingsPane {
                             Spacer()
-                            Button("Trackpad Settings…") { editor.openTrackpadSettings() }
-                                .help("Open System Settings → Trackpad to turn the macOS gesture off")
+                            Button(pane.buttonTitle) { editor.openSystemSettings(pane) }
+                                .fixedSize()
+                                .help(pane.help)
                         }
                     }
                 }

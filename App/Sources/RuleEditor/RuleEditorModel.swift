@@ -90,9 +90,9 @@ final class RuleEditorModel: ObservableObject {
         }
     }
 
-    /// Opens System Settings → Trackpad. We never change the settings ourselves.
-    func openTrackpadSettings() {
-        guard let url = URL(string: "x-apple.systempreferences:com.apple.Trackpad-Settings.extension") else { return }
+    /// Opens System Settings. We never change the settings ourselves.
+    func openSystemSettings(_ pane: SystemSettingsPane) {
+        guard let url = URL(string: pane.urlString) else { return }
         NSWorkspace.shared.open(url)
     }
 

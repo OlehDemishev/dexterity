@@ -12,10 +12,10 @@ public enum RuleWarning: Hashable, Sendable {
     /// macOS uses the same gesture (#7). We cannot stop it, so both happen.
     case systemGesture(SystemGesture)
 
-    /// Whether the editor should offer to open Trackpad settings next to this warning.
-    public var opensTrackpadSettings: Bool {
-        if case .systemGesture = self { return true }
-        return false
+    /// The System Settings pane the editor should offer to open next to this warning.
+    public var settingsPane: SystemSettingsPane? {
+        if case .systemGesture(let gesture) = self { return gesture.settingsPane }
+        return nil
     }
 
     public var message: String {

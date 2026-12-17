@@ -52,11 +52,14 @@ import Foundation
 //
 // Rules of the mapping:
 // - A missing key means the macOS default above.
+// - Three-finger drag takes the three-finger swipes over, so with it on, a missing three-finger swipe key
+//   means off. A swipe key that is stored still counts.
 // - A value we do not know (another number, a string) means "no gesture": never a crash, never a guess.
 // - A trackpad domain with none of our keys is a trackpad never set up on this Mac and is skipped. If
 //   both are like that, the defaults apply once.
 // - Two trackpad domains: we cannot tell which device uses which, so a gesture counts if either domain
-//   turns it on. macOS usually writes the same values to both.
+//   turns it on. macOS usually writes the same values to both. If it ever updates only one, a warning may
+//   stay after the gesture is turned off.
 
 /// One preference value as read from `defaults`.
 public enum PreferenceValue: Hashable, Sendable {
@@ -115,6 +118,11 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
         }
     }
 
+    /// Three-finger drag lives in Accessibility, every other gesture in Trackpad settings.
+    public var settingsPane: SystemSettingsPane {
+        self == .threeFingerDrag ? .accessibility : .trackpad
+    }
+
     /// What macOS does on the gesture, as a clause: "Mission Control opens".
     public var effect: String {
         switch self {
@@ -122,12 +130,40 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
         case .appExpose: return "App Exposé shows the app's windows"
         case .switchSpaces: return "macOS moves to the next desktop or full-screen app"
         case .pageSwipe: return "apps like Safari go back or forward a page"
-        case .apps: return "the Apps screen opens"
+        case .apps: return "Apps (Launchpad) opens"
         case .showDesktop: return "windows move aside to show the desktop"
         case .lookUp: return "macOS looks up the word under the pointer"
         case .threeFingerDrag: return "the pointer moves and may drag what is under it"
         case .secondaryClick: return "macOS right-clicks"
         case .zoom: return "the app under the pointer zooms"
+        }
+    }
+}
+
+/// The System Settings pane where a gesture can be turned off.
+public enum SystemSettingsPane: Hashable, Sendable {
+    case trackpad
+    case accessibility
+
+    public var buttonTitle: String {
+        switch self {
+        case .trackpad: return "Trackpad Settings…"
+        case .accessibility: return "Accessibility Settings…"
+        }
+    }
+
+    /// Where to look, for the button's tooltip.
+    public var help: String {
+        switch self {
+        case .trackpad: return "Open System Settings → Trackpad to turn the macOS gesture off"
+        case .accessibility: return "Open System Settings → Accessibility, then Pointer Control → Trackpad Options"
+        }
+    }
+
+    public var urlString: String {
+        switch self {
+        case .trackpad: return "x-apple.systempreferences:com.apple.Trackpad-Settings.extension"
+        case .accessibility: return "x-apple.systempreferences:com.apple.Accessibility-Settings.extension"
         }
     }
 }
@@ -190,7 +226,12 @@ public enum SystemGestureMap {
         let dock = Values(stored: preferences.dock, defaults: dockDefaults)
         var all = Set<SystemGestureUse>()
         for domain in domains {
-            all.formUnion(uses(trackpad: Values(stored: domain, defaults: trackpadDefaults), dock: dock))
+            var defaults = trackpadDefaults
+            if domain[Key.threeDrag] == .number(1) {
+                defaults[Key.threeVert] = 0
+                defaults[Key.threeHoriz] = 0
+            }
+            all.formUnion(uses(trackpad: Values(stored: domain, defaults: defaults), dock: dock))
         }
         return all.sorted { a, b in
             (a.gesture.rawValue, a.trigger.title) < (b.gesture.rawValue, b.trigger.title)
