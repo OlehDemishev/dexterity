@@ -5,12 +5,11 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #23 Window snapping: Accessibility calls off the main thread
 - #7 System gesture conflicts
 
 **Next:**
 - #9 Sparkle, #10 Crash reports
-- Rule editor: list the rules that could not be read
+- #26 Rule editor: list the rules that could not be read
 - #4 Touch fixtures from real fingers (needs about 15 minutes of Oleh)
 
 **Needs Oleh:**
@@ -18,6 +17,14 @@
 - #8: check launch at login on the first beta build (steps in PR #14)
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Window snapping off the main thread (branch `issue/23-snap-off-main`)
+
+Done: snapping reads the displays on main and makes its Accessibility calls on the actions queue with a 1 s timeout,
+so a hung app can no longer freeze Dexterity. Its own windows move with AppKit. The geometry is now pure functions.
+Checked: `./scripts/check.sh`, 3 test runs in a row, 12 new geometry tests (second display left, right and above);
+Gemini cross-review + orchestrator review; CI on PR #27.
+Left: not tried with real windows yet, nor on a second display.
 
 ## 2026-12-17 — Unreadable rules are skipped and kept (branch `issue/21-unknown-rules`)
 
