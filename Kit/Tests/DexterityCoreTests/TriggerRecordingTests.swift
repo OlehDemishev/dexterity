@@ -40,8 +40,11 @@ final class TriggerRecordingTests: XCTestCase {
                 expected.insert(.trackpadSwipe(fingers: n, direction: direction))
             }
         }
+        // Edge slides (#65): a fresh touch on an edge that slides along it is deliberate, not a click.
+        expected.insert(.trackpadEdgeSlide(edge: .left))
+        expected.insert(.trackpadEdgeSlide(edge: .right))
         XCTAssertEqual(recordable, expected)
-        XCTAssertEqual(recordable.count, 4 + 8 + 12)
+        XCTAssertEqual(recordable.count, 4 + 8 + 12 + 2)
         XCTAssertFalse(recordable.contains(.trackpadTap(fingers: 1)), "a click")
         for direction in SwipeDirection.allCases {
             XCTAssertFalse(recordable.contains(.trackpadSwipe(fingers: 2, direction: direction)), "a scroll")

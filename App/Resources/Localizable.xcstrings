@@ -3576,6 +3576,47 @@
         }
       }
     },
+    "Edge sliders" : {
+      "comment" : "Section in Settings → Gestures: one finger slides along the left or right edge of the trackpad to change brightness or volume.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regler am Rand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controles en los bordes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curseurs sur les bords"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suwaki na krawędziach"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ползунки по краям"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повзунки на краях"
+          }
+        }
+      }
+    },
     "Enabled" : {
       "comment" : "Switch: the rule is on.",
       "localizations" : {
@@ -4724,6 +4765,47 @@
         }
       }
     },
+    "Left edge" : {
+      "comment" : "Settings → Gestures → Edge sliders: the row of the trackpad's left edge.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linker Rand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borde izquierdo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bord gauche"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewa krawędź"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левый край"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лівий край"
+          }
+        }
+      }
+    },
     "Let this rule run as shown" : {
       "comment" : "Tooltip of the Approve button.",
       "localizations" : {
@@ -4761,6 +4843,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дозволити цьому правилу працювати в показаному вигляді"
+          }
+        }
+      }
+    },
+    "Level" : {
+      "comment" : "Hidden label of the level picker of an Adjust level action (brightness or volume).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stufe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poziom"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уровень"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рівень"
           }
         }
       }
@@ -5663,6 +5786,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нічого не надіслано. «Відкрити звернення на GitHub…» відкриває у браузері нове публічне звернення з текстом нижче. Його може прочитати будь-хто. Там його ще можна змінити, і нічого не буде опубліковано, доки ви не натиснете «Submit» на GitHub."
+          }
+        }
+      }
+    },
+    "Off" : {
+      "comment" : "Settings → Gestures → Edge sliders: no rule for this edge is on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выкл."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимк."
           }
         }
       }
@@ -6610,6 +6774,47 @@
         }
       }
     },
+    "Put one finger on the very edge of the trackpad and slide it up or down. Turn the edges on, or choose what they change, in the Rules window." : {
+      "comment" : "Settings → Gestures → Edge sliders: how to use them. “Rules” is the window's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Finger direkt auf den Rand des Trackpads legen und nach oben oder unten streichen. Die Ränder im Fenster „Regeln“ einschalten oder wählen, was sie ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner un dedo justo en el borde del trackpad y deslizarlo hacia arriba o hacia abajo. Activar los bordes, o elegir qué cambian, en la ventana Reglas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posez un doigt tout au bord du trackpad et faites-le glisser vers le haut ou le bas. Activez les bords, ou choisissez ce qu’ils règlent, dans la fenêtre Règles."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połóż palec na samej krawędzi gładzika i przesuń go w górę lub w dół. Krawędzie włączysz i wybierzesz, co zmieniają, w oknie Reguły."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положите палец на самый край трекпада и проведите вверх или вниз. Включить края и выбрать, что они меняют, можно в окне «Правила»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покладіть палець на самий край трекпеда й проведіть угору чи вниз. Увімкнути краї й вибрати, що вони змінюють, можна у вікні «Правила»."
+          }
+        }
+      }
+    },
     "Quit" : {
       "comment" : "Button in the menu: quits Dexterity. Use the macOS term.",
       "localizations" : {
@@ -7400,6 +7605,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переглянути…"
+          }
+        }
+      }
+    },
+    "Right edge" : {
+      "comment" : "Settings → Gestures → Edge sliders: the row of the trackpad's right edge.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechter Rand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borde derecho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bord droit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawa krawędź"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правый край"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правий край"
           }
         }
       }
@@ -9655,6 +9901,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Діє в"
+          }
+        }
+      }
+    },
+    "Works on this Mac." : {
+      "comment" : "Settings → Gestures → Edge sliders: macOS can change this level here.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktioniert auf diesem Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona en este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionne sur ce Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa na tym Macu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает на этом Mac."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Працює на цьому Mac."
           }
         }
       }

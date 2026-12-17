@@ -14,7 +14,7 @@ extension Action {
         case .openURL:
             return executesCode
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .openApp, .snapWindow, .system, .showHUD, .delay:
+             .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel:
             return false
         }
     }
@@ -128,6 +128,8 @@ private struct CanonicalWriter {
             atom("trackpadPinch"); number(fingers); atom(direction.rawValue)
         case .keyboardShortcut(let combo):
             atom("keyboardShortcut"); self.combo(combo)
+        case .trackpadEdgeSlide(let edge):
+            atom("trackpadEdgeSlide"); atom(edge.rawValue)
         }
     }
 
@@ -147,6 +149,7 @@ private struct CanonicalWriter {
         case .system(let command): atom("system"); atom(command.rawValue)
         case .showHUD(let text): atom("showHUD"); atom(text)
         case .delay(let seconds): atom("delay"); number(seconds)
+        case .adjustLevel(let level): atom("adjustLevel"); atom(level.rawValue)
         }
     }
 }

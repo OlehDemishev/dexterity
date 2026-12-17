@@ -7,12 +7,16 @@ public enum RecognizerState: Equatable, Sendable {
     case possible
     /// Recognized; `trigger` is what fired.
     case recognized(Trigger)
-    /// Cannot match this session any more.
+    /// A continuous gesture is under way (ADR-0036); `ContinuousGestureRecognizer.progress` follows it.
+    /// It ends by going to `failed` (lift, a second finger) or when the arbiter ends the session.
+    case began(Trigger)
+    /// Cannot match this session any more; for a continuous gesture that had begun: it is over.
     case failed
 }
 
 /// A gesture recognizer. Implementations must be cheap: `update` runs ~100 times a second per device.
-/// TODO (step 2): continuous gestures (began/changed/ended) for "move window while dragging" and friends.
+/// Discrete ones go possible → recognized or failed; continuous ones possible → began → failed
+/// (`ContinuousGestureRecognizer`, ADR-0036).
 public protocol GestureRecognizer: AnyObject {
     /// Stable id, e.g. "tap.4". Used for arbitration rules and in logs.
     var id: String { get }
@@ -23,6 +27,16 @@ public protocol GestureRecognizer: AnyObject {
     func update(with frame: TouchFrame)
     /// All fingers lifted. Discrete gestures that wait for the lift (tap) decide here.
     func end(at timestamp: Double)
+}
+
+/// A recognizer whose gesture acts while it goes on (ADR-0036): possible → began → failed (over).
+public protocol ContinuousGestureRecognizer: GestureRecognizer {
+    /// Travel since the start, in units of a level's whole range (1 = from 0 % to 100 %); positive is
+    /// more (up). 0 at the start; read while the state is `began`.
+    var progress: Double { get }
+    /// The arbiter's `shouldBegin` said no (no rule applies, another slide runs): fail for this session,
+    /// so the touch goes on as if this recognizer had not been armed.
+    func refuse()
 }
 
 /// Shared bookkeeping: how many fingers at most, and movement measured while that many were down.

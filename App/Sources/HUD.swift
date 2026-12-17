@@ -1,25 +1,52 @@
 import AppKit
+import DexterityCore
 import SwiftUI
 
-/// A short on-screen hint at the bottom of the screen: which rule fired.
+/// A short on-screen hint at the bottom of the screen: which rule fired, or the level an edge slide
+/// changes (#65).
 enum HUD {
     private static var panel: NSPanel?
     private static var hideWork: DispatchWorkItem?
     /// Counts shows, so the end of an old fade-out never hides a newer text.
     private static var generation = 0
+    /// The level indicator on screen, updated in place while a slide goes on: no new view, no new
+    /// size, no flicker. nil while the panel shows text.
+    private static var levelHost: NSHostingView<LevelHUDView>?
+    /// What decides the level indicator's size: which level, and a bar or a sentence.
+    private static var levelLayout: String?
 
     static func show(_ text: String) {
+        levelHost = nil
+        levelLayout = nil
+        present(NSHostingView(rootView: HUDView(text: text)))
+    }
+
+    /// Shows or updates the level indicator. Called for every change of a slide, coalesced to the newest.
+    static func showLevel(_ indicator: LevelIndicator) {
+        let layout = "\(indicator.level.rawValue)-\(indicator.unavailable?.rawValue ?? "bar")"
+        if let host = levelHost, layout == levelLayout, let panel, panel.isVisible {
+            host.rootView = LevelHUDView(indicator: indicator)
+            keepShowing(panel)
+            return
+        }
+        let host = NSHostingView(rootView: LevelHUDView(indicator: indicator))
+        levelHost = host
+        levelLayout = layout
+        present(host)
+    }
+
+    private static func present(_ host: NSView) {
         let panel = self.panel ?? makePanel()
         self.panel = panel
 
-        let host = NSHostingView(rootView: HUDView(text: text))
         // Measure before clearing sizingOptions below; whole points, so the text is never cut off.
         let fitting = host.fittingSize
         let size = NSSize(width: ceil(fitting.width), height: ceil(fitting.height))
         // Never make the hosting view the panel's contentView: SwiftUI then manages the window's size
         // during layout, and AppKit throws ("needs another Update Constraints in Window pass", #17).
         // The panel is sized here by hand, so the hosting view must not add size constraints either.
-        host.sizingOptions = []
+        if let host = host as? NSHostingView<HUDView> { host.sizingOptions = [] }
+        if let host = host as? NSHostingView<LevelHUDView> { host.sizingOptions = [] }
         host.frame = NSRect(origin: .zero, size: size)
         let container = NSView(frame: host.frame)
         container.addSubview(makeCapsule(around: host))
@@ -30,6 +57,12 @@ enum HUD {
             let visible = screen.visibleFrame
             panel.setFrameOrigin(NSPoint(x: visible.midX - size.width / 2, y: visible.minY + 120))
         }
+        panel.orderFrontRegardless()
+        keepShowing(panel)
+    }
+
+    /// Fully visible now, and fades out 0.9 s after the last call.
+    private static func keepShowing(_ panel: NSPanel) {
         generation += 1
         let shown = generation
         // Through the animator, to replace a fade-out that may still be running.
@@ -37,7 +70,6 @@ enum HUD {
             context.duration = 0
             panel.animator().alphaValue = 1
         }
-        panel.orderFrontRegardless()
 
         hideWork?.cancel()
         let work = DispatchWorkItem {
@@ -45,7 +77,11 @@ enum HUD {
                 context.duration = 0.25
                 panel.animator().alphaValue = 0
             }, completionHandler: {
-                if shown == generation { panel.orderOut(nil) }
+                if shown == generation {
+                    panel.orderOut(nil)
+                    levelHost = nil
+                    levelLayout = nil
+                }
             })
         }
         hideWork = work
@@ -107,5 +143,57 @@ private struct HUDView: View {
             .font(.system(size: 15, weight: .semibold))
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
+    }
+}
+
+/// The level indicator (#65): the level's symbol and a bar, or one sentence when macOS cannot change it.
+/// One element for VoiceOver: the level's name and its value, as the HUD's text is today.
+struct LevelHUDView: View {
+    let indicator: LevelIndicator
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: indicator.symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .frame(width: 24)
+            if let value = indicator.value {
+                LevelBar(value: value, dimmed: indicator.muted)
+                    .frame(width: 180, height: 6)
+                // As wide as 100 %, whatever the font: the panel keeps its first size during a slide.
+                Text(Loc.percent(100))
+                    .hidden()
+                    .overlay(alignment: .trailing) { Text(Loc.percent(indicator.percent ?? 0)).fixedSize() }
+                    .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                    .frame(minWidth: 44, alignment: .trailing)
+            } else if let unavailable = indicator.unavailable {
+                Text(unavailable.message)
+                    .font(.system(size: 15, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 340, alignment: .leading)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(indicator.level.title)
+        .accessibilityValue(indicator.accessibilityValue)
+    }
+}
+
+/// A plain bar, drawn without animation so it follows the finger frame by frame.
+private struct LevelBar: View {
+    let value: Double
+    let dimmed: Bool
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.primary.opacity(0.2))
+                Capsule()
+                    .fill(.primary.opacity(dimmed ? 0.4 : 1))
+                    .frame(width: max(0, min(1, value)) * proxy.size.width)
+            }
+        }
+        .transaction { $0.animation = nil }
     }
 }

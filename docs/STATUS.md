@@ -5,13 +5,14 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #65: edge sliders, brightness on the left edge of the trackpad and volume on the right
+- #54: touch visualizer, a window that draws the fingers live and says what was recognized
 
 **Next:**
-- #54 touch visualizer, #55 taps with 1–5 fingers, then the rest of `docs/plan/step-2.md`
+- #55 taps with 1–5 fingers, #56 clicks, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
+- #65: try brightness on the left edge on the MacBook Air (its own display); record edge movements for tests
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
@@ -19,6 +20,17 @@
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Edge sliders for brightness and volume (#65, branch `feat/edge-sliders`)
+
+Done: one finger that lands on the very edge of the trackpad and slides changes a system level while it moves: left edge
+brightness, right edge volume. The first continuous gesture (ADR-0036, accepted by Oleh). Off by default; existing rules files are
+not changed. The pointer stays still during a slide and is freed on every way out, also by itself after a crash.
+Checked: check.sh, CI, Gemini's review twice. Oleh on the Mac mini with the Magic Trackpad: volume follows the finger. The first way
+to hold the pointer failed with another app in front (it moved 474 and 722 pt); the new one was measured at 1 pt and confirmed by
+Oleh. The edge strip was too narrow: 12 mm instead of 8.
+Left: brightness on a real MacBook; recordings of edge slides and of touches near the edge that must not start one, to tune the
+thresholds; displays and sound outputs macOS cannot control (the LG monitor) are left alone.
 
 ## 2026-12-17 — Trackpads that connect and disconnect (#53, branch `feat/touch-devices`)
 

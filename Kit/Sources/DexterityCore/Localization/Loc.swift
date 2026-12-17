@@ -145,6 +145,11 @@ public enum Loc {
         value.formatted(.number.locale(locale))
     }
 
+    /// A whole percentage as the language writes it: "40%" in English, "40 %" in German and French.
+    public static func percent(_ value: Int) -> String {
+        (Double(value) / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+    }
+
     /// "A, B and C" in the app's language: "A, B und C" in German, never the system's conjunction.
     public static func list(_ items: [String]) -> String {
         items.formatted(.list(type: .and).locale(locale))

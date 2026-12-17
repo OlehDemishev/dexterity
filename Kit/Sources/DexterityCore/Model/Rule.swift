@@ -59,6 +59,21 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         actions.contains(where: \.executesCode)
     }
 
+    /// A continuous trigger with exactly one continuous action, or a discrete trigger with only discrete
+    /// actions (ADR-0036). A rule that mixes them is refused by the editor and never runs.
+    public var isWellFormed: Bool {
+        if trigger.isContinuous {
+            return actions.count == 1 && actions[0].isContinuous
+        }
+        return !actions.contains(where: \.isContinuous)
+    }
+
+    /// The level a well-formed continuous rule follows; nil for every other rule.
+    public var followedLevel: SystemLevel? {
+        guard trigger.isContinuous, isWellFormed, case .adjustLevel(let level) = actions[0] else { return nil }
+        return level
+    }
+
     public func applies(toBundleID bundleID: String?) -> Bool {
         if let only = onlyInApps, !only.isEmpty {
             guard let bundleID, only.contains(bundleID) else { return false }

@@ -37,6 +37,14 @@ struct EngineDependencies {
     /// so a test never reads or writes the real keychain; `live` uses the team's data protection keychain.
     /// Not used by the engine yet (#38, step 2).
     var ruleApprovals: RuleApprovalStoring = InMemoryRuleApprovalStore()
+    /// Brightness and volume for edge slides (#65). The default reads nothing and never writes, so a test
+    /// cannot change the Mac's levels; `live` uses DisplayServices and CoreAudio.
+    var levels: SystemLevelAccess = NoSystemLevels()
+    /// Holds the pointer during a slide. The default never touches it; `live` does.
+    var pointer: PointerHolding = NoPointerHold()
+    /// The slider's timeouts and clock (seconds, monotonic). Tests shorten or drive them.
+    var sliderTiming = LevelSlider.Timing()
+    var monotonicNow: () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
 
     static let live = EngineDependencies(
         makeModules: { [TrackpadModule(), KeyboardModule(), WindowsModule()] },
@@ -55,7 +63,9 @@ struct EngineDependencies {
         crashLogs: DiagnosticReportsReader(),
         systemInfo: { SystemInfo.current() },
         hidutil: SystemHIDUtil(),
-        ruleApprovals: KeychainRuleApprovalStore()
+        ruleApprovals: KeychainRuleApprovalStore(),
+        levels: LiveSystemLevels(),
+        pointer: WarpPointerHold()
     )
 }
 

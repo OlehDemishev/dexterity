@@ -114,6 +114,17 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
 
     // MARK: - Editing
 
+    /// Sets the trigger from the picker or a recording. An edge slide chosen for a rule without actions
+    /// gets the level that edge has by default (left brightness, right volume, ADR-0036), so the simple case
+    /// is one choice.
+    public mutating func setTrigger(_ newTrigger: Trigger?) {
+        trigger = newTrigger
+        if case .trackpadEdgeSlide(let edge)? = newTrigger, actions.isEmpty {
+            let level = SystemLevel.allCases.first { $0.defaultEdge == edge } ?? .volume
+            actions = [DraftAction(action: .adjustLevel(level: level))]
+        }
+    }
+
     public mutating func addApp(_ bundleID: String) {
         let id = bundleID.trimmed
         guard !id.isEmpty, !apps.contains(where: { $0.caseInsensitiveCompare(id) == .orderedSame }) else { return }
@@ -179,6 +190,13 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         if trigger == nil { list.append(.noTrigger) }
         if scope == .onlyIn && apps.isEmpty { list.append(.noApps) }
         if actions.isEmpty { list.append(.noActions) }
+        if let trigger {
+            if trigger.isContinuous, !actions.isEmpty, actions.count != 1 || !actions[0].action.isContinuous {
+                list.append(.continuousNeedsOneLevel)
+            } else if !trigger.isContinuous, actions.contains(where: { $0.action.isContinuous }) {
+                list.append(.levelNeedsContinuousTrigger)
+            }
+        }
         for (index, item) in actions.enumerated() {
             if let message = ActionCatalog.problem(in: item.action) {
                 list.append(.action(id: item.id, position: index + 1, message: message))
@@ -250,12 +268,18 @@ public enum DraftProblem: Hashable, Sendable {
     case noActions
     /// An action's parameter is missing or wrong. `position` counts from 1.
     case action(id: UUID, position: Int, message: String)
+    /// An edge slide with other actions than one level (ADR-0036).
+    case continuousNeedsOneLevel
+    /// A level action under a trigger that fires once.
+    case levelNeedsContinuousTrigger
 
     public var message: String {
         switch self {
         case .noTrigger: return Loc.string("Choose or record a trigger.", comment: "Why a rule cannot be saved.")
         case .noApps: return Loc.string("Choose at least one app, or choose Any app.", comment: "Why a rule cannot be saved. “Any app” is a choice of the Works in picker: use the same words.")
         case .noActions: return Loc.string("Add at least one action.", comment: "Why a rule cannot be saved.")
+        case .continuousNeedsOneLevel: return Loc.string("A slide along an edge needs exactly one action: Adjust level.", comment: "Why a rule cannot be saved. “Adjust level” is the name of the action: use the same words.")
+        case .levelNeedsContinuousTrigger: return Loc.string("Adjust level works only with a slide along an edge.", comment: "Why a rule cannot be saved. “Adjust level” is the name of the action: use the same words.")
         case .action(_, let position, let message):
             return Loc.format("Action %1$lld: %2$@.", position, message, comment: "Why a rule cannot be saved: a problem with one action. %1$lld is the action's number in the list, %2$@ the problem, e.g. “Enter a link to open”.")
         }

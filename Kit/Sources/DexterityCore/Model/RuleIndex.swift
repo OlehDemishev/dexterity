@@ -18,7 +18,8 @@ public final class RuleIndex: @unchecked Sendable {
         self.rules = rules
         self.excludedApps = Set(excludedApps)
         var map: [Trigger: [Rule]] = [:]
-        for rule in rules where rule.enabled {
+        // A rule that mixes continuous and discrete parts never runs (ADR-0036): left out, so it arms nothing.
+        for rule in rules where rule.enabled && rule.isWellFormed {
             map[rule.trigger, default: []].append(rule)
         }
         // App-specific rules win over global ones with the same trigger.

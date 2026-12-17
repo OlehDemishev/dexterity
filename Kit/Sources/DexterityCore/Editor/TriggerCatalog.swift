@@ -10,13 +10,14 @@ import Foundation
 /// not as separate list entries, so the list stays short.
 public enum TriggerCatalog {
     public enum Group: String, CaseIterable, Sendable {
-        case tap, swipe, pinch, keyboard
+        case tap, swipe, pinch, edge, keyboard
 
         public var title: String {
             switch self {
             case .tap: return Loc.string("Tap", comment: "Section of the trigger list: taps on the trackpad. A noun.")
             case .swipe: return Loc.string("Swipe", comment: "Section of the trigger list: swipes on the trackpad. A noun.")
             case .pinch: return Loc.string("Pinch", comment: "Section of the trigger list: pinches on the trackpad. A noun.")
+            case .edge: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
             case .keyboard: return Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.")
             }
         }
@@ -80,6 +81,11 @@ public enum TriggerCatalog {
                 : Loc.string("zoom in spread", comment: "Search words for a pinch out, separated by spaces. Not shown."))
         case .keyboardShortcut:
             keywords = [Loc.string("key shortcut combo", comment: "Search words for a key combo trigger, separated by spaces. Not shown.")]
+        case .trackpadEdgeSlide(let edge):
+            keywords.append(Loc.string("edge slider brightness volume sound display", comment: "Search words for the edge slides, separated by spaces. Not shown."))
+            keywords.append(edge == .left
+                ? Loc.string("left", comment: "Search word for swipes to the left. Not shown.")
+                : Loc.string("right", comment: "Search word for swipes to the right. Not shown."))
         default:
             break
         }
@@ -91,6 +97,7 @@ public enum TriggerCatalog {
         case .trackpadTap: return .tap
         case .trackpadSwipe: return .swipe
         case .trackpadPinch: return .pinch
+        case .trackpadEdgeSlide: return .edge
         case .keyboardShortcut: return .keyboard
         }
     }
@@ -111,6 +118,8 @@ public enum TriggerCatalog {
                 ? "arrow.down.right.and.arrow.up.left"
                 : "arrow.up.left.and.arrow.down.right"
         case .keyboardShortcut: return "keyboard"
+        case .trackpadEdgeSlide(let edge):
+            return edge == .left ? "rectangle.lefthalf.inset.filled" : "rectangle.righthalf.inset.filled"
         }
     }
 }

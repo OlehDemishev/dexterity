@@ -19,6 +19,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case delay
     case runShell
     case runAppleScript
+    case adjustLevel
 
     /// What the editor shows inline to edit the action.
     public enum Parameter: Hashable, Sendable {
@@ -32,6 +33,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case systemCommand
         case text
         case seconds
+        /// Brightness or volume (`SystemLevel`).
+        case level
     }
 
     public enum Category: String, CaseIterable, Sendable {
@@ -66,6 +69,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .delay: return Loc.string("Wait", comment: "Action: wait a number of seconds before the next action.")
         case .runShell: return Loc.string("Run shell command", comment: "Action: run a command in the shell (zsh).")
         case .runAppleScript: return Loc.string("Run AppleScript", comment: "Action: run an AppleScript. “AppleScript” is a name.")
+        case .adjustLevel: return Loc.string("Adjust level", comment: "Action: the display brightness or the volume follows a finger sliding along an edge of the trackpad. The level is chosen next to it.")
         }
     }
 
@@ -93,6 +97,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .delay: words = Loc.string("delay pause seconds", comment: "Search words for the Wait action, separated by spaces. Not shown.")
         case .runShell: words = Loc.string("terminal bash zsh script", comment: "Search words for the Run shell command action, separated by spaces. Not shown.")
         case .runAppleScript: words = Loc.string("script osascript", comment: "Search words for the Run AppleScript action, separated by spaces. Not shown.")
+        case .adjustLevel: words = Loc.string("brightness volume sound display slider edge", comment: "Search words for the Adjust level action, separated by spaces. Not shown.")
         }
         return words.split(separator: " ").map(String.init)
     }
@@ -114,6 +119,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .delay: return "timer"
         case .runShell: return "terminal"
         case .runAppleScript: return "applescript"
+        case .adjustLevel: return "slider.vertical.3"
         }
     }
 
@@ -122,7 +128,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
         case .closeFrontWindow, .minimizeFrontWindow, .snapWindow: return .windows
         case .sendShortcut: return .keyboard
-        case .openURL, .system: return .system
+        case .openURL, .system, .adjustLevel: return .system
         case .runShell, .runAppleScript: return .scripts
         case .showHUD, .delay: return .flow
         }
@@ -140,6 +146,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .delay: return .seconds
         case .runShell: return .shellCommand
         case .runAppleScript: return .appleScript
+        case .adjustLevel: return .level
         }
     }
 
@@ -164,6 +171,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .delay: return .delay(seconds: 0.5)
         case .runShell: return .runShell(command: "")
         case .runAppleScript: return .runAppleScript(source: "")
+        case .adjustLevel: return .adjustLevel(level: .brightness)
         }
     }
 }
@@ -235,6 +243,7 @@ extension Action {
         case .system: return .system
         case .showHUD: return .showHUD
         case .delay: return .delay
+        case .adjustLevel: return .adjustLevel
         }
     }
 
@@ -280,6 +289,16 @@ extension Action {
 
     public func withSnapPosition(_ position: SnapPosition) -> Action {
         if case .snapWindow = self { return .snapWindow(position: position) }
+        return self
+    }
+
+    public var systemLevel: SystemLevel? {
+        if case .adjustLevel(let value) = self { return value }
+        return nil
+    }
+
+    public func withSystemLevel(_ level: SystemLevel) -> Action {
+        if case .adjustLevel = self { return .adjustLevel(level: level) }
         return self
     }
 

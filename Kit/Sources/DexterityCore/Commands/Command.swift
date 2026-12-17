@@ -10,6 +10,9 @@ public enum Command: Codable, Hashable, Sendable {
     case listModules
     /// The macOS trackpad gestures that are on, with the triggers they use (#7). Read fresh every time.
     case listSystemGestures
+    /// Which system levels an edge slide can change on this Mac (#65): brightness of a built-in display,
+    /// volume of the current output. Read fresh every time; nothing is changed.
+    case listSystemLevels
 
     // Run
     case runRule(name: String)
@@ -61,7 +64,7 @@ public enum Command: Codable, Hashable, Sendable {
     public var risk: RiskLevel {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
-             .listWaitingRules:
+             .listWaitingRules, .listSystemLevels:
             return .read
         case .approveRules:
             // Lets rules run code or press keys.
@@ -92,6 +95,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .listRules: return "List rules"
         case .listModules: return "List modules"
         case .listSystemGestures: return "List macOS trackpad gestures"
+        case .listSystemLevels: return "Read which levels (brightness, volume) edge slides can change"
         case .runRule(let name): return "Run rule “\(name)”"
         case .runActions(let actions): return "Run: " + actions.map(\.title).joined(separator: ", ")
         case .upsertRule(let rule, _): return "Save rule: " + rule.sentence
@@ -299,6 +303,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case rules([Rule])
     case modules([ModuleInfo])
     case systemGestures([SystemGestureUse])
+    /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
+    case systemLevels([SystemLevelInfo])
     case recordingSaved(path: String)
     /// `getProblemReport`. `latestTouchRecording` is the file name only (never a path, which would name
     /// the user's home folder), for the window's "Show in Finder"; it is never part of the report.

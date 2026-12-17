@@ -581,6 +581,33 @@ final class TouchRecordingTests: XCTestCase {
         }
     }
 
+    /// Edge slides (#65) armed on top: every recording fires exactly what it fires today, alone and with
+    /// every 3-5 finger trigger, on its own devices and as an unknown device of each kind. None is an
+    /// edge slide, so with only the edges armed nothing fires.
+    func testFixtureRecordingsWithEdgeSlidesArmed() throws {
+        let settings = GestureSettings()
+        let edges = Set(TrackpadEdge.allCases.map { Trigger.trackpadEdgeSlide(edge: $0) })
+        for fixture in try fixtures() {
+            let expected = fixture.recording.header.expected
+            XCTAssertEqual(fixture.recording.replay(activeTriggers: edges.union(expected.map { [$0] } ?? []), settings: settings),
+                           fixture.expected, "\(fixture.name), expected trigger and the edges armed")
+            let broad = Self.broadTriggers(zonePrecision: Self.zonePrecision(of: expected)).union(edges)
+            XCTAssertEqual(fixture.recording.replay(activeTriggers: broad, settings: settings), fixture.expected,
+                           "\(fixture.name), every 3-5 finger trigger and the edges armed")
+            XCTAssertEqual(fixture.recording.replay(activeTriggers: edges, settings: settings), [],
+                           "\(fixture.name), only the edges armed")
+            // With a device's size (millimetres) instead of the normalized fallbacks.
+            for device in [TouchDevice(id: 1, kind: .magicTrackpad, width: 160, height: 115),
+                           TouchDevice(id: 1, kind: .builtInTrackpad, width: 120, height: 75)] {
+                var tagged = fixture.recording
+                tagged.header.devices = [device]
+                tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }
+                XCTAssertEqual(tagged.replay(activeTriggers: broad, settings: settings), fixture.expected,
+                               "\(fixture.name) as a \(device.kind), everything and the edges armed")
+            }
+        }
+    }
+
     /// Live input goes through one arbiter for hours: replay the fixtures of each kind one after
     /// another through ONE arbiter, each starting 0.5 s after the previous one lifted.
     func testFixturesOfOneKindInARow() throws {

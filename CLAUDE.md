@@ -65,7 +65,11 @@ Kit/                        Swift package
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording),
                             UnreadableRuleDisplay (JSON cap, selection that never jumps)
     Gestures/               TouchFrame (+ TouchDevice, finger size and phase), recognizers, GestureArbiter,
-                            TouchSessions (one arbiter per device), TouchRecording (ADR-0005, 0007, 0035)
+                            TouchSessions (one arbiter per device), TouchRecording (ADR-0005, 0007, 0035);
+                            EdgeSlide: settings in mm + the one continuous recognizer (began/changed/ended,
+                            asked once at the start, ADR-0036)
+    Levels/                 SystemLevels: LevelStep (clamped relative steps), LevelReading, LevelIndicator,
+                            why a level is unavailable (ADR-0036)
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
     Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
     Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
@@ -82,11 +86,14 @@ Kit/                        Swift package
     Input/                  MultitouchSource (hot-plug: settled refresh, FrameRouter) over a MultitouchBackend;
                             MultitouchFramework = dlopen + IOKit notifications (ADR-0035); KeyEventTap,
                             HIDRemapController (ADR-0008):
-                            hidutil off the main thread, a marker so a crash cannot leave remaps on (D5)
-    Actions/                ActionExecutor + handlers, WindowManager
+                            hidutil off the main thread, a marker so a crash cannot leave remaps on (D5);
+                            PointerHold: keeps the pointer still by repeated warps (ADR-0036)
+    Actions/                ActionExecutor + handlers, WindowManager; LevelSlider: one edge slide at a time,
+                            pointer held from start to end + watchdog, coalesced level writes (ADR-0036)
     System/                 login item, permissions, other apps' preferences, crash logs (read-only),
                             RuleApprovalStore: keychain (team group, data protection keychain) + in-memory
-                            default for tests; read on main only, at start and on every reload (ADR-0034)
+                            default for tests; read on main only, at start and on every reload (ADR-0034);
+                            SystemLevelAccess: CoreAudio volume, DisplayServices brightness (dlsym, optional)
   Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl, real fingers, replayed on every run
                             with the expected trigger and with every 3-5 finger trigger armed (ADR-0007)
   Tests/DexterityEngineTests/ engine + config store with fakes (EngineDependencies), temp folders only
@@ -97,6 +104,8 @@ the device's GestureArbiter → Trigger →
 `Engine.fire` → RuleIndex snapshot → `runIfApproved` (ApprovalGate snapshot) → ActionExecutor (actions
 queue) → handlers (AppKit on main). `runRule` from every transport goes through `runIfApproved` too: it is
 the one place a saved rule is run. Waiting rules are also left out of the index, so their keys pass through.
+Edge slides (ADR-0036): the arbiter asks `beginContinuous` once at the start → `runIfApproved(slideOn:)` →
+`LevelSlider.begin`; later frames go straight to `LevelSlider.changed` (levels queue), the end to `end`.
 
 ## Rules
 
@@ -158,6 +167,15 @@ the one place a saved rule is run. Waiting rules are also left out of the index,
   executor anywhere else, and never let a transport other than `ui` approve (`Command.isApproval`). On the
   input thread take the fingerprint from the index (`RuleIndex.fingerprint(of:)`), never `rule.fingerprint`.
   A waiting rule is read-only in the Rules window; saves send `basedOn` (`RuleEditorSession.madeFrom`).
+- Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
+  0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
+  A held pointer is the worst bug this app can have: hold and release only through
+  `LevelSlider` (pointer queue, watchdog that needs no frame). Every new way a
+  slide can stop (a module, a pause, a reload, sleep, quit) must call `slider.endAll()` and get a test in
+  `EdgeSliderEngineTests`. Tests use `FakePointer`/`FakeLevels`; the default `EngineDependencies` never
+  holds the pointer or writes a level, and no test or probe may change the Mac's real volume or brightness.
+- A continuous rule is exactly one `adjustLevel` on an edge trigger (`Rule.isWellFormed`); anything else is
+  never run. The executor skips `adjustLevel`, `runRule` refuses edge rules: a level only follows a finger.
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh
   refuses. The private key is in the Mac Mini Keychain only; never run `generate_keys` without the owner.
 - The skeleton was written without a compiler. Expect a first round of compile fixes (issue #1).

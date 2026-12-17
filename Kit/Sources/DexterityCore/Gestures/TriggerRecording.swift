@@ -38,6 +38,11 @@ public enum TriggerRecording {
                 triggers.insert(.trackpadSwipe(fingers: fingers, direction: direction))
             }
         }
+        // A fresh touch on an edge that slides along it (#65): deliberate, unlike a one-finger tap. Recorded
+        // when it begins; nothing follows it while recording.
+        for edge in TrackpadEdge.allCases {
+            triggers.insert(.trackpadEdgeSlide(edge: edge))
+        }
         return triggers
     }()
 }

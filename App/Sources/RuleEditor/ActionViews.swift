@@ -151,6 +151,16 @@ private struct ActionParameterInline: View {
                 .labelsHidden()
             Text("s").foregroundStyle(.secondary)
 
+        case .level:
+            Picker("Level", selection: Binding(
+                get: { action.systemLevel ?? .brightness },
+                set: { action = action.withSystemLevel($0) }
+            )) {
+                ForEach(SystemLevel.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
+
         case .url, .text, .shellCommand, .appleScript, .none:
             EmptyView()
         }

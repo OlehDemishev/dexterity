@@ -55,19 +55,47 @@ public final class ModuleContext {
     let hidRemaps: HIDRemapController
     private let fireHandler: (Trigger, Bool) -> Bool
     private let statusHandler: () -> Void
+    private let continuousHandler: ContinuousHandler
+
+    /// What the engine does with a continuous gesture (ADR-0036). Input thread.
+    struct ContinuousHandler {
+        var begin: (_ trigger: Trigger, _ device: Int?) -> Bool
+        var changed: (_ device: Int?, _ progress: Double) -> Void
+        var ended: (_ device: Int?) -> Void
+
+        static let none = ContinuousHandler(begin: { _, _ in false }, changed: { _, _ in }, ended: { _ in })
+    }
 
     init(
         inputThread: InputThread,
         settings: ModuleSettings,
         hidRemaps: HIDRemapController,
         fire: @escaping (Trigger, Bool) -> Bool,
+        continuous: ContinuousHandler = .none,
         statusChanged: @escaping () -> Void
     ) {
         self.inputThread = inputThread
         self.settings = settings
         self.hidRemaps = hidRemaps
         self.fireHandler = fire
+        self.continuousHandler = continuous
         self.statusHandler = statusChanged
+    }
+
+    /// A continuous gesture would begin on `device` (ADR-0036). True if a rule takes it: the engine then
+    /// follows it until `continuousEnded`. Input thread; must return fast.
+    public func beginContinuous(_ trigger: Trigger, device: Int?) -> Bool {
+        continuousHandler.begin(trigger, device)
+    }
+
+    /// A frame of the continuous gesture on `device`: its travel since the start. Input thread.
+    public func continuousChanged(device: Int?, progress: Double) {
+        continuousHandler.changed(device, progress)
+    }
+
+    /// The continuous gesture on `device` is over. Input thread.
+    public func continuousEnded(device: Int?) {
+        continuousHandler.ended(device)
     }
 
     /// Report a trigger. Returns true if a rule matched (so a key press can be swallowed).

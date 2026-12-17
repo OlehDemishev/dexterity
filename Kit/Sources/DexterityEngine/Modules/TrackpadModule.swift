@@ -42,15 +42,16 @@ final class TrackpadModule: TouchSourceModule {
         }
         // On main, from the source: before a new device's first frame, after a gone one left the router.
         source.onDevicesChanged = { [weak self] devices in
-            input.perform { sessions.setDevices(devices) }
+            // A gone device's slide ends here (ADR-0036).
+            input.perform { self?.deliver(sessions.setDevices(devices)) }
             self?.context?.statusChanged()
         }
         let triggers = armedTriggers
         let settings = gestureSettings
-        input.perform {
+        input.perform { [weak self] in
             // The lift that ended the last session may have been lost while the module was stopped.
-            sessions.reset()
-            sessions.configure(activeTriggers: triggers, settings: settings)
+            self?.deliver(sessions.reset())
+            self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
         }
         source.start()
         isRunning = true
@@ -63,6 +64,11 @@ final class TrackpadModule: TouchSourceModule {
         source.stop()
         source.onFrame = nil
         source.onDevicesChanged = nil
+        // A slide under way ends with the module (the engine also lets go of the pointer, ADR-0036).
+        if let input = context?.inputThread {
+            let sessions = self.sessions
+            input.perform { [weak self] in self?.deliver(sessions.reset()) }
+        }
         isRunning = false
         context?.statusChanged()
     }
@@ -93,8 +99,9 @@ final class TrackpadModule: TouchSourceModule {
         let triggers = armedTriggers
         let settings = gestureSettings
         let sessions = self.sessions
-        context?.inputThread.perform {
-            sessions.configure(activeTriggers: triggers, settings: settings)
+        context?.inputThread.perform { [weak self] in
+            // Rules changed mid-slide: the slide ends (ADR-0036).
+            self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
         }
     }
 
@@ -120,8 +127,31 @@ final class TrackpadModule: TouchSourceModule {
         // A late frame of a device that is gone is neither recorded nor recognized.
         guard let device = sessions.device(frame.device) else { return }
         recorder?.append(frame, device: device)
-        for trigger in sessions.process(frame) {
+        let context = self.context
+        let events = sessions.processEvents(frame) { trigger in
+            context?.beginContinuous(trigger, device: frame.device) ?? false
+        }
+        for event in events {
+            handle(event, device: frame.device)
+        }
+    }
+
+    private func deliver(_ events: [TouchSessions.DeviceEvent]) {
+        for (device, event) in events {
+            handle(event, device: device)
+        }
+    }
+
+    private func handle(_ event: GestureEvent, device: Int?) {
+        switch event {
+        case .fired(let trigger):
             context?.fire(trigger)
+        case .began:
+            break  // `beginContinuous` already took it
+        case .changed(_, let progress):
+            context?.continuousChanged(device: device, progress: progress)
+        case .ended:
+            context?.continuousEnded(device: device)
         }
     }
 }

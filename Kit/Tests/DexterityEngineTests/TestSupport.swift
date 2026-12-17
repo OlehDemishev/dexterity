@@ -209,7 +209,12 @@ final class EngineHarness {
         /// Used instead of the fake keyboard module, e.g. the real `KeyboardModule` with a fake tap.
         keyboardModule: DexterityModule? = nil,
         /// Rule approvals (ADR-0034). In memory, never the real keychain.
-        ruleApprovals: RuleApprovalStoring = InMemoryRuleApprovalStore()
+        ruleApprovals: RuleApprovalStoring = InMemoryRuleApprovalStore(),
+        /// Edge slides (#65): never the real levels or pointer.
+        levels: SystemLevelAccess = NoSystemLevels(),
+        pointer: PointerHolding = NoPointerHold(),
+        sliderTiming: LevelSlider.Timing = LevelSlider.Timing(),
+        monotonicNow: (() -> TimeInterval)? = nil
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -231,7 +236,11 @@ final class EngineHarness {
             systemPreferences: systemPreferences,
             hidutil: hidutil,
             bootSession: bootSession,
-            ruleApprovals: ruleApprovals
+            ruleApprovals: ruleApprovals,
+            levels: levels,
+            pointer: pointer,
+            sliderTiming: sliderTiming,
+            monotonicNow: monotonicNow ?? { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 
