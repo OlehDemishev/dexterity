@@ -159,6 +159,8 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 - **Private framework.** Dexterity reads the trackpad through MultitouchSupport, a part of macOS that
   Apple does not document. A macOS update can break gestures until Dexterity is updated. Keyboard
   shortcuts do not depend on it.
+- **Connecting a Magic Trackpad.** One connected while Dexterity runs is picked up only after the Mac wakes
+  from sleep or Dexterity restarts.
 - **Gesture tuning.** If taps or swipes are missed or fire too easily, adjust the thresholds in
   **Settings… → Gestures**. There is also an **Invert Y axis** switch in case up and down are swapped.
   The menu's **Last gesture** line shows what Dexterity recognized.
@@ -184,8 +186,6 @@ These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
 - Trackpad clicks, Force Click, corner and edge taps, rotate, drawn shapes; Magic Mouse gestures (not
   tested yet).
-- Magic Trackpads connected while Dexterity runs are picked up only after the Mac wakes from sleep or
-  Dexterity restarts.
 - Keyboard remaps in the app, Hyper key, tap-hold, layers, snippets.
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
