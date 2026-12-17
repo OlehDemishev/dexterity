@@ -6,8 +6,8 @@ import DexterityCore
 // The live `MultitouchBackend`: the private MultitouchSupport.framework, loaded with dlopen, and IOKit
 // notifications for devices that come and go (#53, ADR-0035).
 //
-// Only MTDeviceCreateList, MTRegisterContactFrameCallback and MTDeviceStart are required. Everything else
-// is looked up with dlsym and optional: a symbol missing after a macOS update costs a detail (the kind,
+// Required: MTDeviceCreateList, and MTRegisterContactFrameCallback, MTDeviceStart and their opposites (a
+// device that cannot be stopped must not be released). Everything else is looked up with dlsym and optional: a symbol missing after a macOS update costs a detail (the kind,
 // the size, hot-plug), never the touches.
 
 private typealias MTContactCallback = @convention(c) (
@@ -24,7 +24,6 @@ private typealias MTDeviceStartFn = @convention(c) (UnsafeMutableRawPointer?, In
 private typealias MTDeviceFn = @convention(c) (UnsafeMutableRawPointer?) -> Void
 private typealias MTDeviceBoolFn = @convention(c) (UnsafeMutableRawPointer?) -> Bool
 private typealias MTDeviceInt32Fn = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutablePointer<Int32>?) -> Int32
-private typealias MTDeviceUInt64Fn = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutablePointer<UInt64>?) -> Int32
 private typealias MTDeviceSizeFn = @convention(c) (
     UnsafeMutableRawPointer?, UnsafeMutablePointer<Int32>?, UnsafeMutablePointer<Int32>?
 ) -> Int32
@@ -81,7 +80,6 @@ final class MultitouchFramework: MultitouchBackend {
     private var stopDevice: MTDeviceFn?
     private var isBuiltIn: MTDeviceBoolFn?
     private var familyID: MTDeviceInt32Fn?
-    private var deviceID: MTDeviceUInt64Fn?
     private var surfaceSize: MTDeviceSizeFn?
     private var service: MTDeviceServiceFn?
 
@@ -98,15 +96,14 @@ final class MultitouchFramework: MultitouchBackend {
         createList = symbol("MTDeviceCreateList", MTDeviceCreateListFn.self)
         register = symbol("MTRegisterContactFrameCallback", MTRegisterCallbackFn.self)
         startDevice = symbol("MTDeviceStart", MTDeviceStartFn.self)
-        guard createList != nil, register != nil, startDevice != nil else {
+        unregister = symbol("MTUnregisterContactFrameCallback", MTRegisterCallbackFn.self)
+        stopDevice = symbol("MTDeviceStop", MTDeviceFn.self)
+        guard createList != nil, register != nil, startDevice != nil, unregister != nil, stopDevice != nil else {
             dexLog("Dexterity: MultitouchSupport functions not found")
             return false
         }
-        unregister = symbol("MTUnregisterContactFrameCallback", MTRegisterCallbackFn.self)
-        stopDevice = symbol("MTDeviceStop", MTDeviceFn.self)
         isBuiltIn = symbol("MTDeviceIsBuiltIn", MTDeviceBoolFn.self)
         familyID = symbol("MTDeviceGetFamilyID", MTDeviceInt32Fn.self)
-        deviceID = symbol("MTDeviceGetDeviceID", MTDeviceUInt64Fn.self)
         surfaceSize = symbol("MTDeviceGetSensorSurfaceDimensions", MTDeviceSizeFn.self)
         service = symbol("MTDeviceGetService", MTDeviceServiceFn.self)
         loaded = true
@@ -202,15 +199,13 @@ final class MultitouchFramework: MultitouchBackend {
     }
 
     /// The IORegistry entry id of the device's service: a reconnected device has a new one. Without it
-    /// MTDeviceGetDeviceID, which may stay the same across a reconnect; without both, the address, which
-    /// makes every refresh start the devices over (still correct, only not seamless).
+    /// the address, which makes every refresh start the devices over (still correct, only not seamless). Not
+    /// MTDeviceGetDeviceID: it may survive a quick reconnect, and the dead handle would be kept.
     private func key(of device: UnsafeMutableRawPointer, service: io_service_t) -> UInt64 {
         var entry: UInt64 = 0
         if service != 0, IORegistryEntryGetRegistryEntryID(service, &entry) == KERN_SUCCESS, entry != 0 {
             return entry
         }
-        var id: UInt64 = 0
-        if let deviceID, deviceID(device, &id) == 0, id != 0 { return id }
         return UInt64(UInt(bitPattern: device))
     }
 

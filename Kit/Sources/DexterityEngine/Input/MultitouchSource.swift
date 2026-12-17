@@ -100,7 +100,7 @@ final class MultitouchSource {
     /// change takes effect at the next start. The trackpad module hops to the input thread.
     var onFrame: ((TouchFrame) -> Void)?
     /// Called on the main thread with the devices present, whenever they change (also to [] on stop),
-    /// before a new device sends its first frame and after a gone one has left the router.
+    /// before a new device sends its first frame, and after a gone one has left the router but before it is stopped.
     var onDevicesChanged: (([TouchDevice]) -> Void)?
 
     /// How long a burst of notifications must be quiet before the devices are listed again. A device that
@@ -162,17 +162,22 @@ final class MultitouchSource {
         cancelPending?()
         cancelPending = nil
         backend.unwatch()
-        let hadDevices = !active.isEmpty
-        for entry in active {
-            router.remove(entry.handle.pointer)
-        }
-        for entry in active {
+        let gone = active
+        active = []
+        sink = nil
+        gone.forEach { router.remove($0.handle.pointer) }
+        // The sessions forget the devices before they are stopped, which takes a moment: a frame already
+        // past the router meanwhile, say the lift of a tap, queues up behind this and is dropped.
+        if !gone.isEmpty { onDevicesChanged?([]) }
+        close(gone)
+    }
+
+    /// Stops and releases devices that have left the router and that the sessions no longer know.
+    private func close(_ gone: [Active]) {
+        for entry in gone {
             backend.stop(entry.handle)
             backend.release(entry.handle)
         }
-        active = []
-        sink = nil
-        if hadDevices { onDevicesChanged?([]) }
     }
 
     /// A device notification. Waits for the burst to settle, then lists the devices once.
@@ -202,12 +207,9 @@ final class MultitouchSource {
         let gone = active.filter { !listed.contains($0.handle.key) }
         guard !gone.isEmpty || !fresh.isEmpty else { return }
 
-        // Gone: out of the router first, so no new frame is delivered for it; then stopped and released.
-        for entry in gone {
-            router.remove(entry.handle.pointer)
-            backend.stop(entry.handle)
-            backend.release(entry.handle)
-        }
+        // Gone: out of the router first, so no new frame is delivered for it; then out of the sessions, so
+        // one already on its way is dropped (see `stop`); only then stopped and released.
+        gone.forEach { router.remove($0.handle.pointer) }
         let added = fresh.map { handle -> Active in
             lastNumber += 1
             return Active(handle: handle, device: TouchDevice(id: lastNumber, kind: handle.kind,
@@ -216,6 +218,7 @@ final class MultitouchSource {
         active = active.filter { listed.contains($0.handle.key) } + added
         // Sessions learn about new devices before their first frame and drop the gone ones.
         onDevicesChanged?(devices)
+        close(gone)
         let sink = self.sink ?? { _ in }
         for entry in added {
             router.add(entry.handle.pointer, FrameRouter.Route(device: entry.device.id, sink: sink))

@@ -76,14 +76,21 @@ final class FakeMultitouchBackend: MultitouchBackend {
 
 /// Holds the settle refresh until the test runs it.
 final class FakeScheduler: DeviceChangeScheduling {
-    private(set) var pending: [(delay: TimeInterval, work: () -> Void, cancelled: Bool)] = []
+    final class Item {
+        let delay: TimeInterval
+        let work: () -> Void
+        var cancelled = false
+        init(_ delay: TimeInterval, _ work: @escaping () -> Void) { self.delay = delay; self.work = work }
+    }
+
+    private(set) var pending: [Item] = []
     private(set) var scheduled = 0
 
     func schedule(after delay: TimeInterval, _ work: @escaping () -> Void) -> () -> Void {
         scheduled += 1
-        let index = pending.count
-        pending.append((delay, work, false))
-        return { [weak self] in self?.pending[index].cancelled = true }
+        let item = Item(delay, work)
+        pending.append(item)
+        return { item.cancelled = true }
     }
 
     var live: Int { pending.filter { !$0.cancelled }.count }
@@ -279,12 +286,15 @@ final class MultitouchSourceTests: XCTestCase {
         source.onFrame = { delivered.append($0) }
         backend.present = [.init(key: 10)]
         source.start()
+        var probed = false
         backend.duringStop = { [router] handle in
+            probed = true
             if let route = router?.route(for: handle.pointer) {
                 route.sink(TouchFrame(timestamp: 0, touches: [], device: route.device))
             }
         }
         source.stop()
+        XCTAssertTrue(probed)
         XCTAssertEqual(delivered, [])
     }
 
@@ -294,6 +304,7 @@ final class MultitouchSourceTests: XCTestCase {
         let pointers = (0..<8).map { _ in UnsafeMutableRawPointer.allocate(byteCount: 8, alignment: 8) }
         defer { pointers.forEach { $0.deallocate() } }
         let counted = Atomic(0)
+        let found = DispatchSemaphore(value: 0)
         let stopFlag = Atomic(false)
         let done = DispatchSemaphore(value: 0)
         let reader = Thread {
@@ -306,8 +317,11 @@ final class MultitouchSourceTests: XCTestCase {
                 }
             }
         }
+        // The reader is running and finds routes before the changes begin.
+        router.add(pointers[0], FrameRouter.Route(device: -1, sink: { _ in found.signal() }))
         reader.start()
-        for round in 0..<2_000 {
+        XCTAssertEqual(found.wait(timeout: .now() + 10), .success)
+        for round in 0..<20_000 {
             let pointer = pointers[round % pointers.count]
             router.add(pointer, FrameRouter.Route(device: round, sink: { _ in counted.set(counted.value + 1) }))
             router.remove(pointers[(round + 3) % pointers.count])
@@ -316,6 +330,7 @@ final class MultitouchSourceTests: XCTestCase {
         done.wait()
         pointers.forEach { router.remove($0) }
         XCTAssertEqual(router.count, 0)
+        XCTAssertGreaterThan(counted.value, 0, "lookups ran while devices came and went")
     }
 }
 
@@ -416,6 +431,31 @@ final class TrackpadModuleDeviceTests: XCTestCase {
         send(20, [], at: 0.25)
         settle()
         XCTAssertEqual(fired.value, [.trackpadTap(fingers: 4)])
+    }
+
+    /// The lift passes the router just before its device is taken out and arrives while it is being stopped,
+    /// which takes a moment. It must not complete a tap, neither on a disconnect nor on stop.
+    func testLiftThatArrivesWhileTheDeviceIsStoppedFiresNothing() throws {
+        startModule(devices: [10, 20])
+        var stops = 0
+        for key in [UInt64(10), 20] {
+            let route = try XCTUnwrap(send(key, fingers(4), at: 0))
+            send(key, fingers(4), at: 0.05)
+            backend.duringStop = { _ in
+                stops += 1
+                route.sink(TouchFrame(timestamp: 0.1, touches: [], device: route.device))
+            }
+            if key == 10 {
+                backend.present = [.init(key: 20)]
+                backend.notify()
+                scheduler.runPending()
+            } else {
+                module.stop()
+            }
+            settle()
+            XCTAssertEqual(fired.value, [])
+        }
+        XCTAssertEqual(stops, 2)
     }
 
     /// Stop while fingers are down; a frame that was on its way arrives afterwards and is dropped.

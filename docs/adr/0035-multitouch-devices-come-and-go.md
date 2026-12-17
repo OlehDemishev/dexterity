@@ -19,7 +19,8 @@ what a frame carries: the device's kind and size, each finger's contact size and
   others left alone. Wake still starts everything over. A stopped module holds no port, no pending refresh.
 - **Every device change on main.** `MultitouchSource` is the only owner of device handles. A device leaves
   the `FrameRouter` (an address → device number table behind an unfair lock, read by the framework's
-  thread on every frame) before it is stopped and released; the callback only compares the address.
+  thread on every frame), then the sessions, and only then is it stopped and released; the callback only
+  compares the address.
 - **One session per device.** `TouchSessions` keeps a `GestureArbiter` per device number. It learns of a
   new device before its first frame and drops a gone device's session, and with it any frame that was
   already on its way, so fingers down on a device that disappears never fire.
@@ -34,7 +35,6 @@ what a frame carries: the device's kind and size, each finger's contact size and
 ## Consequences
 
 Hot-plug works without restarting Dexterity; the menu's device count follows it. A device that reconnects
-gets a new number and a fresh session. Without MTDeviceGetService the comparison falls back to
-MTDeviceGetDeviceID, which may survive a reconnect; a disconnect and reconnect inside one settle window
-could then keep a dead handle until the next wake. The settle delay is a guess (no hardware to unplug when
+gets a new number and a fresh session. Without MTDeviceGetService every
+notification starts all devices over, which cuts off a touch in progress. The settle delay is a guess (no hardware to unplug when
 this was written) and may need tuning.
