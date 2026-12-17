@@ -402,16 +402,20 @@ recovery_command() {
 # processes exactly one creates it (macOS has no flock(1)). It lives in the repository's common git folder
 # (.git of the main checkout, also for worktrees): untracked files there do not make the checkout dirty, and
 # worktrees share the tags, the build numbers and the appcast, so two of them must not release at once either.
-# The owner file inside says who holds it; it is written next to the lock and moved in, so it is never half
-# written.
+# Its owner file says who holds it. It is written before the folder is made and linked in with ln, which
+# never replaces an existing file: a taker that was paused cannot overwrite a newer owner.
 RELEASE_LOCK_NAME="dexterity-release.lock"
-# A lock folder without an owner file is being taken right now; older than this, its taker died in between.
-RELEASE_LOCK_NO_OWNER_SECONDS=60
+# Taking or taking over a lock takes milliseconds. A lock folder without an owner file, or a takeover claim,
+# older than this was left by a process that died in between.
+RELEASE_LOCK_ABANDONED_SECONDS=60
 # Seconds between attempts while a lock is being taken or taken over (5 attempts).
 RELEASE_LOCK_RETRY_SECONDS=1
 RELEASE_LOCK=""
 RELEASE_LOCK_TOKEN=""
-RELEASE_LOCK_BREAKING=""
+RELEASE_LOCK_CLAIM=""
+RELEASE_LOCK_TRAPS=0
+RELEASE_LOCK_SIGNAL=""
+RELEASE_LOCK_NEW=""
 
 release_lock_path() {
   local common
@@ -421,23 +425,36 @@ release_lock_path() {
 }
 
 # When a process started, as ps prints it; empty if there is no such process. With the PID it tells a
-# process apart from a later one that got the same PID.
+# process apart from a later one that got the same PID. Locale and time zone are pinned: two shells with
+# different LANG or TZ must print the same text for the same process.
 process_start() {
-  ps -o lstart= -p "$1" 2>/dev/null | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' || true
+  LC_ALL=C TZ=UTC ps -o lstart= -p "$1" 2>/dev/null | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' || true
+}
+
+# A field of an owner file's text.
+#   owner-text field
+owner_field() {
+  sed -n "s/^$2=//p" <<<"$1" | head -1 || true
 }
 
 #   lock field
 release_lock_field() {
-  sed -n "s/^$2=//p" "$1/owner" 2>/dev/null | head -1 || true
+  owner_field "$(cat "$1/owner" 2>/dev/null || true)" "$2"
+}
+
+# Is the path older than RELEASE_LOCK_ABANDONED_SECONDS? A path that is gone is not.
+abandoned() {
+  local mtime
+  mtime="$(stat -f %m "$1" 2>/dev/null)" || return 1
+  (( $(date +%s) - mtime > RELEASE_LOCK_ABANDONED_SECONDS ))
 }
 
 # Is the lock left over? Yes if its owner is gone, if its PID now belongs to a process that started at
 # another time (reused), or if it has had no owner file for a minute. A lock that is gone is not stale.
 release_lock_is_stale() {
-  local lock="$1" pid start now mtime
+  local lock="$1" pid start now
   if [[ ! -f "$lock/owner" ]]; then
-    mtime="$(stat -f %m "$lock" 2>/dev/null)" || return 1
-    (( $(date +%s) - mtime > RELEASE_LOCK_NO_OWNER_SECONDS ))
+    abandoned "$lock"
     return
   fi
   pid="$(release_lock_field "$lock" pid)"
@@ -448,67 +465,99 @@ release_lock_is_stale() {
   [[ -n "$start" && "$now" != "$start" ]]
 }
 
-# Removes a stale lock. Two processes may find the same stale lock: whoever creates "<lock>.break" first
-# checks again that the lock is still the one it saw and still stale, then removes it; the other one tries
-# again later. Without this, the second could delete the lock the first had just taken.
-#   lock owner-file-as-seen
+# Removes a stale lock. Two processes may find the same stale lock: whoever creates the claim folder
+# "<lock>.break" checks again that the lock is still the one it saw and still stale, then removes it; the
+# other one tries again later. Without this, the second could delete the lock the first had just taken.
+# A claim left by a process that died is passed over by claiming "<claim>/break" inside it, so again only
+# one process wins. The winner holds the newest claim (a newer one needs it to be a minute old), and every
+# older one is abandoned, so it removes them all when done.
+#   lock owner-text-as-seen
 break_stale_release_lock() {
-  local lock="$1" seen="$2"
-  mkdir "$lock.break" 2>/dev/null || return 1
-  RELEASE_LOCK_BREAKING="$lock.break"
+  local lock="$1" seen="$2" claim="$1.break"
+  until mkdir "$claim" 2>/dev/null; do
+    abandoned "$claim" || return 1
+    claim="$claim/break"
+  done
+  RELEASE_LOCK_CLAIM="$lock.break"
   if [[ "$(cat "$lock/owner" 2>/dev/null || true)" == "$seen" ]] && release_lock_is_stale "$lock"; then
-    echo "warning: removing a release lock left by a process that is gone (pid $(release_lock_field "$lock" pid))" >&2
+    echo "warning: removing a release lock left by a process that is gone (pid $(owner_field "$seen" pid))" >&2
     rm -rf "$lock"
   fi
-  rmdir "$lock.break" 2>/dev/null || true
-  RELEASE_LOCK_BREAKING=""
+  rm -rf "$lock.break"
+  RELEASE_LOCK_CLAIM=""
+}
+
+# While the lock changes hands, Ctrl-C, SIGTERM and SIGHUP wait (only under take_release_lock's traps):
+# a signal between mkdir and recording the lock would otherwise leave a lock nobody frees.
+defer_signals() {
+  (( RELEASE_LOCK_TRAPS )) || return 0
+  trap 'RELEASE_LOCK_SIGNAL=129' HUP
+  trap 'RELEASE_LOCK_SIGNAL=130' INT
+  trap 'RELEASE_LOCK_SIGNAL=143' TERM
+}
+resume_signals() {
+  (( RELEASE_LOCK_TRAPS )) || return 0
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  if [[ -n "$RELEASE_LOCK_SIGNAL" ]]; then exit "$RELEASE_LOCK_SIGNAL"; fi
 }
 
 # Takes the lock or says who holds it. Never waits for a live owner.
 #   lock what-is-running
 acquire_release_lock() {
-  local lock="$1" what="${2:-}" attempt seen token
+  local lock="$1" what="${2:-}" attempt seen token new="$1.owner.$$"
+  token="$$.$RANDOM$RANDOM.$(date +%s)"
+  { echo "token=$token"
+    echo "pid=$$"
+    echo "start=$(process_start $$)"
+    echo "since=$(date '+%Y-%m-%d %H:%M:%S %z')"
+    echo "dir=$PWD"
+    echo "command=release.sh $what"
+  } >"$new" || { echo "error: cannot write $new" >&2; return 1; }
   for attempt in 1 2 3 4 5; do
+    defer_signals
     if mkdir "$lock" 2>/dev/null; then
-      token="$$.$RANDOM$RANDOM.$(date +%s)"
-      if { echo "token=$token"
-           echo "pid=$$"
-           echo "start=$(process_start $$)"
-           echo "since=$(date '+%Y-%m-%d %H:%M:%S %z')"
-           echo "dir=$PWD"
-           echo "command=release.sh $what"
-         } >"$lock/owner.new" && mv "$lock/owner.new" "$lock/owner"; then
+      if ln "$new" "$lock/owner" 2>/dev/null; then
         RELEASE_LOCK="$lock"
         RELEASE_LOCK_TOKEN="$token"
+        rm -f "$new"
+        resume_signals
         return 0
       fi
-      rm -rf "$lock"
-      echo "error: cannot write the release lock $lock" >&2
+      rmdir "$lock" 2>/dev/null || true  # never a folder someone else filled meanwhile
+      rm -f "$new"
+      resume_signals
+      echo "error: cannot take the release lock $lock" >&2
       return 1
     fi
     seen="$(cat "$lock/owner" 2>/dev/null || true)"
     if release_lock_is_stale "$lock"; then
-      break_stale_release_lock "$lock" "$seen" || sleep "$RELEASE_LOCK_RETRY_SECONDS"
+      break_stale_release_lock "$lock" "$seen" || { resume_signals; sleep "$RELEASE_LOCK_RETRY_SECONDS"; }
+      resume_signals
       continue
     fi
+    resume_signals
     [[ -d "$lock" ]] || continue
     if [[ -z "$seen" ]]; then
       sleep "$RELEASE_LOCK_RETRY_SECONDS"  # being taken right now; its owner file follows at once
       continue
     fi
-    echo "error: another release is running: pid $(release_lock_field "$lock" pid) since $(release_lock_field "$lock" since)," \
-      "$(release_lock_field "$lock" command) in $(release_lock_field "$lock" dir). Wait for it to finish (lock: $lock)." >&2
+    rm -f "$new"
+    echo "error: another release is running: pid $(owner_field "$seen" pid) since $(owner_field "$seen" since)," \
+      "$(owner_field "$seen" command) in $(owner_field "$seen" dir). Wait for it to finish (lock: $lock)." >&2
     return 1
   done
+  rm -f "$new"
   echo "error: cannot take the release lock $lock. If no release.sh is running, remove it: rm -rf '$lock' '$lock.break'" >&2
   return 1
 }
 
 # Frees the lock if this process holds it; a lock someone else holds is left alone.
 release_release_lock() {
-  if [[ -n "$RELEASE_LOCK_BREAKING" ]]; then
-    rmdir "$RELEASE_LOCK_BREAKING" 2>/dev/null || true
-    RELEASE_LOCK_BREAKING=""
+  if [[ -n "$RELEASE_LOCK_CLAIM" ]]; then
+    rm -rf "$RELEASE_LOCK_CLAIM"
+    RELEASE_LOCK_CLAIM=""
   fi
   if [[ -n "$RELEASE_LOCK" && "$(release_lock_field "$RELEASE_LOCK" token)" == "$RELEASE_LOCK_TOKEN" ]]; then
     rm -rf "$RELEASE_LOCK"
@@ -518,10 +567,12 @@ release_release_lock() {
 }
 
 # The EXIT trap: frees the lock and keeps the exit status (under `set -e` a failing command in a trap
-# would replace it).
+# would replace it). A second Ctrl-C must not cut the cleanup short.
 release_lock_on_exit() {
   local status=$?
+  trap '' HUP INT TERM
   release_release_lock || true
+  rm -f "${RELEASE_LOCK_NEW:-}" 2>/dev/null || true
   exit "$status"
 }
 
@@ -531,6 +582,8 @@ release_lock_on_exit() {
 take_release_lock() {
   local lock
   lock="$(release_lock_path)" || return 1
+  RELEASE_LOCK_TRAPS=1
+  RELEASE_LOCK_NEW="$lock.owner.$$"
   trap release_lock_on_exit EXIT
   trap 'exit 129' HUP
   trap 'exit 130' INT
