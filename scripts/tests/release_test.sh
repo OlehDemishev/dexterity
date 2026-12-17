@@ -129,14 +129,68 @@ CodeDirectory v=20500 size=1234 flags=0x10000(runtime) hashes=28+7 location=embe
 Authority=Developer ID Application: Example (TEAMID1234)
 Authority=Developer ID Certification Authority
 Authority=Apple Root CA
-Timestamp=17 Dec 2026 at 10:00:00'
-expect_ok "Developer ID + runtime + timestamp" check_signature_text "$good_sig" app yes
-expect_fail "Apple Development is not enough" check_signature_text "${good_sig/Developer ID Application/Apple Development}" app yes
-expect_fail "no hardened runtime" check_signature_text "${good_sig/0x10000(runtime)/0x0(none)}" app yes
-expect_ok "frameworks need no runtime flag" check_signature_text "${good_sig/0x10000(runtime)/0x0(none)}" fw no
-expect_fail "no timestamp" check_signature_text "${good_sig/Timestamp=/Signed Time=}" app yes
+Timestamp=17 Dec 2026 at 10:00:00
+TeamIdentifier=TEAMID1234'
+T=TEAMID1234
+expect_ok "Developer ID + team + runtime + timestamp" check_signature_text "$good_sig" app yes $T
+expect_fail "Apple Development is not enough" check_signature_text "${good_sig/Developer ID Application/Apple Development}" app yes $T
+expect_fail "another team" check_signature_text "$good_sig" app yes OTHERTEAM1
+expect_fail "a team id that only starts the same" check_signature_text "$good_sig" app yes TEAMID
+expect_fail "no team given" check_signature_text "$good_sig" app yes ""
+expect_fail "no hardened runtime" check_signature_text "${good_sig/0x10000(runtime)/0x0(none)}" app yes $T
+expect_ok "frameworks need no runtime flag" check_signature_text "${good_sig/0x10000(runtime)/0x0(none)}" fw no $T
+expect_fail "no timestamp" check_signature_text "${good_sig/Timestamp=/Signed Time=}" app yes $T
 expect_fail "ad-hoc" check_signature_text 'CodeDirectory v=20400 size=1 flags=0x2(adhoc) hashes=1
-Signature=adhoc' app yes
+Signature=adhoc
+TeamIdentifier=not set' app yes $T
+
+# --- verify_app_signatures (with a fake codesign; real signing needs the team certificate) ----------
+# Fake bundle layout like the real Sparkle.framework: Versions/B with a Current symlink.
+make_fake_app() {
+  local app="$1" fw
+  fw="$app/Contents/Frameworks/Sparkle.framework"
+  mkdir -p "$app/Contents/MacOS" "$fw/Versions/B/XPCServices/Downloader.xpc" "$fw/Versions/B/XPCServices/Installer.xpc" \
+    "$fw/Versions/B/Updater.app"
+  touch "$fw/Versions/B/Autoupdate"
+  ln -s B "$fw/Versions/Current"
+}
+# Signs everything as good_sig, except paths listed in FAKE_UNSIGNED (Apple Development) or
+# FAKE_NO_RUNTIME (no hardened runtime).
+FAKE_UNSIGNED=""
+FAKE_NO_RUNTIME=""
+codesign() {
+  local path="${*: -1}" text="$good_sig"
+  [[ "$1" == "--verify" ]] && return 0
+  [[ -n "$FAKE_UNSIGNED" && "$path" == *"$FAKE_UNSIGNED" ]] && text="${good_sig/Developer ID Application/Apple Development}"
+  [[ -n "$FAKE_NO_RUNTIME" && "$path" == *"$FAKE_NO_RUNTIME" ]] && text="${good_sig/0x10000(runtime)/0x0(none)}"
+  echo "$text" >&2
+}
+make_fake_app "$TMP/ok/Dexterity.app"
+expect_ok "fully signed app" verify_app_signatures "$TMP/ok/Dexterity.app" $T
+expect_fail "wrong team" verify_app_signatures "$TMP/ok/Dexterity.app" OTHERTEAM1
+FAKE_UNSIGNED="Autoupdate"
+expect_fail "Autoupdate not signed with Developer ID" verify_app_signatures "$TMP/ok/Dexterity.app" $T
+FAKE_UNSIGNED="Installer.xpc"
+expect_fail "a present XPC service is checked too" verify_app_signatures "$TMP/ok/Dexterity.app" $T
+FAKE_UNSIGNED=""
+FAKE_NO_RUNTIME="Updater.app"
+expect_fail "Updater.app without hardened runtime" verify_app_signatures "$TMP/ok/Dexterity.app" $T
+FAKE_NO_RUNTIME="Sparkle.framework"
+expect_ok "the framework itself needs no runtime flag" verify_app_signatures "$TMP/ok/Dexterity.app" $T
+FAKE_NO_RUNTIME=""
+make_fake_app "$TMP/noxpc/Dexterity.app"
+rm -rf "$TMP/noxpc/Dexterity.app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices"
+expect_ok "XPC services are optional" verify_app_signatures "$TMP/noxpc/Dexterity.app" $T
+make_fake_app "$TMP/noauto/Dexterity.app"
+rm "$TMP/noauto/Dexterity.app/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate"
+expect_fail "Autoupdate is required" verify_app_signatures "$TMP/noauto/Dexterity.app" $T
+make_fake_app "$TMP/noupd/Dexterity.app"
+rm -rf "$TMP/noupd/Dexterity.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app"
+expect_fail "Updater.app is required" verify_app_signatures "$TMP/noupd/Dexterity.app" $T
+make_fake_app "$TMP/nofw/Dexterity.app"
+rm -rf "$TMP/nofw/Dexterity.app/Contents/Frameworks/Sparkle.framework"
+expect_fail "Sparkle.framework is required" verify_app_signatures "$TMP/nofw/Dexterity.app" $T
+unset -f codesign
 
 # --- appcasts -------------------------------------------------------------------------------------
 # write_appcast FILE "version:channel:url:length:signature" ...   (empty channel = stable)
@@ -198,10 +252,61 @@ expect_fail "older build" check_build_is_newest "$TMP/beta.xml" 31
 expect_fail "non-numeric build" check_build_is_newest "$TMP/beta.xml" "42a"
 write_appcast "$TMP/odd.xml" "1.0::$STABLE_U:10:sig"
 expect_fail "non-numeric version in appcast" check_build_is_newest "$TMP/odd.xml" 42
+write_appcast "$TMP/nine.xml" "9::$STABLE_U:10:sig" "099::$STABLE_U:10:sig"
+expect_ok "numbers compare as numbers, not text or octal" check_build_is_newest "$TMP/nine.xml" 100
+expect_fail "leading zeros still compare as decimal" check_build_is_newest "$TMP/nine.xml" 99
+
+# --- set_key_args ---------------------------------------------------------------------------------
+set_key_args keychain:dexterity
+expect_eq "keychain key source" "${KEY_ARGS[*]}" "--account dexterity"
+set_key_args file:/tmp/k
+expect_eq "file key source" "${KEY_ARGS[*]}" "--ed-key-file /tmp/k"
+expect_fail "empty key source" set_key_args ""
+expect_fail "unknown key source" set_key_args "env:KEY"
+expect_fail "keychain without account" set_key_args "keychain:"
+
+# --- arguments and version ------------------------------------------------------------------------
+parse_args beta && expect_eq "beta" "$CHANNEL/$DRY_RUN" "beta/0"
+parse_args stable --dry-run && expect_eq "stable dry run" "$CHANNEL/$DRY_RUN" "stable/1"
+parse_args --dry-run beta && expect_eq "flag first" "$CHANNEL/$DRY_RUN" "beta/1"
+for args in "" "garbage beta" "beta garbage" "stable beta" "beta beta" "--dry-run" "beta --force" "Beta"; do
+  # shellcheck disable=SC2086
+  if parse_args $args; then fail "parse_args '$args' should fail"; fi
+done
+expect_ok "x.y.z" valid_version 0.1.0
+expect_ok "x.y.z with big numbers" valid_version 10.20.300
+for v in "" 0.1 0.1.0-beta 1.0.0.0 v1.0.0 "1.0.0 "; do
+  expect_fail "version '$v'" valid_version "$v"
+done
 
 # --- usage ----------------------------------------------------------------------------------------
-expect_fail "no channel" bash "$ROOT/scripts/release.sh"
-expect_fail "unknown channel" bash "$ROOT/scripts/release.sh" nightly
+# Usage errors exit with 2, before anything else happens.
+expect_exit() {
+  local name="$1" want="$2" got=0
+  shift 2
+  "$@" >/dev/null 2>&1 || got=$?
+  [[ "$got" == "$want" ]] || fail "$name: exit $got, expected $want"
+}
+expect_exit "no channel" 2 bash "$ROOT/scripts/release.sh"
+expect_exit "unknown channel" 2 bash "$ROOT/scripts/release.sh" nightly
+expect_exit "garbage before the channel" 2 bash "$ROOT/scripts/release.sh" garbage beta
+expect_exit "two channels" 2 bash "$ROOT/scripts/release.sh" stable beta
+expect_exit "unknown flag" 2 bash "$ROOT/scripts/release.sh" beta --force
+
+# The stable confirmation: no terminal, wrong answer and end of input all abort.
+out="$(confirm_stable 0.1.0 </dev/null 2>&1)" && fail "confirm_stable without a terminal should abort"
+[[ "$out" == *"person at the keyboard"* ]] || fail "confirm_stable without a terminal: got '$out'"
+if command -v script >/dev/null; then
+  # `script` gives the shell a terminal; its input ends at once (end of input) or sends a line.
+  q() { printf '%q' "$1"; }
+  cmd="source $(q "$ROOT/scripts/release.sh"); confirm_stable 0.1.0 && echo CONFIRMED"
+  out="$(script -q /dev/null bash -c "$cmd" </dev/null 2>&1 || true)"
+  [[ "$out" == *"Aborted: no answer."* && "$out" != *CONFIRMED* ]] || fail "end of input should abort, got: $out"
+  out="$( (sleep 1; printf '0.2.0\n') | script -q /dev/null bash -c "$cmd" 2>&1 || true)"
+  [[ "$out" == *"Aborted."* && "$out" != *CONFIRMED* ]] || fail "a wrong version should abort, got: $out"
+  out="$( (sleep 1; printf '0.1.0\n') | script -q /dev/null bash -c "$cmd" 2>&1 || true)"
+  [[ "$out" == *CONFIRMED* ]] || fail "the right version should confirm, got: $out"
+fi
 # Without a public key the script stops before building anything (the key check comes first).
 if [[ -z "$repo_key" ]]; then
   out="$(DEXTERITY_TEAM_ID=TEST bash "$ROOT/scripts/release.sh" beta --dry-run 2>&1 || true)"

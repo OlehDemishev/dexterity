@@ -8,6 +8,9 @@ import DexterityCore
 /// (channel, feed URL, "may the updater run?") are in DexterityCore's `UpdateConfiguration` and tested there.
 ///
 /// Updating is a UI-only feature: it is not a `Command`, so no url, http or mcp transport can reach it.
+/// Main actor: Sparkle's updater, controller and `SPUUpdaterDelegate` are main-actor types, and Sparkle
+/// calls every delegate on the main thread.
+@MainActor
 final class UpdaterModel: NSObject, ObservableObject {
     /// Why updates are off, or `.ready`.
     @Published private(set) var availability: UpdaterAvailability
@@ -101,27 +104,32 @@ extension UpdaterModel: SPUUpdaterDelegate {
     }
 }
 
+// `SPUStandardUserDriverDelegate` is not annotated for the main actor, but SPUStandardUserDriver (a main-actor
+// type) calls it on the main thread only; `assumeIsolated` traps if that ever changes instead of racing.
 extension UpdaterModel: SPUStandardUserDriverDelegate {
-    var supportsGentleScheduledUpdateReminders: Bool { true }
+    nonisolated var supportsGentleScheduledUpdateReminders: Bool { true }
 
     /// A scheduled check shows Sparkle's window only if Dexterity is already in front; otherwise the menu
     /// shows "Update available" and the window appears when the user asks for it.
-    func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
+    nonisolated func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
         immediateFocus
     }
 
-    func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
-        if !handleShowingUpdate && !state.userInitiated {
-            updateWaiting = true
+    nonisolated func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
+        let userInitiated = state.userInitiated
+        MainActor.assumeIsolated {
+            if !handleShowingUpdate && !userInitiated {
+                updateWaiting = true
+            }
         }
     }
 
-    func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {
-        updateWaiting = false
+    nonisolated func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {
+        MainActor.assumeIsolated { updateWaiting = false }
     }
 
-    func standardUserDriverWillFinishUpdateSession() {
-        updateWaiting = false
+    nonisolated func standardUserDriverWillFinishUpdateSession() {
+        MainActor.assumeIsolated { updateWaiting = false }
     }
 }
 

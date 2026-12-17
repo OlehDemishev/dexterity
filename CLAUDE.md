@@ -17,7 +17,8 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
   so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`.
 - `./scripts/release.sh beta` — signed + notarized beta, Sparkle-signed and added to the appcast. Mac Mini only.
   `stable` is for the owner only. `--dry-run` stops before notarization and publishing. Its helpers are
-  tested by `scripts/tests/release_test.sh` (part of check.sh).
+  tested by `scripts/tests/release_test.sh`, its appcast step with Sparkle's real tools and a throwaway key
+  by `scripts/tests/appcast_smoke_test.sh` (both part of check.sh).
 - `Dexterity.xcodeproj` is generated from `project.yml`; never edit or commit it.
 
 ## Architecture
@@ -26,7 +27,7 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 project.yml                 XcodeGen spec of the app (ADR-0020)
 App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the engine ONLY via commands.
   RuleEditor/               Rules window (#6): thin views + RuleEditorModel; installed-apps scan
-  Updater.swift             Sparkle (ADR-0014, 0031): the only file that imports it. UI-only, not a Command
+  Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
 Kit/                        Swift package
   Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
   Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested

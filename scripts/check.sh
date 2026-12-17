@@ -11,7 +11,7 @@ echo "==> Release script: syntax and tests (no keys, no network)"
 bash -n scripts/release.sh
 scripts/tests/release_test.sh
 if command -v shellcheck >/dev/null; then
-  shellcheck scripts/release.sh scripts/check.sh scripts/tests/release_test.sh
+  shellcheck scripts/release.sh scripts/check.sh scripts/tests/release_test.sh scripts/tests/appcast_smoke_test.sh
 fi
 
 echo "==> Generate Xcode project"
@@ -22,7 +22,11 @@ fi
 xcodegen generate --quiet
 
 echo "==> App: build (unsigned)"
+# Packages go to build/SourcePackages so the appcast smoke test can use Sparkle's tools (no extra download).
 xcodebuild -project Dexterity.xcodeproj -scheme Dexterity -configuration Debug \
-  -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build -quiet
+  -destination 'platform=macOS' -clonedSourcePackagesDirPath build/SourcePackages CODE_SIGNING_ALLOWED=NO build -quiet
+
+echo "==> Appcast smoke test (Sparkle's real tools, throwaway key, no network)"
+scripts/tests/appcast_smoke_test.sh build/SourcePackages
 
 echo "==> All checks passed"
