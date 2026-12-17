@@ -27,6 +27,10 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: "1"
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: brew install xcodegen
+      # The image's default (Xcode 16.4) copies string catalogs in `swift build` instead of compiling them, so
+      # the Kit would have no translations (#41).
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app
       - name: Show toolchain
         run: |
           xcodebuild -version
