@@ -379,6 +379,241 @@ fi
   exit "$FAILURES"
 ) || FAILURES=$((FAILURES + 1))
 
+# --- tag_state ------------------------------------------------------------------------------------
+(
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+  export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.com
+  export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.com
+  git init --quiet --bare "$TMP/tags-origin.git"
+  git init --quiet "$TMP/tags"
+  git -C "$TMP/tags" commit --quiet --allow-empty -m one
+  git -C "$TMP/tags" remote add origin "$TMP/tags-origin.git"
+  expect_eq "a tag nobody made is new" "$(tag_state v1.0.0 "$TMP/tags")" new
+  git -C "$TMP/tags" tag v1.0.0
+  expect_eq "a local tag is not on origin yet" "$(tag_state v1.0.0 "$TMP/tags")" new
+  git -C "$TMP/tags" push --quiet origin v1.0.0
+  expect_eq "a pushed tag exists" "$(tag_state v1.0.0 "$TMP/tags")" exists
+  expect_eq "another tag that only starts the same is new" "$(tag_state v1.0.0-beta.1 "$TMP/tags")" new
+  git -C "$TMP/tags" remote set-url origin "$TMP/missing.git"
+  expect_eq "an origin that cannot be asked is not 'new'" "$(tag_state v2.0.0 "$TMP/tags")" unknown
+  exit "$FAILURES"
+) || FAILURES=$((FAILURES + 1))
+
+# --- the release lock (#44) -----------------------------------------------------------------------
+# Everything in temporary folders: the lock of the real repository is never touched.
+RELEASE_SH="$ROOT/scripts/release.sh"
+export RELEASE_SH
+# hold_lock LOCK [what]: a separate process takes the lock and keeps it (exec sleep keeps its PID and start
+# time) until killed; prints its PID once the lock is taken. Killed, it leaves a lock of a dead process.
+hold_lock() {
+  bash -c 'source "$RELEASE_SH"; acquire_release_lock "$1" "$2" || exit 1; exec sleep 60' _ "$1" "${2:-beta}" \
+    >/dev/null 2>&1 &
+  local pid=$! i
+  for i in $(seq 1 100); do
+    [[ "$(release_lock_field "$1" pid)" == "$pid" ]] && break
+    sleep 0.05
+  done
+  echo "$pid"
+}
+stop() { kill "$1" 2>/dev/null || true; wait "$1" 2>/dev/null || true; }
+# write_owner LOCK PID START: a lock as another process would have left it.
+write_owner() {
+  mkdir -p "$1"
+  printf 'token=other\npid=%s\nstart=%s\nsince=2026-12-17 10:00:00 +0100\ndir=/elsewhere\ncommand=release.sh beta\n' \
+    "$2" "$3" >"$1/owner"
+}
+sleep 0 &
+DEAD_PID=$!
+wait "$DEAD_PID"
+
+LOCKS="$TMP/locks"
+mkdir -p "$LOCKS"
+(
+  L="$LOCKS/basic.lock"
+  acquire_release_lock "$L" "beta --dry-run" || fail "a free lock should be taken"
+  expect_eq "the owner is this process" "$(release_lock_field "$L" pid)" "$$"
+  expect_eq "the owner's start time" "$(release_lock_field "$L" start)" "$(process_start $$)"
+  expect_eq "the owner says what runs" "$(release_lock_field "$L" command)" "release.sh beta --dry-run"
+  [[ -n "$(release_lock_field "$L" since)" ]] || fail "the owner says since when"
+  [[ ! -e "$L/owner.new" ]] || fail "no half-written owner file is left"
+  release_release_lock
+  [[ ! -e "$L" ]] || fail "release_release_lock should remove the lock"
+  release_release_lock || fail "releasing twice is harmless"
+
+  # Someone else's lock is never removed, even when this process thinks it holds it.
+  acquire_release_lock "$L" beta || fail "the lock should be free again"
+  sed -i '' 's/^token=.*/token=someone-else/' "$L/owner"
+  release_release_lock
+  [[ -f "$L/owner" ]] || fail "a lock with another owner's token must stay"
+  rm -rf "$L"
+  exit "$FAILURES"
+) || FAILURES=$((FAILURES + 1))
+
+# A live owner: refused at once, and told who holds the lock and since when; the lock stays as it was.
+L="$LOCKS/live.lock"
+holder="$(hold_lock "$L" "stable --dry-run")"
+before="$(cat "$L/owner" 2>/dev/null || true)"
+out="$(acquire_release_lock "$L" beta 2>&1)" && fail "a lock held by a live process must be refused"
+[[ "$out" == *"another release is running: pid $holder since 20"* && "$out" == *"release.sh stable --dry-run"* ]] \
+  || fail "the refusal should name the owner, got: $out"
+expect_eq "a refused lock is unchanged" "$(cat "$L/owner" 2>/dev/null || true)" "$before"
+# The owner dies (crash, kill -9): the next release takes the lock over.
+stop "$holder"
+( acquire_release_lock "$L" beta 2>/dev/null && [[ "$(release_lock_field "$L" pid)" == "$$" ]] ) \
+  || fail "the lock of a dead process should be taken over"
+rm -rf "$L"
+
+# A dead owner's PID now belongs to another process (this shell, which started at another time).
+write_owner "$LOCKS/reused.lock" "$$" "Mon Jan  1 00:00:00 2001"
+( acquire_release_lock "$LOCKS/reused.lock" beta 2>/dev/null ) || fail "a lock whose PID was reused should be taken over"
+# The same PID with its real start time is the owner itself: live.
+write_owner "$LOCKS/same.lock" "$$" "$(process_start $$)"
+( acquire_release_lock "$LOCKS/same.lock" beta 2>/dev/null ) && fail "a lock of a live PID with its start time is live"
+write_owner "$LOCKS/dead.lock" "$DEAD_PID" "Mon Jan  1 00:00:00 2001"
+( acquire_release_lock "$LOCKS/dead.lock" beta 2>/dev/null ) || fail "a lock of a PID that does not exist is stale"
+mkdir -p "$LOCKS/garbage.lock" && echo nonsense >"$LOCKS/garbage.lock/owner"
+( acquire_release_lock "$LOCKS/garbage.lock" beta 2>/dev/null ) || fail "an owner file that is not ours is stale"
+# A folder without an owner file is being taken right now; after a minute its taker is gone.
+RELEASE_LOCK_RETRY_SECONDS=0.1
+mkdir -p "$LOCKS/new.lock"
+out="$( (acquire_release_lock "$LOCKS/new.lock" beta) 2>&1)" && fail "a lock that is being taken must be refused"
+[[ "$out" == *"rm -rf"* ]] || fail "a lock that never gets an owner: say how to remove it, got: $out"
+touch -t 202001010000 "$LOCKS/new.lock"
+( acquire_release_lock "$LOCKS/new.lock" beta 2>/dev/null ) || fail "an old lock without an owner should be taken over"
+# A process that stopped halfway through taking over a lock: the lock stays until removed by hand.
+write_owner "$LOCKS/broken.lock" "$DEAD_PID" x
+mkdir "$LOCKS/broken.lock.break"
+out="$( (acquire_release_lock "$LOCKS/broken.lock" beta) 2>&1)" && fail "a takeover in progress must not be raced"
+[[ "$out" == *"broken.lock.break"* ]] || fail "a stuck takeover: say what to remove, got: $out"
+RELEASE_LOCK_RETRY_SECONDS=1
+
+# Racing: eight processes start together for a free lock, then for one stale lock. Whoever holds the lock
+# checks that nobody else is inside at the same time: mkdir is atomic, and only one of them may remove the
+# stale lock (a second removal would delete the lock the first had just taken, and both would be inside).
+# A loser that retries may get the lock after the winner is done: that is fine, overlapping is not.
+#   race lock results -> prints "<times inside> <overlaps>"
+race() {
+  local lock="$1" results="$2" i pids=()
+  rm -rf "$results" "$TMP/go" "$TMP/inside"
+  touch "$results"
+  for i in 1 2 3 4 5 6 7 8; do
+    bash -c 'source "$RELEASE_SH"
+      while [[ ! -e "$3" ]]; do :; done
+      if acquire_release_lock "$1" beta 2>/dev/null; then
+        if mkdir "$4" 2>/dev/null; then echo inside >>"$2"; sleep 1; rmdir "$4"; else echo overlap >>"$2"; fi
+        release_release_lock
+      fi' _ "$lock" "$results" "$TMP/go" "$TMP/inside" &
+    pids+=($!)
+  done
+  sleep 0.5
+  touch "$TMP/go"
+  for i in "${pids[@]}"; do wait "$i" || true; done
+  echo "$(grep -c inside "$results") $(grep -c overlap "$results")"
+}
+out="$(race "$LOCKS/race.lock" "$TMP/race1")"
+[[ "$out" == [1-8]" 0" ]] || fail "a free lock: someone inside, nobody at the same time; got '$out'"
+[[ ! -e "$LOCKS/race.lock" ]] || fail "the winner releases the lock"
+for round in 1 2 3; do
+  write_owner "$LOCKS/race.lock" "$DEAD_PID" "Mon Jan  1 00:00:00 2001"
+  out="$(race "$LOCKS/race.lock" "$TMP/race-stale$round")"
+  [[ "$out" == [1-8]" 0" ]] || fail "a stale lock, round $round: someone inside, nobody at the same time; got '$out'"
+  [[ ! -e "$LOCKS/race.lock" && ! -e "$LOCKS/race.lock.break" ]] || fail "round $round: lock and takeover marker are gone"
+done
+
+# take_release_lock: the lock of the repository's common git folder, freed on exit, failure, Ctrl-C and
+# SIGTERM, with the exit status kept.
+(
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+  export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.com
+  export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.com
+  R="$(cd "$TMP" && pwd -P)/lockrepo"
+  mkdir -p "$R/scripts"
+  cp "$ROOT/scripts/release.sh" "$R/scripts/release.sh"
+  printf 'settings:\n  base:\n    MARKETING_VERSION: "0.1.0"\n    SPARKLE_PUBLIC_ED_KEY: "%s"\n' "$FAKE_KEY" >"$R/project.yml"
+  printf 'build/\n' >"$R/.gitignore"
+  git init --quiet "$R"
+  git -C "$R" add -A
+  git -C "$R" commit --quiet -m one
+  git -C "$R" worktree add --quiet "$TMP/lockwt" 2>/dev/null
+  RL="$R/.git/dexterity-release.lock"
+  expect_eq "the lock lives in the common git folder" "$(cd "$TMP/lockwt" && release_lock_path)" "$RL"
+  expect_eq "the same from the main checkout" "$(cd "$R" && release_lock_path)" "$RL"
+  expect_fail "no lock outside a git checkout" bash -c 'cd / && source "$RELEASE_SH" && release_lock_path'
+
+  # in_repo DIR SCRIPT: runs SCRIPT after sourcing release.sh in DIR; prints its output, returns its status.
+  in_repo() { (cd "$1" && bash -c "source scripts/release.sh; $2") 2>&1; }
+  status=0; out="$(in_repo "$R" 'take_release_lock beta; [[ -f "$RELEASE_LOCK/owner" ]] || exit 9; exit 3')" || status=$?
+  expect_eq "exit status kept" "$status" 3
+  [[ ! -e "$RL" ]] || fail "the lock goes away on exit"
+  status=0; out="$(in_repo "$R" 'take_release_lock beta; false; echo not reached')" || status=$?
+  expect_eq "a failing command (set -e) keeps its status" "$status/$out" "1/"
+  [[ ! -e "$RL" ]] || fail "the lock goes away when a command fails"
+  status=0; out="$(in_repo "$R" 'take_release_lock beta; die "the build failed"')" || status=$?
+  expect_eq "die keeps status and message" "$status/$out" "1/error: the build failed"
+  [[ ! -e "$RL" ]] || fail "the lock goes away on die"
+
+  # SIGTERM while the script waits for a command.
+  (cd "$R" && exec bash -c 'source scripts/release.sh; take_release_lock beta; sleep 30 & echo $! >"$1"; wait' _ "$TMP/sleep.pid") &
+  term=$!
+  for i in $(seq 1 100); do [[ -f "$RL/owner" && -s "$TMP/sleep.pid" ]] && break; sleep 0.05; done
+  [[ -f "$RL/owner" ]] || fail "the SIGTERM test should hold the lock"
+  kill -TERM "$term"
+  status=0; wait "$term" || status=$?
+  kill "$(cat "$TMP/sleep.pid")" 2>/dev/null || true
+  expect_eq "SIGTERM exit status" "$status" 143
+  [[ ! -e "$RL" ]] || fail "the lock goes away on SIGTERM"
+
+  # Ctrl-C at a terminal (expect gives the script one): SIGINT reaches the script and the command it waits for
+  # (sent once that command runs, as a person would).
+  out="$(cd "$R" && expect -c '
+    set timeout 20
+    spawn -noecho bash -c {source scripts/release.sh; take_release_lock beta; echo LOCKED; sleep 30}
+    expect {
+      "LOCKED" { after 500; send "\003" }
+      timeout { puts "NO LOCK"; exit 1 }
+      eof { puts "NO LOCK"; exit 1 }
+    }
+    expect eof
+    puts "STATUS [lindex [wait] 3]"' 2>&1 || true)"
+  [[ "$out" == *"STATUS 130"* ]] || fail "Ctrl-C should end the script with 130, got: $out"
+  [[ ! -e "$RL" ]] || fail "the lock goes away on Ctrl-C"
+
+  # A second release.sh, in the same checkout or in another worktree, dry run included, stops before it
+  # touches build/release and names the holder. Fake gh and xcrun fail at once should it ever get further.
+  mkdir -p "$TMP/fakebin" "$R/build/release" "$TMP/lockwt/build/release"
+  for t in gh xcrun xcodebuild xcodegen; do printf '#!/bin/sh\nexit 1\n' >"$TMP/fakebin/$t"; chmod +x "$TMP/fakebin/$t"; done
+  touch "$R/build/release/keep" "$TMP/lockwt/build/release/keep"
+  holder="$(cd "$R" && hold_lock "$RL" "beta")"
+  expect_eq "a held lock does not make the checkout dirty" "$(git -C "$R" status --porcelain)" ""
+  expect_eq "nor a worktree" "$(git -C "$TMP/lockwt" status --porcelain)" ""
+  for dir in "$R" "$TMP/lockwt"; do
+    for args in "beta --dry-run" "beta" "stable --dry-run"; do
+      status=0
+      # shellcheck disable=SC2086
+      out="$(PATH="$TMP/fakebin:$PATH" DEXTERITY_TEAM_ID=TEST bash "$dir/scripts/release.sh" $args </dev/null 2>&1)" || status=$?
+      expect_eq "second release.sh $args in ${dir##*/}: status" "$status" 1
+      [[ "$out" == *"another release is running: pid $holder since "* && "$out" != *"==> Preflight"* ]] \
+        || fail "second release.sh $args in ${dir##*/} should name the holder, got: $out"
+      [[ -f "$dir/build/release/keep" ]] || fail "second release.sh $args in ${dir##*/} touched build/release"
+    done
+  done
+  [[ "$(release_lock_field "$RL" pid)" == "$holder" ]] || fail "the refused runs left the holder's lock alone"
+
+  # The recovery command for the appcast waits its turn too, and works once the lock is free.
+  recover="$(recovery_command "$R" bin "$TMP/no-pages" "$TMP/stage" zip v0.1.0-beta.1 beta 1 key)"
+  [[ "$recover" == "cd "*" && bash -c "*"take_release_lock"*"publish_appcast"* ]] || fail "recovery command: $recover"
+  status=0; out="$(PATH="$TMP/fakebin:$PATH" bash -c "$recover" 2>&1)" || status=$?
+  [[ "$status" != 0 && "$out" == *"another release is running: pid $holder"* ]] \
+    || fail "the recovery command must not run while a release holds the lock, got: $out"
+  stop "$holder"
+  status=0; out="$(PATH="$TMP/fakebin:$PATH" bash -c "$recover" 2>&1)" || status=$?
+  [[ "$status" != 0 && "$out" == *"cannot fetch $PAGES_BRANCH"* ]] \
+    || fail "the recovery command should get to publish_appcast, got: $out"
+  [[ ! -e "$RL" ]] || fail "the recovery command frees the lock"
+  git -C "$R" worktree remove --force "$TMP/lockwt"
+  exit "$FAILURES"
+) || FAILURES=$((FAILURES + 1))
+
 if (( FAILURES )); then
   echo "release_test: $FAILURES failure(s)" >&2
   exit 1

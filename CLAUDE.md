@@ -21,7 +21,8 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 - `scripts/split-touches.py list|split RECORDING …` — cut a "Record touches" file into one fixture per touch
   session (see `Kit/Tests/DexterityCoreTests/Fixtures/touches/README.md`).
 - `./scripts/release.sh beta` — signed + notarized beta, Sparkle-signed and added to the appcast. Mac Mini only.
-  `stable` is for the owner only. `--dry-run` stops before notarization and publishing. Its helpers are
+  `stable` is for the owner only. `--dry-run` stops before notarization and publishing. One run at a time per
+  repository, worktrees included: a second one stops and names the holder of `.git/dexterity-release.lock` (#44). Its helpers are
   tested by `scripts/tests/release_test.sh`, its appcast step with Sparkle's real tools and a throwaway key
   by `scripts/tests/appcast_smoke_test.sh` (both part of check.sh).
 - `Dexterity.xcodeproj` is generated from `project.yml`; never edit or commit it.

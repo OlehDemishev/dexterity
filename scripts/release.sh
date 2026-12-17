@@ -11,7 +11,10 @@
 #                                          does not ask for the version: it publishes nothing)
 #
 # What it does, in order (ADR-0014, ADR-0032):
-#   1. Refuses to start without SPARKLE_PUBLIC_ED_KEY in project.yml, before building anything.
+#   1. Refuses to start without SPARKLE_PUBLIC_ED_KEY in project.yml, before building anything. Then takes the
+#      release lock (.git/dexterity-release.lock of the main checkout, shared by all worktrees): a second run,
+#      dry runs included, stops at once and says which process holds it and since when (#44). The lock goes
+#      away when the script ends, fails or is interrupted; one left by a dead process is taken over.
 #   2. Checks: tools, `gh` login, the notary profile, a clean checkout of a commit that is on main, the tag
 #      is new, gh-pages exists and holds the feed (unless no release tag exists yet), the Keychain holds
 #      the private key that matches the public key, the new build number is above everything in the appcast.
@@ -22,7 +25,7 @@
 #   5. gh-pages is fetched again; the published feed must be a regular file that verifies with our key.
 #      Then generate_appcast signs the zip and the appcast with the EdDSA key from the Keychain and adds one item (beta items get <sparkle:channel>beta</sparkle:channel>). The result
 #      is checked before anything goes public.
-#   6. GitHub release with the zip; waits until the zip is downloadable.
+#   6. The tag is checked again, then the GitHub release with the zip; waits until the zip is downloadable.
 #   7. Only then: gh-pages is fetched again, the appcast regenerated and checked, and pushed in one commit
 #      (atomic; retried if someone else pushed meanwhile). Any failure before this leaves the published
 #      appcast exactly as it was, and the script prints the one command that finishes the job.
@@ -339,8 +342,9 @@ refresh_pages() {
 }
 
 # Fetches gh-pages, regenerates and checks the appcast, and pushes it in one commit. If the push is
-# rejected because gh-pages moved, it starts over (up to 3 times). Safe to run again after a failure:
-#   (cd <repo> && bash -c 'source scripts/release.sh && publish_appcast ...')
+# rejected because gh-pages moved, it starts over (up to 3 times). Safe to run again after a failure, with
+# the release lock (recovery_command prints it):
+#   (cd <repo> && bash -c 'source scripts/release.sh && take_release_lock appcast-recovery && publish_appcast ...')
 #   sparkle_bin pages stage zip tag channel build key_source
 publish_appcast() {
   local bin="$1" pages="$2" stage="$3" zip="$4" tag="$5" channel="$6" build="$7" key="$8" attempt
@@ -375,6 +379,165 @@ wait_for_url() {
   return 1
 }
 
+# Whether a tag exists on origin: prints new, exists or unknown (origin could not be asked).
+#   tag [repository folder]
+tag_state() {
+  local refs
+  refs="$(git -C "${2:-.}" ls-remote --tags --refs origin "refs/tags/$1" 2>/dev/null)" || { echo unknown; return 0; }
+  if [[ -z "$refs" ]]; then echo new; else echo exists; fi
+}
+
+# Prints the command that publishes the appcast of a release whose zip is already on GitHub. It takes the
+# release lock too: a release started meanwhile in this checkout would delete the zip and the stage under it.
+#   checkout_folder publish_appcast-arguments...
+recovery_command() {
+  local dir="$1"
+  shift
+  printf 'cd %q && bash -c %q' "$dir" \
+    "source scripts/release.sh && take_release_lock appcast-recovery && publish_appcast $(printf '%q ' "$@")"
+}
+
+# --- One release at a time (#44) ------------------------------------------------------------------
+# Two runs at once deleted each other's build/release. The lock is a folder: mkdir is atomic, so of two
+# processes exactly one creates it (macOS has no flock(1)). It lives in the repository's common git folder
+# (.git of the main checkout, also for worktrees): untracked files there do not make the checkout dirty, and
+# worktrees share the tags, the build numbers and the appcast, so two of them must not release at once either.
+# The owner file inside says who holds it; it is written next to the lock and moved in, so it is never half
+# written.
+RELEASE_LOCK_NAME="dexterity-release.lock"
+# A lock folder without an owner file is being taken right now; older than this, its taker died in between.
+RELEASE_LOCK_NO_OWNER_SECONDS=60
+# Seconds between attempts while a lock is being taken or taken over (5 attempts).
+RELEASE_LOCK_RETRY_SECONDS=1
+RELEASE_LOCK=""
+RELEASE_LOCK_TOKEN=""
+RELEASE_LOCK_BREAKING=""
+
+release_lock_path() {
+  local common
+  common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" \
+    || { echo "error: $PWD is not a git checkout" >&2; return 1; }
+  echo "$common/$RELEASE_LOCK_NAME"
+}
+
+# When a process started, as ps prints it; empty if there is no such process. With the PID it tells a
+# process apart from a later one that got the same PID.
+process_start() {
+  ps -o lstart= -p "$1" 2>/dev/null | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' || true
+}
+
+#   lock field
+release_lock_field() {
+  sed -n "s/^$2=//p" "$1/owner" 2>/dev/null | head -1 || true
+}
+
+# Is the lock left over? Yes if its owner is gone, if its PID now belongs to a process that started at
+# another time (reused), or if it has had no owner file for a minute. A lock that is gone is not stale.
+release_lock_is_stale() {
+  local lock="$1" pid start now mtime
+  if [[ ! -f "$lock/owner" ]]; then
+    mtime="$(stat -f %m "$lock" 2>/dev/null)" || return 1
+    (( $(date +%s) - mtime > RELEASE_LOCK_NO_OWNER_SECONDS ))
+    return
+  fi
+  pid="$(release_lock_field "$lock" pid)"
+  [[ "$pid" =~ ^[0-9]+$ ]] || return 0
+  start="$(release_lock_field "$lock" start)"
+  now="$(process_start "$pid")"
+  [[ -z "$now" ]] && return 0
+  [[ -n "$start" && "$now" != "$start" ]]
+}
+
+# Removes a stale lock. Two processes may find the same stale lock: whoever creates "<lock>.break" first
+# checks again that the lock is still the one it saw and still stale, then removes it; the other one tries
+# again later. Without this, the second could delete the lock the first had just taken.
+#   lock owner-file-as-seen
+break_stale_release_lock() {
+  local lock="$1" seen="$2"
+  mkdir "$lock.break" 2>/dev/null || return 1
+  RELEASE_LOCK_BREAKING="$lock.break"
+  if [[ "$(cat "$lock/owner" 2>/dev/null || true)" == "$seen" ]] && release_lock_is_stale "$lock"; then
+    echo "warning: removing a release lock left by a process that is gone (pid $(release_lock_field "$lock" pid))" >&2
+    rm -rf "$lock"
+  fi
+  rmdir "$lock.break" 2>/dev/null || true
+  RELEASE_LOCK_BREAKING=""
+}
+
+# Takes the lock or says who holds it. Never waits for a live owner.
+#   lock what-is-running
+acquire_release_lock() {
+  local lock="$1" what="${2:-}" attempt seen token
+  for attempt in 1 2 3 4 5; do
+    if mkdir "$lock" 2>/dev/null; then
+      token="$$.$RANDOM$RANDOM.$(date +%s)"
+      if { echo "token=$token"
+           echo "pid=$$"
+           echo "start=$(process_start $$)"
+           echo "since=$(date '+%Y-%m-%d %H:%M:%S %z')"
+           echo "dir=$PWD"
+           echo "command=release.sh $what"
+         } >"$lock/owner.new" && mv "$lock/owner.new" "$lock/owner"; then
+        RELEASE_LOCK="$lock"
+        RELEASE_LOCK_TOKEN="$token"
+        return 0
+      fi
+      rm -rf "$lock"
+      echo "error: cannot write the release lock $lock" >&2
+      return 1
+    fi
+    seen="$(cat "$lock/owner" 2>/dev/null || true)"
+    if release_lock_is_stale "$lock"; then
+      break_stale_release_lock "$lock" "$seen" || sleep "$RELEASE_LOCK_RETRY_SECONDS"
+      continue
+    fi
+    [[ -d "$lock" ]] || continue
+    if [[ -z "$seen" ]]; then
+      sleep "$RELEASE_LOCK_RETRY_SECONDS"  # being taken right now; its owner file follows at once
+      continue
+    fi
+    echo "error: another release is running: pid $(release_lock_field "$lock" pid) since $(release_lock_field "$lock" since)," \
+      "$(release_lock_field "$lock" command) in $(release_lock_field "$lock" dir). Wait for it to finish (lock: $lock)." >&2
+    return 1
+  done
+  echo "error: cannot take the release lock $lock. If no release.sh is running, remove it: rm -rf '$lock' '$lock.break'" >&2
+  return 1
+}
+
+# Frees the lock if this process holds it; a lock someone else holds is left alone.
+release_release_lock() {
+  if [[ -n "$RELEASE_LOCK_BREAKING" ]]; then
+    rmdir "$RELEASE_LOCK_BREAKING" 2>/dev/null || true
+    RELEASE_LOCK_BREAKING=""
+  fi
+  if [[ -n "$RELEASE_LOCK" && "$(release_lock_field "$RELEASE_LOCK" token)" == "$RELEASE_LOCK_TOKEN" ]]; then
+    rm -rf "$RELEASE_LOCK"
+  fi
+  RELEASE_LOCK=""
+  RELEASE_LOCK_TOKEN=""
+}
+
+# The EXIT trap: frees the lock and keeps the exit status (under `set -e` a failing command in a trap
+# would replace it).
+release_lock_on_exit() {
+  local status=$?
+  release_release_lock || true
+  exit "$status"
+}
+
+# Takes this repository's release lock for the rest of the shell. It goes away on exit, on failure, and on
+# Ctrl-C, SIGTERM or a closed terminal.
+#   what-is-running
+take_release_lock() {
+  local lock
+  lock="$(release_lock_path)" || return 1
+  trap release_lock_on_exit EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  acquire_release_lock "$lock" "$*"
+}
+
 main() {
   cd "$(dirname "$0")/.."
 
@@ -397,6 +560,12 @@ main() {
   TAG="v${VERSION}"
   [[ "$CHANNEL" == "beta" ]] && TAG="v${VERSION}-beta.${BUILD}"
 
+  # One release at a time in this repository, worktrees included (#44): before anything is asked, fetched
+  # or deleted. Held until the script ends.
+  local what="$CHANNEL"
+  if (( DRY_RUN )); then what="$CHANNEL --dry-run"; fi
+  take_release_lock "$what" || exit 1
+
   # A dry run publishes nothing, so it does not ask.
   if [[ "$CHANNEL" == "stable" ]] && (( ! DRY_RUN )); then
     confirm_stable "$VERSION" || exit 1
@@ -413,7 +582,11 @@ main() {
     || die "notary profile '$NOTARY_PROFILE' does not work: see the one-time setup at the top of $0"
   git fetch --quiet origin
   check_release_source || exit 1
-  [[ -z "$(git ls-remote --tags origin "refs/tags/$TAG")" ]] || die "tag $TAG already exists"
+  case "$(tag_state "$TAG")" in
+    new) ;;
+    exists) die "tag $TAG already exists" ;;
+    *) die "cannot ask origin whether tag $TAG exists" ;;
+  esac
   git ls-remote --exit-code --heads origin "$PAGES_BRANCH" >/dev/null \
     || die "branch $PAGES_BRANCH does not exist: do the one-time GitHub Pages setup at the top of $0"
 
@@ -494,10 +667,17 @@ main() {
   echo "==> Publish on GitHub"
   local PRERELEASE=()
   [[ "$CHANNEL" == "beta" ]] && PRERELEASE=(--prerelease)
+  # Checked again: the build took a while, and `gh release create` would attach this zip to a tag someone
+  # else made meanwhile.
+  case "$(tag_state "$TAG")" in
+    new) ;;
+    exists) die "tag $TAG was created while this release was running; nothing was published and the appcast is unchanged" ;;
+    *) die "cannot ask origin whether tag $TAG exists; nothing was published and the appcast is unchanged" ;;
+  esac
   gh release create "$TAG" "$ZIP" ${PRERELEASE[@]+"${PRERELEASE[@]}"} --target "$COMMIT" \
     --title "Dexterity $TAG" --generate-notes
   local recover
-  recover="$(printf 'cd %q && bash -c %q' "$PWD" "source scripts/release.sh && publish_appcast $(printf '%q ' "$SPARKLE_BIN" "$PAGES_DIR" "$STAGE" "$ZIP" "$TAG" "$CHANNEL" "$BUILD" "$KEY_SOURCE")")"
+  recover="$(recovery_command "$PWD" "$SPARKLE_BIN" "$PAGES_DIR" "$STAGE" "$ZIP" "$TAG" "$CHANNEL" "$BUILD" "$KEY_SOURCE")"
   wait_for_url "$DOWNLOAD_URL" \
     || die "release $TAG exists but $DOWNLOAD_URL is not downloadable; the appcast was NOT changed. When the file downloads, run: $recover"
 
