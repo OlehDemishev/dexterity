@@ -142,9 +142,4 @@ public struct RecognizerMiss: Hashable, Sendable {
         self.kind = kind
         self.miss = miss
     }
-
-    /// "4-finger tap: The fingers moved too far for a tap: …".
-    public var message: String {
-        Loc.format("%1$@: %2$@", kind.title, miss.message, comment: "Joins a thing and what is wrong with it: “trigger: missing”, “Rule 2: trigger: missing”. Keep the order; French puts a space before the colon.")
-    }
 }

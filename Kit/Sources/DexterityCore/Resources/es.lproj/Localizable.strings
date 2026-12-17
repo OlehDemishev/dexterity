@@ -21,7 +21,7 @@
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
 	<string>%1$@: reconocido, pero la regla «%2$@» está pendiente de aprobación en la ventana Reglas.</string>
 	<key>%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.</key>
-	<string>%1$@: reconocido, pero esta vez la regla «%2$@» no se ejecutó. Inténtalo otra vez.</string>
+	<string>%1$@: reconocido, pero esta vez la regla «%2$@» no se ejecutó. Volver a intentarlo.</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: se ejecutó la regla «%2$@».</string>
 	<key>%@ copy</key>
@@ -166,8 +166,8 @@
 	<string>No existe esa regla</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>No hay ningún trackpad ni Magic Mouse conectado.</string>
-	<key>Nothing recognized: one finger points, clicks and scrolls as usual. Dexterity uses one finger only for edge slides.</key>
-	<string>No se reconoció nada: con un dedo se señala, se hace clic y se desplaza como siempre. Dexterity usa un solo dedo solo para deslizar por un borde.</string>
+	<key>Nothing recognized: the finger did not start an edge slide.</key>
+	<string>No se reconoció nada: el dedo no empezó un deslizamiento por el borde.</string>
 	<key>Only finished releases.</key>
 	<string>Solo versiones finales.</string>
 	<key>Only in</key>
@@ -247,9 +247,9 @@
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>El módulo «Trackpad y Magic Mouse» no está funcionando, así que no se leen toques.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
-	<string>El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Actívalo en Ajustes → Módulos.</string>
+	<string>El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Se puede activar en Ajustes → Módulos.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
-	<string>La distancia entre los dedos cambió un %1$@; un pellizco necesita un %2$@.</string>
+	<string>La distancia entre los dedos cambió un %1$@; juntar o separar los dedos necesita un %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>El archivo supera los %lld MB, el máximo que lee Dexterity</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
@@ -267,7 +267,7 @@
 	<key>The fingers moved apart or together while they moved, so it was not a clean swipe.</key>
 	<string>Los dedos se separaron o se juntaron al moverse, así que no fue un deslizamiento limpio.</string>
 	<key>The fingers moved together in one direction: that is a swipe, not a pinch.</key>
-	<string>Los dedos se movieron juntos en una dirección: es un deslizamiento, no un pellizco.</string>
+	<string>Los dedos se movieron juntos en una dirección: es un deslizamiento, no juntar ni separar los dedos.</string>
 	<key>The fingers moved too far for a tap: more than %@ of the trackpad.</key>
 	<string>Los dedos se movieron demasiado para un toque: más del %@ del trackpad.</string>
 	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>

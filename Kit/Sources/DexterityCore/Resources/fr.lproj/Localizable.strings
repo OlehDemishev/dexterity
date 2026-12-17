@@ -166,8 +166,8 @@
 	<string>Cette règle n’existe pas</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Aucun trackpad ni aucune Magic Mouse n’est connecté.</string>
-	<key>Nothing recognized: one finger points, clicks and scrolls as usual. Dexterity uses one finger only for edge slides.</key>
-	<string>Rien de reconnu : un doigt pointe, clique et fait défiler comme d’habitude. Dexterity n’utilise un seul doigt que pour glisser sur un bord.</string>
+	<key>Nothing recognized: the finger did not start an edge slide.</key>
+	<string>Rien de reconnu : le doigt n’a pas commencé de glissement sur un bord.</string>
 	<key>Only finished releases.</key>
 	<string>Uniquement les versions finales.</string>
 	<key>Only in</key>
@@ -249,7 +249,7 @@
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Le module « Trackpad et Magic Mouse » est désactivé : aucun contact n’est lu. Activez-le dans Réglages → Modules.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
-	<string>L’écart entre les doigts a changé de %1$@ ; un pincement demande %2$@.</string>
+	<string>L’écart entre les doigts a changé de %1$@ ; un pincement ou un écartement demande %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Le fichier dépasse %lld Mo, le maximum que Dexterity lit</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
@@ -267,7 +267,7 @@
 	<key>The fingers moved apart or together while they moved, so it was not a clean swipe.</key>
 	<string>Les doigts se sont écartés ou rapprochés en bougeant, ce n’était donc pas un balayage net.</string>
 	<key>The fingers moved together in one direction: that is a swipe, not a pinch.</key>
-	<string>Les doigts ont bougé ensemble dans une direction : c’est un balayage, pas un pincement.</string>
+	<string>Les doigts ont bougé ensemble dans une direction : c’est un balayage, pas un pincement ni un écartement.</string>
 	<key>The fingers moved too far for a tap: more than %@ of the trackpad.</key>
 	<string>Les doigts ont trop bougé pour un toucher : plus de %@ du trackpad.</string>
 	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>

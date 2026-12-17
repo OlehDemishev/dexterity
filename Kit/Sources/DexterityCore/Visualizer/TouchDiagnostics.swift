@@ -11,6 +11,10 @@ import Foundation
 /// - only the check recognized one: `.unarmed` (no rule armed it; the engine says why on main);
 /// - neither: `.nothing`, with the reasons the check's recognizers gave when they failed (`GestureMiss`).
 ///   The reasons are the recognizers' own, with the user's settings; nothing here repeats a threshold.
+///   Ordinary pointing (one finger far from the edge strips) gets no verdict at all (`isOrdinaryPointing`).
+///
+/// Session numbers go on from `sessionsBefore`: the trackpad module passes the count of the check before,
+/// so a number names one touch for the life of the process, across sleep and module restarts.
 ///
 /// Not thread-safe: the input thread only, like `TouchSessions` (ADR-0006).
 public final class TouchDiagnostics {
@@ -54,11 +58,13 @@ public final class TouchDiagnostics {
     private var settings: GestureSettings
     private var armed: Set<GestureKind> = []
     private var sessions: [Int: Session] = [:]
-    private var sessionCount = 0
+    /// The number of the last touch session; numbers never repeat (see the type's notes).
+    public private(set) var sessionCount: Int
     private var latest: SessionVerdict?
 
-    public init(settings: GestureSettings) {
+    public init(settings: GestureSettings, sessionsBefore: Int = 0) {
         self.settings = settings
+        sessionCount = sessionsBefore
         check = TouchSessions(settings: settings)
         check.configure(activeTriggers: Self.checkedTriggers, settings: settings)
     }
@@ -75,11 +81,17 @@ public final class TouchDiagnostics {
         }
     }
 
-    /// The devices present, as the real sessions have them.
-    public func setDevices(_ list: [TouchDevice]) {
+    /// The devices present, as the real sessions have them. When a device that was touched is gone, returns
+    /// an update without fingers (and without a device), so nothing stays frozen on the screen; nil otherwise.
+    @discardableResult
+    public func setDevices(_ list: [TouchDevice]) -> TouchVisualizerUpdate? {
         check.setDevices(list)
         let present = Set(list.map(\.id))
-        sessions = sessions.filter { $0.key == Self.unnamed || present.contains($0.key) }
+        let gone = sessions.filter { $0.key != Self.unnamed && !present.contains($0.key) }
+        guard !gone.isEmpty else { return nil }
+        sessions = sessions.filter { gone[$0.key] == nil }
+        return TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: []), device: nil, session: sessionCount,
+                                     touching: false, fingers: 0, latest: latest)
     }
 
     /// The key of frames without a device.
@@ -94,7 +106,12 @@ public final class TouchDiagnostics {
             session = Session(number: sessionCount, touching: true)
         }
         session.fingers = max(session.fingers, frame.touches.count)
-        if session.fired == nil, let fired = real.fired { session.fired = fired }
+        // The real session fires once per session; its verdict is published once, below.
+        var firedNow = false
+        if session.fired == nil, let fired = real.fired {
+            session.fired = fired
+            firedNow = true
+        }
         if let refused = real.refused { session.refused = refused }
 
         // The check's own verdict; it never asks anyone whether a slide may begin.
@@ -108,13 +125,13 @@ public final class TouchDiagnostics {
             }
         }
 
-        if let fired = session.fired, session.touching {
-            publish(session, .handled(fired.trigger, fired.outcome))
+        if firedNow, let fired = session.fired, session.touching {
+            publish(session, handled(fired, checked: session.checked))
         }
         if frame.touches.isEmpty && session.touching {
             session.touching = false
-            if session.fired == nil {
-                publish(session, verdict(of: session, device: frame.device))
+            if session.fired == nil, let verdict = verdict(of: session, device: frame.device) {
+                publish(session, verdict)
             }
         }
         sessions[key] = session
@@ -127,16 +144,50 @@ public final class TouchDiagnostics {
         latest = SessionVerdict(session: session.number, fingers: session.fingers, verdict: verdict)
     }
 
-    /// At the lift, when the real session fired nothing.
-    private func verdict(of session: Session, device: Int?) -> TouchVerdict {
+    /// What the real session fired. "No rule" is left for the rules to explain on main (`.unarmed`): a tap
+    /// fires for every zone once any rule uses its finger count, so its rule may be off or wait, and the
+    /// check knows the quarter it landed in, for a rule of a quarter.
+    private func handled(_ fired: (trigger: Trigger, outcome: FireOutcome), checked: Trigger?) -> TouchVerdict {
+        guard fired.outcome == .noRule else { return .handled(fired.trigger, fired.outcome) }
+        if let checked, Self.chain(of: checked).contains(fired.trigger) { return .unarmed(checked, nil) }
+        return .unarmed(fired.trigger, nil)
+    }
+
+    /// A trigger and the less specific ones a rule for it may use (a quarter, its part, the whole trackpad).
+    static func chain(of trigger: Trigger) -> [Trigger] {
+        var result: [Trigger] = []
+        var next: Trigger? = trigger
+        while let current = next {
+            result.append(current)
+            next = current.lessSpecific
+        }
+        return result
+    }
+
+    /// At the lift, when the real session fired nothing. Nil for ordinary pointing: nothing to say.
+    private func verdict(of session: Session, device: Int?) -> TouchVerdict? {
         if let refused = session.refused { return .handled(refused.trigger, refused.outcome) }
         if let checked = session.checked { return .unarmed(checked, nil) }
-        if session.interrupted { return .nothing(fingers: session.fingers, misses: []) }
-        let misses = check.recognizers(of: device).compactMap { recognizer -> RecognizerMiss? in
+        let misses = session.interrupted ? [] : check.recognizers(of: device).compactMap { recognizer -> RecognizerMiss? in
             guard let kind = recognizer.kind, let miss = recognizer.miss else { return nil }
             return RecognizerMiss(kind: kind, miss: miss)
         }
-        return .nothing(fingers: session.fingers, misses: Self.relevantMisses(misses, fingers: session.fingers, armed: armed))
+        let relevant = Self.relevantMisses(misses, fingers: session.fingers, armed: armed)
+        if Self.isOrdinaryPointing(fingers: session.fingers, misses: relevant) { return nil }
+        return .nothing(fingers: session.fingers, misses: relevant)
+    }
+
+    /// A one-finger touch that only failed to be an edge slide because it landed far from the edge strips:
+    /// more than twice the strip's width from the edge (any landing outside the strip when the device's size
+    /// is unknown). That is the pointer moving, clicking or scrolling as always, and gets no verdict: it
+    /// would push the explanation of the last gesture away. A finger near or in a strip still gets one.
+    public static func isOrdinaryPointing(fingers: Int, misses: [RecognizerMiss]) -> Bool {
+        guard fingers == 1 else { return false }
+        return misses.allSatisfy { entry in
+            guard case .edgeOutsideStrip(let distance, let strip) = entry.miss else { return false }
+            guard let distance, let strip else { return true }
+            return distance > 2 * strip
+        }
     }
 
     /// Which reasons to show for a touch with `fingers` fingers at most, and in which order. Those of

@@ -38,11 +38,12 @@ public enum TouchRecordingLabel {
         return result.isEmpty ? nil : result
     }
 
-    /// The suggestions that start with or contain what was typed, those that start with it first.
+    /// Every suggestion, those that start with what was typed first, then those that contain it, then the
+    /// rest: after recording `edge-left-up` the next name is still one click away.
     public static func suggestions(for text: String) -> [String] {
         guard let typed = slug(text) else { return suggestions }
         let starting = suggestions.filter { $0.hasPrefix(typed) }
         let containing = suggestions.filter { !$0.hasPrefix(typed) && $0.contains(typed) }
-        return starting + containing
+        return starting + containing + suggestions.filter { !$0.contains(typed) }
     }
 }

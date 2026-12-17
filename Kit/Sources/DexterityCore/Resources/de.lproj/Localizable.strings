@@ -166,8 +166,8 @@
 	<string>Diese Regel gibt es nicht</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Kein Trackpad und keine Magic Mouse verbunden.</string>
-	<key>Nothing recognized: one finger points, clicks and scrolls as usual. Dexterity uses one finger only for edge slides.</key>
-	<string>Nichts erkannt: Ein Finger zeigt, klickt und scrollt wie gewohnt. Dexterity nutzt einen Finger nur zum Streichen am Rand.</string>
+	<key>Nothing recognized: the finger did not start an edge slide.</key>
+	<string>Nichts erkannt: Der Finger hat kein Streichen am Rand begonnen.</string>
 	<key>Only finished releases.</key>
 	<string>Nur fertige Versionen.</string>
 	<key>Only in</key>
@@ -249,7 +249,7 @@
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
-	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert; Zusammenziehen braucht %2$@.</string>
+	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert; Zusammen- oder Auseinanderziehen braucht %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Die Datei ist größer als %lld MB, das Maximum, das Dexterity liest</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
@@ -267,7 +267,7 @@
 	<key>The fingers moved apart or together while they moved, so it was not a clean swipe.</key>
 	<string>Die Finger sind beim Bewegen auseinander- oder zusammengegangen, daher war es kein sauberes Streichen.</string>
 	<key>The fingers moved together in one direction: that is a swipe, not a pinch.</key>
-	<string>Die Finger haben sich gemeinsam in eine Richtung bewegt: Das ist Streichen, kein Zusammenziehen.</string>
+	<string>Die Finger haben sich gemeinsam in eine Richtung bewegt: Das ist Streichen, kein Zusammen- oder Auseinanderziehen.</string>
 	<key>The fingers moved too far for a tap: more than %@ of the trackpad.</key>
 	<string>Die Finger haben sich für ein Tippen zu weit bewegt: mehr als %@ des Trackpads.</string>
 	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>

@@ -123,13 +123,16 @@ final class GestureMissTests: XCTestCase {
         XCTAssertEqual(GestureMiss.tapMoved(limit: 0.04).message, "The fingers moved too far for a tap: more than 4% of the trackpad.")
         XCTAssertEqual(GestureMiss.tapTooLong(limit: 0.25).message, "The fingers stayed down longer than 0.25 s, the longest a tap may take.")
         XCTAssertEqual(GestureMiss.tooFewFingers(touched: 1).message, "Only 1 finger touched: fewer than this gesture uses.")
-        XCTAssertEqual(RecognizerMiss(kind: .swipe(fingers: 4), miss: .swipeTooShort(moved: 0.08, needed: 0.12)).message,
-                       "4-finger swipe: The fingers moved 8% of the trackpad; a swipe needs 12%.")
+        XCTAssertEqual(GestureMiss.swipeTooShort(moved: 0.08, needed: 0.12).message, "The fingers moved 8% of the trackpad; a swipe needs 12%.")
         XCTAssertEqual(Loc.$override.withValue("de") { GestureMiss.tapTooLong(limit: 0.25).message },
                        "Die Finger lagen länger als 0,25 s auf – länger, als ein Tippen dauern darf.")
         XCTAssertEqual(Loc.$override.withValue("ru") { GestureMiss.tooManyFingers(touched: 5).message },
                        "Коснулись 5 пальцев: больше, чем нужно для этого жеста.")
         XCTAssertEqual(Loc.$override.withValue("ru") { GestureKind.pinch(fingers: 2).title }, "Сведение или разведение 2 пальцев")
+        // A pinch is both directions in every language, as in the gesture's title.
+        XCTAssertEqual(Loc.$override.withValue("ru") { GestureMiss.pinchMoved.message },
+                       "Пальцы двигались вместе в одном направлении: это смахивание, а не сведение или разведение.")
+        XCTAssertEqual(Loc.$override.withValue("de") { GestureKind.pinch(fingers: 3).title }, "Zusammen- oder Auseinanderziehen mit 3 Fingern")
         XCTAssertEqual(Loc.$override.withValue("de") { GestureKind.edgeSlide.title }, "Am Rand streichen")
         XCTAssertEqual(Loc.$override.withValue("fr") { GestureMiss.edgeOutsideStrip(distanceMM: 30.4, stripMM: 12).message },
                        "Le doigt s’est posé à 30\u{a0}mm du bord\u{a0}; un glissement sur un bord commence à 12\u{a0}mm au plus.")
@@ -196,15 +199,43 @@ final class TouchDiagnosticsTests: XCTestCase {
         guard case .swipeTooShort(let moved, _) = misses[0].miss else { return XCTFail("\(misses[0])") }
         XCTAssertEqual(moved, 0.06, accuracy: 1e-9)
         XCTAssertEqual(update?.latest?.verdict.headline, "Nothing recognized with 4 fingers.")
-        XCTAssertEqual(update?.latest?.verdict.details.first,
-                       "4-finger swipe: The fingers moved 6% of the trackpad; a swipe needs 12%.")
+        XCTAssertEqual(update?.latest?.verdict.misses.first?.kind.title, "4-finger swipe")
+        XCTAssertEqual(update?.latest?.verdict.misses.first?.miss.message, "The fingers moved 6% of the trackpad; a swipe needs 12%.")
     }
 
-    func testOneFingerInTheMiddleIsPointing() {
+    /// Ordinary pointing gets no verdict: moving the pointer to a button must not push away the explanation
+    /// the user just got (#54).
+    func testOrdinaryPointingGetsNoVerdict() {
         let diagnostics = TouchDiagnostics(settings: settings)
-        let update = run(diagnostics, [frame(0, [(0.5, 0.5)]), frame(0.1, [(0.6, 0.5)]), frame(0.2, [])])
-        XCTAssertEqual(update?.latest?.verdict,
-                       .nothing(fingers: 1, misses: [RecognizerMiss(kind: .edgeSlide, miss: .edgeOutsideStrip(distanceMM: nil, stripMM: nil))]))
+        _ = run(diagnostics, [frame(0, row(3)), frame(0.1, [])])
+        // Size unknown: any landing outside the strip is pointing.
+        let update = run(diagnostics, [frame(1, [(0.5, 0.5)]), frame(1.1, [(0.6, 0.5)]), frame(1.2, [])])
+        XCTAssertEqual(update?.session, 2)
+        XCTAssertEqual(update?.latest?.session, 1, "the 3-finger tap is still the latest verdict")
+
+        let trackpad = TouchDevice(id: 7, kind: .magicTrackpad, width: 160, height: 115)
+        let sized = TouchDiagnostics(settings: settings)
+        sized.setDevices([trackpad])
+        // 0.2 × 160 = 32 mm from the edge, more than twice the 12 mm strip: pointing.
+        let far = run(sized, [frame(0, [(0.2, 0.5)], device: 7), frame(0.1, [], device: 7)])
+        XCTAssertNil(far?.latest)
+        // 0.12 × 160 = 19.2 mm: near the strip, so the user hears why no slide began.
+        let near = run(sized, [frame(1, [(0.12, 0.5)], device: 7), frame(1.1, [], device: 7)])
+        XCTAssertEqual(near?.latest?.verdict.headline, "Nothing recognized: the finger did not start an edge slide.")
+        // In the strip, too slow: a verdict as well.
+        let slow = run(sized, [frame(2, [(0.99, 0.5)], device: 7), frame(3, [(0.99, 0.5)], device: 7), frame(3.1, [], device: 7)])
+        XCTAssertEqual(slow?.latest?.verdict.misses.first?.miss, .edgeTooSlow(limit: 0.8))
+    }
+
+    func testWhatCountsAsOrdinaryPointing() {
+        func edge(_ distance: Double?, _ strip: Double?) -> [RecognizerMiss] {
+            [RecognizerMiss(kind: .edgeSlide, miss: .edgeOutsideStrip(distanceMM: distance, stripMM: strip))]
+        }
+        XCTAssertTrue(TouchDiagnostics.isOrdinaryPointing(fingers: 1, misses: edge(nil, nil)))
+        XCTAssertTrue(TouchDiagnostics.isOrdinaryPointing(fingers: 1, misses: edge(24.1, 12)))
+        XCTAssertFalse(TouchDiagnostics.isOrdinaryPointing(fingers: 1, misses: edge(24, 12)), "twice the strip is still near")
+        XCTAssertFalse(TouchDiagnostics.isOrdinaryPointing(fingers: 1, misses: [RecognizerMiss(kind: .edgeSlide, miss: .edgeLiftedEarly)]))
+        XCTAssertFalse(TouchDiagnostics.isOrdinaryPointing(fingers: 2, misses: edge(nil, nil)), "two fingers scroll: shown")
     }
 
     func testTheLatestVerdictStaysUntilTheNextIsDecided() {
@@ -220,12 +251,12 @@ final class TouchDiagnosticsTests: XCTestCase {
         let diagnostics = TouchDiagnostics(settings: settings)
         let trackpad = TouchDevice(id: 7, kind: .magicTrackpad, width: 160, height: 115)
         diagnostics.setDevices([trackpad])
-        let update = diagnostics.observe(frame(0, [(0.5, 0.5)], device: 7), real: .none)
+        let update = diagnostics.observe(frame(0, [(0.12, 0.5)], device: 7), real: .none)
         XCTAssertEqual(update.device, trackpad)
         let lift = diagnostics.observe(frame(0.1, [], device: 7), real: .none)
         guard case .nothing(_, let misses)? = lift.latest?.verdict,
               case .edgeOutsideStrip(let distance?, _)? = misses.first?.miss else { return XCTFail("\(String(describing: lift.latest))") }
-        XCTAssertEqual(distance, 80, accuracy: 1e-9, "millimetres of the device's own size")
+        XCTAssertEqual(distance, 19.2, accuracy: 1e-9, "millimetres of the device's own size")
     }
 
     func testChangedSettingsMidTouchGiveNoStaleReasons() {
@@ -266,8 +297,9 @@ final class TouchDiagnosticsTests: XCTestCase {
                 frames.append(TouchFrame(timestamp: last.timestamp + 0.01, touches: [], device: last.device))
             }
             let update = run(diagnostics, frames)
-            let verdict = try XCTUnwrap(update?.latest?.verdict, file.lastPathComponent)
+            // Noise may be ordinary pointing, which has no verdict.
             guard let expected = recording.header.expected else { continue }
+            let verdict = try XCTUnwrap(update?.latest?.verdict, file.lastPathComponent)
             guard case .unarmed(let found, nil) = verdict else { XCTFail("\(file.lastPathComponent): \(verdict)"); continue }
             var chain: [Trigger] = []
             var next: Trigger? = found
@@ -306,8 +338,9 @@ final class UnarmedReasonTests: XCTestCase {
         XCTAssertEqual(Loc.$override.withValue("ru") { TouchVerdict.handled(.trackpadTap(fingers: 4), .ran(rule: "Выход")).headline },
                        "Касание 4 пальцами: сработало правило «Выход».")
         XCTAssertEqual(Loc.$override.withValue("de") { TouchVerdict.nothing(fingers: 1, misses: []).headline },
-                       "Nichts erkannt: Ein Finger zeigt, klickt und scrollt wie gewohnt. Dexterity nutzt einen Finger nur zum Streichen am Rand.")
-        XCTAssertEqual(TouchVerdict.nothing(fingers: 4, misses: []).details, [])
+                       "Nichts erkannt: Der Finger hat kein Streichen am Rand begonnen.")
+        XCTAssertEqual(TouchVerdict.nothing(fingers: 4, misses: []).misses, [])
+        XCTAssertEqual(TouchVerdict.handled(.trackpadTap(fingers: 4), .noRule).misses, [])
     }
 
     /// `RuleIndex.unmatched` says why `match` found nothing, as `match` decides it.
@@ -447,7 +480,13 @@ final class TouchRecordingLabelTests: XCTestCase {
 
     func testSuggestionsFollowWhatWasTyped() {
         XCTAssertEqual(TouchRecordingLabel.suggestions(for: ""), TouchRecordingLabel.suggestions)
-        XCTAssertEqual(TouchRecordingLabel.suggestions(for: "edge-r"), ["edge-right-up", "edge-right-down"])
+        XCTAssertEqual(Array(TouchRecordingLabel.suggestions(for: "edge-r").prefix(2)), ["edge-right-up", "edge-right-down"])
+        // Every suggestion stays in the list: after recording one, the next is one click away (#54).
+        for typed in ["edge-r", "edge-left-up", "my-bug", "Касание"] {
+            XCTAssertEqual(Set(TouchRecordingLabel.suggestions(for: typed)), Set(TouchRecordingLabel.suggestions), typed)
+            XCTAssertEqual(TouchRecordingLabel.suggestions(for: typed).count, TouchRecordingLabel.suggestions.count, typed)
+        }
+        XCTAssertEqual(TouchRecordingLabel.suggestions(for: "edge-left-up").first, "edge-left-up")
         XCTAssertEqual(Array(TouchRecordingLabel.suggestions(for: "edge").prefix(4)),
                        ["edge-left-up", "edge-left-down", "edge-right-up", "edge-right-down"])
         XCTAssertTrue(TouchRecordingLabel.suggestions(for: "edge").contains("point-to-edge"), "contains, after the ones that start with it")
@@ -473,5 +512,121 @@ final class TouchVisualizerNoticeTests: XCTestCase {
         XCTAssertEqual(device.title(numbered: true), "Magic Trackpad (device 3)")
         XCTAssertEqual(Loc.$override.withValue("uk") { TouchDevice(id: 1, kind: .builtInTrackpad).title(numbered: true) },
                        "Вбудований трекпед (пристрій 1)")
+    }
+}
+
+/// Review fixes of #54: one number per touch, one verdict per session, the rules explain "no rule", a gone
+/// device leaves no fingers behind, the history lists each session once.
+final class TouchDiagnosticsSessionTests: XCTestCase {
+    private let settings = GestureSettings()
+
+    private func run(_ diagnostics: TouchDiagnostics, _ frames: [TouchFrame],
+                     real: [Int: TouchDiagnostics.Real] = [:]) -> TouchVisualizerUpdate? {
+        var last: TouchVisualizerUpdate?
+        for (i, frame) in frames.enumerated() { last = diagnostics.observe(frame, real: real[i] ?? .none) }
+        return last
+    }
+
+    func testNumbersGoOnFromTheCheckBefore() {
+        let first = TouchDiagnostics(settings: settings)
+        _ = run(first, [frame(0, row(3)), frame(0.1, []), frame(1, row(3)), frame(1.1, [])])
+        XCTAssertEqual(first.sessionCount, 2)
+        // After sleep or a module restart the module makes a new check, going on from the old one's count.
+        let next = TouchDiagnostics(settings: settings, sessionsBefore: first.sessionCount)
+        let update = run(next, [frame(5, row(4)), frame(5.1, [])])
+        XCTAssertEqual(update?.session, 3)
+        XCTAssertEqual(update?.latest?.session, 3)
+    }
+
+    /// A tap fires for every zone once a rule uses its finger count; "no rule" is then for the rules to
+    /// explain (the rule of that zone may be off or wait), with the quarter the check saw.
+    func testNoRuleIsLeftToTheRulesWithTheQuarter() {
+        let diagnostics = TouchDiagnostics(settings: settings)
+        let lower = Trigger.trackpadTap(fingers: 4, zone: .lower)
+        let update = run(diagnostics, [frame(0, row(4)), frame(0.05, row(4)), frame(0.1, [])],
+                         real: [2: TouchDiagnostics.Real(fired: (lower, .noRule))])
+        XCTAssertEqual(update?.latest?.verdict, .unarmed(.trackpadTap(fingers: 4, zone: .bottomLeft), nil))
+
+        // Other outcomes keep their place: an excluded app, Pause, rules only in other apps.
+        for outcome in [FireOutcome.appExcluded, .paused, .onlyInOtherApps] {
+            let other = TouchDiagnostics(settings: settings)
+            let result = run(other, [frame(0, row(4)), frame(0.05, row(4)), frame(0.1, [])],
+                             real: [2: TouchDiagnostics.Real(fired: (lower, outcome))])
+            XCTAssertEqual(result?.latest?.verdict, .handled(lower, outcome))
+        }
+
+        // A slide with no rule: nothing more specific to find.
+        let edge = Trigger.trackpadEdgeSlide(edge: .right)
+        let slide = run(TouchDiagnostics(settings: settings), [frame(0, [(0.99, 0.2)]), frame(0.02, [(0.99, 0.3)])],
+                        real: [1: TouchDiagnostics.Real(fired: (edge, .noRule))])
+        XCTAssertEqual(slide?.latest?.verdict, .unarmed(edge, nil))
+    }
+
+    /// With two devices, a slide still under way on one must not take the top back from a tap on the other.
+    func testASessionIsPublishedOnce() {
+        let diagnostics = TouchDiagnostics(settings: settings)
+        diagnostics.setDevices([TouchDevice(id: 1, kind: .builtInTrackpad), TouchDevice(id: 2, kind: .magicTrackpad)])
+        let edge = Trigger.trackpadEdgeSlide(edge: .right)
+        _ = diagnostics.observe(frame(0, [(0.99, 0.2)], device: 1), real: TouchDiagnostics.Real(fired: (edge, .ran(rule: "Volume"))))
+        _ = diagnostics.observe(frame(0.1, row(3), device: 2, firstID: 10), real: .none)
+        let tap = diagnostics.observe(frame(0.2, [], device: 2), real: .none)
+        XCTAssertEqual(tap.latest?.session, 2)
+        let slideGoesOn = diagnostics.observe(frame(0.3, [(0.99, 0.4)], device: 1), real: .none)
+        XCTAssertEqual(slideGoesOn.latest?.session, 2, "the slide's verdict was published at its start, once")
+        let slideEnds = diagnostics.observe(frame(0.4, [], device: 1), real: .none)
+        XCTAssertEqual(slideEnds.latest?.session, 2)
+    }
+
+    func testAGoneDeviceLeavesNoFingers() throws {
+        let diagnostics = TouchDiagnostics(settings: settings)
+        let one = TouchDevice(id: 1, kind: .magicTrackpad), two = TouchDevice(id: 2, kind: .builtInTrackpad)
+        XCTAssertNil(diagnostics.setDevices([one, two]), "nothing was touched")
+        _ = run(diagnostics, [frame(0, row(3), device: 1), frame(0.1, [], device: 1)])
+        _ = diagnostics.observe(frame(1, row(2), device: 1), real: .none)
+        XCTAssertNil(diagnostics.setDevices([one]), "the gone device was never touched")
+        let cleared = try XCTUnwrap(diagnostics.setDevices([two]), "fingers were down on the gone device")
+        XCTAssertTrue(cleared.frame.touches.isEmpty)
+        XCTAssertNil(cleared.device)
+        XCTAssertFalse(cleared.touching)
+        XCTAssertEqual(cleared.latest?.session, 1, "the verdicts stay")
+        // Back again: a fresh session.
+        diagnostics.setDevices([one, two])
+        XCTAssertEqual(diagnostics.observe(frame(2, row(2), device: 1), real: .none).session, 3)
+    }
+}
+
+final class TouchVerdictHistoryTests: XCTestCase {
+    private func entry(_ session: Int, _ verdict: TouchVerdict) -> SessionVerdict {
+        SessionVerdict(session: session, fingers: 1, verdict: verdict)
+    }
+    private let tap = TouchVerdict.unarmed(.trackpadTap(fingers: 3, zone: .bottomLeft), nil)
+    private let scroll = TouchVerdict.nothing(fingers: 2, misses: [])
+
+    func testOneEntryPerSessionNewestFirst() {
+        var history = TouchVerdictHistory(length: 3)
+        XCTAssertTrue(history.add(entry(1, tap)))
+        XCTAssertFalse(history.add(entry(1, tap)), "the same again: nothing to announce")
+        XCTAssertTrue(history.add(entry(2, .handled(.trackpadTap(fingers: 4), .ran(rule: "R")))))
+        XCTAssertTrue(history.add(entry(1, .unarmed(.trackpadTap(fingers: 3, zone: .bottomLeft), .ruleOff(rule: "X")))))
+        XCTAssertEqual(history.entries.map(\.session), [2, 1], "a session decided again stays where it is")
+        history.add(entry(3, tap))
+        history.add(entry(4, tap))
+        XCTAssertEqual(history.entries.map(\.session), [4, 3, 2])
+        XCTAssertEqual(Set(history.entries.map(\.session)).count, history.entries.count)
+        history.clear()
+        XCTAssertTrue(history.entries.isEmpty)
+    }
+
+    func testScrollingIsReplacedByTheNextVerdict() {
+        XCTAssertTrue(scroll.isPassing)
+        XCTAssertFalse(TouchVerdict.nothing(fingers: 3, misses: []).isPassing)
+        XCTAssertFalse(tap.isPassing)
+        var history = TouchVerdictHistory()
+        history.add(entry(1, tap))
+        history.add(entry(2, scroll))
+        XCTAssertEqual(history.entries.map(\.session), [2, 1], "scrolling may be the top row")
+        history.add(entry(3, scroll))
+        history.add(entry(4, .handled(.trackpadTap(fingers: 4), .paused)))
+        XCTAssertEqual(history.entries.map(\.session), [4, 1], "and the next verdict takes its place")
     }
 }

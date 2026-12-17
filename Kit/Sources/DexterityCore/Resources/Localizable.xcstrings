@@ -400,7 +400,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: reconocido, pero esta vez la regla «%2$@» no se ejecutó. Inténtalo otra vez."
+            "value" : "%1$@: reconocido, pero esta vez la regla «%2$@» no se ejecutó. Volver a intentarlo."
           }
         },
         "ru" : {
@@ -1206,13 +1206,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Zusammenziehen oder Aufziehen mit %lld Finger"
+                  "value" : "Zusammen- oder Auseinanderziehen mit %lld Finger"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Zusammenziehen oder Aufziehen mit %lld Fingern"
+                  "value" : "Zusammen- oder Auseinanderziehen mit %lld Fingern"
                 }
               }
             }
@@ -6343,43 +6343,43 @@
         }
       }
     },
-    "Nothing recognized: one finger points, clicks and scrolls as usual. Dexterity uses one finger only for edge slides." : {
-      "comment" : "Touch Visualizer: a one-finger touch that was not an edge slide.",
+    "Nothing recognized: the finger did not start an edge slide." : {
+      "comment" : "Touch Visualizer: one finger touched near the left or right edge, but no edge slide began. The reason follows on its own line.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nichts erkannt: Ein Finger zeigt, klickt und scrollt wie gewohnt. Dexterity nutzt einen Finger nur zum Streichen am Rand."
+            "value" : "Nichts erkannt: Der Finger hat kein Streichen am Rand begonnen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien de reconnu : un doigt pointe, clique et fait défiler comme d’habitude. Dexterity n’utilise un seul doigt que pour glisser sur un bord."
+            "value" : "Rien de reconnu : le doigt n’a pas commencé de glissement sur un bord."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нічого не розпізнано: одним пальцем, як завжди, наводять, клацають і прокручують. Dexterity використовує один палець лише для ковзання вздовж краю."
+            "value" : "Нічого не розпізнано: палець не почав ковзання вздовж краю."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nic nie rozpoznano: jednym palcem jak zwykle wskazuje się, klika i przewija. Dexterity używa jednego palca tylko do przesunięć wzdłuż krawędzi."
+            "value" : "Nic nie rozpoznano: palec nie zaczął przesunięcia wzdłuż krawędzi."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se reconoció nada: con un dedo se señala, se hace clic y se desplaza como siempre. Dexterity usa un solo dedo solo para deslizar por un borde."
+            "value" : "No se reconoció nada: el dedo no empezó un deslizamiento por el borde."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ничего не распознано: одним пальцем, как обычно, наводят, нажимают и прокручивают. Dexterity использует один палец только для скольжения вдоль края."
+            "value" : "Ничего не распознано: палец не начал скольжение вдоль края."
           }
         }
       }
@@ -8368,7 +8368,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Actívalo en Ajustes → Módulos."
+            "value" : "El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Se puede activar en Ajustes → Módulos."
           }
         },
         "ru" : {
@@ -8385,37 +8385,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Abstand zwischen den Fingern hat sich um %1$@ geändert; Zusammenziehen braucht %2$@."
+            "value" : "Der Abstand zwischen den Fingern hat sich um %1$@ geändert; Zusammen- oder Auseinanderziehen braucht %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’écart entre les doigts a changé de %1$@ ; un pincement demande %2$@."
+            "value" : "L’écart entre les doigts a changé de %1$@ ; un pincement ou un écartement demande %2$@."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відстань між пальцями змінилася на %1$@; для зведення потрібно %2$@."
+            "value" : "Відстань між пальцями змінилася на %1$@; для зведення чи розведення потрібно %2$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odległość między palcami zmieniła się o %1$@; zsunięcie wymaga %2$@."
+            "value" : "Odległość między palcami zmieniła się o %1$@; zsunięcie lub rozsunięcie wymaga %2$@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La distancia entre los dedos cambió un %1$@; un pellizco necesita un %2$@."
+            "value" : "La distancia entre los dedos cambió un %1$@; juntar o separar los dedos necesita un %2$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расстояние между пальцами изменилось на %1$@; для сведения нужно %2$@."
+            "value" : "Расстояние между пальцами изменилось на %1$@; для сведения или разведения нужно %2$@."
           }
         }
       }
@@ -8754,37 +8754,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Finger haben sich gemeinsam in eine Richtung bewegt: Das ist Streichen, kein Zusammenziehen."
+            "value" : "Die Finger haben sich gemeinsam in eine Richtung bewegt: Das ist Streichen, kein Zusammen- oder Auseinanderziehen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les doigts ont bougé ensemble dans une direction : c’est un balayage, pas un pincement."
+            "value" : "Les doigts ont bougé ensemble dans une direction : c’est un balayage, pas un pincement ni un écartement."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пальці рухалися разом в одному напрямку: це проведення, а не зведення."
+            "value" : "Пальці рухалися разом в одному напрямку: це проведення, а не зведення чи розведення."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palce przesunęły się razem w jednym kierunku: to przesunięcie, nie zsunięcie."
+            "value" : "Palce przesunęły się razem w jednym kierunku: to przesunięcie, nie zsunięcie ani rozsunięcie."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los dedos se movieron juntos en una dirección: es un deslizamiento, no un pellizco."
+            "value" : "Los dedos se movieron juntos en una dirección: es un deslizamiento, no juntar ni separar los dedos."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пальцы двигались вместе в одном направлении: это смахивание, а не сведение."
+            "value" : "Пальцы двигались вместе в одном направлении: это смахивание, а не сведение или разведение."
           }
         }
       }
@@ -8848,7 +8848,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пальці торкалися довше ніж %.2f с — найдовше, скільки може тривати дотик."
+            "value" : "Пальці торкалися довше ніж %.2f с — довше, ніж може тривати дотик."
           }
         },
         "pl" : {
@@ -8866,7 +8866,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пальцы касались дольше %.2f с — максимума, который может длиться касание."
+            "value" : "Пальцы касались дольше %.2f с — больше, чем может длиться касание."
           }
         }
       }

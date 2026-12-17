@@ -166,8 +166,8 @@
 	<string>Nie ma takiej reguły</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Nie podłączono gładzika ani Magic Mouse.</string>
-	<key>Nothing recognized: one finger points, clicks and scrolls as usual. Dexterity uses one finger only for edge slides.</key>
-	<string>Nic nie rozpoznano: jednym palcem jak zwykle wskazuje się, klika i przewija. Dexterity używa jednego palca tylko do przesunięć wzdłuż krawędzi.</string>
+	<key>Nothing recognized: the finger did not start an edge slide.</key>
+	<string>Nic nie rozpoznano: palec nie zaczął przesunięcia wzdłuż krawędzi.</string>
 	<key>Only finished releases.</key>
 	<string>Tylko gotowe wersje.</string>
 	<key>Only in</key>
@@ -249,7 +249,7 @@
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Ustawienia → Moduły.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
-	<string>Odległość między palcami zmieniła się o %1$@; zsunięcie wymaga %2$@.</string>
+	<string>Odległość między palcami zmieniła się o %1$@; zsunięcie lub rozsunięcie wymaga %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Plik jest większy niż %lld MB — tyle maksymalnie odczytuje Dexterity</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
@@ -267,7 +267,7 @@
 	<key>The fingers moved apart or together while they moved, so it was not a clean swipe.</key>
 	<string>Palce rozsunęły się lub zsunęły w trakcie ruchu, więc nie było to czyste przesunięcie.</string>
 	<key>The fingers moved together in one direction: that is a swipe, not a pinch.</key>
-	<string>Palce przesunęły się razem w jednym kierunku: to przesunięcie, nie zsunięcie.</string>
+	<string>Palce przesunęły się razem w jednym kierunku: to przesunięcie, nie zsunięcie ani rozsunięcie.</string>
 	<key>The fingers moved too far for a tap: more than %@ of the trackpad.</key>
 	<string>Palce przesunęły się za daleko jak na stuknięcie: o ponad %@ gładzika.</string>
 	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>

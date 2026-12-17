@@ -45,9 +45,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>one</key>
-			<string>Zusammenziehen oder Aufziehen mit %lld Finger</string>
+			<string>Zusammen- oder Auseinanderziehen mit %lld Finger</string>
 			<key>other</key>
-			<string>Zusammenziehen oder Aufziehen mit %lld Fingern</string>
+			<string>Zusammen- oder Auseinanderziehen mit %lld Fingern</string>
 		</dict>
 	</dict>
 	<key>%lld-finger pinch in</key>

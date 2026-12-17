@@ -166,8 +166,8 @@
 	<string>Такого правила нет</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Не подключены ни трекпад, ни Magic Mouse.</string>
-	<key>Nothing recognized: one finger points, clicks and scrolls as usual. Dexterity uses one finger only for edge slides.</key>
-	<string>Ничего не распознано: одним пальцем, как обычно, наводят, нажимают и прокручивают. Dexterity использует один палец только для скольжения вдоль края.</string>
+	<key>Nothing recognized: the finger did not start an edge slide.</key>
+	<string>Ничего не распознано: палец не начал скольжение вдоль края.</string>
 	<key>Only finished releases.</key>
 	<string>Только стабильные выпуски.</string>
 	<key>Only in</key>
@@ -249,7 +249,7 @@
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули».</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
-	<string>Расстояние между пальцами изменилось на %1$@; для сведения нужно %2$@.</string>
+	<string>Расстояние между пальцами изменилось на %1$@; для сведения или разведения нужно %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Файл больше %lld МБ, а файлы большего размера Dexterity не читает</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
@@ -267,11 +267,11 @@
 	<key>The fingers moved apart or together while they moved, so it was not a clean swipe.</key>
 	<string>Во время движения пальцы разошлись или сошлись, поэтому это не было чистым смахиванием.</string>
 	<key>The fingers moved together in one direction: that is a swipe, not a pinch.</key>
-	<string>Пальцы двигались вместе в одном направлении: это смахивание, а не сведение.</string>
+	<string>Пальцы двигались вместе в одном направлении: это смахивание, а не сведение или разведение.</string>
 	<key>The fingers moved too far for a tap: more than %@ of the trackpad.</key>
 	<string>Пальцы сместились слишком далеко для касания: более чем на %@ трекпада.</string>
 	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>
-	<string>Пальцы касались дольше %.2f с — максимума, который может длиться касание.</string>
+	<string>Пальцы касались дольше %.2f с — больше, чем может длиться касание.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>

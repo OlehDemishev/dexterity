@@ -110,16 +110,25 @@ public enum TouchVerdict: Hashable, Sendable {
             }
         case .nothing(let fingers, _):
             if fingers == 1 {
-                return Loc.string("Nothing recognized: one finger points, clicks and scrolls as usual. Dexterity uses one finger only for edge slides.", comment: "Touch Visualizer: a one-finger touch that was not an edge slide.")
+                // Shown only for a finger near or in an edge strip; ordinary pointing gets no verdict.
+                return Loc.string("Nothing recognized: the finger did not start an edge slide.", comment: "Touch Visualizer: one finger touched near the left or right edge, but no edge slide began. The reason follows on its own line.")
             }
             return Loc.format("Nothing recognized with %lld fingers.", fingers, comment: "Touch Visualizer: a touch with this many fingers that was no gesture Dexterity knows. Plural.")
         }
     }
 
-    /// The reasons nothing was recognized, one sentence each ("4-finger tap: …"). Empty for a gesture.
-    public var details: [String] {
+    /// The reasons nothing was recognized, most relevant first. Empty for a gesture. The window shows each
+    /// gesture's title on a line of its own and the reason under it, never joined into one sentence.
+    public var misses: [RecognizerMiss] {
         guard case .nothing(_, let misses) = self else { return [] }
-        return misses.map(\.message)
+        return misses
+    }
+
+    /// Nothing recognized with two fingers: most likely scrolling. Shown, but the next verdict takes its place
+    /// instead of pushing it into the history (`TouchVerdictHistory`).
+    public var isPassing: Bool {
+        if case .nothing(2, _) = self { return true }
+        return false
     }
 
     private static func headline(_ gesture: String, _ outcome: FireOutcome) -> String {
