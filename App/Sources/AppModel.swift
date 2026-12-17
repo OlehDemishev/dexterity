@@ -20,6 +20,8 @@ final class AppModel: ObservableObject {
 
     /// The rule editor's state (#6). Lives as long as the app, so unsaved drafts survive closing the window.
     private(set) lazy var editor = RuleEditorModel(app: self)
+    /// The "Report a Problem" window's state (#10).
+    private(set) lazy var problemReport = ProblemReportModel(app: self)
 
     let engine = Engine(autoEnableLaunchAtLogin: AppModel.autoEnableLaunchAtLogin)
 
