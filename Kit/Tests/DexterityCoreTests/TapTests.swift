@@ -133,6 +133,39 @@ final class SmallTapTests: XCTestCase {
         XCTAssertEqual(run(arbiter([tap1]), frames), [tap1])
     }
 
+    /// Review of #55, blocker 2: a brisk two-finger click where the other finger is still landing, only
+    /// hovering, or already letting go on the frames where the button is down.
+    func testAClickWithAnyFingerPressingIsNoTap() {
+        for other in [TouchPhase.starting, .hovering, .breaking] {
+            let a = arbiter([tap2])
+            let frames = [
+                TouchFrame(timestamp: 0, touches: [TouchPoint(id: 1, x: 0.4, y: 0.5, phase: .making),
+                                                   TouchPoint(id: 2, x: 0.5, y: 0.5, phase: .making)], pressed: false),
+                TouchFrame(timestamp: 0.02, touches: [TouchPoint(id: 1, x: 0.4, y: 0.5, phase: .touching),
+                                                      TouchPoint(id: 2, x: 0.5, y: 0.5, phase: other)], pressed: true),
+                TouchFrame(timestamp: 0.04, touches: [TouchPoint(id: 1, x: 0.4, y: 0.5, phase: .touching),
+                                                      TouchPoint(id: 2, x: 0.5, y: 0.5, phase: .touching)], pressed: false),
+                TouchFrame(timestamp: 0.06, touches: [])
+            ]
+            XCTAssertEqual(run(a, frames), [], "\(other)")
+            XCTAssertEqual(misses(a), [.tapClicked], "\(other)")
+        }
+    }
+
+    /// Tap to click with "dragging" on holds the button down for a moment after a tap. The next touch begins
+    /// with the button down; that is not its click, until the button has been up once.
+    func testAButtonHeldFromBeforeTheTouchIsNotItsClick() {
+        XCTAssertEqual(run(arbiter([tap1]), still([(0.5, 0.5)], pressed: true)), [tap1], "held for the whole touch")
+        var released = still([(0.5, 0.5)], pressed: true)
+        for i in 3..<released.count - 1 { released[i].pressed = false }
+        XCTAssertEqual(run(arbiter([tap1]), released), [tap1], "held, then let go")
+        var clicked = released
+        clicked[5].pressed = true
+        let a = arbiter([tap1])
+        XCTAssertEqual(run(a, clicked), [], "held, let go, then clicked")
+        XCTAssertEqual(misses(a), [.tapClicked])
+    }
+
     func testAPalmIsNoTap() {
         let maxSize = settings.taps.smallTapMaxContactSize
         XCTAssertEqual(run(arbiter([tap1]), still([(0.5, 0.2)], size: maxSize + 0.5)), [])
@@ -266,6 +299,18 @@ final class DoubleTapTests: XCTestCase {
         XCTAssertEqual(after, settings.doubleTapInterval + GestureArbiter.waitSlack, accuracy: 1e-9)
         XCTAssertEqual(fired(a, tap(2, from: 0.2)), [double2])
         XCTAssertNil(a.waitingToken)
+    }
+
+    /// Tap to click's drag delay: the button macOS holds after the first tap is still down when the second
+    /// lands, and goes up during it. The double tap still fires.
+    func testADoubleTapWithTapToClickDraggingOn() {
+        let a = arbiter([tap2, double2])
+        let held = tap(2, from: 0.2).enumerated().map { i, frame -> TouchFrame in
+            var f = frame
+            if !f.touches.isEmpty { f.pressed = i == 0 }
+            return f
+        }
+        XCTAssertEqual(fired(a, tap(2, from: 0) + held), [double2])
     }
 
     func testTheIntervalOnBothSides() {

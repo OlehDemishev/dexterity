@@ -116,11 +116,22 @@ final class TapModuleTests: XCTestCase {
         XCTAssertEqual(fired.value, [.trackpadTap(fingers: 4), .trackpadTap(fingers: 1)])
     }
 
+    /// The button goes down after the fingers landed, while they press: a click.
+    private func click(_ count: Int, at t: Double) {
+        buttons.down.set(false)
+        send(10, fingers(count), at: t)
+        settle()
+        buttons.down.set(true)
+        send(10, fingers(count), at: t + 0.03)
+        settle()
+        buttons.down.set(false)
+        send(10, [], at: t + 0.06)
+    }
+
     func testAClickIsNoTap() {
         start([.trackpadTap(fingers: 1), .trackpadTap(fingers: 2)])
-        buttons.down.set(true)
-        tap(1, at: 0)
-        tap(2, at: 1)
+        click(1, at: 0)
+        click(2, at: 1)
         settle()
         XCTAssertEqual(fired.value, [])
         buttons.down.set(false)

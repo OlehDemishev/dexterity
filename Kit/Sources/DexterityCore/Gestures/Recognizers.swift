@@ -135,6 +135,10 @@ public final class TapRecognizer: GestureRecognizer {
     private var phaseUnknown = false
     /// Small taps: some frame carried the button state.
     private var buttonKnown = false
+    /// Small taps: a button was already down on the touch's first frame and has not been seen up since. It
+    /// belongs to something before this touch (tap to click holds the button a moment after a tap when
+    /// "dragging" is on; a mouse in the other hand), not to a click of these fingers.
+    private var buttonHeldFromBefore = false
 
     public init(fingers: Int, zonePrecision: TapZone.Precision = .none, device: TouchDevice? = nil, settings: GestureSettings) {
         self.fingers = fingers
@@ -152,6 +156,7 @@ public final class TapRecognizer: GestureRecognizer {
         landings.removeAll(keepingCapacity: true)
         phaseUnknown = false
         buttonKnown = false
+        buttonHeldFromBefore = frame.pressed == true
         tracker.begin(at: frame)
         if isSmall { checkSmall(frame) }
     }
@@ -189,14 +194,14 @@ public final class TapRecognizer: GestureRecognizer {
     private func checkSmall(_ frame: TouchFrame) {
         guard state == .possible else { return }
         if frame.pressed != nil { buttonKnown = true }
-        var allPressing = !frame.touches.isEmpty
+        if frame.pressed == false { buttonHeldFromBefore = false }
+        var anyPressing = false
         for touch in frame.touches {
             guard let phase = touch.phase else {
                 phaseUnknown = true
-                allPressing = false
                 continue
             }
-            if !phase.isPressing { allPressing = false }
+            if phase.isPressing { anyPressing = true }
             if let size = touch.size, size > settings.taps.smallTapMaxContactSize {
                 fail(.tapTooLarge)
                 return
@@ -217,9 +222,11 @@ public final class TapRecognizer: GestureRecognizer {
                 landings.append((touch.id, touch.x, touch.y, phase.isContact))
             }
         }
-        // A button went down while every finger pressed on the surface: the user clicked. (macOS's own click
-        // for tap to click comes when the finger lets go, in a frame that is no longer pressing.)
-        if frame.pressed == true, allPressing {
+        // A button is down while any finger presses on the surface: the user clicked. A physical click needs
+        // a pressing finger for as long as the button is down, so some frame shows both. (macOS's own click
+        // for tap to click comes as the fingers let go, on frames where none presses any more; a button held
+        // from before this touch is not its click.)
+        if frame.pressed == true, anyPressing, !buttonHeldFromBefore {
             fail(.tapClicked)
         }
     }
