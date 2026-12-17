@@ -1,0 +1,21 @@
+<?xml version="1.0" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Dexterity</title>
+        <sparkle:bundleIdentifier>app.dexterity</sparkle:bundleIdentifier>
+        <item>
+            <title>0.1.0</title>
+            <pubDate>Thu, 17 Dec 2026 05:11:09 +0100</pubDate>
+            <link>https://github.com/OlehDemishev/dexterity</link>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>22</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/OlehDemishev/dexterity/releases/download/v0.1.0-beta.22/Dexterity-v0.1.0-beta.22.zip" length="2695499" type="application/octet-stream" sparkle:edSignature="4AqI1baPmA1s9mKnSoRrcazk0J5l7AiXIF9r/tW06MFRbhp3rQyZ+pCPb0fnw4Q5W88xxgVHp49iqFq1xsjPAw=="></enclosure>
+        </item>
+    </channel>
+</rss><!-- sparkle-signatures:
+edSignature: PFyAOuX+jIm884SgxAK+FrLBgPRNirR3jeD65TMGMRpfvshmYfIgJxC+NH0HE1XjBJFXADdUNSvcSzSt8SpXAQ==
+length: 1260
+-->
