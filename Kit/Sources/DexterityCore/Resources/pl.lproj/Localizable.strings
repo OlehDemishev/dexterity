@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%1$@ or %2$@</key>
+	<string>%1$@ lub %2$@</string>
+	<key>%1$@, %2$@</key>
+	<string>%1$@, %2$@</string>
+	<key>%1$@, then %2$@</key>
+	<string>%1$@, potem %2$@</string>
+	<key>%1$@: %2$@</key>
+	<string>%1$@: %2$@</string>
+	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
+	<string>%1$@: %2$@. Przeniesiono do backups/%3$@.</string>
+	<key>%@ copy</key>
+	<string>%@ kopia</string>
+	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
+	<string>%@; zawiera zbyt dużą liczbę, która zostanie pominięta przy zachowywaniu pliku</string>
+	<key>Accessibility Settings…</key>
+	<string>Ustawienia dostępności…</string>
+	<key>Action %1$lld: %2$@.</key>
+	<string>Czynność %1$lld: %2$@.</string>
+	<key>Add at least one action.</key>
+	<string>Dodaj co najmniej jedną czynność.</string>
+	<key>Any app</key>
+	<string>Dowolna aplikacja</string>
+	<key>Any app except</key>
+	<string>Dowolna aplikacja oprócz</string>
+	<key>App Exposé</key>
+	<string>Exposé aplikacji</string>
+	<key>App Exposé shows the app's windows</key>
+	<string>Exposé aplikacji pokaże okna aplikacji</string>
+	<key>Apps</key>
+	<string>Aplikacje</string>
+	<key>Apps (Launchpad)</key>
+	<string>Aplikacje (Launchpad)</string>
+	<key>Apps (Launchpad) opens</key>
+	<string>otworzą się Aplikacje (Launchpad)</string>
+	<key>Beta</key>
+	<string>Beta</string>
+	<key>Bottom half</key>
+	<string>Dolna połowa</string>
+	<key>Bottom left quarter</key>
+	<string>Lewa dolna ćwiartka</string>
+	<key>Bottom right quarter</key>
+	<string>Prawa dolna ćwiartka</string>
+	<key>Center</key>
+	<string>Wyśrodkuj</string>
+	<key>Center window</key>
+	<string>Wyśrodkuj okno</string>
+	<key>Choose an app to open</key>
+	<string>Wybierz aplikację do otwarcia</string>
+	<key>Choose at least one app, or choose Any app.</key>
+	<string>Wybierz co najmniej jedną aplikację lub opcję „Dowolna aplikacja”.</string>
+	<key>Choose or record a trigger.</key>
+	<string>Wybierz lub nagraj wyzwalacz.</string>
+	<key>Close window</key>
+	<string>Zamknij okno</string>
+	<key>Could not change Open at Login: %@</key>
+	<string>Nie udało się zmienić opcji „Otwieraj podczas logowania”: %@</string>
+	<key>Could not save %1$@: %2$@</key>
+	<string>Nie udało się zachować %1$@: %2$@</string>
+	<key>Could not save the rules file, so nothing was deleted.</key>
+	<string>Nie udało się zachować pliku reguł, więc nic nie usunięto.</string>
+	<key>Could not save the rules: the profile name is not valid.</key>
+	<string>Nie udało się zachować reguł: nazwa profilu jest nieprawidłowa.</string>
+	<key>Enter a link to open</key>
+	<string>Wpisz łącze do otwarcia</string>
+	<key>Enter a shell command</key>
+	<string>Wpisz polecenie powłoki</string>
+	<key>Enter an AppleScript</key>
+	<string>Wpisz AppleScript</string>
+	<key>Enter the text to show</key>
+	<string>Wpisz tekst do pokazania</string>
+	<key>Force quit app</key>
+	<string>Wymuś zakończenie aplikacji</string>
+	<key>Hide app</key>
+	<string>Ukryj aplikację</string>
+	<key>Keyboard</key>
+	<string>Klawiatura</string>
+	<key>Left half</key>
+	<string>Lewa połowa</string>
+	<key>Lock screen</key>
+	<string>Zablokuj ekran</string>
+	<key>Look up</key>
+	<string>Sprawdzanie</string>
+	<key>Maximize</key>
+	<string>Maksymalizuj</string>
+	<key>Maximize window</key>
+	<string>Maksymalizuj okno</string>
+	<key>Minimize window</key>
+	<string>Minimalizuj okno</string>
+	<key>Mission Control</key>
+	<string>Mission Control</string>
+	<key>Mission Control opens</key>
+	<string>otworzy się Mission Control</string>
+	<key>Move window</key>
+	<string>Przenieś okno</string>
+	<key>Neither the trackpad nor the keyboard module is running</key>
+	<string>Nie działa ani moduł gładzika, ani moduł klawiatury</string>
+	<key>New rule</key>
+	<string>Nowa reguła</string>
+	<key>No module “%@”</key>
+	<string>Brak modułu „%@”</string>
+	<key>No such rule</key>
+	<string>Nie ma takiej reguły</string>
+	<key>Only finished releases.</key>
+	<string>Tylko gotowe wersje.</string>
+	<key>Only in</key>
+	<string>Tylko w</string>
+	<key>Open %@</key>
+	<string>Otwórz %@</string>
+	<key>Open System Settings → Accessibility, then Pointer Control → Trackpad Options</key>
+	<string>Otwórz Ustawienia systemowe → Dostępność, następnie Sterowanie wskaźnikiem → Opcje gładzika</string>
+	<key>Open System Settings → Trackpad to turn the macOS gesture off</key>
+	<string>Otwórz Ustawienia systemowe → Gładzik, aby wyłączyć gest macOS</string>
+	<key>Open app</key>
+	<string>Otwórz aplikację</string>
+	<key>Open link</key>
+	<string>Otwórz łącze</string>
+	<key>Other</key>
+	<string>Inne</string>
+	<key>Pinch</key>
+	<string>Zsunięcie i rozsunięcie</string>
+	<key>Press %@</key>
+	<string>Naciśnij %@</string>
+	<key>Press keys</key>
+	<string>Naciśnij klawisze</string>
+	<key>Quit app</key>
+	<string>Zakończ aplikację</string>
+	<key>Record the keys to press</key>
+	<string>Nagraj klawisze do naciśnięcia</string>
+	<key>Recording cancelled.</key>
+	<string>Nagrywanie anulowane.</string>
+	<key>Right half</key>
+	<string>Prawa połowa</string>
+	<key>Rule %1$lld “%2$@”</key>
+	<string>Reguła %1$lld „%2$@”</string>
+	<key>Rule %lld</key>
+	<string>Reguła %lld</string>
+	<key>Run AppleScript</key>
+	<string>Uruchom AppleScript</string>
+	<key>Run shell command</key>
+	<string>Uruchom polecenie powłoki</string>
+	<key>Scripts</key>
+	<string>Skrypty</string>
+	<key>Secondary click</key>
+	<string>Kliknięcie dodatkowym przyciskiem</string>
+	<key>Show Desktop</key>
+	<string>Pokaż Biurko</string>
+	<key>Show text</key>
+	<string>Pokaż tekst</string>
+	<key>Show “%@”</key>
+	<string>Pokaż „%@”</string>
+	<key>Space</key>
+	<string>Spacja</string>
+	<key>Stable</key>
+	<string>Stabilny</string>
+	<key>Swipe</key>
+	<string>Przesunięcie</string>
+	<key>Swipe between full-screen apps</key>
+	<string>Zmiana aplikacji pełnoekranowej przesunięciem</string>
+	<key>Swipe between pages</key>
+	<string>Zmiana strony przesunięciem</string>
+	<key>System</key>
+	<string>System</string>
+	<key>System command</key>
+	<string>Polecenie systemowe</string>
+	<key>Tap</key>
+	<string>Stuknięcie</string>
+	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
+	<string>Tej reguły nie ma już w pliku reguł w pokazanej postaci, więc nic nie usunięto. Sprawdź listę i spróbuj ponownie.</string>
+	<key>That was a gesture. Record a key combo to press.</key>
+	<string>To był gest. Nagraj kombinację klawiszy.</string>
+	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
+	<string>Plik reguł zmienił się na dysku, więc nic nie usunięto. Lista pokazuje teraz plik w obecnej postaci. Sprawdź ją i spróbuj ponownie.</string>
+	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
+	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: tam, gdzie działa reguła, nie będzie można go wpisać.</string>
+	<key>This rule runs code with your permissions. Only use code you trust.</key>
+	<string>Ta reguła uruchamia kod z Twoimi uprawnieniami. Używaj tylko zaufanego kodu.</string>
+	<key>Three-finger drag</key>
+	<string>Przeciąganie trzema palcami</string>
+	<key>Top half</key>
+	<string>Górna połowa</string>
+	<key>Top left quarter</key>
+	<string>Lewa górna ćwiartka</string>
+	<key>Top right quarter</key>
+	<string>Prawa górna ćwiartka</string>
+	<key>Trackpad &amp; Magic Mouse</key>
+	<string>Gładzik i Magic Mouse</string>
+	<key>Trackpad Settings…</key>
+	<string>Ustawienia gładzika…</string>
+	<key>Try new features early. You also get every newer stable release.</key>
+	<string>Wypróbuj nowe funkcje wcześniej. Otrzymasz też każdą nowszą wersję stabilną.</string>
+	<key>Turn display off</key>
+	<string>Wyłącz wyświetlacz</string>
+	<key>Untitled</key>
+	<string>Bez nazwy</string>
+	<key>Updates are not set up in this build yet.</key>
+	<string>W tej wersji uaktualnienia nie są jeszcze skonfigurowane.</string>
+	<key>Updates are off in development builds.</key>
+	<string>W wersjach deweloperskich uaktualnienia są wyłączone.</string>
+	<key>Updates are off: the update address is not secure.</key>
+	<string>Uaktualnienia wyłączone: adres uaktualnień nie jest bezpieczny.</string>
+	<key>Updates could not start: %@</key>
+	<string>Nie udało się uruchomić uaktualnień: %@</string>
+	<key>Wait</key>
+	<string>Czekaj</string>
+	<key>Wait %@ s</key>
+	<string>Czekaj %@ s</string>
+	<key>Wait between %1$@ and %2$@ seconds</key>
+	<string>Czekaj od %1$@ do %2$@ s</string>
+	<key>When %1$@ in %2$@, do %3$@</key>
+	<string>%1$@ w %2$@: %3$@</string>
+	<key>Whole trackpad</key>
+	<string>Cały gładzik</string>
+	<key>Window bottom half</key>
+	<string>Okno na dolną połowę</string>
+	<key>Window bottom left quarter</key>
+	<string>Okno na lewą dolną ćwiartkę</string>
+	<key>Window bottom right quarter</key>
+	<string>Okno na prawą dolną ćwiartkę</string>
+	<key>Window left half</key>
+	<string>Okno na lewą połowę</string>
+	<key>Window right half</key>
+	<string>Okno na prawą połowę</string>
+	<key>Window top half</key>
+	<string>Okno na górną połowę</string>
+	<key>Window top left quarter</key>
+	<string>Okno na lewą górną ćwiartkę</string>
+	<key>Window top right quarter</key>
+	<string>Okno na prawą górną ćwiartkę</string>
+	<key>Windows</key>
+	<string>Okna</string>
+	<key>Zoom in or out</key>
+	<string>Pomniejsz lub powiększ</string>
+	<key>any app</key>
+	<string>dowolnej aplikacji</string>
+	<key>any app except %@</key>
+	<string>dowolnej aplikacji oprócz %@</string>
+	<key>apps like Safari go back or forward a page</key>
+	<string>aplikacje takie jak Safari przejdą o stronę wstecz lub do przodu</string>
+	<key>bottom left quarter</key>
+	<string>lewa dolna ćwiartka</string>
+	<key>bottom right quarter</key>
+	<string>prawa dolna ćwiartka</string>
+	<key>close exit front</key>
+	<string>zamknij wyjdź zakończ aktywna</string>
+	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
+	<string>config.json: activeProfile nie jest prawidłową nazwą profilu, więc użyto reguł „%1$@”. Nazwa nie może być pusta, mieć spacji na początku ani na końcu, zawierać /, \ ani : ani zaczynać się od kropki; maksymalna długość to %2$lld B.</string>
+	<key>delay pause seconds</key>
+	<string>opóźnienie pauza sekundy</string>
+	<key>down</key>
+	<string>dół</string>
+	<key>fingers</key>
+	<string>palce palcami</string>
+	<key>front</key>
+	<string>aktywna</string>
+	<key>front dock minimise</key>
+	<string>aktywne dock minimalizuj</string>
+	<key>hud message notify</key>
+	<string>hud wiadomość komunikat powiadomienie</string>
+	<key>key shortcut combo</key>
+	<string>klawisz skrót kombinacja</string>
+	<key>kill terminate front</key>
+	<string>zabij wymuś zakończ aktywna</string>
+	<key>launch start application</key>
+	<string>uruchom start program</string>
+	<key>left</key>
+	<string>lewo</string>
+	<key>lower part</key>
+	<string>dolna część</string>
+	<key>macOS looks up the word under the pointer</key>
+	<string>macOS sprawdzi słowo pod wskaźnikiem</string>
+	<key>macOS moves to the next desktop or full-screen app</key>
+	<string>macOS przejdzie do następnego biurka lub aplikacji pełnoekranowej</string>
+	<key>macOS right-clicks</key>
+	<string>macOS wykona kliknięcie prawym przyciskiem</string>
+	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
+	<string>macOS używa tego gestu do funkcji „%1$@”. Stanie się jedno i drugie: %2$@, a ta reguła zadziała.</string>
+	<key>missing</key>
+	<string>brak</string>
+	<key>missing value</key>
+	<string>brak wartości</string>
+	<key>mission control lock sleep display</key>
+	<string>mission control zablokuj uśpij ekran monitor</string>
+	<key>right</key>
+	<string>prawo</string>
+	<key>script osascript</key>
+	<string>skrypt osascript</string>
+	<key>shortcut send keyboard combo</key>
+	<string>skrót wyślij klawiatura kombinacja</string>
+	<key>snap half maximize center left right resize</key>
+	<string>przyciągnij połowa maksymalizuj wyśrodkuj lewo prawo rozmiar</string>
+	<key>terminal bash zsh script</key>
+	<string>terminal bash zsh skrypt</string>
+	<key>the app under the pointer zooms</key>
+	<string>aplikacja pod wskaźnikiem zmieni powiększenie</string>
+	<key>the pointer moves and may drag what is under it</key>
+	<string>wskaźnik się przesunie i może przeciągnąć to, co jest pod nim</string>
+	<key>top left quarter</key>
+	<string>lewa górna ćwiartka</string>
+	<key>top right quarter</key>
+	<string>prawa górna ćwiartka</string>
+	<key>trackpad</key>
+	<string>gładzik</string>
+	<key>unknown or invalid value</key>
+	<string>nieznana lub nieprawidłowa wartość</string>
+	<key>unreadable</key>
+	<string>nieczytelna</string>
+	<key>up</key>
+	<string>góra górę</string>
+	<key>upper part</key>
+	<string>górna część</string>
+	<key>url web website browser</key>
+	<string>url www strona przeglądarka</string>
+	<key>windows move aside to show the desktop</key>
+	<string>okna rozsuną się, pokazując biurko</string>
+	<key>zoom in spread</key>
+	<string>powiększ rozsuń</string>
+	<key>zoom out squeeze</key>
+	<string>pomniejsz zsuń szczypanie</string>
+	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
+	<string>„%@” ma ten sam wyzwalacz w tych samych aplikacjach. Zadziała tylko jedna z reguł.</string>
+	<key>“%@” is not a full link, such as https://example.com</key>
+	<string>„%@” nie jest pełnym łączem, takim jak https://example.com</string>
+	<key>…</key>
+	<string>…</string>
+</dict>
+</plist>

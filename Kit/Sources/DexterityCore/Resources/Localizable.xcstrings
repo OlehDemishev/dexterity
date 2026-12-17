@@ -2515,7 +2515,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App zum Öffnen auswählen"
+            "value" : "Zu öffnende App auswählen"
           }
         },
         "es" : {
@@ -2568,13 +2568,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz co najmniej jedną aplikację lub „Dowolna aplikacja”."
+            "value" : "Wybierz co najmniej jedną aplikację lub opcję „Dowolna aplikacja”."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виберіть принаймні одну програму або «Будь-яка програма»."
+            "value" : "Виберіть принаймні одну програму або виберіть «Будь-яка програма»."
           }
         }
       }
@@ -3367,7 +3367,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ni le module trackpad ni le module clavier ne fonctionne"
+            "value" : "Ni le module trackpad ni le module clavier ne fonctionnent"
           }
         },
         "pl" : {
@@ -3498,13 +3498,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "In %lld Sekunde wurde nichts aufgenommen. Erneut versuchen."
+                  "value" : "Innerhalb von %lld Sekunde wurde nichts aufgenommen. Erneut versuchen."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "In %lld Sekunden wurde nichts aufgenommen. Erneut versuchen."
+                  "value" : "Innerhalb von %lld Sekunden wurde nichts aufgenommen. Erneut versuchen."
                 }
               }
             }
@@ -3749,31 +3749,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Systemeinstellungen → Bedienungshilfen öffnen, dann Zeigersteuerung → Trackpad-Optionen …"
+            "value" : "Systemeinstellungen → Bedienungshilfen öffnen und dann Zeigersteuerung → Trackpad-Optionen wählen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir Ajustes del Sistema → Accesibilidad y, después, Control del puntero → Opciones del trackpad…"
+            "value" : "Abrir Ajustes del Sistema → Accesibilidad y, después, Control del puntero → Opciones del trackpad"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Réglages Système → Accessibilité, puis Contrôle du pointeur → Options du trackpad…"
+            "value" : "Ouvrir Réglages Système → Accessibilité, puis Contrôle du pointeur → Options du trackpad"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz Ustawienia systemowe → Dostępność, następnie Sterowanie wskaźnikiem → Opcje gładzika…"
+            "value" : "Otwórz Ustawienia systemowe → Dostępność, następnie Sterowanie wskaźnikiem → Opcje gładzika"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити Системні параметри → Доступність, потім Керування вказівником → Параметри трекпеда…"
+            "value" : "Відкрийте Системні параметри → Доступність, потім Керування вказівником → Параметри трекпеда"
           }
         }
       }
@@ -3808,7 +3808,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити Системні параметри → Трекпед, щоб вимкнути жест macOS"
+            "value" : "Відкрийте Системні параметри → Трекпед, щоб вимкнути жест macOS"
           }
         }
       }
@@ -3924,7 +3924,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zusammenziehen"
+            "value" : "Zusammen-/Auseinanderziehen"
           }
         },
         "es" : {
@@ -3942,13 +3942,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zsunięcie"
+            "value" : "Zsunięcie i rozsunięcie"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зведення"
+            "value" : "Зведення й розведення"
           }
         }
       }
@@ -4064,7 +4064,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasten zum Drücken aufnehmen"
+            "value" : "Zu drückende Tasten aufnehmen"
           }
         },
         "es" : {
@@ -4076,7 +4076,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer les touches à presser"
+            "value" : "Enregistrer les touches à envoyer"
           }
         },
         "pl" : {
@@ -4589,25 +4589,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zwischen Vollbild-Apps streichen"
+            "value" : "Mit Streichen Vollbild-Apps wechseln"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pasar de una app a pantalla completa a otra"
+            "value" : "Cambiar entre aplicaciones a pantalla completa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balayer entre les apps en plein écran"
+            "value" : "Balayer entre les applications en plein écran"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przełączanie aplikacji pełnoekranowych przesunięciem"
+            "value" : "Zmiana aplikacji pełnoekranowej przesunięciem"
           }
         },
         "uk" : {
@@ -4776,7 +4776,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette règle n’est plus telle qu’affichée dans le fichier des règles, rien n’a donc été supprimé. Vérifiez la liste et réessayez."
+            "value" : "Cette règle ne figure plus telle quelle dans le fichier des règles, rien n’a donc été supprimé. Vérifiez la liste et réessayez."
           }
         },
         "pl" : {
@@ -4799,13 +4799,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das war eine Geste. Eine Tastenkombination zum Drücken aufnehmen."
+            "value" : "Das war eine Geste. Eine zu drückende Tastenkombination aufnehmen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Era un gesto. Grabar una combinación de teclas."
+            "value" : "Eso ha sido un gesto. Grabar una combinación de teclas."
           }
         },
         "fr" : {
@@ -4858,7 +4858,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл правил змінився на диску, тому нічого не видалено. Список тепер показує файл таким, яким він є. Перевірте його й спробуйте ще раз."
+            "value" : "Файл правил змінився на диску, тому нічого не видалено. Тепер список відображає актуальний вміст файлу. Перевірте список і спробуйте ще раз."
           }
         }
       }
@@ -4875,7 +4875,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta tecla no tiene ⌘, ⌃ ni ⌥: donde funcione la regla, no se podrá escribir."
+            "value" : "Esta tecla no tiene ⌘, ⌃ ni ⌥: donde funcione la regla, ya no se podrá escribir esa tecla."
           }
         },
         "fr" : {
@@ -5149,13 +5149,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neue Funktionen früher ausprobieren. Neuere stabile Versionen kommen ebenfalls."
+            "value" : "Neue Funktionen frühzeitig ausprobieren. Jede neuere stabile Version wird ebenfalls angeboten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Probar las novedades antes. También se reciben las versiones estables más recientes."
+            "value" : "Probar las novedades antes. También se reciben todas las versiones estables más recientes."
           }
         },
         "fr" : {
@@ -5167,7 +5167,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowe funkcje wcześniej. Nowsze stabilne wersje także są dostarczane."
+            "value" : "Wypróbuj nowe funkcje wcześniej. Otrzymasz też każdą nowszą wersję stabilną."
           }
         },
         "uk" : {
@@ -5202,7 +5202,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyłącz monitor"
+            "value" : "Wyłącz wyświetlacz"
           }
         },
         "uk" : {
@@ -5313,7 +5313,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У тестових збірках оновлення вимкнено."
+            "value" : "У збірках для розробки оновлення вимкнено."
           }
         }
       }
@@ -5569,7 +5569,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fenster in untere Hälfte"
+            "value" : "Fenster in die untere Hälfte"
           }
         },
         "es" : {
@@ -5674,7 +5674,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fenster in linke Hälfte"
+            "value" : "Fenster in die linke Hälfte"
           }
         },
         "es" : {
@@ -5709,7 +5709,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fenster in rechte Hälfte"
+            "value" : "Fenster in die rechte Hälfte"
           }
         },
         "es" : {
@@ -5744,7 +5744,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fenster in obere Hälfte"
+            "value" : "Fenster in die obere Hälfte"
           }
         },
         "es" : {
@@ -6129,31 +6129,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "config.json: activeProfile ist kein gültiger Profilname, daher werden die Regeln von „%1$@“ verwendet. Ein Name ist nicht leer, hat keine Leerzeichen am Anfang oder Ende, kein /, \\ oder :, beginnt nicht mit einem Punkt und ist höchstens %2$lld Byte lang."
+            "value" : "config.json: activeProfile ist kein gültiger Profilname, daher werden die Regeln von „%1$@“ verwendet. Ein Name darf nicht leer sein, keine Leerzeichen am Anfang oder Ende und kein /, \\ oder : enthalten, nicht mit einem Punkt beginnen und höchstens %2$lld Byte lang sein."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "config.json: activeProfile no es un nombre de perfil válido, así que se usan las reglas de «%1$@». Un nombre no está vacío, no tiene espacios al principio ni al final, ni /, \\ o :, no empieza por un punto y ocupa como máximo %2$lld bytes."
+            "value" : "config.json: activeProfile no es un nombre de perfil válido, así que se usan las reglas de «%1$@». El nombre no puede estar vacío, tener espacios al principio o al final, contener /, \\ ni : ni empezar por un punto; la longitud máxima es de %2$lld bytes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "config.json : activeProfile n’est pas un nom de profil valide, les règles de « %1$@ » sont donc utilisées. Un nom n’est pas vide, n’a pas d’espace au début ni à la fin, ni /, \\ ou :, ne commence pas par un point et fait au plus %2$lld octets."
+            "value" : "config.json : activeProfile n’est pas un nom de profil valide, les règles de « %1$@ » sont donc utilisées. Un nom ne doit pas être vide, avoir d’espace au début ou à la fin, contenir /, \\ ou :, ni commencer par un point, et fait au plus %2$lld octets."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "config.json: activeProfile nie jest prawidłową nazwą profilu, więc użyto reguł „%1$@”. Nazwa nie jest pusta, nie ma spacji na początku ani na końcu, nie zawiera /, \\ ani :, nie zaczyna się od kropki i ma najwyżej %2$lld bajtów."
+            "value" : "config.json: activeProfile nie jest prawidłową nazwą profilu, więc użyto reguł „%1$@”. Nazwa nie może być pusta, mieć spacji na początku ani na końcu, zawierać /, \\ ani : ani zaczynać się od kropki; maksymalna długość to %2$lld B."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "config.json: activeProfile не є допустимою назвою профілю, тому використано правила «%1$@». Назва не порожня, не має пробілів на початку чи в кінці, не містить /, \\ або :, не починається з крапки й має не більше ніж %2$lld байтів."
+            "value" : "config.json: activeProfile — неприпустима назва профілю, тому використано правила «%1$@». Назва не може бути порожньою, мати пробіли на початку чи в кінці, містити /, \\ або : чи починатися з крапки; найбільша довжина — %2$lld Б."
           }
         }
       }
@@ -6596,7 +6596,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS passe au bureau ou à l’app en plein écran suivant"
+            "value" : "macOS passe au bureau suivant ou à l’app en plein écran suivante"
           }
         },
         "pl" : {
@@ -6660,13 +6660,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS usa este gesto para «%1$@». Ocurrirán ambas cosas: %2$@, y se ejecutará esta regla."
+            "value" : "macOS usa este gesto para «%1$@». Ocurren ambas cosas: %2$@, y se ejecuta esta regla."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS utilise ce geste pour « %1$@ ». Les deux se produiront : %2$@, et cette règle s’exécute."
+            "value" : "macOS utilise ce geste pour « %1$@ ». Les deux se produisent : %2$@, et cette règle s’exécute."
           }
         },
         "pl" : {
@@ -6678,7 +6678,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS використовує цей жест для функції «%1$@». Станеться і те, і те: %2$@, і спрацює це правило."
+            "value" : "macOS використовує цей жест для функції «%1$@». Відбувається і те, і те: %2$@, і спрацьовує це правило."
           }
         }
       }
@@ -6969,7 +6969,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "die App unter dem Zeiger zoomt"
+            "value" : "Die App unter dem Zeiger zoomt"
           }
         },
         "es" : {
@@ -7004,7 +7004,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "der Zeiger bewegt sich und zieht eventuell mit, was darunter liegt"
+            "value" : "Der Zeiger bewegt sich und zieht möglicherweise das darunterliegende Objekt mit"
           }
         },
         "es" : {

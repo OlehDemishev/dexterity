@@ -139,6 +139,19 @@ final class CatalogCompletenessTests: XCTestCase {
         }
     }
 
+    /// The built Kit really carries every translation: what `Loc` finds is what the catalog says. Fails when
+    /// the .lproj folders were not regenerated (`make strings`) or the toolchain dropped them (#41).
+    func testCompiledBundleHasEveryTranslation() throws {
+        for (key, entry) in try Catalogs.strings(Catalogs.kit) {
+            let localizations = entry["localizations"] as? [String: Any] ?? [:]
+            for language in Loc.languages where language != "en" {
+                guard let unit = (localizations[language] as? [String: Any])?["stringUnit"] as? [String: Any],
+                      let value = unit["value"] as? String else { continue } // plural forms: testPluralForms
+                XCTAssertEqual(Loc.lookup(key, language: language), value, "“\(key)” [\(language)] in the built bundle")
+            }
+        }
+    }
+
     /// The placeholder parser itself.
     func testPlaceholderParser() {
         XCTAssertEqual(Placeholders.parse("When %1$@ in %2$@, do %3$@").map(\.description), ["1:object", "2:object", "3:object"])
@@ -263,10 +276,10 @@ final class LocalizedTextTests: XCTestCase {
         let expected = [
             "en": "macOS uses this gesture for Mission Control. Both will happen: Mission Control opens, and this rule runs.",
             "de": "macOS verwendet diese Geste für „Mission Control“. Beides passiert: Mission Control wird geöffnet, und diese Regel wird ausgeführt.",
-            "fr": "macOS utilise ce geste pour «\u{a0}Mission Control\u{a0}». Les deux se produiront\u{a0}: Mission Control s’ouvre, et cette règle s’exécute.",
-            "uk": "macOS використовує цей жест для функції «Mission Control». Станеться і те, і те: відкривається Mission Control, і спрацює це правило.",
+            "fr": "macOS utilise ce geste pour «\u{a0}Mission Control\u{a0}». Les deux se produisent\u{a0}: Mission Control s’ouvre, et cette règle s’exécute.",
+            "uk": "macOS використовує цей жест для функції «Mission Control». Відбувається і те, і те: відкривається Mission Control, і спрацьовує це правило.",
             "pl": "macOS używa tego gestu do funkcji „Mission Control”. Stanie się jedno i drugie: otworzy się Mission Control, a ta reguła zadziała.",
-            "es": "macOS usa este gesto para «Mission Control». Ocurrirán ambas cosas: se abre Mission Control, y se ejecutará esta regla."
+            "es": "macOS usa este gesto para «Mission Control». Ocurren ambas cosas: se abre Mission Control, y se ejecuta esta regla."
         ]
         for (language, text) in expected {
             XCTAssertEqual(Loc.$override.withValue(language) { warning.message }, text, language)
@@ -289,7 +302,7 @@ final class LocalizedTextTests: XCTestCase {
         XCTAssertEqual(notice(1, "pl"), "Przez 1 sekundę nic nie nagrano. Spróbuj ponownie.")
         XCTAssertEqual(notice(4, "pl"), "Przez 4 sekundy nic nie nagrano. Spróbuj ponownie.")
         XCTAssertEqual(notice(10, "pl"), "Przez 10 sekund nic nie nagrano. Spróbuj ponownie.")
-        XCTAssertEqual(notice(10, "de"), "In 10 Sekunden wurde nichts aufgenommen. Erneut versuchen.")
+        XCTAssertEqual(notice(10, "de"), "Innerhalb von 10 Sekunden wurde nichts aufgenommen. Erneut versuchen.")
 
         let pinch = Trigger.trackpadPinch(fingers: 2, direction: .inward)
         XCTAssertEqual(Loc.$override.withValue("uk") { pinch.title }, "Зведення 2 пальців")
@@ -345,8 +358,8 @@ final class LocalizedTextTests: XCTestCase {
     func testDefaultRuleNamesFollowTheLanguage() {
         let english = RuleFile.defaultRules.rules
         let german = Loc.$override.withValue("de") { RuleFile.defaultRules.rules }
-        XCTAssertEqual(german.map(\.name), ["App beenden", "Fenster schließen", "Fenster in linke Hälfte",
-                                            "Fenster in rechte Hälfte", "Fenster maximieren", "Fenster zentrieren"])
+        XCTAssertEqual(german.map(\.name), ["App beenden", "Fenster schließen", "Fenster in die linke Hälfte",
+                                            "Fenster in die rechte Hälfte", "Fenster maximieren", "Fenster zentrieren"])
         XCTAssertEqual(german.map(\.trigger), english.map(\.trigger))
         XCTAssertEqual(german.map(\.actions), english.map(\.actions))
         XCTAssertEqual(german.map(\.enabled), english.map(\.enabled))

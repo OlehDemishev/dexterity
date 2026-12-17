@@ -24,6 +24,13 @@ Spanish now, during the beta. English stays the source language; everything else
   (`DexterityCore/Localization/Loc.swift`), so DexterityCore stays free of AppKit and SwiftUI.
   `App/Resources/Localizable.xcstrings` holds the SwiftUI texts, `App/Resources/InfoPlist.xcstrings` the
   permission prompt. The key is the English text; every key has a comment for translators.
+- **The Kit ships compiled files.** `swift build` compiles a string catalog only in some toolchains (Xcode
+  16.4 and 26.3 just copy it, so the Kit would have no translations on CI or for some contributors). The
+  Kit's target therefore excludes its catalog and uses `Resources/<lang>.lproj` (Localizable.strings and
+  .stringsdict), written from the catalog by `make strings` (`scripts/strings.py`, Python standard library
+  only, so the result does not depend on Xcode). The catalog stays the only file people edit;
+  `check.sh` fails when the .lproj folders do not match it. The app's catalogs are compiled by Xcode's
+  build system, which does that in every supported version.
 - **Whole sentences.** A sentence is one key with positional placeholders (`%1$@`), never glued words,
   so each language can order it; counts use plural variations (one/few/many/other where the language has
   them).

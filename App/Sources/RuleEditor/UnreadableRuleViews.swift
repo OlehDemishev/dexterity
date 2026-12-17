@@ -172,10 +172,12 @@ private struct ConfirmDeleteUnreadableRule: ViewModifier {
     @Binding var id: UnreadableRuleID?
 
     func body(content: Content) -> some View {
-        let title = id.flatMap { editor.unreadableRule($0) }.map(UnreadableRuleDisplay.title)
-            ?? String(localized: "this rule", comment: "In “Delete this rule?” when the rule is gone meanwhile.")
+        // Whole sentences: "this rule" would start the German title in lower case (#41).
+        let title: Text = id.flatMap { editor.unreadableRule($0) }.map(UnreadableRuleDisplay.title)
+            .map { Text("Delete \($0)?", comment: "Title of the confirmation. The value is “Rule 3 “Name”” or “Rule 3”.") }
+            ?? Text("Delete this rule?", comment: "Title of the confirmation when the rule is gone meanwhile.")
         content.confirmationDialog(
-            "Delete \(title)?",
+            title,
             isPresented: Binding(get: { id != nil }, set: { if !$0 { id = nil } }),
             titleVisibility: .visible
         ) {

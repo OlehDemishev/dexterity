@@ -237,14 +237,18 @@ Texts live in three string catalogs, keyed by the English text, with a comment f
 [`Kit/Sources/DexterityCore/Resources/Localizable.xcstrings`](Kit/Sources/DexterityCore/Resources/Localizable.xcstrings)
 (triggers, actions, rule sentences, warnings, errors), [`App/Resources/Localizable.xcstrings`](App/Resources/Localizable.xcstrings)
 (windows, menu, settings) and [`App/Resources/InfoPlist.xcstrings`](App/Resources/InfoPlist.xcstrings)
-(the permission prompt). Open them in Xcode, or edit the JSON.
+(the permission prompt). Open them in Xcode, or edit the JSON. The Kit also has generated
+`Kit/Sources/DexterityCore/Resources/<lang>.lproj` folders: never edit those, run `make strings` after a
+change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when you forgot).
 
-- **Correct a translation:** change its `value`, keep the placeholders (`%@`, `%1$@`, `%lld`) and the
-  state `translated`. Use the words macOS itself uses in that language (System Settings, Finder).
+- **Correct a translation:** change its `value` in the catalog, keep the placeholders (`%@`, `%1$@`,
+  `%lld`) and the state `translated`; for the Kit's catalog, run `make strings`. Use the words macOS itself
+  uses in that language (System Settings, Finder). Run `./scripts/check.sh`, and look at the window the
+  text appears in: a longer text must still fit.
 - **Add a language:** add its code to `Loc.languages` (`Kit/Sources/DexterityCore/Localization/Loc.swift`),
   to `CFBundleLocalizations` in `App/Resources/Info.plist` and to the language loops in
   `scripts/check.sh`, its plural categories to `LocalizationTests`, and a translation for every key in all
-  three catalogs. The tests list every key that is missing.
+  three catalogs, then `make strings`. The tests list every key that is missing.
 - **Add a text in code:** in the Kit, `Loc.string("English text", comment: "…")` or `Loc.format` with
   positional placeholders for whole sentences; in the app, SwiftUI's `Text("…")` or
   `String(localized: "…", comment: "…")`. Then add it to the catalog in every language. Text that must not

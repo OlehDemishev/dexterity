@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+echo "==> Kit: compiled translations match the string catalog (#41)"
+python3 scripts/strings.py --check
+
 echo "==> Kit: build and test"
 (cd Kit && swift build && swift test)
 

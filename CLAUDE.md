@@ -12,6 +12,7 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 ## Commands
 
 - `cd Kit && swift test` — fast tests of the core (no Xcode needed).
+- `make strings` — after editing the Kit's string catalog: writes its .lproj folders (check.sh fails without).
 - `./scripts/check.sh` — everything CI checks: Kit build + tests, `xcodegen generate`, unsigned app build,
   the app's string catalog against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
   Must be green before a PR is opened and before it is merged.
@@ -49,7 +50,8 @@ Kit/                        Swift package
     Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
     Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
     Localization/Loc.swift  translated texts of the core and engine, the app's language (ADR-0013, #41)
-  Sources/DexterityCore/Resources/Localizable.xcstrings   the Kit's string catalog
+  Sources/DexterityCore/Resources/Localizable.xcstrings   the Kit's string catalog (edit this one)
+  Sources/DexterityCore/Resources/*.lproj   generated from it by `make strings`; commit them (ADR-0013)
   Sources/DexterityEngine/  the engine
     Core/Engine.swift       command door, config, modules, firing (ADR-0001)
     Core/Concurrency.swift  InputThread, Atomic (ADR-0006)
@@ -118,7 +120,8 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
 - New logic in DexterityCore has tests; new gestures have fixtures.
 - Every feature and update ends with translations: each new or changed user-visible text is in the
   catalogs in all supported languages (de, fr, uk, pl, es), with macOS's own terms, in the same PR.
-  `LocalizationTests` and `scripts/tests/app_catalog_test.py` (in check.sh) fail otherwise. Look at new
+  `LocalizationTests` and `scripts/tests/app_catalog_test.py` (in check.sh) fail otherwise. After a change
+  to the Kit's catalog, run `make strings` and commit the .lproj folders with it. Look at new
   windows in the longest language (usually German) for cut-off text.
 - Docs updated: this file if architecture changed, an ADR if a decision changed, README if users see it.
 - The PR description says what to check by hand on a real Mac (in English) and a 2–3 line summary for

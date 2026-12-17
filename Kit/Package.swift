@@ -18,8 +18,14 @@ let package = Package(
 
         // Pure logic, no AppKit: models, commands, gesture recognizers, touch recordings, rule index.
         // Fast tests with `swift test`.
-        // Texts the user sees come from Resources/Localizable.xcstrings through `Loc` (#41).
-        .target(name: "DexterityCore", path: "Sources/DexterityCore", resources: [.process("Resources")]),
+        // Texts the user sees come from Resources/Localizable.xcstrings through `Loc` (#41). SwiftPM compiles a
+        // catalog only in some toolchains, so the target ships the .lproj folders `make strings` makes from it.
+        .target(
+            name: "DexterityCore",
+            path: "Sources/DexterityCore",
+            exclude: ["Resources/Localizable.xcstrings"],
+            resources: [.process("Resources")]
+        ),
 
         // The engine: input thread, modules, command bus, config folder, action execution.
         // No SwiftUI here (ADR-0001): the UI talks to the engine only through commands.

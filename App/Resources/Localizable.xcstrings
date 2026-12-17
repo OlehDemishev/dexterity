@@ -7,7 +7,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Ein Kanalwechsel installiert nie eine ältere Version: Es kommt die nächste neuere."
+            "value" : "%@ Ein Kanalwechsel installiert nie eine ältere Version: Es wird die nächste neuere Version installiert."
           }
         },
         "es" : {
@@ -31,7 +31,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Зміна каналу ніколи не встановлює старішу версію: надійде наступний новіший випуск."
+            "value" : "%@ Зміна каналу ніколи не інсталює старішу версію: надійде наступний новіший випуск."
           }
         }
       }
@@ -147,19 +147,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Suche lädt eine kleine Datei von GitHub. GitHub sieht die IP-Adresse und die Dexterity-Version; sonst wird nichts gesendet."
+            "value" : "Bei der Prüfung wird eine kleine Datei von GitHub heruntergeladen. GitHub sieht die IP-Adresse und die Dexterity-Version; sonst wird nichts gesendet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una búsqueda descarga un pequeño archivo de GitHub. GitHub ve la dirección IP y la versión de Dexterity; no se envía nada más."
+            "value" : "Cada comprobación descarga un pequeño archivo de GitHub. GitHub ve la dirección IP y la versión de Dexterity; no se envía nada más."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une recherche télécharge un petit fichier depuis GitHub. GitHub voit votre adresse IP et la version de Dexterity ; rien d’autre n’est envoyé."
+            "value" : "Une vérification télécharge un petit fichier depuis GitHub. GitHub voit votre adresse IP et la version de Dexterity ; rien d’autre n’est envoyé."
           }
         },
         "pl" : {
@@ -194,7 +194,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un toucher dans une zone plus petite l’emporte sur une règle pour une zone plus grande"
+            "value" : "Un toucher dans une zone plus petite l’emporte sur une règle de toucher pour une zone plus grande"
           }
         },
         "pl" : {
@@ -509,7 +509,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Joindre un enregistrement des touchers"
+            "value" : "Joindre un enregistrement tactile"
           }
         },
         "pl" : {
@@ -637,7 +637,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Testen"
+            "value" : "Überprüfung"
           }
         },
         "es" : {
@@ -1139,25 +1139,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не вдалося прочитати %lld правило; його вимкнено й збережено у файлі. Показати…"
+                  "value" : "Не вдалося прочитати %lld правило; його вимкнено й залишено у файлі. Показати…"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не вдалося прочитати %lld правила; їх вимкнено й збережено у файлі. Показати…"
+                  "value" : "Не вдалося прочитати %lld правила; їх вимкнено й залишено у файлі. Показати…"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не вдалося прочитати %lld правил; їх вимкнено й збережено у файлі. Показати…"
+                  "value" : "Не вдалося прочитати %lld правил; їх вимкнено й залишено у файлі. Показати…"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не вдалося прочитати %lld правила; їх вимкнено й збережено у файлі. Показати…"
+                  "value" : "Не вдалося прочитати %lld правила; їх вимкнено й залишено у файлі. Показати…"
                 }
               }
             }
@@ -1201,7 +1201,7 @@
       }
     },
     "Delete %@?" : {
-      "comment" : "Title of the confirmation before deleting a rule that could not be read. The value is “Rule 3 “Name”” or “this rule”.",
+      "comment" : "Title of the confirmation. The value is “Rule 3 “Name”” or “Rule 3”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1231,6 +1231,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Видалити %@?"
+          }
+        }
+      }
+    },
+    "Delete this rule?" : {
+      "comment" : "Title of the confirmation when the rule is gone meanwhile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Regel löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar esta regla?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette règle ?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć tę regułę?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити це правило?"
           }
         }
       }
@@ -1329,7 +1364,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnio Dexterity nieoczekiwanie zakończyła działanie"
+            "value" : "Ostatnio aplikacja Dexterity nieoczekiwanie zakończyła pracę"
           }
         },
         "uk" : {
@@ -1364,7 +1399,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnio Dexterity nieoczekiwanie zakończyła działanie. Zobacz raport…"
+            "value" : "Ostatnio aplikacja Dexterity nieoczekiwanie zakończyła pracę. Zobacz raport…"
           }
         },
         "uk" : {
@@ -1457,7 +1492,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocultar"
+            "value" : "Cerrar"
           }
         },
         "fr" : {
@@ -1498,7 +1533,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faire"
+            "value" : "Actions"
           }
         },
         "pl" : {
@@ -1556,19 +1591,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Geste ausführen oder die Tastenkombination drücken, statt sie auszuwählen"
+            "value" : "Die Geste ausführen oder die Tastenkombination drücken, statt aus der Liste zu wählen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hacer el gesto o pulsar la combinación de teclas en lugar de elegirla"
+            "value" : "Hacer el gesto o pulsar la combinación de teclas en lugar de elegir en la lista"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faire le geste ou appuyer sur la combinaison de touches au lieu de la choisir"
+            "value" : "Faire le geste ou appuyer sur la combinaison de touches au lieu de choisir dans la liste"
           }
         },
         "pl" : {
@@ -1906,13 +1941,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub kann über einen Link keine Dateien übernehmen. Wenn das Issue offen ist, diese Datei hineinziehen. Eine Aufnahme enthält nur Fingerpositionen auf dem Trackpad, niemals Tasten."
+            "value" : "Über einen Link lassen sich keine Dateien an GitHub übergeben. Sobald sich das Issue geöffnet hat, diese Datei hineinziehen. Eine Aufnahme enthält nur Fingerpositionen auf dem Trackpad, niemals Tasteneingaben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub no admite archivos a través de un enlace. Cuando se abra la incidencia, arrastrar este archivo a ella. Una grabación solo contiene posiciones de los dedos en el trackpad, nunca teclas."
+            "value" : "GitHub no admite archivos a través de un enlace. Cuando se abra la incidencia, arrastrar este archivo dentro. Una grabación solo contiene posiciones de los dedos en el trackpad, nunca teclas."
           }
         },
         "fr" : {
@@ -1924,7 +1959,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub nie przyjmuje plików przez łącze. Po otwarciu zgłoszenia przeciągnij do niego ten plik. Nagranie zawiera tylko położenie palców na gładziku, nigdy klawisze."
+            "value" : "GitHub nie przyjmuje plików przez łącze. Po otwarciu zgłoszenia przeciągnij do niego ten plik. Nagranie zawiera tylko położenie palców na gładziku, nigdy klawiszy."
           }
         },
         "uk" : {
@@ -1976,13 +2011,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bedienungshilfen erlauben …"
+            "value" : "Zugriff auf Bedienungshilfen erlauben …"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permitir Accesibilidad…"
+            "value" : "Conceder permiso de Accesibilidad…"
           }
         },
         "fr" : {
@@ -2000,7 +2035,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Надати доступ (Доступність)…"
+            "value" : "Надати дозвіл «Доступність»…"
           }
         }
       }
@@ -2192,13 +2227,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Está en inglés para que pueda leerlo todo el equipo de Dexterity. La descripción propia puede estar en cualquier idioma."
+            "value" : "Está en inglés para que pueda leerlo todo el equipo de Dexterity. Lo que se escriba puede estar en cualquier idioma."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il est en anglais pour que toutes les personnes qui travaillent sur Dexterity puissent le lire. Vos propres mots peuvent être dans n’importe quelle langue."
+            "value" : "Il est en anglais pour que toutes les personnes qui travaillent sur Dexterity puissent le lire. Votre message peut être dans n’importe quelle langue."
           }
         },
         "pl" : {
@@ -2221,7 +2256,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie ist aus. Dexterity behält sie genau so in der Regeldatei, damit eine neuere Version sie noch lesen kann. Um sie zu verwenden, in der Regeldatei korrigieren: Sobald sie lesbar ist, erscheint sie oben bei den Regeln. Oder sie löschen."
+            "value" : "Sie ist deaktiviert. Dexterity behält sie unverändert in der Regeldatei, damit eine neuere Version sie noch lesen kann. Zum Verwenden in der Regeldatei korrigieren: Sobald sie lesbar ist, erscheint sie oben bei den Regeln. Alternativ kann sie gelöscht werden."
           }
         },
         "es" : {
@@ -2239,13 +2274,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jest wyłączona. Dexterity przechowuje ją w pliku reguł dokładnie w obecnej postaci, aby nowsza wersja mogła ją jeszcze odczytać. Aby jej użyć, popraw ją w pliku reguł: trafi do Twoich reguł, gdy tylko da się ją odczytać. Możesz ją też usunąć."
+            "value" : "Jest wyłączona. Dexterity przechowuje ją w pliku reguł dokładnie w obecnej postaci, aby nowsza wersja mogła ją nadal odczytać. Aby jej użyć, popraw ją w pliku reguł: trafi do Twoich reguł, gdy tylko da się ją odczytać. Możesz ją też usunąć."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Його вимкнено. Dexterity зберігає його у файлі правил точно таким, яким воно є, щоб новіша версія ще могла його прочитати. Щоб використовувати його, виправте його у файлі правил: щойно його вдасться прочитати, воно перейде до ваших правил. Або видаліть його."
+            "value" : "Правило вимкнено. Dexterity залишає його у файлі правил без змін, щоб новіша версія могла його прочитати. Щоб користуватися ним, виправте правило у файлі: щойно його вдасться прочитати, воно з’явиться серед ваших правил. Або видаліть його."
           }
         }
       }
@@ -2262,7 +2297,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se quita del archivo de reglas. Se conserva una copia de seguridad del archivo en la carpeta de configuración."
+            "value" : "Se eliminará del archivo de reglas. Se conserva una copia de seguridad del archivo en la carpeta de configuración."
           }
         },
         "fr" : {
@@ -2490,7 +2525,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клавіатура: потрібна Доступність"
+            "value" : "Клавіатура: потрібен дозвіл «Доступність»"
           }
         }
       }
@@ -3137,13 +3172,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no hay ninguna grabación. Para crearla, elegir «Grabar toques» en el menú, repetir el gesto y detener."
+            "value" : "Aún no hay ninguna grabación. Para crear una, elegir «Grabar toques» en el menú, repetir el gesto y detener la grabación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun enregistrement pour l’instant. Pour en créer un, choisissez « Enregistrer les touchers » dans le menu, refaites le geste, puis arrêtez."
+            "value" : "Aucun enregistrement pour l’instant. Pour en créer un, choisissez « Enregistrer les contacts tactiles » dans le menu, refaites le geste, puis arrêtez."
           }
         },
         "pl" : {
@@ -3236,7 +3271,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es wurde nichts gesendet. „GitHub-Issue öffnen …“ öffnet im Browser ein neues öffentliches Issue mit dem Text unten. Jeder kann es lesen. Dort lässt es sich noch ändern, und nichts wird veröffentlicht, bevor auf GitHub „Submit“ gedrückt wird."
+            "value" : "Es wurde nichts gesendet. „GitHub-Issue öffnen …“ öffnet im Browser ein neues öffentliches Issue mit dem Text unten. Jeder kann es lesen. Dort lässt es sich noch ändern, und nichts wird veröffentlicht, bis auf GitHub auf „Submit“ geklickt wird."
           }
         },
         "es" : {
@@ -3254,7 +3289,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nic nie zostało wysłane. „Otwórz zgłoszenie na GitHub…” otwiera w przeglądarce nowe publiczne zgłoszenie z tekstem poniżej. Każdy może je przeczytać. Nadal możesz je tam zmienić, a nic nie zostanie opublikowane, dopóki nie klikniesz „Submit” na GitHubie."
+            "value" : "Nic nie zostało wysłane. „Otwórz zgłoszenie na GitHubie…” otwiera w przeglądarce nowe publiczne zgłoszenie z tekstem poniżej. Każdy może je przeczytać. Nadal możesz je tam zmienić, a nic nie zostanie opublikowane, dopóki nie klikniesz „Submit” na GitHubie."
           }
         },
         "uk" : {
@@ -3277,7 +3312,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desactivada: esta regla no se puede leer"
+            "value" : "Desactivada: no se ha podido leer esta regla"
           }
         },
         "fr" : {
@@ -3429,7 +3464,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz zgłoszenie na GitHub…"
+            "value" : "Otwórz zgłoszenie na GitHubie…"
           }
         },
         "uk" : {
@@ -3452,19 +3487,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir ajustes de ítems de inicio"
+            "value" : "Abrir los ajustes de Ítems de inicio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir les réglages d’ouverture"
+            "value" : "Ouvrir les réglages Ouverture"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz ustawienia logowania"
+            "value" : "Otwórz ustawienia rzeczy otwieranych podczas logowania"
           }
         },
         "uk" : {
@@ -3621,7 +3656,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnet ein vorausgefülltes öffentliches Issue im Browser. Nichts wird veröffentlicht, bevor dort „Submit“ gedrückt wird."
+            "value" : "Öffnet ein vorausgefülltes öffentliches Issue im Browser. Nichts wird veröffentlicht, bis dort auf „Submit“ geklickt wird."
           }
         },
         "es" : {
@@ -3645,7 +3680,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкриває заздалегідь заповнене публічне звернення у браузері. Нічого не опубліковано, доки ви не натиснете там «Submit»."
+            "value" : "Відкриває заздалегідь заповнене публічне звернення у браузері. Нічого не буде опубліковано, доки ви не натиснете там «Submit»."
           }
         }
       }
@@ -3697,13 +3732,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcional. El texto irá a la incidencia pública."
+            "value" : "Opcional. Lo que se escriba irá a la incidencia pública."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facultatif. Vos mots figureront dans le ticket public."
+            "value" : "Facultatif. Votre message figurera dans le ticket public."
           }
         },
         "pl" : {
@@ -3831,7 +3866,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schwelle für Zusammenziehen: %.2f"
+            "value" : "Schwelle für Zusammen-/Auseinanderziehen: %.2f"
           }
         },
         "es" : {
@@ -3849,13 +3884,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Próg zsunięcia: %.2f"
+            "value" : "Próg zsunięcia i rozsunięcia: %.2f"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поріг зведення: %.2f"
+            "value" : "Поріг зведення й розведення: %.2f"
           }
         }
       }
@@ -3913,7 +3948,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appuyer sur les touches que cette action doit presser"
+            "value" : "Appuyer sur les touches que cette action doit envoyer"
           }
         },
         "pl" : {
@@ -4123,7 +4158,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer les touchers"
+            "value" : "Enregistrer les contacts tactiles"
           }
         },
         "pl" : {
@@ -4336,25 +4371,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grabando… quedan %lld s. Pulsar Esc para cancelar."
+            "value" : "Grabando… tiempo restante: %lld s. Pulsar Esc para cancelar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrement… %lld s restantes. Appuyez sur Échap pour annuler."
+            "value" : "Enregistrement… encore %lld s. Appuyez sur Échap pour annuler."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nagrywanie… zostało %lld s. Naciśnij Esc, aby anulować."
+            "value" : "Nagrywanie… jeszcze %lld s. Naciśnij Esc, aby anulować."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запис… залишилося %lld с. Натисніть Esc, щоб скасувати."
+            "value" : "Запис… ще %lld с. Натисніть Esc, щоб скасувати."
           }
         }
       }
@@ -4558,7 +4593,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poproś"
+            "value" : "Poproś o dostęp"
           }
         },
         "uk" : {
@@ -4651,7 +4686,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las reglas también son archivos JSON normales. Los cambios hechos en ellos aparecen automáticamente en el editor."
+            "value" : "Las reglas también son archivos JSON simples. Los cambios hechos en ellos aparecen automáticamente en el editor."
           }
         },
         "fr" : {
@@ -4960,7 +4995,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Regel auswählen oder mit der Taste „+“ hinzufügen."
+            "value" : "Eine Regel auswählen oder über die Schaltfläche „+“ hinzufügen."
           }
         },
         "es" : {
@@ -4978,7 +5013,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaznacz regułę lub dodaj ją przyciskiem +."
+            "value" : "Zaznacz regułę lub dodaj nową przyciskiem +."
           }
         },
         "uk" : {
@@ -5176,7 +5211,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arranque"
+            "value" : "Inicio"
           }
         },
         "fr" : {
@@ -5275,7 +5310,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Streichen und Zusammenziehen"
+            "value" : "Streichen, Zusammen-/Auseinanderziehen"
           }
         },
         "es" : {
@@ -5293,13 +5328,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesunięcie i zsunięcie"
+            "value" : "Przesunięcie, zsunięcie i rozsunięcie"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проведення і зведення"
+            "value" : "Проведення, зведення й розведення"
           }
         }
       }
@@ -5526,7 +5561,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta regla no se puede leer"
+            "value" : "No se ha podido leer esta regla"
           }
         },
         "fr" : {
@@ -5590,31 +5625,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Regel wurde außerhalb des Editors geändert. Sichern behält diese Version, Zurücksetzen verwendet die gesicherte."
+            "value" : "Diese Regel wurde außerhalb des Editors geändert. „Sichern“ behält die Version im Editor, „Zurücksetzen“ verwendet die gesicherte."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta regla se ha cambiado fuera del editor. Guardar conserva esta versión; Restaurar usa la guardada."
+            "value" : "Esta regla se ha cambiado fuera del editor. Guardar conserva la versión del editor; Restaurar usa la guardada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette règle a été modifiée en dehors de l’éditeur. Enregistrez pour garder votre version, ou rétablissez pour utiliser celle enregistrée."
+            "value" : "Cette règle a été modifiée en dehors de l’éditeur. Enregistrez pour garder votre version, ou rétablissez pour utiliser la version enregistrée."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta reguła została zmieniona poza edytorem. Zachowaj, aby zatrzymać swoją wersję, lub przywróć, aby użyć zachowanej."
+            "value" : "Ta reguła została zmieniona poza edytorem. Zachowaj, aby pozostawić swoją wersję, lub przywróć, aby użyć zachowanej."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це правило змінено поза редактором. Збережіть, щоб залишити свою версію, або відновіть, щоб використати збережену."
+            "value" : "Це правило змінено поза редактором. Збережіть, щоб залишити свою версію, або натисніть «Відновити», щоб використати збережену."
           }
         }
       }
@@ -5631,7 +5666,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta regla se ha eliminado fuera del editor. Guardar la vuelve a añadir; también se pueden descartar los cambios."
+            "value" : "Esta regla se ha eliminado fuera del editor. Guardar para volver a añadirla o descartar los cambios."
           }
         },
         "fr" : {
@@ -5789,7 +5824,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Правило не прочитано"
+            "value" : "Правило, яке не вдалося прочитати"
           }
         }
       }
@@ -6127,7 +6162,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S’applique dans"
+            "value" : "Fonctionne dans"
           }
         },
         "pl" : {
@@ -6168,13 +6203,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Można to też zmienić w Ustawienia systemowe → Ogólne → Rzeczy otwierane podczas logowania."
+            "value" : "Można to też zmienić w Ustawieniach systemowych → Ogólne → Rzeczy otwierane podczas logowania."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це також можна змінити в Системні параметри → Загальні → Автозапуск."
+            "value" : "Це також можна змінити в розділі «Системні параметри» → Загальні → Автозапуск."
           }
         }
       }
@@ -6203,7 +6238,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "przyznane"
+            "value" : "przyznano"
           }
         },
         "uk" : {
@@ -6273,13 +6308,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS wymaga Twojej zgody: włącz Dexterity w Ustawienia systemowe → Ogólne → Rzeczy otwierane podczas logowania."
+            "value" : "macOS wymaga Twojej zgody: włącz Dexterity w Ustawieniach systemowych → Ogólne → Rzeczy otwierane podczas logowania."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS потребує вашого дозволу: увімкніть Dexterity в Системні параметри → Загальні → Автозапуск."
+            "value" : "macOS потребує вашого дозволу: увімкніть Dexterity в розділі «Системні параметри» → Загальні → Автозапуск."
           }
         }
       }
@@ -6420,41 +6455,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "с"
-          }
-        }
-      }
-    },
-    "this rule" : {
-      "comment" : "In “Delete this rule?” when the rule is gone meanwhile.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "diese Regel"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "esta regla"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "cette règle"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tę regułę"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "це правило"
           }
         }
       }

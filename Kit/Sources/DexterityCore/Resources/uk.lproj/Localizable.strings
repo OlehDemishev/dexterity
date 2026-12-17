@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%1$@ or %2$@</key>
+	<string>%1$@ або %2$@</string>
+	<key>%1$@, %2$@</key>
+	<string>%1$@, %2$@</string>
+	<key>%1$@, then %2$@</key>
+	<string>%1$@, потім %2$@</string>
+	<key>%1$@: %2$@</key>
+	<string>%1$@: %2$@</string>
+	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
+	<string>%1$@: %2$@. Переміщено в backups/%3$@.</string>
+	<key>%@ copy</key>
+	<string>%@ копія</string>
+	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
+	<string>%@; містить завелике число, яке не буде збережено разом із файлом</string>
+	<key>Accessibility Settings…</key>
+	<string>Параметри доступності…</string>
+	<key>Action %1$lld: %2$@.</key>
+	<string>Дія %1$lld: %2$@.</string>
+	<key>Add at least one action.</key>
+	<string>Додайте принаймні одну дію.</string>
+	<key>Any app</key>
+	<string>Будь-яка програма</string>
+	<key>Any app except</key>
+	<string>Будь-яка програма, крім</string>
+	<key>App Exposé</key>
+	<string>App Exposé</string>
+	<key>App Exposé shows the app's windows</key>
+	<string>App Exposé показує вікна програми</string>
+	<key>Apps</key>
+	<string>Програми</string>
+	<key>Apps (Launchpad)</key>
+	<string>Програми (Launchpad)</string>
+	<key>Apps (Launchpad) opens</key>
+	<string>відкриваються Програми (Launchpad)</string>
+	<key>Beta</key>
+	<string>Бета</string>
+	<key>Bottom half</key>
+	<string>Нижня половина</string>
+	<key>Bottom left quarter</key>
+	<string>Нижня ліва чверть</string>
+	<key>Bottom right quarter</key>
+	<string>Нижня права чверть</string>
+	<key>Center</key>
+	<string>По центру</string>
+	<key>Center window</key>
+	<string>Вікно по центру</string>
+	<key>Choose an app to open</key>
+	<string>Виберіть програму для відкриття</string>
+	<key>Choose at least one app, or choose Any app.</key>
+	<string>Виберіть принаймні одну програму або виберіть «Будь-яка програма».</string>
+	<key>Choose or record a trigger.</key>
+	<string>Виберіть або запишіть тригер.</string>
+	<key>Close window</key>
+	<string>Закрити вікно</string>
+	<key>Could not change Open at Login: %@</key>
+	<string>Не вдалося змінити «Відкривати під час входу в систему»: %@</string>
+	<key>Could not save %1$@: %2$@</key>
+	<string>Не вдалося зберегти %1$@: %2$@</string>
+	<key>Could not save the rules file, so nothing was deleted.</key>
+	<string>Не вдалося зберегти файл правил, тому нічого не видалено.</string>
+	<key>Could not save the rules: the profile name is not valid.</key>
+	<string>Не вдалося зберегти правила: неприпустима назва профілю.</string>
+	<key>Enter a link to open</key>
+	<string>Введіть посилання для відкриття</string>
+	<key>Enter a shell command</key>
+	<string>Введіть команду shell</string>
+	<key>Enter an AppleScript</key>
+	<string>Введіть AppleScript</string>
+	<key>Enter the text to show</key>
+	<string>Введіть текст для показу</string>
+	<key>Force quit app</key>
+	<string>Примусово завершити програму</string>
+	<key>Hide app</key>
+	<string>Сховати програму</string>
+	<key>Keyboard</key>
+	<string>Клавіатура</string>
+	<key>Left half</key>
+	<string>Ліва половина</string>
+	<key>Lock screen</key>
+	<string>Замкнути екран</string>
+	<key>Look up</key>
+	<string>Тлумачення</string>
+	<key>Maximize</key>
+	<string>Розгорнути</string>
+	<key>Maximize window</key>
+	<string>Розгорнути вікно</string>
+	<key>Minimize window</key>
+	<string>Згорнути вікно</string>
+	<key>Mission Control</key>
+	<string>Mission Control</string>
+	<key>Mission Control opens</key>
+	<string>відкривається Mission Control</string>
+	<key>Move window</key>
+	<string>Перемістити вікно</string>
+	<key>Neither the trackpad nor the keyboard module is running</key>
+	<string>Не працює ні модуль трекпеда, ні модуль клавіатури</string>
+	<key>New rule</key>
+	<string>Нове правило</string>
+	<key>No module “%@”</key>
+	<string>Немає модуля «%@»</string>
+	<key>No such rule</key>
+	<string>Такого правила немає</string>
+	<key>Only finished releases.</key>
+	<string>Лише готові випуски.</string>
+	<key>Only in</key>
+	<string>Лише в</string>
+	<key>Open %@</key>
+	<string>Відкрити %@</string>
+	<key>Open System Settings → Accessibility, then Pointer Control → Trackpad Options</key>
+	<string>Відкрийте Системні параметри → Доступність, потім Керування вказівником → Параметри трекпеда</string>
+	<key>Open System Settings → Trackpad to turn the macOS gesture off</key>
+	<string>Відкрийте Системні параметри → Трекпед, щоб вимкнути жест macOS</string>
+	<key>Open app</key>
+	<string>Відкрити програму</string>
+	<key>Open link</key>
+	<string>Відкрити посилання</string>
+	<key>Other</key>
+	<string>Інше</string>
+	<key>Pinch</key>
+	<string>Зведення й розведення</string>
+	<key>Press %@</key>
+	<string>Натиснути %@</string>
+	<key>Press keys</key>
+	<string>Натиснути клавіші</string>
+	<key>Quit app</key>
+	<string>Завершити програму</string>
+	<key>Record the keys to press</key>
+	<string>Запишіть клавіші для натискання</string>
+	<key>Recording cancelled.</key>
+	<string>Запис скасовано.</string>
+	<key>Right half</key>
+	<string>Права половина</string>
+	<key>Rule %1$lld “%2$@”</key>
+	<string>Правило %1$lld «%2$@»</string>
+	<key>Rule %lld</key>
+	<string>Правило %lld</string>
+	<key>Run AppleScript</key>
+	<string>Виконати AppleScript</string>
+	<key>Run shell command</key>
+	<string>Виконати команду shell</string>
+	<key>Scripts</key>
+	<string>Скрипти</string>
+	<key>Secondary click</key>
+	<string>Допоміжне клацання</string>
+	<key>Show Desktop</key>
+	<string>Показати Робочий стіл</string>
+	<key>Show text</key>
+	<string>Показати текст</string>
+	<key>Show “%@”</key>
+	<string>Показати «%@»</string>
+	<key>Space</key>
+	<string>Пробіл</string>
+	<key>Stable</key>
+	<string>Стабільний</string>
+	<key>Swipe</key>
+	<string>Проведення</string>
+	<key>Swipe between full-screen apps</key>
+	<string>Перехід між повноекранними програмами</string>
+	<key>Swipe between pages</key>
+	<string>Перехід між сторінками</string>
+	<key>System</key>
+	<string>Система</string>
+	<key>System command</key>
+	<string>Системна команда</string>
+	<key>Tap</key>
+	<string>Дотик</string>
+	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
+	<string>Цього правила вже немає у файлі правил у показаному вигляді, тому нічого не видалено. Перевірте список і спробуйте ще раз.</string>
+	<key>That was a gesture. Record a key combo to press.</key>
+	<string>Це був жест. Запишіть комбінацію клавіш.</string>
+	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
+	<string>Файл правил змінився на диску, тому нічого не видалено. Тепер список відображає актуальний вміст файлу. Перевірте список і спробуйте ще раз.</string>
+	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
+	<string>Ця клавіша без ⌘, ⌃ чи ⌥: там, де діє правило, її не вдасться ввести.</string>
+	<key>This rule runs code with your permissions. Only use code you trust.</key>
+	<string>Це правило виконує код із вашими правами. Використовуйте лише код, якому довіряєте.</string>
+	<key>Three-finger drag</key>
+	<string>Перетягування трьома пальцями</string>
+	<key>Top half</key>
+	<string>Верхня половина</string>
+	<key>Top left quarter</key>
+	<string>Верхня ліва чверть</string>
+	<key>Top right quarter</key>
+	<string>Верхня права чверть</string>
+	<key>Trackpad &amp; Magic Mouse</key>
+	<string>Трекпед і Magic Mouse</string>
+	<key>Trackpad Settings…</key>
+	<string>Параметри трекпеда…</string>
+	<key>Try new features early. You also get every newer stable release.</key>
+	<string>Нові функції раніше. Новіші стабільні випуски теж надходять.</string>
+	<key>Turn display off</key>
+	<string>Вимкнути дисплей</string>
+	<key>Untitled</key>
+	<string>Без назви</string>
+	<key>Updates are not set up in this build yet.</key>
+	<string>У цій збірці оновлення ще не налаштовано.</string>
+	<key>Updates are off in development builds.</key>
+	<string>У збірках для розробки оновлення вимкнено.</string>
+	<key>Updates are off: the update address is not secure.</key>
+	<string>Оновлення вимкнено: адреса оновлень незахищена.</string>
+	<key>Updates could not start: %@</key>
+	<string>Не вдалося запустити оновлення: %@</string>
+	<key>Wait</key>
+	<string>Зачекати</string>
+	<key>Wait %@ s</key>
+	<string>Зачекати %@ с</string>
+	<key>Wait between %1$@ and %2$@ seconds</key>
+	<string>Очікування — від %1$@ до %2$@ с</string>
+	<key>When %1$@ in %2$@, do %3$@</key>
+	<string>%1$@ в %2$@: %3$@</string>
+	<key>Whole trackpad</key>
+	<string>Увесь трекпед</string>
+	<key>Window bottom half</key>
+	<string>Вікно в нижню половину</string>
+	<key>Window bottom left quarter</key>
+	<string>Вікно в нижню ліву чверть</string>
+	<key>Window bottom right quarter</key>
+	<string>Вікно в нижню праву чверть</string>
+	<key>Window left half</key>
+	<string>Вікно в ліву половину</string>
+	<key>Window right half</key>
+	<string>Вікно в праву половину</string>
+	<key>Window top half</key>
+	<string>Вікно у верхню половину</string>
+	<key>Window top left quarter</key>
+	<string>Вікно у верхню ліву чверть</string>
+	<key>Window top right quarter</key>
+	<string>Вікно у верхню праву чверть</string>
+	<key>Windows</key>
+	<string>Вікна</string>
+	<key>Zoom in or out</key>
+	<string>Збільшення або зменшення</string>
+	<key>any app</key>
+	<string>будь-якій програмі</string>
+	<key>any app except %@</key>
+	<string>будь-якій програмі, крім %@</string>
+	<key>apps like Safari go back or forward a page</key>
+	<string>програми на кшталт Safari переходять на сторінку назад або вперед</string>
+	<key>bottom left quarter</key>
+	<string>нижня ліва чверть</string>
+	<key>bottom right quarter</key>
+	<string>нижня права чверть</string>
+	<key>close exit front</key>
+	<string>закрити вийти вихід активна передня</string>
+	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
+	<string>config.json: activeProfile — неприпустима назва профілю, тому використано правила «%1$@». Назва не може бути порожньою, мати пробіли на початку чи в кінці, містити /, \ або : чи починатися з крапки; найбільша довжина — %2$lld Б.</string>
+	<key>delay pause seconds</key>
+	<string>затримка пауза секунди</string>
+	<key>down</key>
+	<string>вниз</string>
+	<key>fingers</key>
+	<string>пальці пальцями</string>
+	<key>front</key>
+	<string>активна передня</string>
+	<key>front dock minimise</key>
+	<string>активне dock згорнути мінімізувати</string>
+	<key>hud message notify</key>
+	<string>hud повідомлення сповіщення</string>
+	<key>key shortcut combo</key>
+	<string>клавіша скорочення комбінація</string>
+	<key>kill terminate front</key>
+	<string>вбити примусово завершити активна</string>
+	<key>launch start application</key>
+	<string>запустити старт застосунок</string>
+	<key>left</key>
+	<string>вліво ліворуч</string>
+	<key>lower part</key>
+	<string>нижня частина</string>
+	<key>macOS looks up the word under the pointer</key>
+	<string>macOS шукає тлумачення слова під вказівником</string>
+	<key>macOS moves to the next desktop or full-screen app</key>
+	<string>macOS переходить до наступного робочого столу або повноекранної програми</string>
+	<key>macOS right-clicks</key>
+	<string>macOS виконує допоміжне клацання</string>
+	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
+	<string>macOS використовує цей жест для функції «%1$@». Відбувається і те, і те: %2$@, і спрацьовує це правило.</string>
+	<key>missing</key>
+	<string>відсутнє</string>
+	<key>missing value</key>
+	<string>немає значення</string>
+	<key>mission control lock sleep display</key>
+	<string>mission control замкнути сон екран дисплей</string>
+	<key>right</key>
+	<string>вправо праворуч</string>
+	<key>script osascript</key>
+	<string>скрипт osascript</string>
+	<key>shortcut send keyboard combo</key>
+	<string>скорочення комбінація надіслати клавіатура</string>
+	<key>snap half maximize center left right resize</key>
+	<string>половина розгорнути центр ліворуч праворуч вліво вправо розмір</string>
+	<key>terminal bash zsh script</key>
+	<string>термінал terminal bash zsh скрипт</string>
+	<key>the app under the pointer zooms</key>
+	<string>програма під вказівником змінює масштаб</string>
+	<key>the pointer moves and may drag what is under it</key>
+	<string>вказівник рухається й може перетягнути те, що під ним</string>
+	<key>top left quarter</key>
+	<string>верхня ліва чверть</string>
+	<key>top right quarter</key>
+	<string>верхня права чверть</string>
+	<key>trackpad</key>
+	<string>трекпед</string>
+	<key>unknown or invalid value</key>
+	<string>невідоме або неправильне значення</string>
+	<key>unreadable</key>
+	<string>не вдається прочитати</string>
+	<key>up</key>
+	<string>вгору</string>
+	<key>upper part</key>
+	<string>верхня частина</string>
+	<key>url web website browser</key>
+	<string>url веб сайт браузер</string>
+	<key>windows move aside to show the desktop</key>
+	<string>вікна розсуваються й показують робочий стіл</string>
+	<key>zoom in spread</key>
+	<string>збільшити розвести</string>
+	<key>zoom out squeeze</key>
+	<string>зменшити звести щипок</string>
+	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
+	<string>«%@» має той самий тригер у тих самих програмах. Спрацює лише одне з правил.</string>
+	<key>“%@” is not a full link, such as https://example.com</key>
+	<string>«%@» — не повне посилання, як-от https://example.com</string>
+	<key>…</key>
+	<string>…</string>
+</dict>
+</plist>
