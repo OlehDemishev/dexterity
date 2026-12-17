@@ -5,20 +5,31 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- #38 Confirm rules added outside the app: the approval store is done, next the engine and the Rules window
+- #38 Rules added outside the app wait for approval: done, in the next beta
 
 **Next:**
-- #38 Waiting rules in the engine and the Rules window, with translations
 - #39 Remaining hardening from the security audit
 - Step 2 of the roadmap: the rest of the trackpad gestures
 
 **Needs Oleh:**
+- #38: look at the list of waiting rules in the running build (steps in PR #49)
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
 - #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
 - #8: check launch at login on v0.1.0-beta.22 (steps in PR #14)
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-17 — Rules from outside wait for approval (branch `feat/confirm-outside-rules`)
+
+Done: #38 (ADR-0034). A rule that runs code or presses keys and was added or changed outside the app does not run until the user
+approves it in the Rules window, which shows all of it, hidden characters included. Only the window can approve. Waiting rules are
+read-only in the editor. If approvals cannot be kept, they hold until Dexterity quits. Two rules with one id get separate ids.
+Errors of the Rules window are translated. All new texts in de, fr, uk, pl, es.
+Checked: `./scripts/check.sh`; two rounds of Gemini and orchestrator review (the first version could be bypassed by copying a
+waiting rule or with two rules of one id; fixed, with tests that fail without the fix); renders of the window in all languages at
+two widths; CI on PR #49.
+Left: engine, window and real keychain together were not tested in one signed build yet. No native speaker has read the texts.
 
 ## 2026-12-17 — Store for rule approvals (branch `feat/rule-approval-store`)
 
