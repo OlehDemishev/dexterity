@@ -4,7 +4,7 @@ import Security
 
 /// Where approved rule fingerprints are kept (ADR-0034). `KeychainRuleApprovalStore` is the real one;
 /// `InMemoryRuleApprovalStore` is the default outside `EngineDependencies.live`, so a test never touches
-/// the real keychain. Not used by the engine yet (#38, step 2).
+/// the real keychain. The engine reads it on main only, at start and on every reload (ADR-0006).
 protocol RuleApprovalStoring: AnyObject {
     /// All approvals, or why they cannot be read. Never throws: unreadable approves nothing.
     func load() -> RuleApprovals
@@ -30,6 +30,19 @@ final class InMemoryRuleApprovalStore: RuleApprovalStoring {
         set { lock.lock(); defer { lock.unlock() }; _unreadableReason = newValue }
     }
 
+    /// Set: reading works, but approving and revoking throw this, like a keychain that refuses to write.
+    private var _writeFailure: String?
+    var writeFailure: String? {
+        get { lock.lock(); defer { lock.unlock() }; return _writeFailure }
+        set { lock.lock(); defer { lock.unlock() }; _writeFailure = newValue }
+    }
+
+    /// What is stored now, for tests.
+    var stored: Set<RuleFingerprint> {
+        lock.lock(); defer { lock.unlock() }
+        return approved
+    }
+
     init(approved: Set<RuleFingerprint> = [], unreadableReason: String? = nil) {
         self.approved = approved
         _unreadableReason = unreadableReason
@@ -44,12 +57,14 @@ final class InMemoryRuleApprovalStore: RuleApprovalStoring {
     func approve(_ fingerprint: RuleFingerprint) throws {
         lock.lock(); defer { lock.unlock() }
         if let reason = _unreadableReason { throw RuleApprovalStoreError(description: reason) }
+        if let failure = _writeFailure { throw RuleApprovalStoreError(description: failure) }
         approved.insert(fingerprint)
     }
 
     func revoke(_ fingerprint: RuleFingerprint) throws {
         lock.lock(); defer { lock.unlock() }
         if let reason = _unreadableReason { throw RuleApprovalStoreError(description: reason) }
+        if let failure = _writeFailure { throw RuleApprovalStoreError(description: failure) }
         approved.remove(fingerprint)
     }
 }

@@ -64,6 +64,8 @@
 	<string>No se ha podido guardar %1$@: %2$@</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>No se ha podido guardar el archivo de reglas, así que no se ha eliminado nada.</string>
+	<key>Could not save the rules file, so the rule was not saved.</key>
+	<string>No se ha podido guardar el archivo de reglas, así que la regla no se ha guardado.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>No se han podido guardar las reglas: el nombre del perfil no es válido.</string>
 	<key>Enter a link to open</key>
@@ -140,6 +142,8 @@
 	<string>Regla %1$lld «%2$@»</string>
 	<key>Rule %lld</key>
 	<string>Regla %lld</string>
+	<key>Rule “%@” waits for your approval in the Rules window.</key>
+	<string>La regla «%@» está pendiente de aprobación en la ventana Reglas.</string>
 	<key>Run AppleScript</key>
 	<string>Ejecutar un AppleScript</string>
 	<key>Run shell command</key>

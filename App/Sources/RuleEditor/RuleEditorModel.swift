@@ -7,16 +7,37 @@ import DexterityCore
 /// (DexterityCore). Every change to saved rules is a command sent through `AppModel.run` (ADR-0003).
 final class RuleEditorModel: ObservableObject {
     @Published private(set) var session: RuleEditorSession
-    /// The selected rule. Selecting one clears `unreadableSelection`: one thing is selected at a time.
+    /// The selected rule. Selecting one clears the other selections: one thing is selected at a time.
     @Published var selection: UUID? {
-        didSet { if selection != nil { unreadableSelection = nil } }
+        didSet {
+            if selection != nil {
+                unreadableSelection = nil
+                if waitingListSelected { waitingListSelected = false }
+            }
+        }
     }
+    /// The list of rules that wait for approval is shown (ADR-0034).
+    @Published var waitingListSelected = false {
+        didSet {
+            if waitingListSelected {
+                selection = nil
+                unreadableSelection = nil
+            }
+        }
+    }
+    /// Rules that wait for approval, in file order, with the fingerprints the window shows.
+    @Published private(set) var waitingRules: [WaitingRule] = []
     /// Rules in the file that could not be read (#26), in file order. Listed below the others, read-only.
     @Published private(set) var unreadableRules: [UnreadableRule] = []
     /// The selected rule that could not be read. Follows the rule when the list changes, or clears
     /// (`UnreadableRuleDisplay.follow`); never jumps to another rule.
     @Published var unreadableSelection: UnreadableRuleID? {
-        didSet { if unreadableSelection != nil { selection = nil } }
+        didSet {
+            if unreadableSelection != nil {
+                selection = nil
+                if waitingListSelected { waitingListSelected = false }
+            }
+        }
     }
     /// What a trigger recording in progress is for. nil when not recording.
     @Published private(set) var recording: RuleEditorSession.RecordingTarget?
@@ -54,6 +75,9 @@ final class RuleEditorModel: ObservableObject {
             .store(in: &cancellables)
         app.$unreadableRules
             .sink { [weak self] rules in self?.unreadableRulesChanged(rules) }
+            .store(in: &cancellables)
+        app.$waitingRules
+            .sink { [weak self] rules in self?.waitingRules = rules }
             .store(in: &cancellables)
         app.onTriggerRecordingFinished = { [weak self] outcome in
             self?.recordingFinished(outcome)
@@ -115,6 +139,23 @@ final class RuleEditorModel: ObservableObject {
         if wasSelected, let index, !unreadableRules.isEmpty {
             unreadableSelection = unreadableRules[min(index, unreadableRules.count - 1)].id
         }
+    }
+
+    // MARK: - Rules that wait for approval (ADR-0034)
+
+    func isWaiting(_ id: UUID) -> Bool {
+        waitingRules.contains { $0.id == id }
+    }
+
+    /// Shows the list of waiting rules (the menu's "Review…", the banner of a waiting rule).
+    func selectWaitingList() {
+        waitingListSelected = true
+    }
+
+    /// Approves exactly the rules shown, by the fingerprints shown. A rule that changed since then keeps
+    /// waiting, and the window says so.
+    func approve(_ shown: [WaitingRule]) {
+        report(app.run(.approveRules(fingerprints: shown.map(\.fingerprint))), doing: "Could not approve")
     }
 
     // MARK: - Drafts

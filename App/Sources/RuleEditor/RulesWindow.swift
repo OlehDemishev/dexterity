@@ -7,6 +7,7 @@ struct RulesWindow: View {
     static let id = "rules"
 
     @EnvironmentObject var editor: RuleEditorModel
+    @EnvironmentObject var model: AppModel
     @Environment(\.controlActiveState) private var controlActiveState
 
     var body: some View {
@@ -15,6 +16,10 @@ struct RulesWindow: View {
                 .navigationSplitViewColumnWidth(min: 240, ideal: 300, max: 440)
         } detail: {
             VStack(spacing: 0) {
+                if let reason = model.status.approvalStoreProblem {
+                    ApprovalStoreBanner(reason: reason)
+                    Divider()
+                }
                 if let failure = editor.failure {
                     FailureBanner(text: failure) { editor.failure = nil }
                     Divider()
@@ -35,7 +40,9 @@ struct RulesWindow: View {
     }
 
     @ViewBuilder private var detail: some View {
-        if let id = editor.unreadableSelection, let rule = editor.unreadableRule(id) {
+        if editor.waitingListSelected {
+            WaitingRulesDetail()
+        } else if let id = editor.unreadableSelection, let rule = editor.unreadableRule(id) {
             UnreadableRuleDetail(rule: rule)
                 .id(id)
         } else if let id = editor.selection, editor.draft(id) != nil {
@@ -73,10 +80,12 @@ private struct FailureBanner: View {
     }
 }
 
-/// One row of the list: a rule, or a rule that could not be read (#26).
+/// One row of the list: a rule, a rule that could not be read (#26), or the list of rules that wait for
+/// approval (ADR-0034).
 private enum ListItem: Hashable {
     case rule(UUID)
     case unreadable(UnreadableRuleID)
+    case waitingList
 }
 
 /// The list of rules. Rows read "When … in … do …". Rules that could not be read come last, greyed out.
@@ -89,6 +98,7 @@ private struct RuleList: View {
     private var selection: Binding<ListItem?> {
         Binding(
             get: {
+                if editor.waitingListSelected { return .waitingList }
                 if let id = editor.unreadableSelection { return .unreadable(id) }
                 return editor.selection.map(ListItem.rule)
             },
@@ -96,9 +106,11 @@ private struct RuleList: View {
                 switch item {
                 case .rule(let id): editor.selection = id
                 case .unreadable(let id): editor.unreadableSelection = id
+                case .waitingList: editor.waitingListSelected = true
                 case nil:
                     editor.selection = nil
                     editor.unreadableSelection = nil
+                    editor.waitingListSelected = false
                 }
             }
         )
@@ -106,6 +118,10 @@ private struct RuleList: View {
 
     var body: some View {
         List(selection: selection) {
+            if !editor.waitingRules.isEmpty {
+                WaitingListRow(count: editor.waitingRules.count)
+                    .tag(ListItem.waitingList)
+            }
             ForEach(editor.session.rows) { row in
                 RuleRow(row: row)
                     .tag(ListItem.rule(row.id))
@@ -172,7 +188,8 @@ private struct RuleRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    Text(row.draft.displayName(isNew: row.state == .new))
+                    // Invisible and direction characters in a name from the file are shown, not obeyed (ADR-0034).
+                    Text(verbatim: VisibleText.make(row.draft.displayName(isNew: row.state == .new)).text)
                         .font(.headline)
                         .lineLimit(1)
                     if let conflict = conflictText {
@@ -181,6 +198,9 @@ private struct RuleRow: View {
                             .foregroundStyle(.orange)
                             .accessibilityLabel(conflict)
                             .help(conflict)
+                    }
+                    if editor.isWaiting(row.id) {
+                        WaitingBadge()
                     }
                     if row.state.hasUnsavedChanges {
                         Image(systemName: "circle.fill")

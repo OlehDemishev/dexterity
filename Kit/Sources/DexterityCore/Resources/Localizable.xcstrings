@@ -281,6 +281,155 @@
         }
       }
     },
+    "%lld rules changed after they were shown and still wait. Look at them again." : {
+      "comment" : "After clicking Approve: some rules in the list were changed (by another app or in the file) before the click. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regel wurde nach dem Anzeigen geändert und wartet weiter. Bitte erneut prüfen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regeln wurden nach dem Anzeigen geändert und warten weiter. Bitte erneut prüfen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rule changed after it was shown and still waits. Look at it again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rules changed after they were shown and still wait. Look at them again."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld regla cambió después de mostrarse y sigue pendiente. Conviene revisarla de nuevo."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas cambiaron después de mostrarse y siguen pendientes. Conviene revisarlas de nuevo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas cambiaron después de mostrarse y siguen pendientes. Conviene revisarlas de nuevo."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règle a été modifiée après avoir été affichée et attend toujours. Vérifiez-la de nouveau."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles ont été modifiées après avoir été affichées et attendent toujours. Vérifiez-les de nouveau."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles ont été modifiées après avoir été affichées et attendent toujours. Vérifiez-les de nouveau."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguła zmieniła się po wyświetleniu i nadal czeka. Przejrzyj ją ponownie."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguły zmieniły się po wyświetleniu i nadal czekają. Przejrzyj je ponownie."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguł zmieniło się po wyświetleniu i nadal czeka. Przejrzyj je ponownie."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguły zmieniło się po wyświetleniu i nadal czeka. Przejrzyj je ponownie."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правило змінилося після показу й досі чекає. Перегляньте його ще раз."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила змінилися після показу й досі чекають. Перегляньте їх ще раз."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правил змінилися після показу й досі чекають. Перегляньте їх ще раз."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила змінилися після показу й досі чекають. Перегляньте їх ще раз."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld-finger pinch in" : {
       "comment" : "Trigger: fingers move together on the trackpad (zoom out). A noun phrase.",
       "localizations" : {
@@ -2789,6 +2938,41 @@
         }
       }
     },
+    "Could not save the rules file, so the rule was not saved." : {
+      "comment" : "Error when saving a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regeldatei konnte nicht gesichert werden, daher wurde die Regel nicht gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar el archivo de reglas, así que la regla no se ha guardado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le fichier des règles, la règle n’a donc pas été enregistrée."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować pliku reguł, więc reguła nie została zachowana."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти файл правил, тому правило не збережено."
+          }
+        }
+      }
+    },
     "Could not save the rules: the profile name is not valid." : {
       "comment" : "Error in the menu.",
       "localizations" : {
@@ -4264,6 +4448,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Правило %lld"
+          }
+        }
+      }
+    },
+    "Rule “%@” waits for your approval in the Rules window." : {
+      "comment" : "Error when a rule that waits for approval was asked to run. %@ is the rule's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ wartet im Fenster „Regeln“ auf Freigabe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla «%@» está pendiente de aprobación en la ventana Reglas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » attend votre approbation dans la fenêtre Règles."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” czeka na zatwierdzenie w oknie Reguły."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» чекає на схвалення у вікні «Правила»."
           }
         }
       }

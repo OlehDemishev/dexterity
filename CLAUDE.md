@@ -40,7 +40,8 @@ project.yml                 XcodeGen spec of the app (ADR-0020)
 App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the engine ONLY via commands.
   SceneWindow.swift         follows a Window scene's NSWindow (open/close), not onAppear/onDisappear (#31)
   RuleEditor/               Rules window (#6): thin views + RuleEditorModel; installed-apps scan;
-                            unreadable rules listed read-only, deletable (#26, ADR-0033)
+                            unreadable rules listed read-only, deletable (#26, ADR-0033); rules that wait
+                            for approval, one list, full text, Approve / Delete (WaitingRuleViews, ADR-0034)
   ProblemReport/            Report a Problem window (#10): shows the exact issue text, opens a prefilled link
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
   KeychainProbe.swift       ADR-0034 proof, compiled only with DEXTERITY_KEYCHAIN_PROBE (never in a release)
@@ -53,7 +54,9 @@ Kit/                        Swift package
   Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested
     Model/                  Trigger (+ TapZone), Action, Rule, RuleIndex, config file types + migrations
     Approvals/              which rules need an approval, RuleFingerprint (pinned canonical encoding v1),
-                            RuleApprovals (loaded vs unreadable) (ADR-0034)
+                            RuleApprovals (loaded vs unreadable), ApprovalGate (the one check: store +
+                            this session + Dexterity's own default rules), WaitingRule, ApprovalDisplay
+                            and VisibleText (nothing hides in what a waiting rule shows) (ADR-0034)
     Commands/               Command, RiskLevel, Transport policy, CommandResult (ADR-0003, 0016)
     Editor/                 rule editor logic (ADR-0017): RuleDraft, validation, warnings, search,
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording),
@@ -76,14 +79,16 @@ Kit/                        Swift package
     Actions/                ActionExecutor + handlers, WindowManager
     System/                 login item, permissions, other apps' preferences, crash logs (read-only),
                             RuleApprovalStore: keychain (team group, data protection keychain) + in-memory
-                            default for tests; in EngineDependencies, not used by the engine yet (#38)
+                            default for tests; read on main only, at start and on every reload (ADR-0034)
   Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl, real fingers, replayed on every run
                             with the expected trigger and with every 3-5 finger trigger armed (ADR-0007)
   Tests/DexterityEngineTests/ engine + config store with fakes (EngineDependencies), temp folders only
 ```
 
 Data flow: device → MultitouchSource / KeyEventTap → (input thread) module → GestureArbiter → Trigger →
-`Engine.fire` → RuleIndex snapshot → ActionExecutor (actions queue) → handlers (AppKit on main).
+`Engine.fire` → RuleIndex snapshot → `runIfApproved` (ApprovalGate snapshot) → ActionExecutor (actions
+queue) → handlers (AppKit on main). `runRule` from every transport goes through `runIfApproved` too: it is
+the one place a saved rule is run. Waiting rules are also left out of the index, so their keys pass through.
 
 ## Rules
 
@@ -137,6 +142,8 @@ Data flow: device → MultitouchSource / KeyEventTap → (input thread) module �
   for another app id, and warns 60 days ahead. A build signed with the
   group but without a profile is killed at launch (exit 137); unsigned or no-team builds get -34018 and run.
   Every keychain query names the group and `kSecUseDataProtectionKeychain`; tests never touch the real keychain.
+- A saved rule runs only through `Engine.runIfApproved` (ADR-0034). Never pass a rule's actions to the
+  executor anywhere else, and never let a transport other than `ui` approve (`Command.isApproval`).
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh
   refuses. The private key is in the Mac Mini Keychain only; never run `generate_keys` without the owner.
 - The skeleton was written without a compiler. Expect a first round of compile fixes (issue #1).

@@ -11,6 +11,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var rules: [Rule] = []
     /// Rules in the file that could not be read, with their JSON (#26). For the Rules window only.
     @Published private(set) var unreadableRules: [UnreadableRule] = []
+    /// Rules that wait for the user's approval, with the fingerprints shown (ADR-0034). Rules window only.
+    @Published private(set) var waitingRules: [WaitingRule] = []
     @Published private(set) var modules: [ModuleInfo] = []
     @Published private(set) var gestures = GestureSettings()
     @Published var message: String?
@@ -89,6 +91,11 @@ final class AppModel: ObservableObject {
            case .unreadableRules(let list) = engine.execute(.listUnreadableRules, from: .ui),
            list != unreadableRules {
             unreadableRules = list
+        }
+        if status.waitingRules > 0 || !waitingRules.isEmpty,
+           case .waitingRules(let list) = engine.execute(.listWaitingRules, from: .ui),
+           list != waitingRules {
+            waitingRules = list
         }
         gestures = engine.settings.gestures
     }

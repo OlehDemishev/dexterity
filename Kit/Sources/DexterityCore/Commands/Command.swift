@@ -46,11 +46,23 @@ public enum Command: Codable, Hashable, Sendable {
     /// no longer names a rule in the file as it is now.
     case deleteUnreadableRule(id: UnreadableRuleID)
 
+    // Rules from outside ask before they act (ADR-0034)
+    /// The rules that wait for an approval, with their fingerprints. Answered with `CommandResult.waitingRules`.
+    case listWaitingRules
+    /// Approves the rules whose fingerprints (`RuleFingerprint.value`, as `listWaitingRules` gave them) the
+    /// user was shown. A rule that changed since then has another fingerprint and keeps waiting. The Rules
+    /// window only: every other transport is denied, so no program can approve its own rules.
+    case approveRules(fingerprints: [String])
+
     /// How dangerous the command is. Transports have a ceiling (ADR-0016).
     public var risk: RiskLevel {
         switch self {
-        case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules:
+        case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
+             .listWaitingRules:
             return .read
+        case .approveRules:
+            // Lets rules run code or press keys.
+            return .execute
         case .runRule:
             return .run
         case .runActions(let actions):
@@ -100,6 +112,9 @@ public enum Command: Codable, Hashable, Sendable {
                 + "(it may hold scripts and text you typed)"
         case .deleteUnreadableRule(let id):
             return "Delete rule \(id.position + 1), which could not be read, from the rules file"
+        case .listWaitingRules: return "List the rules that wait for approval"
+        case .approveRules(let fingerprints):
+            return "Approve \(fingerprints.count) rule(s) that run commands or press keys"
         }
     }
 
@@ -110,6 +125,12 @@ public enum Command: Codable, Hashable, Sendable {
         case .listUnreadableRules, .deleteUnreadableRule: return true
         default: return false
         }
+    }
+
+    /// Approving rules is for the user in the Rules window only (ADR-0034).
+    public var isApproval: Bool {
+        if case .approveRules = self { return true }
+        return false
     }
 
     /// Problem reports are for the user to read before anything leaves the Mac (ADR-0015).
@@ -146,6 +167,9 @@ public enum Transport: String, Codable, Sendable {
 
     public func decision(for command: Command) -> Decision {
         let risk = command.risk
+        // Only the user in the app approves rules (ADR-0034): never a script, a link, a local process or an
+        // AI agent, not even with a confirmation, which the program asking could click itself.
+        if command.isApproval { return self == .ui ? .allow : .deny }
         switch self {
         case .ui, .cli:
             // The user at the keyboard, or a socket readable only by the user.
@@ -229,6 +253,11 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     /// A crash from the previous run waits to be shown (#10). The report itself comes from
     /// `getProblemReport`, never with the status.
     public var crashReportPending: Bool
+    /// How many rules wait for an approval (ADR-0034). The number only, never which or what (ADR-0015).
+    public var waitingRules: Int
+    /// Approvals cannot be kept in the keychain: why (a keychain error, no group in this build). What the
+    /// user approves then lasts until Dexterity quits. nil when approvals are kept.
+    public var approvalStoreProblem: String?
 
     public init(
         paused: Bool = false,
@@ -241,7 +270,9 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         configError: String? = nil,
         unreadableRules: [String] = [],
         launchAtLogin: LaunchAtLoginState = .disabled,
-        crashReportPending: Bool = false
+        crashReportPending: Bool = false,
+        waitingRules: Int = 0,
+        approvalStoreProblem: String? = nil
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -254,6 +285,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.unreadableRules = unreadableRules
         self.launchAtLogin = launchAtLogin
         self.crashReportPending = crashReportPending
+        self.waitingRules = waitingRules
+        self.approvalStoreProblem = approvalStoreProblem
     }
 }
 
@@ -271,6 +304,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case problemReport(ProblemReport, latestTouchRecording: String?)
     /// `listUnreadableRules`: in file order, with their JSON (ADR-0033).
     case unreadableRules([UnreadableRule])
+    /// `listWaitingRules`: in file order (ADR-0034).
+    case waitingRules([WaitingRule])
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)
     case denied(reason: String)

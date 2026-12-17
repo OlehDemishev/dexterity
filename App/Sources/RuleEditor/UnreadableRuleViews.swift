@@ -126,8 +126,9 @@ struct UnreadableRuleDetail: View {
 }
 
 /// Selectable, not editable, monospaced, scrolls both ways. An NSTextView, so a long text does not
-/// stutter the way a SwiftUI `Text` of the same size would.
-private struct ReadOnlyTextView: NSViewRepresentable {
+/// stutter the way a SwiftUI `Text` of the same size would. Always left to right, so right-to-left text in
+/// a rules file cannot turn the whole text around (ADR-0034). Also shows what a waiting rule would run.
+struct ReadOnlyTextView: NSViewRepresentable {
     let text: String
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -142,6 +143,7 @@ private struct ReadOnlyTextView: NSViewRepresentable {
         view.usesFindBar = true
         view.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize + 1, weight: .regular)
         view.textColor = .textColor
+        view.baseWritingDirection = .leftToRight
         view.backgroundColor = .textBackgroundColor
         view.textContainerInset = NSSize(width: 6, height: 6)
         // No wrapping: lines scroll sideways like in a code editor.

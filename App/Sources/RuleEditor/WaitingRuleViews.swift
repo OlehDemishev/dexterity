@@ -1,0 +1,218 @@
+import SwiftUI
+import DexterityCore
+
+// Rules that wait for the user's approval (ADR-0034, #38): rules that run commands or press keys and were
+// added or changed outside Dexterity. One list of all of them, each with the full text of what it would
+// run, nothing hidden (`ApprovalDisplay`), and Approve or Delete.
+
+/// The row above the rules that leads to the list.
+struct WaitingListRow: View {
+    let count: Int
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "hand.raised.fill")
+                .foregroundStyle(.orange)
+                .accessibilityHidden(true)
+            Text("\(count) rules wait for your approval", comment: "Row at the top of the rule list. Plural.")
+                .font(.headline)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// The mark on a waiting rule in the list.
+struct WaitingBadge: View {
+    var body: some View {
+        Image(systemName: "hand.raised.fill")
+            .font(.caption)
+            .foregroundStyle(.orange)
+            .accessibilityLabel(Text("Waits for your approval"))
+            .help(Text("Waits for your approval. It does not run until then."))
+    }
+}
+
+/// Approvals cannot be kept in the keychain: approvals hold until Dexterity quits. Above the whole window.
+struct ApprovalStoreBanner: View {
+    let reason: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.yellow)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Approvals cannot be saved on this Mac right now. Rules you approve work until Dexterity quits; after that they wait again.")
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(reason)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+            Spacer()
+        }
+        .padding(10)
+        .background(.yellow.opacity(0.12))
+    }
+}
+
+/// The right side while the list of waiting rules is selected.
+struct WaitingRulesDetail: View {
+    @EnvironmentObject var editor: RuleEditorModel
+    @State private var confirmApproveAll: [WaitingRule]?
+    @State private var confirmDelete: UUID?
+
+    var body: some View {
+        let shown = editor.waitingRules
+        Group {
+            if shown.isEmpty {
+                ContentUnavailableView {
+                    Label("No Rules Wait for Approval", systemImage: "checkmark.shield")
+                } description: {
+                    Text("Every rule that runs commands or presses keys was approved.")
+                }
+            } else {
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 14) {
+                            explanation
+                            ForEach(shown) { waiting in
+                                WaitingRuleCard(waiting: waiting) { confirmDelete = waiting.id }
+                            }
+                        }
+                        .padding(16)
+                    }
+                    Divider()
+                    HStack {
+                        Spacer()
+                        Button {
+                            confirmApproveAll = shown
+                        } label: {
+                            Text("Approve All (\(shown.count))", comment: "Button under the list of waiting rules. The value is how many.")
+                        }
+                        .help(Text("Approve every rule in this list, as shown"))
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                }
+            }
+        }
+        .frame(minWidth: 360)
+        .navigationTitle(Text("Waiting for Approval", comment: "Title of the Rules window while the list of waiting rules is shown."))
+        .confirmDeleteRule(id: $confirmDelete)
+        .confirmationDialog(
+            Text("Approve \(confirmApproveAll?.count ?? 0) rules?", comment: "Title of the confirmation. Plural."),
+            isPresented: Binding(get: { confirmApproveAll != nil }, set: { if !$0 { confirmApproveAll = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Approve All") {
+                if let rules = confirmApproveAll { editor.approve(rules) }
+                confirmApproveAll = nil
+            }
+        } message: {
+            Text("They can then run commands and press keys whenever their trigger happens. Approve only rules you added yourself.")
+        }
+    }
+
+    private var explanation: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "hand.raised.fill")
+                .font(.title2)
+                .foregroundStyle(.orange)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("These rules wait for your approval")
+                    .font(.headline)
+                Text("They were added or changed outside Dexterity: by another app, a restored backup, a file from another Mac, or an update of Dexterity. They run commands or press keys, so they stay off until you approve them. Approve only rules you added yourself. If you do not know a rule, delete it.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One waiting rule: its name, when it runs, everything it would run, and its buttons.
+private struct WaitingRuleCard: View {
+    @EnvironmentObject var editor: RuleEditorModel
+    let waiting: WaitingRule
+    let delete: () -> Void
+
+    var body: some View {
+        let rule = waiting.rule
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: VisibleText.make(rule.name).text)
+                .font(.headline)
+                .textSelection(.enabled)
+            Text(verbatim: VisibleText.make(editor.sentence(RuleDraft(rule: rule)).text).text)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if rule.allowExternalRun {
+                Label("Links from other apps may run this rule.", systemImage: "link")
+                    .font(.callout)
+            }
+            ForEach(Array(ApprovalDisplay.items(rule).enumerated()), id: \.offset) { _, item in
+                ApprovalItemView(item: item)
+            }
+            HStack {
+                Spacer()
+                Button("Delete…", role: .destructive, action: delete)
+                    .help(Text("Remove this rule from the rules file"))
+                Button("Approve") { editor.approve([waiting]) }
+                    .help(Text("Let this rule run as shown"))
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 8).fill(.background.secondary))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+    }
+}
+
+/// One action's full text, in a box that scrolls both ways, with what could hide in it said aloud.
+private struct ApprovalItemView: View {
+    let item: ApprovalDisplay.Item
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(kind).font(.subheadline.weight(.semibold))
+                Spacer()
+                Group {
+                    if item.lines > 1 {
+                        Text("\(item.lines) lines", comment: "Size of a command shown for approval. Plural.")
+                    }
+                    Text("\(item.characters) characters", comment: "Size of a command shown for approval. Plural.")
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            ReadOnlyTextView(text: item.text)
+                .frame(height: height)
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
+                .accessibilityLabel(Text(kind))
+            if item.hasHiddenCharacters {
+                Label("It contains invisible characters or right-to-left text. They are shown as ⟨…⟩.", systemImage: "eye.trianglebadge.exclamationmark")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var kind: String {
+        switch item.kind {
+        case .shell: return String(localized: "Shell command", comment: "Kind of action shown for approval.")
+        case .appleScript: return "AppleScript"  // A name, the same in every language.
+        case .link: return String(localized: "Opens", comment: "Kind of action shown for approval: a file or a link that is not a web page.")
+        case .keys: return String(localized: "Presses keys", comment: "Kind of action shown for approval.")
+        }
+    }
+
+    /// Up to about ten lines; longer texts scroll.
+    private var height: CGFloat {
+        let lines = max(1, min(item.text.split(separator: "\n", omittingEmptySubsequences: false).count, 10))
+        return CGFloat(lines) * 16 + 20
+    }
+}

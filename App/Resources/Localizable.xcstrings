@@ -71,6 +71,304 @@
         }
       }
     },
+    "%lld characters" : {
+      "comment" : "Size of a command shown for approval. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeichen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeichen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld character"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld characters"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carácter"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld caracteres"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld caracteres"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld caractère"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld caractères"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld caractères"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld znak"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld znaki"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld znaków"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld znaku"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld символ"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld символи"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld символів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld символу"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld lines" : {
+      "comment" : "Size of a command shown for approval. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeile"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeilen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld line"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lines"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld línea"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld líneas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld líneas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ligne"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lignes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lignes"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wiersz"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wiersze"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wierszy"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wiersza"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рядок"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рядки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рядків"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рядка"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld on" : {
       "comment" : "Next to Rules in Settings: how many rules are on, of all. First value: rules on; second: all rules.",
       "localizations" : {
@@ -102,6 +400,304 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Увімкнено: %1$lld з %2$lld"
+          }
+        }
+      }
+    },
+    "%lld rules wait for your approval" : {
+      "comment" : "Row at the top of the rule list. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regel wartet auf Freigabe"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regeln warten auf Freigabe"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rule waits for your approval"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rules wait for your approval"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld regla pendiente de aprobación"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas pendientes de aprobación"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas pendientes de aprobación"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règle attend votre approbation"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles attendent votre approbation"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles attendent votre approbation"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguła czeka na zatwierdzenie"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguły czekają na zatwierdzenie"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguł czeka na zatwierdzenie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguły czeka na zatwierdzenie"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правило чекає на схвалення"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила чекають на схвалення"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правил чекають на схвалення"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила чекають на схвалення"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld rules wait for your approval before they can run. Review…" : {
+      "comment" : "Link in the menu when rules wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regel wartet auf Freigabe, bevor sie ausgeführt werden kann. Prüfen …"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regeln warten auf Freigabe, bevor sie ausgeführt werden können. Prüfen …"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rule waits for your approval before it can run. Review…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rules wait for your approval before they can run. Review…"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld regla está pendiente de aprobación y no se ejecutará hasta entonces. Revisar…"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas están pendientes de aprobación y no se ejecutarán hasta entonces. Revisar…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas están pendientes de aprobación y no se ejecutarán hasta entonces. Revisar…"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règle attend votre approbation avant de pouvoir s’exécuter. Vérifier…"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles attendent votre approbation avant de pouvoir s’exécuter. Vérifier…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles attendent votre approbation avant de pouvoir s’exécuter. Vérifier…"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguła czeka na zatwierdzenie, zanim będzie mogła działać. Przejrzyj…"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguły czekają na zatwierdzenie, zanim będą mogły działać. Przejrzyj…"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguł czeka na zatwierdzenie, zanim będą mogły działać. Przejrzyj…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguły czeka na zatwierdzenie, zanim będą mogły działać. Przejrzyj…"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правило чекає на схвалення, перш ніж зможе працювати. Переглянути…"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила чекають на схвалення, перш ніж зможуть працювати. Переглянути…"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правил чекають на схвалення, перш ніж зможуть працювати. Переглянути…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила чекають на схвалення, перш ніж зможуть працювати. Переглянути…"
+                }
+              }
+            }
           }
         }
       }
@@ -417,6 +1013,330 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додати «%@»"
+          }
+        }
+      }
+    },
+    "Approvals cannot be saved on this Mac right now. Rules you approve work until Dexterity quits; after that they wait again." : {
+      "comment" : "Banner in the Rules window when the keychain cannot keep approvals. A technical reason follows below it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freigaben können auf diesem Mac gerade nicht gesichert werden. Freigegebene Regeln funktionieren, bis Dexterity beendet wird; danach warten sie erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora mismo no se pueden guardar las aprobaciones en este Mac. Las reglas aprobadas funcionan hasta que se cierre Dexterity; después vuelven a esperar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les approbations ne peuvent pas être enregistrées sur ce Mac pour le moment. Les règles que vous approuvez fonctionnent jusqu’à ce que vous quittiez Dexterity ; ensuite, elles attendent de nouveau."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdzeń nie można teraz zachować na tym Macu. Zatwierdzone reguły działają do zamknięcia Dexterity; potem znowu czekają."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз не вдається зберегти схвалення на цьому Mac. Схвалені правила працюють, доки Dexterity не завершить роботу; після цього вони знову чекають."
+          }
+        }
+      }
+    },
+    "Approve" : {
+      "comment" : "Button: let this rule that waits for approval run as shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freigeben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdź"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схвалити"
+          }
+        }
+      }
+    },
+    "Approve %lld rules?" : {
+      "comment" : "Title of the confirmation. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regel freigeben?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regeln freigeben?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Approve %lld rule?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Approve %lld rules?"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Aprobar %lld regla?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Aprobar %lld reglas?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Aprobar %lld reglas?"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Approuver %lld règle ?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Approuver %lld règles ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Approuver %lld règles ?"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zatwierdzić %lld regułę?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zatwierdzić %lld reguły?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zatwierdzić %lld reguł?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zatwierdzić %lld reguły?"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Схвалити %lld правило?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Схвалити %lld правила?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Схвалити %lld правил?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Схвалити %lld правила?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Approve All" : {
+      "comment" : "Button in the confirmation: approve every rule in the list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle freigeben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar todas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout approuver"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdź wszystkie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схвалити всі"
+          }
+        }
+      }
+    },
+    "Approve All (%lld)" : {
+      "comment" : "Button under the list of waiting rules. The value is how many.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle freigeben (%lld)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar todas (%lld)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout approuver (%lld)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdź wszystkie (%lld)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схвалити всі (%lld)"
+          }
+        }
+      }
+    },
+    "Approve every rule in this list, as shown" : {
+      "comment" : "Tooltip of the Approve All button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Regel dieser Liste so freigeben, wie sie angezeigt wird"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar cada regla de esta lista tal como se muestra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver chaque règle de cette liste telle qu’elle est affichée"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdź każdą regułę z tej listy w pokazanej postaci"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схвалити кожне правило цього списку в показаному вигляді"
           }
         }
       }
@@ -1760,6 +2680,41 @@
         }
       }
     },
+    "Every rule that runs commands or presses keys was approved." : {
+      "comment" : "Shown when the list of waiting rules is empty.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Regel, die Befehle ausführt oder Tasten drückt, ist freigegeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las reglas que ejecutan comandos o pulsan teclas están aprobadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les règles qui exécutent des commandes ou appuient sur des touches sont approuvées."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie reguły, które uruchamiają polecenia lub naciskają klawisze, są zatwierdzone."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі правила, що виконують команди або натискають клавіші, схвалено."
+          }
+        }
+      }
+    },
     "Files" : {
       "comment" : "Section in Settings → Rules.",
       "localizations" : {
@@ -2176,6 +3131,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Інвертувати вісь Y (якщо верх і низ переплутано)"
+          }
+        }
+      }
+    },
+    "It contains invisible characters or right-to-left text. They are shown as ⟨…⟩." : {
+      "comment" : "Warning under a command shown for approval. Keep the ⟨…⟩ marks as they are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enthält unsichtbare Zeichen oder Text von rechts nach links. Sie werden als ⟨…⟩ angezeigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene caracteres invisibles o texto de derecha a izquierda. Se muestran como ⟨…⟩."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contient des caractères invisibles ou du texte de droite à gauche. Ils sont affichés sous la forme ⟨…⟩."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zawiera niewidoczne znaki lub tekst pisany od prawej do lewej. Są pokazane jako ⟨…⟩."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Містить невидимі символи або текст справа наліво. Їх показано як ⟨…⟩."
           }
         }
       }
@@ -2600,6 +3590,41 @@
         }
       }
     },
+    "Let this rule run as shown" : {
+      "comment" : "Tooltip of the Approve button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Regel so ausführen lassen, wie angezeigt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir que esta regla se ejecute tal como se muestra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser cette règle telle qu’elle est affichée"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól tej regule działać w pokazanej postaci"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити цьому правилу працювати в показаному вигляді"
+          }
+        }
+      }
+    },
     "Link" : {
       "comment" : "Hidden label of the link field of an Open link action (read by VoiceOver).",
       "localizations" : {
@@ -2631,6 +3656,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Посилання"
+          }
+        }
+      }
+    },
+    "Links from other apps may run this rule." : {
+      "comment" : "Shown for a waiting rule that may be run from dexterity:// links.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links aus anderen Apps dürfen diese Regel ausführen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los enlaces de otras apps pueden ejecutar esta regla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les liens d’autres apps peuvent exécuter cette règle."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linki z innych aplikacji mogą uruchamiać tę regułę."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посилання з інших програм можуть запускати це правило."
           }
         }
       }
@@ -3160,6 +4220,41 @@
         }
       }
     },
+    "No Rules Wait for Approval" : {
+      "comment" : "Title when the list of waiting rules is empty.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Regeln warten auf Freigabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna regla pendiente de aprobación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune règle en attente d’approbation"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żadna reguła nie czeka na zatwierdzenie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жодне правило не чекає на схвалення"
+          }
+        }
+      }
+    },
     "No recording yet. To make one, choose Record touches in the menu, repeat the gesture, then stop." : {
       "comment" : "In the report window. Quote the Record touches menu button with the same words.",
       "localizations" : {
@@ -3650,6 +4745,41 @@
         }
       }
     },
+    "Opens" : {
+      "comment" : "Kind of action shown for approval: a file or a link that is not a web page.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває"
+          }
+        }
+      }
+    },
     "Opens a prefilled public issue in your browser. Nothing is posted until you press Submit there." : {
       "comment" : "Tooltip of Open GitHub Issue…. “Submit” is the button on GitHub's page (English there).",
       "localizations" : {
@@ -3996,6 +5126,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Натисніть клавіші, які треба надіслати."
+          }
+        }
+      }
+    },
+    "Presses keys" : {
+      "comment" : "Kind of action shown for approval.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drückt Tasten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa teclas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuie sur des touches"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciska klawisze"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натискає клавіші"
           }
         }
       }
@@ -4635,6 +5800,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відновити"
+          }
+        }
+      }
+    },
+    "Review…" : {
+      "comment" : "Button in the editor of a waiting rule: shows the list of rules that wait for approval.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejrzyj…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переглянути…"
           }
         }
       }
@@ -5514,6 +6714,111 @@
         }
       }
     },
+    "These rules wait for your approval" : {
+      "comment" : "Heading of the list of waiting rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Regeln warten auf Freigabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas reglas están pendientes de aprobación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces règles attendent votre approbation"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te reguły czekają na zatwierdzenie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ці правила чекають на ваше схвалення"
+          }
+        }
+      }
+    },
+    "They can then run commands and press keys whenever their trigger happens. Approve only rules you added yourself." : {
+      "comment" : "Message of the Approve All confirmation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie können dann bei jedem Auslöser Befehle ausführen und Tasten drücken. Nur selbst hinzugefügte Regeln freigeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrán ejecutar comandos y pulsar teclas cada vez que ocurra su activador. Conviene aprobar solo las reglas que se hayan añadido personalmente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles pourront alors exécuter des commandes et appuyer sur des touches à chaque déclenchement. N’approuvez que les règles que vous avez ajoutées vous-même."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Będą wtedy mogły uruchamiać polecenia i naciskać klawisze przy każdym wyzwalaczu. Zatwierdzaj tylko reguły dodane samodzielnie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тоді вони зможуть виконувати команди й натискати клавіші щоразу, коли спрацює їхній тригер. Схвалюйте лише правила, які ви додали самі."
+          }
+        }
+      }
+    },
+    "They were added or changed outside Dexterity: by another app, a restored backup, a file from another Mac, or an update of Dexterity. They run commands or press keys, so they stay off until you approve them. Approve only rules you added yourself. If you do not know a rule, delete it." : {
+      "comment" : "Explanation above the list of waiting rules, for someone who does not know why it appears.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie wurden außerhalb von Dexterity hinzugefügt oder geändert: von einer anderen App, durch ein wiederhergestelltes Backup, eine Datei von einem anderen Mac oder ein Update von Dexterity. Sie führen Befehle aus oder drücken Tasten und bleiben daher aus, bis sie freigegeben werden. Nur selbst hinzugefügte Regeln freigeben. Unbekannte Regeln besser löschen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se añadieron o cambiaron fuera de Dexterity: desde otra app, una copia de seguridad restaurada, un archivo de otro Mac o una actualización de Dexterity. Ejecutan comandos o pulsan teclas, así que siguen desactivadas hasta que se aprueben. Conviene aprobar solo las reglas que se hayan añadido personalmente. Si una regla no resulta conocida, es mejor eliminarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles ont été ajoutées ou modifiées en dehors de Dexterity : par une autre app, une sauvegarde restaurée, un fichier venant d’un autre Mac ou une mise à jour de Dexterity. Elles exécutent des commandes ou appuient sur des touches, elles restent donc désactivées jusqu’à votre approbation. N’approuvez que les règles que vous avez ajoutées vous-même. Si vous ne reconnaissez pas une règle, supprimez-la."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostały dodane lub zmienione poza Dexterity: przez inną aplikację, przywróconą kopię zapasową, plik z innego Maca lub aktualizację Dexterity. Uruchamiają polecenia lub naciskają klawisze, więc pozostają wyłączone do czasu zatwierdzenia. Zatwierdzaj tylko reguły dodane samodzielnie. Nieznaną regułę lepiej usunąć."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Їх додано або змінено поза Dexterity: іншою програмою, відновленою резервною копією, файлом з іншого Mac або оновленням Dexterity. Вони виконують команди або натискають клавіші, тому залишаються вимкненими, доки ви їх не схвалите. Схвалюйте лише правила, які ви додали самі. Якщо правило вам незнайоме, видаліть його."
+          }
+        }
+      }
+    },
     "This is the full text that will be in the issue" : {
       "comment" : "Heading above the problem report's text.",
       "localizations" : {
@@ -5615,6 +6920,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це правило вимкнено. Воно залишається у файлі правил без змін."
+          }
+        }
+      }
+    },
+    "This rule waits for your approval and does not run until then. It was added or changed outside Dexterity." : {
+      "comment" : "Banner at the top of the editor of a waiting rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Regel wartet auf Freigabe und wird bis dahin nicht ausgeführt. Sie wurde außerhalb von Dexterity hinzugefügt oder geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta regla está pendiente de aprobación y no se ejecuta hasta entonces. Se añadió o cambió fuera de Dexterity."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette règle attend votre approbation et ne s’exécute pas d’ici là. Elle a été ajoutée ou modifiée en dehors de Dexterity."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta reguła czeka na zatwierdzenie i do tego czasu nie działa. Została dodana lub zmieniona poza Dexterity."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це правило чекає на схвалення й доти не працює. Його додано або змінено поза Dexterity."
           }
         }
       }
@@ -5965,6 +7305,111 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Використати збережену версію"
+          }
+        }
+      }
+    },
+    "Waiting for Approval" : {
+      "comment" : "Title of the Rules window while the list of waiting rules is shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf Freigabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendientes de aprobación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente d’approbation"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oczekujące na zatwierdzenie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очікують на схвалення"
+          }
+        }
+      }
+    },
+    "Waits for your approval" : {
+      "comment" : "Accessibility label of the mark on a waiting rule in the list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf Freigabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendiente de aprobación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attend votre approbation"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czeka na zatwierdzenie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чекає на схвалення"
+          }
+        }
+      }
+    },
+    "Waits for your approval. It does not run until then." : {
+      "comment" : "Tooltip of the mark on a waiting rule in the list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf Freigabe. Wird bis dahin nicht ausgeführt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendiente de aprobación. No se ejecuta hasta entonces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attend votre approbation. Ne s’exécute pas d’ici là."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czeka na zatwierdzenie. Do tego czasu nie działa."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чекає на схвалення. Доти не працює."
           }
         }
       }

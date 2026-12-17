@@ -18,6 +18,19 @@ struct RuleDetailView: View {
         VStack(spacing: 0) {
             Form {
                 OutsideChangeBanner(ruleID: ruleID, state: state)
+                if editor.isWaiting(ruleID) {
+                    Section {
+                        HStack(alignment: .firstTextBaseline) {
+                            Image(systemName: "hand.raised.fill")
+                                .foregroundStyle(.orange)
+                                .accessibilityHidden(true)
+                            Text("This rule waits for your approval and does not run until then. It was added or changed outside Dexterity.")
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer()
+                            Button("Review…") { editor.selectWaitingList() }
+                        }
+                    }
+                }
 
                 Section {
                     TextField("Name", text: binding.name, prompt: Text(editor.displayName(ruleID)))
