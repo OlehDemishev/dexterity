@@ -206,12 +206,13 @@ profile_plist() {
   security cms -D -i "$1" 2>/dev/null || { echo "error: cannot read the provisioning profile $1" >&2; return 1; }
 }
 
-# Does a plist hold this string in the array at this key path? (`plutil` key paths; the array as JSON.)
+# Does a plist hold this string in the array at this key path? (PlistBuddy key path, e.g.
+# ":Entitlements:keychain-access-groups"; PlistBuddy behaves the same on every macOS, plutil's JSON does not.)
 #   plist keypath value
 plist_array_has() {
-  local json
-  json="$(plutil -extract "$2" json -o - "$1" 2>/dev/null)" || return 1
-  grep -qF "\"$3\"" <<<"$json"
+  local listing
+  listing="$(/usr/libexec/PlistBuddy -c "Print $2" "$1" 2>/dev/null)" || return 1
+  sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' <<<"$listing" | grep -qxF -- "$3"
 }
 
 # Checks a decoded profile: our team, a keychain group that covers ours, and not expired. Warns when it
@@ -221,15 +222,17 @@ check_profile_plist() {
   local plist="$1" team="$2" now="$3" group expires expires_at days
   group="$team.$KEYCHAIN_GROUP_SUFFIX"
   [[ -n "$team" ]] || { echo "error: no team id" >&2; return 1; }
-  plist_array_has "$plist" TeamIdentifier "$team" \
+  plist_array_has "$plist" :TeamIdentifier "$team" \
     || { echo "error: the provisioning profile is not of team $team" >&2; return 1; }
-  if ! plist_array_has "$plist" Entitlements.keychain-access-groups "$group" \
-     && ! plist_array_has "$plist" Entitlements.keychain-access-groups "$team.*"; then
+  if ! plist_array_has "$plist" :Entitlements:keychain-access-groups "$group" \
+     && ! plist_array_has "$plist" :Entitlements:keychain-access-groups "$team.*"; then
     echo "error: the provisioning profile does not grant the keychain group $group" >&2
     return 1
   fi
-  expires="$(plutil -extract ExpirationDate raw -o - "$plist" 2>/dev/null)" \
-    || { echo "error: the provisioning profile has no expiry date" >&2; return 1; }
+  # The <date> text itself (always UTC, ISO 8601), the same on every macOS.
+  expires="$(plutil -convert xml1 -o - "$plist" 2>/dev/null \
+    | xmllint --xpath "string(/plist/dict/key[.='ExpirationDate']/following-sibling::*[1][self::date])" - 2>/dev/null)" || true
+  [[ -n "$expires" ]] || { echo "error: the provisioning profile has no expiry date" >&2; return 1; }
   expires_at="$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$expires" +%s 2>/dev/null)" \
     || { echo "error: cannot read the profile's expiry date '$expires'" >&2; return 1; }
   if (( expires_at <= now )); then
@@ -257,7 +260,7 @@ verify_app_profile() {
   ents="$app.entitlements.plist"
   codesign -d --entitlements - --xml "$app" >"$ents" 2>/dev/null \
     || { rm -f "$ents"; echo "error: cannot read the entitlements of $app" >&2; return 1; }
-  if ! plist_array_has "$ents" keychain-access-groups "$team.$KEYCHAIN_GROUP_SUFFIX"; then
+  if ! plist_array_has "$ents" :keychain-access-groups "$team.$KEYCHAIN_GROUP_SUFFIX"; then
     rm -f "$ents"
     echo "error: $app is not signed with the keychain group $team.$KEYCHAIN_GROUP_SUFFIX" >&2
     return 1
