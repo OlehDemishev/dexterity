@@ -194,8 +194,17 @@ final class MultitouchFramework: MultitouchBackend {
             kind: kind,
             // Reported in hundredths of a millimetre (a Magic Trackpad 2: 15600 × 11040).
             width: sizeKnown ? Double(width) / 100 : nil,
-            height: sizeKnown ? Double(height) / 100 : nil
+            height: sizeKnown ? Double(height) / 100 : nil,
+            forceTouch: service == 0 ? nil : Self.forceSupported(service)
         )
+    }
+
+    /// The device's own `ForceSupported` property (#56): Yes on a Magic Trackpad 2 (seen on the Mac mini,
+    /// macOS 27.3). nil when it is missing, so an unknown device is never taken for one without Force Touch.
+    private static func forceSupported(_ service: io_service_t) -> Bool? {
+        guard let value = IORegistryEntryCreateCFProperty(service, "ForceSupported" as CFString, kCFAllocatorDefault, 0)?
+            .takeRetainedValue() else { return nil }
+        return (value as? Bool) ?? (value as? NSNumber)?.boolValue
     }
 
     /// The IORegistry entry id of the device's service: a reconnected device has a new one. Without it
