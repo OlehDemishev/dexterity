@@ -25,7 +25,7 @@ everywhere except some apps.
   Clicks need Accessibility; clicks are picked from the list, not recorded.
 - Trackpad swipes up, down, left or right with 3–5 fingers, and diagonally towards a corner. While a
   diagonal rule is on, a swipe with as many fingers that is about halfway between straight and diagonal
-  (20–25° off straight) does nothing, so one never turns into the other by a hair.
+  (18–20° off straight) does nothing, so one never turns into the other by a hair.
 - Two-finger swipes in from an edge: both fingers land at the left, right, top or bottom edge and swipe into
   the trackpad. macOS still scrolls as it does for any two fingers that move; from the right edge it also
   opens Notification Center, and from the left or right edge apps like Safari may turn a page (the rule

@@ -33,6 +33,10 @@ still waiting for a second one fired, as its timer would.
   with every finger "touching" and no button down, as if recorded live (only `noise-touch-01`, a still
   45 ms finger, is then a one-finger tap: only its missing button state could tell);
   `testFixturesOfOneKindInARowWithDoubleTapsArmed` in a row through one arbiter.
+- A kind that is recognized only while a rule of its own kind is armed (diagonals, edge swipes, rotations,
+  holds, 1-2 finger taps, 2-finger pinches) is replayed with the whole family of that kind armed
+  (`TouchRecordingTests.ownFamily`), so every sibling must still tell it apart. A few files are not re-tagged
+  as another device's size (`onlyOnItsOwnDevice`): their angle or turn depends on the trackpad's shape.
 - `testEnoughFixturesOfEachKind`: at least 20 of each default gesture and of noise. A missing or empty
   folder fails the tests.
 
@@ -50,6 +54,23 @@ All from one recording by the owner on a Magic Trackpad with real fingers (Decem
 | `noise-pointer-*`, `noise-touch-*`, `noise-scroll-*`, `noise-rest-*` | 16 | `null`: pointer, a still finger or click, two-finger scrolling, fingers and palm resting for seconds |
 | `noise-pointer-long-01…04` | 4 | `null`: one 5.7 s touch of one finger moving and resting, cut into four consecutive parts |
 
+From the owner's first guided gesture check (#79, #82; Magic Trackpad 156 × 110 mm, real fingers, December 2026),
+only touches where the asked gesture was clearly made, at most five of a step:
+
+| Files | Sessions | Expected |
+| --- | --- | --- |
+| `swipe3-up-left-01…05`, `swipe3-up-right-01…05`, `swipe3-down-left-01…03`, `swipe3-down-right-01…04` | 17 | 3-finger diagonal swipes, aimed at the corner |
+| `swipe4-down-right-01…05` | 5 | 4-finger swipe to the bottom right |
+| `swipe3-up-03…07`, `swipe3-down-03…07`, `swipe3-left-01…02`, `swipe3-right-01…05` | 17 | 3-finger straight swipes (`swipe3-up-01…02`, `swipe3-down-01…02` are the older ones) |
+| `rest-then-swipe3-01…05`, `rest-then-swipe4-01…05` | 10 | swipes up after the fingers rested a moment |
+| `swipe2-from-left-01…02`, `-right-01…02`, `-top-01…04`, `-bottom-01…03` | 11 | two-finger swipes in from an edge (`trackpadEdgeSwipe`) |
+| `rotate2-cw-01…05`, `rotate2-ccw-01…05` | 10 | 2-finger rotations; `-05` of each is the one that was read as a pinch before #82 |
+| `rotate3-cw-01`, `rotate3-ccw-01…03`, `rotate5-cw-01…03`, `rotate5-ccw-01…02` | 9 | 3- and 5-finger rotations |
+| `pinch2-turning-in-01…05`, `pinch2-turning-out-01…04` | 9 | 2-finger pinches made carelessly, turning as they go |
+| `hold2-01…04`, `hold3-01…05`, `hold4-01…04`, `hold5-01…05` | 18 | holds |
+| `tap1-01…04`, `tap2-01…05` | 9 | 1- and 2-finger taps, with their phases and button state |
+| `rotate2-small-01…05`, `scroll-from-edge-01…05`, `scroll-to-edge-01…03`, `rest2-point-01…04` | 17 | `null`: small twists, 2-finger scrolls starting near or ending at an edge, a thumb resting while the index finger points |
+
 `tap4-upper-01` is the first tap after the trackpad had been idle: its first frame is stale, the next one
 comes 940.669 s later. (Found in #53: before it, "Record touches" stored the first frame at 0 and every
 later frame at its absolute time, so the first session of every recording showed such a gap. The gap here
@@ -57,7 +78,10 @@ may come from that rather than from the device.) `GestureArbiter` starts such a 
 
 `known-misses/` is not replayed: `swipe4-down-fifth-finger-01` is a 4-finger swipe down in which a fifth
 finger touched for 3 frames, so no 4-finger swipe is recognized. The recognizers were left as they are
-for it; it is kept for whoever improves them.
+for it; it is kept for whoever improves them. The same for the first gesture check's `scroll2-late-01…05`
+(two-finger scrolls where the second finger lands late: armed 2-finger rotations fire clockwise, with the
+spread limit before and after #82) and `rest2-point-05` (the thumb resting, the index finger pointing: armed
+2-finger pinches fire pinch out); both expect `null`.
 
 ## Adding recordings
 
@@ -87,8 +111,8 @@ Split such a file as above, with the expected trigger for an `expect` step and `
 
 ## Recordings still needed (#55)
 
-The thresholds of 1–2 finger taps, double taps and the corner and edge zones are guesses (ADR-0039) until
-these exist. Record on the Magic Trackpad and on the built-in one, with "tap to click" on and with it off
+`tap1` and `tap2` exist now (the table above, tap to click off). The thresholds of double taps and the corner
+and edge zones are still guesses (ADR-0039) until the rest exists. Record on the Magic Trackpad and on the built-in one, with "tap to click" on and with it off
 (System Settings → Trackpad), and say which in the note:
 
 | Name | Sessions | Expected |
@@ -121,9 +145,10 @@ the Magic Trackpad and the built-in one:
 
 ## Recordings still needed (#58)
 
-Diagonal swipes and swipes in from an edge are judged on made-up frames only (`SwipeTests`); the sectors
-(straight within 20°, diagonal from 25°, nothing between), the edge strips and the edge-swipe times are guesses
-until these exist (ADR-0041). Record on the Magic Trackpad and the built-in one, and say which in the note:
+Diagonal swipes and swipes in from an edge: the sectors (straight within 18°, diagonal from 20°, nothing
+between) were set from the first real diagonals on the Magic Trackpad (#82, ADR-0041); the edge strips and the
+edge-swipe times are guesses until more exist, and the built-in trackpad has none. Record on the Magic Trackpad
+and the built-in one, and say which in the note:
 
 | Name | Sessions | Expected |
 | --- | --- | --- |
@@ -136,10 +161,11 @@ until these exist (ADR-0041). Record on the Magic Trackpad and the built-in one,
 
 ## Recordings still needed (#59)
 
-Rotations are judged on made-up frames only (`RotateTests`); the 25° turn, the arc ÷ travel of 0.7, the 25 %
-spread and the 5 mm radius are guesses until these exist (ADR-0042). Only `noise-scroll-03` (an arc scroll that
-turns 19°) tests the scroll side today. Record on the Magic Trackpad and the built-in one, with Trackpad →
-Rotate on and off, and say which in the note:
+Rotations: the spread limit of 35 % was set from the first real rotations and turning pinches on the Magic
+Trackpad (#82, ADR-0042); the 25° turn, the arc ÷ travel of 0.7 and the 5 mm radius are guesses the real
+rotations did not contradict. Only `noise-scroll-03` (an arc scroll that turns 19°) tests the scroll side (the
+first check's `scroll-arc` was made with three fingers and is not in the fixtures). Record on the Magic
+Trackpad and the built-in one, with Trackpad → Rotate on and off, and say which in the note:
 
 | Name | Sessions | Expected |
 | --- | --- | --- |
