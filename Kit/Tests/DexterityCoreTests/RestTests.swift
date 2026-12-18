@@ -21,6 +21,8 @@ final class RestTests: XCTestCase {
         var up: Double
         var size: Double?
         var move: (Double) -> (Double, Double) = { _ in (0, 0) }
+        /// The finger's phase at a time, in live frames.
+        var phase: (Double) -> TouchPhase = { _ in .touching }
     }
 
     /// Frames 10 ms apart from the first landing to the last lift, then a frame without fingers. `live`: every
@@ -35,7 +37,7 @@ final class RestTests: XCTestCase {
             guard t < end - 1e-9 else { break }
             let touches = fingers.filter { $0.down <= t + 1e-9 && t < $0.up - 1e-9 }.map { f -> TouchPoint in
                 let (dx, dy) = f.move(t)
-                return TouchPoint(id: f.id, x: f.x + dx, y: f.y + dy, size: f.size, phase: live ? .touching : nil)
+                return TouchPoint(id: f.id, x: f.x + dx, y: f.y + dy, size: f.size, phase: live ? f.phase(t) : nil)
             }
             frames.append(TouchFrame(timestamp: t, touches: touches, pressed: live ? false : nil))
             i += 1
@@ -108,6 +110,10 @@ final class RestTests: XCTestCase {
         XCTAssertEqual(run(arbiter(Self.holds), Self.frames(Self.hand(4, until: 1, spread: 0.14))), [.trackpadHold(fingers: 4)])
         XCTAssertEqual(run(arbiter(Self.holds), Self.frames(Self.hand(4, until: 1, spread: 0.17))), [])
         XCTAssertEqual(holdRecognizer(4, Self.frames(Self.hand(4, until: 1, spread: 0.17))).miss, .holdLandedApart(limit: 0.15))
+        // All four there at once but never pressing, and gone quickly: not "landed apart".
+        var light = Self.hand(4, until: 0.05)
+        for i in light.indices { light[i].phase = { _ in .hovering } }
+        XCTAssertEqual(holdRecognizer(4, Self.frames(light)).miss, .holdTooShort(held: 0, needed: 0.6))
         // Fingers gathering one by one, as a hand put down to rest does: no hold.
         XCTAssertEqual(run(arbiter(Self.holds), Self.frames(Self.hand(5, until: 2, spread: 0.6))), [])
     }
@@ -583,6 +589,34 @@ final class TipTapTests: XCTestCase {
         }
     }
 
+    /// The resting fingers must press on the surface, as a hold's must (Gemini's review of #57). Both fingers
+    /// lifting together: the resting one is already leaving on the frame the tapping one is gone from.
+    func testARestingFingerThatIsLeavingIsNoRest() {
+        var fingers = beside(1, dx: 15, at: 0.5, duration: 0.09, restUntil: 0.6)
+        fingers[0].phase = { t in t < 0.575 ? .touching : .breaking }
+        XCTAssertEqual(fire(fingers), [], "they lifted together")
+        XCTAssertEqual(miss(1, fingers), .tipTapRestLifted)
+    }
+
+    /// A finger that only hovers has not rested: the rest counts from when it presses.
+    func testAHoveringFingerHasNotRested() {
+        var fingers = beside(1, dx: 15, at: 0.5)
+        fingers[0].phase = { t in t < 0.445 ? .hovering : .touching }
+        XCTAssertEqual(fire(fingers), [])
+        guard case .tipTapNotRested(let rested, 0.3)? = miss(1, fingers) else { return XCTFail("\(String(describing: miss(1, fingers)))") }
+        XCTAssertEqual(rested, 0.05, accuracy: 0.011)
+    }
+
+    /// The heel of the hand resting and an ordinary tap beside it is no tap beside a resting finger.
+    func testARestingPalmIsNoRestingFinger() {
+        var fingers = beside(1, dx: 15)
+        fingers[0].size = 2.6
+        XCTAssertEqual(fire(fingers), [])
+        XCTAssertEqual(miss(1, fingers), .tapTooLarge)
+        fingers[0].size = 2.5
+        XCTAssertEqual(fire(fingers), [.trackpadTipTap(resting: 1, side: .right)], "a finger at the limit")
+    }
+
     func testItFiresAtTheLiftWhileTheRestingFingersStayDown() {
         let frames = RestTests.frames(beside(2, dx: 15, at: 0.5, duration: 0.1))
         let arbiter = self.arbiter(Self.all)
@@ -750,7 +784,9 @@ final class TipTapTests: XCTestCase {
     func testTheCheckArmsThemOnlyForTheCountsARuleHas() {
         XCTAssertFalse(TouchDiagnostics.checkedTriggers.contains { $0.isTipTap || $0.isHold })
         let with = TouchDiagnostics.checkedTriggers(for: [.trackpadTipTap(resting: 2, side: .left), .trackpadHold(fingers: 4)])
-        XCTAssertEqual(Set(with.filter(\.isTipTap)), [.trackpadTipTap(resting: 2, side: .left), .trackpadTipTap(resting: 2, side: .right)])
+        // Only the side the rule has: armed on the other side too, the check would take a tap the real session
+        // lets go (`otherDirection`) and miss what follows it in the same touch.
+        XCTAssertEqual(Set(with.filter(\.isTipTap)), [.trackpadTipTap(resting: 2, side: .left)])
         XCTAssertEqual(Set(with.filter(\.isHold)), [.trackpadHold(fingers: 4)])
     }
 }
@@ -867,6 +903,21 @@ final class RestDiagnosticsTests: XCTestCase {
         var last: TouchVisualizerUpdate?
         for frame in frames { last = diagnostics.observe(frame, real: .none) }
         return last
+    }
+
+    /// A rule for the right side only, a tap on the left: the real session lets it go, and so does the check.
+    func testATapOnTheSideWithoutARuleIsNoTipTapInTheCheckEither() {
+        let fingers = [RestTests.Finger(id: 1, x: 0.6, up: 1), RestTests.Finger(id: 9, x: 0.4, down: 0.5, up: 0.6)]
+        let frames = RestTests.frames(fingers)
+        let real: Set<Trigger> = [.trackpadTipTap(resting: 1, side: .right)]
+        XCTAssertEqual(TouchRecording(expected: nil, frames: frames).replay(activeTriggers: real, settings: settings), [], "the real session")
+        let diagnostics = TouchDiagnostics(settings: settings)
+        diagnostics.configure(realTriggers: real, settings: settings)
+        guard case .nothing(_, let misses)? = run(diagnostics, frames)?.latest?.verdict else {
+            return XCTFail("\(String(describing: run(diagnostics, frames)?.latest))")
+        }
+        let tipTap = misses.first { $0.kind == .tipTap(resting: 1) }
+        XCTAssertEqual(tipTap?.miss, .otherDirection)
     }
 
     /// Without a hold or tap-beside rule the check arms neither, so it explains taps and resting hands exactly

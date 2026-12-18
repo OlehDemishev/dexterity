@@ -232,6 +232,9 @@ public final class HoldRecognizer: GestureRecognizer {
             fail(.holdTooShort(held: timestamp - since, needed: settings.hold.duration))
         } else if maxFingers < fingers {
             fail(.tooFewFingers(touched: maxFingers))
+        } else if timestamp - firstTime <= settings.hold.maxLandingSpread {
+            // All of them were there in time but never pressed together: they did not rest at all.
+            fail(.holdTooShort(held: 0, needed: settings.hold.duration))
         } else {
             fail(.holdLandedApart(limit: settings.hold.maxLandingSpread))
         }
@@ -347,12 +350,13 @@ public final class TipTapRecognizer: GestureRecognizer {
         }
     }
 
-    /// At most `resting` fingers and no tap: they rest. A finger that lands, lifts or moves starts it over.
+    /// At most `resting` fingers and no tap: they rest. A finger that lands, lifts or moves starts it over, and
+    /// so does one that does not press on the surface (hovering, or already leaving): it has not rested.
     private func keepResting(_ frame: TouchFrame) {
         var changed = frame.touches.count != rest.count
         if !changed {
             for touch in frame.touches {
-                guard let anchor = rest.first(where: { $0.id == touch.id }),
+                guard touch.pressesOrUnknown, let anchor = rest.first(where: { $0.id == touch.id }),
                       distance(touch.x, touch.y, anchor.x, anchor.y) <= restMaxMovement else {
                     changed = true
                     break
@@ -389,11 +393,17 @@ public final class TipTapRecognizer: GestureRecognizer {
         tapper = (new.id, new.x, new.y, frame.timestamp, new.phase?.isContact == true)
     }
 
-    /// The resting fingers are all down and within `restMaxMovement` of where they rest; fails it otherwise.
+    /// The resting fingers are all down, pressing on the surface, no larger than a finger and within
+    /// `restMaxMovement` of where they rest; fails it otherwise. As a hold's fingers (`HoldRecognizer`): a
+    /// resting finger that is already leaving lifted with the tapping one, and a palm is no resting finger.
     private func restStill(_ frame: TouchFrame) -> Bool {
         for anchor in rest {
-            guard let touch = frame.touches.first(where: { $0.id == anchor.id }) else {
+            guard let touch = frame.touches.first(where: { $0.id == anchor.id }), touch.pressesOrUnknown else {
                 fail(.tipTapRestLifted)
+                return false
+            }
+            if let size = touch.size, size > settings.taps.smallTapMaxContactSize {
+                fail(.tapTooLarge)
                 return false
             }
             if distance(touch.x, touch.y, anchor.x, anchor.y) > restMaxMovement {
