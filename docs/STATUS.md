@@ -5,14 +5,13 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #88: step 3 of ADR-0044, switching windows with a slide or a turn (branch `feat/switch-windows`): built, reviewed, waits for Oleh's try
+- #88: step 3 of ADR-0044, switching windows with a slide or a turn (branch `feat/switch-windows`): tried by Oleh, being merged; next: macOS's app switcher
 
 **Next:**
 - #60 the further steps of ADR-0044 (macOS's app switcher, spreads), then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #88: try switching windows with a 5-finger slide left and right
 - #56: not tried by hand: Pause with the mouse while a 3-finger click is held, fingers resting + mouse click; a measurement with tap to click on
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
@@ -30,7 +29,8 @@ not needed. A ready-made rule, off: switch windows with a 5-finger slide left an
 visualizer's sentences for one finger, and no warning about slides and turns that are never armed.
 Checked: check.sh; two rounds of Gemini's review and own review (14 and 7 points, fixed); finding windows by place and size compared,
 read-only, with the real windows on the Mac mini: the right one each time, with a minimized Safari window 1 pt beside the visible one.
-Left: the panel and the raise not yet tried on a real Mac; German texts in the panel not looked at. Escape works only while the keyboard
+Oleh tried the 5-finger slide on the Mac mini: works.
+Left: the turn, the edge slide, the rest before the lift and 3 and 4 fingers not tried by hand; German texts in the panel not looked at. Escape works only while the keyboard
 module runs. macOS's own app switcher is the next step.
 
 ## 2026-12-18 — Volume and brightness follow a turn with 2-5 fingers (#86, branch `feat/turn`)

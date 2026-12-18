@@ -67,9 +67,13 @@ final class FakeWindowList: WindowListing {
     }
 
     static func windows(_ count: Int, prefix: String = "Secret title") -> [WindowSwitchEntry] {
-        (0..<count).map { i in
-            WindowSwitchEntry(windowNumber: UInt32(100 + i), pid: Int32(500 + i), appName: "App \(i)", bundleID: "test.app\(i)",
-                              title: "\(prefix) \(i)", frame: CGRect(x: 10 * i, y: 10, width: 400, height: 300))
+        // In small typed steps: CI's compiler gives up on it as one expression.
+        (0..<count).map { (i: Int) -> WindowSwitchEntry in
+            let number = UInt32(100 + i)
+            let pid = Int32(500 + i)
+            let frame = CGRect(x: CGFloat(10 * i), y: 10, width: 400, height: 300)
+            return WindowSwitchEntry(windowNumber: number, pid: pid, appName: "App \(i)", bundleID: "test.app\(i)",
+                                     title: "\(prefix) \(i)", frame: frame)
         }
     }
 }
