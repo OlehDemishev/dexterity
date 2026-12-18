@@ -10699,6 +10699,47 @@
         }
       }
     },
+    "The gesture check is running: your rules are off until it ends or its window closes." : {
+      "comment" : "Menu: shown while the gesture check in the Touch Visualizer holds the user's rules back.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Gestenprüfung läuft: Deine Regeln sind aus, bis sie endet oder ihr Fenster geschlossen wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vérification des gestes est en cours : vos règles sont désactivées jusqu’à sa fin ou la fermeture de sa fenêtre."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Триває перевірка жестів: ваші правила вимкнено, доки вона не завершиться або її вікно не закриється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trwa sprawdzanie gestów: Twoje reguły są wyłączone, dopóki się nie zakończy lub nie zamkniesz jego okna."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comprobación de gestos está en curso: tus reglas están desactivadas hasta que termine o se cierre su ventana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идёт проверка жестов: Ваши правила выключены, пока она не закончится или её окно не закроется."
+          }
+        }
+      }
+    },
     "The results and your touches are saved in one folder, beside the touch recordings." : {
       "comment" : "Gesture check: under the summary.",
       "localizations" : {

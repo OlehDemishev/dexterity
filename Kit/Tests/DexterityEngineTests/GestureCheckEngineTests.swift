@@ -59,6 +59,20 @@ final class GestureCheckEngineTests: XCTestCase {
         XCTAssertFalse(engine.status.paused)
     }
 
+    /// The menu must be able to say why no rule runs while the user's own Pause is off: a window left open
+    /// behind others would otherwise look like a dead app.
+    func testTheStatusSaysWhenTheCheckHoldsTheRulesBack() {
+        XCTAssertNotEqual(engine.status.rulesHeldByGestureCheck, true)
+        open()
+        step([hold3])
+        XCTAssertEqual(engine.status.rulesHeldByGestureCheck, true)
+        step([hold3], hold: false)
+        XCTAssertEqual(engine.status.rulesHeldByGestureCheck, false, "a step tried by hand: rules run")
+        step([hold3])
+        engine.execute(.setTouchVisualizer(active: false), from: .ui)
+        XCTAssertEqual(engine.status.rulesHeldByGestureCheck, false, "the window closed")
+    }
+
     func testHoldingBackEndsASlideAndDropsAWaitingTapAsPauseDoes() {
         open()
         let drops = h.trackpad.dropWaitingTapsCount

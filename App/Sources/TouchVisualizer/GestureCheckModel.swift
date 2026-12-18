@@ -174,8 +174,9 @@ final class GestureCheckModel: ObservableObject {
         }
     }
 
+    /// The note typed so far stays with its step, also a step tried by hand that is left without an answer.
     private func keepNote(in current: inout GestureCheckRun) {
-        if current.current?.isManual == false { current.setNote(note) }
+        current.setNote(note)
     }
 
     private func saveResults(_ ending: GestureCheckResults.Ending) {

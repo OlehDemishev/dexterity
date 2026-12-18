@@ -323,6 +323,10 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     /// The macOS settings that make clicks from touches alone that are on (#56): while any is, no click is
     /// kept back. nil while not known (an older engine). Read-only, from Trackpad settings.
     public var clicksWithoutTheButton: [ButtonlessClickSetting]?
+    /// A step of the gesture check holds every rule back (#79, ADR-0045) while `paused`, the user's own Pause,
+    /// may be off: the menu says so, or a check left open behind other windows would look like a dead app.
+    /// nil while not known (an older engine).
+    public var rulesHeldByGestureCheck: Bool?
 
     public init(
         paused: Bool = false,
@@ -339,7 +343,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         waitingRules: Int = 0,
         approvalStoreProblem: String? = nil,
         forceClick: ForceClickAvailability? = nil,
-        clicksWithoutTheButton: [ButtonlessClickSetting]? = nil
+        clicksWithoutTheButton: [ButtonlessClickSetting]? = nil,
+        rulesHeldByGestureCheck: Bool? = nil
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -356,6 +361,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.approvalStoreProblem = approvalStoreProblem
         self.forceClick = forceClick
         self.clicksWithoutTheButton = clicksWithoutTheButton
+        self.rulesHeldByGestureCheck = rulesHeldByGestureCheck
     }
 }
 

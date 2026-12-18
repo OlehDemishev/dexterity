@@ -1230,6 +1230,7 @@ public final class Engine {
     private func updateStatusFields() {
         // The user's Pause: a step of the gesture check holds rules back without it (#79).
         status.paused = userPaused
+        status.rulesHeldByGestureCheck = gestureCheckHoldsRules
         status.accessibilityGranted = dependencies.isAccessibilityTrusted()
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         // Trackpad settings, read on main, here only (start, reload, every refresh), never per event.
