@@ -597,8 +597,13 @@ final class TouchRecordingTests: XCTestCase {
 
     /// Every tap, swipe and pinch for 3 to 5 fingers. Taps are armed in every zone of `precision`, so
     /// the recognizer reports the zone exactly as precisely as the expectation needs.
-    static func broadTriggers(zonePrecision precision: TapZone.Precision) -> Set<Trigger> {
-        var triggers = Set<Trigger>()
+    ///
+    /// `own` is what a recording is expected to fire. A few kinds are recognized only while a rule of their own
+    /// kind is armed (diagonals, edge swipes, rotations, holds, 1-2 finger taps, 2-finger pinches): for such an
+    /// expectation the whole family of that kind is armed on top, so the recording still has to be told apart
+    /// from every sibling, and an old recording has to stay what it was with all of them armed.
+    static func broadTriggers(zonePrecision precision: TapZone.Precision, own: Trigger? = nil) -> Set<Trigger> {
+        var triggers = ownFamily(of: own, zonePrecision: precision)
         for fingers in 3...5 {
             if precision == .none {
                 triggers.insert(.trackpadTap(fingers: fingers))
@@ -617,6 +622,28 @@ final class TouchRecordingTests: XCTestCase {
         return triggers
     }
 
+    /// The family of `expected` when its kind needs a rule of its own to be recognized at all (see `broadTriggers`).
+    static func ownFamily(of expected: Trigger?, zonePrecision precision: TapZone.Precision) -> Set<Trigger> {
+        var family = Set<Trigger>()
+        switch expected {
+        case .trackpadSwipe(_, let direction)? where direction.isDiagonal:
+            for n in 3...5 { for d in SwipeDirection.diagonals { family.insert(.trackpadSwipe(fingers: n, direction: d)) } }
+        case .trackpadEdgeSwipe?:
+            for edge in SwipeEdge.allCases { family.insert(.trackpadEdgeSwipe(edge: edge)) }
+        case .trackpadRotate?:
+            for n in 2...5 { for d in RotateDirection.allCases { family.insert(.trackpadRotate(fingers: n, direction: d)) } }
+        case .trackpadHold?:
+            for n in 2...5 { family.insert(.trackpadHold(fingers: n)) }
+        case .trackpadPinch(2, _)?:
+            for d in PinchDirection.allCases { family.insert(.trackpadPinch(fingers: 2, direction: d)) }
+        case .trackpadTap(let n, _)? where n <= 2:
+            let zones: [TapZone?] = precision == .none ? [nil] : TapZone.allCases.filter { $0.precision == precision }
+            for zone in zones { for fingers in 1...2 { family.insert(.trackpadTap(fingers: fingers, zone: zone)) } }
+        default: break
+        }
+        return family
+    }
+
     private static func zonePrecision(of trigger: Trigger?) -> TapZone.Precision {
         guard case .trackpadTap(_, let zone?) = trigger else { return .none }
         return zone.precision
@@ -631,7 +658,7 @@ final class TouchRecordingTests: XCTestCase {
             let expected = fixture.recording.header.expected
             let exact = fixture.recording.replay(activeTriggers: expected.map { [$0] } ?? [], settings: settings)
             XCTAssertEqual(exact, fixture.expected, "\(fixture.name), only the expected trigger armed")
-            let broad = Self.broadTriggers(zonePrecision: Self.zonePrecision(of: expected))
+            let broad = Self.broadTriggers(zonePrecision: Self.zonePrecision(of: expected), own: expected)
             XCTAssertEqual(fixture.recording.replay(activeTriggers: broad, settings: settings), fixture.expected,
                            "\(fixture.name), every 3-5 finger trigger armed")
         }
@@ -647,7 +674,7 @@ final class TouchRecordingTests: XCTestCase {
             let expected = fixture.recording.header.expected
             XCTAssertEqual(fixture.recording.replay(activeTriggers: edges.union(expected.map { [$0] } ?? []), settings: settings),
                            fixture.expected, "\(fixture.name), expected trigger and the edges armed")
-            let broad = Self.broadTriggers(zonePrecision: Self.zonePrecision(of: expected)).union(edges)
+            let broad = Self.broadTriggers(zonePrecision: Self.zonePrecision(of: expected), own: expected).union(edges)
             XCTAssertEqual(fixture.recording.replay(activeTriggers: broad, settings: settings), fixture.expected,
                            "\(fixture.name), every 3-5 finger trigger and the edges armed")
             XCTAssertEqual(fixture.recording.replay(activeTriggers: edges, settings: settings), [],
@@ -676,7 +703,7 @@ final class TouchRecordingTests: XCTestCase {
             let small = Self.smallAndDoubleTaps(zonePrecision: precision)
             XCTAssertEqual(fixture.recording.replay(activeTriggers: small.union(expected.map { [$0] } ?? []), settings: settings),
                            fixture.expected, "\(fixture.name), expected trigger and the 1-2 finger and double taps armed")
-            let all = Self.broadTriggers(zonePrecision: precision).union(small).union(edges)
+            let all = Self.broadTriggers(zonePrecision: precision, own: expected).union(small).union(edges)
             XCTAssertEqual(fixture.recording.replay(activeTriggers: all, settings: settings), fixture.expected,
                            "\(fixture.name), everything armed")
             for device in [TouchDevice(id: 1, kind: .magicTrackpad, width: 160, height: 115),
@@ -700,7 +727,7 @@ final class TouchRecordingTests: XCTestCase {
         for fixture in try fixtures() {
             let expected = fixture.recording.header.expected
             let precision = Self.zonePrecision(of: expected)
-            let all = Self.broadTriggers(zonePrecision: precision).union(Self.smallAndDoubleTaps(zonePrecision: precision))
+            let all = Self.broadTriggers(zonePrecision: precision, own: expected).union(Self.smallAndDoubleTaps(zonePrecision: precision))
             var live = fixture.recording
             live.frames = live.frames.map { frame in
                 var f = frame
@@ -726,7 +753,7 @@ final class TouchRecordingTests: XCTestCase {
         for (expected, group) in groups {
             let precision = Self.zonePrecision(of: expected)
             let arbiter = GestureArbiter(settings: settings)
-            arbiter.configure(activeTriggers: Self.broadTriggers(zonePrecision: precision)
+            arbiter.configure(activeTriggers: Self.broadTriggers(zonePrecision: precision, own: expected)
                                 .union(Self.smallAndDoubleTaps(zonePrecision: precision)), settings: settings)
             var clock = 0.0
             for fixture in group where fixture.name != "noise-touch-01.dexterity-touches.jsonl" {
@@ -767,7 +794,7 @@ final class TouchRecordingTests: XCTestCase {
         let groups = Dictionary(grouping: try fixtures()) { $0.recording.header.expected }
         for (expected, group) in groups {
             let arbiter = GestureArbiter(settings: settings)
-            arbiter.configure(activeTriggers: Self.broadTriggers(zonePrecision: Self.zonePrecision(of: expected)),
+            arbiter.configure(activeTriggers: Self.broadTriggers(zonePrecision: Self.zonePrecision(of: expected), own: expected),
                               settings: settings)
             var clock = 0.0
             for fixture in group {

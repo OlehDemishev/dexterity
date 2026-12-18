@@ -291,6 +291,9 @@ final class TouchDiagnosticsTests: XCTestCase {
         for file in files {
             let recording = try TouchRecording.decode(String(contentsOf: file, encoding: .utf8))
             let diagnostics = TouchDiagnostics(settings: settings)
+            // A rotation, a hold or a diagonal is told apart only for a rule that has one (the check arms those the
+            // real session has): the fixture's own gesture, as a rule for it.
+            diagnostics.configure(realTriggers: recording.header.expected.map { [$0] } ?? [], settings: settings)
             diagnostics.setDevices(recording.header.devices ?? [])
             var frames = recording.frames
             if let last = frames.last, !last.touches.isEmpty {

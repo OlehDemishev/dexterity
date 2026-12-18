@@ -3,9 +3,9 @@ import Foundation
 /// Rotations (#59, ADR-0042). The one place for their thresholds; `GestureSettings.rotate`. Not written to
 /// config.json: tuned on recordings, in code.
 ///
-/// Every value here is a guess. They were checked against the real fixtures (taps, swipes, scrolls and
-/// resting hands on a Magic Trackpad), none of which is a rotation; there are no recordings of rotations yet
-/// (`Fixtures/touches/README.md`). The numbers measured on the fixtures are in ADR-0042.
+/// The spread limit was set from the first real rotations and pinches that turn (#82); the other values are
+/// still guesses, checked against the real fixtures (taps, swipes, scrolls, resting hands, rotations and
+/// pinches on a Magic Trackpad). The numbers measured on the fixtures are in ADR-0042.
 public struct RotateSettings: Hashable, Sendable {
     /// Degrees the fingers must turn around their centre, from where they were when all had landed.
     public var minTurn: Double
@@ -15,8 +15,9 @@ public struct RotateSettings: Hashable, Sendable {
     /// centre two to four times as far as the turn moves the fingers.
     public var minArcToTravel: Double
     /// The fingers' spread (mean distance from the centre, in millimetres where known) may change by at most
-    /// this fraction; more and it is no rotation. Below a pinch's `GestureSettings.pinchMinRatioChange`, so a
-    /// clean pinch fails the rotation before the pinch is recognized.
+    /// this fraction; more and it is no rotation. At a pinch's `GestureSettings.pinchMinRatioChange`, so a
+    /// clean pinch fails the rotation as the pinch is recognized. Real rotations draw the fingers together
+    /// while they turn (ADR-0042, #82).
     public var maxSpreadChange: Double
     /// Fingers closer to their centre than this, on average, turn nothing: their angle is mostly jitter.
     /// Millimetres where the device reports its size.
@@ -27,7 +28,7 @@ public struct RotateSettings: Hashable, Sendable {
     public init(
         minTurn: Double = 25,
         minArcToTravel: Double = 0.7,
-        maxSpreadChange: Double = 0.25,
+        maxSpreadChange: Double = 0.35,
         minRadiusMM: Double = 5,
         minRadiusNormalized: Double = 0.04
     ) {

@@ -279,7 +279,7 @@ final class DiagonalSwipeTests: XCTestCase {
         for (name, recording) in try fixtures() {
             let expected = recording.header.expected.map { [$0] } ?? []
             let precision: TapZone.Precision = recording.header.expected?.tapZone?.precision ?? .none
-            let broad = TouchRecordingTests.broadTriggers(zonePrecision: precision).union(edges)
+            let broad = TouchRecordingTests.broadTriggers(zonePrecision: precision, own: recording.header.expected).union(edges)
             XCTAssertEqual(recording.replay(activeTriggers: broad.union(added), settings: settings), expected, "\(name), everything armed")
             XCTAssertEqual(recording.replay(activeTriggers: added, settings: settings), [], "\(name), only diagonals and edge swipes")
             for device in [Self.magicTrackpad, Self.builtIn] {

@@ -276,23 +276,23 @@ final class RotateTests: XCTestCase {
         XCTAssertEqual(run(arbiter(Self.rotations(), device: nil), turnedFirst), [.trackpadRotate(fingers: 5, direction: .counterclockwise)])
     }
 
-    /// The spread may change by less than 25 %. First the fingers spread, then they turn.
+    /// The spread may change by less than 35 % (#82). First the fingers spread, then they turn.
     func testBothSidesOfTheSpread() {
         func spreadThenTurn(_ factor: Double) -> [TouchFrame] {
             Self.hand(3, device: Self.builtIn) { f in
                 f < 0.5 ? Pose(spread: 1 + (factor - 1) * f * 2) : Pose(degrees: 40 * (f - 0.5) * 2, spread: factor)
             }
         }
-        XCTAssertEqual(run(arbiter(Self.rotations(), device: Self.builtIn), spreadThenTurn(1.24)),
+        XCTAssertEqual(run(arbiter(Self.rotations(), device: Self.builtIn), spreadThenTurn(1.34)),
                        [.trackpadRotate(fingers: 3, direction: .counterclockwise)])
-        XCTAssertEqual(run(arbiter(Self.rotations(), device: Self.builtIn), spreadThenTurn(1.26)), [])
-        XCTAssertEqual(run(arbiter(Self.rotations(), device: Self.builtIn), spreadThenTurn(0.76)),
+        XCTAssertEqual(run(arbiter(Self.rotations(), device: Self.builtIn), spreadThenTurn(1.36)), [])
+        XCTAssertEqual(run(arbiter(Self.rotations(), device: Self.builtIn), spreadThenTurn(0.66)),
                        [.trackpadRotate(fingers: 3, direction: .counterclockwise)])
-        XCTAssertEqual(run(arbiter(Self.rotations(), device: Self.builtIn), spreadThenTurn(0.74)), [])
-        let miss = recognizer(3, device: Self.builtIn, spreadThenTurn(1.26)).miss
+        XCTAssertEqual(run(arbiter(Self.rotations(), device: Self.builtIn), spreadThenTurn(0.64)), [])
+        let miss = recognizer(3, device: Self.builtIn, spreadThenTurn(1.36)).miss
         guard case .rotateSpreadChanged(let change, let limit)? = miss else { return XCTFail("\(String(describing: miss))") }
-        XCTAssertEqual(change, 0.25, accuracy: 0.011)
-        XCTAssertEqual(limit, 0.25)
+        XCTAssertEqual(change, 0.35, accuracy: 0.011)
+        XCTAssertEqual(limit, 0.35)
     }
 
     /// One finger rotating around the other (a pivot) moves their centre about as far as the turn moves the
@@ -486,8 +486,21 @@ final class RotateTests: XCTestCase {
         return try files.map { ($0.lastPathComponent, try TouchRecording.decode(String(contentsOf: $0, encoding: .utf8))) }
     }
 
+    /// #82: two rotations of the first real run, whose fingers drew together while turning, were read as a pinch
+    /// in at the 25 % spread. A rotation and a pinch both armed, on the device the recording names: the rotation.
+    func testARotationThatDrawsTheFingersTogetherIsARotationNotAPinch() throws {
+        let pinches = Set(PinchDirection.allCases.map { Trigger.trackpadPinch(fingers: 2, direction: $0) })
+        let dir = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures", withExtension: nil)).appendingPathComponent("touches")
+        for (name, direction) in [("rotate2-cw-05", RotateDirection.clockwise), ("rotate2-ccw-05", .counterclockwise)] {
+            let recording = try TouchRecording.decode(String(contentsOf: dir.appendingPathComponent("\(name).dexterity-touches.jsonl"), encoding: .utf8))
+            XCTAssertEqual(recording.replay(activeTriggers: Self.rotations(2...2).union(pinches), settings: settings),
+                           [.trackpadRotate(fingers: 2, direction: direction)], name)
+        }
+    }
+
     /// Every real recording with rotations of every count armed on top of everything else: exactly what it
-    /// fires today, on its own device and as each size. With only rotations armed, nothing fires: none is one.
+    /// fires today, on its own device and as each size. With only rotations armed, nothing fires but the real
+    /// rotations (#82): none of the others is one.
     func testFixturesFireTheSameWithEveryRotationArmed() throws {
         let rotations = Self.rotations()
         let edges = Set(TrackpadEdge.allCases.map { Trigger.trackpadEdgeSlide(edge: $0) })
@@ -496,20 +509,21 @@ final class RotateTests: XCTestCase {
         let pinches2 = Set(PinchDirection.allCases.map { Trigger.trackpadPinch(fingers: 2, direction: $0) })
         for (name, recording) in try fixtures() {
             let expected = recording.header.expected.map { [$0] } ?? []
+            let onlyRotations = expected.filter { if case .trackpadRotate = $0 { return true }; return false }
             let precision: TapZone.Precision = recording.header.expected?.tapZone?.precision ?? .none
-            let broad = TouchRecordingTests.broadTriggers(zonePrecision: precision).union(edges).union(pinches2)
+            let broad = TouchRecordingTests.broadTriggers(zonePrecision: precision, own: recording.header.expected).union(edges).union(pinches2)
             XCTAssertEqual(recording.replay(activeTriggers: rotations.union(expected), settings: settings), expected, "\(name), expected and rotations")
             XCTAssertEqual(recording.replay(activeTriggers: broad.union(rotations), settings: settings), expected, "\(name), everything armed")
             XCTAssertEqual(recording.replay(activeTriggers: broad.union(rotations).union(newer), settings: settings), expected,
                            "\(name), everything and #58's armed")
-            XCTAssertEqual(recording.replay(activeTriggers: rotations, settings: settings), [], "\(name), only rotations")
+            XCTAssertEqual(recording.replay(activeTriggers: rotations, settings: settings), onlyRotations, "\(name), only rotations")
             for device in [Self.magicTrackpad, Self.builtIn] {
                 var tagged = recording
                 tagged.header.devices = [device]
                 tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }
                 XCTAssertEqual(tagged.replay(activeTriggers: broad.union(rotations), settings: settings), expected,
                                "\(name) as a \(device.kind), everything armed")
-                XCTAssertEqual(tagged.replay(activeTriggers: rotations, settings: settings), [], "\(name) as a \(device.kind), only rotations")
+                XCTAssertEqual(tagged.replay(activeTriggers: rotations, settings: settings), onlyRotations, "\(name) as a \(device.kind), only rotations")
             }
         }
     }
@@ -522,6 +536,8 @@ final class RotateTests: XCTestCase {
         loose.rotate.minTurn = 10_000
         var largest = 0.0
         for (_, recording) in try fixtures() {
+            // The real rotations (#82) turn as far as they like; this is about everything else.
+            if case .trackpadRotate? = recording.header.expected { continue }
             for device in [Self.magicTrackpad, nil] {
                 for n in 2...5 {
                     let frames = recording.frames

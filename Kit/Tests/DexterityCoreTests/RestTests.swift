@@ -477,7 +477,7 @@ final class RestTests: XCTestCase {
             let onlyNew: [Trigger] = finding ? [.trackpadHold(fingers: 5)] : []
             let withNew = finding ? onlyNew : expected
             let precision: TapZone.Precision = recording.header.expected?.tapZone?.precision ?? .none
-            let broad = TouchRecordingTests.broadTriggers(zonePrecision: precision).union(edges).union(pinches2).union(newer)
+            let broad = TouchRecordingTests.broadTriggers(zonePrecision: precision, own: recording.header.expected).union(edges).union(pinches2).union(newer)
             XCTAssertEqual(recording.replay(activeTriggers: new.union(expected), settings: settings), finding ? onlyNew : expected,
                            "\(name), expected and the new ones")
             XCTAssertEqual(recording.replay(activeTriggers: broad, settings: settings), expected, "\(name), everything before")
