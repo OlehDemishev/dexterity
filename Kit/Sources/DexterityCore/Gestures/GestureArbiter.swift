@@ -369,14 +369,14 @@ public final class GestureArbiter {
                 continue
             }
         }
-        return events + holdTimerRequests()
+        if holdsArmed { events += holdTimerRequests() }
+        return events
     }
 
     // MARK: - Holds (rule 12)
 
     /// A rest that began on this frame asks for its timer: `.holding` with a new token.
     private func holdTimerRequests() -> [GestureEvent] {
-        guard holdsArmed else { return [] }
         var events: [GestureEvent] = []
         for case let hold as HoldRecognizer in recognizers {
             guard let after = hold.takeTimerRequest() else { continue }
