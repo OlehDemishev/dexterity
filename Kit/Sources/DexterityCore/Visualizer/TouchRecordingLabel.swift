@@ -14,6 +14,8 @@ public enum TouchRecordingLabel {
         "tap2", "tap3", "tap4-upper", "tap4-lower", "tap5",
         "swipe3-up", "swipe3-down", "swipe4-up", "swipe4-down", "swipe4-left", "swipe4-right",
         "pinch2-in", "pinch2-out",
+        "swipe3-up-left", "swipe3-up-right", "swipe3-down-left", "swipe3-down-right", "swipe3-near-diagonal",
+        "swipe2-from-left", "swipe2-from-right", "swipe2-from-top", "swipe2-from-bottom", "scroll-from-edge",
         "noise-pointer", "noise-scroll", "noise-rest", "noise-touch"
     ]
 
