@@ -227,6 +227,23 @@ final class RotateTests: XCTestCase {
         XCTAssertEqual(moved, 11.6, accuracy: 1e-6)
     }
 
+    /// Fingers too close to their centre turn nothing, and such a frame is no reference either: two fingers
+    /// that jitter closer together and back, again and again, have not turned. (Measured from the jittery frame,
+    /// each return would count as a turn the other way and add up to a rotation.)
+    func testFramesTooCloseToTheCentreAreNoReferenceForTheNextTurn() {
+        let device = Self.magicTrackpad
+        let frames = Self.hand(2, device: device, radius: 5.1, steps: 20) { f in
+            Int((f * 20).rounded()) % 2 == 1 ? Pose(degrees: 9, spread: 0.87) : Pose()
+        }
+        XCTAssertEqual(run(arbiter(Self.rotations(), device: device), frames), [], "back where they started: no rotation")
+        XCTAssertEqual(recognizer(2, device: device, settings: neverFires, frames).turn, 0, accuracy: 1e-9)
+        // Landing too close together and then opening a little: measured from the first frame that counts.
+        let opening = Self.hand(2, device: device, radius: 4.6, steps: 20) { f in
+            f == 0 ? Pose(degrees: -20) : Pose(spread: 1.15)
+        }
+        XCTAssertEqual(recognizer(2, device: device, settings: neverFires, opening).turn, 0, accuracy: 1e-9)
+    }
+
     /// A touch usually ends with one finger lifting before the other: the reason is the same as when all lift
     /// at once. A turn that was enough, with a centre that moved too far, is "the centre moved", not "turned
     /// too little".
@@ -632,8 +649,24 @@ final class RotateDiagnosticsTests: XCTestCase {
 
     func testTheCheckArmsRotationsOnlyForTheCountsARuleHas() {
         XCTAssertFalse(TouchDiagnostics.checkedTriggers.contains { $0.isRotate }, "no rotate rule: no rotation in the check")
+        // Only the directions the rules have: armed the other way too, the check would take a turn the real
+        // session lets go (`otherDirection`) and miss the pinch or the swipe that follows it there.
         let with3 = TouchDiagnostics.checkedTriggers(for: [.trackpadRotate(fingers: 3, direction: .clockwise)])
-        XCTAssertEqual(with3.filter(\.isRotate), Set(RotateDirection.allCases.map { Trigger.trackpadRotate(fingers: 3, direction: $0) }))
+        XCTAssertEqual(with3.filter(\.isRotate), [.trackpadRotate(fingers: 3, direction: .clockwise)])
+    }
+
+    /// A rule for one direction only: a turn the other way is let go by the real session, and the pinch that
+    /// follows fires there. The check must see the same.
+    func testATurnTheOtherWayThenAPinchIsThePinchInTheCheckToo() {
+        let turnThenPinch = RotateTests.hand(2, device: nil) { f in
+            f < 0.5 ? RotateTests.Pose(degrees: 40 * f * 2) : RotateTests.Pose(degrees: 40, spread: 1 + 0.8 * (f - 0.5) * 2)
+        }
+        let real: Set<Trigger> = [.trackpadRotate(fingers: 2, direction: .clockwise), .trackpadPinch(fingers: 2, direction: .outward)]
+        XCTAssertEqual(TouchRecording(expected: nil, frames: turnThenPinch).replay(activeTriggers: real, settings: settings),
+                       [.trackpadPinch(fingers: 2, direction: .outward)], "the real session")
+        let diagnostics = TouchDiagnostics(settings: settings)
+        diagnostics.configure(realTriggers: real, settings: settings)
+        XCTAssertEqual(run(diagnostics, turnThenPinch)?.latest?.verdict, .unarmed(.trackpadPinch(fingers: 2, direction: .outward), nil))
     }
 
     /// Turning first, then pinching or swiping: without a rotate rule the real session fires the pinch or the
@@ -664,11 +697,18 @@ final class RotateDiagnosticsTests: XCTestCase {
         XCTAssertEqual(run(other, turnThenPinch)?.latest?.verdict, .unarmed(.trackpadPinch(fingers: 2, direction: .outward), nil))
         XCTAssertEqual(run(other, turnThenSwipe)?.latest?.verdict, .unarmed(.trackpadSwipe(fingers: 3, direction: .up), nil))
 
+        // A rule for the way these turn: the rotation, as in the real session.
         let with = TouchDiagnostics(settings: settings)
-        with.configure(realTriggers: [.trackpadRotate(fingers: 2, direction: .clockwise), .trackpadRotate(fingers: 3, direction: .clockwise)],
-                       settings: settings)
+        with.configure(realTriggers: [.trackpadRotate(fingers: 2, direction: .counterclockwise),
+                                      .trackpadRotate(fingers: 3, direction: .counterclockwise)], settings: settings)
         XCTAssertEqual(run(with, turnThenPinch)?.latest?.verdict, .unarmed(.trackpadRotate(fingers: 2, direction: .counterclockwise), nil))
         XCTAssertEqual(run(with, turnThenSwipe)?.latest?.verdict, .unarmed(.trackpadRotate(fingers: 3, direction: .counterclockwise), nil))
+        // A rule for the other way only: the real session lets this turn go, so what follows decides.
+        let otherWay = TouchDiagnostics(settings: settings)
+        otherWay.configure(realTriggers: [.trackpadRotate(fingers: 2, direction: .clockwise),
+                                          .trackpadRotate(fingers: 3, direction: .clockwise)], settings: settings)
+        XCTAssertEqual(run(otherWay, turnThenPinch)?.latest?.verdict, .unarmed(.trackpadPinch(fingers: 2, direction: .outward), nil))
+        XCTAssertEqual(run(otherWay, turnThenSwipe)?.latest?.verdict, .unarmed(.trackpadSwipe(fingers: 3, direction: .up), nil))
     }
 
     func testATooSmallTurnSaysHowMuch() {
