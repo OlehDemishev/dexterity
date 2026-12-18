@@ -104,6 +104,47 @@ final class GestureCheckDiagnosticsTests: XCTestCase {
         } + [TouchFrame(timestamp: 0.2, touches: [])]
     }
 
+    /// The steps that must recognize nothing are done with ordinary scrolls: each real two-finger scroll must be
+    /// an attempt (and a passed one), or such a step could never be finished.
+    func testRealScrollsAreAttemptsOfAStepThatMustRecognizeNothing() throws {
+        let dir = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures", withExtension: nil)).appendingPathComponent("touches")
+        let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("noise-scroll-") }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        XCTAssertGreaterThanOrEqual(files.count, 4)
+        for id in ["scroll-arc", "scroll-from-edge", "scroll2-late"] {
+            let planned = try XCTUnwrap(GestureCheckPlan.standard.first { $0.id == id })
+            let step = GestureCheckStep(id: planned.id, group: planned.group, kind: planned.kind, ask: planned.ask,
+                                        repetitions: 1000, arm: planned.arm, fingers: planned.fingers)
+            for file in files {
+                let recording = try TouchRecording.decode(String(contentsOf: file, encoding: .utf8))
+                let diagnostics = TouchDiagnostics(settings: settings)
+                diagnostics.configure(realTriggers: [], checkTriggers: step.arm, settings: settings)
+                var run = GestureCheckRun(steps: [step])
+                for frame in recording.frames { _ = run.observe(diagnostics.observe(frame, real: .none)) }
+                let attempts = run.currentRecord?.attempts ?? []
+                XCTAssertFalse(attempts.isEmpty, "\(id), \(file.lastPathComponent): a scroll is an attempt")
+                XCTAssertTrue(attempts.allSatisfy { $0.result == .passed }, "\(id), \(file.lastPathComponent): \(attempts)")
+            }
+        }
+    }
+
+    /// A click the trackpad module judged, in a touch the check then takes for a tap at the lift (the `click3`
+    /// steps look for exactly that): the verdict carries what the check recognized.
+    func testWhatTheCheckRecognizesAtTheLiftReachesAVerdictTheClickAlreadyGave() {
+        let diagnostics = TouchDiagnostics(settings: settings)
+        diagnostics.configure(realTriggers: [], checkTriggers: [.trackpadTap(fingers: 3)], settings: settings)
+        func frame(_ t: Double, _ down: Bool) -> TouchFrame {
+            TouchFrame(timestamp: t, touches: down ? (0..<3).map { TouchPoint(id: $0, x: 0.3 + Double($0) * 0.05, y: 0.5) } : [])
+        }
+        _ = diagnostics.observe(frame(0, true), real: .none)
+        _ = diagnostics.observe(frame(0.02, true), real: .none)
+        XCTAssertNil(diagnostics.click(.clickFingersUnknown, device: nil).latest?.checked)
+        _ = diagnostics.observe(frame(0.05, true), real: .none)
+        let lifted = diagnostics.observe(frame(0.08, false), real: .none)
+        XCTAssertEqual(lifted.latest?.verdict, .clickFingersUnknown, "the click's verdict stays")
+        XCTAssertEqual(lifted.latest?.checked?.withTapZone(nil), .trackpadTap(fingers: 3))
+    }
+
     func testAStepsTriggersAreCheckedOnTopOfTheRealOnes() {
         let diagnostics = TouchDiagnostics(settings: settings)
         diagnostics.configure(realTriggers: [], settings: settings)
@@ -172,8 +213,10 @@ final class GestureCheckJudgeTests: XCTestCase {
     private let plan = GestureCheckPlan.standard
     private func step(_ id: String) -> GestureCheckStep { plan.first { $0.id == id }! }
 
+    /// As the diagnostics give it: the gesture a verdict names is what the check recognized, unless `checked`
+    /// says otherwise.
     private func verdict(_ verdict: TouchVerdict, fingers: Int, checked: Trigger? = nil, session: Int = 1) -> SessionVerdict {
-        SessionVerdict(session: session, fingers: fingers, verdict: verdict, checked: checked)
+        SessionVerdict(session: session, fingers: fingers, verdict: verdict, checked: checked ?? verdict.trigger)
     }
 
     private func result(_ step: GestureCheckStep, _ v: SessionVerdict) -> GestureCheckAttempt.Result? {
@@ -238,9 +281,11 @@ final class GestureCheckRunTests: XCTestCase {
     ]
     private let hold = Trigger.trackpadHold(fingers: 3)
 
+    /// As the diagnostics give it: the gesture a verdict names is what the check recognized, unless `checked`
+    /// says otherwise.
     private func update(session: Int, touching: Bool, verdict: TouchVerdict?, fingers: Int = 3, checked: Trigger? = nil) -> TouchVisualizerUpdate {
         TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: []), device: nil, session: session, touching: touching,
-                              fingers: fingers, latest: verdict.map { SessionVerdict(session: session, fingers: fingers, verdict: $0, checked: checked) })
+                              fingers: fingers, latest: verdict.map { SessionVerdict(session: session, fingers: fingers, verdict: $0, checked: checked ?? $0.trigger) })
     }
 
     func testATouchIsJudgedOnceWhenItIsOverAndTheStepMovesOn() {
@@ -272,6 +317,38 @@ final class GestureCheckRunTests: XCTestCase {
         // A newer session whose update was coalesced with the start of the one after it still counts.
         guard case .attempt? = run.observe(update(session: 7, touching: true, verdict: nil).with(latest: SessionVerdict(
             session: 6, fingers: 3, verdict: .handled(hold, .paused)))) else { return XCTFail() }
+    }
+
+    /// A gesture made in the visualizer before "Check Gestures…" is no attempt of the first step: the run starts
+    /// after the newest session the window has seen (Gemini's review of #79).
+    func testTouchesFromBeforeTheRunDoNotCount() {
+        let old = SessionVerdict(session: 5, fingers: 3, verdict: .unarmed(hold, nil), checked: hold)
+        var run = GestureCheckRun(steps: steps, startingAfter: 5)
+        XCTAssertNil(run.observe(update(session: 5, touching: false, verdict: nil).with(latest: old)))
+        XCTAssertNil(run.observe(update(session: 6, touching: true, verdict: nil).with(latest: old)), "the next touch begins")
+        XCTAssertTrue(run.records[0].attempts.isEmpty)
+        XCTAssertEqual(run.records[0].strayTouches, 0)
+        // Skipped before any update came: the old verdict is not the next step's either.
+        var skipped = GestureCheckRun(steps: [steps[1], steps[0]], startingAfter: 5)
+        skipped.skip()
+        XCTAssertNil(skipped.observe(update(session: 6, touching: true, verdict: nil).with(latest: old)))
+        XCTAssertTrue(skipped.records[1].attempts.isEmpty)
+        // The first touch after the start counts.
+        guard case .attempt? = run.observe(update(session: 6, touching: false, verdict: nil).with(latest: SessionVerdict(
+            session: 6, fingers: 3, verdict: .unarmed(hold, nil), checked: hold))) else { return XCTFail() }
+    }
+
+    /// The check is armed with the step's rivals, the real session is not: what the real session recognized is
+    /// not what the check recognized. A rule of the user's for the expected gesture must not turn a touch the
+    /// check let go into a passed attempt. Clicks are the trackpad module's alone, so theirs is taken.
+    func testWhatOnlyTheRealSessionRecognizedIsNotRecognizedByTheCheck() {
+        let real = SessionVerdict(session: 1, fingers: 3, verdict: .handled(hold, .paused), checked: nil)
+        XCTAssertNil(GestureCheckJudge.recognized(real))
+        guard case .attempt(let attempt) = GestureCheckJudge.judge(steps[0], real) else { return XCTFail() }
+        XCTAssertEqual(attempt.result, .failed)
+        XCTAssertNil(attempt.recognized)
+        let click = SessionVerdict(session: 2, fingers: 3, verdict: .unarmed(.trackpadClick(fingers: 3), nil), checked: nil)
+        XCTAssertEqual(GestureCheckJudge.recognized(click), .trackpadClick(fingers: 3))
     }
 
     func testSkipBackStopAndAnswers() {

@@ -362,14 +362,24 @@ final class CommandPolicyTests: XCTestCase {
                 XCTAssertEqual(transport.decision(for: command), .deny, "\(transport)")
             }
         }
+        // A touch recording into a run's folder is the check's own; an ordinary one stays as it was.
+        XCTAssertTrue(Command.startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205").isGestureCheck)
+        XCTAssertTrue(Command.startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205").isUIOnly)
+        XCTAssertFalse(Command.startTouchRecording(label: "hold3").isUIOnly)
+        for transport in [Transport.cli, .url, .http, .mcp] {
+            XCTAssertEqual(transport.decision(for: .startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205")), .deny, "\(transport)")
+        }
         XCTAssertEqual(Command.setGestureCheck(arm: [], holdRules: false).summary, "End the gesture check")
     }
 
-    /// A touch recording into a run of the gesture check is still an ordinary recording (ADR-0007): the same risk
-    /// and transports; a sender that does not know `checkRun` still decodes.
+    /// A touch recording into a run of the gesture check has an ordinary recording's risk (ADR-0007), but only
+    /// the window may name a run (`testOnlyTheTouchVisualizerWindowMayRunTheGestureCheck`); without one it is
+    /// allowed as before, and a sender that does not know `checkRun` still decodes.
     func testATouchRecordingMayNameAGestureCheckRun() throws {
         XCTAssertEqual(Command.startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205").risk, .modify)
-        XCTAssertEqual(Transport.cli.decision(for: .startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205")), .allow)
+        XCTAssertEqual(Transport.ui.decision(for: .startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205")), .allow)
+        XCTAssertEqual(Transport.cli.decision(for: .startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205")), .deny)
+        XCTAssertEqual(Transport.cli.decision(for: .startTouchRecording(label: "hold3")), .allow, "an ordinary recording, as before")
         let old = try JSONDecoder().decode(Command.self, from: Data(#"{"startTouchRecording":{"label":"tap"}}"#.utf8))
         XCTAssertEqual(old, .startTouchRecording(label: "tap", checkRun: nil))
         let none = try JSONDecoder().decode(Command.self, from: Data(#"{"startTouchRecording":{}}"#.utf8))

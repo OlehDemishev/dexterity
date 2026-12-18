@@ -32,6 +32,10 @@ holds with your rules). A step's id is stable and is the name of its touch recor
 session the check gave a verdict for**, judged once, after the fingers lifted (a verdict published while they
 rest may still learn what the check recognized at the lift). A touch with fewer fingers than the step needs,
 or one that clicked the trackpad in a step that is not about clicks, is a stray touch: counted, not an attempt.
+The gesture is what the check itself recognized (`SessionVerdict.checked`), never what only the real session
+did: that one has the user's rules without the step's rivals, so a rule of his for the expected gesture would
+pass a touch the check let go. Clicks are the exception: the trackpad module alone judges them. A run starts
+after the newest touch session the window has seen, so a gesture made before "Check Gestures…" is no attempt.
 `GestureCheckRun` is the progress (value type, no timers): current step, attempts, Skip, Back (the step left
 and the step before start over), Stop, the summary per group.
 
@@ -63,9 +67,11 @@ are what is wanted. Clicks of 3-5 fingers are decided by the mouse tap, not by a
 never installs it: `click3`-`click5` are `observe`, with taps of that count armed in the check.
 
 **What is saved, where.** Each automatic step records its touches with the existing recorder into the run's
-folder: `startTouchRecording(label:checkRun:)` (the new parameter is optional and decoded leniently) saves to
+folder: `startTouchRecording(label:checkRun:)` (the new parameter is optional and decoded leniently; with a
+run it is the check's own command, UI only, and without one an ordinary recording as before) saves to
 `recordings/checks/<run>/<step id>.dexterity-touches.jsonl` (`-2`, `-3` when a step is done again in the
-same run; nothing for a step nobody touched in). `<run>` is the local start time, `2026-12-18-143205`; the
+same run; nothing for a step nobody touched in; the touches of a step left with Back are saved but belong
+to no step in the results). `<run>` is the local start time, `2026-12-18-143205`; the
 engine refuses any other name, so nothing is written outside the checks folder. `saveGestureCheck(run:
 results:)` (UI only) writes `results.json` and `results.txt` there, atomically, after every step and at the
 end, refusing more than 2 MiB. The engine fills in what the window cannot know: the devices by kind and size,

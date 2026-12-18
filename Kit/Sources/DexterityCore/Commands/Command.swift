@@ -183,6 +183,8 @@ public enum Command: Codable, Hashable, Sendable {
     public var isGestureCheck: Bool {
         switch self {
         case .setGestureCheck, .saveGestureCheck: return true
+        // A touch recording into a run's folder is the check's own; an ordinary one is not.
+        case .startTouchRecording(_, .some): return true
         default: return false
         }
     }

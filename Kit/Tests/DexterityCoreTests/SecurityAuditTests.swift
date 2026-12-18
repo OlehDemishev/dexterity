@@ -98,6 +98,13 @@ final class SecurityAuditTests: XCTestCase {
     /// The gesture check lives in the Touch Visualizer window (ADR-0045).
     private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck]
 
+    /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
+    /// the gesture check (an ordinary one stays open to every transport, as before).
+    private func isUIOnly(_ command: Command) -> Bool {
+        if case .startTouchRecording(_, .some) = command { return true }
+        return uiOnly.contains(caseName(command))
+    }
+
     func testEveryCommandCaseHasASample() {
         XCTAssertEqual(Set(everyCommand.map(caseName)), Set(CaseName.allCases))
     }
@@ -126,7 +133,7 @@ final class SecurityAuditTests: XCTestCase {
     func testMCPDoesNothingButPlainReadsWithoutTheUsersYes() {
         for command in everyCommand {
             let name = caseName(command)
-            let expected: Transport.Decision = uiOnly.contains(name) ? .deny : mcpFreeReads.contains(name) ? .allow : .confirm
+            let expected: Transport.Decision = isUIOnly(command) ? .deny : mcpFreeReads.contains(name) ? .allow : .confirm
             XCTAssertEqual(Transport.mcp.decision(for: command), expected, command.summary)
         }
     }
@@ -134,7 +141,7 @@ final class SecurityAuditTests: XCTestCase {
     func testTheUserAndTheirOwnSocketMayDoEverything() {
         for command in everyCommand {
             XCTAssertEqual(Transport.ui.decision(for: command), .allow, command.summary)
-            let cli: Transport.Decision = uiOnly.contains(caseName(command)) ? .deny : .allow
+            let cli: Transport.Decision = isUIOnly(command) ? .deny : .allow
             XCTAssertEqual(Transport.cli.decision(for: command), cli, command.summary)
         }
     }

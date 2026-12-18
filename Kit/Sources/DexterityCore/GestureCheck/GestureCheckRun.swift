@@ -53,9 +53,14 @@ public struct GestureCheckRun: Hashable, Sendable {
     /// The longest note kept, in characters.
     public static let maxNoteLength = 1000
 
-    public init(steps: [GestureCheckStep] = GestureCheckPlan.standard) {
+    /// - Parameter session: the newest touch session the window has seen when the run starts. Touches up to it
+    ///   were made before the run: the visualizer keeps showing the last verdict, and it is not the first
+    ///   step's attempt.
+    public init(steps: [GestureCheckStep] = GestureCheckPlan.standard, startingAfter session: Int = 0) {
         self.steps = steps
         records = Array(repeating: GestureCheckStepRecord(), count: steps.count)
+        boundary = session
+        newestSession = session
     }
 
     public var isFinished: Bool { stopped || index >= steps.count }

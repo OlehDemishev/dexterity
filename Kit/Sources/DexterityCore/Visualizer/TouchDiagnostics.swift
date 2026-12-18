@@ -250,7 +250,9 @@ public final class TouchDiagnostics {
             session.touching = false
             // What the check itself recognized may come after the real session fired (#79): the verdict of
             // this session carries the check's last word, without being decided again.
-            if session.fired != nil, latest?.session == session.number, latest?.checked != session.checked {
+            // Also after a click the trackpad module judged: a tap the check takes the touch for at the lift
+            // is what the gesture check's click steps look for.
+            if latest?.session == session.number, latest?.checked != session.checked {
                 latest?.checked = session.checked
             }
             if session.clickJudged {
@@ -374,7 +376,7 @@ public final class TouchDiagnostics {
     }
 
     private func publish(_ session: Session, _ verdict: TouchVerdict) {
-        guard latest?.session != session.number || latest?.verdict != verdict else { return }
+        guard latest?.session != session.number || latest?.verdict != verdict || latest?.checked != session.checked else { return }
         latest = SessionVerdict(session: session.number, fingers: session.fingers, verdict: verdict, checked: session.checked)
     }
 

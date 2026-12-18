@@ -74,9 +74,14 @@ public enum GestureCheckJudge {
         case stray
     }
 
-    /// What the check recognized in the session: its own trigger, else the verdict's.
+    /// What the check recognized in the session: its own trigger. Never what only the real session recognized:
+    /// that one is armed with the user's rules alone, without the step's rivals, so a rule of his for the
+    /// expected gesture would pass a touch the check let go. A click is the exception: the trackpad module
+    /// alone judges clicks, the check never does.
     public static func recognized(_ verdict: SessionVerdict) -> Trigger? {
-        verdict.checked ?? verdict.verdict.trigger
+        if let checked = verdict.checked { return checked }
+        if let trigger = verdict.verdict.trigger, trigger.clickFingers != nil { return trigger }
+        return nil
     }
 
     /// `recognized` is `expected`, or a tap of it in one of its zones (the check zones taps to the quarter).

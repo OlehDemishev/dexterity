@@ -42,7 +42,9 @@ final class GestureCheckModel: ObservableObject {
         runName = GestureCheckRunName.make(started)
         folder = nil
         note = ""
-        run = GestureCheckRun()
+        // What was touched in the window before now is not the first step's attempt.
+        let seen = app.touchVisualizer.update
+        run = GestureCheckRun(startingAfter: max(seen?.session ?? 0, seen?.latest?.session ?? 0))
         lastAttempt = nil
         lastVerdict = nil
         enterStep(announce: true)
@@ -76,6 +78,9 @@ final class GestureCheckModel: ObservableObject {
     }
 
     func back() {
+        // Back starts the step it leaves over: its touches so far are saved, as every recording is, but not
+        // as that step's recording, which the step makes anew when it comes back.
+        saveRecording(attach: false)
         change { $0.back() }
     }
 
@@ -155,11 +160,11 @@ final class GestureCheckModel: ObservableObject {
     }
 
     /// The step's touches, saved in the run's folder; none is written for a step nobody touched in.
-    private func saveRecording() {
+    private func saveRecording(attach: Bool = true) {
         guard let step = recordingStep else { return }
         recordingStep = nil
         // Not guarded by the status: it reaches the window a moment later, and a quick Skip must still stop.
-        if case .recordingSaved(let path) = app.run(.stopTouchRecording, revealRecording: false, quiet: true) {
+        if case .recordingSaved(let path) = app.run(.stopTouchRecording, revealRecording: false, quiet: true), attach {
             run?.setRecording(URL(fileURLWithPath: path).lastPathComponent, ofStep: step)
         }
     }
