@@ -58,6 +58,7 @@ public final class ModuleContext {
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?
     private let doubleTapWaitHandler: (Trigger) -> Bool
+    private let clickHandler: ClickHandler
 
     /// What the engine does with a continuous gesture (ADR-0036). Input thread.
     struct ContinuousHandler {
@@ -66,6 +67,15 @@ public final class ModuleContext {
         var ended: (_ device: Int?) -> Void
 
         static let none = ContinuousHandler(begin: { _, _ in false }, changed: { _, _ in }, ended: { _ in })
+    }
+
+    /// What the engine does with a click of the trackpad when its button goes down (#56, ADR-0040). Input
+    /// thread, from the mouse tap's callback: reads snapshots, returns fast.
+    struct ClickHandler {
+        var down: (_ trigger: Trigger, _ windows: ClickWindows, _ explain: Bool) -> ClickDecision
+
+        /// Every click goes on, nothing fires at the down (tests that do not care about clicks).
+        static let none = ClickHandler(down: { _, _, _ in ClickDecision(plan: .pass, outcome: .unexplained) })
     }
 
     /// The same firing, with what came of it, for the touch visualizer (#54). Input thread.
@@ -82,8 +92,10 @@ public final class ModuleContext {
         continuous: ContinuousHandler = .none,
         explained: ExplainedHandler? = nil,
         mayWaitForDoubleTap: @escaping (Trigger) -> Bool = { _ in true },
+        clicks: ClickHandler = .none,
         statusChanged: @escaping () -> Void
     ) {
+        self.clickHandler = clicks
         self.explainedHandler = explained
         self.doubleTapWaitHandler = mayWaitForDoubleTap
         self.inputThread = inputThread
@@ -138,10 +150,22 @@ public final class ModuleContext {
         doubleTapWaitHandler(trigger)
     }
 
+    /// A click of the trackpad went down (#56, ADR-0040): whether it goes on and what fires, decided once, now.
+    /// `windows` are the windows the down names (0: unknown). Input thread; returns fast.
+    func clickDown(_ trigger: Trigger, windows: ClickWindows, explain: Bool) -> ClickDecision {
+        clickHandler.down(trigger, windows, explain)
+    }
+
     /// Ask the engine to republish status (device count changed etc.).
     public func statusChanged() {
         statusHandler()
     }
+}
+
+/// What the engine decided for a click at its down (#56), and why, for the touch visualizer.
+struct ClickDecision: Equatable {
+    var plan: ClickPlan
+    var outcome: FireOutcome
 }
 
 /// What came of a trigger (#54): whether the engine took it (a key is swallowed, a slide begins: what

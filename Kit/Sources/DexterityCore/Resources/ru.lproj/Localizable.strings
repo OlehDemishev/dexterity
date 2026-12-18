@@ -22,10 +22,14 @@
 	<string>%1$@: распознано, но правило «%2$@» ожидает Вашего одобрения в окне «Правила».</string>
 	<key>%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.</key>
 	<string>%1$@: распознано, но в этот раз правило «%2$@» не сработало. Попробуйте ещё раз.</string>
+	<key>%1$@: the rule “%2$@” ran instead of the normal click.</key>
+	<string>%1$@: вместо обычного нажатия сработало правило «%2$@».</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: сработало правило «%2$@».</string>
 	<key>%@ copy</key>
 	<string>%@ копия</string>
+	<key>%@ instead of the normal click</key>
+	<string>%@ вместо обычного нажатия</string>
 	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
 	<string>%@: Dexterity ждал второго касания, но его не было, а одиночное касание не использует ни одно правило.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
@@ -42,8 +46,12 @@
 	<string>%@: распознано.</string>
 	<key>%@: recorded as the trigger of a rule.</key>
 	<string>%@: записано как триггер правила.</string>
+	<key>%@: the fingers moved while the trackpad was pressed, so it was a drag and no rule ran.</key>
+	<string>%@: пальцы двигались, пока трекпад был нажат, — это перетаскивание, и правило не сработало.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; содержит слишком большое число, которое не сохранится вместе с файлом</string>
+	<key>A click with one finger can replace the normal click only in a corner of the trackpad. Choose a corner, more fingers, or keep the normal click.</key>
+	<string>Нажатие одним пальцем может заменить обычное нажатие только в углу трекпада. Выберите угол, больше пальцев или оставьте обычное нажатие.</string>
 	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
 	<string>Палец сместился больше чем на %.1f мм — слишком далеко для касания одним или двумя пальцами.</string>
 	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>
@@ -104,6 +112,8 @@
 	<string>Выберите хотя бы одно приложение или вариант «Любое приложение».</string>
 	<key>Choose or record a trigger.</key>
 	<string>Выберите или запишите триггер.</string>
+	<key>Click</key>
+	<string>Нажатие</string>
 	<key>Close window</key>
 	<string>Закрыть окно</string>
 	<key>Could not change Open at Login: %@</key>
@@ -132,6 +142,8 @@
 	<string>Введите AppleScript</string>
 	<key>Enter the text to show</key>
 	<string>Введите текст, который нужно показать</string>
+	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
+	<string>«Сильное нажатие и тактильная отдача» выключено в настройках трекпада, поэтому правило не может сработать.</string>
 	<key>Force quit app</key>
 	<string>Завершить приложение принудительно</string>
 	<key>Hide app</key>
@@ -154,12 +166,20 @@
 	<string>Развернуть</string>
 	<key>Maximize window</key>
 	<string>Развернуть окно</string>
+	<key>Middle click</key>
+	<string>Нажатие средней кнопкой</string>
+	<key>Middle click with a 3-finger click</key>
+	<string>Нажатие средней кнопкой нажатием 3 пальцами</string>
+	<key>Middle click with a 3-finger tap</key>
+	<string>Нажатие средней кнопкой касанием 3 пальцами</string>
 	<key>Minimize window</key>
 	<string>Свернуть окно</string>
 	<key>Mission Control</key>
 	<string>Mission Control</string>
 	<key>Mission Control opens</key>
 	<string>откроется Mission Control</string>
+	<key>Mouse</key>
+	<string>Мышь</string>
 	<key>Move window</key>
 	<string>Переместить окно</string>
 	<key>Multitouch device</key>
@@ -174,6 +194,8 @@
 	<string>Нет модуля «%@»</string>
 	<key>No such rule</key>
 	<string>Такого правила нет</string>
+	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
+	<string>Ни у одного подключённого трекпада нет Force Touch, поэтому правило не сработает, пока такой не будет подключён.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Не подключены ни трекпад, ни Magic Mouse.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
@@ -294,6 +316,8 @@
 	<string>Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте еще раз.</string>
+	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
+	<string>Трекпад был нажат, но Dexterity не смог понять, какие пальцы нажимали, поэтому произошло обычное нажатие и правило не сработало.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Трекпад был нажат, поэтому это не касание.</string>
 	<key>There is no sound output.</key>
@@ -332,6 +356,8 @@
 	<string>Обновления выключены: адрес обновлений не защищен.</string>
 	<key>Updates could not start: %@</key>
 	<string>Не удалось запустить обновления: %@</string>
+	<key>Use trackpad for dragging</key>
+	<string>Использовать трекпад для перетягивания</string>
 	<key>Volume</key>
 	<string>Громкость</string>
 	<key>Wait</key>
@@ -342,6 +368,8 @@
 	<string>Ожидание — от %1$@ до %2$@ с</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ в %2$@: %3$@</string>
+	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
+	<string>Пока в macOS включено «%@», Dexterity не задерживает обычное нажатие: нажатие происходит, а это правило сработает, когда вы отпустите трекпад.</string>
 	<key>Whole trackpad</key>
 	<string>Весь трекпад</string>
 	<key>Window bottom half</key>
@@ -434,6 +462,10 @@
 	<string>нет значения</string>
 	<key>mission control lock sleep display</key>
 	<string>mission control заблокировать сон экран дисплей</string>
+	<key>mouse button wheel third tab</key>
+	<string>мышь кнопка колесо третья вкладка</string>
+	<key>press button force middle</key>
+	<string>нажатие кнопка сильное средняя клик щелчок</string>
 	<key>right</key>
 	<string>вправо направо</string>
 	<key>right edge</key>

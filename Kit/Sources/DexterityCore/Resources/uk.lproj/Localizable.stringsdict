@@ -42,6 +42,606 @@
 			<string>%lld правила змінилися після показу й досі чекають. Перегляньте їх ще раз.</string>
 		</dict>
 	</dict>
+	<key>%lld-finger Force Click</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click in the bottom left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями у нижньому лівому куті</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями у нижньому лівому куті</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем у нижньому лівому куті</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями у нижньому лівому куті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click in the bottom right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями у нижньому правому куті</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями у нижньому правому куті</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем у нижньому правому куті</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями у нижньому правому куті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click in the top left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями у верхньому лівому куті</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями у верхньому лівому куті</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем у верхньому лівому куті</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями у верхньому лівому куті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click in the top right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями у верхньому правому куті</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями у верхньому правому куті</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем у верхньому правому куті</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями у верхньому правому куті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the bottom edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями біля нижнього краю</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями біля нижнього краю</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем біля нижнього краю</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями біля нижнього краю</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the bottom left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями у нижній лівій чверті</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями у нижній лівій чверті</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем у нижній лівій чверті</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями у нижній лівій чверті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the bottom right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями у нижній правій чверті</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями у нижній правій чверті</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем у нижній правій чверті</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями у нижній правій чверті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the left edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями біля лівого краю</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями біля лівого краю</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем біля лівого краю</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями біля лівого краю</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the lower part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями у нижній частині</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями у нижній частині</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем у нижній частині</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями у нижній частині</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the right edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями біля правого краю</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями біля правого краю</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем біля правого краю</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями біля правого краю</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the top edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями біля верхнього краю</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями біля верхнього краю</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем біля верхнього краю</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями біля верхнього краю</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the top left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями у верхній лівій чверті</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями у верхній лівій чверті</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем у верхній лівій чверті</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями у верхній лівій чверті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the top right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями у верхній правій чверті</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями у верхній правій чверті</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем у верхній правій чверті</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями у верхній правій чверті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the upper part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сильне натискання %lld пальцями у верхній частині</string>
+			<key>many</key>
+			<string>Сильне натискання %lld пальцями у верхній частині</string>
+			<key>one</key>
+			<string>Сильне натискання %lld пальцем у верхній частині</string>
+			<key>other</key>
+			<string>Сильне натискання %lld пальцями у верхній частині</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click in the bottom left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями у нижньому лівому куті</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями у нижньому лівому куті</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем у нижньому лівому куті</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями у нижньому лівому куті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click in the bottom right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями у нижньому правому куті</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями у нижньому правому куті</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем у нижньому правому куті</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями у нижньому правому куті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click in the top left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями у верхньому лівому куті</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями у верхньому лівому куті</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем у верхньому лівому куті</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями у верхньому лівому куті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click in the top right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями у верхньому правому куті</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями у верхньому правому куті</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем у верхньому правому куті</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями у верхньому правому куті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the bottom edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями біля нижнього краю</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями біля нижнього краю</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем біля нижнього краю</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями біля нижнього краю</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the bottom left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями у нижній лівій чверті</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями у нижній лівій чверті</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем у нижній лівій чверті</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями у нижній лівій чверті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the bottom right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями у нижній правій чверті</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями у нижній правій чверті</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем у нижній правій чверті</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями у нижній правій чверті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the left edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями біля лівого краю</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями біля лівого краю</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем біля лівого краю</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями біля лівого краю</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the lower part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями у нижній частині</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями у нижній частині</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем у нижній частині</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями у нижній частині</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the right edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями біля правого краю</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями біля правого краю</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем біля правого краю</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями біля правого краю</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the top edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями біля верхнього краю</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями біля верхнього краю</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем біля верхнього краю</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями біля верхнього краю</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the top left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями у верхній лівій чверті</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями у верхній лівій чверті</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем у верхній лівій чверті</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями у верхній лівій чверті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the top right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями у верхній правій чверті</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями у верхній правій чверті</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем у верхній правій чверті</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями у верхній правій чверті</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the upper part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Клацання %lld пальцями у верхній частині</string>
+			<key>many</key>
+			<string>Клацання %lld пальцями у верхній частині</string>
+			<key>one</key>
+			<string>Клацання %lld пальцем у верхній частині</string>
+			<key>other</key>
+			<string>Клацання %lld пальцями у верхній частині</string>
+		</dict>
+	</dict>
 	<key>%lld-finger double tap</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

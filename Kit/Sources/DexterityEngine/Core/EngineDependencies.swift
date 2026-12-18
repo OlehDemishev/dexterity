@@ -45,15 +45,18 @@ struct EngineDependencies {
     /// The slider's timeouts and clock (seconds, monotonic). Tests shorten or drive them.
     var sliderTiming = LevelSlider.Timing()
     var monotonicNow: () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
+    /// Dexterity's own windows and menus, for clicks (#56). Tests leave it empty or set `Engine.ownUI`.
+    var ownUI: OwnUIWatching = NoOwnUI()
 
     static let live = EngineDependencies(
-        makeModules: { [TrackpadModule(), KeyboardModule(), WindowsModule()] },
+        makeModules: { [TrackpadModule(mouseTap: MouseEventTap(), pressureTap: PressureEventTap()), KeyboardModule(), WindowsModule()] },
         makeActionHandlers: { showHUD in
             [
                 AppActionHandler(),
                 KeyActionHandler(),
                 ScriptActionHandler(),
                 SystemActionHandler(),
+                MouseActionHandler(),
                 HUDActionHandler(show: showHUD)
             ]
         },
@@ -65,7 +68,8 @@ struct EngineDependencies {
         hidutil: SystemHIDUtil(),
         ruleApprovals: KeychainRuleApprovalStore(),
         levels: LiveSystemLevels(),
-        pointer: WarpPointerHold()
+        pointer: WarpPointerHold(),
+        ownUI: OwnUIMonitor()
     )
 }
 
@@ -73,6 +77,8 @@ struct EngineDependencies {
 /// for status, recording and waking from sleep.
 protocol TouchSourceModule: DexterityModule {
     var deviceCount: Int { get }
+    /// The devices present now (main thread): whether a Force Click can happen (#56).
+    var devices: [TouchDevice] { get }
     func startRecording(label: String?)
     func stopRecording() -> TouchRecording?
     func restartDevices()
@@ -84,6 +90,14 @@ protocol TouchSourceModule: DexterityModule {
     /// Sends touch visualizer updates to `feed`, or stops (nil) (#54, ADR-0037). Main thread. Ignored while
     /// the module is stopped; the engine sets it again after a start.
     func setTouchObserver(_ feed: TouchObserving?)
+    /// Takes the click tap away at once, even with a swallowed press under way (#56): Quit only, before the
+    /// input thread ends. Main thread; waits for the input thread.
+    func releaseMouseTap()
+}
+
+extension TouchSourceModule {
+    var devices: [TouchDevice] { [] }
+    func releaseMouseTap() {}
 }
 
 /// A module with a keyboard event tap whose state the engine shows in its status.

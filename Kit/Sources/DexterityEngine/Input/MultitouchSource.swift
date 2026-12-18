@@ -23,6 +23,8 @@ struct MultitouchDeviceHandle {
     /// Touch surface in millimetres, if reported.
     let width: Double?
     let height: Double?
+    /// Force Touch (#56), if reported.
+    var forceTouch: Bool? = nil
 }
 
 /// What `MultitouchSource` needs from the system. Live: `MultitouchFramework`. Tests: a fake, so they
@@ -213,7 +215,8 @@ final class MultitouchSource {
         let added = fresh.map { handle -> Active in
             lastNumber += 1
             return Active(handle: handle, device: TouchDevice(id: lastNumber, kind: handle.kind,
-                                                              width: handle.width, height: handle.height))
+                                                              width: handle.width, height: handle.height,
+                                                              forceTouch: handle.forceTouch))
         }
         active = active.filter { listed.contains($0.handle.key) } + added
         // Sessions learn about new devices before their first frame and drop the gone ones.

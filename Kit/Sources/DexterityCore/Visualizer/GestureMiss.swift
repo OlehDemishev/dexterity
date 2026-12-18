@@ -7,11 +7,13 @@ public enum GestureKind: Hashable, Sendable {
     case swipe(fingers: Int)
     case pinch(fingers: Int)
     case edgeSlide
+    /// A click or a Force Click of the trackpad (#56): decided by the mouse tap, not by a recognizer.
+    case click(fingers: Int)
 
     /// How many fingers the gesture is made with.
     public var fingers: Int {
         switch self {
-        case .tap(let n), .swipe(let n), .pinch(let n): return n
+        case .tap(let n), .swipe(let n), .pinch(let n), .click(let n): return n
         case .edgeSlide: return 1
         }
     }
@@ -25,6 +27,7 @@ public enum GestureKind: Hashable, Sendable {
         case .trackpadSwipe(let n, _): self = .swipe(fingers: n)
         case .trackpadPinch(let n, _): self = .pinch(fingers: n)
         case .trackpadEdgeSlide: self = .edgeSlide
+        case .trackpadClick(let n, _), .trackpadForceClick(let n, _): self = .click(fingers: n)
         case .keyboardShortcut: return nil
         }
     }
@@ -36,6 +39,7 @@ public enum GestureKind: Hashable, Sendable {
         case .swipe(let n): return Loc.format("%lld-finger swipe", n, comment: "Touch Visualizer: a swipe with this many fingers, in any direction. A noun phrase, like “4-finger tap”.")
         case .pinch(let n): return Loc.format("%lld-finger pinch", n, comment: "Touch Visualizer: a pinch with this many fingers, in or out. A noun phrase, like “4-finger tap”.")
         case .edgeSlide: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
+        case .click(let n): return Trigger.trackpadClick(fingers: n).title
         }
     }
 
@@ -46,6 +50,7 @@ public enum GestureKind: Hashable, Sendable {
         case .swipe: return 1
         case .pinch: return 2
         case .edgeSlide: return 3
+        case .click: return 4
         }
     }
 }

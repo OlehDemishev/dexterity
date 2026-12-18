@@ -194,7 +194,9 @@ final class RuleEditorModel: ObservableObject {
 
     func warnings(_ id: UUID) -> [RuleWarning] {
         guard let draft = session.draft(for: id) else { return [] }
-        return RuleWarnings.check(draft, against: session.rules, systemGestures: systemGestures)
+        return RuleWarnings.check(draft, against: session.rules, systemGestures: systemGestures,
+                                  forceClick: app.status.forceClick,
+                                  clicksWithoutTheButton: app.status.clicksWithoutTheButton ?? [])
     }
 
     /// The system gestures that also fire on this draft's trigger; empty for a switched-off rule.
@@ -225,6 +227,21 @@ final class RuleEditorModel: ObservableObject {
 
     func newRule() {
         selection = session.newDraft()
+    }
+
+    /// Dexterity's ready-made rules that are not in the rules file (#56, ADR-0040): the middle click rules for
+    /// users whose file was written before them. The file is never changed behind their back; the user adds
+    /// one here.
+    var readyMadeRules: [Rule] {
+        RuleFile.readyMadeRules(missingFrom: session.rules)
+    }
+
+    /// Saves a ready-made rule as it comes (off, like on a first start) and selects it: the user turns it on.
+    /// Saved from the Rules window, so it is the user's own and needs no approval (ADR-0034).
+    func addReadyMade(_ rule: Rule) {
+        if report(app.run(.upsertRule(rule: rule, basedOn: nil)), doing: .save) {
+            selection = rule.id
+        }
     }
 
     func displayName(_ id: UUID) -> String {

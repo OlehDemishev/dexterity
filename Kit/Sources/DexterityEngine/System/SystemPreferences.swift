@@ -14,7 +14,8 @@ extension SystemPreferencesReading {
         TrackpadPreferences(
             builtIn: values(domain: SystemGestureMap.builtInDomain, keys: SystemGestureMap.trackpadKeys),
             bluetooth: values(domain: SystemGestureMap.bluetoothDomain, keys: SystemGestureMap.trackpadKeys),
-            dock: values(domain: SystemGestureMap.dockDomain, keys: SystemGestureMap.dockKeys) ?? [:]
+            dock: values(domain: SystemGestureMap.dockDomain, keys: SystemGestureMap.dockKeys) ?? [:],
+            global: values(domain: SystemGestureMap.globalDomain, keys: SystemGestureMap.globalKeys) ?? [:]
         )
     }
 }
@@ -22,7 +23,8 @@ extension SystemPreferencesReading {
 /// The current user's preferences through CFPreferences (the app is not sandboxed).
 struct SystemPreferencesReader: SystemPreferencesReading {
     func values(domain: String, keys: [String]) -> [String: PreferenceValue]? {
-        let app = domain as CFString
+        // NSGlobalDomain is every application's domain to CFPreferences (#56).
+        let app = domain == SystemGestureMap.globalDomain ? kCFPreferencesAnyApplication : domain as CFString
         // Drop what this process may have cached, so a change in System Settings shows up. Reading only.
         CFPreferencesAppSynchronize(app)
         var result: [String: PreferenceValue] = [:]

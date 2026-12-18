@@ -286,6 +286,12 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     /// Approvals cannot be kept in the keychain: why (a keychain error, no group in this build). What the
     /// user approves then lasts until Dexterity quits. nil when approvals are kept.
     public var approvalStoreProblem: String?
+    /// Whether a Force Click can happen now (#56): a trackpad with Force Touch is connected and Force Click is
+    /// on in Trackpad settings. nil while not known. Read-only, from the devices and the setting.
+    public var forceClick: ForceClickAvailability?
+    /// The macOS settings that make clicks from touches alone that are on (#56): while any is, no click is
+    /// kept back. nil while not known (an older engine). Read-only, from Trackpad settings.
+    public var clicksWithoutTheButton: [ButtonlessClickSetting]?
 
     public init(
         paused: Bool = false,
@@ -300,7 +306,9 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         launchAtLogin: LaunchAtLoginState = .disabled,
         crashReportPending: Bool = false,
         waitingRules: Int = 0,
-        approvalStoreProblem: String? = nil
+        approvalStoreProblem: String? = nil,
+        forceClick: ForceClickAvailability? = nil,
+        clicksWithoutTheButton: [ButtonlessClickSetting]? = nil
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -315,6 +323,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.crashReportPending = crashReportPending
         self.waitingRules = waitingRules
         self.approvalStoreProblem = approvalStoreProblem
+        self.forceClick = forceClick
+        self.clicksWithoutTheButton = clicksWithoutTheButton
     }
 }
 

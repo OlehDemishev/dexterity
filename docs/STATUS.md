@@ -5,13 +5,14 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #56: clicks and Force Click
+- #56: clicks and Force Click: in review, waits for Oleh's try and ADR-0040
 
 **Next:**
 - #58 swipes (diagonals, from the edges), #59 rotate, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
+- #56: try the clicks on the Mac mini (steps in the PR), decide on ADR-0040; later, a measurement with tap to click on
 - #55: record touches for the tap thresholds (list in `Fixtures/touches/README.md`)
 - #65: try brightness on the left edge on the MacBook Air (its own display); record edge movements for tests
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
@@ -21,6 +22,18 @@
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — Clicks, Force Click and a middle click (#56, branch `feat/clicks`)
+
+Done: physical clicks of the trackpad with 1-5 fingers as triggers, with the zones of taps; Force Click; a Middle click action and
+two ready-made rules (off). A rule may run instead of the normal click: the down and its up are kept back together, decided once
+at the down, and everything that is unsure lets the click through (ADR-0040, proposed). A click counts as the trackpad's only by
+the event's touch subtype (measured on the Mac mini: 3 for the trackpad, 0 for a mouse) with fingers in contact. While macOS's
+tap to click, three-finger drag or dragging is on, or System Settings is in front, no click is kept back, and the editor says so.
+Checked: check.sh; Gemini's review four times (8, 6, 3 and 1 findings, each fixed with a test that fails without the fix).
+Left: nothing tried on hardware yet. Not measured: clicks macOS makes without the button (those settings are off on the Mac mini),
+whether a two-finger press reports pressure, the built-in trackpad's subtype, Input Monitoring for the pressure tap. All click
+thresholds are guesses until recordings exist. The loop brake stopped the work once (three rounds); Oleh allowed a fourth.
 
 ## 2026-12-18 — Models of the agent roles changed (ADR-0025, branch `docs/agent-models`)
 

@@ -18,6 +18,11 @@ everywhere except some apps.
   the fingers stayed still and the trackpad was not clicked, so pointing, scrolling and clicking never
   trigger it. While a double-tap rule is on, a single tap with as many fingers waits about a third of a
   second for the second one.
+- Trackpad clicks with 1–5 fingers (press the trackpad until it clicks), with the same zones as taps, and
+  Force Clicks on a trackpad with Force Touch. A click rule either lets the normal click happen and runs
+  when the trackpad comes back up (not after a drag), or runs **instead of the normal click**. A one-finger
+  click can replace the normal click only in a corner, and clicks in Dexterity's own windows always happen.
+  Clicks need Accessibility; clicks are picked from the list, not recorded.
 - Trackpad swipes up, down, left or right with 3–5 fingers.
 - Trackpad pinches in or out with 2–5 fingers.
 - Edge sliders: one finger slides up or down along the very left or right edge of the trackpad and
@@ -34,6 +39,7 @@ keys.
 - Keyboard: press a key combination.
 - System: Mission Control, lock screen (presses ⌃⌘Q), sleep display.
 - Scripts: run a shell command (in the background, the next action does not wait for it) or an AppleScript.
+- Mouse: a middle click where the pointer is (opens a link in a new tab, closes a tab).
 - Other: show a short text on screen, wait up to 30 seconds before the next action (other rules wait too).
 
 One rule can run several actions in a row. When a rule runs, its name appears briefly on screen.
@@ -51,6 +57,11 @@ window shortcuts are on; switch the two gestures on in **Rules…** if you want 
 | Center window | ⌃⌥C | Center the front window | on |
 | Adjust brightness | Slide along the left edge | Display brightness follows the finger | off |
 | Adjust volume | Slide along the right edge | Volume follows the finger | off |
+| Middle click with a 3-finger tap | 3-finger tap | Middle click | off |
+| Middle click with a 3-finger click | 3-finger click, instead of the normal click | Middle click | off |
+
+If your rules were made by an older version, the middle click rules are not in your list: add them with
+**Add Ready-Made Rule** in the Rules window's toolbar. Dexterity never changes your rules file by itself.
 
 **Edge sliders.** A slide counts only when it starts on its own: all fingers off the trackpad, then one
 finger lands on the edge and moves along it. A finger that moves to the edge from elsewhere, a tap or a
@@ -104,7 +115,7 @@ is checked before it is unpacked. Dexterity asks on its second launch whether to
 
 | Permission | Why | Without it |
 | --- | --- | --- |
-| **Accessibility** | To see keyboard shortcuts, to press keys for you (also to close windows and lock the screen), and to move and minimize windows. | Keyboard shortcuts do nothing; "Press keys", "Close window", "Lock screen" and the window actions do not work. Trackpad gestures and the other actions still work. |
+| **Accessibility** | To see keyboard shortcuts and trackpad clicks, to press keys and click for you (also to close windows and lock the screen), and to move and minimize windows. | Keyboard shortcuts and click rules do nothing (every click happens as usual); "Press keys", "Middle click", "Close window", "Lock screen" and the window actions do not work. Trackpad gestures and the other actions still work. |
 | **Input Monitoring** | Not used yet. It is listed in Settings because later versions need it for mouse buttons and trackpad clicks. | Nothing changes today. |
 | **Automation** (per app) | Only if one of your rules runs an AppleScript, or a command, that controls another app. macOS asks the first time. | That script fails. |
 
@@ -116,7 +127,7 @@ no restart needed. The menu shows **Keyboard: active** or **Keyboard: needs Acce
 To revoke a permission, turn Dexterity off (or remove it with **–**) in the same list in
 **System Settings → Privacy & Security**.
 
-Trackpad gestures need no permission.
+Trackpad gestures need no permission, except clicks (Accessibility).
 
 **Open at login.** Once Accessibility is granted, Dexterity turns on **Open Dexterity at login**, once.
 Turn it off in **Settings… → General** or in **System Settings → General → Login Items**; Dexterity

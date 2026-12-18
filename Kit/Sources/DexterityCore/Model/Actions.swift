@@ -54,12 +54,14 @@ public enum Action: Codable, Hashable, Sendable {
     case delay(seconds: Double)
     /// Follows a continuous gesture with a system level (ADR-0036). Only under a continuous trigger, alone.
     case adjustLevel(level: SystemLevel)
+    /// A click of the middle mouse button where the pointer is (#56, ADR-0040): down and up, at once.
+    case middleClick
 
     /// The action as the rule list and the rule sentence show it, in the app's language (#41).
     public var title: String {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .runShell, .runAppleScript:
+             .runShell, .runAppleScript, .middleClick:
             return kind.title
         case .sendShortcut(let combo):
             return Loc.format("Press %@", combo.title, comment: "Action title: press these keys, e.g. “Press ⌘C”. %@ is the key combo in symbols.")
@@ -96,7 +98,7 @@ public enum Action: Codable, Hashable, Sendable {
         case .runShell, .runAppleScript: return true
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel:
+             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick:
             return false
         }
     }

@@ -6,6 +6,8 @@ import Foundation
 public enum FireOutcome: Hashable, Sendable {
     /// The rule ran (a slide: it began to follow the finger).
     case ran(rule: String)
+    /// A click's rule ran when the button went down, and the normal click was kept back (#56).
+    case ranInsteadOfClick(rule: String)
     /// Dexterity is paused.
     case paused
     /// The app in front is in the list of apps Dexterity leaves alone (`excludedApps` in config.json).
@@ -25,8 +27,10 @@ public enum FireOutcome: Hashable, Sendable {
 
     /// Whether a rule ran.
     public var ran: Bool {
-        if case .ran = self { return true }
-        return false
+        switch self {
+        case .ran, .ranInsteadOfClick: return true
+        default: return false
+        }
     }
 }
 
@@ -74,12 +78,18 @@ public enum TouchVerdict: Hashable, Sendable {
     /// A tap waited for a second one (a double-tap rule uses its place), none came, and no rule uses the
     /// tap alone, so nothing ran (#55).
     case noSecondTap(Trigger)
+    /// A click whose rule fires at the up, but the fingers moved while pressing: a drag, so nothing ran (#56).
+    case clickDragged(Trigger)
+    /// The trackpad was clicked, but which fingers pressed could not be told (stale frames, two trackpads at
+    /// once): the normal click happened and nothing ran (#56).
+    case clickFingersUnknown
 
     /// The gesture, if one was recognized.
     public var trigger: Trigger? {
         switch self {
-        case .handled(let trigger, _), .unarmed(let trigger, _), .noSecondTap(let trigger): return trigger
-        case .nothing: return nil
+        case .handled(let trigger, _), .unarmed(let trigger, _), .noSecondTap(let trigger), .clickDragged(let trigger):
+            return trigger
+        case .nothing, .clickFingersUnknown: return nil
         }
     }
 
@@ -106,6 +116,10 @@ public enum TouchVerdict: Hashable, Sendable {
             case .notTaken(let rule):
                 return Loc.format("%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.", gesture, rule, comment: "Touch Visualizer: the gesture was recognized by the visualizer's check, but Dexterity itself did not take it (busy with another gesture, or the rules changed meanwhile). %2$@ is the rule's name.")
             }
+        case .clickDragged(let trigger):
+            return Loc.format("%@: the fingers moved while the trackpad was pressed, so it was a drag and no rule ran.", trigger.title, comment: "Touch Visualizer: a click (e.g. “3-finger click”) has a rule, but the pointer moved while the trackpad was held down (selecting text, moving a window): a drag, not a click.")
+        case .clickFingersUnknown:
+            return Loc.string("The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.", comment: "Touch Visualizer: a click whose fingers are not known (the trackpad's frames stopped for a moment, or two trackpads were pressed at once).")
         case .noSecondTap(let trigger):
             return Loc.format("%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.", trigger.title, comment: "Touch Visualizer: a tap (e.g. “2-finger tap on the upper part”) waited for a second one because a double-tap rule uses it; no second tap came in time, and no rule uses the single tap, so nothing ran.")
         case .nothing(let fingers, let misses):
@@ -139,6 +153,8 @@ public enum TouchVerdict: Hashable, Sendable {
         switch outcome {
         case .ran(let rule):
             return Loc.format("%1$@: the rule “%2$@” ran.", gesture, rule, comment: "Touch Visualizer: the gesture (e.g. “4-finger tap”) was recognized and its rule ran. %2$@ is the rule's name. Use the quotation marks of your language.")
+        case .ranInsteadOfClick(let rule):
+            return Loc.format("%1$@: the rule “%2$@” ran instead of the normal click.", gesture, rule, comment: "Touch Visualizer: a click of the trackpad (e.g. “3-finger click”) ran its rule, and the click itself was kept back. %2$@ is the rule's name. Use the quotation marks of your language.")
         case .paused:
             return Loc.format("%@: recognized, but Dexterity is paused, so no rule ran.", gesture, comment: "Touch Visualizer: the gesture was recognized while Pause is on.")
         case .appExcluded:

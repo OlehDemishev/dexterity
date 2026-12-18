@@ -44,6 +44,9 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
     public var apps: [String]
     public var actions: [DraftAction]
     public var allowExternalRun: Bool
+    /// The click rule keeps back the normal click (#56, `Rule.suppressClick`). Kept while another trigger is
+    /// chosen, so choosing the click again loses nothing; saved only for a click.
+    public var suppressClick: Bool
 
     public init(
         id: UUID = UUID(),
@@ -53,7 +56,8 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         scope: AppScopeMode = .anyApp,
         apps: [String] = [],
         actions: [DraftAction] = [],
-        allowExternalRun: Bool = false
+        allowExternalRun: Bool = false,
+        suppressClick: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -63,6 +67,7 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         self.apps = apps
         self.actions = actions
         self.allowExternalRun = allowExternalRun
+        self.suppressClick = suppressClick
     }
 
     /// A draft of a saved rule.
@@ -96,7 +101,8 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
             actions: rule.actions.enumerated().map { index, action in
                 DraftAction(id: Self.actionID(rule: rule.id, index: index), action: action)
             },
-            allowExternalRun: rule.allowExternalRun
+            allowExternalRun: rule.allowExternalRun,
+            suppressClick: rule.suppressClick
         )
     }
 
@@ -190,6 +196,10 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         if trigger == nil { list.append(.noTrigger) }
         if scope == .onlyIn && apps.isEmpty { list.append(.noApps) }
         if actions.isEmpty { list.append(.noActions) }
+        if savesSuppressClick, case .trackpadClick(let fingers, let zone)? = trigger,
+           !ClickSuppression.allows(fingers: fingers, zone: zone) {
+            list.append(.oneFingerClickKept)
+        }
         if let trigger {
             if trigger.isContinuous, !actions.isEmpty, actions.count != 1 || !actions[0].action.isContinuous {
                 list.append(.continuousNeedsOneLevel)
@@ -218,8 +228,21 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
             onlyInApps: onlyInApps,
             exceptApps: exceptApps,
             actions: actions.map(\.action.trimmedForSaving),
-            allowExternalRun: allowExternalRun
+            allowExternalRun: allowExternalRun,
+            suppressClick: savesSuppressClick
         )
+    }
+
+    /// Whether `suppressClick` is saved: only for a click (#56).
+    var savesSuppressClick: Bool {
+        guard suppressClick, case .trackpadClick? = trigger else { return false }
+        return true
+    }
+
+    /// The rule would keep back the normal click (`Rule.suppressesNormalClick`).
+    public var suppressesNormalClick: Bool {
+        guard savesSuppressClick, case .trackpadClick(let fingers, let zone)? = trigger else { return false }
+        return ClickSuppression.allows(fingers: fingers, zone: zone)
     }
 
     /// The name shown in the list, the title bar and the name field's placeholder: "New rule" for a new
@@ -239,6 +262,7 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         var copy = self
         copy.name = effectiveName
         copy.actions = actions.map { DraftAction(id: Self.zeroID, action: $0.action.trimmedForSaving) }
+        copy.suppressClick = savesSuppressClick
         if scope == .anyApp || (scope == .except && apps.isEmpty) {
             copy.scope = .anyApp
             copy.apps = []
@@ -272,6 +296,8 @@ public enum DraftProblem: Hashable, Sendable {
     case continuousNeedsOneLevel
     /// A level action under a trigger that fires once.
     case levelNeedsContinuousTrigger
+    /// A one-finger click outside the corners asks to keep back the normal click (#56, ADR-0040).
+    case oneFingerClickKept
 
     public var message: String {
         switch self {
@@ -280,6 +306,7 @@ public enum DraftProblem: Hashable, Sendable {
         case .noActions: return Loc.string("Add at least one action.", comment: "Why a rule cannot be saved.")
         case .continuousNeedsOneLevel: return Loc.string("A slide along an edge needs exactly one action: Adjust level.", comment: "Why a rule cannot be saved. “Adjust level” is the name of the action: use the same words.")
         case .levelNeedsContinuousTrigger: return Loc.string("Adjust level works only with a slide along an edge.", comment: "Why a rule cannot be saved. “Adjust level” is the name of the action: use the same words.")
+        case .oneFingerClickKept: return Loc.string("A click with one finger can replace the normal click only in a corner of the trackpad. Choose a corner, more fingers, or keep the normal click.", comment: "Why a rule cannot be saved: a 1-finger click rule that would stop the normal click anywhere but in a corner (people click with one finger all day).")
         case .action(_, let position, let message):
             return Loc.format("Action %1$lld: %2$@.", position, message, comment: "Why a rule cannot be saved: a problem with one action. %1$lld is the action's number in the list, %2$@ the problem, e.g. “Enter a link to open”.")
         }

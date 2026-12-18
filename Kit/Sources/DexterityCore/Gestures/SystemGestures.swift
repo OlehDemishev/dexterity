@@ -48,12 +48,24 @@ import Foundation
 // a two-finger double tap is smart zoom (`TrackpadTwoFingerDoubleTapGesture`, confirmed; its default of on
 // is general knowledge); a three-finger tap is Look up with `TrackpadThreeFingerTapGesture` = 2.
 //
+// Clicks (#56): a two-finger click is a secondary click with `TrackpadRightClick` on (whether tap to click is
+// on or not); a one-finger click in a bottom corner is one with `TrackpadCornerSecondaryClick` (1 bottom left,
+// 2 bottom right, 0 off; confirmed as 0 on the Mac mini, the meanings are general knowledge); a one-finger
+// Force Click is Look up with `com.apple.trackpad.forceClick` = 1 in NSGlobalDomain (confirmed 1; default on),
+// unless "Force Click and haptic feedback" is off (`ForceSuppressed` = 1 in the trackpad domains, confirmed 0
+// and seen as "ForceSuppressed"=No in the IORegistry): then no trackpad makes a Force Click at all
+// (`forceClickSuppressed`, for `ForceClickAvailability`).
+//
+// Clicks without the button (#56): with tap to click (`Clicking` = 1), three-finger drag
+// (`TrackpadThreeFingerDrag` = 1) or dragging (`Dragging` = 1, Accessibility → Pointer Control → Trackpad
+// Options, with or without drag lock; general knowledge, 0 on the Mac mini) macOS makes button-downs from
+// touches alone, while fingers are in contact. Whether they differ from a physical click is not measured, so
+// with any of them on Dexterity never keeps a click back (`clicksWithoutTheButton`, ADR-0040).
+//
 // Not mapped, because no trigger of ours can be the same gesture: swipe between pages with two fingers
 // (NSGlobalDomain `AppleEnableSwipeNavigateWithScrolls`, confirmed), Notification Center
-// (`TrackpadTwoFingerFromRightEdgeSwipeGesture`, confirmed: an edge swipe), Look up by force click
-// (`com.apple.trackpad.forceClick`, confirmed), rotate (`TrackpadRotate`), corner secondary click
-// (`TrackpadCornerSecondaryClick`: a one-finger click, not a tap). We have no 2-finger swipe, edge swipe,
-// force click, rotation or click trigger.
+// (`TrackpadTwoFingerFromRightEdgeSwipeGesture`, confirmed: an edge swipe), rotate (`TrackpadRotate`). We
+// have no 2-finger swipe, edge swipe or rotation trigger.
 //
 // Rules of the mapping:
 // - A missing key means the macOS default above.
@@ -82,15 +94,48 @@ public struct TrackpadPreferences: Hashable, Sendable {
     public var bluetooth: [String: PreferenceValue]?
     /// `com.apple.dock`.
     public var dock: [String: PreferenceValue]
+    /// NSGlobalDomain: only `SystemGestureMap.globalKeys` (#56).
+    public var global: [String: PreferenceValue]
 
     public init(
         builtIn: [String: PreferenceValue]? = nil,
         bluetooth: [String: PreferenceValue]? = nil,
-        dock: [String: PreferenceValue] = [:]
+        dock: [String: PreferenceValue] = [:],
+        global: [String: PreferenceValue] = [:]
     ) {
         self.builtIn = builtIn
         self.bluetooth = bluetooth
         self.dock = dock
+        self.global = global
+    }
+}
+
+/// A macOS setting with which a button-down can come from touches alone, without the button (#56).
+public enum ButtonlessClickSetting: String, Codable, CaseIterable, Hashable, Sendable {
+    case tapToClick
+    case threeFingerDrag
+    case dragging
+
+    var key: String {
+        switch self {
+        case .tapToClick: return SystemGestureMap.Key.tapToClick
+        case .threeFingerDrag: return SystemGestureMap.Key.threeDrag
+        case .dragging: return SystemGestureMap.Key.dragging
+        }
+    }
+
+    /// The name in System Settings.
+    public var title: String {
+        switch self {
+        case .tapToClick: return SystemGesture.tapToClick.title
+        case .threeFingerDrag: return SystemGesture.threeFingerDrag.title
+        case .dragging: return Loc.string("Use trackpad for dragging", comment: "macOS setting in Accessibility → Pointer Control → Trackpad Options. Use the macOS name.")
+        }
+    }
+
+    /// Where the setting is.
+    public var settingsPane: SystemSettingsPane {
+        self == .tapToClick ? .trackpad : .accessibility
     }
 }
 
@@ -180,7 +225,7 @@ public enum SystemSettingsPane: Hashable, Sendable {
 }
 
 /// A system gesture and one trigger of ours it uses. Taps and double taps carry no zone: a system tap
-/// covers the whole trackpad.
+/// covers the whole trackpad. A click may carry a corner (#56: the corner secondary click).
 public struct SystemGestureUse: Codable, Hashable, Sendable {
     public var gesture: SystemGesture
     public var trigger: Trigger
@@ -195,6 +240,8 @@ public enum SystemGestureMap {
     public static let builtInDomain = "com.apple.AppleMultitouchTrackpad"
     public static let bluetoothDomain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
     public static let dockDomain = "com.apple.dock"
+    /// NSGlobalDomain (`SystemPreferencesReading` reads it as any application's preferences).
+    public static let globalDomain = "NSGlobalDomain"
 
     enum Key {
         static let threeVert = "TrackpadThreeFingerVertSwipeGesture"
@@ -207,8 +254,12 @@ public enum SystemGestureMap {
         static let threeDrag = "TrackpadThreeFingerDrag"
         static let rightClick = "TrackpadRightClick"
         static let tapToClick = "Clicking"
+        static let dragging = "Dragging"
         static let pinch = "TrackpadPinch"
         static let smartZoom = "TrackpadTwoFingerDoubleTapGesture"
+        static let cornerSecondaryClick = "TrackpadCornerSecondaryClick"
+        static let forceSuppressed = "ForceSuppressed"
+        static let forceClickLookUp = "com.apple.trackpad.forceClick"
 
         static let missionControl = "showMissionControlGestureEnabled"
         static let appExpose = "showAppExposeGestureEnabled"
@@ -220,7 +271,8 @@ public enum SystemGestureMap {
     static let trackpadDefaults: [String: Int] = [
         Key.threeVert: 2, Key.fourVert: 2, Key.threeHoriz: 2, Key.fourHoriz: 2,
         Key.fourPinch: 2, Key.fivePinch: 2, Key.threeTap: 0, Key.threeDrag: 0,
-        Key.rightClick: 1, Key.tapToClick: 0, Key.pinch: 1, Key.smartZoom: 1
+        Key.rightClick: 1, Key.tapToClick: 0, Key.pinch: 1, Key.smartZoom: 1,
+        Key.cornerSecondaryClick: 0, Key.forceSuppressed: 0, Key.dragging: 0
     ]
     static let dockDefaults: [String: Int] = [
         Key.missionControl: 1, Key.appExpose: 0, Key.launchpad: 1, Key.showDesktop: 1
@@ -230,12 +282,35 @@ public enum SystemGestureMap {
     public static var trackpadKeys: [String] { trackpadDefaults.keys.sorted() }
     /// The keys to read from `com.apple.dock`.
     public static var dockKeys: [String] { dockDefaults.keys.sorted() }
+    static let globalDefaults: [String: Int] = [Key.forceClickLookUp: 1]
+    /// The keys to read from NSGlobalDomain.
+    public static var globalKeys: [String] { globalDefaults.keys.sorted() }
+
+    /// "Force Click and haptic feedback" is off (#56): true if every trackpad domain that was set up says so,
+    /// false if one does not, nil if none was ever set up (a new Mac: on). Read-only, like everything here.
+    public static func forceClickSuppressed(_ preferences: TrackpadPreferences) -> Bool? {
+        let domains = [preferences.builtIn, preferences.bluetooth].compactMap { $0 }.filter(isSetUp)
+        guard !domains.isEmpty else { return nil }
+        return domains.allSatisfy { Values(stored: $0, defaults: trackpadDefaults).is(Key.forceSuppressed, 1) }
+    }
+
+    /// The settings that make macOS send a button-down from touches alone (#56) that are on in either trackpad
+    /// domain, in `ButtonlessClickSetting` order. While any is on, a click is never kept back (ADR-0040).
+    /// A missing key is the default (off); a value we do not know is off, like everywhere here.
+    public static func clicksWithoutTheButton(_ preferences: TrackpadPreferences) -> [ButtonlessClickSetting] {
+        let domains = [preferences.builtIn, preferences.bluetooth].compactMap { $0 }
+            .map { Values(stored: $0, defaults: trackpadDefaults) }
+        return ButtonlessClickSetting.allCases.filter { setting in
+            domains.contains { $0.is(setting.key, 1) }
+        }
+    }
 
     /// Every system gesture that is on, with the triggers it uses. Sorted, without duplicates.
     public static func uses(_ preferences: TrackpadPreferences) -> [SystemGestureUse] {
         var domains = [preferences.builtIn, preferences.bluetooth].compactMap { $0 }.filter(isSetUp)
         if domains.isEmpty { domains = [[:]] }
         let dock = Values(stored: preferences.dock, defaults: dockDefaults)
+        let global = Values(stored: preferences.global, defaults: globalDefaults)
         var all = Set<SystemGestureUse>()
         for domain in domains {
             var defaults = trackpadDefaults
@@ -243,7 +318,7 @@ public enum SystemGestureMap {
                 defaults[Key.threeVert] = 0
                 defaults[Key.threeHoriz] = 0
             }
-            all.formUnion(uses(trackpad: Values(stored: domain, defaults: defaults), dock: dock))
+            all.formUnion(uses(trackpad: Values(stored: domain, defaults: defaults), dock: dock, global: global))
         }
         // English titles: the same order in every language.
         return Loc.inEnglish {
@@ -253,13 +328,15 @@ public enum SystemGestureMap {
         }
     }
 
-    /// The system gestures that use `trigger`, in `uses` order. Taps and double taps match in any zone; key
-    /// combos never.
+    /// The system gestures that use `trigger`, in `uses` order. A use without a zone matches the trigger in
+    /// any zone; a use in a zone (the corner secondary click) matches a trigger that fires there: for that
+    /// zone, or for one that holds it, or for the whole trackpad (`Trigger.matchChain`). Key combos never.
     public static func gestures(using trigger: Trigger, in uses: [SystemGestureUse]) -> [SystemGesture] {
         let plain = trigger.withoutZone
         var found: [SystemGesture] = []
-        for use in uses where use.trigger == plain && !found.contains(use.gesture) {
-            found.append(use.gesture)
+        for use in uses where !found.contains(use.gesture) {
+            let matches = use.trigger.tapZone == nil ? use.trigger == plain : use.trigger.matchChain.contains(trigger)
+            if matches { found.append(use.gesture) }
         }
         return found
     }
@@ -287,7 +364,7 @@ public enum SystemGestureMap {
         func `is`(_ key: String, _ value: Int) -> Bool { number(key) == value }
     }
 
-    private static func uses(trackpad: Values, dock: Values) -> [SystemGestureUse] {
+    private static func uses(trackpad: Values, dock: Values, global: Values) -> [SystemGestureUse] {
         var list: [SystemGestureUse] = []
 
         // Mission Control (up) and App Exposé (down).
@@ -351,6 +428,21 @@ public enum SystemGestureMap {
         // Smart zoom: a two-finger double tap zooms in or back out (#55). Not a setting of tap to click.
         if trackpad.is(Key.smartZoom, 1) {
             list.append(SystemGestureUse(.smartZoom, .trackpadDoubleTap(fingers: 2)))
+        }
+
+        // Clicks (#56). A two-finger click is a secondary click whenever that setting is on.
+        if trackpad.is(Key.rightClick, 1) {
+            list.append(SystemGestureUse(.secondaryClick, .trackpadClick(fingers: 2)))
+        }
+        // A one-finger click in a bottom corner, if set so.
+        switch trackpad.number(Key.cornerSecondaryClick) {
+        case 1?: list.append(SystemGestureUse(.secondaryClick, .trackpadClick(fingers: 1, zone: .bottomLeftCorner)))
+        case 2?: list.append(SystemGestureUse(.secondaryClick, .trackpadClick(fingers: 1, zone: .bottomRightCorner)))
+        default: break
+        }
+        // Look up with a one-finger Force Click, unless Force Click itself is off.
+        if global.is(Key.forceClickLookUp, 1), trackpad.is(Key.forceSuppressed, 0) {
+            list.append(SystemGestureUse(.lookUp, .trackpadForceClick(fingers: 1)))
         }
 
         // Three-finger drag takes every three-finger movement.

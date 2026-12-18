@@ -86,6 +86,12 @@ public final class TouchDiagnostics {
         var interrupted = false
         /// Its tap waits for a second one (#55): the verdict comes when it fires.
         var waiting = false
+        /// The trackpad module gave this touch's click its verdict (#56): the lift says nothing more.
+        var clickJudged = false
+        /// The button was seen up during this touch: a button down after that is its click (#56).
+        var buttonUpSeen = false
+        /// A click the frames showed (button down while fingers press), with its zone (#56).
+        var checkedClick: Trigger?
     }
 
     private let check: TouchSessions
@@ -100,6 +106,9 @@ public final class TouchDiagnostics {
     /// A rule uses a single one-finger tap. Without one, a one-finger tap the check recognizes is ordinary
     /// pointing (a click by tap to click) and gets no verdict, even where a double-tap rule armed it (#55).
     private var singleOneFingerTap = false
+    /// Finger counts a click or Force Click rule uses (#56): a click with them is judged by the trackpad
+    /// module; a click with another count gets a verdict here, only with three fingers or more.
+    private var clickFingers: Set<Int> = []
     /// The number of the last touch session; numbers never repeat (see the type's notes).
     public private(set) var sessionCount: Int
     private var latest: SessionVerdict?
@@ -117,6 +126,12 @@ public final class TouchDiagnostics {
         armed = Set(realTriggers.compactMap(GestureKind.init))
         borderZones = realTriggers.contains { $0.tapZone?.precision == .border }
         singleOneFingerTap = realTriggers.contains { if case .trackpadTap(1, _) = $0 { return true }; return false }
+        clickFingers = Set(realTriggers.compactMap { trigger -> Int? in
+            switch trigger {
+            case .trackpadClick(let n, _), .trackpadForceClick(let n, _): return n
+            default: return nil
+            }
+        })
         let checked = Self.checkedTriggers(for: realTriggers)
         guard settings != self.settings || checked != self.checked else { return }
         self.settings = settings
@@ -153,6 +168,7 @@ public final class TouchDiagnostics {
             session = Session(number: sessionCount, touching: true)
         }
         session.fingers = max(session.fingers, frame.touches.count)
+        noteClick(frame, in: &session)
         // The real session fires once per session; its verdict is published once, below.
         var firedNow = false
         if session.fired == nil, let fired = real.fired {
@@ -187,7 +203,14 @@ public final class TouchDiagnostics {
         }
         if frame.touches.isEmpty && session.touching {
             session.touching = false
-            if session.waiting {
+            if session.clickJudged {
+                // The trackpad module said what came of the click (`click`).
+            } else if session.fired == nil, let click = session.checkedClick, let fingers = click.clickFingers,
+                      fingers >= 3, !clickFingers.contains(fingers) {
+                // A click no rule uses. With one or two fingers it is how everybody clicks: no verdict. With a
+                // rule for these fingers the module judges it; if it did not (no Accessibility), say nothing.
+                publish(session, .unarmed(click, nil))
+            } else if session.waiting {
                 waitingSessions[key] = (session.number, session.fingers)
             } else if session.fired == nil, let verdict = verdict(of: session, device: frame.device) {
                 publish(session, verdict)
@@ -197,6 +220,46 @@ public final class TouchDiagnostics {
         return TouchVisualizerUpdate(frame: frame, device: check.device(frame.device), session: session.number,
                                      touching: session.touching, fingers: session.fingers, latest: latest,
                                      borderZones: borderZones)
+    }
+
+    /// A click the frames show (#56): the button goes down, after it was seen up in this touch, while fingers
+    /// press. Only noted, never acted on; frames without the button state show none.
+    private func noteClick(_ frame: TouchFrame, in session: inout Session) {
+        guard let pressed = frame.pressed else { return }
+        if !pressed {
+            session.buttonUpSeen = true
+            return
+        }
+        guard session.buttonUpSeen, session.checkedClick == nil else { return }
+        var count = 0, x = 0.0, y = 0.0
+        for touch in frame.touches where touch.phase?.isPressing == true {
+            count += 1
+            x += touch.x
+            y += touch.y
+        }
+        guard count > 0 else { return }
+        let touch = ClickTouch(device: check.device(frame.device), fingers: count, x: x / Double(count), y: y / Double(count))
+        session.checkedClick = touch.trigger(precision: borderZones ? .border : .quarter, settings: settings)
+    }
+
+    /// What came of a click of the trackpad, as the trackpad module decided it (#56): the verdict of the touch
+    /// under way on that device. The lift adds nothing after it.
+    public func click(_ verdict: TouchVerdict, device: Int?) -> TouchVisualizerUpdate {
+        // Without a device (fingers unknown), the touch under way on any trackpad.
+        let key = device.map { sessions[$0]?.touching == true ? $0 : nil }
+            ?? sessions.first(where: { $0.value.touching })?.key
+        var session = key.flatMap { sessions[$0] }
+        if let key, var judged = session, judged.touching {
+            judged.clickJudged = true
+            sessions[key] = judged
+            session = judged
+        }
+        latest = SessionVerdict(session: session?.number ?? sessionCount, fingers: session?.fingers ?? 0, verdict: verdict)
+        let shown = key == Self.unnamed ? nil : key
+        return TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: [], device: shown ?? device),
+                                     device: check.device(shown ?? device), session: session?.number ?? sessionCount,
+                                     touching: session?.touching ?? false, fingers: session?.fingers ?? 0,
+                                     latest: latest, borderZones: borderZones)
     }
 
     /// A tap that waited for a second one fired when its wait ran out (the trackpad module's timer), with what

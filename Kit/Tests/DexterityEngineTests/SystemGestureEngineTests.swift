@@ -43,10 +43,14 @@ final class SystemGestureEngineTests: XCTestCase {
             SystemGestureUse(.missionControl, .trackpadSwipe(fingers: 3, direction: .up)),
             SystemGestureUse(.appExpose, .trackpadSwipe(fingers: 3, direction: .down)),
             // Smart zoom's key is missing, so its macOS default (on) applies (#55).
-            SystemGestureUse(.smartZoom, .trackpadDoubleTap(fingers: 2))
+            SystemGestureUse(.smartZoom, .trackpadDoubleTap(fingers: 2)),
+            // So do the two-finger secondary click and Look up by Force Click (#56).
+            SystemGestureUse(.secondaryClick, .trackpadClick(fingers: 2)),
+            SystemGestureUse(.lookUp, .trackpadForceClick(fingers: 1))
         ])
         XCTAssertEqual(Set(harness.systemPreferences.reads),
-                       [SystemGestureMap.builtInDomain, SystemGestureMap.bluetoothDomain, SystemGestureMap.dockDomain])
+                       [SystemGestureMap.builtInDomain, SystemGestureMap.bluetoothDomain, SystemGestureMap.dockDomain,
+                        SystemGestureMap.globalDomain])
     }
 
     func testReadsAgainEveryTime() {
@@ -55,6 +59,11 @@ final class SystemGestureEngineTests: XCTestCase {
         ]
         XCTAssertTrue(list().contains(SystemGestureUse(.lookUp, .trackpadTap(fingers: 3))))
         harness.systemPreferences.domains[SystemGestureMap.builtInDomain]?["TrackpadThreeFingerTapGesture"] = .number(0)
+        XCTAssertFalse(list().contains(SystemGestureUse(.lookUp, .trackpadTap(fingers: 3))),
+                       "a change in Trackpad settings shows up at once")
+        // Look up by Force Click is a setting of NSGlobalDomain (#56): read again too.
+        XCTAssertTrue(list().contains(SystemGestureUse(.lookUp, .trackpadForceClick(fingers: 1))))
+        harness.systemPreferences.domains[SystemGestureMap.globalDomain] = ["com.apple.trackpad.forceClick": .number(0)]
         XCTAssertFalse(list().contains { $0.gesture == .lookUp }, "a change in Trackpad settings shows up at once")
     }
 
