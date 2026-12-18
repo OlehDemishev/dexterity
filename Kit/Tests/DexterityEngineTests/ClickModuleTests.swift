@@ -5,25 +5,46 @@ import DexterityCore
 /// A mouse tap that taps nothing: the test hands it events as the real one would, on the input thread.
 final class FakeMouseTap: MouseTapping {
     var onEvent: ((MouseEvent) -> Bool)?
+    var onGap: (() -> Void)?
     private(set) var isRunning = false
-    private(set) var watchesPressure = false
     /// False: no Accessibility, the tap cannot be made.
     var canStart = true
     private(set) var starts = 0
     private(set) var stops = 0
 
-    func start(on runLoop: CFRunLoop, pressure: Bool) -> Bool {
+    func start(on runLoop: CFRunLoop) -> Bool {
         guard canStart else { return false }
         starts += 1
         isRunning = true
-        watchesPressure = pressure
         return true
     }
 
     func stop() {
         if isRunning { stops += 1 }
         isRunning = false
-        watchesPressure = false
+    }
+
+    /// What the real tap does when macOS disables it: tell the module, then switch back on.
+    func disabledByMacOS() {
+        onGap?()
+    }
+}
+
+/// A pressure tap that taps nothing. Main thread, like the real one.
+final class FakePressureTap: PressureTapping {
+    var onStage: ((Int) -> Void)?
+    private(set) var isRunning = false
+    private(set) var startedOffMain = false
+
+    func start() -> Bool {
+        if !Thread.isMainThread { startedOffMain = true }
+        isRunning = true
+        return true
+    }
+
+    func stop() {
+        if !Thread.isMainThread { startedOffMain = true }
+        isRunning = false
     }
 }
 
@@ -43,6 +64,7 @@ final class ClickModuleTests: XCTestCase {
     private var router: FrameRouter!
     private var module: TrackpadModule!
     private var tap: FakeMouseTap!
+    private var pressureTap: FakePressureTap!
     private var buttons: FakeClickButtons!
     private var input: InputThread!
     private var context: ModuleContext!
@@ -60,10 +82,12 @@ final class ClickModuleTests: XCTestCase {
         router = FrameRouter()
         backend.router = router
         tap = FakeMouseTap()
+        pressureTap = FakePressureTap()
         buttons = FakeClickButtons()
         let clock = self.clock
         module = TrackpadModule(source: MultitouchSource(backend: backend, router: router, scheduler: FakeScheduler()),
-                                buttons: buttons, mouseTap: tap, now: { clock.value })
+                                buttons: buttons, mouseTap: tap, pressureTap: pressureTap,
+                                now: { clock.value })
         input = InputThread()
         input.startAndWait()
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -108,8 +132,16 @@ final class ClickModuleTests: XCTestCase {
     private var held: Int { input.performSync { [module] in module!.heldPresses } }
     private var watchdog: Bool { input.performSync { [module] in module!.clickWatchdogRunning } }
 
-    /// A frame of `count` fingers pressing at (x, y), received now by the fake clock.
+    /// Frames of `count` fingers pressing at (x, y): one now, one 30 ms later (the fake clock moves on), so
+    /// the fingers were pressing before a button that goes down next (`ClickOrigin`).
     private func press(_ count: Int, x: Double = 0.5, y: Double = 0.5, phase: TouchPhase? = .touching) {
+        frame(count, x: x, y: y, phase: phase)
+        clock.set(clock.value + 0.03)
+        frame(count, x: x, y: y, phase: phase)
+    }
+
+    /// One frame, received now by the fake clock.
+    private func frame(_ count: Int, x: Double = 0.5, y: Double = 0.5, phase: TouchPhase? = .touching) {
         guard let pointer = backend.outstanding.first(where: { $0.value == 10 }).map({ UnsafeMutableRawPointer(bitPattern: $0.key)! }),
               let route = router.route(for: pointer) else { return XCTFail("no route") }
         let touches = (0..<count).map { TouchPoint(id: $0 + 1, x: x + Double($0) * 0.01, y: y, size: 0.8, phase: phase) }
@@ -127,13 +159,27 @@ final class ClickModuleTests: XCTestCase {
     /// The tap's answer to one event: true swallows it.
     @discardableResult
     private func event(_ kind: MouseEvent.Kind, _ button: ClickButton = .left, x: Double = 0, y: Double = 0,
-                       synthetic: Bool = false) -> Bool {
+                       synthetic: Bool = false, signals: MouseDownSignals? = .trackpad) -> Bool {
         let tap = self.tap!
         if kind == .down { buttons.held.set(buttons.held.value.union([button])) }
         if kind == .up { buttons.held.set(buttons.held.value.subtracting([button])) }
         return input.performSync {
-            tap.onEvent?(MouseEvent(kind: kind, button: button, x: x, y: y, synthetic: synthetic)) ?? false
+            tap.onEvent?(MouseEvent(kind: kind, button: button, x: x, y: y, synthetic: synthetic,
+                                    signals: kind == .down ? signals : nil)) ?? false
         }
+    }
+
+    /// The pressure tap's stage, as it hands it over from main.
+    private func stage(_ value: Int) {
+        let pressureTap = self.pressureTap!
+        pressureTap.onStage?(value)
+        settle()
+    }
+
+    /// The watchdog's timer, `count` times.
+    private func watchdogTicks(_ count: Int) {
+        let module = self.module!
+        for _ in 0..<count { input.performSync { module.watchdogFired() } }
     }
 
     // MARK: - The tap is there only while needed
@@ -143,11 +189,24 @@ final class ClickModuleTests: XCTestCase {
         XCTAssertFalse(tapRunning)
         rules([.trackpadClick(fingers: 3)])
         XCTAssertTrue(tapRunning)
-        XCTAssertFalse(tap.watchesPressure, "pressure only for a Force Click rule")
+        XCTAssertFalse(pressureTap.isRunning, "pressure only for a Force Click rule")
+        let starts = tap.starts
         rules([.trackpadClick(fingers: 3), .trackpadForceClick(fingers: 2)])
-        XCTAssertTrue(tap.watchesPressure)
+        XCTAssertTrue(pressureTap.isRunning)
+        XCTAssertEqual(tap.starts, starts, "the click tap never restarts for pressure")
+        XCTAssertTrue(tapRunning)
         rules([])
         XCTAssertFalse(tapRunning)
+        XCTAssertFalse(pressureTap.isRunning)
+        XCTAssertFalse(pressureTap.startedOffMain, "the pressure tap lives on main")
+    }
+
+    func testThePressureTapDiesWithTheModule() {
+        start([.trackpadForceClick(fingers: 1)])
+        XCTAssertTrue(pressureTap.isRunning)
+        module.stop()
+        settle()
+        XCTAssertFalse(pressureTap.isRunning)
     }
 
     func testAStoppedModuleHoldsNoTap() {
@@ -312,8 +371,9 @@ final class ClickModuleTests: XCTestCase {
         rules([])
         // The tap was off for a moment: the up never came, the button is up now.
         buttons.held.set([])
-        let module = self.module!
-        input.performSync { module.watchdogFired() }
+        watchdogTicks(1)
+        XCTAssertEqual(held, 1, "one look that finds the button up is not enough")
+        watchdogTicks(1)
         XCTAssertEqual(held, 0)
         XCTAssertFalse(watchdog)
         XCTAssertFalse(tapRunning, "the tap kept for that press goes")
@@ -323,8 +383,7 @@ final class ClickModuleTests: XCTestCase {
         start([.trackpadClick(fingers: 3)])
         press(3)
         XCTAssertTrue(event(.down))
-        let module = self.module!
-        input.performSync { module.watchdogFired() }
+        watchdogTicks(3)
         XCTAssertEqual(held, 1)
         XCTAssertTrue(event(.up))
         XCTAssertFalse(watchdog)
@@ -336,7 +395,7 @@ final class ClickModuleTests: XCTestCase {
         XCTAssertTrue(event(.down))
         buttons.held.set([])
         let done = expectation(description: "watchdog")
-        DispatchQueue.global().asyncAfter(deadline: .now() + ClickSettings().watchdogInterval + 0.3) { done.fulfill() }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 2 * ClickSettings().watchdogInterval + 0.3) { done.fulfill() }
         wait(for: [done], timeout: 5)
         XCTAssertEqual(held, 0)
     }
@@ -348,9 +407,9 @@ final class ClickModuleTests: XCTestCase {
         start([.trackpadClick(fingers: 2), .trackpadForceClick(fingers: 2)])
         press(2)
         XCTAssertFalse(event(.down))
-        XCTAssertFalse(event(.pressure(stage: 1)))
-        XCTAssertFalse(event(.pressure(stage: 2)), "a Force Click never swallows anything")
-        XCTAssertFalse(event(.pressure(stage: 2)))
+        stage(1)
+        stage(2)
+        stage(2)
         XCTAssertFalse(event(.up))
         XCTAssertEqual(fired.value, [.trackpadForceClick(fingers: 2)])
     }
@@ -361,7 +420,7 @@ final class ClickModuleTests: XCTestCase {
         start([.trackpadClick(fingers: 2), .trackpadForceClick(fingers: 2)])
         press(2)
         event(.down)
-        event(.pressure(stage: 2))
+        stage(2)
         event(.up)
         XCTAssertEqual(fired.value, [.trackpadForceClick(fingers: 2), .trackpadClick(fingers: 2)])
     }
@@ -369,10 +428,10 @@ final class ClickModuleTests: XCTestCase {
     func testAForceClickRuleAloneLetsTheClickThrough() {
         plan.set(.pass)
         start([.trackpadForceClick(fingers: 1)])
-        XCTAssertTrue(tap.watchesPressure)
+        XCTAssertTrue(pressureTap.isRunning)
         press(1)
         XCTAssertFalse(event(.down))
-        XCTAssertFalse(event(.pressure(stage: 2)))
+        stage(2)
         XCTAssertFalse(event(.up))
         XCTAssertEqual(fired.value, [.trackpadForceClick(fingers: 1)])
     }
@@ -382,8 +441,115 @@ final class ClickModuleTests: XCTestCase {
         start([.trackpadClick(fingers: 2)])
         press(2)
         event(.down)
-        XCTAssertFalse(event(.pressure(stage: 2)))
+        stage(2)
         event(.up)
         XCTAssertEqual(fired.value, [])
+    }
+
+    // MARK: - Review fixes (#56)
+
+    func testAfterMacOSDisabledTheTapNoLaterEventMatchesAnOldPress() {
+        // The blocker: a swallowed press whose up was missed must not take the drags and up of a new click
+        // whose down was missed too.
+        start([.trackpadClick(fingers: 3)])
+        press(3)
+        XCTAssertTrue(event(.down))
+        let tap = self.tap!
+        input.performSync { tap.disabledByMacOS() }
+        XCTAssertEqual(held, 0, "every press forgotten at once")
+        XCTAssertFalse(watchdog)
+        XCTAssertTrue(tapRunning, "the tap goes on")
+        // The user holds a new click (its down came while the tap was off): its drags and up go on.
+        buttons.held.set([.left])
+        XCTAssertFalse(event(.dragged, x: 40, y: 40))
+        XCTAssertFalse(event(.up, x: 40, y: 40))
+        XCTAssertEqual(fired.value, [])
+    }
+
+    func testATapThatStopsForgetsItsPresses() {
+        plan.set(.passAndFireAtUp)
+        start([.trackpadClick(fingers: 3)])
+        press(3)
+        XCTAssertFalse(event(.down))
+        rules([])
+        XCTAssertFalse(tapRunning, "nothing swallowed: the tap goes at once")
+        XCTAssertEqual(held, 0, "what it did not see is not matched later")
+        plan.set(.swallowed)
+        rules([.trackpadClick(fingers: 3)])
+        XCTAssertFalse(event(.up), "an up without a known press goes on")
+        XCTAssertEqual(fired.value, [])
+    }
+
+    func testAClickOfAnotherMouseWhileFingersRestIsLeftAlone() {
+        start([.trackpadClick(fingers: 3)])
+        press(3)
+        XCTAssertFalse(event(.down, signals: MouseDownSignals(subtype: 0)))
+        XCTAssertFalse(event(.up))
+        XCTAssertEqual(asked.value, [], "not the trackpad's click: the engine is not asked")
+        XCTAssertFalse(event(.down, signals: nil))
+        XCTAssertFalse(event(.up))
+        XCTAssertEqual(asked.value, [])
+        XCTAssertTrue(event(.down), "the trackpad's own click (subtype 3)")
+        XCTAssertTrue(event(.up))
+    }
+
+    func testFingersThatLandWithTheClickAreNotItsFingers() {
+        start([.trackpadClick(fingers: 3)])
+        frame(3)
+        XCTAssertFalse(event(.down))
+        XCTAssertFalse(event(.up))
+        XCTAssertEqual(asked.value, [])
+    }
+
+    func testADragAwayAndBackFiresNothing() {
+        plan.set(.passAndFireAtUp)
+        start([.trackpadClick(fingers: 3)])
+        press(3)
+        XCTAssertFalse(event(.down, x: 10, y: 10))
+        XCTAssertFalse(event(.dragged, x: 110, y: 10))
+        XCTAssertFalse(event(.dragged, x: 11, y: 10))
+        XCTAssertFalse(event(.up, x: 11, y: 10))
+        XCTAssertEqual(fired.value, [])
+    }
+
+    func testATwoFingerForceClickOnTheRightButtonFires() {
+        plan.set(.passAndFireAtUp)
+        start([.trackpadClick(fingers: 2), .trackpadForceClick(fingers: 2)])
+        press(2)
+        XCTAssertFalse(event(.down, .right))
+        stage(2)
+        XCTAssertFalse(event(.up, .right))
+        XCTAssertEqual(fired.value, [.trackpadForceClick(fingers: 2)], "the Force Click ran: not also the click")
+    }
+
+    func testAStageWithNoPressHeldFiresNothing() {
+        start([.trackpadForceClick(fingers: 1)])
+        stage(2)
+        XCTAssertEqual(fired.value, [])
+    }
+
+    func testTheTapsHandlersAreSetOnceAndSurviveAStopAndStart() {
+        // Set at init, never written while the input thread could read them.
+        XCTAssertNotNil(tap.onEvent)
+        XCTAssertNotNil(tap.onGap)
+        start([.trackpadClick(fingers: 3)])
+        press(3)
+        XCTAssertTrue(event(.down))
+        module.stop()
+        settle()
+        XCTAssertTrue(module.start(context: context))
+        settle()
+        XCTAssertTrue(event(.up), "the swallowed press's up is still swallowed")
+    }
+
+    func testAReloadBetweenDownAndUpChangesNeitherSwallowingNorPairing() {
+        start([.trackpadClick(fingers: 3)])
+        press(3)
+        XCTAssertTrue(event(.down))
+        plan.set(.pass)
+        rules([.trackpadClick(fingers: 3), .trackpadClick(fingers: 4)])
+        XCTAssertTrue(event(.dragged, x: 2, y: 2))
+        XCTAssertTrue(event(.up))
+        XCTAssertEqual(asked.value.count, 1, "decided once, at the down")
     }
 }

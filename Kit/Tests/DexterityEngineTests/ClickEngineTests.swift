@@ -30,8 +30,9 @@ final class ClickEngineTests: XCTestCase {
         try start(with: rules, approved: Set(rules.map(\.fingerprint)))
     }
 
-    private func down(_ trigger: Trigger, ownWindow: Bool = false, explain: Bool = true) -> ClickDecision? {
-        h.trackpad.context?.clickDown(trigger, isOverOwnWindow: { ownWindow }, explain: explain)
+    /// The down of a click on window `window` (0: unknown).
+    private func down(_ trigger: Trigger, window: Int = 0, explain: Bool = true) -> ClickDecision? {
+        h.trackpad.context?.clickDown(trigger, windowNumber: window, explain: explain)
     }
 
     private func drainActions() -> [Action] {
@@ -124,25 +125,27 @@ final class ClickEngineTests: XCTestCase {
 
     func testOverDexteritysOwnWindowTheClickGoesOnAndTheRuleFiresAtTheUp() throws {
         try startSaved([kept()])
-        XCTAssertEqual(down(click3, ownWindow: true)?.plan, .passAndFireAtUp)
+        // Main's snapshot of Dexterity's windows (a fake: the engine only reads it).
+        engine.ownUI.set(OwnUISnapshot(windows: [77]))
+        XCTAssertEqual(down(click3, window: 77)?.plan, .passAndFireAtUp)
         XCTAssertEqual(drainActions(), [], "nothing ran instead of the click")
+        XCTAssertEqual(down(click3, window: 78)?.plan, .swallowed, "another app's window")
+        XCTAssertEqual(drainActions(), [.middleClick])
+    }
+
+    func testWhileAMenuOfOursIsOpenNoClickIsKeptBack() throws {
+        try startSaved([kept()])
+        engine.ownUI.set(OwnUISnapshot(menusOpen: 1))
+        XCTAssertEqual(down(click3, window: 78)?.plan, .passAndFireAtUp)
+        XCTAssertEqual(down(click3, window: 0)?.plan, .passAndFireAtUp)
+        engine.ownUI.set(OwnUISnapshot())
+        XCTAssertEqual(down(click3, window: 78)?.plan, .swallowed)
     }
 
     func testWithDexterityInFrontTheClickGoesOn() throws {
         try startSaved([kept()])
         engine.frontApp.bundleID.set(Bundle.main.bundleIdentifier)
-        var asked = false
-        let decision = h.trackpad.context?.clickDown(click3, isOverOwnWindow: { asked = true; return false }, explain: false)
-        XCTAssertEqual(decision?.plan, .passAndFireAtUp)
-        XCTAssertFalse(asked, "the window server is not asked when it cannot change the answer")
-    }
-
-    func testTheWindowIsAskedOnlyWhenAClickWouldBeKeptBack() throws {
-        try startSaved([Rule(name: "Plain", trigger: click3, actions: [.middleClick])])
-        var asked = 0
-        _ = h.trackpad.context?.clickDown(click3, isOverOwnWindow: { asked += 1; return false }, explain: false)
-        _ = h.trackpad.context?.clickDown(.trackpadClick(fingers: 5), isOverOwnWindow: { asked += 1; return false }, explain: false)
-        XCTAssertEqual(asked, 0)
+        XCTAssertEqual(down(click3)?.plan, .passAndFireAtUp)
     }
 
     func testAOneFingerClickOnTheWholeTrackpadIsNeverKeptBack() throws {

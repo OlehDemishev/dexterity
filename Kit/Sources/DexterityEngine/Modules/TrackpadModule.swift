@@ -29,9 +29,17 @@ final class SystemMouseButtons: MouseButtonsReading {
 /// Never taps anything: the default outside `EngineDependencies.live`, so no test installs a real event tap.
 final class NoMouseTap: MouseTapping {
     var onEvent: ((MouseEvent) -> Bool)?
+    var onGap: (() -> Void)?
     var isRunning: Bool { false }
-    var watchesPressure: Bool { false }
-    func start(on runLoop: CFRunLoop, pressure: Bool) -> Bool { false }
+    func start(on runLoop: CFRunLoop) -> Bool { false }
+    func stop() {}
+}
+
+/// Never taps pressure: the default outside `EngineDependencies.live`.
+final class NoPressureTap: PressureTapping {
+    var onStage: ((Int) -> Void)?
+    var isRunning: Bool { false }
+    func start() -> Bool { false }
     func stop() {}
 }
 
@@ -76,6 +84,9 @@ final class TrackpadModule: TouchSourceModule {
     // Clicks (#56, ADR-0040). Input thread only, except `clickArming`, which main sets and copies over.
     /// The mouse tap of clicks. Installed only while a click or Force Click rule is armed and the module runs.
     private let mouseTap: MouseTapping
+    /// The pressure tap of Force Clicks, on main. Installed only while a Force Click rule is armed and the
+    /// module runs (main thread state).
+    private let pressureTap: PressureTapping
     /// What each trackpad's newest frame showed, for the button that goes down.
     private let clickTouches = ClickTouchTracker()
     /// The presses of the buttons: a swallowed down's up is swallowed, a down that went on has its up go on.
@@ -113,12 +124,21 @@ final class TrackpadModule: TouchSourceModule {
     /// Tests pass a source with a fake backend, so they never open a device, and may pass fake buttons, a fake
     /// mouse tap and a clock. The default mouse tap taps nothing; `EngineDependencies.live` passes the real one.
     init(source: MultitouchSource = MultitouchSource(), buttons: MouseButtonsReading = SystemMouseButtons(),
-         mouseTap: MouseTapping = NoMouseTap(),
+         mouseTap: MouseTapping = NoMouseTap(), pressureTap: PressureTapping = NoPressureTap(),
          now: @escaping () -> Double = { Double(DispatchTime.now().uptimeNanoseconds) / 1e9 }) {
         self.source = source
         self.buttons = buttons
         self.mouseTap = mouseTap
+        self.pressureTap = pressureTap
         self.now = now
+        // Set once, here: the input thread reads them from the tap's callback, and the tap may outlive a stop
+        // of the module (a swallowed press keeps it), so they are never written while it could run.
+        mouseTap.onEvent = { [weak self] event in self?.handleMouse(event) ?? false }
+        mouseTap.onGap = { [weak self] in self?.clicksGap() }
+        // Main → input thread: the stage is read with AppKit on main, used where the presses are.
+        pressureTap.onStage = { [weak self] stage in
+            self?.context?.inputThread.perform { self?.pressureStage(stage) }
+        }
     }
 
     var deviceCount: Int { source.deviceCount }
@@ -153,8 +173,6 @@ final class TrackpadModule: TouchSourceModule {
         let settings = gestureSettings
         var clicks = clickArming
         clicks.wanted = !clicks.precision.isEmpty
-        // Before the tap can be made on the input thread: it calls this from there.
-        mouseTap.onEvent = { [weak self] event in self?.handleMouse(event) ?? false }
         input.perform { [weak self] in
             // The lift that ended the last session may have been lost while the module was stopped.
             self?.cancelWaits()
@@ -168,6 +186,7 @@ final class TrackpadModule: TouchSourceModule {
         }
         source.start()
         isRunning = true
+        syncPressureTap()
         context.statusChanged()
         return true
     }
@@ -192,7 +211,19 @@ final class TrackpadModule: TouchSourceModule {
             }
         }
         isRunning = false
+        syncPressureTap()
         context?.statusChanged()
+    }
+
+    /// Main thread. The pressure tap is there only while the module runs and a Force Click rule is armed. A
+    /// Force Click never swallows anything, so it can go at once.
+    private func syncPressureTap() {
+        let wanted = isRunning && clickArming.force
+        if wanted, !pressureTap.isRunning {
+            _ = pressureTap.start()
+        } else if !wanted, pressureTap.isRunning {
+            pressureTap.stop()
+        }
     }
 
     /// After sleep, devices have to be opened again. They come back with new numbers and fresh sessions:
@@ -224,6 +255,7 @@ final class TrackpadModule: TouchSourceModule {
         let sessions = self.sessions
         var clicks = clickArming
         clicks.wanted = isRunning && !clicks.precision.isEmpty
+        syncPressureTap()
         context?.inputThread.perform { [weak self] in
             // Rules changed mid-slide: the slide ends (ADR-0036). A waiting tap is dropped (#55).
             self?.cancelWaits()
@@ -307,26 +339,38 @@ final class TrackpadModule: TouchSourceModule {
 
     // MARK: - Clicks (#56, ADR-0040)
 
-    /// Input thread. Arms the clicks: the tap goes on, changes what it watches, or goes. While a swallowed
-    /// press waits for its up the tap stays (and keeps what it watches), whatever is asked: that up must be
-    /// swallowed too. It goes once the press ends (`pressEnded`).
+    /// Input thread. Arms the clicks: the tap goes on or goes. While a swallowed press waits for its up the tap
+    /// stays, whatever is asked: that up must be swallowed too. It goes once the press ends (`pressEnded`).
     private func armClicks(_ arming: ClickArming) {
         armedClicks = arming
         if !arming.wanted { clickTouches.reset() }
         syncMouseTap()
     }
 
-    /// Input thread. Puts the tap in the state `armedClicks` asks for, unless a swallowed press holds it.
+    /// Input thread. Puts the tap in the state `armedClicks` asks for, unless a swallowed press holds it. A
+    /// tap that stops forgets every press: whatever happens while it is off is not seen (`clicksGap`).
     private func syncMouseTap() {
         if presses.holdsSwallowedPress, mouseTap.isRunning { return }
         if armedClicks.wanted {
-            if !mouseTap.isRunning || mouseTap.watchesPressure != armedClicks.force {
-                // Without Accessibility there is no tap: every click goes on as usual.
-                _ = mouseTap.start(on: CFRunLoopGetCurrent(), pressure: armedClicks.force)
-            }
+            // Without Accessibility there is no tap: every click goes on as usual.
+            if !mouseTap.isRunning { _ = mouseTap.start(on: CFRunLoopGetCurrent()) }
         } else if mouseTap.isRunning {
             mouseTap.stop()
+            forgetPresses()
         }
+    }
+
+    /// Input thread. Events were missed (macOS disabled the tap: a slow callback, Secure Input): every press
+    /// known from before is forgotten at once, before anything else is handled, so no later drag or up is
+    /// matched to it. An up or a drag without a press goes on (ADR-0040).
+    func clicksGap() {
+        forgetPresses()
+        syncMouseTap()
+    }
+
+    private func forgetPresses() {
+        presses.forgetAll()
+        endWatchdog()
     }
 
     /// Input thread. Takes the tap away at once, a swallowed press or not: Quit (`Engine.stop`), when the input
@@ -338,8 +382,7 @@ final class TrackpadModule: TouchSourceModule {
             guard let self else { return }
             self.armedClicks = ClickArming()
             self.mouseTap.stop()
-            self.endWatchdog()
-            self.presses.expire { _ in false }
+            self.forgetPresses()
         }
     }
 
@@ -350,7 +393,7 @@ final class TrackpadModule: TouchSourceModule {
         case .down:
             return clickWentDown(event)
         case .dragged:
-            return presses.dragged(event.button)
+            return presses.dragged(event.button, x: event.x, y: event.y)
         case .up:
             let wasDrag = presses.movedLikeADrag(event.button, x: event.x, y: event.y)
             let press = presses.presses[event.button]
@@ -369,41 +412,51 @@ final class TrackpadModule: TouchSourceModule {
             }
             pressEnded()
             return swallow
-        case .pressure(let stage):
-            guard armedClicks.force, let force = presses.pressure(stage: stage) else { return false }
-            let device = presses.presses[.left]?.device
-            let ran: Bool
-            if let watcher {
-                let fired = context?.fireExplained(force) ?? Fired(accepted: false, outcome: .unexplained)
-                ran = fired.accepted
-                let verdict: TouchVerdict = fired.outcome == .noRule ? .unarmed(force, nil) : .handled(force, fired.outcome)
-                watcher.feed.post(watcher.diagnostics.click(verdict, device: device))
-            } else {
-                ran = context?.fire(force) ?? false
-            }
-            // A Force Click that ran its rule is not also the click at the up.
-            if ran { presses.forceClickRan() }
-            return false
         }
     }
 
+    /// Input thread. The trackpad's pressure stage, from the pressure tap on main. Fires the Force Click of the
+    /// press that is held, once; never swallows anything.
+    func pressureStage(_ stage: Int) {
+        guard armedClicks.force, let (button, force) = presses.pressure(stage: stage) else { return }
+        let device = presses.presses[button]?.device
+        let ran: Bool
+        if let watcher {
+            let fired = context?.fireExplained(force) ?? Fired(accepted: false, outcome: .unexplained)
+            ran = fired.accepted
+            let verdict: TouchVerdict = fired.outcome == .noRule ? .unarmed(force, nil) : .handled(force, fired.outcome)
+            watcher.feed.post(watcher.diagnostics.click(verdict, device: device))
+        } else {
+            ran = context?.fire(force) ?? false
+        }
+        // A Force Click that ran its rule is not also the click at the up.
+        if ran { presses.forceClickRan(button) }
+    }
+
     /// Input thread. A button went down: which fingers, which zone, what the engine decides. Fails open: when
-    /// the fingers are unknown, no rule is armed for them, or anything says no, the click goes on.
+    /// the fingers are unknown, the click may not be the trackpad's, no rule is armed for them, or anything
+    /// says no, the click goes on.
     private func clickWentDown(_ event: MouseEvent) -> Bool {
         var trigger: Trigger?
+        var device: Int?
         var decision = ClickDecision(plan: .pass, outcome: .unexplained)
+        let time = now()
         let reading = armedClicks.wanted
-            ? clickTouches.reading(at: now(), maxAge: inputSettings.clicks.frameMaxAge)
+            ? clickTouches.reading(at: time, maxAge: inputSettings.clicks.frameMaxAge)
             : .noFingerPressing
         switch reading {
         case .pressed(let touch):
+            // Another mouse clicked while fingers rest on the trackpad, or fingers landed with the click: not
+            // the trackpad's click, left alone.
+            guard ClickOrigin.isTrackpadClick(touch, at: time, signals: event.signals, settings: inputSettings.clicks) else { break }
+            device = touch.device?.id
             // Whatever comes of it, this touch clicked: no tap recognizer may take it as a tap.
             sessions.noteClick(device: touch.device?.id)
             if let precision = armedClicks.precision[touch.fingers], let context {
                 let click = touch.trigger(precision: precision, settings: inputSettings)
                 trigger = click
-                // Only a left or right click of the trackpad; the decision is the engine's, once, now.
-                decision = context.clickDown(click, isOverOwnWindow: event.isOverOwnWindow, explain: watcher != nil)
+                // The decision is the engine's, once, now.
+                decision = context.clickDown(click, windowNumber: event.windowNumber, explain: watcher != nil)
                 if let watcher {
                     let verdict: TouchVerdict?
                     switch (decision.plan, decision.outcome) {
@@ -421,7 +474,7 @@ final class TrackpadModule: TouchSourceModule {
             break
         }
         let swallow = presses.down(event.button, trigger: trigger, plan: decision.plan, x: event.x, y: event.y,
-                                   device: reading.touch?.device?.id)
+                                   device: device)
         startWatchdog()
         return swallow
     }

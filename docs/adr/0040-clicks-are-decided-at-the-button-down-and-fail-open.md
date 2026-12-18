@@ -22,16 +22,24 @@ the button when the module reads it (ADR-0039, `TouchFrame.pressed`).
 A mouse event tap (`MouseEventTap`, a session tap at the head, `defaultTap`) on the **input thread**, the
 thread that receives the touch frames (ADR-0006). On one thread the tap's callback reads what the newest
 frames showed without a lock and without waiting for anything; the frames are not delayed by the tap and
-the tap is not delayed by the frames. The tap sees the left and right buttons' downs, drags and ups, and
-the pressure events (NSEvent type 34) only while a Force Click rule is armed; never mouse moves, scrolls or
-other buttons. It is installed only while the trackpad module runs **and** a click or Force Click rule is
+the tap is not delayed by the frames. The tap sees the left and right buttons' downs, drags and ups; never
+mouse moves, scrolls, other buttons or pressure. Its callback reads only documented `CGEvent` fields (no
+AppKit on the input thread, CLAUDE.md rule 1).
+
+Pressure (Force Click) has a tap of its own (`PressureEventTap`): listen-only, at the tail, on the **main**
+run loop, where `NSEvent(cgEvent:).stage` may be used. It never swallows anything, so it needs no place at
+the head. It hands each change of stage to the input thread (`perform`). It exists only while the module runs
+and a Force Click rule is armed, and the click tap never restarts because of it. It is installed only while the trackpad module runs **and** a click or Force Click rule is
 armed: someone without click rules has no mouse tap at all. It needs Accessibility; without it
 `tapCreate` fails and every click goes on as usual. The trackpad module keeps `requiredPermissions` empty:
 its gestures work without Accessibility, only clicks need it.
 
-macOS turns off a tap whose callback is slow (or on user input such as Secure Input). The callback switches
-it back on; what passed meanwhile went on as usual (fail open), and a press whose up was missed is closed by
-the watchdog below.
+macOS turns off a tap whose callback is slow (or on user input such as Secure Input). Events pass meanwhile,
+so on either disable event the module **forgets every press at once**, before the tap is switched back on and
+before any later event (`ClickPresses.forgetAll`). Nothing seen after a gap is matched to a press from
+before it: an up or a drag without a known press always goes on. The same happens whenever the click tap is
+stopped (no click rule left and no swallowed press). Sleep needs nothing more: if the tap kept running, every
+down is seen and starts its button over; if macOS disabled it, that is a gap.
 
 ### Which fingers clicked
 
@@ -50,6 +58,20 @@ never the frame's own timestamp, which can be stale after an idle trackpad), how
 
 A Magic Mouse never counts (its surface is under the fingers all the time).
 
+**Is it the trackpad's click at all?** Clicks of every mouse reach the same tap, and the frames' button
+state is the global one, so a click of another mouse while fingers rest on the trackpad would look like a
+trackpad click. `ClickOrigin.isTrackpadClick` is the one place that decides; all of these must hold, or the
+click goes on and fires nothing:
+
+- the down event's `mouseEventSubtype` is 3 (`NX_SUBTYPE_MOUSE_TOUCH`, IOKit/hidsystem/IOLLEvent.h).
+  Measured on the owner's Mac mini (macOS 27.3) at a session tap: 3 for the trackpad's clicks, 0 for about
+  65 clicks of a Logitech mouse. The events could not be labelled per device, so "3 = trackpad" is very
+  likely, not proven. `mouseEventPressure` was 1.0 for every down of both and is not used;
+- the pressing fingers are on a trackpad (built-in or Magic Trackpad), not a Magic Mouse or an unknown device;
+- they were already pressing 20 ms before the button went down (fingers that land with a click do not
+  count). This also tells macOS's tap-to-click click from a physical click, whatever its subtype: its fingers
+  are lifting, not pressing.
+
 ### When a click is kept back: decided once, at the down
 
 The engine (`Engine.clickDown`, called by the module on the input thread, snapshots only) decides at the
@@ -64,10 +86,12 @@ button-down, never later, into a `ClickPlan`:
 A click is kept back only when **every** check says yes, in this order; anything else lets it through:
 not recording a trigger, not paused, not asleep, a rule matches in the front app (`RuleIndex.match`, the
 zone chain, excluded apps, app filters), the rule is approved (`ApprovalGate`), it asks to keep the click
-back and may (`Rule.suppressesNormalClick`, below), Dexterity is not the front app, and the window under the
-pointer is not Dexterity's own (`OwnWindowChecking`: the window number from the event, its owner pid from
-the window server, asked only at this point, so once per click that would be kept back; menus and the
-status item are windows of the app too). If the rule asks to keep the click back but cannot here (its own
+back and may (`Rule.suppressesNormalClick`, below), Dexterity is not the front app, no menu of Dexterity is open, and
+the window under the pointer (`mouseEventWindowUnderMousePointer`) is not one of Dexterity's own. The last two
+come from a snapshot (`OwnUISnapshot` in an `Atomic`) that main keeps current: the app's visible window
+numbers after each pass of its event loop (`NSApplication.didUpdateNotification`) and when a window closes,
+and the menus being tracked (`NSMenu.didBeginTracking` / `didEndTracking`). The callback only reads it and
+never asks the window server. If the rule asks to keep the click back but cannot here (its own
 window, Dexterity in front), it behaves as a rule that keeps the click: it fires at the up.
 
 ### Down and up always go together
@@ -84,8 +108,12 @@ always has its up passed, whatever happens between them:
   nothing there, and no button is left down. This is the one way a half press reaches an app.
 - **Every down starts its button over**: a press whose up was lost can never decide about a later one.
 - **Watchdog**: while a press is held, a timer on the input thread looks at the buttons every 0.5 s
-  (`CGEventSource.buttonState`, read-only); a press whose button is up lost its up and is closed, firing
-  nothing. It needs no event and no frame, and ends with the last press.
+  (`CGEventSource.buttonState`, read-only); a press whose button is found up on **two looks in a row** lost
+  its up and is closed, firing nothing (the button state changes a moment before the up event arrives, so one
+  look could close a press whose up is on its way). It needs no event and no frame, and ends with the last
+  press.
+- **A drag stays a drag**: once the pointer is farther than 6 points from the down, the press is a drag for
+  good, even if it comes back before the up.
 
 ### Fail open, every way
 
@@ -129,9 +157,12 @@ in some terminals). The pinned fingerprint encoding gets new atoms in the way #5
 
 ### Force Click
 
-The second pressure stage (`NSEvent.stage` 2, made from the tapped pressure event) of a left press of the
-trackpad that was let through fires `trackpadForceClick` once per press, with the fingers and zone of the
-press's down. It never swallows anything; a swallowed press belongs to its click rule and gets no Force
+The second pressure stage (`NSEvent.stage` 2, read on main) of the held press of the trackpad that was let
+through fires `trackpadForceClick` once per press, with the fingers and zone of the press's down. The press
+may be on either button: a two-finger click and a corner click arrive as the right button (macOS's secondary
+click). macOS itself gives a two-finger Force Click no meaning of its own (its secondary click happens at the
+down as usual); for Dexterity it is simply the 2-finger Force Click trigger, and when its rule runs the
+2-finger click rule does not also fire at the up. It never swallows anything; a swallowed press belongs to its click rule and gets no Force
 Click. A Force Click rule that ran means the click's rule does not also fire at the up. Pressure events are
 tapped only while a Force Click rule is armed.
 
@@ -166,10 +197,11 @@ zone, Force Click and "Instead of the normal click" under the trigger.
 ## Consequences
 
 - One new event tap, only for people with click rules, on the input thread; a slow callback would make macOS
-  disable it, so the callback does no I/O except the window-owner question, once per click that would be kept
-  back.
+  disable it, so the callback does no I/O and reads only snapshots. A second, listen-only tap on main only
+  for people with Force Click rules.
 - The thresholds (frame age 0.1 s, drag 6 pt, watchdog 0.5 s) are first guesses until recordings of clicks
-  exist (`Fixtures/touches/README.md`). Guesses not verified on hardware: that session taps receive pressure
-  events, that `NSEvent(cgEvent:)` gives the stage off the main thread, and that a click's frames show the
-  fingers as pressing within 0.1 s of the button-down.
+  exist (`Fixtures/touches/README.md`). Guesses not verified on hardware: that a listen-only session tap receives
+  pressure events (it may need Input Monitoring), that a right-button press also reports pressure stages,
+  that a click's frames show the fingers as pressing at least 20 ms before and within 0.1 s of the
+  button-down, and that subtype 3 holds for the built-in trackpad too.
 - Quit with a swallowed press outstanding lets its lone up reach the app.

@@ -16,13 +16,19 @@ public struct ClickSettings: Hashable, Sendable {
     /// press that moves farther is a drag (selecting text, moving a window): it stays a drag and fires nothing.
     public var dragDistance: Double
     /// While a press is held, how often the button state is looked at, so a press whose up was never seen
-    /// (the tap was off for a moment) does not stay open (`ClickPresses.expire`).
+    /// (the tap was off for a moment) does not stay open (`ClickPresses.expire`). A press is closed only when
+    /// two looks in a row find its button up: the button state changes a moment before the up event arrives.
     public var watchdogInterval: Double
+    /// How long the fingers must already have been pressing when the button goes down (seconds) for the click
+    /// to count as the trackpad's (`ClickOrigin`). Fingers that land together with a click elsewhere do not.
+    public var minPressLead: Double
 
-    public init(frameMaxAge: Double = 0.1, dragDistance: Double = 6, watchdogInterval: Double = 0.5) {
+    public init(frameMaxAge: Double = 0.1, dragDistance: Double = 6, watchdogInterval: Double = 0.5,
+                minPressLead: Double = 0.02) {
         self.frameMaxAge = frameMaxAge
         self.dragDistance = dragDistance
         self.watchdogInterval = watchdogInterval
+        self.minPressLead = minPressLead
     }
 }
 
@@ -69,12 +75,15 @@ public struct ClickTouch: Hashable, Sendable {
     /// Centre of the pressing fingers, normalized as the device reports it (0…1, y as reported).
     public var x: Double
     public var y: Double
+    /// When fingers began to press on this device without a break (the tracker's clock).
+    public var pressingSince: Double
 
-    public init(device: TouchDevice?, fingers: Int, x: Double, y: Double) {
+    public init(device: TouchDevice?, fingers: Int, x: Double, y: Double, pressingSince: Double = 0) {
         self.device = device
         self.fingers = fingers
         self.x = x
         self.y = y
+        self.pressingSince = pressingSince
     }
 
     /// The click trigger, its zone as precise as `precision` (the most precise zone a click rule with this
@@ -123,6 +132,8 @@ public final class ClickTouchTracker {
         var phaseUnknown: Bool
         /// The frame had fingers (pressing or not).
         var touching: Bool
+        /// When fingers began to press without a break (frames with at least one pressing finger).
+        var pressingSince: Double?
     }
 
     private var newest: [Int?: Newest] = [:]
@@ -155,8 +166,9 @@ public final class ClickTouchTracker {
             x /= Double(pressing)
             y /= Double(pressing)
         }
+        let since = pressing > 0 ? (newest[frame.device]?.pressingSince ?? now) : nil
         newest[frame.device] = Newest(device: device, receivedAt: now, pressing: pressing, x: x, y: y,
-                                      phaseUnknown: unknown, touching: true)
+                                      phaseUnknown: unknown, touching: true, pressingSince: since)
     }
 
     /// Devices that are gone take what they showed with them.
@@ -188,11 +200,52 @@ public final class ClickTouchTracker {
                 unsure = true
                 continue
             }
-            found = ClickTouch(device: state.device, fingers: state.pressing, x: state.x, y: state.y)
+            found = ClickTouch(device: state.device, fingers: state.pressing, x: state.x, y: state.y,
+                               pressingSince: state.pressingSince ?? state.receivedAt)
         }
         if unsure { return .unknown }
         if let found { return .pressed(found) }
         return .noFingerPressing
+    }
+}
+
+/// What the button-down event itself says about where the click came from (#56): its `mouseEventSubtype`, a
+/// documented field read by the mouse tap from the `CGEvent` (CoreGraphics, never AppKit). Used only by
+/// `ClickOrigin`.
+public struct MouseDownSignals: Hashable, Sendable {
+    public var subtype: Int64
+
+    public init(subtype: Int64) {
+        self.subtype = subtype
+    }
+
+    /// A click of the trackpad, as measured (`ClickOrigin.touchSubtype`).
+    public static let trackpad = MouseDownSignals(subtype: ClickOrigin.touchSubtype)
+}
+
+/// Whether a button-down is a click of the trackpad (ADR-0040), the one place this is decided. Clicks of every
+/// mouse arrive at the same tap, and the frames' button state is the global one, so a click of another mouse
+/// while fingers rest on the trackpad would look like a trackpad click. All of these must hold:
+///
+/// - the down event's `mouseEventSubtype` is 3 (`NX_SUBTYPE_MOUSE_TOUCH`, IOKit/hidsystem/IOLLEvent.h). Measured
+///   on the owner's Mac (macOS 27.3): 3 for the trackpad's clicks, 0 for every click of a Logitech mouse;
+///   `mouseEventPressure` was 1.0 for both, so it is not used. A down without the field (nil) is not the
+///   trackpad's;
+/// - the pressing fingers are on a device that clicks: a trackpad, not a Magic Mouse or an unknown device;
+/// - they were already pressing `minPressLead` before the button went down (a trackpad's button goes down
+///   only after the fingers press). This also tells macOS's tap-to-click click (whose subtype may be 3 too)
+///   from a physical click: its fingers are lifting, not pressing.
+///
+/// Anything else lets the click through and fires nothing.
+public enum ClickOrigin {
+    /// `NX_SUBTYPE_MOUSE_TOUCH`.
+    public static let touchSubtype: Int64 = 3
+
+    public static func isTrackpadClick(_ touch: ClickTouch, at now: Double, signals: MouseDownSignals?,
+                                       settings: ClickSettings) -> Bool {
+        guard let signals, signals.subtype == touchSubtype else { return false }
+        guard let kind = touch.device?.kind, kind == .magicTrackpad || kind == .builtInTrackpad else { return false }
+        return now - touch.pressingSince >= settings.minPressLead
     }
 }
 
@@ -234,6 +287,10 @@ public final class ClickPresses {
         public var forceClickRan = false
         /// The second pressure stage was reached during this press (fires the Force Click once).
         public var forceReached = false
+        /// The pointer went farther than `dragDistance` from the down at some point: a drag, whatever the up.
+        public var draggedAway = false
+        /// Watchdog looks in a row that found the button up.
+        public var upLooks = 0
     }
 
     public private(set) var presses: [ClickButton: Press] = [:]
@@ -259,26 +316,49 @@ public final class ClickPresses {
         return plan == .swallowed
     }
 
-    /// The pointer moved with the button down. Swallowed with a swallowed press, so the app never sees a drag
-    /// without its down.
-    public func dragged(_ button: ClickButton) -> Bool {
-        presses[button]?.plan == .swallowed
+    /// The pointer moved with the button down, to (x, y). Swallowed with a swallowed press, so the app never
+    /// sees a drag without its down; a drag with no press known goes on. Once the pointer is farther than
+    /// `dragDistance` from the down, the press is a drag for good, even if it comes back.
+    public func dragged(_ button: ClickButton, x: Double, y: Double) -> Bool {
+        guard var press = presses[button] else { return false }
+        if !press.draggedAway, distance(press, x, y) > settings.dragDistance {
+            press.draggedAway = true
+            presses[button] = press
+        }
+        return press.plan == .swallowed
+    }
+
+    /// Forgets every press at once (ADR-0040): the tap was off (macOS disabled it, Secure Input) or was
+    /// stopped, so downs and ups may have been missed. What comes next is never matched to a press from before
+    /// the gap: an up or a drag without a press goes on. Fails open.
+    public func forgetAll() {
+        presses.removeAll()
+    }
+
+    private func distance(_ press: Press, _ x: Double, _ y: Double) -> Double {
+        let dx = x - press.x, dy = y - press.y
+        return (dx * dx + dy * dy).squareRoot()
     }
 
     /// The trackpad's pressure stage changed (`stage` 2: a Force Click). Returns the Force Click trigger once
-    /// per press: only for a left press of the trackpad that was let through (a swallowed press belongs to its
-    /// click rule). Never swallows anything.
-    public func pressure(stage: Int) -> Trigger? {
-        guard stage >= 2, var press = presses[.left], !press.forceReached, press.plan != .swallowed,
-              case .trackpadClick(let fingers, let zone)? = press.trigger else { return nil }
-        press.forceReached = true
-        presses[.left] = press
-        return .trackpadForceClick(fingers: fingers, zone: zone)
+    /// per press, with the button of the press: the held press of the trackpad, left or right (a two-finger
+    /// click and a corner click arrive as the right button), that was let through (a swallowed press belongs
+    /// to its click rule). The left press first if both are held. Never swallows anything.
+    public func pressure(stage: Int) -> (button: ClickButton, trigger: Trigger)? {
+        guard stage >= 2 else { return nil }
+        for button in ClickButton.allCases {
+            guard var press = presses[button], !press.forceReached, press.plan != .swallowed,
+                  case .trackpadClick(let fingers, let zone)? = press.trigger else { continue }
+            press.forceReached = true
+            presses[button] = press
+            return (button, .trackpadForceClick(fingers: fingers, zone: zone))
+        }
+        return nil
     }
 
-    /// A rule took the Force Click of the left press: its click rule does not fire at the up as well.
-    public func forceClickRan() {
-        presses[.left]?.forceClickRan = true
+    /// A rule took the Force Click of this press: its click rule does not fire at the up as well.
+    public func forceClickRan(_ button: ClickButton) {
+        presses[button]?.forceClickRan = true
     }
 
     /// The button went up. Swallowed exactly when its down was; `fire` is the click trigger to fire now (a
@@ -292,25 +372,35 @@ public final class ClickPresses {
         case .pass:
             return (false, nil)
         case .passAndFireAtUp:
-            let dx = x - press.x, dy = y - press.y
-            let dragged = (dx * dx + dy * dy).squareRoot() > settings.dragDistance
+            let dragged = press.draggedAway || distance(press, x, y) > settings.dragDistance
             return (false, dragged || press.forceClickRan ? nil : press.trigger)
         }
     }
 
-    /// Whether the press of `button` that went on became a drag by now, for the touch visualizer.
+    /// Whether the press of `button` became a drag by now (moved away at any time, or is away now), for the
+    /// touch visualizer.
     public func movedLikeADrag(_ button: ClickButton, x: Double, y: Double) -> Bool {
         guard let press = presses[button] else { return false }
-        let dx = x - press.x, dy = y - press.y
-        return (dx * dx + dy * dy).squareRoot() > settings.dragDistance
+        return press.draggedAway || distance(press, x, y) > settings.dragDistance
     }
 
-    /// The watchdog (ADR-0040): presses whose button is up by now lost their up (the tap was off for a moment)
-    /// and are closed, firing nothing. Returns the buttons closed.
+    /// The watchdog (ADR-0040): a press whose button was found up on two looks in a row lost its up (the tap
+    /// was off for a moment) and is closed, firing nothing. One look is not enough: the button state changes a
+    /// moment before the up event reaches the tap. A look that finds the button down starts the count over.
+    /// Returns the buttons closed.
     @discardableResult
     public func expire(isDown: (ClickButton) -> Bool) -> [ClickButton] {
-        let lost = presses.keys.filter { !isDown($0) }.sorted { $0.rawValue < $1.rawValue }
-        for button in lost { presses[button] = nil }
+        var lost: [ClickButton] = []
+        for button in ClickButton.allCases {
+            guard var press = presses[button] else { continue }
+            press.upLooks = isDown(button) ? 0 : press.upLooks + 1
+            if press.upLooks >= 2 {
+                presses[button] = nil
+                lost.append(button)
+            } else {
+                presses[button] = press
+            }
+        }
         return lost
     }
 }
@@ -344,5 +434,25 @@ public enum ForceClickAvailability: String, Codable, Hashable, Sendable {
         case .turnedOff:
             return Loc.string("Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.", comment: "Warning in the rule editor for a Force Click rule. “Force Click and haptic feedback” is the name of the setting in System Settings → Trackpad: use the macOS name.")
         }
+    }
+}
+
+/// Dexterity's own windows and menus as main last saw them (#56, ADR-0040), for the mouse tap: a click is never
+/// kept back over one of them. Published by main into an `Atomic`; the input thread only reads it.
+public struct OwnUISnapshot: Hashable, Sendable {
+    /// Window numbers of Dexterity's visible windows (the Rules window, Settings, the status item, …).
+    public var windows: Set<Int>
+    /// Menus of Dexterity being tracked now (the status item's menu, a pop-up menu, a context menu).
+    public var menusOpen: Int
+
+    public init(windows: Set<Int> = [], menusOpen: Int = 0) {
+        self.windows = windows
+        self.menusOpen = max(0, menusOpen)
+    }
+
+    /// Whether a click on window `windowNumber` (0: unknown) is Dexterity's own: one of its menus is open, or
+    /// the window is one of its own.
+    public func covers(windowNumber: Int) -> Bool {
+        menusOpen > 0 || (windowNumber > 0 && windows.contains(windowNumber))
     }
 }

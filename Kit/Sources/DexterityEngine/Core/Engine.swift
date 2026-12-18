@@ -123,6 +123,9 @@ public final class Engine {
         guard !started else { return }
         started = true
         inputThread.startAndWait()
+        // Dexterity's own windows and menus, for clicks (#56): main publishes, the input thread reads.
+        let ownUI = self.ownUI
+        dependencies.ownUI.start { ownUI.set($0) }
         loadConfiguration()
         // Remaps a crash left on are cleared before the keyboard module applies the configured ones
         // (security audit D5). Queued, never waited for.
@@ -190,6 +193,7 @@ public final class Engine {
         modules.filter(\.isRunning).forEach { $0.stop() }
         // A click tap kept for a swallowed press's up goes now: the input thread is about to end (#56).
         trackpad?.releaseMouseTap()
+        dependencies.ownUI.stop()
         // On Quit the app exits right after this: give hidutil a moment to clear the remaps, or launchd
         // may kill it first (security audit F6). If it does, the marker stays and the next start clears.
         hidRemaps.waitUntilIdle(timeout: HIDRemapController.quitTimeout)
@@ -639,7 +643,7 @@ public final class Engine {
     /// front (excluded apps and app filters, `RuleIndex.match`), it is approved, it asks to keep the click back
     /// and may (`Rule.suppressesNormalClick`: the one-finger limit), Dexterity is not in front, and the pointer
     /// is not over one of Dexterity's own windows or menus. Then the rule runs here, at the down.
-    private func clickDown(_ trigger: Trigger, isOverOwnWindow: () -> Bool, explain: Bool) -> ClickDecision {
+    private func clickDown(_ trigger: Trigger, windowNumber: Int, explain: Bool) -> ClickDecision {
         if triggerRecording.state != .idle { return ClickDecision(plan: .pass, outcome: .unexplained) }  // never recorded
         if paused.value { return ClickDecision(plan: .pass, outcome: .paused) }
         if asleep.value { return ClickDecision(plan: .pass, outcome: .unexplained) }
@@ -652,7 +656,8 @@ public final class Engine {
         guard gate.value.allows(rule, fingerprint: fingerprint) else {
             return ClickDecision(plan: .pass, outcome: .waitsForApproval(rule: rule.name))
         }
-        guard rule.suppressesNormalClick, front == nil || front != ownBundleID, !isOverOwnWindow() else {
+        guard rule.suppressesNormalClick, front == nil || front != ownBundleID,
+              !ownUI.value.covers(windowNumber: windowNumber) else {
             // The click goes on; the rule fires at the up through `fire`, which checks everything again.
             return ClickDecision(plan: .passAndFireAtUp, outcome: .unexplained)
         }
@@ -670,6 +675,9 @@ public final class Engine {
 
     /// Dexterity's own bundle id: a click is never kept back while Dexterity is in front (#56).
     private let ownBundleID = Bundle.main.bundleIdentifier
+    /// Dexterity's own windows and open menus, published by main (`OwnUIWatching`), read by the input thread
+    /// at a click's down (#56).
+    let ownUI = Atomic(OwnUISnapshot())
 
     // MARK: - Touch visualizer (#54, ADR-0037)
 
@@ -1019,8 +1027,8 @@ public final class Engine {
                 }
             ),
             mayWaitForDoubleTap: { [weak self] trigger in self?.mayWaitForDoubleTap(trigger) ?? false },
-            clicks: ModuleContext.ClickHandler(down: { [weak self] trigger, ownWindow, explain in
-                self?.clickDown(trigger, isOverOwnWindow: ownWindow, explain: explain)
+            clicks: ModuleContext.ClickHandler(down: { [weak self] trigger, windowNumber, explain in
+                self?.clickDown(trigger, windowNumber: windowNumber, explain: explain)
                     ?? ClickDecision(plan: .pass, outcome: .unexplained)
             }),
             statusChanged: { [weak self] in

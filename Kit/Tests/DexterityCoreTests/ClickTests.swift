@@ -231,13 +231,49 @@ final class ClickTests: XCTestCase {
         XCTAssertEqual(corner.trigger(precision: .border, settings: inverted), .trackpadClick(fingers: 1, zone: .topRightCorner))
     }
 
+    // MARK: - Is it the trackpad's click?
+
+    private func touch(_ kind: TouchDevice.Kind = .magicTrackpad, since: Double = 9.9) -> ClickTouch {
+        ClickTouch(device: TouchDevice(id: 7, kind: kind), fingers: 3, x: 0.5, y: 0.5, pressingSince: since)
+    }
+
+    func testOnlyATouchSubtypeDownIsTheTrackpads() {
+        let settings = ClickSettings()
+        XCTAssertTrue(ClickOrigin.isTrackpadClick(touch(), at: 10, signals: .trackpad, settings: settings))
+        XCTAssertFalse(ClickOrigin.isTrackpadClick(touch(), at: 10, signals: MouseDownSignals(subtype: 0), settings: settings),
+                       "a mouse's click while fingers rest on the trackpad")
+        XCTAssertFalse(ClickOrigin.isTrackpadClick(touch(), at: 10, signals: nil, settings: settings))
+    }
+
+    func testOnlyATrackpadWhoseFingersPressedFirst() {
+        let settings = ClickSettings()
+        XCTAssertTrue(ClickOrigin.isTrackpadClick(touch(.builtInTrackpad), at: 10, signals: .trackpad, settings: settings))
+        XCTAssertFalse(ClickOrigin.isTrackpadClick(touch(.magicMouse), at: 10, signals: .trackpad, settings: settings))
+        XCTAssertFalse(ClickOrigin.isTrackpadClick(touch(.unknown), at: 10, signals: .trackpad, settings: settings))
+        XCTAssertFalse(ClickOrigin.isTrackpadClick(ClickTouch(device: nil, fingers: 3, x: 0.5, y: 0.5), at: 10,
+                                                   signals: .trackpad, settings: settings))
+        XCTAssertFalse(ClickOrigin.isTrackpadClick(touch(since: 9.99), at: 10, signals: .trackpad, settings: settings),
+                       "fingers that landed with the click")
+    }
+
+    func testTheTrackerKnowsSinceWhenFingersPress() {
+        let tracker = ClickTouchTracker()
+        tracker.observe(frame([(0.5, 0.5, .hovering)]), device: trackpad, at: 9)
+        tracker.observe(frame([(0.5, 0.5, .touching)]), device: trackpad, at: 10)
+        tracker.observe(frame([(0.5, 0.5, .touching), (0.6, 0.5, .touching)]), device: trackpad, at: 10.05)
+        XCTAssertEqual(tracker.reading(at: 10.06, maxAge: 0.1).touch?.pressingSince, 10)
+        tracker.observe(frame([(0.5, 0.5, .breaking)]), device: trackpad, at: 10.07)
+        tracker.observe(frame([(0.5, 0.5, .touching)]), device: trackpad, at: 10.08)
+        XCTAssertEqual(tracker.reading(at: 10.09, maxAge: 0.1).touch?.pressingSince, 10.08, "a break starts it over")
+    }
+
     // MARK: - Down and up go together
 
     func testASwallowedDownHasItsDragsAndUpSwallowed() {
         let presses = ClickPresses()
         XCTAssertTrue(presses.down(.left, trigger: .trackpadClick(fingers: 3), plan: .swallowed, x: 0, y: 0))
         XCTAssertTrue(presses.holdsSwallowedPress)
-        XCTAssertTrue(presses.dragged(.left))
+        XCTAssertTrue(presses.dragged(.left, x: 50, y: 50))
         let up = presses.up(.left, x: 100, y: 100)
         XCTAssertTrue(up.swallow)
         XCTAssertNil(up.fire, "the rule ran at the down")
@@ -247,7 +283,7 @@ final class ClickTests: XCTestCase {
     func testAPassedDownHasItsUpPassedAndFiresThere() {
         let presses = ClickPresses()
         XCTAssertFalse(presses.down(.left, trigger: .trackpadClick(fingers: 3), plan: .passAndFireAtUp, x: 10, y: 10))
-        XCTAssertFalse(presses.dragged(.left))
+        XCTAssertFalse(presses.dragged(.left, x: 11, y: 10))
         let up = presses.up(.left, x: 12, y: 13)
         XCTAssertFalse(up.swallow)
         XCTAssertEqual(up.fire, .trackpadClick(fingers: 3))
@@ -289,10 +325,53 @@ final class ClickTests: XCTestCase {
         presses.down(.left, trigger: .trackpadClick(fingers: 3), plan: .swallowed, x: 0, y: 0)
         presses.down(.right, trigger: nil, plan: .pass, x: 0, y: 0)
         XCTAssertEqual(presses.expire { _ in true }, [], "both still held")
-        XCTAssertEqual(presses.expire { $0 == .right }, [.left])
+        XCTAssertEqual(presses.expire { $0 == .right }, [], "one look is not enough: the up may be on its way")
+        XCTAssertEqual(presses.expire { $0 == .right }, [.left], "two looks in a row")
         XCTAssertFalse(presses.holdsSwallowedPress)
+        XCTAssertEqual(presses.expire { _ in false }, [])
         XCTAssertEqual(presses.expire { _ in false }, [.right])
         XCTAssertTrue(presses.isIdle)
+    }
+
+    func testAButtonFoundDownAgainStartsTheWatchdogCountOver() {
+        let presses = ClickPresses()
+        presses.down(.left, trigger: .trackpadClick(fingers: 3), plan: .swallowed, x: 0, y: 0)
+        XCTAssertEqual(presses.expire { _ in false }, [])
+        XCTAssertEqual(presses.expire { _ in true }, [])
+        XCTAssertEqual(presses.expire { _ in false }, [], "up, down, up: never two ups in a row")
+        XCTAssertTrue(presses.holdsSwallowedPress)
+    }
+
+    func testAReleaseJustBeforeALookKeepsItsUp() {
+        // The HID state says up a moment before the up event arrives: the up still finds its press.
+        let presses = ClickPresses()
+        presses.down(.left, trigger: .trackpadClick(fingers: 3), plan: .swallowed, x: 0, y: 0)
+        presses.expire { _ in false }
+        XCTAssertTrue(presses.up(.left, x: 0, y: 0).swallow)
+        let passed = ClickPresses()
+        passed.down(.left, trigger: .trackpadClick(fingers: 3), plan: .passAndFireAtUp, x: 0, y: 0)
+        passed.expire { _ in false }
+        XCTAssertEqual(passed.up(.left, x: 0, y: 0).fire, .trackpadClick(fingers: 3))
+    }
+
+    func testAGapForgetsEveryPressAndNothingLaterMatchesThem() {
+        let presses = ClickPresses()
+        presses.down(.left, trigger: .trackpadClick(fingers: 3), plan: .swallowed, x: 0, y: 0)
+        presses.down(.right, trigger: .trackpadClick(fingers: 2), plan: .passAndFireAtUp, x: 0, y: 0)
+        presses.forgetAll()
+        XCTAssertTrue(presses.isIdle)
+        XCTAssertFalse(presses.dragged(.left, x: 1, y: 1), "a drag without a known press goes on")
+        XCTAssertEqual(presses.up(.left, x: 0, y: 0).swallow, false, "an up without a known press goes on")
+        XCTAssertNil(presses.up(.right, x: 0, y: 0).fire, "and fires nothing")
+    }
+
+    func testADragAwayAndBackIsStillADrag() {
+        let presses = ClickPresses()
+        presses.down(.left, trigger: .trackpadClick(fingers: 3), plan: .passAndFireAtUp, x: 10, y: 10)
+        XCTAssertFalse(presses.dragged(.left, x: 110, y: 10))
+        XCTAssertFalse(presses.dragged(.left, x: 11, y: 10))
+        XCTAssertTrue(presses.movedLikeADrag(.left, x: 11, y: 10))
+        XCTAssertNil(presses.up(.left, x: 11, y: 10).fire, "released near the start after a drag: no rule")
     }
 
     // MARK: - Force Click
@@ -301,7 +380,7 @@ final class ClickTests: XCTestCase {
         let presses = ClickPresses()
         presses.down(.left, trigger: .trackpadClick(fingers: 1, zone: .topLeftCorner), plan: .pass, x: 0, y: 0)
         XCTAssertNil(presses.pressure(stage: 1))
-        XCTAssertEqual(presses.pressure(stage: 2), .trackpadForceClick(fingers: 1, zone: .topLeftCorner))
+        XCTAssertEqual(presses.pressure(stage: 2)?.trigger, .trackpadForceClick(fingers: 1, zone: .topLeftCorner))
         XCTAssertNil(presses.pressure(stage: 2), "once")
         XCTAssertNil(presses.pressure(stage: 1))
     }
@@ -310,7 +389,7 @@ final class ClickTests: XCTestCase {
         let presses = ClickPresses()
         presses.down(.left, trigger: .trackpadClick(fingers: 3), plan: .passAndFireAtUp, x: 0, y: 0)
         XCTAssertNotNil(presses.pressure(stage: 2))
-        presses.forceClickRan()
+        presses.forceClickRan(.left)
         XCTAssertNil(presses.up(.left, x: 0, y: 0).fire)
     }
 
@@ -321,8 +400,17 @@ final class ClickTests: XCTestCase {
         XCTAssertNil(presses.pressure(stage: 2))
         presses.down(.left, trigger: nil, plan: .pass, x: 0, y: 0)
         XCTAssertNil(presses.pressure(stage: 2), "not a click of the trackpad")
-        presses.down(.right, trigger: .trackpadClick(fingers: 2), plan: .pass, x: 0, y: 0)
-        XCTAssertNil(presses.pressure(stage: 2), "only the left button makes a Force Click")
+    }
+
+    func testATwoFingerForceClickOnTheRightButton() {
+        // macOS makes a two-finger click (and a corner click) a secondary click: the right button.
+        let presses = ClickPresses()
+        presses.down(.right, trigger: .trackpadClick(fingers: 2), plan: .passAndFireAtUp, x: 0, y: 0)
+        let force = presses.pressure(stage: 2)
+        XCTAssertEqual(force?.button, .right)
+        XCTAssertEqual(force?.trigger, .trackpadForceClick(fingers: 2))
+        presses.forceClickRan(.right)
+        XCTAssertNil(presses.up(.right, x: 0, y: 0).fire, "the Force Click ran: not also the click")
     }
 
     func testWhetherAForceClickCanHappen() {
@@ -364,6 +452,15 @@ final class ClickTests: XCTestCase {
         XCTAssertTrue(Trigger.trackpadForceClick(fingers: 2).isForceClick)
         XCTAssertEqual(Trigger.trackpadForceClick(fingers: 2).sourceModuleID, "trackpad")
         XCTAssertEqual(ActionKind.middleClick.makeDefault(), .middleClick)
+    }
+
+    func testOwnWindowsAndMenus() {
+        let ui = OwnUISnapshot(windows: [12, 40])
+        XCTAssertTrue(ui.covers(windowNumber: 12))
+        XCTAssertFalse(ui.covers(windowNumber: 13))
+        XCTAssertFalse(ui.covers(windowNumber: 0), "unknown window: not ours")
+        XCTAssertTrue(OwnUISnapshot(menusOpen: 1).covers(windowNumber: 0), "a menu of ours is open: every click")
+        XCTAssertEqual(OwnUISnapshot(menusOpen: -1).menusOpen, 0)
     }
 
     func testTitles() {

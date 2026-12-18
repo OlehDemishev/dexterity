@@ -1,13 +1,12 @@
 import AppKit
 import DexterityCore
 
-/// One mouse event as the click handling sees it (#56, ADR-0040). Made from a `CGEvent` by `MouseEventTap`;
-/// tests make them by hand, so no test posts or taps a real event.
+/// One mouse event as the click handling sees it (#56, ADR-0040). Made from a `CGEvent` by `MouseEventTap`
+/// from documented CoreGraphics fields only (no AppKit on the input thread); tests make them by hand, so no
+/// test posts or taps a real event.
 struct MouseEvent {
     enum Kind: Equatable {
         case down, dragged, up
-        /// The trackpad's pressure stage (NSEvent.stage): 1 a click, 2 a Force Click. Only while armed.
-        case pressure(stage: Int)
     }
 
     var kind: Kind
@@ -17,71 +16,60 @@ struct MouseEvent {
     var y: Double
     /// Posted by Dexterity itself (`syntheticEventMarker`): never looked at.
     var synthetic = false
-    /// Whether the window under the pointer is one of Dexterity's own (a window, the menu): asked only when a
-    /// click would be kept back, because it may ask the window server (`OwnWindowChecking`).
-    var isOverOwnWindow: () -> Bool = { false }
+    /// The window under the pointer (`mouseEventWindowUnderMousePointer`); 0 if not known.
+    var windowNumber = 0
+    /// What a down event says about its source (`ClickOrigin`); nil for other events and in tests that do not
+    /// care.
+    var signals: MouseDownSignals?
 }
 
-/// What `TrackpadModule` needs from a mouse tap. Tests pass a fake.
+/// What `TrackpadModule` needs from the click tap. Tests pass a fake. Everything is called on the input thread.
 protocol MouseTapping: AnyObject {
-    /// Return true to swallow the event. Called on the input thread; must be fast.
+    /// Return true to swallow the event. Must be fast.
     var onEvent: ((MouseEvent) -> Bool)? { get set }
+    /// macOS turned the tap off (too slow, Secure Input): events were missed. Called before the tap is
+    /// switched back on and before any later event.
+    var onGap: (() -> Void)? { get set }
     var isRunning: Bool { get }
-    /// Whether pressure events are tapped too (a Force Click rule is armed).
-    var watchesPressure: Bool { get }
     /// Call on the thread that owns `runLoop`. False if the tap could not be made (no Accessibility).
-    func start(on runLoop: CFRunLoop, pressure: Bool) -> Bool
+    func start(on runLoop: CFRunLoop) -> Bool
     func stop()
 }
 
-/// Tells whether a window belongs to this process (#56): a click there is never kept back.
-protocol OwnWindowChecking {
-    func isOwnWindow(_ windowNumber: Int) -> Bool
-}
-
-/// Asks the window server who owns the window. One call per click that would be kept back, never per event.
-struct WindowServerOwnWindows: OwnWindowChecking {
-    func isOwnWindow(_ windowNumber: Int) -> Bool {
-        guard windowNumber > 0 else { return false }
-        let ids = [CGWindowID(windowNumber)] as CFArray
-        guard let info = CGWindowListCreateDescriptionFromArray(ids) as? [[String: Any]],
-              let pid = info.first?[kCGWindowOwnerPID as String] as? Int else { return false }
-        return pid == Int(getpid())
-    }
+/// The pressure stages of the trackpad, for Force Click (#56). Main thread only. Tests pass a fake.
+protocol PressureTapping: AnyObject {
+    /// The new stage (1 a click, 2 a Force Click). Main thread.
+    var onStage: ((Int) -> Void)? { get set }
+    var isRunning: Bool { get }
+    /// False if the tap could not be made.
+    func start() -> Bool
+    func stop()
 }
 
 /// The mouse event tap of clicks (#56, ADR-0040). Like `KeyEventTap`: a session tap at the head, on the input
 /// thread's run loop (ADR-0006), so it shares the thread with the touch frames and reads what they showed
-/// without a lock. It sees the left and right buttons' downs, drags and ups, and the pressure events only while
-/// a Force Click rule is armed. Never mouse moves, scrolls or other buttons. Needs Accessibility; without it
-/// `tapCreate` returns nil and every click goes on as usual.
+/// without a lock. It sees the left and right buttons' downs, drags and ups; never mouse moves, scrolls, other
+/// buttons or pressure (`PressureEventTap`). Needs Accessibility; without it `tapCreate` returns nil and every
+/// click goes on as usual. Reads only documented `CGEvent` fields: no AppKit here.
 final class MouseEventTap: MouseTapping {
     var onEvent: ((MouseEvent) -> Bool)?
+    var onGap: (() -> Void)?
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private var runLoop: CFRunLoop?
-    private let ownWindows: OwnWindowChecking
-    private(set) var watchesPressure = false
 
     var isRunning: Bool { tap != nil }
 
-    init(ownWindows: OwnWindowChecking = WindowServerOwnWindows()) {
-        self.ownWindows = ownWindows
-    }
+    init() {}
 
-    /// NSEvent.EventType.pressure; CGEventType has no name for it.
-    static let pressureType: UInt32 = 34
-
-    func start(on runLoop: CFRunLoop, pressure: Bool) -> Bool {
-        if tap != nil, pressure == watchesPressure { return true }
-        stop()
+    func start(on runLoop: CFRunLoop) -> Bool {
+        if tap != nil { return true }
         var mask: CGEventMask = 0
         for type: CGEventType in [.leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp,
                                   .leftMouseDragged, .rightMouseDragged] {
             mask |= CGEventMask(1) << CGEventMask(type.rawValue)
         }
-        if pressure { mask |= CGEventMask(1) << CGEventMask(Self.pressureType) }
         let userInfo = Unmanaged.passUnretained(self).toOpaque()
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
@@ -100,7 +88,6 @@ final class MouseEventTap: MouseTapping {
         self.tap = tap
         self.source = source
         self.runLoop = runLoop
-        watchesPressure = pressure
         return true
     }
 
@@ -115,25 +102,24 @@ final class MouseEventTap: MouseTapping {
         tap = nil
         source = nil
         runLoop = nil
-        watchesPressure = false
     }
 
     fileprivate func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
-        // macOS turns off a tap whose callback is slow, or on user input such as Secure Input; switch it back
-        // on. Events that passed meanwhile went on as usual; a press whose up was missed is closed by the
-        // module's watchdog (ADR-0040).
+        // macOS turns off a tap whose callback is slow, or on user input such as Secure Input. Events passed
+        // meanwhile, so every press known from before is forgotten first (fail open), then the tap goes on.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            onGap?()
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return Unmanaged.passUnretained(event)
         }
-        guard let mouse = Self.mouseEvent(type: type, event: event, ownWindows: ownWindows) else {
+        guard let mouse = Self.mouseEvent(type: type, event: event) else {
             return Unmanaged.passUnretained(event)
         }
         return onEvent?(mouse) == true ? nil : Unmanaged.passUnretained(event)
     }
 
     /// The event as `MouseEvent`, or nil for one the clicks do not handle.
-    private static func mouseEvent(type: CGEventType, event: CGEvent, ownWindows: OwnWindowChecking) -> MouseEvent? {
+    private static func mouseEvent(type: CGEventType, event: CGEvent) -> MouseEvent? {
         let kind: MouseEvent.Kind
         let button: ClickButton
         switch type {
@@ -143,16 +129,16 @@ final class MouseEventTap: MouseTapping {
         case .rightMouseDown: (kind, button) = (.down, .right)
         case .rightMouseUp: (kind, button) = (.up, .right)
         case .rightMouseDragged: (kind, button) = (.dragged, .right)
-        default:
-            guard type.rawValue == pressureType, let stage = NSEvent(cgEvent: event)?.stage else { return nil }
-            (kind, button) = (.pressure(stage: stage), .left)
+        default: return nil
         }
         let location = event.location
-        let window = Int(event.getIntegerValueField(.mouseEventWindowUnderMousePointer))
         return MouseEvent(
             kind: kind, button: button, x: Double(location.x), y: Double(location.y),
             synthetic: event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker,
-            isOverOwnWindow: { ownWindows.isOwnWindow(window) }
+            windowNumber: Int(event.getIntegerValueField(.mouseEventWindowUnderMousePointer)),
+            signals: kind == .down
+                ? MouseDownSignals(subtype: event.getIntegerValueField(.mouseEventSubtype))
+                : nil
         )
     }
 }
@@ -166,6 +152,151 @@ private func mouseTapCallback(
     guard let userInfo else { return Unmanaged.passUnretained(event) }
     let tap = Unmanaged<MouseEventTap>.fromOpaque(userInfo).takeUnretainedValue()
     return tap.handle(type: type, event: event)
+}
+
+/// The pressure events of the trackpad (#56, ADR-0040): a listen-only tap on the **main** run loop, so the
+/// stage can be read with AppKit (`NSEvent.stage`), which is only allowed there. It never swallows anything
+/// (a Force Click never does), so it needs no place at the head. It exists only while a Force Click rule is
+/// armed and the trackpad module runs. The stage goes to the input thread through `onStage`.
+final class PressureEventTap: PressureTapping {
+    var onStage: ((Int) -> Void)?
+
+    private var tap: CFMachPort?
+    private var source: CFRunLoopSource?
+    private var lastStage = 0
+
+    var isRunning: Bool { tap != nil }
+
+    /// NSEvent.EventType.pressure; CGEventType has no name for it.
+    static let pressureType: UInt32 = 34
+
+    init() {}
+
+    func start() -> Bool {
+        dispatchPrecondition(condition: .onQueue(.main))
+        if tap != nil { return true }
+        let userInfo = Unmanaged.passUnretained(self).toOpaque()
+        guard let tap = CGEvent.tapCreate(
+            tap: .cgSessionEventTap,
+            place: .tailAppendEventTap,
+            options: .listenOnly,
+            eventsOfInterest: CGEventMask(1) << CGEventMask(Self.pressureType),
+            callback: pressureTapCallback,
+            userInfo: userInfo
+        ) else {
+            dexLog("Dexterity: could not create the pressure tap (Force Click)")
+            return false
+        }
+        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        CGEvent.tapEnable(tap: tap, enable: true)
+        self.tap = tap
+        self.source = source
+        lastStage = 0
+        return true
+    }
+
+    func stop() {
+        dispatchPrecondition(condition: .onQueue(.main))
+        if let tap {
+            CGEvent.tapEnable(tap: tap, enable: false)
+            CFMachPortInvalidate(tap)
+        }
+        if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }
+        tap = nil
+        source = nil
+    }
+
+    fileprivate func handle(type: CGEventType, event: CGEvent) {
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            return
+        }
+        // Main thread: AppKit is allowed here. Only changes of stage are passed on.
+        guard type.rawValue == Self.pressureType, let stage = NSEvent(cgEvent: event)?.stage, stage != lastStage else { return }
+        lastStage = stage
+        onStage?(stage)
+    }
+}
+
+private func pressureTapCallback(
+    proxy: CGEventTapProxy,
+    type: CGEventType,
+    event: CGEvent,
+    userInfo: UnsafeMutableRawPointer?
+) -> Unmanaged<CGEvent>? {
+    if let userInfo {
+        Unmanaged<PressureEventTap>.fromOpaque(userInfo).takeUnretainedValue().handle(type: type, event: event)
+    }
+    return Unmanaged.passUnretained(event)
+}
+
+/// Dexterity's own windows and menus, kept current on main from window and menu notifications (#56). The
+/// mouse tap reads the snapshot; it never asks the window server.
+protocol OwnUIWatching: AnyObject {
+    /// Main thread. `publish` gets every new snapshot, on main.
+    func start(publish: @escaping (OwnUISnapshot) -> Void)
+    func stop()
+}
+
+/// Publishes nothing: the default outside `EngineDependencies.live`.
+final class NoOwnUI: OwnUIWatching {
+    func start(publish: @escaping (OwnUISnapshot) -> Void) {}
+    func stop() {}
+}
+
+/// The live watcher: the app's visible windows after every pass of the event loop
+/// (`NSApplication.didUpdateNotification`, sent only when the app handled something, so an idle menu bar app
+/// costs nothing) and when a window closes, and the menus being tracked (`NSMenu.didBeginTracking` /
+/// `didEndTracking`). Publishes only changes.
+final class OwnUIMonitor: OwnUIWatching {
+    private var observers: [NSObjectProtocol] = []
+    private var snapshot = OwnUISnapshot()
+    private var publish: ((OwnUISnapshot) -> Void)?
+
+    func start(publish: @escaping (OwnUISnapshot) -> Void) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        stop()
+        self.publish = publish
+        let center = NotificationCenter.default
+        let refresh: (Notification) -> Void = { [weak self] _ in self?.refreshWindows() }
+        observers = [
+            center.addObserver(forName: NSApplication.didUpdateNotification, object: nil, queue: .main, using: refresh),
+            center.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { [weak self] note in
+                self?.refreshWindows(closing: (note.object as? NSWindow)?.windowNumber)
+            },
+            center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.menus(+1)
+            },
+            center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.menus(-1)
+            },
+        ]
+        refreshWindows()
+    }
+
+    func stop() {
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
+        publish = nil
+        snapshot = OwnUISnapshot()
+    }
+
+    private func refreshWindows(closing: Int? = nil) {
+        var windows = Set(NSApp.windows.filter { $0.isVisible }.map(\.windowNumber))
+        if let closing { windows.remove(closing) }
+        update(OwnUISnapshot(windows: windows, menusOpen: snapshot.menusOpen))
+    }
+
+    private func menus(_ change: Int) {
+        update(OwnUISnapshot(windows: snapshot.windows, menusOpen: snapshot.menusOpen + change))
+    }
+
+    private func update(_ next: OwnUISnapshot) {
+        guard next != snapshot else { return }
+        snapshot = next
+        publish?(next)
+    }
 }
 
 /// Posts a middle click at the pointer (#56): button 2 down and up, marked as Dexterity's own. Behind a
