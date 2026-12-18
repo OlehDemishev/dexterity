@@ -6,7 +6,8 @@ Status: Proposed, 2026-12-18 (#60). Extends ADR-0036; changes nothing it decided
 
 #60 (part H of `docs/plan/step-2.md`) asks for gestures that act while they go on (began, changed, ended), an
 ADR first on how rules describe them, and three first uses: volume, display brightness and switching between
-windows.
+windows. The owner decided (2026-12-18) that the variants this ADR first weighed against each other are all offered,
+as choices in the settings, with the recommended one as the default.
 
 One such gesture exists: the edge slide (ADR-0036). Its machinery is general already:
 `ContinuousGestureRecognizer` (`progress` in units of a whole range), `RecognizerState.began`,
@@ -104,7 +105,7 @@ the table in `Gestures/SystemGestures.swift`, confirmed on the owner's Mac mini:
 - **Continuous is a property of the trigger** (`Trigger.isContinuous`, as ADR-0036). The arbiter arms by trigger
   and `RuleIndex` matches by trigger; only the trigger can say, before anything fires, that a touch will be
   followed.
-- **Continuous actions**: `adjustLevel` (as today) and one new, `{"switchWindows":{}}`. `Action.isContinuous` is
+- **Continuous actions**: `adjustLevel` (as today) and one new, `{"switchWindows":{"style":"windows","pick":"lift"}}`. `Action.isContinuous` is
   true for both. Any continuous trigger may carry either.
 - **`Rule.isWellFormed`** keeps its definition word for word: a continuous trigger with exactly one continuous
   action, or a discrete trigger with no continuous action. `followedLevel` becomes `followedTarget`
@@ -137,11 +138,27 @@ pointer queue for every slide (no frame for 0.5 s, longer than 60 s) and renews 
 a finger landed, a device gone (`close`), `reset`, a reconfiguration, time going backwards. A level ignores the
 reason (it was applied as it went). Engine-side ends (`endAll`) are always interruptions.
 
-### Switching windows
+### What can be chosen
 
-**Dexterity's own switcher, no key held.** At `began` a list of windows is made, shown in a panel of Dexterity's
+Every variant is offered; nothing is fixed to one hand's habits. Where a choice belongs to a rule, it is in the
+rule, so two rules may differ; a key missing in a file means the default.
+
+| Choice | Where | Values (default first) |
+| --- | --- | --- |
+| Gesture | the rule's trigger | any held form of the table above: slides, turns, spreads, edge slides, with every finger count |
+| What it changes | the rule's action | volume, brightness, switch windows |
+| How to switch | the action, `style` | `windows`: Dexterity's own list of windows; `apps`: macOS's app switcher (Command-Tab) |
+| How it ends | the action, `pick` | `lift`: lifting picks, sliding back to the start cancels; `rest`: the selection is picked only if the fingers rest on it for 0.3 s before they lift, any other lift cancels |
+
+No trigger is refused because macOS uses the same fingers: it is offered with the warning that names macOS's
+setting. Ready-made rules, all off: volume with a 3-finger turn, switch windows with a 5-finger slide left and
+right. Escape cancels in both styles while the list is open.
+
+### Switching windows: Dexterity's own list (`style: windows`, the default)
+
+**No key held.** At `began` a list of windows is made, shown in a panel of Dexterity's
 (app icon and window title, laid out along the gesture's axis so the selection moves the way the fingers move),
-the steps move the selection, and only a lift picks: the chosen window is raised and its app activated. Every
+the steps move the selection, and only a lift picks (as `pick` says): the chosen window is raised and its app activated. Every
 other end cancels: the panel closes and nothing changes.
 
 - **The list.** Windows of regular apps on the current Space, front to back, not minimized, not hidden, not
@@ -157,15 +174,35 @@ other end cancels: the panel closes and nothing changes.
 - **Commit** happens on main, after `.lifted`, only if that slide is still the newest and was not ended by
   `endAll` meanwhile, and only if the list was ready within 1 s of the lift (otherwise cancel: a late switch the
   user no longer expects is worse than none). A window that vanished meanwhile is skipped: nothing happens.
-- **Every way it ends**, and what happens: lift → pick; finger landed, device gone, reset, reconfiguration, time
+- **Every way it ends**, and what happens: lift → pick, or cancel as `pick` says; finger landed, device gone, reset, reconfiguration, time
   backwards → cancel; Pause, rules reloaded or changed, module stopped, system / display sleep, a switch to another
   user, Quit (`Engine.stop`), watchdog (no frame 0.5 s, 60 s) → cancel (all go through `endAll`, as for levels
-  today); a crash → the panel dies with the process. Nothing is pressed or held at any time, so there is nothing to
-  release and no watchdog beyond the slider's is needed.
+  today); a crash → the panel dies with the process. In this style nothing is pressed or held at any time, so there is
+  nothing to release and no watchdog beyond the slider's is needed.
 - **Secure Input** does not touch it (no key events). Accessibility missing: the slide begins, the panel says
   "Dexterity needs the Accessibility permission to switch windows." and nothing is picked.
-- **Approval** (ADR-0034): none. It runs no code and presses no keys; it does what the user picks on screen, like
+- **Approval** (ADR-0034): none, in either style. It runs no code; the only keys it presses are the fixed ones of the
+  app switcher, never any from the file. It does what the user picks on screen, like
   `snapWindow`. Saving such a rule is `modify` risk (ADR-0016).
+
+### Switching apps: macOS's Command-Tab (`style: apps`)
+
+Command goes down at `began` with a first Tab, each step is a Tab (Shift-Tab back), and the end lets go of Command,
+which is what picks. It switches apps, not windows. The editor says so beside the choice, and that a crash at the
+wrong moment can leave Command down until it is pressed again. A held key is of the failure class of the held
+pointer (ADR-0036), so:
+
+- **One owner of the key.** Only the slider holds and releases it, through `KeySender` with the synthetic marker.
+  Every end of the list above releases it. An end that cancels presses Escape first, so that macOS picks nothing.
+- **A watchdog of its own**, on a timer that needs no frame and no main thread: no frame for 0.5 s, or 60 s in all,
+  releases the key. The release is posted even if the slide's state says it was released already.
+- **After a crash.** A marker file is written before Command goes down and removed after it is up, as for hidutil
+  remaps; a start that finds it posts Command up. Until then the key may stay down.
+- **Never begun** while the user holds a modifier, or with Secure Input on: nothing is pressed, the panel says why.
+- **The user's own keys.** While Command is held, a key the user types would be a shortcut (Command-Q). The keyboard
+  tap lets go of Command before it passes such a key on; nothing about the key is stored or logged (ADR-0015).
+- **It ships only if measured safe** on a Mac: whether macOS's switcher answers synthetic keys, and what it does with
+  Command after the process is killed. If it does not work, this style is left out and the owner is told why.
 
 ### Volume and brightness
 
@@ -178,7 +215,7 @@ held. In the brightness-keys mode a key is still pressed only while the slide go
 No continuous action needs an approval, so no continuous rule does; the gate is still asked once at the start, as
 for every rule (a later action that needs one is covered without change). New atoms only, after the existing ones
 in the pinned v1 encoding (`RuleApproval.swift`, `CanonicalWriter`): `trackpadSlide` + fingers + axis,
-`trackpadTurn` + fingers, `trackpadSpread` + fingers, `switchWindows`. Every existing rule's encoding is unchanged
+`trackpadTurn` + fingers, `trackpadSpread` + fingers, `switchWindows` + style + pick. Every existing rule's encoding is unchanged
 (tested, as for #55–#59).
 
 ### Lifecycle and the input thread
@@ -208,14 +245,8 @@ does per frame what it does today: arithmetic under the slider's lock.
 
 ## Considered and not chosen
 
-- **Synthetic Command-Tab** (hold Command, Tab per step, Shift-Tab back, release Command at the end). It switches
-  apps, not windows, and it holds a key. Every end would have to post the key up: lift, a finger landed, device
-  gone, Pause, reload, module stopped, sleep, Quit, and a watchdog on its own timer. That still leaves a crash or a
-  kill: whether macOS releases a modifier whose synthetic up never came, when the posting process dies, is not
-  known, to be measured; a pointer hold expires by itself (ADR-0036), a held key may not. While it is held every key
-  the user types is a Command shortcut (Command-Q, Command-W, Command-Delete in Finder). Also not known: whether
-  macOS's switcher answers synthetic Tabs with a synthetic Command, and what Secure Input does to them. Kept as an
-  owner question; if chosen, it needs its own ADR.
+- **Synthetic Command-Tab as the only way, or not at all**: the first draft refused it for the held key. It is now a
+  choice, not the default, with the protections above.
 - **Command-` (windows of the front app)**: no list on screen, one app only, the same held key.
 - **Mission Control / App Exposé, then arrow keys**: animations, focus rules of macOS, and still keys.
 - **"continuous": true on the discrete triggers** (`{"trackpadSwipe":{…,"continuous":true}}`): a swipe has a
@@ -241,8 +272,7 @@ does per frame what it does today: arithmetic under the slider's lock.
 ## Left out of #60
 
 Per-rule sensitivity and direction; continuous gestures of a Magic Mouse; scrolling or zooming as an action; a
-switcher across Spaces, minimized windows, thumbnails; app switching (Command-Tab); a ready-made rule (owner
-question 4); haptic feedback per step (#62).
+switcher across Spaces, minimized windows, thumbnails; haptic feedback per step (#62).
 
 ## Implementation steps (one PR each)
 
@@ -253,9 +283,11 @@ question 4); haptic feedback per step (#62).
    scroll, tap or rest begins one.
 2. **Turn + levels.** `trackpadTurn` on `RotateRecognizer`'s measurement; the same replays against rotations and
    scrolls.
-3. **Switch windows.** `switchWindows`, the window list (behind a protocol, faked in tests), the panel, commit and
+3. **Switch windows.** `switchWindows` with both values of `pick`, the window list (behind a protocol, faked in tests), the panel, commit and
    cancel, every end tested.
-4. **Spread + levels.** `trackpadSpread` on `PinchRecognizer`'s measurement.
+4. **Switch apps** (`style: apps`): measured first, then the held key with every end, the watchdog, the marker and the
+   start-up release tested.
+5. **Spread + levels.** `trackpadSpread` on `PinchRecognizer`'s measurement.
 
 **To measure on hardware** (Magic Trackpad and the built-in one): how far 3-, 4- and 5-finger slides travel and
 how long the fingers take to leave at the end; whether a five-finger slide starts macOS's four-finger swipes;
@@ -267,17 +299,8 @@ chosen window comes to the front from a menu bar app.
 turns both ways with 2 and 3 fingers as on a knob, including re-gripping; spreads in and out with 3 fingers;
 scrolls along an arc and pinches that drift, as negatives.
 
-## Open questions for the owner
+## Decided by the owner (2026-12-18)
 
-1. **Window switching: Dexterity's own list (recommended) or macOS's Command-Tab?** Own list: switches windows,
-   nothing can get stuck. Command-Tab: looks like macOS, switches apps, and a crash at the wrong moment could leave
-   the Command key down until it is pressed again.
-2. **Which use first?** Recommended: volume and brightness on the slide (step 1), then the turn, then switching
-   windows.
-3. **Which gesture should switch windows on your Mac?** Your three- and four-finger swipes are macOS's (spaces,
-   Mission Control). Recommended: try a five-finger horizontal slide first; if it does not feel right, a
-   three-finger horizontal slide with macOS's three-finger swipe turned off.
-4. **Ready-made rules, off, like the edge slides?** Recommended: one, "Adjust volume with a 3-finger turn"
-   (free of macOS gestures); none for windows until the gesture is settled.
-5. **Lifting picks the window.** To cancel, slide back to the start. Recommended as written; say if you want
-   a separate way to cancel.
+- All variants are offered in the settings (above), not one chosen for everyone.
+- Default for switching: Dexterity's own list of windows; on his Mac with a five-finger slide left and right.
+- Order of work, not objected to: levels on the slide, then the turn, then switching.
