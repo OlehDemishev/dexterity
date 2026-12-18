@@ -329,6 +329,88 @@
         }
       }
     },
+    "%1$@: ended when the finger lifted, at %2$lld %% of the full range." : {
+      "comment" : "Touch Visualizer: an edge slide (one finger) ended in the normal way, when the finger lifted. %1$@ is its name; %2$lld is how far the finger had moved, in percent of the distance that changes a level from 0 to 100 %. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: beendet, als der Finger abgehoben wurde, bei %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : terminé au relèvement du doigt, à %2$lld %% de la plage complète."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: завершено, коли палець підняли, на %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: zakończono po uniesieniu palca, przy %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: terminó al levantar el dedo, en el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: завершено, когда палец подняли, на %2$lld %% полного диапазона."
+          }
+        }
+      }
+    },
+    "%1$@: lifted, so the selected window was switched to (unless the rule waits for the finger to rest first), at %2$lld %% of the full range." : {
+      "comment" : "Touch Visualizer: an edge slide (one finger) that switches windows ended in the normal way, when the finger lifted: the window selected at that moment comes to the front, if it is not the front one already. A rule can ask that the finger rests on a window first; then lifting while still moving cancels. %1$@ is its name; %2$lld is how far the finger had moved, in percent of the whole range. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Finger abgehoben, also wurde zum gewählten Fenster gewechselt (außer die Regel verlangt zuerst eine kurze Ruhepause des Fingers), bei %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : doigt relevé, donc la fenêtre sélectionnée est passée au premier plan (sauf si la règle attend d’abord que le doigt s’arrête), à %2$lld %% de la plage complète."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: палець підняли, тож на вибране вікно перемкнулися (якщо правило не чекає спершу, щоб палець зупинився), на %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: uniesiono palec, więc przełączono na wybrane okno (chyba że reguła czeka najpierw, aż palec się zatrzyma), przy %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: se levantó el dedo, así que se cambió a la ventana seleccionada (salvo que la regla espere antes a que el dedo se detenga), en el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: палец подняли, поэтому переключились на выбранное окно (если правило не ждёт сначала, чтобы палец остановился), на %2$lld %% полного диапазона."
+          }
+        }
+      }
+    },
     "%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range." : {
       "comment" : "Touch Visualizer: a slide that switches windows ended in the normal way, when a finger lifted: the window selected at that moment comes to the front, if it is not the front one already. A rule can ask that the fingers rest on a window first; then lifting while still moving cancels. %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the whole range. Write the percent sign as %% as in the English text.",
       "localizations" : {
@@ -571,6 +653,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: сработало правило «%2$@»."
+          }
+        }
+      }
+    },
+    "%1$@: the selection of the window list follows the finger, %2$lld %% of the full range so far." : {
+      "comment" : "Touch Visualizer: an edge slide (one finger) that switches windows is under way: a list of the open windows is on screen and the selection moves with the finger. %1$@ is its name; %2$lld is how far the finger has moved, in percent of the distance of the whole range (eight windows). Negative means the other way. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Die Auswahl in der Fensterliste folgt dem Finger, bisher %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : la sélection dans la liste des fenêtres suit le doigt, %2$lld %% de la plage complète pour l’instant."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: вибір у списку вікон іде за пальцем, поки що %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: zaznaczenie na liście okien podąża za palcem, dotąd %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: la selección de la lista de ventanas sigue al dedo, por ahora el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: выбор в списке окон следует за пальцем, пока %2$lld %% полного диапазона."
           }
         }
       }

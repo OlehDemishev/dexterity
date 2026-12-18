@@ -20,10 +20,14 @@
 	<string>%1$@ : %2$lld %% de la plage complète pour l’instant.</string>
 	<key>%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.</key>
 	<string>%1$@ : annulé (un doigt s’est posé ou le geste a été arrêté), aucune fenêtre n’a été changée, à %2$lld %% de la plage complète.</string>
+	<key>%1$@: ended when the finger lifted, at %2$lld %% of the full range.</key>
+	<string>%1$@ : terminé au relèvement du doigt, à %2$lld %% de la plage complète.</string>
 	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
 	<string>%1$@ : terminé au relèvement des doigts, à %2$lld %% de la plage complète.</string>
 	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
 	<string>%1$@ : interrompu (un doigt s’est posé ou le geste a été arrêté), à %2$lld %% de la plage complète.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the finger to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@ : doigt relevé, donc la fenêtre sélectionnée est passée au premier plan (sauf si la règle attend d’abord que le doigt s’arrête), à %2$lld %% de la plage complète.</string>
 	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
 	<string>%1$@ : doigts relevés, donc la fenêtre sélectionnée est passée au premier plan (sauf si la règle attend d’abord que les doigts s’arrêtent), à %2$lld %% de la plage complète.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
@@ -36,6 +40,8 @@
 	<string>%1$@ : la règle « %2$@ » s’est exécutée au lieu du clic normal.</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@ : la règle « %2$@ » s’est exécutée.</string>
+	<key>%1$@: the selection of the window list follows the finger, %2$lld %% of the full range so far.</key>
+	<string>%1$@ : la sélection dans la liste des fenêtres suit le doigt, %2$lld %% de la plage complète pour l’instant.</string>
 	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
 	<string>%1$@ : la sélection dans la liste des fenêtres suit les doigts, %2$lld %% de la plage complète pour l’instant.</string>
 	<key>%@ copy</key>

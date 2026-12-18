@@ -123,8 +123,11 @@ public enum RuleWarnings {
         let others: Set<Trigger>
         switch trigger {
         case .trackpadSlide(let fingers, let axis):
+            // Only the finger counts the arbiter arms (3-5): a hand-edited rule with another count never runs.
+            guard (3...5).contains(fingers) else { return [] }
             others = Set(axis.directions.map { .trackpadSwipe(fingers: fingers, direction: $0) })
         case .trackpadSwipe(let fingers, let direction):
+            guard (3...5).contains(fingers) else { return [] }
             others = Set(SlideAxis.allCases.filter { $0.directions.contains(direction) }
                 .map { .trackpadSlide(fingers: fingers, axis: $0) })
         default:
@@ -143,8 +146,11 @@ public enum RuleWarnings {
         let others: Set<Trigger>
         switch trigger {
         case .trackpadTurn(let fingers):
+            // Turns are armed with 2-5 fingers only.
+            guard (2...5).contains(fingers) else { return [] }
             others = Set(RotateDirection.allCases.map { .trackpadRotate(fingers: fingers, direction: $0) })
         case .trackpadRotate(let fingers, _):
+            guard (2...5).contains(fingers) else { return [] }
             others = [.trackpadTurn(fingers: fingers)]
         default:
             return []
