@@ -18,7 +18,9 @@ extension Action {
         case .openURL:
             return executesCode
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel:
+             .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows:
+            // A window switch runs no code and presses no key of the file's: it does what the user picks on screen
+            // (ADR-0044).
             return false
         }
     }
@@ -182,6 +184,7 @@ private struct CanonicalWriter {
         case .delay(let seconds): atom("delay"); number(seconds)
         case .adjustLevel(let level): atom("adjustLevel"); atom(level.rawValue)
         case .middleClick: atom("middleClick")
+        case .switchWindows(let style, let pick): atom("switchWindows"); atom(style.rawValue); atom(pick.rawValue)
         }
     }
 }

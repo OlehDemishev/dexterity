@@ -4821,6 +4821,47 @@
         }
       }
     },
+    "How it ends" : {
+      "comment" : "Accessibility label of the choice, in the Switch windows action of a rule, of what ends the switching: lifting the fingers or resting on a window. The two choices are written in full next to it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie es endet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment cela se termine"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як це завершується"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak się kończy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo termina"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чем заканчивается"
+          }
+        }
+      }
+    },
     "In" : {
       "comment" : "Section heading in the rule editor: the apps. Part of “When … In … Do …”.",
       "localizations" : {

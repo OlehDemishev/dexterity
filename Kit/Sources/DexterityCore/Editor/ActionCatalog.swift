@@ -21,6 +21,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case runAppleScript
     case adjustLevel
     case middleClick
+    case switchWindows
 
     /// What the editor shows inline to edit the action.
     public enum Parameter: Hashable, Sendable {
@@ -36,6 +37,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case seconds
         /// Brightness or volume (`SystemLevel`).
         case level
+        /// How a window switch ends (`WindowSwitchPick`).
+        case windowPick
     }
 
     public enum Category: String, CaseIterable, Sendable {
@@ -72,6 +75,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .runShell: return Loc.string("Run shell command", comment: "Action: run a command in the shell (zsh).")
         case .runAppleScript: return Loc.string("Run AppleScript", comment: "Action: run an AppleScript. “AppleScript” is a name.")
         case .adjustLevel: return Loc.string("Adjust level", comment: "Action: the display brightness or the volume follows a finger sliding along an edge of the trackpad. The level is chosen next to it.")
+        case .switchWindows: return Loc.string("Switch windows", comment: "Action: a list of the open windows follows the fingers and the one chosen comes to the front. Use the macOS word for windows. Also the action's title in rules.")
         case .middleClick: return Loc.string("Middle click", comment: "Action: click the middle mouse button (the wheel) where the pointer is. Opens a link in a new tab in browsers. Also a default rule name.")
         }
     }
@@ -101,6 +105,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .runShell: words = Loc.string("terminal bash zsh script", comment: "Search words for the Run shell command action, separated by spaces. Not shown.")
         case .runAppleScript: words = Loc.string("script osascript", comment: "Search words for the Run AppleScript action, separated by spaces. Not shown.")
         case .adjustLevel: words = Loc.string("brightness volume sound display slider edge", comment: "Search words for the Adjust level action, separated by spaces. Not shown.")
+        case .switchWindows: words = Loc.string("window windows switch switcher alt tab cycle list", comment: "Search words for the Switch windows action, separated by spaces. Not shown. Add the words people use for switching between windows, e.g. what the app switcher is called.")
         case .middleClick: words = Loc.string("mouse button wheel third tab", comment: "Search words for the Middle click action, separated by spaces. Not shown.")
         }
         return words.split(separator: " ").map(String.init)
@@ -124,6 +129,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .runShell: return "terminal"
         case .runAppleScript: return "applescript"
         case .adjustLevel: return "slider.vertical.3"
+        case .switchWindows: return "macwindow.on.rectangle"
         case .middleClick: return "computermouse"
         }
     }
@@ -131,7 +137,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     public var category: Category {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
-        case .closeFrontWindow, .minimizeFrontWindow, .snapWindow: return .windows
+        case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .switchWindows: return .windows
         case .sendShortcut: return .keyboard
         case .middleClick: return .mouse
         case .openURL, .system, .adjustLevel: return .system
@@ -154,8 +160,12 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .runShell: return .shellCommand
         case .runAppleScript: return .appleScript
         case .adjustLevel: return .level
+        case .switchWindows: return .windowPick
         }
     }
+
+    /// The action follows the fingers instead of running once (`Action.isContinuous`): Adjust level, Switch windows.
+    public var isContinuous: Bool { makeDefault().isContinuous }
 
     /// Whether the action runs arbitrary code (`Action.executesCode`).
     public var executesCode: Bool { makeDefault().executesCode }
@@ -180,6 +190,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .runAppleScript: return .runAppleScript(source: "")
         case .adjustLevel: return .adjustLevel(level: .brightness)
         case .middleClick: return .middleClick
+        case .switchWindows: return .switchWindows(style: .windows, pick: .lift)
         }
     }
 }
@@ -196,6 +207,13 @@ public enum ActionCatalog {
             let english = Loc.inEnglish { [kind.title, kind.category.title] }
             return CatalogSearch.matches(query, title: kind.title, keywords: kind.keywords + [kind.category.title] + english)
         }
+    }
+
+    /// What the list offers for a rule with `trigger` (ADR-0044): the actions that follow the fingers only under a
+    /// trigger that does, as the rule needs; otherwise `search`'s result without them.
+    public static func search(_ query: String, trigger: Trigger?) -> [ActionKind] {
+        let found = search(query)
+        return trigger?.isContinuous == true ? found : found.filter { !$0.isContinuous }
     }
 
     /// The longest wait the action queue honours (`ActionExecutor` clamps to it).
@@ -253,6 +271,7 @@ extension Action {
         case .delay: return .delay
         case .adjustLevel: return .adjustLevel
         case .middleClick: return .middleClick
+        case .switchWindows: return .switchWindows
         }
     }
 
@@ -308,6 +327,17 @@ extension Action {
 
     public func withSystemLevel(_ level: SystemLevel) -> Action {
         if case .adjustLevel = self { return .adjustLevel(level: level) }
+        return self
+    }
+
+    /// How a window switch ends; nil for any other action.
+    public var windowPick: WindowSwitchPick? {
+        if case .switchWindows(_, let pick) = self { return pick }
+        return nil
+    }
+
+    public func withWindowPick(_ pick: WindowSwitchPick) -> Action {
+        if case .switchWindows(let style, _) = self { return .switchWindows(style: style, pick: pick) }
         return self
     }
 

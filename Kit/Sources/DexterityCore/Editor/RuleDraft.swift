@@ -295,10 +295,10 @@ public enum DraftProblem: Hashable, Sendable {
     case noActions
     /// An action's parameter is missing or wrong. `position` counts from 1.
     case action(id: UUID, position: Int, message: String)
-    /// A gesture that follows the fingers (an edge slide, a slide with 3-5 fingers) with other actions than one
-    /// level (ADR-0036, ADR-0044).
+    /// A gesture that follows the fingers (an edge slide, a slide, a turn) with other actions than one that follows
+    /// them: Adjust level or Switch windows (ADR-0036, ADR-0044).
     case continuousNeedsOneLevel
-    /// A level action under a trigger that fires once.
+    /// A level action or a window switch under a trigger that fires once.
     case levelNeedsContinuousTrigger
     /// A one-finger click outside the corners asks to keep back the normal click (#56, ADR-0040).
     case oneFingerClickKept
@@ -308,8 +308,8 @@ public enum DraftProblem: Hashable, Sendable {
         case .noTrigger: return Loc.string("Choose or record a trigger.", comment: "Why a rule cannot be saved.")
         case .noApps: return Loc.string("Choose at least one app, or choose Any app.", comment: "Why a rule cannot be saved. “Any app” is a choice of the Works in picker: use the same words.")
         case .noActions: return Loc.string("Add at least one action.", comment: "Why a rule cannot be saved.")
-        case .continuousNeedsOneLevel: return Loc.string("A gesture that follows the fingers needs exactly one action: Adjust level.", comment: "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume or the brightness changes while the fingers move (a slide along an edge, a slide with 3-5 fingers). “Adjust level” is the name of the action: use the same words.")
-        case .levelNeedsContinuousTrigger: return Loc.string("Adjust level works only with a gesture that follows the fingers.", comment: "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume or the brightness changes while the fingers move (a slide along an edge, a slide with 3-5 fingers). “Adjust level” is the name of the action: use the same words.")
+        case .continuousNeedsOneLevel: return Loc.string("A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows.", comment: "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume, the brightness or a list of windows follows the fingers while they move (a slide along an edge, a slide with 3-5 fingers, a turn). “Adjust level” and “Switch windows” are the names of the two actions that can do it: use the same words.")
+        case .levelNeedsContinuousTrigger: return Loc.string("Adjust level and Switch windows work only with a gesture that follows the fingers.", comment: "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume, the brightness or a list of windows follows the fingers while they move (a slide along an edge, a slide with 3-5 fingers, a turn). “Adjust level” and “Switch windows” are the names of the two actions that can do it: use the same words.")
         case .oneFingerClickKept: return Loc.string("A click with one finger can replace the normal click only in a corner of the trackpad. Choose a corner, more fingers, or keep the normal click.", comment: "Why a rule cannot be saved: a 1-finger click rule that would stop the normal click anywhere but in a corner (people click with one finger all day).")
         case .action(_, let position, let message):
             return Loc.format("Action %1$lld: %2$@.", position, message, comment: "Why a rule cannot be saved: a problem with one action. %1$lld is the action's number in the list, %2$@ the problem, e.g. “Enter a link to open”.")

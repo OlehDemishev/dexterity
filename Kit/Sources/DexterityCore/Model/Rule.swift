@@ -99,12 +99,6 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         return !actions.contains(where: \.isContinuous)
     }
 
-    /// The level a well-formed continuous rule follows; nil for every other rule.
-    public var followedLevel: SystemLevel? {
-        guard trigger.isContinuous, isWellFormed, case .adjustLevel(let level) = actions[0] else { return nil }
-        return level
-    }
-
     public func applies(toBundleID bundleID: String?) -> Bool {
         if let only = onlyInApps, !only.isEmpty {
             guard let bundleID, only.contains(bundleID) else { return false }

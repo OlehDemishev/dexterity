@@ -64,8 +64,8 @@
 	<string>Un doigt a bougé de plus de %@ du trackpad, trop pour un toucher avec un ou deux doigts.</string>
 	<key>A finger only came near the trackpad and never pressed on it.</key>
 	<string>Un doigt s’est seulement approché du trackpad sans jamais s’y poser.</string>
-	<key>A gesture that follows the fingers needs exactly one action: Adjust level.</key>
-	<string>Un geste qui suit les doigts demande exactement une action : Régler un niveau.</string>
+	<key>A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows.</key>
+	<string>Un geste qui suit les doigts exige exactement une action : « Régler un niveau » ou « Changer de fenêtre ».</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Un doigt posé s’est levé avant le doigt qui touchait.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -86,8 +86,8 @@
 	<string>Régler la luminosité</string>
 	<key>Adjust level</key>
 	<string>Régler un niveau</string>
-	<key>Adjust level works only with a gesture that follows the fingers.</key>
-	<string>« Régler un niveau » ne fonctionne qu’avec un geste qui suit les doigts.</string>
+	<key>Adjust level and Switch windows work only with a gesture that follows the fingers.</key>
+	<string>« Régler un niveau » et « Changer de fenêtre » ne fonctionnent qu’avec un geste qui suit les doigts.</string>
 	<key>Adjust volume</key>
 	<string>Régler le volume</string>
 	<key>Adjust volume with a 3-finger turn</key>
@@ -150,6 +150,8 @@
 	<string>Dexterity est en pause : les contacts sont affichés et reconnus, mais aucune règle ne s’exécute.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
 	<string>Dexterity a besoin de l’autorisation « Accessibilité » pour appuyer sur les touches de luminosité.</string>
+	<key>Dexterity needs the Accessibility permission to switch windows.</key>
+	<string>Dexterity a besoin de l’autorisation « Accessibilité » pour changer de fenêtre.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity a été mis en pause, ou le Mac a suspendu son activité, pendant que les doigts étaient posés.</string>
 	<key>Edge slide</key>
@@ -188,6 +190,8 @@
 	<string>Posez les deux doigts tout au bord, puis balayez vers l’intérieur du trackpad.</string>
 	<key>Left half</key>
 	<string>Moitié gauche</string>
+	<key>Lifting the fingers picks the window</key>
+	<string>Lever les doigts choisit la fenêtre</string>
 	<key>Lock screen</key>
 	<string>Verrouiller l’écran</string>
 	<key>Look up</key>
@@ -238,6 +242,8 @@
 	<string>Aucun trackpad connecté n’est doté de Force Touch : cette règle ne peut pas s’exécuter avant qu’un tel trackpad soit connecté.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Aucun trackpad ni aucune Magic Mouse n’est connecté.</string>
+	<key>No windows to switch to</key>
+	<string>Aucune fenêtre vers laquelle basculer</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Rien de reconnu : le doigt n’a pas fait de toucher.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -290,6 +296,8 @@
 	<string>Posez les doigts sur le trackpad et cliquez avec la souris. Est-ce un clic ordinaire, sans que la règle s’exécute ?</string>
 	<key>Rest your palm and fingers on the trackpad for a few seconds, then lift them.</key>
 	<string>Posez la paume et les doigts sur le trackpad quelques secondes, puis levez-les.</string>
+	<key>Resting on a window picks it</key>
+	<string>S’arrêter un instant sur une fenêtre la choisit</string>
 	<key>Right half</key>
 	<string>Moitié droite</string>
 	<key>Rotate</key>
@@ -348,6 +356,10 @@
 	<string>Balayez vers ce coin du trackpad.</string>
 	<key>Swipes</key>
 	<string>Balayages</string>
+	<key>Switch windows</key>
+	<string>Changer de fenêtre</string>
+	<key>Switch windows with a 5-finger slide left and right</key>
+	<string>Changer de fenêtre en glissant vers la gauche ou la droite avec 5 doigts</string>
 	<key>System</key>
 	<string>Système</string>
 	<key>System command</key>
@@ -522,6 +534,8 @@
 	<string>Tant que « %@ » est activé dans macOS, Dexterity ne retient pas le clic normal : le clic a lieu, et cette règle s’exécute quand vous relâchez.</string>
 	<key>Whole trackpad</key>
 	<string>Tout le trackpad</string>
+	<key>Window %1$lld of %2$lld: %3$@</key>
+	<string>Fenêtre %1$lld sur %2$lld : %3$@</string>
 	<key>Window bottom half</key>
 	<string>Fenêtre sur la moitié inférieure</string>
 	<key>Window bottom left quarter</key>
@@ -678,6 +692,8 @@
 	<string>partie supérieure</string>
 	<key>url web website browser</key>
 	<string>url web site navigateur</string>
+	<key>window windows switch switcher alt tab cycle list</key>
+	<string>fenêtre fenêtres changer basculer sélecteur tab liste</string>
 	<key>windows move aside to show the desktop</key>
 	<string>les fenêtres s’écartent pour afficher le bureau</string>
 	<key>zoom in spread</key>
