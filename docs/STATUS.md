@@ -22,6 +22,13 @@
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
 
+## 2026-12-18 — A test that failed once on CI (branch `fix/flaky-hidutil-timeout-test`)
+
+Done: `testARunThatTimesOutIsEndedBeforeTheNextOne` gave its script 0.5 s to start; a busy CI runner ended it before it wrote its
+pid, and the check of PR #72 failed once on reading that file. The timeout is 3 s now; what the test checks is unchanged.
+Checked: check.sh, CI.
+Left: nothing.
+
 ## 2026-12-18 — Taps with 1 and 2 fingers, double taps, corners and edges (#55, branch `feat/taps`)
 
 Done: taps with one and two fingers that a click, pointing, scrolling or a palm do not fire; double taps, where a single tap waits
