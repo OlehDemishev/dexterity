@@ -119,9 +119,11 @@ public struct GestureCheckRun: Hashable, Sendable {
         advance()
     }
 
-    /// The step before, from the start: what it had is dropped (its recording too, the window makes a new one).
+    /// The step before, from the start: what it had is dropped (its recording too, the window makes a new one),
+    /// and so is what the step left had, which begins again from the start when it comes back.
     public mutating func back() {
         guard !stopped, index > 0 else { return }
+        if index < steps.count { records[index] = GestureCheckStepRecord() }
         index -= 1
         records[index] = GestureCheckStepRecord()
         enterStep()
