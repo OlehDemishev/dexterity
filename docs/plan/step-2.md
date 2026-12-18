@@ -61,7 +61,12 @@ swipes are in the fixtures (listed in the ADR and the fixtures README).
 
 ## G. #59 Rotate (needs A)
 
-- [ ] Rotation left and right with 2–5 fingers, told apart from pinches and swipes.
+- [x] Rotation left and right with 2–5 fingers, told apart from pinches and swipes.
+
+Done in `feat/rotate` (ADR-0042, Proposed): clockwise and counterclockwise with 2–5 fingers, fired once at a
+turn of 25° while the turn moves the fingers further than the centre moves. The thresholds are guesses until
+the owner's recordings of rotations, turning pinches and arc scrolls are in the fixtures (listed in the ADR
+and the fixtures README).
 
 ## H. #60 Continuous gestures (needs F, G)
 

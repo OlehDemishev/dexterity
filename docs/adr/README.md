@@ -44,3 +44,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0039. Taps with one and two fingers, double taps, corner and edge zones](0039-small-taps-double-taps-and-border-zones.md)
 - [0040. Clicks are decided at the button-down and fail open](0040-clicks-are-decided-at-the-button-down-and-fail-open.md)
 - [0041. Diagonal swipes, and two-finger swipes in from an edge](0041-diagonal-swipes-and-swipes-in-from-an-edge.md)
+- [0042. Rotations turn in place](0042-rotations-turn-in-place.md)

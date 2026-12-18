@@ -81,7 +81,9 @@ Kit/                        Swift package
                             a gap, Force Click once per press), ClickSuppression (one finger only in a corner),
                             OwnUISnapshot, ADR-0040; Swipes: SwipeSettings (eight sectors with dead bands, only
                             while a diagonal of that finger count is armed) and the two-finger EdgeSwipeRecognizer
-                            (fingers landing on the tap zones' strips; arbiter rule 10), ADR-0041
+                            (fingers landing on the tap zones' strips; arbiter rule 10), ADR-0041; Rotate:
+                            RotateSettings + RotateRecognizer (least-squares turn per frame, summed, in mm;
+                            fires at 25° only while the arc beats the centre's travel; arbiter rule 11), ADR-0042
     Visualizer/             touch visualizer logic (#54, ADR-0037): TouchDiagnostics (a second, armed-with-
                             everything TouchSessions that only explains), TouchVerdict + UnarmedReason (plain
                             words), TouchSurface/TouchTrail (drawing geometry), LatestValueMailbox (newest
@@ -219,6 +221,12 @@ update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed,
   grid of angles against a copy of the old decision. `SwipeDirection.allCases` is the four straight ones on
   purpose; all eight are `everyDirection`. An edge swipe is judged by where its fingers landed, never where
   they pass, and measures movement exactly as a swipe does (same frame, priority decides).
+- Rotations (ADR-0042): a rotate recognizer exists only for finger counts with a rotate rule, so without one
+  nothing changes. It must fail where a swipe is recognized (centre travel `swipeMinDistance`, measured by
+  `SessionTracker` as the swipe does) and before a pinch (spread below `pinchMinRatioChange`). What keeps two-
+  finger scrolls out is the arc ÷ travel test, not the 25°: `noise-scroll-03` turns 25.2° normalized. The
+  visualizer's check arms rotations only for counts with a rule. Direction: counterclockwise is a positive
+  angle with y up after `invertY`; never flip it anywhere else.
 - 1-2 finger taps (ADR-0039) fire only with each finger's phase and the button state (`TouchFrame.pressed`):
   missing information means no tap. A tap waiting for a double tap is dropped, never fired, on every stop,
   reload, pause, sleep and device change; a new way the module can stop must drop it too (`dropWaitingTaps`)
