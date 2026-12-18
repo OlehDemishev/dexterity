@@ -536,8 +536,12 @@
 	<string>%1$@ en %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Donde la regla de movimiento «%@» funciona, este deslizamiento nunca se ejecuta: el movimiento ocupa los mismos dedos.</string>
+	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
+	<string>Donde la regla de separación «%@» funciona, este pellizco nunca se ejecuta: la separación ocupa los mismos dedos.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Donde la regla de giro «%@» funciona, este giro nunca se ejecuta: el movimiento ocupa los mismos dedos.</string>
+	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
+	<string>Donde esta regla funciona, la regla de pellizcar «%@» nunca se ejecuta: la separación ocupa los mismos dedos.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Donde esta regla funciona, la regla de girar «%@» nunca se ejecuta: el giro ocupa los mismos dedos.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
@@ -668,6 +672,8 @@
 	<string>mover deslizar control seguir brillo volumen sonido pantalla</string>
 	<key>snap half maximize center left right resize</key>
 	<string>ajustar mitad maximizar centrar izquierda derecha tamaño</string>
+	<key>spread pinch apart together follow brightness volume sound display</key>
+	<string>separar juntar abrir pellizcar control seguir brillo volumen sonido pantalla</string>
 	<key>terminal bash zsh script</key>
 	<string>terminal bash zsh script</string>
 	<key>the app under the pointer turns what it shows</key>

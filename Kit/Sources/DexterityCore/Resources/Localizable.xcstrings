@@ -29817,6 +29817,308 @@
           }
         }
       }
+    },
+    "%lld-finger spread" : {
+      "comment" : "Trigger: this many fingers move apart or together on the trackpad, like a pinch, and something (the volume, the brightness) follows the spread while they move: apart is more. A noun phrase: it also stands first in the rule sentence. “Pinch” is the macOS trackpad gesture of zooming; this is a different gesture, so do not use that name.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger spread"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger spread"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Spreizen als Regler mit %lld Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Spreizen als Regler mit %lld Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Écarter comme un curseur avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Écarter comme un curseur avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Écarter comme un curseur avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Розведення %lld пальцем як регулятор"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Розведення %lld пальцями як регулятор"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Розведення %lld пальцями як регулятор"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Розведення %lld пальцями як регулятор"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rozsuwanie %lld palcem jak suwak"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rozsuwanie %lld palcami jak suwak"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rozsuwanie %lld palcami jak suwak"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rozsuwanie %lld palcami jak suwak"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Separar como un control con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Separar como un control con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Separar como un control con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Разведение %lld пальцем как регулятор"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Разведение %lld пальцами как регулятор"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Разведение %lld пальцами как регулятор"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Разведение %lld пальцами как регулятор"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "spread pinch apart together follow brightness volume sound display" : {
+      "comment" : "Search words for spreads with 2-5 fingers (the level of the volume or the brightness follows the fingers moving apart or together), separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "spreizen auseinander zusammen ziehen Regler folgen Helligkeit Lautstärke Ton Display"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "écarter pincer rapprocher curseur suivre luminosité volume son écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "розведення зведення розвести пальці повзунок слідувати яскравість гучність звук дисплей"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rozsuwanie zsuwanie rozsunąć suwak podążać jasność głośność dźwięk wyświetlacz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "separar juntar abrir pellizcar control seguir brillo volumen sonido pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "разведение сведение развести пальцы регулятор следовать яркость громкость звук дисплей"
+          }
+        }
+      }
+    },
+    "Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers." : {
+      "comment" : "Warning in the rule editor for a spread with 2-5 fingers (a level follows the fingers moving apart or together). %@ is the name of another rule, for a pinch of the same fingers, in or out. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo diese Regel gilt, wird die Zusammen-/Auseinanderziehen-Regel „%@“ nie ausgeführt: Das Spreizen belegt dieselben Finger."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où cette règle s’applique, la règle de pincement « %@ » ne s’exécute jamais : l’écartement prend les mêmes doigts."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє це правило, правило зведення й розведення «%@» ніколи не спрацьовує: розведення займає ті самі пальці."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa ta reguła, reguła zsunięcia i rozsunięcia „%@” nigdy się nie uruchamia: rozsuwanie zajmuje te same palce."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde esta regla funciona, la regla de pellizcar «%@» nunca se ejecuta: la separación ocupa los mismos dedos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где работает это правило, правило сведения и разведения «%@» никогда не выполняется: разведение занимает те же пальцы."
+          }
+        }
+      }
+    },
+    "Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers." : {
+      "comment" : "Warning in the rule editor for a pinch with 2-5 fingers. %@ is the name of another rule, a spread of the same fingers, which follows the fingers instead. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo die Spreizen-Regel „%@“ gilt, wird dieses Zusammen-/Auseinanderziehen nie ausgeführt: Das Spreizen belegt dieselben Finger."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où la règle d’écartement « %@ » s’applique, ce pincement ne s’exécute jamais : l’écartement prend les mêmes doigts."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє правило розведення «%@», це зведення чи розведення ніколи не спрацьовує: розведення займає ті самі пальці."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa reguła rozsuwania „%@”, to zsunięcie lub rozsunięcie nigdy się nie uruchamia: rozsuwanie zajmuje te same palce."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde la regla de separación «%@» funciona, este pellizco nunca se ejecuta: la separación ocupa los mismos dedos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где работает правило разведения «%@», это сведение или разведение никогда не выполняется: разведение занимает те же пальцы."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

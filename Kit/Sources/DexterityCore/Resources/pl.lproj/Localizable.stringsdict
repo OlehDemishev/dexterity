@@ -1142,6 +1142,26 @@
 			<string>Suwanie %lld palcami w górę i w dół</string>
 		</dict>
 	</dict>
+	<key>%lld-finger spread</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Rozsuwanie %lld palcami jak suwak</string>
+			<key>many</key>
+			<string>Rozsuwanie %lld palcami jak suwak</string>
+			<key>one</key>
+			<string>Rozsuwanie %lld palcem jak suwak</string>
+			<key>other</key>
+			<string>Rozsuwanie %lld palcami jak suwak</string>
+		</dict>
+	</dict>
 	<key>%lld-finger swipe</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

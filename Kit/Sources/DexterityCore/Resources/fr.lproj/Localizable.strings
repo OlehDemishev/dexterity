@@ -536,8 +536,12 @@
 	<string>%1$@ dans %2$@ : %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Là où la règle de glissement « %@ » s’applique, ce balayage ne s’exécute jamais : le glissement prend les mêmes doigts.</string>
+	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
+	<string>Là où la règle d’écartement « %@ » s’applique, ce pincement ne s’exécute jamais : l’écartement prend les mêmes doigts.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Là où la règle de mouvement circulaire « %@ » s’applique, cette rotation ne s’exécute jamais : le mouvement circulaire prend les mêmes doigts.</string>
+	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
+	<string>Là où cette règle s’applique, la règle de pincement « %@ » ne s’exécute jamais : l’écartement prend les mêmes doigts.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Là où cette règle s’applique, la règle de rotation « %@ » ne s’exécute jamais : le mouvement circulaire prend les mêmes doigts.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
@@ -668,6 +672,8 @@
 	<string>glisser curseur suivre luminosité volume son écran</string>
 	<key>snap half maximize center left right resize</key>
 	<string>aligner moitié maximiser centrer gauche droite redimensionner</string>
+	<key>spread pinch apart together follow brightness volume sound display</key>
+	<string>écarter pincer rapprocher curseur suivre luminosité volume son écran</string>
 	<key>terminal bash zsh script</key>
 	<string>terminal bash zsh script</string>
 	<key>the app under the pointer turns what it shows</key>

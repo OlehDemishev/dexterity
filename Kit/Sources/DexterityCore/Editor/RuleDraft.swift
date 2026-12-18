@@ -128,8 +128,8 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         if case .trackpadEdgeSlide(let edge)? = newTrigger, actions.isEmpty {
             let level = SystemLevel.allCases.first { $0.defaultEdge == edge } ?? .volume
             actions = [DraftAction(action: .adjustLevel(level: level))]
-        } else if let newTrigger, newTrigger.isSlide || newTrigger.isTurn, actions.isEmpty {
-            // A slide or a turn has no edge to suggest a level (ADR-0044): the volume, the one people reach for.
+        } else if let newTrigger, newTrigger.isSlide || newTrigger.isTurn || newTrigger.isSpread, actions.isEmpty {
+            // A slide, a turn or a spread has no edge to suggest a level (ADR-0044): the volume, the one people reach for.
             actions = [DraftAction(action: .adjustLevel(level: .volume))]
         }
     }

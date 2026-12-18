@@ -536,8 +536,12 @@
 	<string>%1$@ в %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Там, де діє правило ковзання «%@», це проведення ніколи не спрацьовує: ковзання займає ті самі пальці.</string>
+	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
+	<string>Там, де діє правило розведення «%@», це зведення чи розведення ніколи не спрацьовує: розведення займає ті самі пальці.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Там, де діє правило кручення «%@», це обертання ніколи не спрацьовує: кручення займає ті самі пальці.</string>
+	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
+	<string>Там, де діє це правило, правило зведення й розведення «%@» ніколи не спрацьовує: розведення займає ті самі пальці.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Там, де діє це правило, правило обертання «%@» ніколи не спрацьовує: кручення займає ті самі пальці.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
@@ -668,6 +672,8 @@
 	<string>ковзання повзунок слідувати яскравість гучність звук дисплей</string>
 	<key>snap half maximize center left right resize</key>
 	<string>половина розгорнути центр ліворуч праворуч вліво вправо розмір</string>
+	<key>spread pinch apart together follow brightness volume sound display</key>
+	<string>розведення зведення розвести пальці повзунок слідувати яскравість гучність звук дисплей</string>
 	<key>terminal bash zsh script</key>
 	<string>термінал terminal bash zsh скрипт</string>
 	<key>the app under the pointer turns what it shows</key>

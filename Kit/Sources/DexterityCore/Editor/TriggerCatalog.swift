@@ -53,6 +53,7 @@ public enum TriggerCatalog {
         .union(HoldSettings.fingerCounts.map { .trackpadHold(fingers: $0) })
         .union(slideTriggers)
         .union(turnTriggers)
+        .union(spreadTriggers)
 
     /// Slides with 3-5 fingers, both axes (#84, ADR-0044). Listed but never recorded: armed while recording they
     /// would take every swipe of 3-5 fingers (priority 19, before the swipe's 20), so they are picked from the
@@ -68,6 +69,10 @@ public enum TriggerCatalog {
     /// Turns with 2-5 fingers (#86, ADR-0044). Listed under Rotate but never recorded: armed while recording they
     /// would take every rotation (priority 11, before the rotation's 12), so they are picked from the list.
     public static let turnTriggers: Set<Trigger> = Set((2...5).map { .trackpadTurn(fingers: $0) })
+
+    /// Spreads with 2-5 fingers (#91, ADR-0044). Listed under Pinch but never recorded: armed while recording they
+    /// would take every pinch (priority 9, before the pinch's 10), so they are picked from the list.
+    public static let spreadTriggers: Set<Trigger> = Set((2...5).map { .trackpadSpread(fingers: $0) })
 
     public static var entries: [Entry] {
         let all = listedTrackpadTriggers.map { trigger in
@@ -139,6 +144,8 @@ public enum TriggerCatalog {
             keywords += axis.directions.map(directionWord)
         case .trackpadTurn:
             keywords.append(Loc.string("turn knob follow clockwise brightness volume sound display", comment: "Search words for turns with 2-5 fingers (the level of the volume or the brightness follows the turn, like a knob), separated by spaces. Not shown."))
+        case .trackpadSpread:
+            keywords.append(Loc.string("spread pinch apart together follow brightness volume sound display", comment: "Search words for spreads with 2-5 fingers (the level of the volume or the brightness follows the fingers moving apart or together), separated by spaces. Not shown."))
         case .trackpadEdgeSlide(let edge):
             keywords.append(Loc.string("edge slider brightness volume sound display", comment: "Search words for the edge slides, separated by spaces. Not shown."))
             keywords.append(directionWord(edge == .left ? .left : .right))
@@ -164,7 +171,7 @@ public enum TriggerCatalog {
         case .trackpadTap, .trackpadDoubleTap, .trackpadTipTap: return .tap
         case .trackpadClick, .trackpadForceClick: return .click
         case .trackpadSwipe, .trackpadEdgeSwipe, .trackpadSlide: return .swipe
-        case .trackpadPinch: return .pinch
+        case .trackpadPinch, .trackpadSpread: return .pinch
         case .trackpadRotate, .trackpadTurn: return .rotate
         case .trackpadHold: return .hold
         case .trackpadEdgeSlide: return .edge
@@ -206,6 +213,7 @@ public enum TriggerCatalog {
             return direction == .clockwise ? "arrow.clockwise" : "arrow.counterclockwise"
         case .trackpadSlide(_, let axis): return axis == .vertical ? "arrow.up.and.down" : "arrow.left.and.right"
         case .trackpadTurn: return "arrow.clockwise.circle"
+        case .trackpadSpread: return "arrow.up.left.and.arrow.down.right"
         case .trackpadHold: return "hand.raised"
         case .trackpadTipTap(_, let side): return side == .left ? "hand.point.left" : "hand.point.right"
         case .keyboardShortcut: return "keyboard"
@@ -270,6 +278,12 @@ extension Trigger {
     /// A turn with 2-5 fingers (#86).
     public var isTurn: Bool {
         if case .trackpadTurn = self { return true }
+        return false
+    }
+
+    /// A spread with 2-5 fingers (#91).
+    public var isSpread: Bool {
+        if case .trackpadSpread = self { return true }
         return false
     }
 

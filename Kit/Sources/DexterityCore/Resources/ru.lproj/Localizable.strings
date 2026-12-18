@@ -536,8 +536,12 @@
 	<string>%1$@ в %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Там, где работает правило скольжения «%@», это смахивание никогда не выполняется: скольжение занимает те же пальцы.</string>
+	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
+	<string>Там, где работает правило разведения «%@», это сведение или разведение никогда не выполняется: разведение занимает те же пальцы.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Там, где работает правило кручения «%@», этот поворот никогда не выполняется: кручение занимает те же пальцы.</string>
+	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
+	<string>Там, где работает это правило, правило сведения и разведения «%@» никогда не выполняется: разведение занимает те же пальцы.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Там, где работает это правило, правило поворота «%@» никогда не выполняется: кручение занимает те же пальцы.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
@@ -668,6 +672,8 @@
 	<string>скольжение ползунок следовать яркость громкость звук дисплей</string>
 	<key>snap half maximize center left right resize</key>
 	<string>половина развернуть центр влево вправо налево направо размер</string>
+	<key>spread pinch apart together follow brightness volume sound display</key>
+	<string>разведение сведение развести пальцы регулятор следовать яркость громкость звук дисплей</string>
 	<key>terminal bash zsh script</key>
 	<string>терминал terminal bash zsh скрипт</string>
 	<key>the app under the pointer turns what it shows</key>

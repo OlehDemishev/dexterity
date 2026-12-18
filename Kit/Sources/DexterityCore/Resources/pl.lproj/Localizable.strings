@@ -536,8 +536,12 @@
 	<string>%1$@ w %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Tam, gdzie działa reguła suwania „%@”, to przesunięcie nigdy się nie uruchamia: suwanie zajmuje te same palce.</string>
+	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
+	<string>Tam, gdzie działa reguła rozsuwania „%@”, to zsunięcie lub rozsunięcie nigdy się nie uruchamia: rozsuwanie zajmuje te same palce.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Tam, gdzie działa reguła kręcenia „%@”, to obracanie nigdy się nie uruchamia: kręcenie zajmuje te same palce.</string>
+	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
+	<string>Tam, gdzie działa ta reguła, reguła zsunięcia i rozsunięcia „%@” nigdy się nie uruchamia: rozsuwanie zajmuje te same palce.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Tam, gdzie działa ta reguła, reguła obracania „%@” nigdy się nie uruchamia: kręcenie zajmuje te same palce.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
@@ -668,6 +672,8 @@
 	<string>suwanie suwak podążać jasność głośność dźwięk wyświetlacz</string>
 	<key>snap half maximize center left right resize</key>
 	<string>przyciągnij połowa maksymalizuj wyśrodkuj lewo prawo rozmiar</string>
+	<key>spread pinch apart together follow brightness volume sound display</key>
+	<string>rozsuwanie zsuwanie rozsunąć suwak podążać jasność głośność dźwięk wyświetlacz</string>
 	<key>terminal bash zsh script</key>
 	<string>terminal bash zsh skrypt</string>
 	<key>the app under the pointer turns what it shows</key>

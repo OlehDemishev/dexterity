@@ -29,6 +29,10 @@ public enum RuleWarning: Hashable, Sendable {
     /// (ADR-0044, #86). Where both apply the turn begins and the rotation never fires. `draftIsTheTurn` says which
     /// of the two the draft is; the name is the other rule's.
     case rotationFollowedInstead(ruleID: UUID, ruleName: String, draftIsTheTurn: Bool)
+    /// A spread with 2-5 fingers and a pinch of the same fingers, in or out, in some of the same apps (ADR-0044, #91).
+    /// Where both apply the spread begins and the pinch never fires. `draftIsTheSpread` says which of the two the
+    /// draft is; the name is the other rule's.
+    case pinchFollowedInstead(ruleID: UUID, ruleName: String, draftIsTheSpread: Bool)
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
@@ -60,6 +64,10 @@ public enum RuleWarning: Hashable, Sendable {
             return draftIsTheTurn
                 ? Loc.format("Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.", name, comment: "Warning in the rule editor for a turn with 2-5 fingers (a level follows the turn, like a knob). %@ is the name of another rule, for a rotation of the same fingers, either way round. Use the quotation marks of your language.")
                 : Loc.format("Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.", name, comment: "Warning in the rule editor for a rotation with 2-5 fingers. %@ is the name of another rule, a turn of the same fingers, which follows the fingers instead. Use the quotation marks of your language.")
+        case .pinchFollowedInstead(_, let name, let draftIsTheSpread):
+            return draftIsTheSpread
+                ? Loc.format("Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.", name, comment: "Warning in the rule editor for a spread with 2-5 fingers (a level follows the fingers moving apart or together). %@ is the name of another rule, for a pinch of the same fingers, in or out. Use the quotation marks of your language.")
+                : Loc.format("Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.", name, comment: "Warning in the rule editor for a pinch with 2-5 fingers. %@ is the name of another rule, a spread of the same fingers, which follows the fingers instead. Use the quotation marks of your language.")
         case .holdRunsOnRestingHand(let seconds):
             return Loc.format("This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.", seconds, comment: "Warning in the rule editor for a hold rule (fingers that land on the trackpad together and rest still). %.1f is seconds, e.g. 0.6.")
         }
@@ -111,6 +119,9 @@ public enum RuleWarnings {
             for rule in rotationsTakenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
                 list.append(.rotationFollowedInstead(ruleID: rule.id, ruleName: rule.name, draftIsTheTurn: trigger.isTurn))
             }
+            for rule in pinchesTakenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
+                list.append(.pinchFollowedInstead(ruleID: rule.id, ruleName: rule.name, draftIsTheSpread: trigger.isSpread))
+            }
         }
         if draft.executesCode { list.append(.runsCode) }
         return list
@@ -152,6 +163,27 @@ public enum RuleWarnings {
         case .trackpadRotate(let fingers, _):
             guard (2...5).contains(fingers) else { return [] }
             others = [.trackpadTurn(fingers: fingers)]
+        default:
+            return []
+        }
+        return rules.filter { rule in
+            rule.id != excluding && rule.enabled && rule.isWellFormed && others.contains(rule.trigger)
+                && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
+        }
+    }
+
+    /// The other enabled rules a spread and a pinch take from each other (ADR-0044, #91): for a spread, the pinches of the
+    /// same finger count, in and out; for a pinch, the spread of its count. Only where their apps overlap `scope`.
+    public static func pinchesTakenOver(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
+        let others: Set<Trigger>
+        switch trigger {
+        case .trackpadSpread(let fingers):
+            // Spreads are armed with 2-5 fingers only.
+            guard (2...5).contains(fingers) else { return [] }
+            others = Set(PinchDirection.allCases.map { .trackpadPinch(fingers: fingers, direction: $0) })
+        case .trackpadPinch(let fingers, _):
+            guard (2...5).contains(fingers) else { return [] }
+            others = [.trackpadSpread(fingers: fingers)]
         default:
             return []
         }

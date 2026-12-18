@@ -13,11 +13,16 @@ public struct ContinuousSettings: Hashable, Sendable {
     /// Degrees the fingers turn from 0 % to 100 % of a level, for a turn with 2-5 fingers (ADR-0044). An angle,
     /// the same on every device.
     public var turnFullRangeDegrees: Double
+    /// The factor by which the fingers' spread grows from 0 % to 100 % of a level, for a spread with 2-5 fingers
+    /// (ADR-0044): a doubling. A ratio, so the same on every device and in normalized units.
+    public var spreadFullRangeRatio: Double
 
-    public init(slideFullRangeMM: Double = 60, slideFullRangeFallback: Double = 0.6, turnFullRangeDegrees: Double = 120) {
+    public init(slideFullRangeMM: Double = 60, slideFullRangeFallback: Double = 0.6, turnFullRangeDegrees: Double = 120,
+                spreadFullRangeRatio: Double = 2) {
         self.slideFullRangeMM = slideFullRangeMM
         self.slideFullRangeFallback = slideFullRangeFallback
         self.turnFullRangeDegrees = turnFullRangeDegrees
+        self.spreadFullRangeRatio = spreadFullRangeRatio
     }
 
     /// The device's geometry for a slide: normalized differences times `scaleX` / `scaleY` are in the unit of

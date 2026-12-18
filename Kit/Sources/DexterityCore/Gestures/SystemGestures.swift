@@ -384,6 +384,11 @@ public enum SystemGestureMap {
         if case .trackpadTurn(let fingers) = trigger {
             plain += RotateDirection.allCases.map { Trigger.trackpadRotate(fingers: fingers, direction: $0) }
         }
+        // A spread (#91) matches the uses of the pinches of its count, in and out: macOS zooms, or opens Apps and
+        // shows the desktop, whichever way the fingers go.
+        if case .trackpadSpread(let fingers) = trigger {
+            plain += PinchDirection.allCases.map { Trigger.trackpadPinch(fingers: fingers, direction: $0) }
+        }
         var found: [SystemGesture] = []
         for use in uses where !found.contains(use.gesture) {
             let matches = use.trigger.tapZone == nil ? plain.contains(use.trigger) : use.trigger.matchChain.contains(trigger)

@@ -87,6 +87,10 @@ import Foundation
 ///    fails and the swipe, recognized on that same frame, fires as it would without the slide. Every `ended` says
 ///    why: `.lifted` when the recognizer's finger count went down (or the last finger left), `.interrupted` for
 ///    everything else (a finger landed, a reset, a reconfiguration, a device gone, time going backwards).
+/// 14. Spreads with 2-5 fingers (#91, ADR-0044) are armed per finger count like every trigger, never on a Magic
+///    Mouse. Their recognizer measures exactly as the pinch of that count does (`PinchMeasure`), either direction,
+///    and has priority 9, so on the frame where the pinch would be recognized the spread is asked first (rule 7).
+///    Refused, it fails and the pinch, recognized on that same frame, fires. Ends as for slides (rule 13).
 /// Rules 5, 6, 9 and 12 live here, so live input, trigger recording and replayed recordings behave the same.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
@@ -172,6 +176,7 @@ public final class GestureArbiter {
         var slides: [Int: Set<SlideAxis>] = [:]
         var rotations: [Int: Set<RotateDirection>] = [:]
         var turns: Set<Int> = []
+        var spreads: Set<Int> = []
         var holds: Set<Int> = []
         var tipTaps: [Int: Set<TipTapSide>] = [:]
         var doubles: [Int: Set<TapZone?>] = [:]
@@ -201,6 +206,10 @@ public final class GestureArbiter {
                 // 2-5 fingers (one finger has no turn), whatever a file says; never on a Magic Mouse.
                 guard armsRotations, (2...5).contains(fingers) else { continue }
                 turns.insert(fingers)
+            case .trackpadSpread(let fingers):
+                // 2-5 fingers (one finger has no spread), whatever a file says; never on a Magic Mouse.
+                guard armsRotations, (2...5).contains(fingers) else { continue }
+                spreads.insert(fingers)
             case .trackpadEdgeSwipe(let edge):
                 edgeSwipes.insert(edge)
             case .trackpadRotate(let fingers, let direction):
@@ -242,6 +251,7 @@ public final class GestureArbiter {
                                              settings: settings))
             }
         }
+        built += spreads.sorted().map { SpreadRecognizer(fingers: $0, device: device, settings: settings) }
         built += pinches.keys.sorted().map { PinchRecognizer(fingers: $0, directions: pinches[$0] ?? [], settings: settings) }
         built += turns.sorted().map { TurnRecognizer(fingers: $0, device: device, settings: settings) }
         built += rotations.keys.sorted().map {

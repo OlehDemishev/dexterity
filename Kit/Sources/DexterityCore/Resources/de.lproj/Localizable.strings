@@ -536,8 +536,12 @@
 	<string>%1$@ in %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Wo die Schieben-Regel „%@“ gilt, wird dieses Streichen nie ausgeführt: Das Schieben belegt dieselben Finger.</string>
+	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
+	<string>Wo die Spreizen-Regel „%@“ gilt, wird dieses Zusammen-/Auseinanderziehen nie ausgeführt: Das Spreizen belegt dieselben Finger.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Wo die Regler-Regel „%@“ gilt, wird dieses Drehen nie ausgeführt: Der Regler belegt dieselben Finger.</string>
+	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
+	<string>Wo diese Regel gilt, wird die Zusammen-/Auseinanderziehen-Regel „%@“ nie ausgeführt: Das Spreizen belegt dieselben Finger.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Wo diese Regel gilt, wird die Drehen-Regel „%@“ nie ausgeführt: Der Regler belegt dieselben Finger.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
@@ -668,6 +672,8 @@
 	<string>schieben gleiten Regler folgen Helligkeit Lautstärke Ton Display</string>
 	<key>snap half maximize center left right resize</key>
 	<string>einrasten hälfte maximieren zentrieren links rechts größe anordnen</string>
+	<key>spread pinch apart together follow brightness volume sound display</key>
+	<string>spreizen auseinander zusammen ziehen Regler folgen Helligkeit Lautstärke Ton Display</string>
 	<key>terminal bash zsh script</key>
 	<string>terminal bash zsh skript</string>
 	<key>the app under the pointer turns what it shows</key>
