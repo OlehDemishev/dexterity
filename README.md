@@ -34,6 +34,13 @@ everywhere except some apps.
 - Rotations clockwise or counterclockwise with 2–5 fingers: the fingers turn at least 25° around their
   centre, in place. Scrolling, swiping and pinching are not rotations. With two fingers macOS also rotates
   photos and maps in apps that support it (the rule editor warns).
+- Turns with 2–5 fingers: the fingers turn around their centre like a knob and the volume or the display
+  brightness follows the turn while it goes on, clockwise is more; 120° change a level from 0 to 100 %. It
+  begins where a rotation of those fingers would be recognized (so scrolling, swiping and pinching never start
+  one), then only the fingers' angle counts; lifting a finger or putting another one down ends it. Pick
+  "3-finger turn" from the list (in the Rotate section; "Adjust volume" is filled in). The pointer is not held. A
+  turn and a rotation rule of the same fingers in the same apps: the turn wins, and both rules warn about it.
+  With two fingers macOS also rotates photos and maps in apps that support it (the rule editor warns).
 - Holds with 2–5 fingers: the fingers land together and stay still for 0.6 s; the rule runs while they are
   still down. It also runs when you just rest your hand on the trackpad with that many fingers (the rule
   editor says so). Holds are picked from the list, not recorded.
@@ -78,6 +85,7 @@ window shortcuts are on; switch the two gestures on in **Rules…** if you want 
 | Center window | ⌃⌥C | Center the front window | on |
 | Adjust brightness | Slide along the left edge | Display brightness follows the finger | off |
 | Adjust volume | Slide along the right edge | Volume follows the finger | off |
+| Adjust volume with a 3-finger turn | 3-finger turn | Volume follows the turn, clockwise is louder | off |
 | Middle click with a 3-finger tap | 3-finger tap | Middle click | off |
 | Middle click with a 3-finger click | 3-finger click, instead of the normal click | Middle click | off |
 

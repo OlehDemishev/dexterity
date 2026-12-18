@@ -76,7 +76,9 @@ Kit/                        Swift package
                             EdgeSlide: settings in mm + the one continuous recognizer (began/changed/ended,
                             asked once at the start, ADR-0036); Slide: the 3-5 finger slide (ADR-0044),
                             SlideRecognizer priority 19 on SwipeRecognizer's own measurement (`SwipeMeasure`),
-                            ContinuousSettings (60 mm = the full range), `GestureEvent.ended` says
+                            ContinuousSettings (60 mm, 120° = the full ranges), Turn: the 2-5 finger turn (ADR-0044, #86),
+                            TurnRecognizer priority 11 on `RotateMeasure`, the one measurement RotateRecognizer
+                            uses too (Rotate.swift), `GestureEvent.ended` says
                             `.lifted` or `.interrupted`; arbiter rule 13; Taps: thresholds of 1-2 finger taps, double
                             taps and border zones; arbiter rule 9: a tap waits for a second one only while a
                             double-tap rule needs it (`.waiting` / `.resolved`, ADR-0039); every recognizer keeps a GestureMiss
@@ -151,7 +153,8 @@ Edge slides (ADR-0036): the arbiter asks `beginContinuous` once at the start →
 `Slider.begin`; later frames go straight to `Slider.changed` (levels queue), the end to `end`.
 Slides with 3-5 fingers (ADR-0044) take the same way: `SlideRecognizer` begins on the frame its swipe would have
 fired and asks once; refused (another app, paused, unapproved), the swipe fires on that same frame. They hold
-no pointer (`Trigger.holdsPointer` is true only for the edge slide).
+no pointer (`Trigger.holdsPointer` is true only for the edge slide). Turns with 2-5 fingers (#86) the same, begun by
+`TurnRecognizer` on the frame the rotation would fire, with the rotation as the fallback when refused.
 Clicks (ADR-0040): MouseEventTap (input thread) → TrackpadModule: ClickTouchTracker reading → `clickDown`
 (`Engine.clickDown`, decided once: swallowed and run via `runIfApproved` at the down, or let through and
 fired via `Engine.fire` at the up unless it was a drag) → ClickPresses keeps the down/up pair.
@@ -243,7 +246,10 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   nothing changes. It must fail where a swipe is recognized (centre travel `swipeMinDistance`, measured by
   `SessionTracker` as the swipe does) and before a pinch (spread below `pinchMinRatioChange`). What keeps two-
   finger scrolls out is the arc ÷ travel test, not the 25°: `noise-scroll-03` turns 25.2° normalized. The
-  visualizer's check arms rotations only for counts with a rule. Direction: counterclockwise is a positive
+  visualizer's check arms rotations only for counts with a rule. `RotateMeasure` is the one implementation of the
+  measure: the rotation and the turn (#86) both call it, so a change to it changes both, and `RotateTests` and
+  `TurnTests` replay every real rotation. After a turn began it adds only the angle (centre travel and spread are
+  ignored; a frame closer to the centre than the minimum radius adds nothing). Direction: counterclockwise is a positive
   angle with y up after `invertY`; never flip it anywhere else.
 - Holds (ADR-0043) fire from a timer while the fingers rest (`holdTimers` in `TrackpadModule`, one per device,
   input thread), never at the lift. The timer is dropped, never fired, wherever a waiting tap is: `cancelWaits`
