@@ -407,20 +407,25 @@ final class RotateTests: XCTestCase {
             let frames = [TouchFrame(timestamp: 0, touches: still, pressed: false), TouchFrame(timestamp: 0.05, touches: still, pressed: false),
                           TouchFrame(timestamp: 0.1, touches: [])]
             let armed = Self.rotations().union([.trackpadTap(fingers: n)])
-            XCTAssertEqual(run(arbiter(armed, device: Self.magicTrackpad), frames), [.trackpadTap(fingers: n)])
+            for device in Self.devices {
+                XCTAssertEqual(run(arbiter(armed, device: device), frames), [.trackpadTap(fingers: n)])
+            }
         }
     }
 
     /// A click of the trackpad during the touch (the mouse tap's `noteClick`, ADR-0040) makes it no rotation.
     func testAClickFailsIt() {
-        let frames = Self.turning(2, 40, device: Self.magicTrackpad)
-        let arbiter = self.arbiter(Self.rotations(), device: Self.magicTrackpad)
-        var fired: [Trigger] = []
-        for (index, frame) in frames.enumerated() {
-            fired += arbiter.process(frame)
-            if index == 3 { arbiter.noteClick() }
+        for device in Self.devices {
+            let frames = Self.turning(2, 40, device: device)
+            let arbiter = self.arbiter(Self.rotations(), device: device)
+            var fired: [Trigger] = []
+            for (index, frame) in frames.enumerated() {
+                fired += arbiter.process(frame)
+                if index == 3 { arbiter.noteClick() }
+            }
+            XCTAssertEqual(fired, [], "\(String(describing: device?.kind))")
         }
-        XCTAssertEqual(fired, [])
+        let frames = Self.turning(2, 40, device: nil)
         let r = RotateRecognizer(fingers: 2, directions: Set(RotateDirection.allCases), settings: settings)
         r.begin(at: frames[0])
         r.clicked()
