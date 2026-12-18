@@ -72,6 +72,8 @@
 	<string>Ustawienia dostępności…</string>
 	<key>Action %1$lld: %2$@.</key>
 	<string>Czynność %1$lld: %2$@.</string>
+	<key>Add a rule for a 3-finger hold. Rest three fingers on the trackpad; while they rest, turn Pause on with the mouse, then off again, then lift the fingers. Is it true that nothing ran, neither during the pause nor at the lift?</key>
+	<string>Dodaj regułę dla przytrzymania 3 palcami. Połóż trzy palce na gładziku; gdy leżą, włącz myszą wstrzymanie, potem je wyłącz, a następnie unieś palce. Czy to prawda, że nic się nie uruchomiło, ani w trakcie wstrzymania, ani po uniesieniu palców?</string>
 	<key>Add at least one action.</key>
 	<string>Dodaj co najmniej jedną czynność.</string>
 	<key>Adjust brightness</key>
@@ -120,6 +122,8 @@
 	<string>Wybierz lub nagraj wyzwalacz.</string>
 	<key>Click</key>
 	<string>Kliknięcie</string>
+	<key>Clicks</key>
+	<string>Kliknięcia</string>
 	<key>Close window</key>
 	<string>Zamknij okno</string>
 	<key>Could not change Open at Login: %@</key>
@@ -158,10 +162,22 @@
 	<string>Ukryj aplikację</string>
 	<key>Hold</key>
 	<string>Przytrzymanie</string>
+	<key>Holds and taps beside resting fingers</key>
+	<string>Przytrzymania i stuknięcia obok nieruchomych palców</string>
+	<key>Holds with your rules</key>
+	<string>Przytrzymania z Twoimi regułami</string>
+	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
+	<string>W oknie Reguły dodaj gotową regułę „%@” i włącz ją. Kliknij link w przeglądarce trzema palcami: czy otwiera się w nowej karcie, a zwykłe kliknięcia działają jak dotąd?</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Gest poszedł w kierunku, którego nie używa żadna reguła.</string>
+	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
+	<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stukaj tak, jak zawsze.</string>
 	<key>Keyboard</key>
 	<string>Klawiatura</string>
+	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
+	<string>Postaw wszystkie palce jednocześnie, trzymaj je nieruchomo przez około sekundę, a potem unieś.</string>
+	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
+	<string>Postaw oba palce tuż przy tej krawędzi, a potem przesuń do środka gładzika.</string>
 	<key>Left half</key>
 	<string>Lewa połowa</string>
 	<key>Lock screen</key>
@@ -172,6 +188,10 @@
 	<string>Magic Mouse</string>
 	<key>Magic Trackpad</key>
 	<string>Magic Trackpad</string>
+	<key>Make sure no click rule is on in the Rules window. Then click, double-click, drag a window and select some text as always. Does everything work as before?</key>
+	<string>Upewnij się, że w oknie Reguły nie jest włączona żadna reguła kliknięcia. Potem klikaj, klikaj dwukrotnie, przeciągnij okno i zaznacz tekst jak zawsze. Czy wszystko działa jak wcześniej?</string>
+	<key>Make this gesture: %@.</key>
+	<string>Wykonaj ten gest: %@.</string>
 	<key>Maximize</key>
 	<string>Maksymalizuj</string>
 	<key>Maximize window</key>
@@ -232,10 +252,14 @@
 	<string>Otwórz aplikację</string>
 	<key>Open link</key>
 	<string>Otwórz łącze</string>
+	<key>Optional: add a rule for a 1-finger Force Click and Force Click with one finger. Does the rule run? Delete the rule afterwards.</key>
+	<string>Opcjonalnie: dodaj regułę dla mocnego kliknięcia 1 palcem i kliknij mocno jednym palcem. Czy reguła działa? Potem usuń regułę.</string>
 	<key>Other</key>
 	<string>Inne</string>
 	<key>Pinch</key>
 	<string>Zsunięcie i rozsunięcie</string>
+	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
+	<string>Szczypaj niedbale, pozwalając palcom trochę się obracać.</string>
 	<key>Press %@</key>
 	<string>Naciśnij %@</string>
 	<key>Press keys</key>
@@ -246,9 +270,23 @@
 	<string>Nagraj klawisze do naciśnięcia</string>
 	<key>Recording cancelled.</key>
 	<string>Nagrywanie anulowane.</string>
+	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
+	<string>Przytrzymaj palce przez chwilę, krócej niż pół sekundy, a potem przesuń w górę.</string>
+	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>
+	<string>Przytrzymaj palce chwilę nieruchomo, a potem stuknij raz jeszcze jednym palcem po wskazanej stronie.</string>
+	<key>Rest the thumb near the bottom edge while the index finger moves the pointer sideways and in circles.</key>
+	<string>Oprzyj kciuk przy dolnej krawędzi, a palcem wskazującym przesuwaj wskaźnik na boki i po okręgu.</string>
+	<key>Rest two fingers a little apart, then tap once with a third finger between them.</key>
+	<string>Połóż dwa palce trochę od siebie, a potem stuknij raz trzecim palcem między nimi.</string>
+	<key>Rest your fingers on the trackpad and click with the mouse. Is it an ordinary click, without the rule running?</key>
+	<string>Połóż palce na gładziku i kliknij myszą. Czy to zwykłe kliknięcie, bez uruchomienia reguły?</string>
+	<key>Rest your palm and fingers on the trackpad for a few seconds, then lift them.</key>
+	<string>Połóż dłoń i palce na gładziku na kilka sekund, a potem je unieś.</string>
 	<key>Right half</key>
 	<string>Prawa połowa</string>
 	<key>Rotate</key>
+	<string>Obracanie</string>
+	<key>Rotations</key>
 	<string>Obracanie</string>
 	<key>Rule %1$lld “%2$@”</key>
 	<string>Reguła %1$lld „%2$@”</string>
@@ -264,6 +302,14 @@
 	<string>Uruchom polecenie powłoki</string>
 	<key>Scripts</key>
 	<string>Skrypty</string>
+	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
+	<string>Przewijaj dwoma palcami po łuku, z opartym nadgarstkiem, w górę, w dół i na boki.</string>
+	<key>Scroll with two fingers as when reading, slowly, starting near an edge of the trackpad.</key>
+	<string>Przewijaj dwoma palcami powoli, jak podczas czytania, zaczynając blisko krawędzi gładzika.</string>
+	<key>Scroll with two fingers until they reach an edge of the trackpad, then scroll back.</key>
+	<string>Przewijaj dwoma palcami, aż dojdą do krawędzi gładzika, a potem przewiń z powrotem.</string>
+	<key>Scroll with two fingers, the second finger landing a moment after the first.</key>
+	<string>Przewijaj dwoma palcami, przy czym drugi palec dotyka chwilę po pierwszym.</string>
 	<key>Secondary click</key>
 	<string>Kliknięcie dodatkowym przyciskiem</string>
 	<key>Show Desktop</key>
@@ -288,6 +334,12 @@
 	<string>Zmiana aplikacji pełnoekranowej przesunięciem</string>
 	<key>Swipe between pages</key>
 	<string>Zmiana strony przesunięciem</string>
+	<key>Swipe quickly, as you would without thinking.</key>
+	<string>Przesuń szybko, tak jak zrobiłbyś to bez zastanowienia.</string>
+	<key>Swipe towards that corner of the trackpad.</key>
+	<string>Przesuń w stronę tego rogu gładzika.</string>
+	<key>Swipes</key>
+	<string>Przesunięcia</string>
 	<key>System</key>
 	<string>System</string>
 	<key>System command</key>
@@ -296,6 +348,8 @@
 	<string>Stuknięcie</string>
 	<key>Tap to click</key>
 	<string>Kliknięcie przez stuknięcie</string>
+	<key>Taps with one and two fingers</key>
+	<string>Stuknięcia jednym i dwoma palcami</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Tej reguły nie ma już w pliku reguł w pokazanej postaci, więc nic nie usunięto. Sprawdź listę i spróbuj ponownie.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -412,6 +466,10 @@
 	<string>Wypróbuj nowe funkcje wcześniej. Otrzymasz też każdą nowszą wersję stabilną.</string>
 	<key>Turn display off</key>
 	<string>Wyłącz wyświetlacz</string>
+	<key>Turn the fingers in place, as if turning a knob, as far as feels natural.</key>
+	<string>Obracaj palce w miejscu, jak przy kręceniu pokrętłem, tak daleko, jak to naturalne.</string>
+	<key>Twist two fingers a little, about 10 to 15 degrees, then lift them.</key>
+	<string>Obróć lekko dwa palce, o około 10–15 stopni, a potem je unieś.</string>
 	<key>Two-finger swipe in from an edge</key>
 	<string>Przesunięcie dwoma palcami od krawędzi</string>
 	<key>Two-finger swipe in from the bottom edge</key>
@@ -466,6 +524,10 @@
 	<string>Okno na prawą górną ćwiartkę</string>
 	<key>Windows</key>
 	<string>Okna</string>
+	<key>With another app in front, click Dexterity's menu bar icon with three fingers, then click in the Rules window with three fingers. Do both react as to an ordinary click?</key>
+	<string>Gdy na wierzchu jest inna aplikacja, kliknij trzema palcami ikonę Dexterity na pasku menu, a potem trzema palcami w oknie Reguły. Czy oba reagują jak na zwykłe kliknięcie?</string>
+	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>
+	<string>Przy włączonej regule naciśnij gładzik trzema palcami i przytrzymaj. Myszą wybierz Wstrzymaj w menu Dexterity, a potem puść. Czy wszystkie przyciski nadal działają? Wyłącz potem wstrzymanie.</string>
 	<key>Zoom in or out</key>
 	<string>Pomniejsz lub powiększ</string>
 	<key>any app</key>

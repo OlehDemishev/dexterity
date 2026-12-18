@@ -32,19 +32,14 @@ struct TouchVisualizerWindow: View {
                 TouchSurfaceView(surface: visualizer.surface(for: visualizer.update), update: visualizer.update,
                                  trail: visualizer.trail)
                     .frame(minWidth: 320, maxWidth: .infinity, minHeight: 240, maxHeight: .infinity)
-                // Scrolls when the reasons are long, so the window keeps its size.
-                ScrollView {
-                    VerdictPanel(history: visualizer.history.entries)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(width: 300)
+                SideColumn(check: visualizer.gestureCheck, history: visualizer.history.entries)
             }
             Text("Dashed lines: the upper and lower part and the quarters that taps can use. Shaded: the strips along the edges where an edge slide starts.", comment: "Touch Visualizer: legend under the drawn trackpad.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Divider()
-            RecordingSection()
+            BottomSection(check: visualizer.gestureCheck)
         }
         .padding(16)
         .frame(minWidth: 700, idealWidth: 820, minHeight: 520, idealHeight: 620)
@@ -73,6 +68,55 @@ struct TouchVisualizerWindow: View {
                     Image(systemName: "record.circle.fill").foregroundStyle(.red)
                 }
                 .font(.callout.weight(.semibold))
+            }
+        }
+    }
+}
+
+/// Beside the drawing: the verdicts, or the gesture check while one runs or shows its summary (#79).
+private struct SideColumn: View {
+    @ObservedObject var check: GestureCheckModel
+    let history: [SessionVerdict]
+
+    var body: some View {
+        // Scrolls when the reasons are long, so the window keeps its size.
+        ScrollView {
+            Group {
+                if check.run != nil {
+                    GestureCheckPanel(check: check)
+                } else {
+                    VerdictPanel(history: history)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(width: check.run != nil ? 340 : 300)
+    }
+}
+
+/// Under the drawing: recording touches, and the way into the gesture check; nothing while a check runs, which
+/// records by itself.
+private struct BottomSection: View {
+    @ObservedObject var check: GestureCheckModel
+    @EnvironmentObject var visualizer: TouchVisualizerModel
+    @EnvironmentObject var app: AppModel
+
+    var body: some View {
+        if check.run == nil {
+            VStack(alignment: .leading, spacing: 10) {
+                RecordingSection()
+                Divider()
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Try each gesture Dexterity knows, one at a time: the window says whether it recognized it and saves your touches, so the gestures can be tuned to your hands. About 15 minutes.", comment: "Touch Visualizer: next to the button that starts the gesture check.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button { check.start() } label: {
+                        Text("Check Gestures…", comment: "Touch Visualizer: button that starts the guided gesture check in this window.")
+                    }
+                    .disabled(visualizer.isRecording)
+                }
             }
         }
     }

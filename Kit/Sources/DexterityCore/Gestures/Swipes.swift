@@ -3,9 +3,10 @@ import Foundation
 /// Diagonal swipes and swipes in from an edge (#58, ADR-0041). The one place for their thresholds;
 /// `GestureSettings.swipes`. Not written to config.json: tuned on recordings, in code.
 ///
-/// Every value here is a first guess. The sectors were checked against the 28 real straight swipes in the
-/// fixtures (at most 12° off straight, in millimetres on the Magic Trackpad they were made on); there are no
-/// recordings of diagonal swipes or of swipes from an edge yet (`Fixtures/touches/README.md`).
+/// The sectors were set from the first real diagonal swipes (#82, ADR-0041): at the moment of the decision real
+/// diagonals were 21°-45° off straight and real straight swipes, also after resting fingers, at most 15°, on
+/// the Magic Trackpad (in millimetres). The edge swipe values are still first guesses: no swipe near an edge
+/// that must not count has been recorded (`Fixtures/touches/README.md`).
 public struct SwipeSettings: Hashable, Sendable {
     /// With a diagonal armed for a finger count: a swipe at most this many degrees off a straight direction
     /// is that straight swipe.
@@ -23,8 +24,8 @@ public struct SwipeSettings: Hashable, Sendable {
     public var edgeMaxAngle: Double
 
     public init(
-        straightMaxAngle: Double = 20,
-        diagonalMinAngle: Double = 25,
+        straightMaxAngle: Double = 18,
+        diagonalMinAngle: Double = 20,
         edgeMaxLandingSpread: Double = 0.15,
         edgeMaxDuration: Double = 0.5,
         edgeMaxAngle: Double = 30

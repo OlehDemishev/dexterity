@@ -25,7 +25,7 @@ everywhere except some apps.
   Clicks need Accessibility; clicks are picked from the list, not recorded.
 - Trackpad swipes up, down, left or right with 3–5 fingers, and diagonally towards a corner. While a
   diagonal rule is on, a swipe with as many fingers that is about halfway between straight and diagonal
-  (20–25° off straight) does nothing, so one never turns into the other by a hair.
+  (18–20° off straight) does nothing, so one never turns into the other by a hair.
 - Two-finger swipes in from an edge: both fingers land at the left, right, top or bottom edge and swipe into
   the trackpad. macOS still scrolls as it does for any two fingers that move; from the right edge it also
   opens Notification Center, and from the left or right edge apps like Safari may turn a page (the rule
@@ -199,6 +199,15 @@ and so on. It reads the trackpad only while the window is open and keeps nothing
 You can record touches there too: type a name (or pick one of the suggestions, such as `edge-left-up`),
 press **Start recording**, repeat the gesture, press **Stop recording**. The file is named after it, and
 **Show in Finder** shows it.
+
+**Check Gestures…** in the same window goes through every gesture Dexterity knows, one at a time, in about
+15 minutes. It says what to do and how many times, ticks each attempt it recognized, and says in the same
+words why not when it did not; some steps you try yourself and answer **Works** or **Does Not Work**. While a
+step asks for a gesture, your rules do not run (your Pause setting is left as it is), so a 4-finger tap that
+closes apps closes nothing. Your touches and the results are saved in
+`~/Library/Application Support/Dexterity/recordings/checks/<date and time>/`: finger positions and times,
+what was recognized, your answers and notes, the kind and size of your trackpad and its macOS settings, never
+its name and never any key. **Show in Finder** and **Copy Results** at the end help to send them.
 
 ### How to record a gesture for a bug report
 

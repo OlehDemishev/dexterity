@@ -14083,6 +14083,47 @@
         }
       }
     },
+    "Add a rule for a 3-finger hold. Rest three fingers on the trackpad; while they rest, turn Pause on with the mouse, then off again, then lift the fingers. Is it true that nothing ran, neither during the pause nor at the lift?" : {
+      "comment" : "Gesture check: a step the user judges himself, with his real rules. Use the name of the Pause item of Dexterity's menu as translated.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge eine Regel für Halten mit 3 Fingern hinzu. Lege drei Finger auf das Trackpad; während sie ruhen, schalte mit der Maus „Pausieren“ ein und wieder aus und hebe dann die Finger ab. Stimmt es, dass nichts ausgeführt wurde, weder während der Pause noch beim Abheben?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez une règle pour un maintien avec 3 doigts. Posez trois doigts sur le trackpad ; pendant qu’ils sont posés, activez Pause avec la souris, puis désactivez-la, puis levez les doigts. Est-il vrai que rien ne s’est exécuté, ni pendant la pause ni en levant les doigts ?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте правило для утримання 3 пальцями. Покладіть три пальці на трекпед; поки вони лежать, мишею ввімкніть «Паузу», потім вимкніть, а тоді підніміть пальці. Чи правда, що нічого не спрацювало ні під час паузи, ні коли ви підняли пальці?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj regułę dla przytrzymania 3 palcami. Połóż trzy palce na gładziku; gdy leżą, włącz myszą wstrzymanie, potem je wyłącz, a następnie unieś palce. Czy to prawda, że nic się nie uruchomiło, ani w trakcie wstrzymania, ani po uniesieniu palców?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una regla para mantener con 3 dedos. Apoya tres dedos en el trackpad; mientras reposan, activa la pausa con el ratón, desactívala de nuevo y levanta los dedos. ¿Es cierto que no se ejecutó nada, ni durante la pausa ni al levantar los dedos?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте правило для удержания 3 пальцами. Положите три пальца на трекпад; пока они лежат, мышью включите «Паузу», затем выключите, а потом поднимите пальцы. Верно ли, что ничего не сработало ни во время паузы, ни когда Вы подняли пальцы?"
+          }
+        }
+      }
+    },
     "Add at least one action." : {
       "comment" : "Why a rule cannot be saved.",
       "localizations" : {
@@ -15062,6 +15103,47 @@
         }
       }
     },
+    "Clicks" : {
+      "comment" : "Gesture check: title of the group of steps where the trackpad is pressed down until it clicks. Use the macOS word for a click.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clics"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатия"
+          }
+        }
+      }
+    },
     "Close window" : {
       "comment" : "Action: close the front window.",
       "localizations" : {
@@ -15840,6 +15922,129 @@
         }
       }
     },
+    "Holds and taps beside resting fingers" : {
+      "comment" : "Gesture check: title of the group of steps where fingers rest still (a hold) or rest while another finger taps beside them.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten und Tippen neben ruhenden Fingern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintiens et touchers à côté de doigts posés"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримання й дотики поруч із нерухомими пальцями"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymania i stuknięcia obok nieruchomych palców"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener y tocar junto a dedos apoyados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержания и касания рядом с неподвижными пальцами"
+          }
+        }
+      }
+    },
+    "Holds with your rules" : {
+      "comment" : "Gesture check: title of the last group, where a hold is tried with a real rule of the user's.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten mit deinen Regeln"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintiens avec vos règles"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримання з вашими правилами"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymania z Twoimi regułami"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener con tus reglas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержания с Вашими правилами"
+          }
+        }
+      }
+    },
+    "In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?" : {
+      "comment" : "Gesture check: a step the user judges himself. %@ is the name of Dexterity's ready-made rule, as the Add Ready-Made Rule menu shows it. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge im Fenster „Regeln“ die vorgefertigte Regel „%@“ hinzu und schalte sie ein. Klicke im Browser mit drei Fingern auf einen Link: Öffnet er sich in einem neuen Tab, während normale Klicks bleiben, wie sie waren?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la fenêtre Règles, ajoutez la règle prête à l’emploi « %@ » et activez-la. Cliquez sur un lien dans votre navigateur avec trois doigts : s’ouvre-t-il dans un nouvel onglet, les clics ordinaires restant inchangés ?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вікні «Правила» додайте готове правило «%@» і ввімкніть його. Клацніть посилання в браузері трьома пальцями: чи відкривається воно в новій вкладці, а звичайні клацання лишаються як були?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W oknie Reguły dodaj gotową regułę „%@” i włącz ją. Kliknij link w przeglądarce trzema palcami: czy otwiera się w nowej karcie, a zwykłe kliknięcia działają jak dotąd?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la ventana Reglas, añade la regla predefinida «%@» y actívala. Haz clic en un enlace del navegador con tres dedos: ¿se abre en una pestaña nueva, mientras los clics normales siguen igual?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В окне «Правила» добавьте готовое правило «%@» и включите его. Нажмите на ссылку в браузере тремя пальцами: открывается ли она в новой вкладке, а обычные нажатия остаются прежними?"
+          }
+        }
+      }
+    },
     "It went in a direction no rule uses." : {
       "comment" : "Touch Visualizer: a swipe or pinch went the other way than the rules for it.",
       "localizations" : {
@@ -15881,6 +16086,405 @@
         }
       }
     },
+    "Keep the pointer over the drawing of the trackpad in this window, then double-tap with %lld fingers. Wait a moment before the next double tap." : {
+      "comment" : "Gesture check: double taps are recorded for later, the window counts each tap. The number of fingers. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep the pointer over the drawing of the trackpad in this window, then double-tap with %lld finger. Wait a moment before the next double tap."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep the pointer over the drawing of the trackpad in this window, then double-tap with %lld fingers. Wait a moment before the next double tap."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lass den Zeiger über der Zeichnung des Trackpads in diesem Fenster und tippe dann doppelt mit %lld Finger. Warte einen Moment vor dem nächsten Doppeltippen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lass den Zeiger über der Zeichnung des Trackpads in diesem Fenster und tippe dann doppelt mit %lld Fingern. Warte einen Moment vor dem nächsten Doppeltippen."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis touchez deux fois avec %lld doigt. Attendez un instant avant le double toucher suivant."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis touchez deux fois avec %lld doigts. Attendez un instant avant le double toucher suivant."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis touchez deux fois avec %lld doigts. Attendez un instant avant le double toucher suivant."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Тримайте вказівник над малюнком трекпеда в цьому вікні й двічі торкніться %lld пальцем. Перед наступним подвійним дотиком зачекайте мить."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Тримайте вказівник над малюнком трекпеда в цьому вікні й двічі торкніться %lld пальцями. Перед наступним подвійним дотиком зачекайте мить."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Тримайте вказівник над малюнком трекпеда в цьому вікні й двічі торкніться %lld пальцями. Перед наступним подвійним дотиком зачекайте мить."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Тримайте вказівник над малюнком трекпеда в цьому вікні й двічі торкніться %lld пальця. Перед наступним подвійним дотиком зачекайте мить."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stuknij dwukrotnie %lld palcem. Przed kolejnym podwójnym stuknięciem odczekaj chwilę."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stuknij dwukrotnie %lld palcami. Przed kolejnym podwójnym stuknięciem odczekaj chwilę."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stuknij dwukrotnie %lld palcami. Przed kolejnym podwójnym stuknięciem odczekaj chwilę."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stuknij dwukrotnie %lld palca. Przed kolejnym podwójnym stuknięciem odczekaj chwilę."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantén el puntero sobre el dibujo del trackpad en esta ventana y toca dos veces con %lld dedo. Espera un momento antes del siguiente doble toque."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantén el puntero sobre el dibujo del trackpad en esta ventana y toca dos veces con %lld dedos. Espera un momento antes del siguiente doble toque."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantén el puntero sobre el dibujo del trackpad en esta ventana y toca dos veces con %lld dedos. Espera un momento antes del siguiente doble toque."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Держите указатель над рисунком трекпада в этом окне и дважды коснитесь %lld пальцем. Перед следующим двойным касанием подождите мгновение."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Держите указатель над рисунком трекпада в этом окне и дважды коснитесь %lld пальцами. Перед следующим двойным касанием подождите мгновение."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Держите указатель над рисунком трекпада в этом окне и дважды коснитесь %lld пальцами. Перед следующим двойным касанием подождите мгновение."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Держите указатель над рисунком трекпада в этом окне и дважды коснитесь %lld пальца. Перед следующим двойным касанием подождите мгновение."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Keep the pointer over the drawing of the trackpad in this window, then press the trackpad down with %lld fingers until it clicks." : {
+      "comment" : "Gesture check: physical clicks of the trackpad are recorded for later. The number of fingers. Plural. Use the macOS word for a click.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep the pointer over the drawing of the trackpad in this window, then press the trackpad down with %lld finger until it clicks."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep the pointer over the drawing of the trackpad in this window, then press the trackpad down with %lld fingers until it clicks."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lass den Zeiger über der Zeichnung des Trackpads in diesem Fenster und drücke das Trackpad dann mit %lld Finger, bis es klickt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lass den Zeiger über der Zeichnung des Trackpads in diesem Fenster und drücke das Trackpad dann mit %lld Fingern, bis es klickt."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis appuyez sur le trackpad avec %lld doigt jusqu’au clic."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis appuyez sur le trackpad avec %lld doigts jusqu’au clic."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis appuyez sur le trackpad avec %lld doigts jusqu’au clic."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Тримайте вказівник над малюнком трекпеда в цьому вікні й натисніть на трекпед %lld пальцем до клацання."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Тримайте вказівник над малюнком трекпеда в цьому вікні й натисніть на трекпед %lld пальцями до клацання."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Тримайте вказівник над малюнком трекпеда в цьому вікні й натисніть на трекпед %lld пальцями до клацання."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Тримайте вказівник над малюнком трекпеда в цьому вікні й натисніть на трекпед %lld пальця до клацання."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i naciśnij gładzik %lld palcem, aż kliknie."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i naciśnij gładzik %lld palcami, aż kliknie."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i naciśnij gładzik %lld palcami, aż kliknie."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i naciśnij gładzik %lld palca, aż kliknie."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantén el puntero sobre el dibujo del trackpad en esta ventana y presiona el trackpad con %lld dedo hasta que haga clic."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantén el puntero sobre el dibujo del trackpad en esta ventana y presiona el trackpad con %lld dedos hasta que haga clic."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantén el puntero sobre el dibujo del trackpad en esta ventana y presiona el trackpad con %lld dedos hasta que haga clic."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Держите указатель над рисунком трекпада в этом окне и нажмите на трекпад %lld пальцем до щелчка."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Держите указатель над рисунком трекпада в этом окне и нажмите на трекпад %lld пальцами до щелчка."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Держите указатель над рисунком трекпада в этом окне и нажмите на трекпад %lld пальцами до щелчка."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Держите указатель над рисунком трекпада в этом окне и нажмите на трекпад %lld пальца до щелчка."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything." : {
+      "comment" : "Gesture check: how to make a 1- or 2-finger tap. With tap to click on, macOS also clicks where the pointer is, so the pointer stays over the window's drawing.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass den Zeiger über der Zeichnung des Trackpads in diesem Fenster und tippe dann, wie du immer tippst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis touchez comme d’habitude."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тримайте вказівник над малюнком трекпеда в цьому вікні й торкайтеся, як завжди."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stukaj tak, jak zawsze."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén el puntero sobre el dibujo del trackpad en esta ventana y toca como siempre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Держите указатель над рисунком трекпада в этом окне и касайтесь, как обычно."
+          }
+        }
+      }
+    },
     "Keyboard" : {
       "comment" : "Section of the action and trigger lists; also the keyboard module's name.",
       "localizations" : {
@@ -15918,6 +16522,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавіатура"
+          }
+        }
+      }
+    },
+    "Land all fingers together, keep them still for about a second, then lift them." : {
+      "comment" : "Gesture check: how to make a hold (fingers that rest still).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setze alle Finger gleichzeitig auf, halte sie etwa eine Sekunde still und hebe sie dann ab."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posez tous les doigts ensemble, gardez-les immobiles environ une seconde, puis levez-les."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставте всі пальці разом, тримайте їх нерухомо приблизно секунду, потім підніміть."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postaw wszystkie palce jednocześnie, trzymaj je nieruchomo przez około sekundę, a potem unieś."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoya todos los dedos a la vez, mantenlos quietos más o menos un segundo y luego levántalos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставьте все пальцы одновременно, держите их неподвижно около секунды, затем поднимите."
+          }
+        }
+      }
+    },
+    "Land both fingers right at that edge, then swipe into the trackpad." : {
+      "comment" : "Gesture check: how to make a two-finger swipe in from an edge.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setze beide Finger direkt an diesem Rand auf und streiche dann ins Trackpad hinein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posez les deux doigts tout au bord, puis balayez vers l’intérieur du trackpad."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставте обидва пальці просто на цьому краї, а потім проведіть усередину трекпеда."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postaw oba palce tuż przy tej krawędzi, a potem przesuń do środka gładzika."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoya ambos dedos justo en ese borde y luego desliza hacia dentro del trackpad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставьте оба пальца прямо у этого края, затем проведите внутрь трекпада."
           }
         }
       }
@@ -16123,6 +16809,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Magic Trackpad"
+          }
+        }
+      }
+    },
+    "Make sure no click rule is on in the Rules window. Then click, double-click, drag a window and select some text as always. Does everything work as before?" : {
+      "comment" : "Gesture check: a step the user judges himself, with his real rules; he answers Works or Does Not Work.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achte darauf, dass im Fenster „Regeln“ keine Klick-Regel eingeschaltet ist. Klicke, doppelklicke, ziehe ein Fenster und wähle Text aus wie immer. Funktioniert alles wie zuvor?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez qu’aucune règle de clic n’est activée dans la fenêtre Règles. Puis cliquez, double-cliquez, faites glisser une fenêtre et sélectionnez du texte comme d’habitude. Tout fonctionne-t-il comme avant ?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переконайтеся, що у вікні «Правила» не ввімкнено жодного правила клацання. Потім клацайте, двічі клацайте, перетягніть вікно й виділіть текст, як завжди. Усе працює, як раніше?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upewnij się, że w oknie Reguły nie jest włączona żadna reguła kliknięcia. Potem klikaj, klikaj dwukrotnie, przeciągnij okno i zaznacz tekst jak zawsze. Czy wszystko działa jak wcześniej?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba que no haya ninguna regla de clic activada en la ventana Reglas. Luego haz clic, doble clic, arrastra una ventana y selecciona texto como siempre. ¿Funciona todo como antes?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убедитесь, что в окне «Правила» не включено ни одно правило нажатия. Затем нажимайте, дважды нажимайте, перетащите окно и выделите текст, как обычно. Всё работает, как раньше?"
+          }
+        }
+      }
+    },
+    "Make this gesture: %@." : {
+      "comment" : "Gesture check: what to do in a step. %@ is the name of a gesture as the trigger list has it, e.g. “3-finger swipe to the top right”. The step asks for it a few times; the window counts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mache diese Geste: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites ce geste : %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконайте цей жест: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykonaj ten gest: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz este gesto: %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполните этот жест: %@."
           }
         }
       }
@@ -17893,6 +18661,47 @@
         }
       }
     },
+    "Optional: add a rule for a 1-finger Force Click and Force Click with one finger. Does the rule run? Delete the rule afterwards." : {
+      "comment" : "Gesture check: a step the user judges himself; skipped without a Force Touch trackpad. “Force Click” is an Apple term: use the name macOS uses in your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional: Füge eine Regel für einen kräftigen Klick mit 1 Finger hinzu und klicke kräftig mit einem Finger. Wird die Regel ausgeführt? Lösche die Regel danach."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif : ajoutez une règle pour un clic forcé avec 1 doigt et faites un clic forcé avec un doigt. La règle s’exécute-t-elle ? Supprimez ensuite la règle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необов’язково: додайте правило для сильного натискання 1 пальцем і сильно натисніть одним пальцем. Правило спрацьовує? Потім видаліть правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcjonalnie: dodaj regułę dla mocnego kliknięcia 1 palcem i kliknij mocno jednym palcem. Czy reguła działa? Potem usuń regułę."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional: añade una regla para un clic fuerte con 1 dedo y haz un clic fuerte con un dedo. ¿Se ejecuta la regla? Después elimina la regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необязательно: добавьте правило для сильного нажатия 1 пальцем и сильно нажмите одним пальцем. Правило срабатывает? Затем удалите правило."
+          }
+        }
+      }
+    },
     "Other" : {
       "comment" : "Section of the action list: show text, wait.",
       "localizations" : {
@@ -17975,6 +18784,47 @@
         }
       }
     },
+    "Pinch carelessly, letting the fingers turn a little as they go." : {
+      "comment" : "Gesture check: how to make a careless pinch that turns a little; it must still be a pinch, not a rotation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehe die Finger beiläufig zusammen oder auseinander und lass sie sich dabei ein wenig drehen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pincez sans soin, en laissant les doigts tourner un peu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зводьте чи розводьте пальці недбало, дозволяючи їм трохи повертатися."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szczypaj niedbale, pozwalając palcom trochę się obracać."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pellizca sin cuidado, dejando que los dedos giren un poco."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сводите или разводите пальцы небрежно, позволяя им немного поворачиваться."
+          }
+        }
+      }
+    },
     "Press %@" : {
       "comment" : "Action title: press these keys, e.g. “Press ⌘C”. %@ is the key combo in symbols.",
       "localizations" : {
@@ -18053,6 +18903,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Натиснути клавіші"
+          }
+        }
+      }
+    },
+    "Put your hand down to rest as when reading, with %lld fingers touching, for a few seconds, then lift it." : {
+      "comment" : "Gesture check: a step that only watches what a resting hand is taken for. The number of fingers touching. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Put your hand down to rest as when reading, with %lld finger touching, for a few seconds, then lift it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Put your hand down to rest as when reading, with %lld fingers touching, for a few seconds, then lift it."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lege die Hand wie beim Lesen ab, sodass %lld Finger aufliegt, ein paar Sekunden lang, und hebe sie dann ab."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lege die Hand wie beim Lesen ab, sodass %lld Finger aufliegen, ein paar Sekunden lang, und hebe sie dann ab."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Posez la main pour la reposer comme en lisant, %lld doigt en contact, quelques secondes, puis levez-la."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Posez la main pour la reposer comme en lisant, %lld doigts en contact, quelques secondes, puis levez-la."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Posez la main pour la reposer comme en lisant, %lld doigts en contact, quelques secondes, puis levez-la."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Покладіть руку відпочити, як під час читання, щоб торкався %lld палець, на кілька секунд, потім підніміть її."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Покладіть руку відпочити, як під час читання, щоб торкалися %lld пальці, на кілька секунд, потім підніміть її."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Покладіть руку відпочити, як під час читання, щоб торкалися %lld пальців, на кілька секунд, потім підніміть її."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Покладіть руку відпочити, як під час читання, щоб торкалися %lld пальця, на кілька секунд, потім підніміть її."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Połóż dłoń, by odpoczęła, jak podczas czytania, tak by dotykał %lld palec, na kilka sekund, potem ją unieś."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Połóż dłoń, by odpoczęła, jak podczas czytania, tak by dotykały %lld palce, na kilka sekund, potem ją unieś."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Połóż dłoń, by odpoczęła, jak podczas czytania, tak by dotykało %lld palców, na kilka sekund, potem ją unieś."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Połóż dłoń, by odpoczęła, jak podczas czytania, tak by dotykało %lld palca, na kilka sekund, potem ją unieś."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apoya la mano para descansar como al leer, con %lld dedo tocando, unos segundos, y luego levántala."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apoya la mano para descansar como al leer, con %lld dedos tocando, unos segundos, y luego levántala."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apoya la mano para descansar como al leer, con %lld dedos tocando, unos segundos, y luego levántala."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Положите руку отдохнуть, как при чтении, чтобы касался %lld палец, на несколько секунд, затем поднимите её."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Положите руку отдохнуть, как при чтении, чтобы касались %lld пальца, на несколько секунд, затем поднимите её."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Положите руку отдохнуть, как при чтении, чтобы касались %lld пальцев, на несколько секунд, затем поднимите её."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Положите руку отдохнуть, как при чтении, чтобы касались %lld пальца, на несколько секунд, затем поднимите её."
+                }
+              }
+            }
           }
         }
       }
@@ -18180,6 +19209,252 @@
         }
       }
     },
+    "Rest the fingers for a moment, less than half a second, then swipe up." : {
+      "comment" : "Gesture check: a swipe that begins with a short rest; it must still be a swipe, not a hold.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass die Finger einen Moment ruhen, kürzer als eine halbe Sekunde, und streiche dann nach oben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez les doigts posés un instant, moins d’une demi-seconde, puis balayez vers le haut."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потримайте пальці мить, менше ніж пів секунди, а потім проведіть угору."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj palce przez chwilę, krócej niż pół sekundy, a potem przesuń w górę."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja los dedos quietos un momento, menos de medio segundo, y luego desliza hacia arriba."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подержите пальцы мгновение, меньше полсекунды, затем проведите вверх."
+          }
+        }
+      }
+    },
+    "Rest the fingers still for a moment, then tap once with one more finger on the side named." : {
+      "comment" : "Gesture check: how to make a tap beside resting fingers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass die Finger einen Moment ruhig liegen und tippe dann einmal mit einem weiteren Finger auf der genannten Seite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez les doigts immobiles un instant, puis touchez une fois avec un doigt de plus du côté indiqué."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потримайте пальці нерухомо мить, а потім один раз торкніться ще одним пальцем із названого боку."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj palce chwilę nieruchomo, a potem stuknij raz jeszcze jednym palcem po wskazanej stronie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja los dedos quietos un momento y luego toca una vez con un dedo más en el lado indicado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подержите пальцы неподвижно мгновение, затем один раз коснитесь ещё одним пальцем с названной стороны."
+          }
+        }
+      }
+    },
+    "Rest the thumb near the bottom edge while the index finger moves the pointer sideways and in circles." : {
+      "comment" : "Gesture check: a resting thumb and a pointing finger, which must be no rotation, no hold and no tap beside a resting finger.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege den Daumen nahe dem unteren Rand ab, während der Zeigefinger den Zeiger seitwärts und im Kreis bewegt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posez le pouce près du bord inférieur pendant que l’index déplace le pointeur sur les côtés et en cercles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тримайте великий палець біля нижнього краю, а вказівним рухайте вказівник убік і по колу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oprzyj kciuk przy dolnej krawędzi, a palcem wskazującym przesuwaj wskaźnik na boki i po okręgu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoya el pulgar cerca del borde inferior mientras el índice mueve el puntero hacia los lados y en círculos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Держите большой палец у нижнего края, а указательным двигайте указатель вбок и по кругу."
+          }
+        }
+      }
+    },
+    "Rest two fingers a little apart, then tap once with a third finger between them." : {
+      "comment" : "Gesture check: a tap between resting fingers, which must not be taken for a tap beside them.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege zwei Finger mit etwas Abstand ab und tippe dann einmal mit einem dritten Finger zwischen sie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posez deux doigts un peu écartés, puis touchez une fois avec un troisième doigt entre eux."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покладіть два пальці трохи нарізно, а потім один раз торкніться третім пальцем між ними."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połóż dwa palce trochę od siebie, a potem stuknij raz trzecim palcem między nimi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoya dos dedos algo separados y luego toca una vez con un tercer dedo entre ellos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положите два пальца немного врозь, затем один раз коснитесь третьим пальцем между ними."
+          }
+        }
+      }
+    },
+    "Rest your fingers on the trackpad and click with the mouse. Is it an ordinary click, without the rule running?" : {
+      "comment" : "Gesture check: a step the user judges himself, with the middle click rule on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege die Finger auf das Trackpad und klicke mit der Maus. Ist es ein normaler Klick, ohne dass die Regel ausgeführt wird?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posez les doigts sur le trackpad et cliquez avec la souris. Est-ce un clic ordinaire, sans que la règle s’exécute ?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покладіть пальці на трекпед і клацніть мишею. Це звичайне клацання, і правило не спрацьовує?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połóż palce na gładziku i kliknij myszą. Czy to zwykłe kliknięcie, bez uruchomienia reguły?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoya los dedos en el trackpad y haz clic con el ratón. ¿Es un clic normal, sin que se ejecute la regla?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положите пальцы на трекпад и нажмите кнопку мыши. Это обычное нажатие, и правило не срабатывает?"
+          }
+        }
+      }
+    },
+    "Rest your palm and fingers on the trackpad for a few seconds, then lift them." : {
+      "comment" : "Gesture check: a step that only watches what a resting palm is taken for.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege Handfläche und Finger ein paar Sekunden auf das Trackpad und hebe sie dann ab."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posez la paume et les doigts sur le trackpad quelques secondes, puis levez-les."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покладіть долоню й пальці на трекпед на кілька секунд, а потім підніміть їх."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połóż dłoń i palce na gładziku na kilka sekund, a potem je unieś."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoya la palma y los dedos en el trackpad unos segundos y luego levántalos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положите ладонь и пальцы на трекпад на несколько секунд, затем поднимите их."
+          }
+        }
+      }
+    },
     "Right half" : {
       "comment" : "Window position picker: the right half of the screen.",
       "localizations" : {
@@ -18258,6 +19533,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поворот"
+          }
+        }
+      }
+    },
+    "Rotations" : {
+      "comment" : "Gesture check: title of the group of steps with fingers turning around their centre (the macOS gesture Rotate).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rotations"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обертання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obracanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giros"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повороты"
           }
         }
       }
@@ -18544,6 +19860,170 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скрипти"
+          }
+        }
+      }
+    },
+    "Scroll with two fingers along an arc, the wrist resting, up and down and sideways." : {
+      "comment" : "Gesture check: scrolls along a curve that must not be taken for a rotation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrolle mit zwei Fingern in einem Bogen, das Handgelenk aufgelegt, auf und ab und zur Seite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites défiler avec deux doigts en arc de cercle, le poignet posé, vers le haut, le bas et les côtés."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокручуйте двома пальцями по дузі, поклавши зап’ястя, вгору-вниз і вбік."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przewijaj dwoma palcami po łuku, z opartym nadgarstkiem, w górę, w dół i na boki."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplázate con dos dedos describiendo un arco, con la muñeca apoyada, arriba, abajo y a los lados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокручивайте двумя пальцами по дуге, положив запястье, вверх-вниз и вбок."
+          }
+        }
+      }
+    },
+    "Scroll with two fingers as when reading, slowly, starting near an edge of the trackpad." : {
+      "comment" : "Gesture check: a step of ordinary scrolling that must not be taken for a swipe in from an edge.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrolle mit zwei Fingern langsam wie beim Lesen und beginne nahe einem Rand des Trackpads."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites défiler avec deux doigts, lentement, comme en lisant, en commençant près d’un bord du trackpad."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокручуйте двома пальцями повільно, як під час читання, починаючи біля краю трекпеда."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przewijaj dwoma palcami powoli, jak podczas czytania, zaczynając blisko krawędzi gładzika."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplázate con dos dedos despacio, como al leer, empezando cerca de un borde del trackpad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокручивайте двумя пальцами медленно, как при чтении, начиная у края трекпада."
+          }
+        }
+      }
+    },
+    "Scroll with two fingers until they reach an edge of the trackpad, then scroll back." : {
+      "comment" : "Gesture check: a step of ordinary scrolling that must not be taken for a swipe in from an edge.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrolle mit zwei Fingern, bis sie einen Rand des Trackpads erreichen, und scrolle dann zurück."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites défiler avec deux doigts jusqu’à un bord du trackpad, puis revenez en arrière."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокручуйте двома пальцями, доки вони не дійдуть до краю трекпеда, а потім прокрутіть назад."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przewijaj dwoma palcami, aż dojdą do krawędzi gładzika, a potem przewiń z powrotem."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplázate con dos dedos hasta llegar a un borde del trackpad y luego vuelve atrás."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокручивайте двумя пальцами, пока они не дойдут до края трекпада, затем прокрутите обратно."
+          }
+        }
+      }
+    },
+    "Scroll with two fingers, the second finger landing a moment after the first." : {
+      "comment" : "Gesture check: a scroll whose second finger lands late, which must not be taken for a tap beside a resting finger.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrolle mit zwei Fingern; der zweite Finger setzt einen Moment nach dem ersten auf."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites défiler avec deux doigts, le second se posant un instant après le premier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокручуйте двома пальцями так, щоб другий палець торкався трохи пізніше за перший."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przewijaj dwoma palcami, przy czym drugi palec dotyka chwilę po pierwszym."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplázate con dos dedos, apoyando el segundo un momento después del primero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокручивайте двумя пальцами так, чтобы второй палец касался чуть позже первого."
           }
         }
       }
@@ -19034,6 +20514,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перехід між сторінками"
+          }
+        }
+      }
+    },
+    "Swipe quickly, as you would without thinking." : {
+      "comment" : "Gesture check: how to make a straight swipe while diagonal swipes are armed: carelessly, as in daily use.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streiche schnell, so wie du es ohne nachzudenken tun würdest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayez rapidement, comme vous le feriez sans y penser."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведіть швидко, як зробили б, не замислюючись."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesuń szybko, tak jak zrobiłbyś to bez zastanowienia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza rápido, como lo harías sin pensar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведите быстро, как сделали бы, не задумываясь."
+          }
+        }
+      }
+    },
+    "Swipe towards that corner of the trackpad." : {
+      "comment" : "Gesture check: how to make a diagonal swipe.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streiche zu dieser Ecke des Trackpads."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayez vers ce coin du trackpad."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведіть у бік цього кута трекпеда."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesuń w stronę tego rogu gładzika."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza hacia esa esquina del trackpad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведите к этому углу трекпада."
+          }
+        }
+      }
+    },
+    "Swipes" : {
+      "comment" : "Gesture check: title of the group of steps with diagonal swipes and swipes in from an edge.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streichen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayages"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesunięcia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deslizamientos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивания"
           }
         }
       }
@@ -19735,6 +21338,47 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Taps with one and two fingers" : {
+      "comment" : "Gesture check: title of the group of steps with 1- and 2-finger taps and double taps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen mit einem und zwei Fingern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchers à un et deux doigts"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотики одним і двома пальцями"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknięcia jednym i dwoma palcami"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toques con uno y dos dedos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Касания одним и двумя пальцами"
           }
         }
       }
@@ -22294,6 +23938,88 @@
         }
       }
     },
+    "Turn the fingers in place, as if turning a knob, as far as feels natural." : {
+      "comment" : "Gesture check: how to make a rotation (the macOS gesture Rotate).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehe die Finger auf der Stelle, als würdest du einen Knopf drehen, so weit es sich natürlich anfühlt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites tourner les doigts sur place, comme pour tourner un bouton, aussi loin que cela vous semble naturel."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поверніть пальці на місці, ніби крутите ручку, наскільки це природно."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obracaj palce w miejscu, jak przy kręceniu pokrętłem, tak daleko, jak to naturalne."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gira los dedos en el sitio, como si giraras un mando, hasta donde te resulte natural."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поверните пальцы на месте, будто крутите ручку, насколько это естественно."
+          }
+        }
+      }
+    },
+    "Twist two fingers a little, about 10 to 15 degrees, then lift them." : {
+      "comment" : "Gesture check: small careless turns that must not be taken for a rotation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehe zwei Finger ein wenig, etwa 10 bis 15 Grad, und hebe sie dann ab."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tournez légèrement deux doigts, de 10 à 15 degrés environ, puis levez-les."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трохи поверніть два пальці, приблизно на 10–15 градусів, і підніміть їх."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obróć lekko dwa palce, o około 10–15 stopni, a potem je unieś."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gira un poco dos dedos, unos 10 a 15 grados, y luego levántalos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слегка поверните два пальца, примерно на 10–15 градусов, и поднимите их."
+          }
+        }
+      }
+    },
     "Two-finger swipe in from an edge" : {
       "comment" : "Touch Visualizer: two fingers land at an edge of the trackpad and swipe into it, from any edge. A noun phrase, like “4-finger tap”.",
       "localizations" : {
@@ -23396,6 +25122,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вікна"
+          }
+        }
+      }
+    },
+    "With another app in front, click Dexterity's menu bar icon with three fingers, then click in the Rules window with three fingers. Do both react as to an ordinary click?" : {
+      "comment" : "Gesture check: a step the user judges himself, with the middle click rule on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke, während eine andere App vorne ist, mit drei Fingern auf das Symbol von Dexterity in der Menüleiste und dann mit drei Fingern in das Fenster „Regeln“. Reagieren beide wie auf einen normalen Klick?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec une autre app au premier plan, cliquez avec trois doigts sur l’icône de Dexterity dans la barre des menus, puis avec trois doigts dans la fenêtre Règles. Réagissent-elles comme à un clic ordinaire ?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли попереду інша програма, клацніть трьома пальцями значок Dexterity на смузі меню, а потім трьома пальцями у вікні «Правила». Чи обидва реагують як на звичайне клацання?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy na wierzchu jest inna aplikacja, kliknij trzema palcami ikonę Dexterity na pasku menu, a potem trzema palcami w oknie Reguły. Czy oba reagują jak na zwykłe kliknięcie?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con otra app en primer plano, haz clic con tres dedos en el icono de Dexterity de la barra de menús y luego con tres dedos en la ventana Reglas. ¿Reaccionan ambos como a un clic normal?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда впереди другое приложение, нажмите тремя пальцами на значок Dexterity в строке меню, затем тремя пальцами в окне «Правила». Оба реагируют как на обычное нажатие?"
+          }
+        }
+      }
+    },
+    "With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again." : {
+      "comment" : "Gesture check: a step the user judges himself. Use the name of the Pause item of Dexterity's menu as translated.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drücke bei eingeschalteter Regel das Trackpad mit drei Fingern und halte es gedrückt. Wähle mit der Maus „Pausieren“ im Menü von Dexterity und lass dann los. Funktionieren danach alle Tasten noch? Schalte „Pausieren“ wieder aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec cette règle activée, appuyez sur le trackpad avec trois doigts et maintenez-le enfoncé. Avec la souris, choisissez Pause dans le menu de Dexterity, puis relâchez. Tous les boutons fonctionnent-ils encore ensuite ? Désactivez ensuite Pause."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли правило ввімкнене, натисніть на трекпед трьома пальцями й тримайте. Мишею виберіть «Пауза» в меню Dexterity, потім відпустіть. Чи всі кнопки потім працюють? Вимкніть «Паузу» знову."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy włączonej regule naciśnij gładzik trzema palcami i przytrzymaj. Myszą wybierz Wstrzymaj w menu Dexterity, a potem puść. Czy wszystkie przyciski nadal działają? Wyłącz potem wstrzymanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con esa regla activada, presiona el trackpad con tres dedos y mantenlo pulsado. Con el ratón, elige Pausar en el menú de Dexterity y luego suelta. ¿Siguen funcionando todos los botones después? Vuelve a desactivar la pausa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При включённом правиле нажмите на трекпад тремя пальцами и держите. Мышью выберите «Пауза» в меню Dexterity, затем отпустите. Все кнопки после этого работают? Снова выключите «Паузу»."
           }
         }
       }

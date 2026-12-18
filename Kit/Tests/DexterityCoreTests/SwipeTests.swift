@@ -90,7 +90,7 @@ final class DiagonalSwipeTests: XCTestCase {
         }
     }
 
-    /// With a diagonal armed, the circle has eight sectors: straight within 20° of an axis, diagonal from 25°
+    /// With a diagonal armed, the circle has eight sectors: straight within 18° of an axis, diagonal from 20°
     /// off every axis, nothing between. Angles in millimetres on a device that reports its size. A swipe
     /// fires at most one trigger.
     func testWithADiagonalTheCircleHasEightSectorsAndDeadBands() {
@@ -140,14 +140,14 @@ final class DiagonalSwipeTests: XCTestCase {
             let move = movement(degrees: degrees, device: Self.magicTrackpad)
             return run(arbiter(every, device: Self.magicTrackpad), swipe(3, dx: move.dx, dy: move.dy))
         }
-        XCTAssertEqual(fired(19.9), [.trackpadSwipe(fingers: 3, direction: .right)])
-        XCTAssertEqual(fired(20.1), [], "dead band")
-        XCTAssertEqual(fired(24.9), [], "dead band")
-        XCTAssertEqual(fired(25.1), [.trackpadSwipe(fingers: 3, direction: .upRight)])
-        XCTAssertEqual(fired(64.9), [.trackpadSwipe(fingers: 3, direction: .upRight)])
-        XCTAssertEqual(fired(65.1), [], "dead band")
-        XCTAssertEqual(fired(69.9), [], "dead band")
-        XCTAssertEqual(fired(70.1), [.trackpadSwipe(fingers: 3, direction: .up)])
+        XCTAssertEqual(fired(17.9), [.trackpadSwipe(fingers: 3, direction: .right)])
+        XCTAssertEqual(fired(18.1), [], "dead band")
+        XCTAssertEqual(fired(19.9), [], "dead band")
+        XCTAssertEqual(fired(20.1), [.trackpadSwipe(fingers: 3, direction: .upRight)])
+        XCTAssertEqual(fired(69.9), [.trackpadSwipe(fingers: 3, direction: .upRight)])
+        XCTAssertEqual(fired(70.1), [], "dead band")
+        XCTAssertEqual(fired(71.9), [], "dead band")
+        XCTAssertEqual(fired(72.1), [.trackpadSwipe(fingers: 3, direction: .up)])
         XCTAssertEqual(fired(225), [.trackpadSwipe(fingers: 3, direction: .downLeft)])
         XCTAssertEqual(fired(315), [.trackpadSwipe(fingers: 3, direction: .downRight)])
         XCTAssertEqual(fired(135), [.trackpadSwipe(fingers: 3, direction: .upLeft)])
@@ -159,17 +159,17 @@ final class DiagonalSwipeTests: XCTestCase {
         XCTAssertEqual(s.sector(dx: 0, dy: -1), .direction(.down))
         XCTAssertEqual(s.sector(dx: -1, dy: 1), .direction(.upLeft))
         XCTAssertEqual(s.sector(dx: 1, dy: -1), .direction(.downRight))
-        let border = tan(20 * Double.pi / 180)
+        let border = tan(18 * Double.pi / 180)
         XCTAssertEqual(s.sector(dx: 1, dy: border * 0.999), .direction(.right), "on the straight side")
-        guard case .between(let off) = s.sector(dx: -1, dy: tan(22 * Double.pi / 180)) else { return XCTFail("not between") }
-        XCTAssertEqual(off, 22, accuracy: 1e-9)
+        guard case .between(let off) = s.sector(dx: -1, dy: tan(19 * Double.pi / 180)) else { return XCTFail("not between") }
+        XCTAssertEqual(off, 19, accuracy: 1e-9)
     }
 
     /// Angles of diagonals are in millimetres: a hand moving 22° off the horizontal on a wide trackpad is in
     /// the dead band there, though its normalized movement is 29° off and would be diagonal.
     func testDiagonalAnglesAreInMillimetresWhereTheDeviceSaysItsSize() {
         let every = Set(SwipeDirection.everyDirection.map { Trigger.trackpadSwipe(fingers: 3, direction: $0) })
-        let move = movement(degrees: 22, device: Self.magicTrackpad)
+        let move = movement(degrees: 19, device: Self.magicTrackpad)
         let frames = swipe(3, dx: move.dx, dy: move.dy)
         XCTAssertEqual(run(arbiter(every, device: Self.magicTrackpad), frames), [])
         XCTAssertEqual(run(arbiter(every), frames), [.trackpadSwipe(fingers: 3, direction: .upRight)], "no size: normalized")
@@ -181,25 +181,38 @@ final class DiagonalSwipeTests: XCTestCase {
         XCTAssertEqual(run(arbiter([upRight]), swipe(4, dx: -0.15, dy: 0.15)), [], "another diagonal")
         XCTAssertEqual(run(arbiter([upRight]), swipe(4, dx: 0, dy: 0.2)), [], "straight up, not armed")
         XCTAssertEqual(run(arbiter([upRight]), swipe(3, dx: 0.15, dy: 0.15)), [], "another finger count")
-        // Straight up and a diagonal armed: up is up, as long as it is within 20°.
+        // Straight up and a diagonal armed: up is up, as long as it is within 18°.
         let up = Trigger.trackpadSwipe(fingers: 4, direction: .up)
         XCTAssertEqual(run(arbiter([upRight, up]), swipe(4, dx: 0.03, dy: 0.2)), [up])
     }
 
     func testDeadBandMissSaysWhy() {
         let recognizer = SwipeRecognizer(fingers: 3, directions: [.up, .upRight], settings: settings)
-        let frames = swipe(3, dx: 0.2, dy: 0.2 * tan(22.5 * Double.pi / 180))
+        let frames = swipe(3, dx: 0.2, dy: 0.2 * tan(19 * Double.pi / 180))
         recognizer.begin(at: frames[0])
         for frame in frames.dropFirst() where !frame.touches.isEmpty { recognizer.update(with: frame) }
         XCTAssertEqual(recognizer.state, .failed)
         guard case .swipeBetweenDirections(let off, let straight, let diagonal)? = recognizer.miss else {
             return XCTFail("\(String(describing: recognizer.miss))")
         }
-        XCTAssertEqual(off, 22.5, accuracy: 0.01)
-        XCTAssertEqual(straight, 20)
-        XCTAssertEqual(diagonal, 25)
+        XCTAssertEqual(off, 19, accuracy: 0.01)
+        XCTAssertEqual(straight, 18)
+        XCTAssertEqual(diagonal, 20)
         XCTAssertEqual(recognizer.miss?.message,
-                       "The swipe went 22° off straight: between a straight swipe (up to 20°) and a diagonal one (from 25°), so neither counts.")
+                       "The swipe went 19° off straight: between a straight swipe (up to 18°) and a diagonal one (from 20°), so neither counts.")
+    }
+
+    /// #82: real diagonals aimed at a corner of the trackpad go 21° and 25° off straight at the moment of the
+    /// decision. The shallow ones to the bottom right were in the dead band of the first guess (20°-25°).
+    func testShallowRealDiagonalsAreDiagonals() throws {
+        let dir = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures", withExtension: nil)).appendingPathComponent("touches")
+        let downRight = Trigger.trackpadSwipe(fingers: 3, direction: .downRight)
+        let straight = Set([SwipeDirection.up, .down, .left, .right].map { Trigger.trackpadSwipe(fingers: 3, direction: $0) })
+        for name in ["swipe3-down-right-03", "swipe3-down-right-04"] {
+            let recording = try TouchRecording.decode(String(contentsOf: dir.appendingPathComponent("\(name).dexterity-touches.jsonl"), encoding: .utf8))
+            XCTAssertEqual(recording.replay(activeTriggers: [downRight], settings: settings), [downRight], name)
+            XCTAssertEqual(recording.replay(activeTriggers: straight.union([downRight]), settings: settings), [downRight], name)
+        }
     }
 
     /// A diagonal wins nothing against a pinch or a tap: they are decided as before.
@@ -267,8 +280,8 @@ final class DiagonalSwipeTests: XCTestCase {
     }
 
     /// Every real recording with diagonals and edge swipes armed on top of everything a 3–5 finger rule could
-    /// use: exactly what it fires today. The real straight swipes are at most 12° off straight, inside the 20°.
-    /// With only diagonals and edge swipes armed, nothing fires: none of them is one.
+    /// use: exactly what it fires today. The real straight swipes are at most 15° off straight, inside the 18°.
+    /// With only diagonals and edge swipes armed, nothing fires but the real diagonals and edge swipes (#82).
     func testFixturesFireTheSameWithDiagonalsAndEdgeSwipesArmed() throws {
         var added = Set<Trigger>()
         for fingers in 3...5 {
@@ -278,11 +291,17 @@ final class DiagonalSwipeTests: XCTestCase {
         let edges = Set(TrackpadEdge.allCases.map { Trigger.trackpadEdgeSlide(edge: $0) })
         for (name, recording) in try fixtures() {
             let expected = recording.header.expected.map { [$0] } ?? []
+            // A real rotation moves its centre: with no rotation armed, 3 or 5 fingers turning are a swipe as well.
+            let isRotation = expected.contains { if case .trackpadRotate = $0 { return true }; return false }
+            let onlyAdded = expected.filter { added.contains($0) }
             let precision: TapZone.Precision = recording.header.expected?.tapZone?.precision ?? .none
-            let broad = TouchRecordingTests.broadTriggers(zonePrecision: precision).union(edges)
+            let broad = TouchRecordingTests.broadTriggers(zonePrecision: precision, own: recording.header.expected).union(edges)
             XCTAssertEqual(recording.replay(activeTriggers: broad.union(added), settings: settings), expected, "\(name), everything armed")
-            XCTAssertEqual(recording.replay(activeTriggers: added, settings: settings), [], "\(name), only diagonals and edge swipes")
-            for device in [Self.magicTrackpad, Self.builtIn] {
+            if !isRotation {
+                XCTAssertEqual(recording.replay(activeTriggers: added, settings: settings), onlyAdded, "\(name), only diagonals and edge swipes")
+            }
+            for device in [Self.magicTrackpad, Self.builtIn]
+            where !TouchRecordingTests.onlyOnItsOwnDevice.contains(name) {
                 var tagged = recording
                 tagged.header.devices = [device]
                 tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }
@@ -595,7 +614,7 @@ final class SwipeDiagnosticsTests: XCTestCase {
     func testWithoutADiagonalRuleTheCheckSeesAStraightSwipeAsTheRealSessionDoes() {
         let diagnostics = TouchDiagnostics(settings: settings)
         diagnostics.configure(realTriggers: [.trackpadSwipe(fingers: 3, direction: .right)], settings: settings)
-        let between = run(diagnostics, move(3, x: 0.4, y: 0.3, dx: 0.2, dy: 0.2 * tan(22.5 * Double.pi / 180)))
+        let between = run(diagnostics, move(3, x: 0.4, y: 0.3, dx: 0.2, dy: 0.2 * tan(19 * Double.pi / 180)))
         XCTAssertEqual(between?.latest?.verdict, .unarmed(.trackpadSwipe(fingers: 3, direction: .right), nil))
         let steep = run(diagnostics, move(3, x: 0.4, y: 0.3, dx: 0.2, dy: 0.2 * tan(35 * Double.pi / 180)))
         XCTAssertEqual(steep?.latest?.verdict, .unarmed(.trackpadSwipe(fingers: 3, direction: .right), nil))
@@ -604,7 +623,7 @@ final class SwipeDiagnosticsTests: XCTestCase {
     func testADeadBandSwipeSaysItWentBetween() {
         let diagnostics = TouchDiagnostics(settings: settings)
         diagnostics.configure(realTriggers: [.trackpadSwipe(fingers: 3, direction: .upRight)], settings: settings)
-        let off = tan(22.5 * Double.pi / 180)
+        let off = tan(19 * Double.pi / 180)
         let update = run(diagnostics, move(3, x: 0.4, y: 0.3, dx: 0.2, dy: 0.2 * off))
         guard case .nothing(3, let misses)? = update?.latest?.verdict else { return XCTFail("\(String(describing: update?.latest))") }
         XCTAssertEqual(misses.first?.kind, .swipe(fingers: 3))

@@ -73,7 +73,7 @@ private struct MenuBarIcon: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Image(systemName: model.status.paused ? "hand.raised.slash" : "hand.tap")
+        Image(systemName: model.status.paused || model.status.rulesHeldByGestureCheck == true ? "hand.raised.slash" : "hand.tap")
             // `initial`: a crash already pending when the icon appears is not missed.
             .onChange(of: model.status.crashReportPending, initial: true) {
                 guard model.status.crashReportPending else { return }

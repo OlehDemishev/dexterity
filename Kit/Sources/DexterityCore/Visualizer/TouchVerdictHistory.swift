@@ -15,13 +15,15 @@ public struct TouchVerdictHistory: Hashable, Sendable {
         self.length = max(1, length)
     }
 
-    /// Adds `verdict`. True when it is new or changed, so it should be announced (VoiceOver).
+    /// Adds `verdict`. True when it is new or its verdict changed, so it should be announced (VoiceOver).
     @discardableResult
     public mutating func add(_ verdict: SessionVerdict) -> Bool {
         if let index = entries.firstIndex(where: { $0.session == verdict.session }) {
-            guard entries[index] != verdict else { return false }
+            let old = entries[index]
+            guard old != verdict else { return false }
             entries[index] = verdict
-            return true
+            // Only what the check recognized changed (#79): nothing new to say.
+            return old.verdict != verdict.verdict || old.fingers != verdict.fingers
         }
         if let first = entries.first, first.verdict.isPassing {
             entries[0] = verdict

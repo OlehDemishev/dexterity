@@ -72,19 +72,22 @@ final class AppModel: ObservableObject {
         terminationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: nil
         ) { [weak self] _ in
+            // A gesture check under way saves its step and results first (#79); `stop` ends what it holds back.
+            self?.touchVisualizer.gestureCheck.end(.quit)
             self?.engine.stop()
         }
     }
 
     /// - Parameter revealRecording: show a saved touch recording in Finder. The Touch Visualizer has its own
     ///   Show in Finder button, so recording one fixture after another does not open a window each time.
+    ///   - quiet: no "Recording saved" message: the gesture check saves one recording per step (#79).
     @discardableResult
-    func run(_ command: Command, revealRecording: Bool = true) -> CommandResult {
+    func run(_ command: Command, revealRecording: Bool = true, quiet: Bool = false) -> CommandResult {
         let result = engine.execute(command, from: .ui)
         switch result {
         case .failed(let text), .denied(let text):
             message = text
-        case .recordingSaved(let path):
+        case .recordingSaved(let path) where !quiet:
             message = String(localized: "Recording saved: \(path)", comment: "After recording touches. The value is the file's path.")
             if revealRecording { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
         default:
@@ -145,6 +148,7 @@ final class AppModel: ObservableObject {
     /// and clears hidutil remaps on `willTerminate`, as on every quit.
     func prepareForRestart() {
         editor.cancelRecording(silently: true)
+        touchVisualizer.gestureCheck.end(.quit)
         if status.recordingTouches {
             // Saved quietly: no Finder window just before the app goes away.
             _ = engine.execute(.stopTouchRecording, from: .ui)

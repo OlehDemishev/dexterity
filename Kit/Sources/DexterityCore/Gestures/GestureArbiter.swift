@@ -61,8 +61,8 @@ import Foundation
 ///    after the pinch (10), before the edge swipe (15), the swipe (20) and the tap (30). A rotation fails once
 ///    the centre has moved a swipe's distance (measured as the swipe, the edge swipe and the pinch measure it),
 ///    so it is never recognized on the frame a swipe or an edge swipe is; it fails once the spread changed by
-///    `RotateSettings.maxSpreadChange`, below a pinch's threshold, so for a pinch measured the same way it has
-///    failed before the pinch is recognized. Only where the two measure differently (the rotation's spread in
+///    `RotateSettings.maxSpreadChange`, a pinch's threshold, so for a pinch measured the same way it has
+///    failed as the pinch is recognized. Only where the two measure differently (the rotation's spread in
 ///    millimetres, the pinch's normalized, on a device that reports its size) could both be recognized on one
 ///    frame: then the pinch wins by its priority (rule 2), as a pinch that fires today must keep firing. A tap
 ///    needs still fingers, a click (`noteClick`) fails the rotation.

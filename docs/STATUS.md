@@ -5,22 +5,61 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- Stacked, in this order, all waiting for Oleh's try: #56 clicks (PR #74), #58 swipes (PR #75), #59 rotate (PR #76), #57 hold and tip-tap
+- #82: the stacked gesture PRs (#74, #75, #76, #77, #81, #83) approved by Oleh, being merged in order
+- #84: step 1 of ADR-0044, volume and brightness on a slide with 3-5 fingers (branch `feat/slide`)
 
 **Next:**
-- #60 continuous gestures (ADR-0044 proposed, no code yet), then the rest of `docs/plan/step-2.md`
+- #60 the further steps of ADR-0044 (turns, switching windows and apps, spreads), then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- Try the four stacked gesture PRs on the Mac mini (steps in each PR) and decide on ADR-0040, 0041, 0042, 0043
-- #60: answer the five questions at the end of ADR-0044 (continuous gestures) before any code is written
-- Record touches for the thresholds: taps, clicks, swipes, rotations, holds (lists in `Fixtures/touches/README.md`)
-- #56: later, a measurement with tap to click on
+- #56: not tried by hand: Pause with the mouse while a 3-finger click is held, fingers resting + mouse click; a measurement with tap to click on
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — ADR-0044 accepted, with every variant as a setting (#60, branch `docs/adr-continuous`)
+
+Done: by Oleh's decision the variants the draft chose between are all offered: the gesture and finger count in the trigger;
+volume, brightness or switching in the action; switching by Dexterity's own list of windows (default) or by macOS's Command-Tab;
+picking by lifting (default) or only after resting. Command-Tab holds a key, so it has its own watchdog, crash marker and release
+on every end, and ships only if measured safe. Five implementation steps; the first is #84.
+Checked: a document only; check.sh on the branch it is merged with.
+Left: no code yet.
+
+## 2026-12-18 — Gestures tuned to Oleh's first recordings (#82, branch `feat/tune-gestures`)
+
+Done: the first run of the gesture check (53 of 58 steps, Magic Trackpad) set thresholds. Rotations may draw the fingers together by
+up to 35 % (two of ten were read as a pinch); with two fingers both must move, so a thumb at rest beside a pointing finger is no
+rotation; diagonal swipes count from 20° off straight (25° before). A reason never shows a missed value as its limit. 132 real
+touches are new tests. Oleh approved ADR-0040, 0041, 0042, 0043 and 0045 and asked to go on without the remaining hand check.
+Checked: check.sh, CI, Gemini's review; in the run no gesture fired in the eight steps where none should.
+Left: not reached in the run: Pause while a click is held, the menu bar icon, resting fingers + mouse click, Force Click, hold and
+Pause. Not recorded: taps beside resting fingers, double taps, late scrolls and arc scrolls (made another way than asked), the built-in trackpad.
+
+## 2026-12-18 — The gesture check's window looked at and clicked through (branch `feat/gesture-check`)
+
+Done: the note field says "Note (optional)" (it said only "Optional", in six languages too); the results
+name the macOS version in numbers (it came in the system's language).
+Checked: a separate test copy of the app (fake trackpad, temporary settings, never committed) walked all 58
+steps with clicks on the real buttons, in Russian and German: nothing cut off or scrolling; a 4-finger-tap rule
+never ran in an automatic step, ran in all seven manual ones, and again after the end, after Stop and after the
+window closed; results and recordings written each time. `./scripts/check.sh` green.
+Left: real fingers, clicks and the menu bar can only be tried by hand.
+
+## 2026-12-18 — A guided gesture check in the Touch Visualizer (#79, branch `feat/gesture-check`, on top of `feat/hold-tiptap`)
+
+Done: "Check Gestures…" in the Touch Visualizer window: 58 steps (233 automatic touches and 7 tried by hand) that ask for one
+gesture at a time, judge each touch from what the visualizer's own check recognized, record each step's touches under its fixture
+name and save `results.json` / `results.txt` per run in `recordings/checks/<run>/`. A step arms its triggers only in the
+visualizer's check; the user's rules are held back during automatic steps by a flag of its own, never by his Pause, and the menu
+says so (ADR-0045, proposed).
+Checked: check.sh; tests that the same frames fire the same with and without a step armed, that every way a run ends gives the
+rules back, and that only valid run names reach the file system. Own reading of the engine side; Gemini's cross-review.
+Left: nothing tried on hardware, the window not looked at in German; double taps and clicks with 3-5 fingers are only watched,
+not judged. Cannot merge before PR #74-#77.
 
 ## 2026-12-18 — Gemini's reviews of rotations and holds, after its quota reset (#59, #57, branch `feat/hold-tiptap`)
 
@@ -88,6 +127,13 @@ Checked: check.sh; Gemini's review four times (8, 6, 3 and 1 findings, each fixe
 Left: nothing tried on hardware yet. Not measured: clicks macOS makes without the button (those settings are off on the Mac mini),
 whether a two-finger press reports pressure, the built-in trackpad's subtype, Input Monitoring for the pressure tap. All click
 thresholds are guesses until recordings exist. The loop brake stopped the work once (three rounds); Oleh allowed a fourth.
+
+## 2026-12-18 — Models of the agent roles changed (ADR-0025, branch `docs/agent-models`)
+
+Done: by the owner's decision the orchestrator is Claude Opus at high effort and the implementer Claude Sonnet, from the next
+task on; ADR-0025 and `docs/agents/ORCHESTRATOR.md` say so. Gemini's cross-review is unchanged.
+Checked: documents only; check.sh.
+Left: #79 (the guided gesture check) was already given to Opus and is finished by it.
 
 ## 2026-12-18 — A test that failed once on CI (branch `fix/flaky-hidutil-timeout-test`)
 

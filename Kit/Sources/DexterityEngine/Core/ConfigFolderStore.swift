@@ -130,6 +130,65 @@ public final class ConfigFolderStore {
         return url
     }
 
+    // MARK: - Gesture check (#79, ADR-0045)
+
+    /// One folder per run of the gesture check, beside the touch recordings: `recordings/checks/<run>/`. Not
+    /// configuration, not watched; "Report a Problem…" never looks in here (`latestRecording` lists only the
+    /// recordings folder itself).
+    public var checksDirectory: URL { recordingsDirectory.appendingPathComponent("checks", isDirectory: true) }
+
+    public enum GestureCheckError: LocalizedError, Equatable {
+        /// Not a name `GestureCheckRunName` makes: no folder is made for it.
+        case invalidRun
+        /// The results would be larger than `GestureCheckResults.maxBytes`.
+        case tooLarge
+
+        public var errorDescription: String? {
+            switch self {
+            case .invalidRun: return "Not a gesture check run"
+            case .tooLarge: return "The results are too large to save"
+            }
+        }
+    }
+
+    /// The folder of `run`, made if needed. Only names `GestureCheckRunName` makes, so the folder is always
+    /// directly inside `checksDirectory`.
+    public func gestureCheckFolder(_ run: String) throws -> URL {
+        guard GestureCheckRunName.isValid(run) else { throw GestureCheckError.invalidRun }
+        let url = checksDirectory.appendingPathComponent(run, isDirectory: true)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    /// A step's touch recording, in the run's folder, named after its label alone (`hold3.dexterity-touches.jsonl`;
+    /// a step made again in the same run gets `hold3-2…`), so the file name is the fixture name to split it into.
+    public func saveGestureCheckRecording(_ recording: TouchRecording, run: String) throws -> URL {
+        let folder = try gestureCheckFolder(run)
+        let label = TouchRecordingLabel.slug(recording.header.note) ?? "touches"
+        var url = folder.appendingPathComponent("\(label).dexterity-touches.jsonl")
+        var number = 2
+        while FileManager.default.fileExists(atPath: url.path) {
+            url = folder.appendingPathComponent("\(label)-\(number).dexterity-touches.jsonl")
+            number += 1
+        }
+        try recording.encoded().write(to: url, atomically: true, encoding: .utf8)
+        return url
+    }
+
+    /// The run's results, `results.json` and `results.txt`, each written atomically and replaced as the run goes
+    /// on. Refused, writing nothing, above `GestureCheckResults.maxBytes`. Returns the run's folder.
+    public func saveGestureCheck(_ results: GestureCheckResults, run: String) throws -> URL {
+        let json = try results.encoded()
+        let text = Data(results.text.utf8)
+        guard json.count <= GestureCheckResults.maxBytes, text.count <= GestureCheckResults.maxBytes else {
+            throw GestureCheckError.tooLarge
+        }
+        let folder = try gestureCheckFolder(run)
+        try json.write(to: folder.appendingPathComponent("results.json"), options: .atomic)
+        try text.write(to: folder.appendingPathComponent("results.txt"), options: .atomic)
+        return folder
+    }
+
     /// The newest touch recording, if any: for "Report a Problem…" (#10). Lists one small folder.
     public func latestRecording() -> URL? {
         let keys: Set<URLResourceKey> = [.contentModificationDateKey]

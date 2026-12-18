@@ -1,6 +1,6 @@
 # 0042. Rotations turn in place
 
-Status: Proposed, 2026-12-18 (#59)
+Status: Accepted, 2026-12-18 (#59; approved by Oleh)
 
 ## Context
 
@@ -52,22 +52,23 @@ rotations alone. `RotateTests.testDirectionFollowsTheYAxisAndInvertY` pins both.
 It fires on the first frame on which all of these hold:
 
 1. **turn ≥ 25°**;
-2. **the turn moves the fingers around the centre at least 0.7 times as far as the centre has moved**: arc
-   (turn in radians × the fingers' RMS distance from the centre) ≥ 0.7 × the centre's travel since the
-   reference, both in millimetres where known. This is what tells a rotation from a scroll along an arc. A
-   rotation about the centre has no travel at all; one finger pivoting around the other moves the centre about
-   as far as the arc (ratio ≈ 1.0, tested to fire); a two-finger scroll that turns moves the centre two to
+2. **the turn moves the fingers around the centre at least 0.7 times as far as the centre has moved, with two
+   fingers 1.2 times** (#82): arc (turn in radians × the fingers' RMS distance from the centre) ≥ that ×
+   the centre's travel since the reference, both in millimetres where known. This is what tells a rotation
+   from a scroll along an arc, and with two fingers from one finger moving beside a resting one. A
+   rotation about the centre has no travel at all; one finger circling the other, which rests, moves the centre as far
+   as the arc (ratio about 1.0, tested not to fire); a two-finger scroll that turns moves the centre two to
    four times as far as the arc (ratio 0.27–0.59 in the fixture below). A turn past 25° that fails this does
    not fail the rotation yet: the turn may still grow while the centre stays.
 
-   **Known risk, not solved here.** One finger resting (a thumb at the bottom) and another moving sideways to
-   point is, by its geometry, the same as a pivot: with the fingers 50 mm apart, 25 mm of sideways pointing
-   turns 26.6°, moves the centre 12.5 mm (less than a swipe's distance) and has a ratio near 1.0, so a
-   two-finger rotation fires. Geometry cannot tell the two apart (a straight line along the chord of the arc
-   stays within 2.4 % of the circle); macOS does it by knowing which contact is a resting thumb. Until
-   recordings exist (`rest2-point` in the fixtures' README) the choice is to let pivots fire, as macOS's own
-   Rotate does, and to say so; if the recordings show false rotations while pointing, the options are a
-   tighter spread limit, both fingers having to move, or contact size.
+   **One finger resting, the other moving.** A thumb at rest and an index finger pointing sideways is, by its
+   geometry, a pivot: with the fingers 50 mm apart, 25 mm of pointing turns 26.6° and moves the centre 12.5 mm,
+   less than a swipe's distance. The first guess let pivots fire, as macOS's own Rotate does. The first
+   recordings (#82, `rest2-point`) came within 0.4° of it: 24.6° in one touch on the Magic Trackpad, and 25° with
+   the same frames read as a built-in trackpad. So **both fingers have to move**: a pivot's ratio is
+   about 1.0 (1.01 at 25°, 1.2 only after 118° around the resting finger), and two fingers need 1.2. The price: a rotation made by keeping one finger still does nothing.
+   With three fingers or more one at rest does not look like a turn, and a whole hand travels while it turns
+   (ratio 1.1 to 3.1 at 25° in the recordings), so there the limit stays 0.7.
 
 It **fails** for the rest of the touch when:
 
@@ -75,9 +76,9 @@ It **fails** for the rest of the touch when:
   the pinch measure it (`SessionTracker`). A swipe or an edge swipe is recognized at that distance, a pinch
   fails at it: on that frame the rotation has failed too, so it can never be recognized on the same frame as a
   swipe or an edge swipe;
-- the fingers' spread (mean distance from the centre, in millimetres where known) has changed by **25 %**: a
-  pinch. A pinch needs 35 %, so for a pinch measured the same way the rotation has failed before the pinch is
-  recognized;
+- the fingers' spread (mean distance from the centre, in millimetres where known) has changed by **35 %**: a
+  pinch. A pinch needs 35 % too, so for a pinch measured the same way the rotation has failed as the pinch is
+  recognized (first guess 25 %, see "Measured on real rotations");
 - the trackpad is clicked during the touch (`noteClick`, ADR-0040);
 - all fingers lift before it fired.
 
@@ -104,7 +105,29 @@ armed on top of every tap, swipe (diagonals too), pinch, edge slide and edge swi
 Magic Trackpad and a built-in one; with only rotations armed none fires (tested).
 
 The 25° turn is a margin over the swipes (4–5°) and taps (1.5°), and 1.3 times the largest turn of any
-fixture measured in millimetres. The 25 % spread is a margin over swipes (11 %) and below a pinch's 35 %.
+non-rotation fixture measured in millimetres. The spread limit is a margin over swipes (11 %) and, since the
+first real rotations (#82), at a pinch's 35 %, not below it: real rotations change it by up to 28 %.
+
+### Measured on real rotations (#82)
+
+The owner's gesture check on a Magic Trackpad (156 × 110 mm) recorded ten two-finger rotations (thumb and index
+finger), five each way, 3 and 5 finger rotations, and pinches that turn on purpose (five in, five out):
+
+- The hand draws the fingers **together while it turns**: at 25° of turn the distance between the fingers had
+  changed by 2-28 % (millimetres). With the first guess of 25 % two of the ten (one each way) were read as a
+  pinch in. A **real pinch** is far away: when its spread has changed by 25 % it has turned at most 6°, and the
+  pinches that turn (`pinch2-turning-in`, `-out`) stay pinches. So the limit is the pinch's own 35 %: the
+  spread change at which a pinch is a pinch (`RotateSettings.maxSpreadChange`). The two rotations are in the
+  fixtures (`rotate2-cw-05`, `rotate2-ccw-05`) and a test fails if they are a pinch again.
+- **Both fingers move** in them: one of the ten has a ratio of 1.09 and one of 1.06 at 25° (the thumb starts
+  later), and both pass 1.2 a moment later, as the turn goes on to 116-168° with ratios of 2.6 to 18. All ten fire.
+- The small twists (`rotate2-small`, 16-22° at most) and the thumb resting while the index finger points
+  (`rest2-point`) give no rotation. Rotations with 3 and 5 fingers that were made as asked were
+  recognized as before.
+- **Not settled.** The step "scroll with two fingers, the second landing late" gave no scrolls: the fingers moved in
+  opposite directions and turned 26-79° clockwise while their centre moved 1-4 mm. Those are rotations in
+  place, and armed rotations recognize them; they are not in the fixtures, and late scrolls are still to be recorded. A
+  pinch is read in one pointing touch (`known-misses/rest2-point-05`), with 2-finger pinches armed.
 
 ### Against every other gesture (GestureArbiter rule 11)
 
@@ -118,15 +141,15 @@ fixture measured in millimetres. The 25 % spread is a margin over swipes (11 %) 
   turn of the fingers can change the normalized spread while the millimetre one stays. If both are then
   recognized on one frame, **the pinch wins** by its priority and only it fires (rule 2): a pinch that fires
   today must keep firing, and the pinch is the gesture whose measure saw the change. Tested with two fingers
-  turning 90° in one frame on a Magic Trackpad (normalized distance +39 %). A turn that spreads less than 25 %
+  turning 90° in one frame on a Magic Trackpad (normalized distance +39 %). A turn that spreads less than 35 %
   and turns 25° first is a rotation, even where a pinch rule exists.
   **Known limit.** Because the pinch is normalized, on a trackpad that is wider than high a rigid turn from
   level towards upright stretches its spread by up to the aspect ratio (39 % on 160 × 115 mm, 60 % on
   160 × 100 mm). A rotation fires at 25° before that matters (at most about +12 % by then on the Magic
   Trackpad), but a turn held back by the centre's travel, or made with some natural spread, can reach the
   pinch's 35 % first where both rules exist, and the pinch fires. Measuring the pinch in millimetres would end
-  this, but it changes how pinches are recognized today, with no recordings of pinches to hold it: left for
-  the pinch's own work, with `pinch2-turning` in the fixtures' README.
+  this, but it changes how pinches are recognized today, with only ten real pinches (`pinch2-turning`) to hold it: left for
+  the pinch's own work.
 - **Tap.** A tap needs still fingers; no fixture tap turned more than 1.5°.
 - **Click.** `noteClick` fails it, as it fails taps and edge swipes.
 - **Two-finger scroll.** Fails on the arc ÷ travel test (above) or, once the centre has moved 12 %, for good.
@@ -159,10 +182,10 @@ owner's Mac. macOS has no rotation with more fingers.
 
 ## Consequences
 
-- **Every threshold is a guess** until real rotations are recorded: 25°, 0.7, 25 %, 5 mm. Only the fixtures
-  above were measured, and none of them is a rotation or a pinch; the scrolls are four sessions of one hand on
-  one Magic Trackpad. Recordings needed (`Fixtures/touches/README.md`): rotations each way with 2, 3 and 5
-  fingers, pinches that turn, scrolls along an arc, on the Magic Trackpad and the built-in one.
+- The 35 % spread is measured (#82); 25°, 0.7, 1.2 and 5 mm are still guesses that the real rotations did not
+  contradict: one hand on one Magic Trackpad. Recordings needed (`Fixtures/touches/README.md`): the same on the
+  built-in trackpad, scrolls along an arc with two fingers (the first run's
+  were made with three), and scrolls where the second finger lands late.
 - A rotation of 25° with two fingers is a deliberate twist; one with five fingers is a turn of the whole hand.
   If the recordings show hands turning less, the threshold can go down only as far as the scrolls allow.
 - With a two-finger rotate rule, macOS's own Rotate still turns the picture in apps that support it.

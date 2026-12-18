@@ -1,0 +1,12 @@
+{"devices":[{"forceTouch":true,"height":110.4,"id":1,"kind":"magicTrackpad","width":156}],"expected":{"trackpadTap":{"fingers":1}},"format":"dexterity-touches","note":"Magic Trackpad, real fingers: 1-finger tap, tap to click off","version":1}
+{"device":1,"pressed":false,"timestamp":0,"touches":[{"id":3,"phase":"starting","size":0.5977,"x":0.3749,"y":0.5516}]}
+{"device":1,"pressed":false,"timestamp":0.015,"touches":[{"id":3,"phase":"making","size":0.5586,"x":0.3749,"y":0.551}]}
+{"device":1,"pressed":false,"timestamp":0.03,"touches":[{"id":3,"phase":"touching","size":0.6367,"x":0.3739,"y":0.5508}]}
+{"device":1,"pressed":false,"timestamp":0.045,"touches":[{"id":3,"phase":"touching","size":0.6367,"x":0.3736,"y":0.5508}]}
+{"device":1,"pressed":false,"timestamp":0.06,"touches":[{"id":3,"phase":"touching","size":0.6367,"x":0.3737,"y":0.5508}]}
+{"device":1,"pressed":false,"timestamp":0.075,"touches":[{"id":3,"phase":"touching","size":0.6367,"x":0.3739,"y":0.5508}]}
+{"device":1,"pressed":false,"timestamp":0.09,"touches":[{"id":3,"phase":"touching","size":0.5977,"x":0.374,"y":0.5508}]}
+{"device":1,"pressed":false,"timestamp":0.105,"touches":[{"id":3,"phase":"touching","size":0.4375,"x":0.3744,"y":0.5516}]}
+{"device":1,"pressed":false,"timestamp":0.12,"touches":[{"id":3,"phase":"breaking","size":0.1992,"x":0.3746,"y":0.5528}]}
+{"device":1,"pressed":false,"timestamp":0.135,"touches":[{"id":3,"phase":"leaving","size":0,"x":0.3746,"y":0.5528}]}
+{"device":1,"timestamp":0.15,"touches":[]}

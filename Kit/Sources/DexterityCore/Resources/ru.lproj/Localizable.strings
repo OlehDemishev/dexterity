@@ -72,6 +72,8 @@
 	<string>Настройки Универсального доступа…</string>
 	<key>Action %1$lld: %2$@.</key>
 	<string>Действие %1$lld: %2$@.</string>
+	<key>Add a rule for a 3-finger hold. Rest three fingers on the trackpad; while they rest, turn Pause on with the mouse, then off again, then lift the fingers. Is it true that nothing ran, neither during the pause nor at the lift?</key>
+	<string>Добавьте правило для удержания 3 пальцами. Положите три пальца на трекпад; пока они лежат, мышью включите «Паузу», затем выключите, а потом поднимите пальцы. Верно ли, что ничего не сработало ни во время паузы, ни когда Вы подняли пальцы?</string>
 	<key>Add at least one action.</key>
 	<string>Добавьте хотя бы одно действие.</string>
 	<key>Adjust brightness</key>
@@ -120,6 +122,8 @@
 	<string>Выберите или запишите триггер.</string>
 	<key>Click</key>
 	<string>Нажатие</string>
+	<key>Clicks</key>
+	<string>Нажатия</string>
 	<key>Close window</key>
 	<string>Закрыть окно</string>
 	<key>Could not change Open at Login: %@</key>
@@ -158,10 +162,22 @@
 	<string>Скрыть приложение</string>
 	<key>Hold</key>
 	<string>Удержание</string>
+	<key>Holds and taps beside resting fingers</key>
+	<string>Удержания и касания рядом с неподвижными пальцами</string>
+	<key>Holds with your rules</key>
+	<string>Удержания с Вашими правилами</string>
+	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
+	<string>В окне «Правила» добавьте готовое правило «%@» и включите его. Нажмите на ссылку в браузере тремя пальцами: открывается ли она в новой вкладке, а обычные нажатия остаются прежними?</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Жест пошёл в направлении, которое не использует ни одно правило.</string>
+	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
+	<string>Держите указатель над рисунком трекпада в этом окне и касайтесь, как обычно.</string>
 	<key>Keyboard</key>
 	<string>Клавиатура</string>
+	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
+	<string>Поставьте все пальцы одновременно, держите их неподвижно около секунды, затем поднимите.</string>
+	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
+	<string>Поставьте оба пальца прямо у этого края, затем проведите внутрь трекпада.</string>
 	<key>Left half</key>
 	<string>Левая половина</string>
 	<key>Lock screen</key>
@@ -172,6 +188,10 @@
 	<string>Magic Mouse</string>
 	<key>Magic Trackpad</key>
 	<string>Magic Trackpad</string>
+	<key>Make sure no click rule is on in the Rules window. Then click, double-click, drag a window and select some text as always. Does everything work as before?</key>
+	<string>Убедитесь, что в окне «Правила» не включено ни одно правило нажатия. Затем нажимайте, дважды нажимайте, перетащите окно и выделите текст, как обычно. Всё работает, как раньше?</string>
+	<key>Make this gesture: %@.</key>
+	<string>Выполните этот жест: %@.</string>
 	<key>Maximize</key>
 	<string>Развернуть</string>
 	<key>Maximize window</key>
@@ -232,10 +252,14 @@
 	<string>Открыть приложение</string>
 	<key>Open link</key>
 	<string>Открыть ссылку</string>
+	<key>Optional: add a rule for a 1-finger Force Click and Force Click with one finger. Does the rule run? Delete the rule afterwards.</key>
+	<string>Необязательно: добавьте правило для сильного нажатия 1 пальцем и сильно нажмите одним пальцем. Правило срабатывает? Затем удалите правило.</string>
 	<key>Other</key>
 	<string>Другое</string>
 	<key>Pinch</key>
 	<string>Сведение и разведение</string>
+	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
+	<string>Сводите или разводите пальцы небрежно, позволяя им немного поворачиваться.</string>
 	<key>Press %@</key>
 	<string>Нажать %@</string>
 	<key>Press keys</key>
@@ -246,10 +270,24 @@
 	<string>Запишите клавиши, которые нужно нажать</string>
 	<key>Recording cancelled.</key>
 	<string>Запись отменена.</string>
+	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
+	<string>Подержите пальцы мгновение, меньше полсекунды, затем проведите вверх.</string>
+	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>
+	<string>Подержите пальцы неподвижно мгновение, затем один раз коснитесь ещё одним пальцем с названной стороны.</string>
+	<key>Rest the thumb near the bottom edge while the index finger moves the pointer sideways and in circles.</key>
+	<string>Держите большой палец у нижнего края, а указательным двигайте указатель вбок и по кругу.</string>
+	<key>Rest two fingers a little apart, then tap once with a third finger between them.</key>
+	<string>Положите два пальца немного врозь, затем один раз коснитесь третьим пальцем между ними.</string>
+	<key>Rest your fingers on the trackpad and click with the mouse. Is it an ordinary click, without the rule running?</key>
+	<string>Положите пальцы на трекпад и нажмите кнопку мыши. Это обычное нажатие, и правило не срабатывает?</string>
+	<key>Rest your palm and fingers on the trackpad for a few seconds, then lift them.</key>
+	<string>Положите ладонь и пальцы на трекпад на несколько секунд, затем поднимите их.</string>
 	<key>Right half</key>
 	<string>Правая половина</string>
 	<key>Rotate</key>
 	<string>Поворот</string>
+	<key>Rotations</key>
+	<string>Повороты</string>
 	<key>Rule %1$lld “%2$@”</key>
 	<string>Правило %1$lld «%2$@»</string>
 	<key>Rule %lld</key>
@@ -264,6 +302,14 @@
 	<string>Выполнить команду shell</string>
 	<key>Scripts</key>
 	<string>Скрипты</string>
+	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
+	<string>Прокручивайте двумя пальцами по дуге, положив запястье, вверх-вниз и вбок.</string>
+	<key>Scroll with two fingers as when reading, slowly, starting near an edge of the trackpad.</key>
+	<string>Прокручивайте двумя пальцами медленно, как при чтении, начиная у края трекпада.</string>
+	<key>Scroll with two fingers until they reach an edge of the trackpad, then scroll back.</key>
+	<string>Прокручивайте двумя пальцами, пока они не дойдут до края трекпада, затем прокрутите обратно.</string>
+	<key>Scroll with two fingers, the second finger landing a moment after the first.</key>
+	<string>Прокручивайте двумя пальцами так, чтобы второй палец касался чуть позже первого.</string>
 	<key>Secondary click</key>
 	<string>Вспомогательное нажатие</string>
 	<key>Show Desktop</key>
@@ -288,6 +334,12 @@
 	<string>Смахивание между полноэкранными приложениями</string>
 	<key>Swipe between pages</key>
 	<string>Смахивание между страницами</string>
+	<key>Swipe quickly, as you would without thinking.</key>
+	<string>Проведите быстро, как сделали бы, не задумываясь.</string>
+	<key>Swipe towards that corner of the trackpad.</key>
+	<string>Проведите к этому углу трекпада.</string>
+	<key>Swipes</key>
+	<string>Смахивания</string>
 	<key>System</key>
 	<string>Система</string>
 	<key>System command</key>
@@ -296,6 +348,8 @@
 	<string>Касание</string>
 	<key>Tap to click</key>
 	<string>Имитация нажатия касанием</string>
+	<key>Taps with one and two fingers</key>
+	<string>Касания одним и двумя пальцами</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте еще раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -412,6 +466,10 @@
 	<string>Новые функции раньше всех. Вы также получаете все более новые стабильные выпуски.</string>
 	<key>Turn display off</key>
 	<string>Выключить дисплей</string>
+	<key>Turn the fingers in place, as if turning a knob, as far as feels natural.</key>
+	<string>Поверните пальцы на месте, будто крутите ручку, насколько это естественно.</string>
+	<key>Twist two fingers a little, about 10 to 15 degrees, then lift them.</key>
+	<string>Слегка поверните два пальца, примерно на 10–15 градусов, и поднимите их.</string>
 	<key>Two-finger swipe in from an edge</key>
 	<string>Смахивание двумя пальцами от края</string>
 	<key>Two-finger swipe in from the bottom edge</key>
@@ -466,6 +524,10 @@
 	<string>Окно в правую верхнюю четверть</string>
 	<key>Windows</key>
 	<string>Окна</string>
+	<key>With another app in front, click Dexterity's menu bar icon with three fingers, then click in the Rules window with three fingers. Do both react as to an ordinary click?</key>
+	<string>Когда впереди другое приложение, нажмите тремя пальцами на значок Dexterity в строке меню, затем тремя пальцами в окне «Правила». Оба реагируют как на обычное нажатие?</string>
+	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>
+	<string>При включённом правиле нажмите на трекпад тремя пальцами и держите. Мышью выберите «Пауза» в меню Dexterity, затем отпустите. Все кнопки после этого работают? Снова выключите «Паузу».</string>
 	<key>Zoom in or out</key>
 	<string>Увеличение или уменьшение масштаба</string>
 	<key>any app</key>

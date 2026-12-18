@@ -19,6 +19,18 @@ struct MenuView: View {
                 .controlSize(.small)
             }
 
+            if model.status.rulesHeldByGestureCheck == true {
+                // Pause is off, yet no rule runs (#79): say why, or a check left open looks like a dead app.
+                Label {
+                    Text("The gesture check is running: your rules are off until it ends or its window closes.",
+                         comment: "Menu: shown while the gesture check in the Touch Visualizer holds the user's rules back.")
+                } icon: {
+                    Image(systemName: "hand.raised.slash")
+                }
+                .font(.caption)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
             Label("Multitouch devices: \(model.status.trackpadDevices)", systemImage: "hand.point.up.left")
             Label {
                 model.status.keyboardTapActive ? Text("Keyboard: active") : Text("Keyboard: needs Accessibility")
