@@ -465,6 +465,26 @@ final class ClickTests: XCTestCase {
         XCTAssertEqual(RuleWarning.forceClickUnavailable(.turnedOff).settingsPane, .trackpad)
     }
 
+    func testTheEditorWarnsThatAClickIsNotKeptBackWhileMacOSClicksWithoutTheButton() {
+        let actions = [DraftAction(action: .system(command: .missionControl))]
+        let kept = RuleDraft(name: "r", trigger: .trackpadClick(fingers: 3), actions: actions, suppressClick: true)
+        XCTAssertEqual(RuleWarnings.check(kept, against: [], clicksWithoutTheButton: [.tapToClick, .dragging]),
+                       [.clickNotKeptBack(.tapToClick), .clickNotKeptBack(.dragging)])
+        XCTAssertEqual(RuleWarnings.check(kept, against: [], clicksWithoutTheButton: []), [])
+        let plain = RuleDraft(name: "r", trigger: .trackpadClick(fingers: 3), actions: actions)
+        XCTAssertEqual(RuleWarnings.check(plain, against: [], clicksWithoutTheButton: [.tapToClick]), [],
+                       "a rule that lets the click through loses nothing")
+        var off = kept
+        off.enabled = false
+        XCTAssertEqual(RuleWarnings.check(off, against: [], clicksWithoutTheButton: [.tapToClick]), [])
+        XCTAssertEqual(RuleWarning.clickNotKeptBack(.tapToClick).settingsPane, .trackpad)
+        XCTAssertEqual(RuleWarning.clickNotKeptBack(.threeFingerDrag).settingsPane, .accessibility)
+        Loc.$override.withValue("en") {
+            XCTAssertEqual(RuleWarning.clickNotKeptBack(.threeFingerDrag).message,
+                           "While “Three-finger drag” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.")
+        }
+    }
+
     // MARK: - Catalogue
 
     func testClicksAreListedWithZonesAndForceClickAsAnOption() {

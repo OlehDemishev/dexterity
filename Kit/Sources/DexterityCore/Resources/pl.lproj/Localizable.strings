@@ -356,6 +356,8 @@
 	<string>Uaktualnienia wyłączone: adres uaktualnień nie jest bezpieczny.</string>
 	<key>Updates could not start: %@</key>
 	<string>Nie udało się uruchomić uaktualnień: %@</string>
+	<key>Use trackpad for dragging</key>
+	<string>Używaj gładzika do przeciągania</string>
 	<key>Volume</key>
 	<string>Głośność</string>
 	<key>Wait</key>
@@ -366,6 +368,8 @@
 	<string>Czekaj od %1$@ do %2$@ s</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ w %2$@: %3$@</string>
+	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
+	<string>Dopóki „%@” jest włączone w macOS, Dexterity nie wstrzymuje zwykłego kliknięcia: kliknięcie następuje, a ta reguła zadziała po puszczeniu.</string>
 	<key>Whole trackpad</key>
 	<string>Cały gładzik</string>
 	<key>Window bottom half</key>

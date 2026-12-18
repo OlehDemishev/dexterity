@@ -356,6 +356,8 @@
 	<string>Обновления выключены: адрес обновлений не защищен.</string>
 	<key>Updates could not start: %@</key>
 	<string>Не удалось запустить обновления: %@</string>
+	<key>Use trackpad for dragging</key>
+	<string>Использовать трекпад для перетягивания</string>
 	<key>Volume</key>
 	<string>Громкость</string>
 	<key>Wait</key>
@@ -366,6 +368,8 @@
 	<string>Ожидание — от %1$@ до %2$@ с</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ в %2$@: %3$@</string>
+	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
+	<string>Пока в macOS включено «%@», Dexterity не задерживает обычное нажатие: нажатие происходит, а это правило сработает, когда вы отпустите трекпад.</string>
 	<key>Whole trackpad</key>
 	<string>Весь трекпад</string>
 	<key>Window bottom half</key>

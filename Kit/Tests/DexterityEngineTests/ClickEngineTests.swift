@@ -31,8 +31,8 @@ final class ClickEngineTests: XCTestCase {
     }
 
     /// The down of a click on window `window` (0: unknown).
-    private func down(_ trigger: Trigger, window: Int = 0, explain: Bool = true) -> ClickDecision? {
-        h.trackpad.context?.clickDown(trigger, windowNumber: window, explain: explain)
+    private func down(_ trigger: Trigger, window: Int = 0, handling: Int = 0, explain: Bool = true) -> ClickDecision? {
+        h.trackpad.context?.clickDown(trigger, windows: ClickWindows(underPointer: window, handling: handling), explain: explain)
     }
 
     private func drainActions() -> [Action] {
@@ -58,6 +58,50 @@ final class ClickEngineTests: XCTestCase {
         try startSaved([kept(.trackpadClick(fingers: 3, zone: .upper))])
         XCTAssertEqual(down(.trackpadClick(fingers: 3, zone: .topLeftCorner))?.plan, .swallowed)
         XCTAssertEqual(down(.trackpadClick(fingers: 3, zone: .bottomLeftCorner))?.plan, .pass)
+    }
+
+    // MARK: - Clicks macOS makes without the button
+
+    private func setTrackpad(_ values: [String: Int], bluetooth: Bool = false) {
+        let domain = bluetooth ? SystemGestureMap.bluetoothDomain : SystemGestureMap.builtInDomain
+        h.systemPreferences.domains[domain] = values.mapValues { .number($0) }
+    }
+
+    func testWithASettingThatClicksWithoutTheButtonNoClickIsKeptBack() throws {
+        for (key, bluetooth) in [("Clicking", false), ("TrackpadThreeFingerDrag", true), ("Dragging", false)] {
+            try startSaved([kept()])
+            setTrackpad([key: 1], bluetooth: bluetooth)
+            XCTAssertEqual(engine.execute(.reloadConfig, from: .ui), .ok)
+            XCTAssertEqual(down(click3)?.plan, .passAndFireAtUp, key)
+            XCTAssertEqual(drainActions(), [], "nothing at the down: \(key)")
+            XCTAssertEqual(h.trackpad.context?.fire(click3), true, "the up fires it: \(key)")
+            XCTAssertEqual(drainActions(), [.middleClick], key)
+            h.tearDown()
+            h = nil
+        }
+    }
+
+    func testWithThoseSettingsOffAClickIsKeptBackAsBefore() throws {
+        try startSaved([kept()])
+        setTrackpad(["Clicking": 0, "TrackpadThreeFingerDrag": 0, "Dragging": 0])
+        XCTAssertEqual(engine.execute(.reloadConfig, from: .ui), .ok)
+        XCTAssertEqual(down(click3)?.plan, .swallowed)
+        XCTAssertEqual(engine.status.clicksWithoutTheButton, [])
+    }
+
+    func testTheSettingIsReadAgainAtReloadAndWhenSystemSettingsGoesBack() throws {
+        try startSaved([kept()])
+        XCTAssertEqual(down(click3)?.plan, .swallowed)
+        setTrackpad(["Clicking": 1])
+        XCTAssertEqual(down(click3)?.plan, .swallowed, "never read per event")
+        XCTAssertEqual(engine.execute(.reloadConfig, from: .ui), .ok)
+        XCTAssertEqual(down(click3)?.plan, .passAndFireAtUp)
+        XCTAssertEqual(engine.status.clicksWithoutTheButton, [.tapToClick])
+        setTrackpad(["Clicking": 0])
+        engine.frontApp.activated(Engine.systemSettingsBundleID)
+        XCTAssertEqual(down(click3)?.plan, .passAndFireAtUp, "still in System Settings")
+        engine.frontApp.activated("test.front")
+        XCTAssertEqual(down(click3)?.plan, .swallowed, "read again when System Settings is left")
     }
 
     // MARK: - Let through: every way
@@ -131,6 +175,16 @@ final class ClickEngineTests: XCTestCase {
         XCTAssertEqual(drainActions(), [], "nothing ran instead of the click")
         XCTAssertEqual(down(click3, window: 78)?.plan, .swallowed, "another app's window")
         XCTAssertEqual(drainActions(), [.middleClick])
+    }
+
+    func testOurWindowUnderAnotherAppsClickThroughOverlayIsStillOurs() throws {
+        try startSaved([kept()])
+        engine.ownUI.set(OwnUISnapshot(windows: [77]))
+        XCTAssertEqual(down(click3, window: 99, handling: 77)?.plan, .passAndFireAtUp,
+                       "the overlay is topmost, our window gets the click")
+        XCTAssertEqual(down(click3, window: 77, handling: 99)?.plan, .passAndFireAtUp, "either number: fails open")
+        XCTAssertEqual(drainActions(), [])
+        XCTAssertEqual(down(click3, window: 99, handling: 98)?.plan, .swallowed)
     }
 
     func testWhileAMenuOfOursIsOpenNoClickIsKeptBack() throws {

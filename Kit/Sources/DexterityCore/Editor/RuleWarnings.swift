@@ -14,11 +14,15 @@ public enum RuleWarning: Hashable, Sendable {
     /// A Force Click rule that cannot fire on this Mac now (#56): no trackpad with Force Touch, or Force
     /// Click is off in Trackpad settings.
     case forceClickUnavailable(ForceClickAvailability)
+    /// A click rule that keeps the normal click back, while a macOS setting is on that makes clicks from
+    /// touches alone (#56): the click is never kept back then; the rule runs at the up (ADR-0040).
+    case clickNotKeptBack(ButtonlessClickSetting)
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
         if case .systemGesture(let gesture) = self { return gesture.settingsPane }
         if case .forceClickUnavailable(.turnedOff) = self { return .trackpad }
+        if case .clickNotKeptBack(let setting) = self { return setting.settingsPane }
         return nil
     }
 
@@ -34,6 +38,8 @@ public enum RuleWarning: Hashable, Sendable {
             return Loc.format("macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.", gesture.title, gesture.effect, comment: "Warning in the rule editor. %1$@ is the name of a macOS trackpad gesture as in Trackpad settings (e.g. “Mission Control”), %2$@ a clause saying what macOS does (e.g. “Mission Control opens”).")
         case .forceClickUnavailable(let availability):
             return availability.problem ?? ""
+        case .clickNotKeptBack(let setting):
+            return Loc.format("While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.", setting.title, comment: "Warning in the rule editor for a click rule with “Instead of the normal click” on. %@ is the name of a macOS setting as in System Settings (e.g. “Tap to click”). Use the quotation marks of your language.")
         }
     }
 }
@@ -45,7 +51,8 @@ public enum RuleWarnings {
         _ draft: RuleDraft,
         against rules: [Rule],
         systemGestures: [SystemGestureUse] = [],
-        forceClick: ForceClickAvailability? = nil
+        forceClick: ForceClickAvailability? = nil,
+        clicksWithoutTheButton: [ButtonlessClickSetting] = []
     ) -> [RuleWarning] {
         var list: [RuleWarning] = []
         // "Only in" with no app yet works nowhere: nothing to collide with until an app is chosen.
@@ -67,6 +74,9 @@ public enum RuleWarnings {
         }
         if draft.trigger?.isForceClick == true, let forceClick, forceClick != .available {
             list.append(.forceClickUnavailable(forceClick))
+        }
+        if draft.enabled, draft.suppressesNormalClick {
+            list.append(contentsOf: clicksWithoutTheButton.map(RuleWarning.clickNotKeptBack))
         }
         if draft.executesCode { list.append(.runsCode) }
         return list

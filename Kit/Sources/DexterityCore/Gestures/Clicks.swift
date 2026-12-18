@@ -470,4 +470,24 @@ public struct OwnUISnapshot: Hashable, Sendable {
     public func covers(windowNumber: Int) -> Bool {
         menusOpen > 0 || (windowNumber > 0 && windows.contains(windowNumber))
     }
+
+    /// Whether a click is over Dexterity's own UI: either window the down names is one of its own (fails open:
+    /// the topmost window may be another app's click-through overlay above ours).
+    public func covers(_ click: ClickWindows) -> Bool {
+        covers(windowNumber: click.underPointer) || covers(windowNumber: click.handling)
+    }
+}
+
+/// The windows a click's down names (#56); 0 where not known.
+public struct ClickWindows: Hashable, Sendable {
+    /// The topmost window under the pointer (`mouseEventWindowUnderMousePointer`), even one that ignores the
+    /// mouse (a dimming overlay).
+    public var underPointer: Int
+    /// The window that gets the click (`mouseEventWindowUnderMousePointerThatCanHandleThisEvent`).
+    public var handling: Int
+
+    public init(underPointer: Int = 0, handling: Int = 0) {
+        self.underPointer = underPointer
+        self.handling = handling
+    }
 }

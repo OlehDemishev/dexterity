@@ -126,6 +126,11 @@ public final class Engine {
         // Dexterity's own windows and menus, for clicks (#56): main publishes, the input thread reads.
         let ownUI = self.ownUI
         dependencies.ownUI.start { ownUI.set($0) }
+        // Trackpad settings change in System Settings: read them again when it stops being in front (#56).
+        frontApp.onChange = { [weak self] old, new in
+            guard old == Self.systemSettingsBundleID, new != old else { return }
+            self?.refreshStatus()
+        }
         loadConfiguration()
         // Remaps a crash left on are cleared before the keyboard module applies the configured ones
         // (security audit D5). Queued, never waited for.
@@ -260,7 +265,9 @@ public final class Engine {
             return deleteUnreadableRule(id)
 
         case .listSystemGestures:
-            // Read now, not cached: the user may have just changed Trackpad settings. Never written.
+            // Read now, not cached: the user may have just changed Trackpad settings. Never written. The
+            // status (Force Click, clicks without the button) is read again with them.
+            refreshStatus()
             return .systemGestures(SystemGestureMap.uses(dependencies.systemPreferences.trackpadPreferences()))
 
         case .listSystemLevels:
@@ -643,7 +650,7 @@ public final class Engine {
     /// front (excluded apps and app filters, `RuleIndex.match`), it is approved, it asks to keep the click back
     /// and may (`Rule.suppressesNormalClick`: the one-finger limit), Dexterity is not in front, and the pointer
     /// is not over one of Dexterity's own windows or menus. Then the rule runs here, at the down.
-    private func clickDown(_ trigger: Trigger, windowNumber: Int, explain: Bool) -> ClickDecision {
+    private func clickDown(_ trigger: Trigger, windows: ClickWindows, explain: Bool) -> ClickDecision {
         if triggerRecording.state != .idle { return ClickDecision(plan: .pass, outcome: .unexplained) }  // never recorded
         if paused.value { return ClickDecision(plan: .pass, outcome: .paused) }
         if asleep.value { return ClickDecision(plan: .pass, outcome: .unexplained) }
@@ -657,7 +664,8 @@ public final class Engine {
             return ClickDecision(plan: .pass, outcome: .waitsForApproval(rule: rule.name))
         }
         guard rule.suppressesNormalClick, front == nil || front != ownBundleID,
-              !ownUI.value.covers(windowNumber: windowNumber) else {
+              !ownUI.value.covers(windows),
+              clicksWithoutTheButton.value.isEmpty else {
             // The click goes on; the rule fires at the up through `fire`, which checks everything again.
             return ClickDecision(plan: .passAndFireAtUp, outcome: .unexplained)
         }
@@ -673,11 +681,17 @@ public final class Engine {
         return ClickDecision(plan: .swallowed, outcome: .ranInsteadOfClick(rule: rule.name))
     }
 
+    /// System Settings (and System Preferences before it).
+    static let systemSettingsBundleID = "com.apple.systempreferences"
+
     /// Dexterity's own bundle id: a click is never kept back while Dexterity is in front (#56).
     private let ownBundleID = Bundle.main.bundleIdentifier
     /// Dexterity's own windows and open menus, published by main (`OwnUIWatching`), read by the input thread
     /// at a click's down (#56).
     let ownUI = Atomic(OwnUISnapshot())
+    /// The macOS settings on that make button-downs from touches alone (`SystemGestureMap.clicksWithoutTheButton`):
+    /// while any is, no click is kept back (ADR-0040). Set on main with each status refresh, read at a down.
+    let clicksWithoutTheButton = Atomic<[ButtonlessClickSetting]>([])
 
     // MARK: - Touch visualizer (#54, ADR-0037)
 
@@ -1027,8 +1041,8 @@ public final class Engine {
                 }
             ),
             mayWaitForDoubleTap: { [weak self] trigger in self?.mayWaitForDoubleTap(trigger) ?? false },
-            clicks: ModuleContext.ClickHandler(down: { [weak self] trigger, windowNumber, explain in
-                self?.clickDown(trigger, windowNumber: windowNumber, explain: explain)
+            clicks: ModuleContext.ClickHandler(down: { [weak self] trigger, windows, explain in
+                self?.clickDown(trigger, windows: windows, explain: explain)
                     ?? ClickDecision(plan: .pass, outcome: .unexplained)
             }),
             statusChanged: { [weak self] in
@@ -1134,7 +1148,12 @@ public final class Engine {
         status.paused = paused.value
         status.accessibilityGranted = dependencies.isAccessibilityTrusted()
         status.trackpadDevices = trackpad?.deviceCount ?? 0
-        status.forceClick = forceClickAvailability()
+        // Trackpad settings, read on main, here only (start, reload, every refresh), never per event.
+        let preferences = dependencies.systemPreferences.trackpadPreferences()
+        status.forceClick = forceClickAvailability(preferences)
+        let buttonless = SystemGestureMap.clicksWithoutTheButton(preferences)
+        clicksWithoutTheButton.set(buttonless)
+        status.clicksWithoutTheButton = buttonless
         status.keyboardTapActive = keyboard?.tapActive ?? false
         status.launchAtLogin = loginItem.state
     }
@@ -1145,9 +1164,9 @@ public final class Engine {
 
     /// Whether a Force Click can happen (#56), for the rule editor: from the devices present and the Trackpad
     /// settings (read-only, on each status refresh, never per event). nil without a trackpad module.
-    private func forceClickAvailability() -> ForceClickAvailability? {
+    private func forceClickAvailability(_ preferences: TrackpadPreferences) -> ForceClickAvailability? {
         guard trackpad != nil else { return nil }
-        let suppressed = SystemGestureMap.forceClickSuppressed(dependencies.systemPreferences.trackpadPreferences())
+        let suppressed = SystemGestureMap.forceClickSuppressed(preferences)
         return ForceClickAvailability.decide(devices: trackpad?.devices ?? [], forceSuppressed: suppressed)
     }
 }

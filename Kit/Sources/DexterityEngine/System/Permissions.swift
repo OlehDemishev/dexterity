@@ -53,8 +53,19 @@ final class FrontAppTracker {
             queue: .main
         ) { [weak self] note in
             let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-            self?.bundleID.set(app?.bundleIdentifier)
+            self?.activated(app?.bundleIdentifier)
         }
+    }
+
+    /// Main thread: called with the app that was in front and the one now in front.
+    var onChange: ((_ old: String?, _ new: String?) -> Void)?
+
+    /// Main thread. Another app came to the front.
+    func activated(_ bundleID: String?) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        let old = self.bundleID.value
+        self.bundleID.set(bundleID)
+        onChange?(old, bundleID)
     }
 
     deinit {

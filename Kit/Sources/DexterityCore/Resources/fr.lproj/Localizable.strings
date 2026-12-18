@@ -356,6 +356,8 @@
 	<string>Mises à jour désactivées : l’adresse de mise à jour n’est pas sécurisée.</string>
 	<key>Updates could not start: %@</key>
 	<string>Impossible de lancer les mises à jour : %@</string>
+	<key>Use trackpad for dragging</key>
+	<string>Utiliser le trackpad pour faire glisser</string>
 	<key>Volume</key>
 	<string>Volume</string>
 	<key>Wait</key>
@@ -366,6 +368,8 @@
 	<string>Attendre entre %1$@ et %2$@ secondes</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ dans %2$@ : %3$@</string>
+	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
+	<string>Tant que « %@ » est activé dans macOS, Dexterity ne retient pas le clic normal : le clic a lieu, et cette règle s’exécute quand vous relâchez.</string>
 	<key>Whole trackpad</key>
 	<string>Tout le trackpad</string>
 	<key>Window bottom half</key>

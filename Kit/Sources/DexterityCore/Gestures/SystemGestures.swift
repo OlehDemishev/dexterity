@@ -56,6 +56,12 @@ import Foundation
 // and seen as "ForceSuppressed"=No in the IORegistry): then no trackpad makes a Force Click at all
 // (`forceClickSuppressed`, for `ForceClickAvailability`).
 //
+// Clicks without the button (#56): with tap to click (`Clicking` = 1), three-finger drag
+// (`TrackpadThreeFingerDrag` = 1) or dragging (`Dragging` = 1, Accessibility → Pointer Control → Trackpad
+// Options, with or without drag lock; general knowledge, 0 on the Mac mini) macOS makes button-downs from
+// touches alone, while fingers are in contact. Whether they differ from a physical click is not measured, so
+// with any of them on Dexterity never keeps a click back (`clicksWithoutTheButton`, ADR-0040).
+//
 // Not mapped, because no trigger of ours can be the same gesture: swipe between pages with two fingers
 // (NSGlobalDomain `AppleEnableSwipeNavigateWithScrolls`, confirmed), Notification Center
 // (`TrackpadTwoFingerFromRightEdgeSwipeGesture`, confirmed: an edge swipe), rotate (`TrackpadRotate`). We
@@ -101,6 +107,35 @@ public struct TrackpadPreferences: Hashable, Sendable {
         self.bluetooth = bluetooth
         self.dock = dock
         self.global = global
+    }
+}
+
+/// A macOS setting with which a button-down can come from touches alone, without the button (#56).
+public enum ButtonlessClickSetting: String, Codable, CaseIterable, Hashable, Sendable {
+    case tapToClick
+    case threeFingerDrag
+    case dragging
+
+    var key: String {
+        switch self {
+        case .tapToClick: return SystemGestureMap.Key.tapToClick
+        case .threeFingerDrag: return SystemGestureMap.Key.threeDrag
+        case .dragging: return SystemGestureMap.Key.dragging
+        }
+    }
+
+    /// The name in System Settings.
+    public var title: String {
+        switch self {
+        case .tapToClick: return SystemGesture.tapToClick.title
+        case .threeFingerDrag: return SystemGesture.threeFingerDrag.title
+        case .dragging: return Loc.string("Use trackpad for dragging", comment: "macOS setting in Accessibility → Pointer Control → Trackpad Options. Use the macOS name.")
+        }
+    }
+
+    /// Where the setting is.
+    public var settingsPane: SystemSettingsPane {
+        self == .tapToClick ? .trackpad : .accessibility
     }
 }
 
@@ -219,6 +254,7 @@ public enum SystemGestureMap {
         static let threeDrag = "TrackpadThreeFingerDrag"
         static let rightClick = "TrackpadRightClick"
         static let tapToClick = "Clicking"
+        static let dragging = "Dragging"
         static let pinch = "TrackpadPinch"
         static let smartZoom = "TrackpadTwoFingerDoubleTapGesture"
         static let cornerSecondaryClick = "TrackpadCornerSecondaryClick"
@@ -236,7 +272,7 @@ public enum SystemGestureMap {
         Key.threeVert: 2, Key.fourVert: 2, Key.threeHoriz: 2, Key.fourHoriz: 2,
         Key.fourPinch: 2, Key.fivePinch: 2, Key.threeTap: 0, Key.threeDrag: 0,
         Key.rightClick: 1, Key.tapToClick: 0, Key.pinch: 1, Key.smartZoom: 1,
-        Key.cornerSecondaryClick: 0, Key.forceSuppressed: 0
+        Key.cornerSecondaryClick: 0, Key.forceSuppressed: 0, Key.dragging: 0
     ]
     static let dockDefaults: [String: Int] = [
         Key.missionControl: 1, Key.appExpose: 0, Key.launchpad: 1, Key.showDesktop: 1
@@ -256,6 +292,17 @@ public enum SystemGestureMap {
         let domains = [preferences.builtIn, preferences.bluetooth].compactMap { $0 }.filter(isSetUp)
         guard !domains.isEmpty else { return nil }
         return domains.allSatisfy { Values(stored: $0, defaults: trackpadDefaults).is(Key.forceSuppressed, 1) }
+    }
+
+    /// The settings that make macOS send a button-down from touches alone (#56) that are on in either trackpad
+    /// domain, in `ButtonlessClickSetting` order. While any is on, a click is never kept back (ADR-0040).
+    /// A missing key is the default (off); a value we do not know is off, like everywhere here.
+    public static func clicksWithoutTheButton(_ preferences: TrackpadPreferences) -> [ButtonlessClickSetting] {
+        let domains = [preferences.builtIn, preferences.bluetooth].compactMap { $0 }
+            .map { Values(stored: $0, defaults: trackpadDefaults) }
+        return ButtonlessClickSetting.allCases.filter { setting in
+            domains.contains { $0.is(setting.key, 1) }
+        }
     }
 
     /// Every system gesture that is on, with the triggers it uses. Sorted, without duplicates.

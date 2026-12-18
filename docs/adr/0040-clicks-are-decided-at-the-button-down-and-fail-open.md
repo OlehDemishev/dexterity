@@ -90,15 +90,38 @@ button-down, never later, into a `ClickPlan`:
 A click is kept back only when **every** check says yes, in this order; anything else lets it through:
 not recording a trigger, not paused, not asleep, a rule matches in the front app (`RuleIndex.match`, the
 zone chain, excluded apps, app filters), the rule is approved (`ApprovalGate`), it asks to keep the click
-back and may (`Rule.suppressesNormalClick`, below), Dexterity is not the front app, no menu of Dexterity is open, and
-the window under the pointer (`mouseEventWindowUnderMousePointer`) is not one of Dexterity's own. The last two
+back and may (`Rule.suppressesNormalClick`, below), no macOS setting is on that makes clicks without the
+button (below), Dexterity is not the front app, no menu of Dexterity is open, and neither window the down
+names is one of Dexterity's own: the topmost window under the pointer (`mouseEventWindowUnderMousePointer`,
+which may be another app's click-through overlay above ours) and the window that gets the click
+(`mouseEventWindowUnderMousePointerThatCanHandleThisEvent`); either one being ours lets the click through. The last two
 come from a snapshot (`OwnUISnapshot` in an `Atomic`) that main keeps current: the app's visible window
-numbers after each pass of its event loop (`NSApplication.didUpdateNotification`) and when a window closes,
+numbers (leaving out our own windows that ignore the mouse, such as the HUD, so a click under it on another
+app is judged by that app's window) after each pass of its event loop (`NSApplication.didUpdateNotification`) and when a window closes,
 and the menus being tracked (`NSMenu.didBeginTracking` / `didEndTracking`), observed on the posting thread
 (main) so the snapshot changes at once. `OwnUIMonitor` publishes it unconditionally at the start and an
 empty one at the stop, so the engine never keeps a stale "menu open" or a window number macOS may reuse.
 The callback only reads it and never asks the window server. If the rule asks to keep the click back but cannot here (its own
 window, Dexterity in front), it behaves as a rule that keeps the click: it fires at the up.
+
+### Clicks macOS makes without the button
+
+`TouchPhase.isPressing` means "in contact", not "the button is pressed". With tap to click (`Clicking`),
+three-finger drag (`TrackpadThreeFingerDrag`) or dragging (`Dragging`, with or without drag lock) on, macOS
+sends button-downs made from touches alone while fingers are in contact: a tap while a thumb rests in a
+corner, the start of a three-finger drag. Such a down would look like a click of those fingers, and a rule
+that keeps the click back would swallow the tap or the drag. Whether these downs differ from a physical
+click in any field is not measured: all three settings are off on the owner's Mac.
+
+So, carefully: while any of them is on in either trackpad domain, Dexterity **never keeps a click back**;
+`Engine.clickDown` answers at most `passAndFireAtUp` (the rule still fires at the up, a drag fires nothing).
+`SystemGestureMap.clicksWithoutTheButton` reads them (read-only, defaults off, an unknown value off). The
+engine reads them on main only, never per event: at start, on every status refresh (reload, Rules window
+asking for the system gestures, permissions, devices) and when System Settings stops being the app in
+front, into an `Atomic` the down reads. Gap: a setting changed by other means (`defaults write`, a profile)
+while Dexterity runs counts only from the next refresh. The rule editor warns on a click rule that keeps
+the click back while such a setting is on (`RuleWarning.clickNotKeptBack`, naming the setting). This can be
+narrowed once downs are measured with those settings on, if a field tells them from a physical click.
 
 ### Down and up always go together
 
@@ -180,9 +203,13 @@ tapped only while a Force Click rule is armed. A press that moved like a drag (f
 time) gets no Force Click: pressing harder while dragging is part of the drag.
 
 The stage is read on main and handed to the input thread, so it may arrive after its press ended and while
-the next one is held. Each stage is stamped on main with the module's monotonic clock, the one each press's
-down is stamped with on the input thread; a stage stamped before the held press went down belongs to an
-earlier press and is dropped. The pressure tap forgets its last stage when macOS disables it and when it
+the next one is held. Each stage is stamped with when it happened, in the module's monotonic clock (the one
+each press's down is stamped with on the input thread): the module's now minus the event's age, measured on
+main as `systemUptime` minus `NSEvent.timestamp`. Both are documented as seconds since startup on the same
+uptime clock (not counting sleep; not measured), and only their difference is used, so the module's clock
+need not be that one; a negative age (if they disagreed) counts as none. A stage that happened before the
+held press went down belongs to an earlier press and is dropped. A real stage dropped because the down
+itself reached the tap late is an accepted miss: a Force Click never loses a click. The pressure tap forgets its last stage when macOS disables it and when it
 stops, so the first stage after a gap counts as a change. A Force Click that main was too busy to read in
 time (the stage is stamped late, or arrives after the up) is missed: accepted, nothing wrong fires.
 

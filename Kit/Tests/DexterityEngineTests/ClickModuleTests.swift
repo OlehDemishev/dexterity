@@ -33,7 +33,7 @@ final class FakeMouseTap: MouseTapping {
 
 /// A pressure tap that taps nothing. Main thread, like the real one.
 final class FakePressureTap: PressureTapping {
-    var onStage: ((Int) -> Void)?
+    var onStage: ((_ stage: Int, _ age: Double) -> Void)?
     private(set) var isRunning = false
     private(set) var startedOffMain = false
 
@@ -77,6 +77,7 @@ final class ClickModuleTests: XCTestCase {
     /// What the engine decides at a down, and what it was asked.
     private let plan = Atomic<ClickPlan>(.swallowed)
     private let asked = Atomic<[Trigger]>([])
+    private let askedWindows = Atomic<[ClickWindows]>([])
 
     override func setUp() {
         backend = FakeMultitouchBackend()
@@ -93,14 +94,16 @@ final class ClickModuleTests: XCTestCase {
         input.startAndWait()
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let fired = self.fired, plan = self.plan, asked = self.asked, accepts = self.fireAccepts
+        let askedWindows = self.askedWindows
         context = ModuleContext(
             inputThread: input,
             settings: ModuleSettings(),
             hidRemaps: HIDRemapController(markerURL: folder.appendingPathComponent("marker"), hidutil: NoHIDUtil(),
                                           currentBoot: { nil }),
             fire: { trigger, _ in fired.set(fired.value + [trigger]); return accepts.value },
-            clicks: ModuleContext.ClickHandler(down: { trigger, _, _ in
+            clicks: ModuleContext.ClickHandler(down: { trigger, windows, _ in
                 asked.set(asked.value + [trigger])
+                askedWindows.set(askedWindows.value + [windows])
                 return ClickDecision(plan: plan.value, outcome: .unexplained)
             }),
             statusChanged: { }
@@ -171,9 +174,9 @@ final class ClickModuleTests: XCTestCase {
     }
 
     /// The pressure tap's stage, as it hands it over from main.
-    private func stage(_ value: Int) {
+    private func stage(_ value: Int, age: Double = 0) {
         let pressureTap = self.pressureTap!
-        pressureTap.onStage?(value)
+        pressureTap.onStage?(value, age)
         settle()
     }
 
@@ -494,6 +497,19 @@ final class ClickModuleTests: XCTestCase {
         XCTAssertTrue(event(.up))
     }
 
+    func testBothWindowsOfTheDownReachTheEngine() {
+        start([.trackpadClick(fingers: 3)])
+        press(3)
+        let tap = self.tap!
+        buttons.held.set([.left])
+        let windows = ClickWindows(underPointer: 99, handling: 77)
+        input.performSync {
+            _ = tap.onEvent?(MouseEvent(kind: .down, button: .left, x: 0, y: 0, windows: windows, signals: .trackpad))
+        }
+        XCTAssertEqual(askedWindows.value, [windows])
+        event(.up)
+    }
+
     func testABriskClickIsTheTrackpads() {
         // Fingers seen pressing in a single frame, right at the down: a brisk click, still the trackpad's.
         start([.trackpadClick(fingers: 3)])
@@ -532,6 +548,19 @@ final class ClickModuleTests: XCTestCase {
         XCTAssertFalse(event(.up))
         XCTAssertFalse(event(.up))
         XCTAssertEqual(held, 0)
+    }
+
+    func testAStageThatHappenedBeforeTheDownButCameLateFiresNothing() {
+        // Main was busy: the stage of an earlier press is handed over after this press went down.
+        plan.set(.pass)
+        start([.trackpadClick(fingers: 3), .trackpadForceClick(fingers: 3)])
+        press(3)
+        XCTAssertFalse(event(.down))
+        clock.set(clock.value + 0.05)
+        stage(2, age: 0.08)
+        XCTAssertEqual(fired.value, [], "it happened 30 ms before the down")
+        stage(2, age: 0.01)
+        XCTAssertEqual(fired.value, [.trackpadForceClick(fingers: 3)])
     }
 
     func testAStageStampedBeforeTheDownFiresNothing() {
@@ -601,12 +630,26 @@ final class ClickModuleTests: XCTestCase {
     }
 }
 
+/// What the click tap reads from an event. The event is made here and never posted.
+final class MouseEventReadingTests: XCTestCase {
+    func testADownCarriesBothWindowsAndItsSubtype() throws {
+        let event = try XCTUnwrap(CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown,
+                                          mouseCursorPosition: CGPoint(x: 5, y: 6), mouseButton: .left))
+        event.setIntegerValueField(.mouseEventWindowUnderMousePointer, value: 99)
+        event.setIntegerValueField(.mouseEventWindowUnderMousePointerThatCanHandleThisEvent, value: 77)
+        event.setIntegerValueField(.mouseEventSubtype, value: 3)
+        let mouse = try XCTUnwrap(MouseEventTap.mouseEvent(type: .leftMouseDown, event: event))
+        XCTAssertEqual(mouse.windows, ClickWindows(underPointer: 99, handling: 77))
+        XCTAssertEqual(mouse.signals, .trackpad)
+    }
+}
+
 /// The pressure tap's stage bookkeeping, without a tap: no event is tapped or posted.
 final class PressureEventTapTests: XCTestCase {
     func testOnlyChangesOfStageGoOnAndAGapForgetsTheLast() {
         let tap = PressureEventTap()
         var stages: [Int] = []
-        tap.onStage = { stages.append($0) }
+        tap.onStage = { stage, _ in stages.append(stage) }
         tap.receive(stage: 1)
         tap.receive(stage: 2)
         tap.receive(stage: 2)
@@ -623,10 +666,30 @@ final class PressureEventTapTests: XCTestCase {
         tap.receive(stage: 2)
         XCTAssertEqual(stages, [1, 2, 2, 2, 2], "a stopped tap forgets its stage")
     }
+
+    func testAStageCarriesItsAgeByTheEventsOwnTime() {
+        let tap = PressureEventTap()
+        var ages: [Double] = []
+        tap.onStage = { _, age in ages.append(age) }
+        tap.receive(stage: 2, age: 0.2)
+        XCTAssertEqual(ages, [0.2])
+        XCTAssertEqual(PressureEventTap.age(eventTimestamp: 100, now: 100.25), 0.25, accuracy: 1e-9)
+        XCTAssertEqual(PressureEventTap.age(eventTimestamp: 100, now: 99), 0, "clocks that disagree: no delay")
+    }
 }
 
 /// Dexterity's own windows and menus, published for the engine.
 final class OwnUIMonitorTests: XCTestCase {
+    func testOurClickThroughAndHiddenWindowsAreNotOurs() {
+        let windows = [
+            OwnUIMonitor.OwnWindow(number: 1, visible: true, ignoresMouse: false),   // the Rules window
+            OwnUIMonitor.OwnWindow(number: 2, visible: true, ignoresMouse: true),    // the HUD: click-through
+            OwnUIMonitor.OwnWindow(number: 3, visible: false, ignoresMouse: false),
+            OwnUIMonitor.OwnWindow(number: 4, visible: true, ignoresMouse: false),   // closing
+        ]
+        XCTAssertEqual(OwnUIMonitor.ownWindows(windows, closing: 4), [1])
+    }
+
     func testPublishesAtTheStartTheMenusAndAnEmptySnapshotAtTheStop() {
         _ = NSApplication.shared
         let monitor = OwnUIMonitor()

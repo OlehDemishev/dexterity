@@ -195,7 +195,8 @@ final class RuleEditorModel: ObservableObject {
     func warnings(_ id: UUID) -> [RuleWarning] {
         guard let draft = session.draft(for: id) else { return [] }
         return RuleWarnings.check(draft, against: session.rules, systemGestures: systemGestures,
-                                  forceClick: app.status.forceClick)
+                                  forceClick: app.status.forceClick,
+                                  clicksWithoutTheButton: app.status.clicksWithoutTheButton ?? [])
     }
 
     /// The system gestures that also fire on this draft's trigger; empty for a switched-off rule.

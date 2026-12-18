@@ -77,7 +77,7 @@ Kit/                        Swift package
                             double-tap rule needs it (`.waiting` / `.resolved`, ADR-0039); every recognizer keeps a GestureMiss
                             when it fails (its own words and threshold, ADR-0037); Clicks: ClickTouchTracker
                             (fingers pressing in the newest frame), ClickOrigin (is it the trackpad's click:
-                            subtype 3 + fingers pressing first), ClickPresses (down/up pairs, forgotten after
+                            subtype 3 + a trackpad's fingers pressing), ClickPresses (down/up pairs, forgotten after
                             a gap, Force Click once per press), ClickSuppression (one finger only in a corner),
                             OwnUISnapshot, ADR-0040
     Visualizer/             touch visualizer logic (#54, ADR-0037): TouchDiagnostics (a second, armed-with-
@@ -220,7 +220,9 @@ update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed,
   small tap, click rule, recorder or visualizer is armed. Landing zones (`TapZone.landingZones`) are never offered, decoded or written.
 - Swallowed clicks (ADR-0040) are the other worst bug: a click that should have happened, or a button left
   down. Decide at the button-down only (`Engine.clickDown`), and fail open: anything unknown, paused, asleep,
-  recording, waiting, excluded, Dexterity's own window or front app, stale frames → the click goes on. A
+  recording, waiting, excluded, Dexterity's own window (either window the down names) or front app, stale
+  frames, or a macOS setting that clicks without the button (tap to click, three-finger drag, dragging:
+  `SystemGestureMap.clicksWithoutTheButton`, read on main only) → the click goes on. A
   swallowed down's up is swallowed and a passed down's up passed (`ClickPresses`), across reloads and stops
   (the tap drains); only Quit takes the tap away at once. A gap (macOS disabled the tap, or it stopped)
   forgets every press. Nothing in the click tap's callback may use AppKit or ask the window server. A one-finger click may keep the click back only in

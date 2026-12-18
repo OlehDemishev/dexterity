@@ -37,7 +37,7 @@ final class NoMouseTap: MouseTapping {
 
 /// Never taps pressure: the default outside `EngineDependencies.live`.
 final class NoPressureTap: PressureTapping {
-    var onStage: ((Int) -> Void)?
+    var onStage: ((_ stage: Int, _ age: Double) -> Void)?
     var isRunning: Bool { false }
     func start() -> Bool { false }
     func stop() {}
@@ -136,11 +136,11 @@ final class TrackpadModule: TouchSourceModule {
         mouseTap.onEvent = { [weak self] event in self?.handleMouse(event) ?? false }
         mouseTap.onGap = { [weak self] in self?.clicksGap() }
         // Main → input thread: the stage is read with AppKit on main, used where the presses are.
-        // Stamped on main with the module's clock, so a stage that arrives after its press ended cannot match the
-        // next press (`ClickPresses.pressure(stage:at:)`).
-        pressureTap.onStage = { [weak self] stage in
+        // Stamped with when it happened, in the module's clock: now minus the event's age. A stage that main got
+        // to after its press ended cannot match the next press (`ClickPresses.pressure(stage:at:)`).
+        pressureTap.onStage = { [weak self] stage, age in
             guard let self else { return }
-            let time = self.now()
+            let time = self.now() - age
             self.context?.inputThread.perform { [weak self] in self?.pressureStage(stage, at: time) }
         }
     }
@@ -461,7 +461,7 @@ final class TrackpadModule: TouchSourceModule {
                 let click = touch.trigger(precision: precision, settings: inputSettings)
                 trigger = click
                 // The decision is the engine's, once, now.
-                decision = context.clickDown(click, windowNumber: event.windowNumber, explain: watcher != nil)
+                decision = context.clickDown(click, windows: event.windows, explain: watcher != nil)
                 if let watcher {
                     let verdict: TouchVerdict?
                     switch (decision.plan, decision.outcome) {

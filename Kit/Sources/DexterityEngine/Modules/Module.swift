@@ -72,7 +72,7 @@ public final class ModuleContext {
     /// What the engine does with a click of the trackpad when its button goes down (#56, ADR-0040). Input
     /// thread, from the mouse tap's callback: reads snapshots, returns fast.
     struct ClickHandler {
-        var down: (_ trigger: Trigger, _ windowNumber: Int, _ explain: Bool) -> ClickDecision
+        var down: (_ trigger: Trigger, _ windows: ClickWindows, _ explain: Bool) -> ClickDecision
 
         /// Every click goes on, nothing fires at the down (tests that do not care about clicks).
         static let none = ClickHandler(down: { _, _, _ in ClickDecision(plan: .pass, outcome: .unexplained) })
@@ -151,9 +151,9 @@ public final class ModuleContext {
     }
 
     /// A click of the trackpad went down (#56, ADR-0040): whether it goes on and what fires, decided once, now.
-    /// `windowNumber` is the window under the pointer (0: unknown). Input thread; returns fast.
-    func clickDown(_ trigger: Trigger, windowNumber: Int, explain: Bool) -> ClickDecision {
-        clickHandler.down(trigger, windowNumber, explain)
+    /// `windows` are the windows the down names (0: unknown). Input thread; returns fast.
+    func clickDown(_ trigger: Trigger, windows: ClickWindows, explain: Bool) -> ClickDecision {
+        clickHandler.down(trigger, windows, explain)
     }
 
     /// Ask the engine to republish status (device count changed etc.).

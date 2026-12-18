@@ -19303,6 +19303,47 @@
         }
       }
     },
+    "Use trackpad for dragging" : {
+      "comment" : "macOS setting in Accessibility → Pointer Control → Trackpad Options. Use the macOS name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad zum Bewegen verwenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser le trackpad pour faire glisser"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el trackpad para arrastrar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj gładzika do przeciągania"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать трекпад для перетягивания"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовувати трекпад для перетягування"
+          }
+        }
+      }
+    },
     "Volume" : {
       "localizations" : {
         "de" : {
@@ -19503,6 +19544,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ в %2$@: %3$@"
+          }
+        }
+      }
+    },
+    "While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go." : {
+      "comment" : "Warning in the rule editor for a click rule with “Instead of the normal click” on. %@ is the name of a macOS setting as in System Settings (e.g. “Tap to click”). Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange „%@“ in macOS aktiviert ist, hält Dexterity den normalen Klick nicht zurück: Der Klick findet statt, und diese Regel wird ausgeführt, wenn du loslässt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que « %@ » est activé dans macOS, Dexterity ne retient pas le clic normal : le clic a lieu, et cette règle s’exécute quand vous relâchez."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras «%@» esté activado en macOS, Dexterity no retiene el clic normal: el clic se produce y esta regla se ejecuta al soltar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopóki „%@” jest włączone w macOS, Dexterity nie wstrzymuje zwykłego kliknięcia: kliknięcie następuje, a ta reguła zadziała po puszczeniu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока в macOS включено «%@», Dexterity не задерживает обычное нажатие: нажатие происходит, а это правило сработает, когда вы отпустите трекпад."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки в macOS увімкнено «%@», Dexterity не затримує звичайне клацання: клацання відбувається, а це правило спрацює, коли ви відпустите трекпад."
           }
         }
       }

@@ -16,8 +16,8 @@ struct MouseEvent {
     var y: Double
     /// Posted by Dexterity itself (`syntheticEventMarker`): never looked at.
     var synthetic = false
-    /// The window under the pointer (`mouseEventWindowUnderMousePointer`); 0 if not known.
-    var windowNumber = 0
+    /// The windows the event names (`ClickWindows`); 0 where not known.
+    var windows = ClickWindows()
     /// What a down event says about its source (`ClickOrigin`); nil for other events and in tests that do not
     /// care.
     var signals: MouseDownSignals?
@@ -38,8 +38,9 @@ protocol MouseTapping: AnyObject {
 
 /// The pressure stages of the trackpad, for Force Click (#56). Main thread only. Tests pass a fake.
 protocol PressureTapping: AnyObject {
-    /// The new stage (1 a click, 2 a Force Click). Main thread.
-    var onStage: ((Int) -> Void)? { get set }
+    /// The new stage (1 a click, 2 a Force Click) and how long ago it happened (seconds, by the event's own
+    /// time: main may get to it late). Main thread.
+    var onStage: ((_ stage: Int, _ age: Double) -> Void)? { get set }
     var isRunning: Bool { get }
     /// False if the tap could not be made.
     func start() -> Bool
@@ -119,7 +120,7 @@ final class MouseEventTap: MouseTapping {
     }
 
     /// The event as `MouseEvent`, or nil for one the clicks do not handle.
-    private static func mouseEvent(type: CGEventType, event: CGEvent) -> MouseEvent? {
+    static func mouseEvent(type: CGEventType, event: CGEvent) -> MouseEvent? {
         let kind: MouseEvent.Kind
         let button: ClickButton
         switch type {
@@ -135,7 +136,10 @@ final class MouseEventTap: MouseTapping {
         return MouseEvent(
             kind: kind, button: button, x: Double(location.x), y: Double(location.y),
             synthetic: event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker,
-            windowNumber: Int(event.getIntegerValueField(.mouseEventWindowUnderMousePointer)),
+            windows: ClickWindows(
+                underPointer: Int(event.getIntegerValueField(.mouseEventWindowUnderMousePointer)),
+                handling: Int(event.getIntegerValueField(.mouseEventWindowUnderMousePointerThatCanHandleThisEvent))
+            ),
             signals: kind == .down
                 ? MouseDownSignals(subtype: event.getIntegerValueField(.mouseEventSubtype))
                 : nil
@@ -159,7 +163,7 @@ private func mouseTapCallback(
 /// (a Force Click never does), so it needs no place at the head. It exists only while a Force Click rule is
 /// armed and the trackpad module runs. The stage goes to the input thread through `onStage`.
 final class PressureEventTap: PressureTapping {
-    var onStage: ((Int) -> Void)?
+    var onStage: ((_ stage: Int, _ age: Double) -> Void)?
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
@@ -215,15 +219,24 @@ final class PressureEventTap: PressureTapping {
             return
         }
         // Main thread: AppKit is allowed here.
-        guard type.rawValue == Self.pressureType, let stage = NSEvent(cgEvent: event)?.stage else { return }
-        receive(stage: stage)
+        guard type.rawValue == Self.pressureType, let pressure = NSEvent(cgEvent: event) else { return }
+        receive(stage: pressure.stage,
+                age: Self.age(eventTimestamp: pressure.timestamp, now: ProcessInfo.processInfo.systemUptime))
+    }
+
+    /// How long ago an event happened. `NSEvent.timestamp` and `systemUptime` are both seconds since startup on
+    /// the same clock (uptime, not counting sleep); only their difference is used, so the module may keep its
+    /// own clock. A negative difference (the clocks do not agree after all) counts as no delay: the stage is
+    /// then stamped when main got to it, as before.
+    static func age(eventTimestamp: Double, now: Double) -> Double {
+        max(0, now - eventTimestamp)
     }
 
     /// Main thread. Passes on changes of stage only.
-    func receive(stage: Int) {
+    func receive(stage: Int, age: Double = 0) {
         guard stage != lastStage else { return }
         lastStage = stage
-        onStage?(stage)
+        onStage?(stage, age)
     }
 
     /// Main thread. Stages were missed (the tap was off or disabled): the last one is not known any more, so the
@@ -306,9 +319,22 @@ final class OwnUIMonitor: OwnUIWatching {
     }
 
     private func currentWindows(closing: Int? = nil) -> OwnUISnapshot {
-        var windows = Set(NSApplication.shared.windows.filter { $0.isVisible }.map(\.windowNumber))
-        if let closing { windows.remove(closing) }
+        let windows = Self.ownWindows(NSApplication.shared.windows.map {
+            OwnWindow(number: $0.windowNumber, visible: $0.isVisible, ignoresMouse: $0.ignoresMouseEvents)
+        }, closing: closing)
         return OwnUISnapshot(windows: windows, menusOpen: snapshot.menusOpen)
+    }
+
+    struct OwnWindow {
+        var number: Int
+        var visible: Bool
+        var ignoresMouse: Bool
+    }
+
+    /// The window numbers that count as ours: visible, not closing, and taking the mouse. A click-through
+    /// window of ours (the HUD) is left out, so a click under it on another app is judged by that app's window.
+    static func ownWindows(_ windows: [OwnWindow], closing: Int?) -> Set<Int> {
+        Set(windows.filter { $0.visible && !$0.ignoresMouse && $0.number != closing }.map(\.number))
     }
 
     private func refreshWindows(closing: Int? = nil) {

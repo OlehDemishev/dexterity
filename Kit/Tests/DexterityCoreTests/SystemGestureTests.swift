@@ -87,6 +87,22 @@ final class SystemGestureMapTests: XCTestCase {
         XCTAssertNil(SystemGestureMap.forceClickSuppressed(TrackpadPreferences()), "no trackpad set up: not known")
     }
 
+    func testSettingsThatClickWithoutTheButton() {
+        func found(_ builtIn: Prefs?, _ bluetooth: Prefs? = nil) -> [ButtonlessClickSetting] {
+            SystemGestureMap.clicksWithoutTheButton(TrackpadPreferences(builtIn: builtIn, bluetooth: bluetooth))
+        }
+        XCTAssertEqual(found(nil), [], "a new Mac: all off by default")
+        XCTAssertEqual(found(trackpad()), [])
+        XCTAssertEqual(found(trackpad(["Clicking": .number(1)])), [.tapToClick])
+        XCTAssertEqual(found(trackpad(["TrackpadThreeFingerDrag": .number(1)])), [.threeFingerDrag])
+        XCTAssertEqual(found(trackpad(["Dragging": .number(1)])), [.dragging])
+        XCTAssertEqual(found(trackpad(), trackpad(["Clicking": .number(1)])), [.tapToClick], "either domain")
+        XCTAssertEqual(found(["Dragging": .number(1)], ["Clicking": .number(1), "TrackpadThreeFingerDrag": .number(1)]),
+                       [.tapToClick, .threeFingerDrag, .dragging])
+        XCTAssertEqual(found(trackpad(["Clicking": .other])), [], "a value we do not know: off, as everywhere here")
+        XCTAssertTrue(SystemGestureMap.trackpadKeys.contains("Dragging"), "the key is read")
+    }
+
     func testMissingKeyInADomainThatExistsIsTheDefault() {
         // Only one key stored: everything else is the default, so Mission Control is on.
         let set = uses(builtIn: [SystemGestureMap.Key.pinch: .number(0)])
