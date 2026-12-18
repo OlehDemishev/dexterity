@@ -122,12 +122,15 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
 
     /// Sets the trigger from the picker or a recording. An edge slide chosen for a rule without actions
     /// gets the level that edge has by default (left brightness, right volume, ADR-0036), so the simple case
-    /// is one choice.
+    /// is one choice; a slide with 3-5 fingers gets "Adjust volume" (ADR-0044).
     public mutating func setTrigger(_ newTrigger: Trigger?) {
         trigger = newTrigger
         if case .trackpadEdgeSlide(let edge)? = newTrigger, actions.isEmpty {
             let level = SystemLevel.allCases.first { $0.defaultEdge == edge } ?? .volume
             actions = [DraftAction(action: .adjustLevel(level: level))]
+        } else if case .trackpadSlide? = newTrigger, actions.isEmpty {
+            // A slide with 3-5 fingers has no edge to suggest a level (ADR-0044): the volume, the one people reach for.
+            actions = [DraftAction(action: .adjustLevel(level: .volume))]
         }
     }
 
@@ -292,7 +295,8 @@ public enum DraftProblem: Hashable, Sendable {
     case noActions
     /// An action's parameter is missing or wrong. `position` counts from 1.
     case action(id: UUID, position: Int, message: String)
-    /// An edge slide with other actions than one level (ADR-0036).
+    /// A gesture that follows the fingers (an edge slide, a slide with 3-5 fingers) with other actions than one
+    /// level (ADR-0036, ADR-0044).
     case continuousNeedsOneLevel
     /// A level action under a trigger that fires once.
     case levelNeedsContinuousTrigger
@@ -304,8 +308,8 @@ public enum DraftProblem: Hashable, Sendable {
         case .noTrigger: return Loc.string("Choose or record a trigger.", comment: "Why a rule cannot be saved.")
         case .noApps: return Loc.string("Choose at least one app, or choose Any app.", comment: "Why a rule cannot be saved. “Any app” is a choice of the Works in picker: use the same words.")
         case .noActions: return Loc.string("Add at least one action.", comment: "Why a rule cannot be saved.")
-        case .continuousNeedsOneLevel: return Loc.string("A slide along an edge needs exactly one action: Adjust level.", comment: "Why a rule cannot be saved. “Adjust level” is the name of the action: use the same words.")
-        case .levelNeedsContinuousTrigger: return Loc.string("Adjust level works only with a slide along an edge.", comment: "Why a rule cannot be saved. “Adjust level” is the name of the action: use the same words.")
+        case .continuousNeedsOneLevel: return Loc.string("A gesture that follows the fingers needs exactly one action: Adjust level.", comment: "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume or the brightness changes while the fingers move (a slide along an edge, a slide with 3-5 fingers). “Adjust level” is the name of the action: use the same words.")
+        case .levelNeedsContinuousTrigger: return Loc.string("Adjust level works only with a gesture that follows the fingers.", comment: "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume or the brightness changes while the fingers move (a slide along an edge, a slide with 3-5 fingers). “Adjust level” is the name of the action: use the same words.")
         case .oneFingerClickKept: return Loc.string("A click with one finger can replace the normal click only in a corner of the trackpad. Choose a corner, more fingers, or keep the normal click.", comment: "Why a rule cannot be saved: a 1-finger click rule that would stop the normal click anywhere but in a corner (people click with one finger all day).")
         case .action(_, let position, let message):
             return Loc.format("Action %1$lld: %2$@.", position, message, comment: "Why a rule cannot be saved: a problem with one action. %1$lld is the action's number in the list, %2$@ the problem, e.g. “Enter a link to open”.")

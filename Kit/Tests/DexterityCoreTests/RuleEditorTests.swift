@@ -27,11 +27,16 @@ final class TriggerCatalogTests: XCTestCase {
     func testListOffersExactlyWhatCanBeRecorded() {
         // And the one-finger tap (#55), which recording leaves out: a hand on the trackpad would make it. And
         // clicks (#56): recording never takes a click, the user clicks to get around the Rules window. And holds
-        // with 2-5 fingers (#57): a hand resting while the user gets ready would record one.
+        // with 2-5 fingers (#57): a hand resting while the user gets ready would record one. And slides with 3-5
+        // fingers (#84, ADR-0044): armed while recording they would take every swipe.
         let listed = Set(TriggerCatalog.entries.map(\.trigger))
         XCTAssertEqual(listed, TriggerRecording.recordableTrackpadTriggers.union([.trackpadTap(fingers: 1)])
             .union((1...5).map { .trackpadClick(fingers: $0) })
-            .union((2...5).map { .trackpadHold(fingers: $0) }))
+            .union((2...5).map { .trackpadHold(fingers: $0) })
+            .union(TriggerCatalog.slideTriggers))
+        XCTAssertEqual(TriggerCatalog.slideTriggers.count, 6, "3, 4 and 5 fingers, both axes")
+        XCTAssertTrue(TriggerCatalog.slideTriggers.isDisjoint(with: TriggerRecording.recordableTrackpadTriggers),
+                      "a slide is picked from the list, never recorded")
         XCTAssertFalse(listed.contains { $0.isDoubleTap }, "double taps come from the checkbox next to a tap")
         XCTAssertEqual(Set(TriggerCatalog.entries.map(\.id)).count, TriggerCatalog.entries.count, "ids are unique")
     }
@@ -45,7 +50,10 @@ final class TriggerCatalogTests: XCTestCase {
 
     func testSearch() {
         XCTAssertEqual(TriggerCatalog.search("4 tap").map(\.trigger), [.trackpadTap(fingers: 4)])
-        XCTAssertEqual(TriggerCatalog.search("3 swipe up").map(\.trigger), [.trackpadSwipe(fingers: 3, direction: .up)])
+        // The slide of 3 fingers up and down sits in the swipe section and answers to "up" too (#84).
+        XCTAssertEqual(Set(TriggerCatalog.search("3 swipe up").map(\.trigger)),
+                       [.trackpadSwipe(fingers: 3, direction: .up), .trackpadSlide(fingers: 3, axis: .vertical)])
+        XCTAssertEqual(TriggerCatalog.search("3 slide left").map(\.trigger), [.trackpadSlide(fingers: 3, axis: .horizontal)])
         XCTAssertEqual(Set(TriggerCatalog.search("spread").map(\.trigger)),
                        Set((2...5).map { Trigger.trackpadPinch(fingers: $0, direction: .outward) }))
         XCTAssertEqual(TriggerCatalog.search("").count, TriggerCatalog.entries.count)

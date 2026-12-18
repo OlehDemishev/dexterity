@@ -7,6 +7,8 @@ public enum GestureKind: Hashable, Sendable {
     case swipe(fingers: Int)
     case pinch(fingers: Int)
     case edgeSlide
+    /// Fingers sliding with the level following them (#84): the swipe's measurement, either axis.
+    case slide(fingers: Int)
     /// A two-finger swipe in from an edge (#58).
     case edgeSwipe
     /// Fingers turning around their centre (#59).
@@ -21,7 +23,7 @@ public enum GestureKind: Hashable, Sendable {
     /// How many fingers the gesture is made with.
     public var fingers: Int {
         switch self {
-        case .tap(let n), .swipe(let n), .pinch(let n), .click(let n), .rotate(let n), .hold(let n): return n
+        case .tap(let n), .swipe(let n), .pinch(let n), .click(let n), .rotate(let n), .hold(let n), .slide(let n): return n
         case .tipTap(let resting): return resting + 1
         case .edgeSlide: return 1
         case .edgeSwipe: return EdgeSwipeRecognizer.fingers
@@ -37,6 +39,7 @@ public enum GestureKind: Hashable, Sendable {
         case .trackpadSwipe(let n, _): self = .swipe(fingers: n)
         case .trackpadPinch(let n, _): self = .pinch(fingers: n)
         case .trackpadEdgeSlide: self = .edgeSlide
+        case .trackpadSlide(let n, _): self = .slide(fingers: n)
         case .trackpadEdgeSwipe: self = .edgeSwipe
         case .trackpadRotate(let n, _): self = .rotate(fingers: n)
         case .trackpadHold(let n): self = .hold(fingers: n)
@@ -52,6 +55,7 @@ public enum GestureKind: Hashable, Sendable {
         case .tap(let n): return Trigger.trackpadTap(fingers: n).title
         case .swipe(let n): return Loc.format("%lld-finger swipe", n, comment: "Touch Visualizer: a swipe with this many fingers, in any direction. A noun phrase, like “4-finger tap”.")
         case .pinch(let n): return Loc.format("%lld-finger pinch", n, comment: "Touch Visualizer: a pinch with this many fingers, in or out. A noun phrase, like “4-finger tap”.")
+        case .slide(let n): return Loc.format("%lld-finger slide", n, comment: "Touch Visualizer: this many fingers sliding on the trackpad with a level (volume, brightness) following them, either way. A noun phrase, like “4-finger tap”.")
         case .edgeSlide: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
         case .edgeSwipe: return Loc.string("Two-finger swipe in from an edge", comment: "Touch Visualizer: two fingers land at an edge of the trackpad and swipe into it, from any edge. A noun phrase, like “4-finger tap”.")
         case .rotate(let n): return Loc.format("%lld-finger rotate", n, comment: "Touch Visualizer: this many fingers turning around their centre, either way. A noun phrase, like “4-finger tap”. “Rotate” is the macOS trackpad gesture: use its name.")
@@ -74,6 +78,7 @@ public enum GestureKind: Hashable, Sendable {
         case .edgeSlide: return 6
         case .edgeSwipe: return 7
         case .click: return 8
+        case .slide: return 9
         }
     }
 }
