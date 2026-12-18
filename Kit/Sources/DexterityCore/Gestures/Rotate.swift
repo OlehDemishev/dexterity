@@ -58,6 +58,193 @@ public struct RotateSettings: Hashable, Sendable {
     }
 }
 
+/// The measurement of a turn, in one place for `RotateRecognizer` (discrete) and `TurnRecognizer` (continuous,
+/// ADR-0044): a turn that begins is recognized on the very frame a rotation would be, by this code.
+///
+/// - **Measuring.** From the first frame with all N fingers down, every frame with the same N fingers (paired by
+///   id) adds the least-squares turn from the frame before (`RotateSettings.turn`): positions relative to each
+///   frame's own centre, so moving the whole hand turns nothing, and in millimetres where the device reports
+///   its size, so a circle on a wide trackpad is a circle. Summing frame by frame unwraps the angle across
+///   ±180°. A frame whose fingers are on average closer to the centre than `minRadius` adds nothing and is
+///   not measured from: the next turn counts from the last frame that was far enough.
+/// - `measure` answers whether the turn has begun to be a rotation (the centre's travel, the spread, `minTurn`
+///   and the arc ÷ travel ratio); `follow` goes on adding the turn after that, without those checks.
+///
+/// A value type: no allocation after `init` (the reference frame has room for `fingers`).
+struct RotateMeasure {
+    enum Result {
+        /// Nothing decided yet: fingers still landing, or the turn is too small or its centre moved too far
+        /// for now (it may still grow).
+        case waiting
+        case tooManyFingers(touched: Int)
+        /// One of the N fingers lifted, or another landed in the place of one between two frames.
+        case lost
+        /// The centre moved as far as a swipe needs: never a rotation now.
+        case centreMoved(turned: Double, movedMM: Double?)
+        case spreadChanged(change: Double)
+        /// The turn passed `minTurn` with the arc long enough: a rotation in this direction.
+        case turned(RotateDirection)
+    }
+
+    let fingers: Int
+    private(set) var scale: (x: Double, y: Double)
+    /// The fingers of the reference frame (the last one far enough from its centre to have an angle), in scaled
+    /// units with y up, and their centre. At most `fingers` entries; empty until there is such a frame.
+    private var previous: [(id: Int, x: Double, y: Double)] = []
+    private var previousCentre = (x: 0.0, y: 0.0)
+    /// The centre and spread when all N fingers had landed (scaled).
+    private var startCentre = (x: 0.0, y: 0.0)
+    private var startSpread = 0.0
+    /// All N fingers are down and measured from.
+    private var measuring = false
+    /// Radians since all N fingers landed; positive is counterclockwise.
+    private(set) var turn = 0.0
+    /// The largest turn so far, in degrees (for the miss at the lift).
+    private var largestTurn = 0.0
+    /// The turn passed `minTurn` while the centre had moved too far: degrees and the centre's travel (scaled).
+    private var turnedWhileMoving: (degrees: Double, travel: Double)?
+
+    init(fingers: Int, device: TouchDevice?) {
+        self.fingers = fingers
+        scale = device?.millimetreScale ?? (x: 1, y: 1)
+        previous.reserveCapacity(fingers)
+    }
+
+    mutating func reset(device: TouchDevice?) {
+        scale = device?.millimetreScale ?? (x: 1, y: 1)
+        previous.removeAll(keepingCapacity: true)
+        measuring = false
+        turn = 0
+        largestTurn = 0
+        turnedWhileMoving = nil
+    }
+
+    /// Whether distances are millimetres (the device reports its size).
+    var inMillimetres: Bool { scale.x > 1 }
+    private func minRadius(_ settings: GestureSettings) -> Double {
+        inMillimetres ? settings.rotate.minRadiusMM : settings.rotate.minRadiusNormalized
+    }
+    var turnedDegrees: Double { abs(turn) * 180 / .pi }
+
+    /// A finger's position in scaled units with y up (after `invertY`).
+    private func point(_ touch: TouchPoint, _ settings: GestureSettings) -> (x: Double, y: Double) {
+        (touch.x * scale.x, (settings.invertY ? 1 - touch.y : touch.y) * scale.y)
+    }
+
+    /// Centre, mean distance from it and mean squared distance of a frame's fingers, scaled. No allocation.
+    private func measureFrame(_ frame: TouchFrame, _ settings: GestureSettings)
+        -> (centre: (x: Double, y: Double), spread: Double, meanSquare: Double) {
+        var cx = 0.0, cy = 0.0
+        for touch in frame.touches {
+            let p = point(touch, settings)
+            cx += p.x
+            cy += p.y
+        }
+        let n = Double(frame.touches.count)
+        cx /= n
+        cy /= n
+        var spread = 0.0, square = 0.0
+        for touch in frame.touches {
+            let p = point(touch, settings)
+            let dx = p.x - cx, dy = p.y - cy
+            let r2 = dx * dx + dy * dy
+            square += r2
+            spread += r2.squareRoot()
+        }
+        return ((cx, cy), spread / n, square / n)
+    }
+
+    /// Keeps this frame's fingers as the frame before the next one, in place.
+    private mutating func remember(_ frame: TouchFrame, centre: (x: Double, y: Double), _ settings: GestureSettings) {
+        previous.removeAll(keepingCapacity: true)
+        for touch in frame.touches {
+            let p = point(touch, settings)
+            previous.append((touch.id, p.x, p.y))
+        }
+        previousCentre = centre
+    }
+
+    /// Adds the turn from the reference frame to this one (fingers paired by id) unless the fingers are too close
+    /// to their centre; false if a finger of the reference is not in this frame (another landed in its place).
+    private mutating func accumulate(_ frame: TouchFrame, centre: (x: Double, y: Double), radius: Double,
+                                     _ settings: GestureSettings) -> Bool {
+        // The least-squares turn from the reference (the last frame whose fingers were far enough from their
+        // centre; none yet if they landed closer), fingers paired by id.
+        var cross = 0.0, dot = 0.0
+        for touch in frame.touches where !previous.isEmpty {
+            guard let index = previous.firstIndex(where: { $0.id == touch.id }) else { return false }
+            let a = (x: previous[index].x - previousCentre.x, y: previous[index].y - previousCentre.y)
+            let p = point(touch, settings)
+            let b = (x: p.x - centre.x, y: p.y - centre.y)
+            cross += a.x * b.y - a.y * b.x
+            dot += a.x * b.x + a.y * b.y
+        }
+        // A frame whose fingers are too close to their centre adds nothing and is no reference either: measured
+        // from it, the way back would count as a turn, and jitter would add up to a rotation.
+        if radius >= minRadius(settings) {
+            if !previous.isEmpty { turn += RotateSettings.turn(cross: cross, dot: dot) }
+            remember(frame, centre: centre, settings)
+        }
+        return true
+    }
+
+    /// One frame before the turn has begun. `tracker` has seen this frame already.
+    mutating func measure(_ tracker: SessionTracker, frame: TouchFrame, settings: GestureSettings) -> Result {
+        if tracker.maxFingers > fingers { return .tooManyFingers(touched: tracker.maxFingers) }
+        guard tracker.maxFingers == fingers else { return .waiting }
+        // One of the N fingers lifted: the rotation, if any, is over before it was one.
+        guard frame.touches.count == fingers else { return .lost }
+        let now = measureFrame(frame, settings)
+        guard measuring else {
+            // All N fingers are down: measure from here.
+            measuring = true
+            startCentre = now.centre
+            startSpread = now.spread
+            // The reference for the first turn, unless the fingers are too close to their centre to have an angle.
+            if now.meanSquare.squareRoot() >= minRadius(settings) { remember(frame, centre: now.centre, settings) }
+            return .waiting
+        }
+        let travel = hypot(now.centre.x - startCentre.x, now.centre.y - startCentre.y)
+        // The centre moved as far as a swipe needs, measured as the swipe measures it: never a rotation now,
+        // so a rotation and a swipe are never recognized on the same frame.
+        if tracker.displacement(invertY: false).distance >= settings.swipeMinDistance {
+            return .centreMoved(turned: turnedDegrees, movedMM: inMillimetres ? travel : nil)
+        }
+        let change = startSpread > 1e-9 ? abs(now.spread / startSpread - 1) : 0
+        if change >= settings.rotate.maxSpreadChange { return .spreadChanged(change: change) }
+        let radius = now.meanSquare.squareRoot()
+        // A finger lifted and another landed between two frames: not the same fingers turning.
+        guard accumulate(frame, centre: now.centre, radius: radius, settings) else { return .lost }
+        let degrees = turnedDegrees
+        largestTurn = max(largestTurn, degrees)
+        guard degrees >= settings.rotate.minTurn else { return .waiting }
+        let arc = abs(turn) * radius
+        let ratio = fingers == 2 ? settings.rotate.minArcToTravelTwoFingers : settings.rotate.minArcToTravel
+        guard arc >= ratio * travel else {
+            turnedWhileMoving = (degrees, travel)
+            return .waiting
+        }
+        return .turned(turn > 0 ? .counterclockwise : .clockwise)
+    }
+
+    /// One frame after the turn has begun: only the turn is added. The centre's travel and the spread are
+    /// ignored. False when the fingers are not the same N any more.
+    mutating func follow(_ frame: TouchFrame, settings: GestureSettings) -> Bool {
+        guard frame.touches.count == fingers else { return false }
+        let now = measureFrame(frame, settings)
+        return accumulate(frame, centre: now.centre, radius: now.meanSquare.squareRoot(), settings)
+    }
+
+    /// Why a touch of all N fingers that ends now was no rotation: it turned enough while its centre moved too
+    /// far, or it turned too little. The same whether all fingers lift at once or one lifts first.
+    func unfinished(_ settings: GestureSettings) -> GestureMiss {
+        if let moving = turnedWhileMoving {
+            return .rotateCentreMoved(turned: moving.degrees, movedMM: inMillimetres ? moving.travel : nil)
+        }
+        return .rotateTooSmall(turned: largestTurn, needed: settings.rotate.minTurn)
+    }
+}
+
 /// N fingers turn around their common centre (#59, ADR-0042). Discrete: fires during the gesture, once, when
 /// the turn passes `RotateSettings.minTurn`, like a swipe or a pinch.
 ///
@@ -88,48 +275,22 @@ public final class RotateRecognizer: GestureRecognizer {
     public var priority: Int { 12 }
 
     private let tracker = SessionTracker()
-    private var scale: (x: Double, y: Double)
-    /// The fingers of the reference frame (the last one far enough from its centre to have an angle), in scaled
-    /// units with y up, and their centre. At most `fingers` entries; empty until there is such a frame.
-    private var previous: [(id: Int, x: Double, y: Double)] = []
-    private var previousCentre = (x: 0.0, y: 0.0)
-    /// The centre and spread when all N fingers had landed (scaled).
-    private var startCentre = (x: 0.0, y: 0.0)
-    private var startSpread = 0.0
-    /// All N fingers are down and measured from.
-    private var measuring = false
+    private var measure: RotateMeasure
     /// Radians since all N fingers landed; positive is counterclockwise.
-    public private(set) var turn = 0.0
-    /// The largest turn so far, in degrees (for the miss at the lift).
-    private var largestTurn = 0.0
-    /// The turn passed `minTurn` while the centre had moved too far: degrees and the centre's travel (scaled).
-    private var turnedWhileMoving: (degrees: Double, travel: Double)?
+    public var turn: Double { measure.turn }
 
     public init(fingers: Int, directions: Set<RotateDirection>, device: TouchDevice? = nil, settings: GestureSettings) {
         self.fingers = fingers
         self.directions = directions
         self.device = device
         self.settings = settings
-        scale = device?.millimetreScale ?? (x: 1, y: 1)
-        previous.reserveCapacity(fingers)
+        measure = RotateMeasure(fingers: fingers, device: device)
     }
-
-    /// Whether distances are millimetres (the device reports its size).
-    private var inMillimetres: Bool { scale.x > 1 }
-    private var minRadius: Double {
-        inMillimetres ? settings.rotate.minRadiusMM : settings.rotate.minRadiusNormalized
-    }
-    private var turnedDegrees: Double { abs(turn) * 180 / .pi }
 
     public func begin(at frame: TouchFrame) {
         state = .possible
         miss = nil
-        scale = device?.millimetreScale ?? (x: 1, y: 1)
-        previous.removeAll(keepingCapacity: true)
-        measuring = false
-        turn = 0
-        largestTurn = 0
-        turnedWhileMoving = nil
+        measure.reset(device: device)
         tracker.begin(at: frame)
         check(frame)
     }
@@ -140,128 +301,31 @@ public final class RotateRecognizer: GestureRecognizer {
         check(frame)
     }
 
-    /// A finger's position in scaled units with y up (after `invertY`).
-    private func point(_ touch: TouchPoint) -> (x: Double, y: Double) {
-        (touch.x * scale.x, (settings.invertY ? 1 - touch.y : touch.y) * scale.y)
-    }
-
-    /// Centre, mean distance from it and mean squared distance of a frame's fingers, scaled. No allocation.
-    private func measure(_ frame: TouchFrame) -> (centre: (x: Double, y: Double), spread: Double, meanSquare: Double) {
-        var cx = 0.0, cy = 0.0
-        for touch in frame.touches {
-            let p = point(touch)
-            cx += p.x
-            cy += p.y
-        }
-        let n = Double(frame.touches.count)
-        cx /= n
-        cy /= n
-        var spread = 0.0, square = 0.0
-        for touch in frame.touches {
-            let p = point(touch)
-            let dx = p.x - cx, dy = p.y - cy
-            let r2 = dx * dx + dy * dy
-            square += r2
-            spread += r2.squareRoot()
-        }
-        return ((cx, cy), spread / n, square / n)
-    }
-
     private func check(_ frame: TouchFrame) {
         guard state == .possible else { return }
-        if tracker.maxFingers > fingers {
-            fail(.tooManyFingers(touched: tracker.maxFingers))
+        switch measure.measure(tracker, frame: frame, settings: settings) {
+        case .waiting:
             return
-        }
-        guard tracker.maxFingers == fingers else { return }
-        guard frame.touches.count == fingers else {
-            // One of the N fingers lifted: the rotation, if any, is over before it was one.
-            fail(unfinished())
-            return
-        }
-        let now = measure(frame)
-        guard measuring else {
-            // All N fingers are down: measure from here.
-            measuring = true
-            startCentre = now.centre
-            startSpread = now.spread
-            // The reference for the first turn, unless the fingers are too close to their centre to have an angle.
-            if now.meanSquare.squareRoot() >= minRadius { remember(frame, centre: now.centre) }
-            return
-        }
-        let travel = hypot(now.centre.x - startCentre.x, now.centre.y - startCentre.y)
-        // The centre moved as far as a swipe needs, measured as the swipe measures it: never a rotation now,
-        // so a rotation and a swipe are never recognized on the same frame.
-        if tracker.displacement(invertY: false).distance >= settings.swipeMinDistance {
-            fail(.rotateCentreMoved(turned: turnedDegrees, movedMM: inMillimetres ? travel : nil))
-            return
-        }
-        let change = startSpread > 1e-9 ? abs(now.spread / startSpread - 1) : 0
-        if change >= settings.rotate.maxSpreadChange {
+        case .tooManyFingers(let touched):
+            fail(.tooManyFingers(touched: touched))
+        case .lost:
+            fail(measure.unfinished(settings))
+        case .centreMoved(let turned, let movedMM):
+            fail(.rotateCentreMoved(turned: turned, movedMM: movedMM))
+        case .spreadChanged(let change):
             fail(.rotateSpreadChanged(change: change, limit: settings.rotate.maxSpreadChange))
-            return
-        }
-        // The least-squares turn from the reference (the last frame whose fingers were far enough from their
-        // centre; none yet if they landed closer), fingers paired by id.
-        var cross = 0.0, dot = 0.0
-        for touch in frame.touches where !previous.isEmpty {
-            guard let index = previous.firstIndex(where: { $0.id == touch.id }) else {
-                // A finger lifted and another landed between two frames: not the same fingers turning.
-                fail(unfinished())
-                return
+        case .turned(let direction):
+            if directions.contains(direction) {
+                state = .recognized(.trackpadRotate(fingers: fingers, direction: direction))
+            } else {
+                fail(.otherDirection)
             }
-            let a = (x: previous[index].x - previousCentre.x, y: previous[index].y - previousCentre.y)
-            let p = point(touch)
-            let b = (x: p.x - now.centre.x, y: p.y - now.centre.y)
-            cross += a.x * b.y - a.y * b.x
-            dot += a.x * b.x + a.y * b.y
         }
-        let radius = now.meanSquare.squareRoot()
-        // A frame whose fingers are too close to their centre adds nothing and is no reference either: measured
-        // from it, the way back would count as a turn, and jitter would add up to a rotation.
-        if radius >= minRadius {
-            if !previous.isEmpty { turn += RotateSettings.turn(cross: cross, dot: dot) }
-            remember(frame, centre: now.centre)
-        }
-        let degrees = turnedDegrees
-        largestTurn = max(largestTurn, degrees)
-        guard degrees >= settings.rotate.minTurn else { return }
-        let arc = abs(turn) * radius
-        let ratio = fingers == 2 ? settings.rotate.minArcToTravelTwoFingers : settings.rotate.minArcToTravel
-        guard arc >= ratio * travel else {
-            turnedWhileMoving = (degrees, travel)
-            return
-        }
-        let direction: RotateDirection = turn > 0 ? .counterclockwise : .clockwise
-        if directions.contains(direction) {
-            state = .recognized(.trackpadRotate(fingers: fingers, direction: direction))
-        } else {
-            fail(.otherDirection)
-        }
-    }
-
-    /// Keeps this frame's fingers as the frame before the next one, in place.
-    private func remember(_ frame: TouchFrame, centre: (x: Double, y: Double)) {
-        previous.removeAll(keepingCapacity: true)
-        for touch in frame.touches {
-            let p = point(touch)
-            previous.append((touch.id, p.x, p.y))
-        }
-        previousCentre = centre
     }
 
     public func end(at timestamp: Double) {
         guard state == .possible else { return }
-        fail(tracker.maxFingers < fingers ? .tooFewFingers(touched: tracker.maxFingers) : unfinished())
-    }
-
-    /// Why a touch of all N fingers that ends now was no rotation: it turned enough while its centre moved too
-    /// far, or it turned too little. The same whether all fingers lift at once or one lifts first.
-    private func unfinished() -> GestureMiss {
-        if let moving = turnedWhileMoving {
-            return .rotateCentreMoved(turned: moving.degrees, movedMM: inMillimetres ? moving.travel : nil)
-        }
-        return .rotateTooSmall(turned: largestTurn, needed: settings.rotate.minTurn)
+        fail(tracker.maxFingers < fingers ? .tooFewFingers(touched: tracker.maxFingers) : measure.unfinished(settings))
     }
 
     /// The mouse tap saw these fingers click the trackpad (#56): a click and a drag, not a rotation.
