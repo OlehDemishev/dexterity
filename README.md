@@ -34,6 +34,11 @@ everywhere except some apps.
 - Rotations clockwise or counterclockwise with 2–5 fingers: the fingers turn at least 25° around their
   centre, in place. Scrolling, swiping and pinching are not rotations. With two fingers macOS also rotates
   photos and maps in apps that support it (the rule editor warns).
+- Holds with 2–5 fingers: the fingers land together and stay still for 0.6 s; the rule runs while they are
+  still down. It also runs when you just rest your hand on the trackpad with that many fingers (the rule
+  editor says so). Holds are picked from the list, not recorded.
+- Taps beside resting fingers ("tip-tap"): one to three fingers rest on the trackpad, and another finger taps
+  once to their left or right. With tap to click on, macOS also clicks for that tap (the rule editor warns).
 - Edge sliders: one finger slides up or down along the very left or right edge of the trackpad and
   changes the display brightness or the volume while it moves (off until you switch it on, see below).
 - Keyboard shortcuts.

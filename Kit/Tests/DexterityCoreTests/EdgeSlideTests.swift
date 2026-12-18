@@ -62,6 +62,7 @@ final class EdgeSlideTests: XCTestCase {
             case .waiting(let t, _, _): return "waiting \(t)"
             case .resolved(let t): return "resolved \(t)"
             case .expired(let t): return "expired \(t)"
+            case .holding(let t, _, _): return "holding \(t)"
             }
         }
     }

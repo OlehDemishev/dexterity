@@ -11,13 +11,18 @@ public enum GestureKind: Hashable, Sendable {
     case edgeSwipe
     /// Fingers turning around their centre (#59).
     case rotate(fingers: Int)
+    /// Fingers landing together and resting (#57).
+    case hold(fingers: Int)
+    /// A tap beside this many resting fingers (#57): made with one finger more.
+    case tipTap(resting: Int)
     /// A click or a Force Click of the trackpad (#56): decided by the mouse tap, not by a recognizer.
     case click(fingers: Int)
 
     /// How many fingers the gesture is made with.
     public var fingers: Int {
         switch self {
-        case .tap(let n), .swipe(let n), .pinch(let n), .click(let n), .rotate(let n): return n
+        case .tap(let n), .swipe(let n), .pinch(let n), .click(let n), .rotate(let n), .hold(let n): return n
+        case .tipTap(let resting): return resting + 1
         case .edgeSlide: return 1
         case .edgeSwipe: return EdgeSwipeRecognizer.fingers
         }
@@ -34,6 +39,8 @@ public enum GestureKind: Hashable, Sendable {
         case .trackpadEdgeSlide: self = .edgeSlide
         case .trackpadEdgeSwipe: self = .edgeSwipe
         case .trackpadRotate(let n, _): self = .rotate(fingers: n)
+        case .trackpadHold(let n): self = .hold(fingers: n)
+        case .trackpadTipTap(let resting, _): self = .tipTap(resting: resting)
         case .trackpadClick(let n, _), .trackpadForceClick(let n, _): self = .click(fingers: n)
         case .keyboardShortcut: return nil
         }
@@ -48,20 +55,25 @@ public enum GestureKind: Hashable, Sendable {
         case .edgeSlide: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
         case .edgeSwipe: return Loc.string("Two-finger swipe in from an edge", comment: "Touch Visualizer: two fingers land at an edge of the trackpad and swipe into it, from any edge. A noun phrase, like “4-finger tap”.")
         case .rotate(let n): return Loc.format("%lld-finger rotate", n, comment: "Touch Visualizer: this many fingers turning around their centre, either way. A noun phrase, like “4-finger tap”. “Rotate” is the macOS trackpad gesture: use its name.")
+        case .hold(let n): return Trigger.trackpadHold(fingers: n).title
+        case .tipTap(let resting): return Loc.format("Tap beside %lld resting fingers", resting, comment: "Touch Visualizer: one or more fingers rest on the trackpad and one other finger taps beside them, to the left or the right. The number is how many fingers rest. A noun phrase, like “4-finger tap”. Other apps call it “tip-tap”; describe it plainly instead.")
         case .click(let n): return Trigger.trackpadClick(fingers: n).title
         }
     }
 
-    /// Order in which the visualizer lists them: taps, swipes, pinches, rotations, then the edge slide.
+    /// Order in which the visualizer lists them: taps, swipes, pinches, rotations, holds, taps beside resting
+    /// fingers, then the edge slide.
     var order: Int {
         switch self {
         case .tap: return 0
         case .swipe: return 1
         case .pinch: return 2
         case .rotate: return 3
-        case .edgeSlide: return 4
-        case .edgeSwipe: return 5
-        case .click: return 6
+        case .hold: return 4
+        case .tipTap: return 5
+        case .edgeSlide: return 6
+        case .edgeSwipe: return 7
+        case .click: return 8
         }
     }
 }
@@ -141,6 +153,36 @@ public enum GestureMiss: Hashable, Sendable {
     case rotateSpreadChanged(change: Double, limit: Double)
     /// The trackpad was clicked during the touch: not a rotation.
     case rotateClicked
+    /// The fingers of a hold landed too far apart in time (#57): seconds allowed.
+    case holdLandedApart(limit: Double)
+    /// A resting finger of a hold or of a tap beside resting fingers moved too far (#57): millimetres when the
+    /// device reports its size, else a fraction of the trackpad.
+    case restMoved(limit: Double, inMillimetres: Bool)
+    /// The fingers of a hold lifted, or one lifted or landed, before the time was over: seconds rested, needed.
+    case holdTooShort(held: Double, needed: Double)
+    /// The trackpad was clicked during the touch: not a hold.
+    case holdClicked
+    /// A contact larger than a finger, such as a palm, rested on the trackpad: not a hold.
+    case holdTooLarge
+    /// Dexterity paused or the Mac or its screens went to sleep while the fingers rested (#57).
+    case restInterrupted
+    /// The finger beside resting fingers landed before they had rested long enough, or together with them:
+    /// seconds rested, needed.
+    case tipTapNotRested(rested: Double, needed: Double)
+    /// A resting finger lifted before the tapping finger did, or with it.
+    case tipTapRestLifted
+    /// The tapping finger moved too far: millimetres when the device reports its size, else a fraction.
+    case tipTapFingerMoved(limit: Double, inMillimetres: Bool)
+    /// The touch did not say whether the fingers pressed or the trackpad was clicked (a recording made before
+    /// #55), so it cannot be a tap beside resting fingers.
+    case tipTapContactUnknown
+    /// The finger tapped between the resting fingers.
+    case tipTapBetween
+    /// The finger tapped above or below the resting fingers rather than beside them: degrees off level, allowed.
+    case tipTapNotBeside(angle: Double, limit: Double)
+    /// The finger tapped too close beside the resting fingers: the distance and the least, in millimetres when
+    /// the device reports its size, else as fractions of the trackpad's width.
+    case tipTapTooClose(distance: Double, needed: Double, inMillimetres: Bool)
 
     private func percent(_ fraction: Double) -> String {
         Loc.percent(Int((fraction * 100).rounded()))
@@ -219,6 +261,38 @@ public enum GestureMiss: Hashable, Sendable {
             return Loc.format("The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.", percent(change), percent(limit), comment: "Touch Visualizer: why a touch was not a rotation. Both are percentages, e.g. “30%”.")
         case .rotateClicked:
             return Loc.string("The trackpad was clicked, so it was not a rotation.", comment: "Touch Visualizer: why a touch was not a rotation: the user pressed the trackpad down.")
+        case .holdLandedApart(let limit):
+            return Loc.format("The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.", limit, comment: "Touch Visualizer: why a touch was not a hold (fingers that land and rest still). %.2f is seconds.")
+        case .restMoved(let limit, true):
+            return Loc.format("A resting finger moved more than %.1f mm; resting fingers must stay still.", limit, comment: "Touch Visualizer: why a touch was not a hold, or not a tap beside resting fingers. %.1f is millimetres, e.g. 3.0.")
+        case .restMoved(let limit, false):
+            return Loc.format("A resting finger moved more than %@ of the trackpad; resting fingers must stay still.", percent(limit), comment: "Touch Visualizer: why a touch was not a hold, or not a tap beside resting fingers. %@ is a percentage of the trackpad's size, e.g. “2%”.")
+        case .holdTooShort(let held, let needed):
+            return Loc.format("The fingers rested %1$.2f s; a hold needs %2$.2f s.", held, needed, comment: "Touch Visualizer: why a touch was not a hold: the fingers lifted (or one of them lifted or another landed) too early. Both are seconds.")
+        case .holdClicked:
+            return Loc.string("The trackpad was clicked, so it was not a hold.", comment: "Touch Visualizer: why a touch was not a hold: the user pressed the trackpad down.")
+        case .holdTooLarge:
+            return Loc.string("The contact was larger than a finger, like a palm, so it was not a hold.", comment: "Touch Visualizer: why a touch was not a hold.")
+        case .restInterrupted:
+            return Loc.string("Dexterity was paused, or the Mac went to sleep, while the fingers rested.", comment: "Touch Visualizer: why a touch was not a hold or a tap beside resting fingers.")
+        case .tipTapNotRested(let rested, let needed):
+            return Loc.format("The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.", rested, needed, comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: the finger landed too soon after the others, or all landed together. Both are seconds.")
+        case .tipTapRestLifted:
+            return Loc.string("A resting finger lifted before the tapping finger did.", comment: "Touch Visualizer: why a touch was not a tap beside resting fingers.")
+        case .tipTapFingerMoved(let limit, true):
+            return Loc.format("The tapping finger moved more than %.1f mm, too far for a tap.", limit, comment: "Touch Visualizer: why a touch was not a tap beside resting fingers. %.1f is millimetres, e.g. 2.0.")
+        case .tipTapFingerMoved(let limit, false):
+            return Loc.format("The tapping finger moved more than %@ of the trackpad, too far for a tap.", percent(limit), comment: "Touch Visualizer: why a touch was not a tap beside resting fingers. %@ is a percentage of the trackpad's size, e.g. “2%”.")
+        case .tipTapContactUnknown:
+            return Loc.string("This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers.", comment: "Touch Visualizer: why a touch was not a tap beside resting fingers (an older recording without that information).")
+        case .tipTapBetween:
+            return Loc.string("The finger tapped between the resting fingers, not to their left or right.", comment: "Touch Visualizer: why a touch was not a tap beside resting fingers.")
+        case .tipTapNotBeside(let angle, let limit):
+            return Loc.format("The finger tapped %1$.0f° above or below the resting fingers; a tap beside them may be at most %2$.0f° off level.", angle, limit, comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: it was above or below them rather than beside. Both are angles in degrees from horizontal.")
+        case .tipTapTooClose(let distance, let needed, true):
+            return Loc.format("The finger tapped %1$.0f mm to the side of the resting fingers; a tap beside them needs at least %2$.0f mm.", distance, needed, comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: too close to them. Both are millimetres.")
+        case .tipTapTooClose(let distance, let needed, false):
+            return Loc.format("The finger tapped %1$@ of the trackpad to the side of the resting fingers; a tap beside them needs at least %2$@.", percent(distance), percent(needed), comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: too close to them. Both are percentages of the trackpad's width, e.g. “5%”.")
         }
     }
 }

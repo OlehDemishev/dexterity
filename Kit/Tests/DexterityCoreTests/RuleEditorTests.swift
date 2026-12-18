@@ -26,10 +26,12 @@ final class CatalogSearchTests: XCTestCase {
 final class TriggerCatalogTests: XCTestCase {
     func testListOffersExactlyWhatCanBeRecorded() {
         // And the one-finger tap (#55), which recording leaves out: a hand on the trackpad would make it. And
-        // clicks (#56): recording never takes a click, the user clicks to get around the Rules window.
+        // clicks (#56): recording never takes a click, the user clicks to get around the Rules window. And holds
+        // with 2-5 fingers (#57): a hand resting while the user gets ready would record one.
         let listed = Set(TriggerCatalog.entries.map(\.trigger))
         XCTAssertEqual(listed, TriggerRecording.recordableTrackpadTriggers.union([.trackpadTap(fingers: 1)])
-            .union((1...5).map { .trackpadClick(fingers: $0) }))
+            .union((1...5).map { .trackpadClick(fingers: $0) })
+            .union((2...5).map { .trackpadHold(fingers: $0) }))
         XCTAssertFalse(listed.contains { $0.isDoubleTap }, "double taps come from the checkbox next to a tap")
         XCTAssertEqual(Set(TriggerCatalog.entries.map(\.id)).count, TriggerCatalog.entries.count, "ids are unique")
     }

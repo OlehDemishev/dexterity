@@ -29,7 +29,8 @@ public final class TouchDiagnostics {
     /// double tap; taps zoned to the corners and edges if a rule uses one of those zones; swipes in from an
     /// edge only as `real` has them (#58): a two-finger scroll that lands on another edge is no news; diagonal
     /// swipes only for the finger counts `real` has a diagonal for; rotations (both ways) only for the finger counts
-    /// `real` has a rotation for (#59).
+    /// `real` has a rotation for (#59); holds and taps beside resting fingers (both sides) only for the counts
+    /// `real` has one for (#57).
     public static func checkedTriggers(for real: Set<Trigger>) -> Set<Trigger> {
         let border = real.contains { $0.tapZone?.precision == .border }
         var fingers: Set<Int> = []
@@ -53,19 +54,27 @@ public final class TouchDiagnostics {
         // (ADR-0042): the check arms exactly the rotations the real session has, direction included, so that it
         // explains pinches and swipes as the real session decides them. A turn the other way is let go there
         // (`otherDirection`) and a pinch or a swipe may follow; armed both ways, the check would take the turn.
+        // An armed hold wins a touch whose fingers rest before they swipe, pinch or turn, and a tap beside resting
+        // fingers wins the rest of its touch (ADR-0043): the check arms exactly those the real session has, the
+        // side of a tap included, so it explains a resting hand exactly as the real session decides it.
+        var restCounts: Set<Int> = []
+        for trigger in real {
+            if case .trackpadHold(let n) = trigger { restCounts.insert(n) }
+        }
         var triggers = TriggerRecording.recordableTrackpadTriggers.filter {
             switch $0 {
-            case .trackpadDoubleTap, .trackpadEdgeSwipe, .trackpadRotate: return false
+            case .trackpadDoubleTap, .trackpadEdgeSwipe, .trackpadRotate, .trackpadTipTap: return false
             case .trackpadSwipe(let n, let direction): return !direction.isDiagonal || diagonalFingers.contains(n)
             default: return true
             }
         }
         for trigger in real {
             switch trigger {
-            case .trackpadEdgeSwipe, .trackpadRotate: triggers.insert(trigger)
+            case .trackpadEdgeSwipe, .trackpadRotate, .trackpadTipTap: triggers.insert(trigger)
             default: continue
             }
         }
+        for n in restCounts { triggers.insert(.trackpadHold(fingers: n)) }
         for n in fingers {
             triggers.insert(.trackpadTap(fingers: n))
             triggers.insert(.trackpadTap(fingers: n, zone: border ? .topLeftCorner : .topLeft))
@@ -115,6 +124,8 @@ public final class TouchDiagnostics {
         var buttonUpSeen = false
         /// A click the frames showed (button down while fingers press), with its zone (#56).
         var checkedClick: Trigger?
+        /// The newest frame of this touch: what to draw when a hold fires between frames (#57).
+        var lastFrame = TouchFrame(timestamp: 0, touches: [])
     }
 
     private let check: TouchSessions
@@ -191,6 +202,7 @@ public final class TouchDiagnostics {
             session = Session(number: sessionCount, touching: true)
         }
         session.fingers = max(session.fingers, frame.touches.count)
+        session.lastFrame = frame
         noteClick(frame, in: &session)
         // The real session fires once per session; its verdict is published once, below.
         var firedNow = false
@@ -216,7 +228,7 @@ public final class TouchDiagnostics {
             for event in checked {
                 switch event {
                 case .fired(let trigger), .began(let trigger): session.checked = trigger
-                case .changed, .ended, .waiting, .resolved, .expired: continue
+                case .changed, .ended, .waiting, .resolved, .expired, .holding: continue
                 }
             }
         }
@@ -283,6 +295,31 @@ public final class TouchDiagnostics {
                                      device: check.device(shown ?? device), session: session?.number ?? sessionCount,
                                      touching: session?.touching ?? false, fingers: session?.fingers ?? 0,
                                      latest: latest, borderZones: borderZones)
+    }
+
+    /// The real session's hold fired when its timer ran out, between frames (#57), with what the engine did. The
+    /// check's own hold of that touch fires too (it has no timer), so the verdict says what the check saw. Returns
+    /// the update to show: the touch's newest frame, with the verdict.
+    public func holdFired(_ trigger: Trigger, outcome: FireOutcome, device: Int?) -> TouchVisualizerUpdate {
+        let key = device ?? Self.unnamed
+        var session = sessions[key] ?? Session()
+        if session.checked == nil {
+            for case .fired(let checked) in check.expireHold(device: device) { session.checked = checked }
+        }
+        if session.fired == nil, session.touching {
+            session.fired = (trigger, outcome)
+            publish(session, handled((trigger, outcome), checked: session.checked))
+        }
+        sessions[key] = session
+        return TouchVisualizerUpdate(frame: session.lastFrame, device: check.device(device), session: session.number,
+                                     touching: session.touching, fingers: session.fingers, latest: latest,
+                                     borderZones: borderZones)
+    }
+
+    /// Pause or sleep (#57): the check's holds and taps beside resting fingers of the touches under way stop, as
+    /// the real sessions' do, so it does not explain a hold the real session dropped as one no rule uses.
+    public func interruptRests() {
+        check.interruptRests()
     }
 
     /// A tap that waited for a second one fired when its wait ran out (the trackpad module's timer), with what

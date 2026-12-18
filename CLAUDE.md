@@ -83,7 +83,10 @@ Kit/                        Swift package
                             while a diagonal of that finger count is armed) and the two-finger EdgeSwipeRecognizer
                             (fingers landing on the tap zones' strips; arbiter rule 10), ADR-0041; Rotate:
                             RotateSettings + RotateRecognizer (least-squares turn per frame, summed, in mm;
-                            fires at 25° only while the arc beats the centre's travel; arbiter rule 11), ADR-0042
+                            fires at 25° only while the arc beats the centre's travel; arbiter rule 11), ADR-0042;
+                            Rests: HoldSettings + HoldRecognizer (2-5 fingers land within 0.15 s, rest 0.6 s, fired
+                            while down: `.holding` + `holdTimeUp`, `interruptRests`; arbiter rule 12) and
+                            TipTapRecognizer (a tap left or right of 1-3 resting fingers), ADR-0043
     Visualizer/             touch visualizer logic (#54, ADR-0037): TouchDiagnostics (a second, armed-with-
                             everything TouchSessions that only explains), TouchVerdict + UnarmedReason (plain
                             words), TouchSurface/TouchTrail (drawing geometry), LatestValueMailbox (newest
@@ -108,8 +111,9 @@ Kit/                        Swift package
                             MultitouchFramework = dlopen + IOKit notifications (ADR-0035); KeyEventTap,
                             HIDRemapController (ADR-0008):
                             hidutil off the main thread, a marker so a crash cannot leave remaps on (D5);
-                            TrackpadModule: button state into frames while 1-2 finger taps are armed, one
-                            CFRunLoopTimer per device for a waiting tap (ADR-0039);
+                            TrackpadModule: button state into frames while 1-2 finger taps, holds or taps beside
+                            resting fingers are armed, one CFRunLoopTimer per device for a waiting tap (ADR-0039)
+                            and one for the resting fingers of a hold (ADR-0043);
                             PointerHold: keeps the pointer still by repeated warps (ADR-0036);
                             TouchVisualizerFeed: input thread → main, newest only, 60/s (ADR-0037);
                             MouseEventTap: left/right clicks on the input thread, only while a click rule is
@@ -227,6 +231,12 @@ update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed,
   finger scrolls out is the arc ÷ travel test, not the 25°: `noise-scroll-03` turns 25.2° normalized. The
   visualizer's check arms rotations only for counts with a rule. Direction: counterclockwise is a positive
   angle with y up after `invertY`; never flip it anywhere else.
+- Holds (ADR-0043) fire from a timer while the fingers rest (`holdTimers` in `TrackpadModule`, one per device,
+  input thread), never at the lift. The timer is dropped, never fired, wherever a waiting tap is: `cancelWaits`
+  takes both maps, and `dropWaitingTaps` (Pause, sleep) also calls `interruptRests`, so a later frame of that
+  touch cannot fire it either. A new way the module can stop must drop it and get a test in `HoldModuleTests`.
+  The engine refuses a hold while asleep. Holds are never recordable (a resting hand would record one), and two
+  real resting hands (`noise-rest-02/03`) are a 5-finger hold: `RestTests` names them; never tune it away.
 - 1-2 finger taps (ADR-0039) fire only with each finger's phase and the button state (`TouchFrame.pressed`):
   missing information means no tap. A tap waiting for a double tap is dropped, never fired, on every stop,
   reload, pause, sleep and device change; a new way the module can stop must drop it too (`dropWaitingTaps`)

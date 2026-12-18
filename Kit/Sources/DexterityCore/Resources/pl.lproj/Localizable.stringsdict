@@ -942,6 +942,26 @@
 			<string>Dwukrotne stuknięcie %lld palcami w górnej części</string>
 		</dict>
 	</dict>
+	<key>%lld-finger hold</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Przytrzymanie %lld palcami</string>
+			<key>many</key>
+			<string>Przytrzymanie %lld palcami</string>
+			<key>one</key>
+			<string>Przytrzymanie %lld palcem</string>
+			<key>other</key>
+			<string>Przytrzymanie %lld palcami</string>
+		</dict>
+	</dict>
 	<key>%lld-finger pinch</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1600,6 +1620,66 @@
 			<string>Dotknął tylko %lld palec: mniej, niż używa ten gest.</string>
 			<key>other</key>
 			<string>Dotknęło tylko %lld palca: mniej, niż używa ten gest.</string>
+		</dict>
+	</dict>
+	<key>Tap beside %lld resting fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie obok %lld nieruchomych palców</string>
+			<key>many</key>
+			<string>Stuknięcie obok %lld nieruchomych palców</string>
+			<key>one</key>
+			<string>Stuknięcie obok %lld nieruchomego palca</string>
+			<key>other</key>
+			<string>Stuknięcie obok %lld nieruchomych palców</string>
+		</dict>
+	</dict>
+	<key>Tap to the left of %lld resting fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie na lewo od %lld nieruchomych palców</string>
+			<key>many</key>
+			<string>Stuknięcie na lewo od %lld nieruchomych palców</string>
+			<key>one</key>
+			<string>Stuknięcie na lewo od %lld nieruchomego palca</string>
+			<key>other</key>
+			<string>Stuknięcie na lewo od %lld nieruchomych palców</string>
+		</dict>
+	</dict>
+	<key>Tap to the right of %lld resting fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Stuknięcie na prawo od %lld nieruchomych palców</string>
+			<key>many</key>
+			<string>Stuknięcie na prawo od %lld nieruchomych palców</string>
+			<key>one</key>
+			<string>Stuknięcie na prawo od %lld nieruchomego palca</string>
+			<key>other</key>
+			<string>Stuknięcie na prawo od %lld nieruchomych palców</string>
 		</dict>
 	</dict>
 	<key>The touch began with %lld fingers; an edge slide begins with one finger alone.</key>

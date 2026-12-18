@@ -145,3 +145,23 @@ Rotate on and off, and say which in the note:
 | `pinch2-turning-01…10` | 10 | two-finger pinches in and out made carelessly, turning as they go (note which) |
 | `scroll-arc-01…10` | 10 | `null`: two-finger scrolls along an arc, the wrist resting, up and down and sideways |
 | `rest2-point-01…10` | 10 | `null`: the thumb resting near the bottom edge while the index finger points, sideways and in circles: must never be a rotation (ADR-0042, known risk) |
+
+## Recordings still needed (#57)
+
+Holds and taps beside resting fingers are judged on made-up frames only (`RestTests`); the 0.6 s, the 0.15 s
+landing, the 3 mm, the palm size, the 0.3 s of rest, the 8 mm and the 45° are guesses until these exist
+(ADR-0043). Two resting hands (`noise-rest-02`, `noise-rest-03`) already fire a 5-finger hold. Record with a
+hold rule or the touch visualizer on, so the frames carry the phases and the button state, on the Magic
+Trackpad and the built-in one, and say which in the note:
+
+| Name | Sessions | Expected |
+| --- | --- | --- |
+| `hold2-01…10`, `hold3-01…10`, `hold4-01…10`, `hold5-01…10` | 10 each | holds: the fingers land together and rest about a second, then lift |
+| `rest-hand3-01…05`, `rest-hand4-01…05` | 5 each | `null`: a hand put down to rest with three or four fingers touching, as when reading (how often does a resting hand make a hold of fewer than five?) |
+| `rest-palm-01…05` | 5 | `null`: the palm and fingers resting, to see whether a palm reports a larger size |
+| `rest-then-swipe3-01…10`, `rest-then-swipe4-01…10` | 10 each | the swipe: the fingers rest a moment (under half a second) before they swipe |
+| `tiptap1-left-01…10`, `tiptap1-right-01…10` | 10 each | one finger (the index) rests, another taps beside it |
+| `tiptap2-left-01…05`, `tiptap2-right-01…05`, `tiptap3-left-01…05`, `tiptap3-right-01…05` | 5 each | two or three fingers rest, another taps beside them |
+| `tiptap-between-01…05` | 5 | `null`: two fingers rest, a third taps between them |
+| `rest-thumb-tap-01…05` (see #55) | 5 | with tap to click on: does macOS click? (note it) |
+| `scroll2-late-01…10` | 10 | `null`: two-finger scrolls where the second finger lands a moment after the first |

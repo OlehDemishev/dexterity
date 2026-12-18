@@ -153,6 +153,10 @@ private struct CanonicalWriter {
             atom("trackpadEdgeSwipe"); atom(edge.rawValue)
         case .trackpadRotate(let fingers, let direction):
             atom("trackpadRotate"); number(fingers); atom(direction.rawValue)
+        case .trackpadHold(let fingers):
+            atom("trackpadHold"); number(fingers)
+        case .trackpadTipTap(let resting, let side):
+            atom("trackpadTipTap"); number(resting); atom(side.rawValue)
         }
     }
 

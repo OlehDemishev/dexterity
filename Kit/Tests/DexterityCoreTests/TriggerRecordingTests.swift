@@ -57,8 +57,14 @@ final class TriggerRecordingTests: XCTestCase {
                 expected.insert(.trackpadRotate(fingers: n, direction: direction))
             }
         }
+        // Taps beside 1-3 resting fingers, either side (#57): fingers rest first, then another taps beside them.
+        for resting in 1...3 {
+            for side in TipTapSide.allCases {
+                expected.insert(.trackpadTipTap(resting: resting, side: side))
+            }
+        }
         XCTAssertEqual(recordable, expected)
-        XCTAssertEqual(recordable.count, 4 + 8 + 12 + 2 + 12 + 4 + 8)
+        XCTAssertEqual(recordable.count, 4 + 8 + 12 + 2 + 12 + 4 + 8 + 6)
         XCTAssertFalse(recordable.contains(.trackpadTap(fingers: 1)), "a click")
         for direction in SwipeDirection.allCases {
             XCTAssertFalse(recordable.contains(.trackpadSwipe(fingers: 2, direction: direction)), "a scroll")

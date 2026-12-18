@@ -58,6 +58,12 @@
 	<string>Palec przesunął się o ponad %@ gładzika, za daleko jak na stuknięcie jednym lub dwoma palcami.</string>
 	<key>A finger only came near the trackpad and never pressed on it.</key>
 	<string>Palec tylko zbliżył się do gładzika i nigdy go nie dotknął.</string>
+	<key>A resting finger lifted before the tapping finger did.</key>
+	<string>Nieruchomy palec uniósł się przed palcem, który stukał.</string>
+	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
+	<string>Nieruchomy palec przesunął się o więcej niż %.1f mm; spoczywające palce nie mogą się ruszać.</string>
+	<key>A resting finger moved more than %@ of the trackpad; resting fingers must stay still.</key>
+	<string>Nieruchomy palec przesunął się o więcej niż %@ gładzika; spoczywające palce nie mogą się ruszać.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Dotknął drugi palec, więc nie było to przesunięcie wzdłuż krawędzi.</string>
 	<key>A slide along an edge needs exactly one action: Adjust level.</key>
@@ -132,6 +138,8 @@
 	<string>Dexterity jest wstrzymany: dotknięcia są pokazywane i rozpoznawane, ale żadna reguła nie działa.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
 	<string>Dexterity potrzebuje uprawnienia Dostępność, aby naciskać klawisze jasności.</string>
+	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
+	<string>Dexterity zostało wstrzymane albo Mac przeszedł w stan uśpienia, gdy palce spoczywały.</string>
 	<key>Edge slide</key>
 	<string>Przesunięcie wzdłuż krawędzi</string>
 	<key>Enter a link to open</key>
@@ -148,6 +156,8 @@
 	<string>Wymuś zakończenie aplikacji</string>
 	<key>Hide app</key>
 	<string>Ukryj aplikację</string>
+	<key>Hold</key>
+	<string>Przytrzymanie</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Gest poszedł w kierunku, którego nie używa żadna reguła.</string>
 	<key>Keyboard</key>
@@ -294,6 +304,8 @@
 	<string>Moduł „Gładzik i Magic Mouse” nie działa, więc dotknięcia nie są odczytywane.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Ustawienia → Moduły.</string>
+	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
+	<string>Dotyk był większy niż palec, jak dłoń, więc to nie było przytrzymanie.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
 	<string>Dotyk był większy niż palec, jak dłoń, więc to nie było stuknięcie.</string>
 	<key>The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.</key>
@@ -312,6 +324,16 @@
 	<string>Palec odchylił się o %1$.0f° od kierunku krawędzi; przesunięcie wzdłuż krawędzi dopuszcza %2$.0f°.</string>
 	<key>The finger rested for more than %.1f s before it began to slide.</key>
 	<string>Palec leżał nieruchomo ponad %.1f s, zanim zaczął się przesuwać.</string>
+	<key>The finger tapped %1$.0f mm to the side of the resting fingers; a tap beside them needs at least %2$.0f mm.</key>
+	<string>Palec stuknął %1$.0f mm z boku nieruchomych palców; potrzeba co najmniej %2$.0f mm.</string>
+	<key>The finger tapped %1$.0f° above or below the resting fingers; a tap beside them may be at most %2$.0f° off level.</key>
+	<string>Palec stuknął pod kątem %1$.0f° powyżej lub poniżej nieruchomych palców; obok to najwyżej %2$.0f° od poziomu.</string>
+	<key>The finger tapped %1$@ of the trackpad to the side of the resting fingers; a tap beside them needs at least %2$@.</key>
+	<string>Palec stuknął %1$@ gładzika z boku nieruchomych palców; potrzeba co najmniej %2$@.</string>
+	<key>The finger tapped between the resting fingers, not to their left or right.</key>
+	<string>Palec stuknął między nieruchomymi palcami, nie na lewo ani na prawo od nich.</string>
+	<key>The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.</key>
+	<string>Palce dotknęły w odstępie ponad %.2f s; przytrzymanie zaczyna się od wszystkich palców naraz.</string>
 	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
 	<string>Palce dotknęły w odstępie ponad %.2f s; przesunięcie od krawędzi zaczyna się od dotknięcia obydwoma palcami naraz.</string>
 	<key>The fingers moved %1$.0f° away from straight in from the edge; a swipe in from the edge allows %2$.0f°.</key>
@@ -324,6 +346,8 @@
 	<string>Palce przesunęły się razem w jednym kierunku: to przesunięcie, nie zsunięcie ani rozsunięcie.</string>
 	<key>The fingers moved too far for a tap: more than %@ of the trackpad.</key>
 	<string>Palce przesunęły się za daleko jak na stuknięcie: o ponad %@ gładzika.</string>
+	<key>The fingers rested %1$.2f s; a hold needs %2$.2f s.</key>
+	<string>Palce spoczywały %1$.2f s; przytrzymanie wymaga %2$.2f s.</string>
 	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>
 	<string>Palce dotykały dłużej niż %.2f s, czyli najdłużej, ile może trwać stuknięcie.</string>
 	<key>The fingers took more than %.1f s after landing to swipe in from the edge.</key>
@@ -338,12 +362,20 @@
 	<string>Ostatni palec dotknął ponad %.2f s po pierwszym. Przy stuknięciu wszystkie palce dotykają i odrywają się w tym czasie.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Najbliższy palec dotknął %1$.0f mm od krawędzi używanej przez regułę; przesunięcie od krawędzi zaczyna się najwyżej %2$.0f mm od niej.</string>
+	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
+	<string>Pozostałe palce spoczywały %1$.2f s, gdy ten palec dotknął; najpierw potrzeba %2$.2f s spoczynku.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik reguł zmienił się na dysku, więc nic nie usunięto. Lista pokazuje teraz plik w obecnej postaci. Sprawdź ją i spróbuj ponownie.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>Przesunięcie odchyliło się o %1$.0f° od prostej: między prostym (do %2$.0f°) a ukośnym (od %3$.0f°), więc żadne się nie liczy.</string>
+	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
+	<string>Stukający palec przesunął się o więcej niż %.1f mm, za daleko na stuknięcie.</string>
+	<key>The tapping finger moved more than %@ of the trackpad, too far for a tap.</key>
+	<string>Stukający palec przesunął się o więcej niż %@ gładzika, za daleko na stuknięcie.</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Gładzik został kliknięty, ale Dexterity nie rozpoznał, które palce go wcisnęły, więc nastąpiło zwykłe kliknięcie i żadna reguła nie zadziałała.</string>
+	<key>The trackpad was clicked, so it was not a hold.</key>
+	<string>Gładzik został kliknięty, więc to nie było przytrzymanie.</string>
 	<key>The trackpad was clicked, so it was not a rotation.</key>
 	<string>Gładzik został kliknięty, więc to nie było obracanie.</string>
 	<key>The trackpad was clicked, so it was not a swipe in from the edge.</key>
@@ -358,6 +390,10 @@
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: tam, gdzie działa reguła, nie będzie można go wpisać.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Ta reguła uruchamia kod z Twoimi uprawnieniami. Używaj tylko zaufanego kodu.</string>
+	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
+	<string>Ta reguła działa za każdym razem, gdy tyle palców dotknie naraz i pozostanie nieruchomo przez %.1f s, także gdy tylko kładziesz dłoń na gładziku.</string>
+	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers.</key>
+	<string>Ten dotyk nie mówi, czy palce dociskały ani czy gładzik został kliknięty, więc nie może być stuknięciem obok nieruchomych palców.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
 	<string>Ten dotyk nie mówi, czy palce dotknęły gładzika ani czy go kliknięto, więc nie może być stuknięciem jednym lub dwoma palcami.</string>
 	<key>Three-finger drag</key>
@@ -512,6 +548,8 @@
 	<string>mysz przycisk kółko trzeci karta</string>
 	<key>press button force middle</key>
 	<string>wciśnięcie przycisk mocne środkowy klik</string>
+	<key>rest still wait long keep</key>
+	<string>spoczynek nieruchomo czekać długo trzymać</string>
 	<key>right</key>
 	<string>prawo</string>
 	<key>right edge</key>
@@ -534,6 +572,8 @@
 	<string>aplikacja pod wskaźnikiem powiększa lub wraca do zwykłego widoku</string>
 	<key>the pointer moves and may drag what is under it</key>
 	<string>wskaźnik się przesunie i może przeciągnąć to, co jest pod nim</string>
+	<key>tiptap tip resting beside</key>
+	<string>tiptap nieruchomy obok</string>
 	<key>top edge</key>
 	<string>górna krawędź</string>
 	<key>top left corner</key>

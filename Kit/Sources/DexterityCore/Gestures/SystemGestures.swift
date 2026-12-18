@@ -83,6 +83,13 @@ import Foundation
 // the table above it was not seen in the domains on that Mac. A two-finger rotation of ours (either way) meets
 // it; macOS has no rotation with more fingers.
 //
+// Holds and taps beside resting fingers (#57, ADR-0043): macOS has no gesture of resting fingers. With tap to
+// click on, the tapping finger of a tap beside resting fingers is also a tap to macOS, which clicks where the
+// pointer is (ADR-0040 assumes the same for a tap while a thumb rests; not measured): every such trigger meets
+// "Tap to click". A hold is not mapped: no setting makes resting fingers do anything. Three-finger drag starts a
+// drag when three fingers move, not while they rest (general knowledge, not checked), so a three-finger hold
+// does not meet it either.
+//
 // Not mapped, because no trigger of ours can be the same gesture: a plain two-finger swipe (that is a scroll;
 // we have none).
 //
@@ -465,6 +472,12 @@ public enum SystemGestureMap {
         if trackpad.is(Key.tapToClick, 1) {
             list.append(SystemGestureUse(.tapToClick, .trackpadTap(fingers: 1)))
             list.append(SystemGestureUse(.tapToClick, .trackpadDoubleTap(fingers: 1)))
+            // The tapping finger beside resting ones is a tap to macOS too (#57; assumed, not measured).
+            for resting in TipTapSettings.restingCounts {
+                for side in TipTapSide.allCases {
+                    list.append(SystemGestureUse(.tapToClick, .trackpadTipTap(resting: resting, side: side)))
+                }
+            }
         }
 
         // Smart zoom: a two-finger double tap zooms in or back out (#55). Not a setting of tap to click.

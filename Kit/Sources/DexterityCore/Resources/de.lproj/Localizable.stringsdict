@@ -754,6 +754,22 @@
 			<string>Doppeltippen mit %lld Fingern im oberen Bereich</string>
 		</dict>
 	</dict>
+	<key>%lld-finger hold</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Halten mit %lld Finger</string>
+			<key>other</key>
+			<string>Halten mit %lld Fingern</string>
+		</dict>
+	</dict>
 	<key>%lld-finger pinch</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1280,6 +1296,54 @@
 			<string>Nur %lld Finger hat berührt: weniger, als diese Geste verwendet.</string>
 			<key>other</key>
 			<string>Nur %lld Finger haben berührt: weniger, als diese Geste verwendet.</string>
+		</dict>
+	</dict>
+	<key>Tap beside %lld resting fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Tippen neben %lld ruhendem Finger</string>
+			<key>other</key>
+			<string>Tippen neben %lld ruhenden Fingern</string>
+		</dict>
+	</dict>
+	<key>Tap to the left of %lld resting fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Tippen links neben %lld ruhendem Finger</string>
+			<key>other</key>
+			<string>Tippen links neben %lld ruhenden Fingern</string>
+		</dict>
+	</dict>
+	<key>Tap to the right of %lld resting fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Tippen rechts neben %lld ruhendem Finger</string>
+			<key>other</key>
+			<string>Tippen rechts neben %lld ruhenden Fingern</string>
 		</dict>
 	</dict>
 	<key>The touch began with %lld fingers; an edge slide begins with one finger alone.</key>

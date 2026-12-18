@@ -8588,6 +8588,185 @@
         }
       }
     },
+    "%lld-finger hold" : {
+      "comment" : "Trigger: this many fingers land on the trackpad together and stay there, still, for a moment (they are not pressed down, no click). A noun phrase, like “4-finger tap”: it also stands first in the rule sentence.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger hold"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger hold"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Halten mit %lld Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Halten mit %lld Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maintien avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maintien avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maintien avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Утримання %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Утримання %lld пальцями"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Утримання %lld пальцями"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Утримання %lld пальцями"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przytrzymanie %lld palcem"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przytrzymanie %lld palcami"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przytrzymanie %lld palcami"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przytrzymanie %lld palcami"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantener con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantener con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantener con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удержание %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удержание %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удержание %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удержание %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld-finger pinch" : {
       "comment" : "Touch Visualizer: a pinch with this many fingers, in or out. A noun phrase, like “4-finger tap”.",
       "localizations" : {
@@ -13618,6 +13797,129 @@
         }
       }
     },
+    "A resting finger lifted before the tapping finger did." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein ruhender Finger wurde vor dem tippenden Finger angehoben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un doigt posé s’est levé avant le doigt qui touchait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нерухомий палець піднявся раніше за той, що торкався."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieruchomy palec uniósł się przed palcem, który stukał."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dedo apoyado se levantó antes que el dedo que tocaba."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неподвижный палец поднялся раньше, чем касавшийся."
+          }
+        }
+      }
+    },
+    "A resting finger moved more than %.1f mm; resting fingers must stay still." : {
+      "comment" : "Touch Visualizer: why a touch was not a hold, or not a tap beside resting fingers. %.1f is millimetres, e.g. 3.0.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein ruhender Finger hat sich mehr als %.1f mm bewegt; ruhende Finger müssen stillhalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un doigt posé s’est déplacé de plus de %.1f mm ; les doigts posés doivent rester immobiles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нерухомий палець зсунувся більш ніж на %.1f мм; такі пальці мають лишатися на місці."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieruchomy palec przesunął się o więcej niż %.1f mm; spoczywające palce nie mogą się ruszać."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dedo apoyado se movió más de %.1f mm; los dedos apoyados deben quedarse quietos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неподвижный палец сдвинулся больше чем на %.1f мм; такие пальцы должны оставаться на месте."
+          }
+        }
+      }
+    },
+    "A resting finger moved more than %@ of the trackpad; resting fingers must stay still." : {
+      "comment" : "Touch Visualizer: why a touch was not a hold, or not a tap beside resting fingers. %@ is a percentage of the trackpad's size, e.g. “2%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein ruhender Finger hat sich mehr als %@ des Trackpads bewegt; ruhende Finger müssen stillhalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un doigt posé s’est déplacé de plus de %@ du trackpad ; les doigts posés doivent rester immobiles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нерухомий палець зсунувся більш ніж на %@ трекпеда; такі пальці мають лишатися на місці."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieruchomy palec przesunął się o więcej niż %@ gładzika; spoczywające palce nie mogą się ruszać."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dedo apoyado se movió más del %@ del trackpad; los dedos apoyados deben quedarse quietos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неподвижный палец сдвинулся больше чем на %@ трекпада; такие пальцы должны оставаться на месте."
+          }
+        }
+      }
+    },
     "A second finger touched, so it was not an edge slide." : {
       "comment" : "Touch Visualizer: why a touch was not an edge slide.",
       "localizations" : {
@@ -15129,6 +15431,47 @@
         }
       }
     },
+    "Dexterity was paused, or the Mac went to sleep, while the fingers rested." : {
+      "comment" : "Touch Visualizer: why a touch was not a hold or a tap beside resting fingers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Finger ruhten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity a été mis en pause, ou le Mac a suspendu son activité, pendant que les doigts étaient posés."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity було призупинено або Mac перейшов у режим сну, поки пальці лежали."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity zostało wstrzymane albo Mac przeszedł w stan uśpienia, gdy palce spoczywały."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity se puso en pausa, o el Mac entró en reposo, mientras los dedos estaban apoyados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity был приостановлен или Mac перешёл в режим сна, пока пальцы лежали."
+          }
+        }
+      }
+    },
     "Edge slide" : {
       "localizations" : {
         "de" : {
@@ -15452,6 +15795,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сховати програму"
+          }
+        }
+      }
+    },
+    "Hold" : {
+      "comment" : "Section of the trigger list: fingers that land on the trackpad together and stay there, still, for a moment (not pressed down). A noun.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintien"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержание"
           }
         }
       }
@@ -18777,6 +19161,185 @@
         }
       }
     },
+    "Tap beside %lld resting fingers" : {
+      "comment" : "Touch Visualizer: one or more fingers rest on the trackpad and one other finger taps beside them, to the left or the right. The number is how many fingers rest. A noun phrase, like “4-finger tap”. Other apps call it “tip-tap”; describe it plainly instead.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tap beside %lld resting finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tap beside %lld resting fingers"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen neben %lld ruhendem Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen neben %lld ruhenden Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher à côté de %lld doigt posé"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher à côté de %lld doigts posés"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher à côté de %lld doigts posés"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик поруч із %lld нерухомим пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик поруч із %lld нерухомими пальцями"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик поруч із %lld нерухомими пальцями"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик поруч із %lld нерухомими пальцями"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie obok %lld nieruchomego palca"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie obok %lld nieruchomych palców"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie obok %lld nieruchomych palców"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie obok %lld nieruchomych palców"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar junto a %lld dedo apoyado"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar junto a %lld dedos apoyados"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar junto a %lld dedos apoyados"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание рядом с %lld неподвижным пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание рядом с %lld неподвижными пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание рядом с %lld неподвижными пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание рядом с %lld неподвижными пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Tap to click" : {
       "comment" : "macOS trackpad setting, as named in System Settings → Trackpad → Point & Click. Use the macOS name.",
       "localizations" : {
@@ -18814,6 +19377,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клацання дотиком"
+          }
+        }
+      }
+    },
+    "Tap to the left of %lld resting fingers" : {
+      "comment" : "Trigger: one or more fingers rest on the trackpad and one other finger taps once, to their left. The number is how many fingers rest. A noun phrase: it also stands first in the rule sentence. Other apps call it “tip-tap”; describe it plainly instead.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tap to the left of %lld resting finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tap to the left of %lld resting fingers"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen links neben %lld ruhendem Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen links neben %lld ruhenden Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher à gauche de %lld doigt posé"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher à gauche de %lld doigts posés"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher à gauche de %lld doigts posés"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик ліворуч від %lld нерухомого пальця"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик ліворуч від %lld нерухомих пальців"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик ліворуч від %lld нерухомих пальців"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик ліворуч від %lld нерухомих пальців"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie na lewo od %lld nieruchomego palca"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie na lewo od %lld nieruchomych palców"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie na lewo od %lld nieruchomych palców"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie na lewo od %lld nieruchomych palców"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar a la izquierda de %lld dedo apoyado"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar a la izquierda de %lld dedos apoyados"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar a la izquierda de %lld dedos apoyados"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание слева от %lld неподвижного пальца"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание слева от %lld неподвижных пальцев"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание слева от %lld неподвижных пальцев"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание слева от %lld неподвижных пальцев"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tap to the right of %lld resting fingers" : {
+      "comment" : "Trigger: one or more fingers rest on the trackpad and one other finger taps once, to their right. The number is how many fingers rest. A noun phrase: it also stands first in the rule sentence. Other apps call it “tip-tap”; describe it plainly instead.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tap to the right of %lld resting finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tap to the right of %lld resting fingers"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen rechts neben %lld ruhendem Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tippen rechts neben %lld ruhenden Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher à droite de %lld doigt posé"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher à droite de %lld doigts posés"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Toucher à droite de %lld doigts posés"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик праворуч від %lld нерухомого пальця"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик праворуч від %lld нерухомих пальців"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик праворуч від %lld нерухомих пальців"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Дотик праворуч від %lld нерухомих пальців"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie na prawo od %lld nieruchomego palca"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie na prawo od %lld nieruchomych palców"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie na prawo od %lld nieruchomych palców"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stuknięcie na prawo od %lld nieruchomych palców"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar a la derecha de %lld dedo apoyado"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar a la derecha de %lld dedos apoyados"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tocar a la derecha de %lld dedos apoyados"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание справа от %lld неподвижного пальца"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание справа от %lld неподвижных пальцев"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание справа от %lld неподвижных пальцев"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Касание справа от %lld неподвижных пальцев"
+                }
+              }
+            }
           }
         }
       }
@@ -18978,6 +19899,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули»."
+          }
+        }
+      }
+    },
+    "The contact was larger than a finger, like a palm, so it was not a hold." : {
+      "comment" : "Touch Visualizer: why a touch was not a hold.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Berührung war größer als ein Finger, etwa eine Handfläche, daher war es kein Halten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le contact était plus grand qu’un doigt, comme une paume : ce n’était donc pas un maintien."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотик був більшим за палець, як від долоні, тож це не утримання."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotyk był większy niż palec, jak dłoń, więc to nie było przytrzymanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El contacto era más grande que un dedo, como una palma, así que no fue mantener."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Касание было больше пальца, как от ладони, поэтому это не удержание."
           }
         }
       }
@@ -19351,6 +20313,211 @@
         }
       }
     },
+    "The finger tapped %1$.0f mm to the side of the resting fingers; a tap beside them needs at least %2$.0f mm." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers: too close to them. Both are millimetres.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Finger hat %1$.0f mm seitlich der ruhenden Finger getippt; Tippen daneben braucht mindestens %2$.0f mm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt a touché à %1$.0f mm sur le côté des doigts posés ; il faut au moins %2$.0f mm."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець торкнувся за %1$.0f мм збоку від нерухомих пальців; потрібно щонайменше %2$.0f мм."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec stuknął %1$.0f mm z boku nieruchomych palców; potrzeba co najmniej %2$.0f mm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo tocó a %1$.0f mm al lado de los dedos apoyados; se necesitan al menos %2$.0f mm."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец коснулся в %1$.0f мм сбоку от неподвижных пальцев; нужно не меньше %2$.0f мм."
+          }
+        }
+      }
+    },
+    "The finger tapped %1$.0f° above or below the resting fingers; a tap beside them may be at most %2$.0f° off level." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers: it was above or below them rather than beside. Both are angles in degrees from horizontal.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Finger hat %1$.0f° über oder unter den ruhenden Fingern getippt; daneben heißt höchstens %2$.0f° abweichend von der Waagerechten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt a touché à %1$.0f° au-dessus ou au-dessous des doigts posés ; à côté, c’est au plus %2$.0f° de l’horizontale."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець торкнувся під кутом %1$.0f° вище або нижче нерухомих пальців; поруч — це не більше %2$.0f° від горизонталі."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec stuknął pod kątem %1$.0f° powyżej lub poniżej nieruchomych palców; obok to najwyżej %2$.0f° od poziomu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo tocó a %1$.0f° por encima o por debajo de los dedos apoyados; al lado es como mucho %2$.0f° respecto a la horizontal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец коснулся под углом %1$.0f° выше или ниже неподвижных пальцев; рядом — это не больше %2$.0f° от горизонтали."
+          }
+        }
+      }
+    },
+    "The finger tapped %1$@ of the trackpad to the side of the resting fingers; a tap beside them needs at least %2$@." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers: too close to them. Both are percentages of the trackpad's width, e.g. “5%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Finger hat %1$@ des Trackpads seitlich der ruhenden Finger getippt; Tippen daneben braucht mindestens %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt a touché à %1$@ du trackpad sur le côté des doigts posés ; il faut au moins %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець торкнувся за %1$@ трекпеда збоку від нерухомих пальців; потрібно щонайменше %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec stuknął %1$@ gładzika z boku nieruchomych palców; potrzeba co najmniej %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo tocó a un %1$@ del trackpad al lado de los dedos apoyados; se necesita al menos un %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец коснулся в %1$@ трекпада сбоку от неподвижных пальцев; нужно не меньше %2$@."
+          }
+        }
+      }
+    },
+    "The finger tapped between the resting fingers, not to their left or right." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Finger hat zwischen den ruhenden Fingern getippt, nicht links oder rechts davon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt a touché entre les doigts posés, pas à leur gauche ni à leur droite."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець торкнувся між нерухомими пальцями, а не ліворуч чи праворуч від них."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec stuknął między nieruchomymi palcami, nie na lewo ani na prawo od nich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo tocó entre los dedos apoyados, no a su izquierda ni a su derecha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец коснулся между неподвижными пальцами, а не слева или справа от них."
+          }
+        }
+      }
+    },
+    "The fingers landed more than %.2f s apart; a hold begins with all fingers landing together." : {
+      "comment" : "Touch Visualizer: why a touch was not a hold (fingers that land and rest still). %.2f is seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger haben mehr als %.2f s nacheinander aufgesetzt; Halten beginnt mit allen Fingern gleichzeitig."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts se sont posés à plus de %.2f s d’écart ; un maintien commence avec tous les doigts posés ensemble."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці торкнулися з різницею понад %.2f с; утримання починається з усіх пальців разом."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce dotknęły w odstępie ponad %.2f s; przytrzymanie zaczyna się od wszystkich palców naraz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos se apoyaron con más de %.2f s de diferencia; mantener empieza con todos los dedos a la vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы коснулись с разницей больше %.2f с; удержание начинается со всех пальцев сразу."
+          }
+        }
+      }
+    },
     "The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together." : {
       "comment" : "Touch Visualizer: why a two-finger touch was not a swipe in from an edge. %.2f is seconds.",
       "localizations" : {
@@ -19593,6 +20760,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пальцы сместились слишком далеко для касания: более чем на %@ трекпада."
+          }
+        }
+      }
+    },
+    "The fingers rested %1$.2f s; a hold needs %2$.2f s." : {
+      "comment" : "Touch Visualizer: why a touch was not a hold: the fingers lifted (or one of them lifted or another landed) too early. Both are seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger haben %1$.2f s geruht; Halten braucht %2$.2f s."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts sont restés posés %1$.2f s ; un maintien demande %2$.2f s."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці лежали %1$.2f с; утримання потребує %2$.2f с."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce spoczywały %1$.2f s; przytrzymanie wymaga %2$.2f s."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos estuvieron apoyados %1$.2f s; mantener necesita %2$.2f s."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы лежали %1$.2f с; удержанию нужно %2$.2f с."
           }
         }
       }
@@ -19884,6 +21092,47 @@
         }
       }
     },
+    "The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers: the finger landed too soon after the others, or all landed together. Both are seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die anderen Finger hatten %1$.2f s geruht, als dieser Finger aufsetzte; Tippen neben ruhenden Fingern braucht zuerst %2$.2f s Ruhe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les autres doigts étaient posés depuis %1$.2f s quand ce doigt s’est posé ; il faut d’abord %2$.2f s de repos."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інші пальці лежали %1$.2f с, коли торкнувся цей; спершу потрібно %2$.2f с спокою."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostałe palce spoczywały %1$.2f s, gdy ten palec dotknął; najpierw potrzeba %2$.2f s spoczynku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los otros dedos llevaban %1$.2f s apoyados cuando este dedo tocó; primero se necesitan %2$.2f s de reposo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остальные пальцы лежали %1$.2f с, когда коснулся этот; сначала нужно %2$.2f с покоя."
+          }
+        }
+      }
+    },
     "The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again." : {
       "comment" : "Error when deleting a rule that could not be read.",
       "localizations" : {
@@ -19962,6 +21211,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Смахивание отклонилось от прямой на %1$.0f°: между прямым (до %2$.0f°) и диагональным (от %3$.0f°), поэтому не засчитано ни то, ни другое."
+          }
+        }
+      }
+    },
+    "The tapping finger moved more than %.1f mm, too far for a tap." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers. %.1f is millimetres, e.g. 2.0.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der tippende Finger hat sich mehr als %.1f mm bewegt, zu weit für Tippen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt qui touchait s’est déplacé de plus de %.1f mm, trop pour un toucher."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець, що торкався, зсунувся більш ніж на %.1f мм — забагато для дотику."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stukający palec przesunął się o więcej niż %.1f mm, za daleko na stuknięcie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo que tocaba se movió más de %.1f mm, demasiado para un toque."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Касавшийся палец сдвинулся больше чем на %.1f мм — слишком далеко для касания."
+          }
+        }
+      }
+    },
+    "The tapping finger moved more than %@ of the trackpad, too far for a tap." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers. %@ is a percentage of the trackpad's size, e.g. “2%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der tippende Finger hat sich mehr als %@ des Trackpads bewegt, zu weit für Tippen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt qui touchait s’est déplacé de plus de %@ du trackpad, trop pour un toucher."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець, що торкався, зсунувся більш ніж на %@ трекпеда — забагато для дотику."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stukający palec przesunął się o więcej niż %@ gładzika, za daleko na stuknięcie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo que tocaba se movió más del %@ del trackpad, demasiado para un toque."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Касавшийся палец сдвинулся больше чем на %@ трекпада — слишком далеко для касания."
           }
         }
       }
@@ -20182,6 +21513,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Трекпад було клацнуто, але Dexterity не зміг визначити, які пальці натискали, тож відбулося звичайне клацання і правило не спрацювало."
+          }
+        }
+      }
+    },
+    "The trackpad was clicked, so it was not a hold." : {
+      "comment" : "Touch Visualizer: why a touch was not a hold: the user pressed the trackpad down.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Trackpad wurde geklickt, daher war es kein Halten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trackpad a été cliqué : ce n’était donc pas un maintien."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпед було натиснуто, тож це не утримання."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gładzik został kliknięty, więc to nie było przytrzymanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se hizo clic en el trackpad, así que no fue mantener."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад был нажат, поэтому это не удержание."
           }
         }
       }
@@ -20467,6 +21839,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це правило виконує код із вашими правами. Використовуйте лише код, якому довіряєте."
+          }
+        }
+      }
+    },
+    "This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad." : {
+      "comment" : "Warning in the rule editor for a hold rule (fingers that land on the trackpad together and rest still). %.1f is seconds, e.g. 0.6.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Regel läuft immer, wenn so viele Finger gleichzeitig aufsetzen und %.1f s stillhalten, auch wenn du nur die Hand auf das Trackpad legst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette règle s’exécute chaque fois que ce nombre de doigts se posent ensemble et restent immobiles %.1f s, même si vous posez juste la main sur le trackpad."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це правило спрацьовує щоразу, коли стільки пальців торкаються разом і лежать нерухомо %.1f с, навіть якщо ви просто поклали руку на трекпед."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta reguła działa za każdym razem, gdy tyle palców dotknie naraz i pozostanie nieruchomo przez %.1f s, także gdy tylko kładziesz dłoń na gładziku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta regla se ejecuta siempre que tantos dedos se apoyen a la vez y se queden quietos %.1f s, también cuando solo apoyas la mano en el trackpad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это правило срабатывает каждый раз, когда столько пальцев касаются вместе и лежат неподвижно %.1f с, даже если вы просто положили руку на трекпад."
+          }
+        }
+      }
+    },
+    "This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers." : {
+      "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers (an older recording without that information).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Berührung sagt nicht, ob die Finger aufgedrückt haben oder das Trackpad geklickt wurde, daher kann sie kein Tippen neben ruhenden Fingern sein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce toucher n’indique pas si les doigts ont appuyé ou si le trackpad a été cliqué : ce ne peut donc pas être un toucher à côté de doigts posés."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей дотик не повідомляє, чи пальці притискались і чи було натиснуто трекпед, тож це не може бути дотик поруч із нерухомими пальцями."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten dotyk nie mówi, czy palce dociskały ani czy gładzik został kliknięty, więc nie może być stuknięciem obok nieruchomych palców."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este contacto no indica si los dedos presionaron o si se hizo clic en el trackpad, así que no puede ser un toque junto a dedos apoyados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это касание не сообщает, прижимались ли пальцы и был ли нажат трекпад, поэтому оно не может быть касанием рядом с неподвижными пальцами."
           }
         }
       }
@@ -23624,6 +25078,47 @@
         }
       }
     },
+    "rest still wait long keep" : {
+      "comment" : "Search words for holds (fingers that land together and rest still on the trackpad), separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ruhen still warten lang halten liegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "posé immobile attendre long maintenir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лежати нерухомо чекати довго тримати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "spoczynek nieruchomo czekać długo trzymać"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "apoyar quieto esperar largo mantener"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лежать неподвижно ждать долго держать"
+          }
+        }
+      }
+    },
     "right" : {
       "comment" : "Search word for swipes to the right. Not shown.",
       "localizations" : {
@@ -24071,6 +25566,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "вказівник рухається й може перетягнути те, що під ним"
+          }
+        }
+      }
+    },
+    "tiptap tip resting beside" : {
+      "comment" : "Search words for a tap beside resting fingers (other apps call it “tip-tap”), separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tiptap ruhend neben daneben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tiptap posé à côté"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tiptap нерухомий поруч"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tiptap nieruchomy obok"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tiptap apoyado junto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tiptap неподвижный рядом"
           }
         }
       }

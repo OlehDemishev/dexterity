@@ -578,6 +578,10 @@ public final class Engine {
     private func fire(_ trigger: Trigger, reportUnmatched: Bool, explain: Bool) -> Fired {
         if let recorded = recordIfRecording(trigger) { return Fired(accepted: recorded, outcome: .recordedAsTrigger) }
         if paused.value { return Fired(accepted: false, outcome: .paused) }
+        // A hold fires when its timer runs out, not at something the user did (#57, ADR-0043): never while the Mac,
+        // its screens or the session sleep. The module drops resting fingers then too; this covers a timer that
+        // ran out between the flag and the drop.
+        if trigger.isHold, asleep.value { return Fired(accepted: false, outcome: .unexplained) }
         let index = self.index.value
         let front = frontApp.bundleID.value
         guard let rule = index.match(trigger, frontBundleID: front) else {

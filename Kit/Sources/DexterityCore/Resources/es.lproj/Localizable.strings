@@ -58,6 +58,12 @@
 	<string>Un dedo se movió más del %@ del trackpad, demasiado para un toque con uno o dos dedos.</string>
 	<key>A finger only came near the trackpad and never pressed on it.</key>
 	<string>Un dedo solo se acercó al trackpad y nunca llegó a apoyarse.</string>
+	<key>A resting finger lifted before the tapping finger did.</key>
+	<string>Un dedo apoyado se levantó antes que el dedo que tocaba.</string>
+	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
+	<string>Un dedo apoyado se movió más de %.1f mm; los dedos apoyados deben quedarse quietos.</string>
+	<key>A resting finger moved more than %@ of the trackpad; resting fingers must stay still.</key>
+	<string>Un dedo apoyado se movió más del %@ del trackpad; los dedos apoyados deben quedarse quietos.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Tocó un segundo dedo, así que no fue un deslizamiento por un borde.</string>
 	<key>A slide along an edge needs exactly one action: Adjust level.</key>
@@ -132,6 +138,8 @@
 	<string>Dexterity está en pausa: los toques se muestran y se reconocen, pero no se ejecuta ninguna regla.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
 	<string>Dexterity necesita el permiso de Accesibilidad para pulsar las teclas de brillo.</string>
+	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
+	<string>Dexterity se puso en pausa, o el Mac entró en reposo, mientras los dedos estaban apoyados.</string>
 	<key>Edge slide</key>
 	<string>Deslizar por un borde</string>
 	<key>Enter a link to open</key>
@@ -148,6 +156,8 @@
 	<string>Forzar la salida de la app</string>
 	<key>Hide app</key>
 	<string>Ocultar la app</string>
+	<key>Hold</key>
+	<string>Mantener</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>El gesto fue en una dirección que no usa ninguna regla.</string>
 	<key>Keyboard</key>
@@ -294,6 +304,8 @@
 	<string>El módulo «Trackpad y Magic Mouse» no está funcionando, así que no se leen toques.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Se puede activar en Ajustes → Módulos.</string>
+	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
+	<string>El contacto era más grande que un dedo, como una palma, así que no fue mantener.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
 	<string>El contacto era más grande que un dedo, como una palma, así que no fue un toque.</string>
 	<key>The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.</key>
@@ -312,6 +324,16 @@
 	<string>El dedo se desvió %1$.0f° de la dirección del borde; deslizar por un borde admite %2$.0f°.</string>
 	<key>The finger rested for more than %.1f s before it began to slide.</key>
 	<string>El dedo estuvo quieto más de %.1f s antes de empezar a deslizarse.</string>
+	<key>The finger tapped %1$.0f mm to the side of the resting fingers; a tap beside them needs at least %2$.0f mm.</key>
+	<string>El dedo tocó a %1$.0f mm al lado de los dedos apoyados; se necesitan al menos %2$.0f mm.</string>
+	<key>The finger tapped %1$.0f° above or below the resting fingers; a tap beside them may be at most %2$.0f° off level.</key>
+	<string>El dedo tocó a %1$.0f° por encima o por debajo de los dedos apoyados; al lado es como mucho %2$.0f° respecto a la horizontal.</string>
+	<key>The finger tapped %1$@ of the trackpad to the side of the resting fingers; a tap beside them needs at least %2$@.</key>
+	<string>El dedo tocó a un %1$@ del trackpad al lado de los dedos apoyados; se necesita al menos un %2$@.</string>
+	<key>The finger tapped between the resting fingers, not to their left or right.</key>
+	<string>El dedo tocó entre los dedos apoyados, no a su izquierda ni a su derecha.</string>
+	<key>The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.</key>
+	<string>Los dedos se apoyaron con más de %.2f s de diferencia; mantener empieza con todos los dedos a la vez.</string>
 	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
 	<string>Los dedos se apoyaron con más de %.2f s de diferencia; deslizar desde el borde empieza con los dos dedos a la vez.</string>
 	<key>The fingers moved %1$.0f° away from straight in from the edge; a swipe in from the edge allows %2$.0f°.</key>
@@ -324,6 +346,8 @@
 	<string>Los dedos se movieron juntos en una dirección: es un deslizamiento, no juntar ni separar los dedos.</string>
 	<key>The fingers moved too far for a tap: more than %@ of the trackpad.</key>
 	<string>Los dedos se movieron demasiado para un toque: más del %@ del trackpad.</string>
+	<key>The fingers rested %1$.2f s; a hold needs %2$.2f s.</key>
+	<string>Los dedos estuvieron apoyados %1$.2f s; mantener necesita %2$.2f s.</string>
 	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>
 	<string>Los dedos estuvieron apoyados más de %.2f s, lo máximo que puede durar un toque.</string>
 	<key>The fingers took more than %.1f s after landing to swipe in from the edge.</key>
@@ -338,12 +362,20 @@
 	<string>El último dedo se apoyó más de %.2f s después del primero. En un toque, todos los dedos se apoyan y se levantan en ese tiempo.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>El dedo más cercano se apoyó a %1$.0f mm de un borde que usa una regla; deslizar desde el borde empieza a %2$.0f mm como máximo.</string>
+	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
+	<string>Los otros dedos llevaban %1$.2f s apoyados cuando este dedo tocó; primero se necesitan %2$.2f s de reposo.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>El archivo de reglas ha cambiado en el disco, así que no se ha eliminado nada. La lista muestra ahora el archivo tal como está. Revisarlo y volver a intentarlo.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>El deslizamiento se desvió %1$.0f° de la línea recta: entre uno recto (hasta %2$.0f°) y uno diagonal (desde %3$.0f°), así que ninguno cuenta.</string>
+	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
+	<string>El dedo que tocaba se movió más de %.1f mm, demasiado para un toque.</string>
+	<key>The tapping finger moved more than %@ of the trackpad, too far for a tap.</key>
+	<string>El dedo que tocaba se movió más del %@ del trackpad, demasiado para un toque.</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Se hizo clic en el trackpad, pero Dexterity no pudo saber qué dedos pulsaron, así que se hizo el clic normal y no se ejecutó ninguna regla.</string>
+	<key>The trackpad was clicked, so it was not a hold.</key>
+	<string>Se hizo clic en el trackpad, así que no fue mantener.</string>
 	<key>The trackpad was clicked, so it was not a rotation.</key>
 	<string>Se hizo clic en el trackpad, así que no fue un giro.</string>
 	<key>The trackpad was clicked, so it was not a swipe in from the edge.</key>
@@ -358,6 +390,10 @@
 	<string>Esta tecla no tiene ⌘, ⌃ ni ⌥: donde funcione la regla, ya no se podrá escribir esa tecla.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Esta regla ejecuta código con los permisos del usuario. Usar solo código de confianza.</string>
+	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
+	<string>Esta regla se ejecuta siempre que tantos dedos se apoyen a la vez y se queden quietos %.1f s, también cuando solo apoyas la mano en el trackpad.</string>
+	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers.</key>
+	<string>Este contacto no indica si los dedos presionaron o si se hizo clic en el trackpad, así que no puede ser un toque junto a dedos apoyados.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
 	<string>Este contacto no indica si los dedos se apoyaron ni si se hizo clic en el trackpad, así que no puede ser un toque con uno o dos dedos.</string>
 	<key>Three-finger drag</key>
@@ -512,6 +548,8 @@
 	<string>ratón botón rueda tercer pestaña</string>
 	<key>press button force middle</key>
 	<string>pulsar botón fuerte central clic</string>
+	<key>rest still wait long keep</key>
+	<string>apoyar quieto esperar largo mantener</string>
 	<key>right</key>
 	<string>derecha</string>
 	<key>right edge</key>
@@ -534,6 +572,8 @@
 	<string>la app bajo el puntero amplía o vuelve a reducir</string>
 	<key>the pointer moves and may drag what is under it</key>
 	<string>el puntero se mueve y puede arrastrar lo que haya debajo</string>
+	<key>tiptap tip resting beside</key>
+	<string>tiptap apoyado junto</string>
 	<key>top edge</key>
 	<string>borde superior</string>
 	<key>top left corner</key>

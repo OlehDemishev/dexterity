@@ -15,13 +15,16 @@ final class SystemGestureMapTests: XCTestCase {
     /// The uses of gestures other than clicks: the tests written before clicks (#56) look at those. The uses
     /// by clicks and Force Clicks have their own tests below (`clicks: true`). Likewise the uses by swipes in
     /// from an edge (#58), which come from a global key and a trackpad key no older test sets: `edgeSwipes: true`;
-    /// and the uses by rotations (#59), from a trackpad key no older test sets: `rotations: true`.
+    /// and the uses by rotations (#59), from a trackpad key no older test sets: `rotations: true`. The taps beside
+    /// resting fingers (#57) come with tap to click, which older tests set: `tipTaps: true`.
     private func uses(builtIn: Prefs? = nil, bluetooth: Prefs? = nil, dock: Prefs = [:], global: Prefs = [:],
-                      clicks: Bool = false, edgeSwipes: Bool = false, rotations: Bool = false) -> Set<SystemGestureUse> {
+                      clicks: Bool = false, edgeSwipes: Bool = false, rotations: Bool = false,
+                      tipTaps: Bool = false) -> Set<SystemGestureUse> {
         Set(SystemGestureMap.uses(TrackpadPreferences(builtIn: builtIn, bluetooth: bluetooth, dock: dock, global: global))
             .filter { clicks || $0.trigger.clickFingers == nil }
             .filter { edgeSwipes || !$0.trigger.isEdgeSwipe }
-            .filter { rotations || !$0.trigger.isRotate })
+            .filter { rotations || !$0.trigger.isRotate }
+            .filter { tipTaps || !$0.trigger.isTipTap })
     }
 
     private func swipes(_ gesture: SystemGesture, _ fingers: Int, _ directions: [SwipeDirection]) -> Set<SystemGestureUse> {
@@ -184,6 +187,29 @@ final class SystemGestureMapTests: XCTestCase {
             SystemGestureUse(.tapToClick, .trackpadDoubleTap(fingers: 1))
         ])
         XCTAssertEqual(uses(builtIn: trackpad(["Clicking": .number(0)])), [], "tap to click off: a tap is no click")
+    }
+
+    // MARK: - Taps beside resting fingers, holds (#57)
+
+    func testTapToClickMeetsEveryTapBesideRestingFingers() {
+        var expected: Set<SystemGestureUse> = [SystemGestureUse(.tapToClick, .trackpadTap(fingers: 1)),
+                                               SystemGestureUse(.tapToClick, .trackpadDoubleTap(fingers: 1))]
+        for resting in 1...3 {
+            for side in TipTapSide.allCases {
+                expected.insert(SystemGestureUse(.tapToClick, .trackpadTipTap(resting: resting, side: side)))
+            }
+        }
+        XCTAssertEqual(uses(builtIn: trackpad(["Clicking": .number(1)]), tipTaps: true), expected)
+        XCTAssertEqual(uses(builtIn: trackpad(["Clicking": .number(0)]), tipTaps: true), [], "tap to click off")
+    }
+
+    func testNoMacOSGestureIsAHold() {
+        // Every key on, everything listed: no hold among them. macOS has no gesture of resting fingers.
+        let everything = trackpad(["Clicking": .number(1), "TrackpadThreeFingerDrag": .number(1),
+                                   "TrackpadRightClick": .number(1), "TrackpadRotate": .number(1),
+                                   "TrackpadThreeFingerTapGesture": .number(2)])
+        XCTAssertFalse(uses(builtIn: everything, clicks: true, edgeSwipes: true, rotations: true, tipTaps: true)
+            .contains { $0.trigger.isHold })
     }
 
     func testSmartZoomTakesTheTwoFingerDoubleTap() {
