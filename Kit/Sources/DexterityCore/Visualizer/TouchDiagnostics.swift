@@ -55,24 +55,22 @@ public final class TouchDiagnostics {
         // explains pinches and swipes as the real session decides them. A turn the other way is let go there
         // (`otherDirection`) and a pinch or a swipe may follow; armed both ways, the check would take the turn.
         // An armed hold wins a touch whose fingers rest before they swipe, pinch or turn, and a tap beside resting
-        // fingers wins the rest of its touch (ADR-0043): the check arms them only as the real session has them, so
-        // without such a rule it explains a resting hand exactly as the real session decides it.
-        var restCounts: Set<Int> = [], tipTapCounts: Set<Int> = []
+        // fingers wins the rest of its touch (ADR-0043): the check arms exactly those the real session has, the
+        // side of a tap included, so it explains a resting hand exactly as the real session decides it.
+        var restCounts: Set<Int> = []
         for trigger in real {
             if case .trackpadHold(let n) = trigger { restCounts.insert(n) }
-            if case .trackpadTipTap(let n, _) = trigger { tipTapCounts.insert(n) }
         }
         var triggers = TriggerRecording.recordableTrackpadTriggers.filter {
             switch $0 {
-            case .trackpadDoubleTap, .trackpadEdgeSwipe, .trackpadRotate: return false
-            case .trackpadTipTap(let n, _): return tipTapCounts.contains(n)
+            case .trackpadDoubleTap, .trackpadEdgeSwipe, .trackpadRotate, .trackpadTipTap: return false
             case .trackpadSwipe(let n, let direction): return !direction.isDiagonal || diagonalFingers.contains(n)
             default: return true
             }
         }
         for trigger in real {
             switch trigger {
-            case .trackpadEdgeSwipe, .trackpadRotate: triggers.insert(trigger)
+            case .trackpadEdgeSwipe, .trackpadRotate, .trackpadTipTap: triggers.insert(trigger)
             default: continue
             }
         }

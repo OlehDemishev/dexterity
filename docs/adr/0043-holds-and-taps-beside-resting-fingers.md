@@ -182,9 +182,10 @@ holds (the issue expects 2–5), say it in the rule editor, and guard against pa
   meets "Tap to click" and the editor warns (a guess: ADR-0040 assumes macOS clicks for a tap while a thumb
   rests; not measured).
 - **Touch Visualizer**: every miss in plain words with its number (time rested, millimetres, degrees). The
-  check arms holds and taps beside resting fingers **only for the counts the real rules have**: an armed hold
-  wins a touch whose fingers rest before they swipe, so arming every count would explain a resting hand as a
-  hold no rule uses while the real session saw a swipe. Without such rules the check explains taps and resting
+  check arms **exactly the holds and taps beside resting fingers the real rules have**, the side of a tap
+  included: an armed hold wins a touch whose fingers rest before they swipe, so arming every count would explain
+  a resting hand as a hold no rule uses while the real session saw a swipe, and a tap on a side without a rule
+  is let go by the real session, which may then see something else in the same touch. Without such rules the check explains taps and resting
   hands exactly as before (`testWithoutSuchRulesTheCheckExplainsTapsAndRestingHandsAsBefore`). A hold fired by
   the real session's timer gets its verdict between frames (`TouchDiagnostics.holdFired`), with the resting
   fingers still drawn; Pause and sleep interrupt the check's rests as the real ones (`restInterrupted`).

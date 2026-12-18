@@ -22,6 +22,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
 
+## 2026-12-18 — Gemini's reviews of rotations and holds, after its quota reset (#59, #57, branch `feat/hold-tiptap`)
+
+Done: rotations (on `feat/rotate`, merged up): a frame whose fingers are too close to their centre is no reference for the next
+turn (fingers jittering together and back added up to a rotation), and the visualizer's check arms exactly the rotations the
+rules have. Holds and taps beside resting fingers: the resting fingers must press and be no larger than a finger (a finger
+leaving with the tapping one, a hovering finger and a resting palm fired a tap beside), the check arms exactly the sides the
+rules have, and fingers that never pressed are no longer explained as "landed apart".
+Checked: each fix by a test seen failing first; check.sh on `feat/rotate` and on `feat/hold-tiptap`. Reviews posted on PR #76, #77.
+Left: on wide trackpads a careless turn can still fire a pinch where both rules exist (the pinch is normalized; ADR-0042,
+known limit). Nothing of the four gesture PRs is tried on hardware.
+
 ## 2026-12-18 — ADR-0044 proposed: gestures that follow the fingers (#60, branch `docs/adr-continuous`)
 
 Done: the ADR that #60 asks for before code: three held triggers (slide with 3-5 fingers, turn, spread) that start on the frame
