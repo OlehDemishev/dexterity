@@ -319,14 +319,14 @@ public struct RecognizerMiss: Hashable, Sendable {
 /// before. The limit is printed with the same format, so its normal rounding is what a value must not reach.
 enum MissedValue {
     /// `value` for a text printing `decimals` places, beside `limit`: below a minimum (`below`) or above a
-    /// maximum. Rounded normally unless that would show it at or past the limit as the text prints it; then the
+    /// maximum (or at it, where a recognizer already fails there). Rounded normally unless that would show it at or past the limit as the text prints it; then the
     /// next shown step on its own side of the limit. The limit may have a fraction of its own (a strip of 15.6 mm
     /// is printed as 16), so rounding the value down or up alone is not enough. Never below zero.
     static func shown(_ value: Double, missing limit: Double, below: Bool, decimals: Int = 0) -> Double {
         guard value.isFinite, limit.isFinite else { return value }
         let step = pow(10, -Double(decimals))
         return beside(printed(value, decimals), limit: printed(limit, decimals), step: step,
-                      isBelow: below && value < limit, isAbove: !below && value > limit)
+                      isBelow: below && value < limit, isAbove: !below && value >= limit)
     }
 
     /// The number a text with `%.nf` prints: the format itself decides, not a rounding that may differ from it.
@@ -355,7 +355,7 @@ enum MissedValue {
     /// `Loc.percent` after `rounded()`).
     static func percent(_ fraction: Double, missing limit: Double, below: Bool) -> String {
         let whole = beside((fraction * 100).rounded(), limit: (limit * 100).rounded(), step: 1,
-                           isBelow: below && fraction < limit, isAbove: !below && fraction > limit)
+                           isBelow: below && fraction < limit, isAbove: !below && fraction >= limit)
         return Loc.percent(Int(exactly: whole) ?? 0)
     }
 }

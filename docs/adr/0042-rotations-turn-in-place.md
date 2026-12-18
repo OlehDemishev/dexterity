@@ -57,7 +57,7 @@ It fires on the first frame on which all of these hold:
    the centre's travel since the reference, both in millimetres where known. This is what tells a rotation
    from a scroll along an arc, and with two fingers from one finger moving beside a resting one. A
    rotation about the centre has no travel at all; one finger circling the other, which rests, moves the centre as far
-   as the arc (ratio 1.0, tested not to fire); a two-finger scroll that turns moves the centre two to
+   as the arc (ratio about 1.0, tested not to fire); a two-finger scroll that turns moves the centre two to
    four times as far as the arc (ratio 0.27–0.59 in the fixture below). A turn past 25° that fails this does
    not fail the rotation yet: the turn may still grow while the centre stays.
 
@@ -65,8 +65,8 @@ It fires on the first frame on which all of these hold:
    geometry, a pivot: with the fingers 50 mm apart, 25 mm of pointing turns 26.6° and moves the centre 12.5 mm,
    less than a swipe's distance. The first guess let pivots fire, as macOS's own Rotate does. The first
    recordings (#82, `rest2-point`) came within 0.4° of it: 24.6° in one touch on the Magic Trackpad, and 25° with
-   the same frames read as a built-in trackpad. So **both fingers have to move**: a pivot's ratio is 1.0 at
-   any angle, and two fingers need 1.2. The price: a rotation made by keeping one finger still does nothing.
+   the same frames read as a built-in trackpad. So **both fingers have to move**: a pivot's ratio is
+   about 1.0 (1.01 at 25°, 1.2 only after 118° around the resting finger), and two fingers need 1.2. The price: a rotation made by keeping one finger still does nothing.
    With three fingers or more one at rest does not look like a turn, and a whole hand travels while it turns
    (ratio 1.1 to 3.1 at 25° in the recordings), so there the limit stays 0.7.
 

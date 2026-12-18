@@ -159,6 +159,8 @@ final class MissedValueTests: XCTestCase {
     func testAValueAboveAMaximumNeverShowsAsTheMaximum() {
         XCTAssertEqual(GestureMiss.rotateSpreadChanged(change: 0.3504, limit: 0.35).message,
                        "The distance between the fingers changed by 36%, as in a pinch; a rotation allows 35%.")
+        XCTAssertEqual(GestureMiss.rotateSpreadChanged(change: 0.35, limit: 0.35).message,
+                       "The distance between the fingers changed by 36%, as in a pinch; a rotation allows 35%.", "fails at the limit itself")
         XCTAssertEqual(GestureMiss.rotateSpreadChanged(change: 0.5, limit: 0.35).message,
                        "The distance between the fingers changed by 50%, as in a pinch; a rotation allows 35%.")
         XCTAssertEqual(GestureMiss.edgeAcross(angle: 30.4, limit: 30).message,

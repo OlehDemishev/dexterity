@@ -3,8 +3,8 @@ import Foundation
 /// Rotations (#59, ADR-0042). The one place for their thresholds; `GestureSettings.rotate`. Not written to
 /// config.json: tuned on recordings, in code.
 ///
-/// The spread limit was set from the first real rotations and pinches that turn (#82); the other values are
-/// still guesses, checked against the real fixtures (taps, swipes, scrolls, resting hands, rotations and
+/// The spread limit and the two-finger ratio were set from the first real rotations, turning pinches and pointing
+/// beside a resting thumb (#82); the other values are still guesses, checked against the real fixtures (taps, swipes, scrolls, resting hands, rotations and
 /// pinches on a Magic Trackpad). The numbers measured on the fixtures are in ADR-0042.
 public struct RotateSettings: Hashable, Sendable {
     /// Degrees the fingers must turn around their centre, from where they were when all had landed.
@@ -15,12 +15,13 @@ public struct RotateSettings: Hashable, Sendable {
     /// centre two to four times as far as the turn moves the fingers.
     public var minArcToTravel: Double
     /// ... with two fingers. One of them resting while the other moves beside it (a thumb at rest, the index
-    /// finger pointing) gives exactly 1.0 at any angle, so two fingers need more: both have to move. The real
+    /// finger pointing) gives about 1.0 (θ/2 ÷ sin(θ/2) along a circle: 1.01 at 25°, 1.2 only at 118°; along a line at
+    /// most 1.1 before the spread limit ends it), so two fingers need more: both have to move. The real
     /// rotations pass it within the first degrees after `minTurn` and go on to 2.6 and more (ADR-0042, #82).
     /// Above two fingers, one at rest does not look like a turn, and whole hands turn while they travel.
     public var minArcToTravelTwoFingers: Double
-    /// The fingers' spread (mean distance from the centre, in millimetres where known) may change by at most
-    /// this fraction; more and it is no rotation. At a pinch's `GestureSettings.pinchMinRatioChange`, so a
+    /// The fingers' spread (mean distance from the centre, in millimetres where known) may change by
+    /// less than this fraction; as much and it is no rotation. At a pinch's `GestureSettings.pinchMinRatioChange`, so a
     /// clean pinch fails the rotation as the pinch is recognized. Real rotations draw the fingers together
     /// while they turn (ADR-0042, #82).
     public var maxSpreadChange: Double
