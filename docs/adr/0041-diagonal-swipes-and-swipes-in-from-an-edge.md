@@ -116,8 +116,9 @@ needs still fingers; an edge slide is one finger. Each pairing is tested.
   has no diagonals and takes one as its vertical or horizontal swipe, so a diagonal warns for the gestures of
   both straight directions it is made of; the list of uses itself holds straight swipes only, as before.
 - **Touch visualizer** (ADR-0037): new reasons in whole sentences (dead band, strip with the distance in mm,
-  fingers landing apart, too slow, not inwards, clicked). Its check arms diagonals like every recordable
-  trigger, but edge swipes only as the rules have them: a two-finger scroll that lands on an edge no rule uses
+  fingers landing apart, too slow, not inwards, clicked). Its check arms diagonals only for the finger counts
+  that have a diagonal rule, so it splits the circle as the real session does and never calls a straight swipe
+  "between" or diagonal where no diagonal rule exists; and edge swipes only as the rules have them: a two-finger scroll that lands on an edge no rule uses
   is no news. A two-finger touch that did nothing still counts as passing (scrolling).
 - **Ready-made rules**: none.
 

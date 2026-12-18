@@ -572,12 +572,33 @@ final class SwipeDiagnosticsTests: XCTestCase {
         } + [TouchFrame(timestamp: 0.2, touches: [])]
     }
 
-    func testTheCheckArmsDiagonalsAndOnlyTheRulesEdgeSwipes() {
+    func testTheCheckArmsDiagonalsOnlyWhereARuleDoesAndOnlyTheRulesEdgeSwipes() {
         let checked = TouchDiagnostics.checkedTriggers
-        XCTAssertTrue(checked.contains(.trackpadSwipe(fingers: 3, direction: .upLeft)))
+        // A diagonal armed for a finger count changes how its straight swipes are told apart (eight sectors):
+        // the check must split the circle exactly as the real session does, per finger count.
+        XCTAssertFalse(checked.contains { if case .trackpadSwipe(_, let d) = $0 { return d.isDiagonal }; return false },
+                       "no diagonal rule: four sectors, as the real session")
+        let with3 = TouchDiagnostics.checkedTriggers(for: [.trackpadSwipe(fingers: 3, direction: .upLeft)])
+        XCTAssertEqual(Set(with3.compactMap { trigger -> SwipeDirection? in
+            if case .trackpadSwipe(3, let direction) = trigger { return direction }
+            return nil
+        }), Set(SwipeDirection.everyDirection), "every direction for the count that has a diagonal rule")
+        XCTAssertFalse(with3.contains { if case .trackpadSwipe(4, let d) = $0 { return d.isDiagonal }; return false },
+                       "and none for the other counts")
         XCTAssertFalse(checked.contains { $0.isEdgeSwipe }, "a two-finger scroll from an edge is no news without a rule")
         XCTAssertEqual(TouchDiagnostics.checkedTriggers(for: [.trackpadEdgeSwipe(edge: .right)]).filter(\.isEdgeSwipe),
                        [.trackpadEdgeSwipe(edge: .right)])
+    }
+
+    /// Without a diagonal rule the real session knows four sectors: a swipe 22.5° off straight is that straight
+    /// swipe there, so the check may not call it "between" or a diagonal.
+    func testWithoutADiagonalRuleTheCheckSeesAStraightSwipeAsTheRealSessionDoes() {
+        let diagnostics = TouchDiagnostics(settings: settings)
+        diagnostics.configure(realTriggers: [.trackpadSwipe(fingers: 3, direction: .right)], settings: settings)
+        let between = run(diagnostics, move(3, x: 0.4, y: 0.3, dx: 0.2, dy: 0.2 * tan(22.5 * Double.pi / 180)))
+        XCTAssertEqual(between?.latest?.verdict, .unarmed(.trackpadSwipe(fingers: 3, direction: .right), nil))
+        let steep = run(diagnostics, move(3, x: 0.4, y: 0.3, dx: 0.2, dy: 0.2 * tan(35 * Double.pi / 180)))
+        XCTAssertEqual(steep?.latest?.verdict, .unarmed(.trackpadSwipe(fingers: 3, direction: .right), nil))
     }
 
     func testADeadBandSwipeSaysItWentBetween() {
