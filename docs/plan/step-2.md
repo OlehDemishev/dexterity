@@ -37,10 +37,13 @@ Done in `feat/taps` (ADR-0039, Proposed). The thresholds are guesses until the o
 
 ## D. #56 Clicks and Force Click (needs A)
 
-- [ ] Physical clicks with 1–5 fingers, with the same zones as taps; a rule decides whether the normal click
+- [x] Physical clicks with 1–5 fingers, with the same zones as taps; a rule decides whether the normal click
       still happens.
-- [ ] Force Click where the trackpad has it.
-- [ ] Middle click with three fingers, by tap or click, as a ready-made rule that is off at first.
+- [x] Force Click where the trackpad has it.
+- [x] Middle click with three fingers, by tap or click, as a ready-made rule that is off at first.
+
+Done in `feat/clicks` (ADR-0040, Proposed). The thresholds and the Force Click path are unverified on a real
+trackpad until the owner's recordings and hand checks (listed in the ADR and the fixtures README).
 
 ## E. #57 Hold and tip-tap (needs C)
 

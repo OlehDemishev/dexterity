@@ -75,7 +75,9 @@ Kit/                        Swift package
                             asked once at the start, ADR-0036); Taps: thresholds of 1-2 finger taps, double
                             taps and border zones; arbiter rule 9: a tap waits for a second one only while a
                             double-tap rule needs it (`.waiting` / `.resolved`, ADR-0039); every recognizer keeps a GestureMiss
-                            when it fails (its own words and threshold, ADR-0037)
+                            when it fails (its own words and threshold, ADR-0037); Clicks: ClickTouchTracker
+                            (fingers pressing in the newest frame), ClickPresses (down/up pairs, Force Click
+                            once per press), ClickSuppression (one finger only in a corner), ADR-0040
     Visualizer/             touch visualizer logic (#54, ADR-0037): TouchDiagnostics (a second, armed-with-
                             everything TouchSessions that only explains), TouchVerdict + UnarmedReason (plain
                             words), TouchSurface/TouchTrail (drawing geometry), LatestValueMailbox (newest
@@ -103,7 +105,10 @@ Kit/                        Swift package
                             TrackpadModule: button state into frames while 1-2 finger taps are armed, one
                             CFRunLoopTimer per device for a waiting tap (ADR-0039);
                             PointerHold: keeps the pointer still by repeated warps (ADR-0036);
-                            TouchVisualizerFeed: input thread → main, newest only, 60/s (ADR-0037)
+                            TouchVisualizerFeed: input thread → main, newest only, 60/s (ADR-0037);
+                            MouseEventTap: left/right clicks (+ pressure for Force Click) on the input thread,
+                            only while a click rule is armed; TrackpadModule pairs downs and ups, watchdog,
+                            drains on stop (ADR-0040); SystemMiddleClick + MouseActionHandler
     Actions/                ActionExecutor + handlers, WindowManager; LevelSlider: one edge slide at a time,
                             pointer held from start to end + watchdog, coalesced level writes (ADR-0036),
                             brightness key presses counted per frame, pressed only while it slides (ADR-0038)
@@ -124,6 +129,9 @@ queue) → handlers (AppKit on main). `runRule` from every transport goes throug
 the one place a saved rule is run. Waiting rules are also left out of the index, so their keys pass through.
 Edge slides (ADR-0036): the arbiter asks `beginContinuous` once at the start → `runIfApproved(slideOn:)` →
 `LevelSlider.begin`; later frames go straight to `LevelSlider.changed` (levels queue), the end to `end`.
+Clicks (ADR-0040): MouseEventTap (input thread) → TrackpadModule: ClickTouchTracker reading → `clickDown`
+(`Engine.clickDown`, decided once: swallowed and run via `runIfApproved` at the down, or let through and
+fired via `Engine.fire` at the up unless it was a drag) → ClickPresses keeps the down/up pair.
 Touch Visualizer (ADR-0037), only while its window is open: the trackpad module asks the engine what came of
 each trigger (`fireExplained`, same decision), feeds the frame to `TouchDiagnostics` too, and posts the
 update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed, it reads one optional per frame.
@@ -206,7 +214,15 @@ update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed,
   reload, pause, sleep and device change; a new way the module can stop must drop it too (`dropWaitingTaps`)
   and get a test in `TapModuleTests`. A tap waits only if `ModuleContext.mayWaitForDoubleTap` says yes
   (engine snapshots: pause, sleep, the double-tap rule in the front app). Never read the buttons when no
-  small tap is armed. Landing zones (`TapZone.landingZones`) are never offered, decoded or written.
+  small tap, click rule, recorder or visualizer is armed. Landing zones (`TapZone.landingZones`) are never offered, decoded or written.
+- Swallowed clicks (ADR-0040) are the other worst bug: a click that should have happened, or a button left
+  down. Decide at the button-down only (`Engine.clickDown`), and fail open: anything unknown, paused, asleep,
+  recording, waiting, excluded, Dexterity's own window or front app, stale frames → the click goes on. A
+  swallowed down's up is swallowed and a passed down's up passed (`ClickPresses`), across reloads and stops
+  (the tap drains); only Quit takes the tap away at once. A one-finger click may keep the click back only in
+  a corner (`ClickSuppression`). Every new way a click can be decided or a module can stop gets a test in
+  `ClickEngineTests`/`ClickModuleTests`. Tests use `FakeMouseTap`; the default module taps nothing
+  (`NoMouseTap`), only `EngineDependencies.live` makes a `MouseEventTap`, and no test posts a real click.
 - A continuous rule is exactly one `adjustLevel` on an edge trigger (`Rule.isWellFormed`); anything else is
   never run. The executor skips `adjustLevel`, `runRule` refuses edge rules: a level only follows a finger.
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh

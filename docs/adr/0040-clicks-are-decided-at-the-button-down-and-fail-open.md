@@ -1,0 +1,175 @@
+# 0040. Clicks are decided at the button-down and fail open
+
+Status: Proposed, 2026-12-18 (#56)
+
+## Context
+
+#56 adds physical clicks of the trackpad with 1–5 fingers as triggers, with the zones of taps (ADR-0039),
+Force Click, and a Middle click action with two ready-made rules. Unlike every trigger before, a click rule
+may **keep the normal click back**: the app under the pointer gets no click, the rule runs instead. That is
+the first time Dexterity swallows a mouse event. A swallowed click that should not have been, or a button
+that stays down because its up was lost, makes the Mac unusable until a restart of the app, so the design
+starts from how it fails.
+
+Clicks are mouse events (the button), touches are multitouch frames (the fingers). Neither alone says
+"a 3-finger click in the top left corner": the button does not know the fingers, and the frames only show
+the button when the module reads it (ADR-0039, `TouchFrame.pressed`).
+
+## Decision
+
+### Where the clicks come from
+
+A mouse event tap (`MouseEventTap`, a session tap at the head, `defaultTap`) on the **input thread**, the
+thread that receives the touch frames (ADR-0006). On one thread the tap's callback reads what the newest
+frames showed without a lock and without waiting for anything; the frames are not delayed by the tap and
+the tap is not delayed by the frames. The tap sees the left and right buttons' downs, drags and ups, and
+the pressure events (NSEvent type 34) only while a Force Click rule is armed; never mouse moves, scrolls or
+other buttons. It is installed only while the trackpad module runs **and** a click or Force Click rule is
+armed: someone without click rules has no mouse tap at all. It needs Accessibility; without it
+`tapCreate` fails and every click goes on as usual. The trackpad module keeps `requiredPermissions` empty:
+its gestures work without Accessibility, only clicks need it.
+
+macOS turns off a tap whose callback is slow (or on user input such as Secure Input). The callback switches
+it back on; what passed meanwhile went on as usual (fail open), and a press whose up was missed is closed by
+the watchdog below.
+
+### Which fingers clicked
+
+`ClickTouchTracker` keeps, per device, the newest frame: when it came (the input thread's monotonic clock,
+never the frame's own timestamp, which can be stale after an idle trackpad), how many fingers press
+(phase making or touching) and their centre. At the button-down:
+
+- **One trackpad with pressing fingers, frame at most 0.1 s old** → a click with that many fingers, its zone
+  from where they press at the down (not where they landed; a click is a press, the fingers settle first),
+  as precise as the most precise zone a click rule for that count uses, with the device's edge strips and
+  `invertY` (ADR-0039).
+- **No finger pressing** → not a click of the trackpad: tap to click (its click comes as the fingers lift),
+  another mouse, a click Dexterity posted. Nothing is asked, nothing fires.
+- **Unknown** (the newest frame with fingers is older than 0.1 s, a finger without a phase, two trackpads
+  pressed at once) → the click goes on, nothing fires, the touch visualizer says the fingers were unknown.
+
+A Magic Mouse never counts (its surface is under the fingers all the time).
+
+### When a click is kept back: decided once, at the down
+
+The engine (`Engine.clickDown`, called by the module on the input thread, snapshots only) decides at the
+button-down, never later, into a `ClickPlan`:
+
+- `.swallowed`: the rule ran **at the down**; the down, its drags and its up are swallowed.
+- `.passAndFireAtUp`: the click goes on; at the up the trigger fires as any trigger does (`Engine.fire`,
+  which checks pause, approval and the app again), unless the pointer moved more than 6 points (a drag:
+  selecting text, moving a window stays a drag) or a Force Click rule ran during the press.
+- `.pass`: the click goes on, nothing fires.
+
+A click is kept back only when **every** check says yes, in this order; anything else lets it through:
+not recording a trigger, not paused, not asleep, a rule matches in the front app (`RuleIndex.match`, the
+zone chain, excluded apps, app filters), the rule is approved (`ApprovalGate`), it asks to keep the click
+back and may (`Rule.suppressesNormalClick`, below), Dexterity is not the front app, and the window under the
+pointer is not Dexterity's own (`OwnWindowChecking`: the window number from the event, its owner pid from
+the window server, asked only at this point, so once per click that would be kept back; menus and the
+status item are windows of the app too). If the rule asks to keep the click back but cannot here (its own
+window, Dexterity in front), it behaves as a rule that keeps the click: it fires at the up.
+
+### Down and up always go together
+
+`ClickPresses` keeps one press per button. A swallowed down always has its up swallowed, a passed down
+always has its up passed, whatever happens between them:
+
+- **Rules reload** between down and up: the press keeps what was decided at its down. If no click rule is
+  left, the tap stays until the swallowed press's up, then goes.
+- **Module stops** (switched off, Dexterity paused does not stop it): no new click is looked at, but the tap
+  stays for a swallowed press's up, then goes ("drain").
+- **Quit** (`Engine.stop`): the tap is taken away at once, a swallowed press or not, because the input thread
+  is about to end and could serve no tap. The up of a press it swallowed then reaches the app: a lone up does
+  nothing there, and no button is left down. This is the one way a half press reaches an app.
+- **Every down starts its button over**: a press whose up was lost can never decide about a later one.
+- **Watchdog**: while a press is held, a timer on the input thread looks at the buttons every 0.5 s
+  (`CGEventSource.buttonState`, read-only); a press whose button is up lost its up and is closed, firing
+  nothing. It needs no event and no frame, and ends with the last press.
+
+### Fail open, every way
+
+Paused, asleep, recording, the module stopped, the tap disabled by macOS, Accessibility missing, the rule
+waits for approval, the front app excluded or not in the rule's apps, the fingers unknown or the frames
+stale, two trackpads, a one-finger click outside a corner, Dexterity's own window or Dexterity in front: the
+normal click happens. Each has a test with fakes (`ClickEngineTests`, `ClickModuleTests`); no test taps or
+posts a real event.
+
+### One finger: only in a corner
+
+A click with 2–5 fingers may keep the normal click back anywhere. A click with one finger is how everybody
+clicks all day: a rule that swallowed it on the whole trackpad, a half, a quarter or an edge would take
+clicking away. It may keep the click back **only in one of the four corners** (a small square, ADR-0039).
+Edges were considered and refused: the bottom edge is where a trackpad on a hinge clicks most easily, and
+people click along every edge while pointing. The editor refuses such a rule with a sentence
+(`DraftProblem.oneFingerClickKept`); a file that has one anyway is read, and the rule fires at the up with
+the click let through (`Rule.suppressesNormalClick` is false). One-finger click rules that keep the click
+work anywhere, like any trigger.
+
+### A click is not a tap
+
+With a click rule and a tap rule for the same fingers, only the click rule fires. Both orders are covered:
+the frames show the button down while a finger presses (`TapRecognizer` fails with `tapClicked`, now for 3–5
+fingers too), or the mouse tap's down comes first (`TouchSessions.noteClick`, which fails the tap
+recognizers of the touch under way on that device).
+
+### Stored in the rules file
+
+`Rule.suppressClick` (bool), read leniently (missing → false: the normal click happens) and written only
+when true, so files without such rules stay byte for byte as they were. Triggers `trackpadClick` and
+`trackpadForceClick` with `fingers` and an optional `zone`. No schema bump: only new keys, all optional.
+
+### Approval (ADR-0034)
+
+A rule that keeps the click back needs an approval (`Rule.needsApproval`): written by another program, it
+could take clicks away. So does the Middle click action (it clicks in the front app; a middle click pastes
+in some terminals). The pinned fingerprint encoding gets new atoms in the way #55 added its double tap:
+`trackpadClick`, `trackpadForceClick`, `middleClick`, and for a click trigger only, after the trigger,
+`suppressClick` with `true`/`false`. No existing rule's encoding changes.
+
+### Force Click
+
+The second pressure stage (`NSEvent.stage` 2, made from the tapped pressure event) of a left press of the
+trackpad that was let through fires `trackpadForceClick` once per press, with the fingers and zone of the
+press's down. It never swallows anything; a swallowed press belongs to its click rule and gets no Force
+Click. A Force Click rule that ran means the click's rule does not also fire at the up. Pressure events are
+tapped only while a Force Click rule is armed.
+
+Where a Force Click cannot happen, nothing fires. The engine's status says why (`EngineStatus.forceClick`,
+`ForceClickAvailability`): no connected trackpad reports Force Touch (IORegistry `ForceSupported`), or
+"Force Click and haptic feedback" is off (`ForceSuppressed` in the trackpad domains); the rule editor shows
+it as a warning. macOS's own Look up by Force Click (`com.apple.trackpad.forceClick` in NSGlobalDomain) is a
+system gesture on the one-finger Force Click, the secondary click (two fingers, or a corner) one on the
+click; both warn like other system gestures (#7). Dexterity reads these settings and never writes them.
+
+### Middle click
+
+The Middle click action posts the middle button's down and up at the pointer (`SystemMiddleClick`), both
+marked with `syntheticEventMarker`, through the HID tap, from the actions queue (never the input thread). The
+mouse tap ignores marked events and never sees the middle button anyway.
+
+### Ready-made rules
+
+Two rules, off at first: "Middle click with a 3-finger tap" and "Middle click with a 3-finger click" (the
+latter keeps the click back). They are in `RuleFile.defaultRules`, so a new user gets them on the first
+start and they run without an approval (`ApprovalGate.builtIn`). An existing user's rules file is never
+changed behind their back: the Rules window's **Add Ready-Made Rule** menu lists the default rules missing
+from the file (`RuleFile.readyMadeRules`, by fingerprint) and saves the chosen one, off, through
+`upsertRule` from the Rules window, so it is the user's own and approved. No new command.
+
+### Not recorded, listed
+
+Clicks are not recorded as triggers: the user clicks to get around the Rules window while it records. While
+recording, every click goes on and fires nothing. Clicks are picked from the list (group "Click"), with the
+zone, Force Click and "Instead of the normal click" under the trigger.
+
+## Consequences
+
+- One new event tap, only for people with click rules, on the input thread; a slow callback would make macOS
+  disable it, so the callback does no I/O except the window-owner question, once per click that would be kept
+  back.
+- The thresholds (frame age 0.1 s, drag 6 pt, watchdog 0.5 s) are first guesses until recordings of clicks
+  exist (`Fixtures/touches/README.md`). Guesses not verified on hardware: that session taps receive pressure
+  events, that `NSEvent(cgEvent:)` gives the stage off the main thread, and that a click's frames show the
+  fingers as pressing within 0.1 s of the button-down.
+- Quit with a swallowed press outstanding lets its lone up reach the app.

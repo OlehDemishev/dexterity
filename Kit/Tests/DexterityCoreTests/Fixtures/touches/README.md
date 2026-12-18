@@ -97,3 +97,19 @@ these exist. Record on the Magic Trackpad and on the built-in one, with "tap to 
 | `click1-01…10`, `click2-01…10` | 10 each | `null`: physical clicks with one finger and secondary clicks with two |
 | `tapdrag1-01…05` | 5 | one-finger tap: tap, then press and drag (`--pairs`). With tap to click on, macOS makes this a drag; Dexterity today still fires the tap of the first touch: the recording shows whether that must change |
 | `rest-thumb-tap-01…05` | 5 | `null`: a thumb resting on the trackpad while a finger taps |
+
+## Recordings still needed (#56)
+
+Clicks are matched to the fingers of the newest frame at the button-down (ADR-0040); the frame age (0.1 s),
+the drag distance and the claim that a click's fingers show as pressing are guesses until these exist.
+Record with a click rule or the touch visualizer on, so the frames carry the button state (`pressed`), on
+the Magic Trackpad and the built-in one:
+
+| Name | Sessions | Expected |
+| --- | --- | --- |
+| `click3-01…10`, `click4-01…10`, `click5-01…10` | 10 each | `null` for taps: a physical click with 3, 4, 5 fingers is no tap |
+| `click1-corner-01…10` | 10 | `null`: one-finger clicks in each corner (note which) |
+| `click2-01…10` | 10 | `null`: two-finger clicks (macOS's secondary click) |
+| `clickdrag1-01…05`, `clickdrag3-01…05` | 5 each | `null`: press, drag, let go (selecting text, three-finger window drag) |
+| `forceclick1-01…10`, `forceclick3-01…05` | 10, 5 | `null`: Force Clicks; the pressure stage is not in a recording, the note says it was one |
+| `tap3-then-click-01…05` | 5 | `null`: a 3-finger tap that turns into a click before the lift |
