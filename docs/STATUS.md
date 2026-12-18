@@ -5,14 +5,15 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #56: clicks and Force Click: in review, waits for Oleh's try and ADR-0040
+- #56 clicks (PR #74) and #58 swipes, stacked on it: both wait for Oleh's try and ADR-0040, ADR-0041
 
 **Next:**
-- #58 swipes (diagonals, from the edges), #59 rotate, then the rest of `docs/plan/step-2.md`
+- #59 rotate, #57 hold and tip-tap, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
 - #56: try the clicks on the Mac mini (steps in the PR), decide on ADR-0040; later, a measurement with tap to click on
+- #58: try diagonal and edge swipes (steps in the PR), decide on ADR-0041, record them for the thresholds
 - #55: record touches for the tap thresholds (list in `Fixtures/touches/README.md`)
 - #65: try brightness on the left edge on the MacBook Air (its own display); record edge movements for tests
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
@@ -22,6 +23,18 @@
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — Diagonal swipes and swipes in from an edge (#58, branch `feat/swipes`, on top of `feat/clicks`)
+
+Done: four diagonal directions for swipes with 3-5 fingers: only while a diagonal rule exists for a finger count is its circle
+split into eight (straight within 20 degrees, diagonal from 25, nothing in between); without one, recognition is the old code path.
+Two-finger swipes in from each edge, decided by where the fingers landed (the tap zones' strips). The Rules window warns about
+Notification Center and swipe between pages; the Touch Visualizer explains the new misses (ADR-0041, proposed).
+Checked: check.sh; an angle grid against a copy of the old decision; every fixture replays the same with the new triggers armed;
+Gemini's review (one finding: the visualizer armed diagonals always and could misexplain a straight swipe; fixed with a test).
+Left: nothing tried on hardware. All new thresholds are guesses; no recordings of diagonal or edge swipes exist (list in
+`Fixtures/touches/README.md`). A swipe in from the top or bottom edge can fire on an ordinary scroll that starts there.
+Cannot merge before PR #74.
 
 ## 2026-12-18 — Clicks, Force Click and a middle click (#56, branch `feat/clicks`)
 

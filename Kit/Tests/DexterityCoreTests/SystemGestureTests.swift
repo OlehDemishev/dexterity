@@ -13,11 +13,13 @@ final class SystemGestureMapTests: XCTestCase {
     }
 
     /// The uses of gestures other than clicks: the tests written before clicks (#56) look at those. The uses
-    /// by clicks and Force Clicks have their own tests below (`clicks: true`).
+    /// by clicks and Force Clicks have their own tests below (`clicks: true`). Likewise the uses by swipes in
+    /// from an edge (#58), which come from a global key and a trackpad key no older test sets: `edgeSwipes: true`.
     private func uses(builtIn: Prefs? = nil, bluetooth: Prefs? = nil, dock: Prefs = [:], global: Prefs = [:],
-                      clicks: Bool = false) -> Set<SystemGestureUse> {
+                      clicks: Bool = false, edgeSwipes: Bool = false) -> Set<SystemGestureUse> {
         Set(SystemGestureMap.uses(TrackpadPreferences(builtIn: builtIn, bluetooth: bluetooth, dock: dock, global: global))
-            .filter { clicks || $0.trigger.clickFingers == nil })
+            .filter { clicks || $0.trigger.clickFingers == nil }
+            .filter { edgeSwipes || !$0.trigger.isEdgeSwipe })
     }
 
     private func swipes(_ gesture: SystemGesture, _ fingers: Int, _ directions: [SwipeDirection]) -> Set<SystemGestureUse> {

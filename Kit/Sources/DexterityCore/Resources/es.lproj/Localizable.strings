@@ -190,6 +190,8 @@
 	<string>No se está ejecutando ni el módulo del trackpad ni el del teclado</string>
 	<key>New rule</key>
 	<string>Nueva regla</string>
+	<key>No finger landed in the strip along an edge a rule uses.</key>
+	<string>Ningún dedo se apoyó en la franja junto a un borde que usa una regla.</string>
 	<key>No module “%@”</key>
 	<string>No hay ningún módulo «%@»</string>
 	<key>No such rule</key>
@@ -202,6 +204,10 @@
 	<string>No se reconoció nada: el dedo no hizo un toque.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
 	<string>No se reconoció nada: el dedo no empezó un deslizamiento por el borde.</string>
+	<key>Notification Center</key>
+	<string>Centro de notificaciones</string>
+	<key>Notification Center opens</key>
+	<string>se abre el Centro de notificaciones</string>
 	<key>Only finished releases.</key>
 	<string>Solo versiones finales.</string>
 	<key>Only in</key>
@@ -302,6 +308,10 @@
 	<string>El dedo se desvió %1$.0f° de la dirección del borde; deslizar por un borde admite %2$.0f°.</string>
 	<key>The finger rested for more than %.1f s before it began to slide.</key>
 	<string>El dedo estuvo quieto más de %.1f s antes de empezar a deslizarse.</string>
+	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
+	<string>Los dedos se apoyaron con más de %.2f s de diferencia; deslizar desde el borde empieza con los dos dedos a la vez.</string>
+	<key>The fingers moved %1$.0f° away from straight in from the edge; a swipe in from the edge allows %2$.0f°.</key>
+	<string>Los dedos se desviaron %1$.0f° de la dirección recta desde el borde; deslizar desde el borde admite %2$.0f°.</string>
 	<key>The fingers moved %1$@ of the trackpad; a swipe needs %2$@.</key>
 	<string>Los dedos recorrieron el %1$@ del trackpad; un deslizamiento necesita el %2$@.</string>
 	<key>The fingers moved apart or together while they moved, so it was not a clean swipe.</key>
@@ -312,12 +322,20 @@
 	<string>Los dedos se movieron demasiado para un toque: más del %@ del trackpad.</string>
 	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>
 	<string>Los dedos estuvieron apoyados más de %.2f s, lo máximo que puede durar un toque.</string>
+	<key>The fingers took more than %.1f s after landing to swipe in from the edge.</key>
+	<string>Los dedos tardaron más de %.1f s tras apoyarse en deslizarse desde el borde.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>El último dedo se apoyó más de %.2f s después del primero. En un toque, todos los dedos se apoyan y se levantan en ese tiempo.</string>
+	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
+	<string>El dedo más cercano se apoyó a %1$.0f mm de un borde que usa una regla; deslizar desde el borde empieza a %2$.0f mm como máximo.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>El archivo de reglas ha cambiado en el disco, así que no se ha eliminado nada. La lista muestra ahora el archivo tal como está. Revisarlo y volver a intentarlo.</string>
+	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
+	<string>El deslizamiento se desvió %1$.0f° de la línea recta: entre uno recto (hasta %2$.0f°) y uno diagonal (desde %3$.0f°), así que ninguno cuenta.</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Se hizo clic en el trackpad, pero Dexterity no pudo saber qué dedos pulsaron, así que se hizo el clic normal y no se ejecutó ninguna regla.</string>
+	<key>The trackpad was clicked, so it was not a swipe in from the edge.</key>
+	<string>Se hizo clic en el trackpad, así que no fue un deslizamiento desde el borde.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Se hizo clic en el trackpad, así que no fue un toque.</string>
 	<key>There is no sound output.</key>
@@ -346,6 +364,16 @@
 	<string>Probar las novedades antes. También se reciben todas las versiones estables más recientes.</string>
 	<key>Turn display off</key>
 	<string>Apagar la pantalla</string>
+	<key>Two-finger swipe in from an edge</key>
+	<string>Deslizar con dos dedos desde un borde</string>
+	<key>Two-finger swipe in from the bottom edge</key>
+	<string>Deslizar con dos dedos desde el borde inferior</string>
+	<key>Two-finger swipe in from the left edge</key>
+	<string>Deslizar con dos dedos desde el borde izquierdo</string>
+	<key>Two-finger swipe in from the right edge</key>
+	<string>Deslizar con dos dedos desde el borde derecho</string>
+	<key>Two-finger swipe in from the top edge</key>
+	<string>Deslizar con dos dedos desde el borde superior</string>
 	<key>Untitled</key>
 	<string>Sin título</string>
 	<key>Updates are not set up in this build yet.</key>
@@ -418,10 +446,14 @@
 	<string>config.json: activeProfile no es un nombre de perfil válido, así que se usan las reglas de «%1$@». El nombre no puede estar vacío, tener espacios al principio o al final, contener /, \ ni : ni empezar por un punto; la longitud máxima es de %2$lld bytes.</string>
 	<key>delay pause seconds</key>
 	<string>retraso pausa segundos</string>
+	<key>diagonal corner</key>
+	<string>diagonal esquina</string>
 	<key>double twice</key>
 	<string>doble dos veces</string>
 	<key>down</key>
 	<string>abajo</string>
+	<key>edge border notification</key>
+	<string>borde orilla notificación</string>
 	<key>edge slider brightness volume sound display</key>
 	<string>borde control brillo volumen sonido pantalla</string>
 	<key>fingers</key>

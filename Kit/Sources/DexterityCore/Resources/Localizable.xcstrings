@@ -9751,6 +9751,650 @@
         }
       }
     },
+    "%lld-finger swipe to the bottom left" : {
+      "comment" : "Trigger: a diagonal swipe on the trackpad with this many fingers, towards the bottom left corner. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streichen mit %lld Finger zur Ecke unten links"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streichen mit %lld Fingern zur Ecke unten links"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin inférieur gauche avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin inférieur gauche avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin inférieur gauche avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцем до лівого нижнього кута"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до лівого нижнього кута"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до лівого нижнього кута"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до лівого нижнього кута"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcem do lewego dolnego rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do lewego dolnego rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do lewego dolnego rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do lewego dolnego rogu"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina inferior izquierda con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina inferior izquierda con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina inferior izquierda con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к левому нижнему углу %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к левому нижнему углу %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к левому нижнему углу %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к левому нижнему углу %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger swipe to the bottom right" : {
+      "comment" : "Trigger: a diagonal swipe on the trackpad with this many fingers, towards the bottom right corner. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streichen mit %lld Finger zur Ecke unten rechts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streichen mit %lld Fingern zur Ecke unten rechts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin inférieur droit avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin inférieur droit avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin inférieur droit avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцем до правого нижнього кута"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до правого нижнього кута"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до правого нижнього кута"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до правого нижнього кута"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcem do prawego dolnego rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do prawego dolnego rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do prawego dolnego rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do prawego dolnego rogu"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina inferior derecha con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina inferior derecha con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina inferior derecha con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к правому нижнему углу %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к правому нижнему углу %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к правому нижнему углу %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к правому нижнему углу %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger swipe to the top left" : {
+      "comment" : "Trigger: a diagonal swipe on the trackpad with this many fingers, towards the top left corner. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streichen mit %lld Finger zur Ecke oben links"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streichen mit %lld Fingern zur Ecke oben links"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin supérieur gauche avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin supérieur gauche avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin supérieur gauche avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцем до лівого верхнього кута"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до лівого верхнього кута"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до лівого верхнього кута"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до лівого верхнього кута"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcem do lewego górnego rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do lewego górnego rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do lewego górnego rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do lewego górnego rogu"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina superior izquierda con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina superior izquierda con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina superior izquierda con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к левому верхнему углу %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к левому верхнему углу %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к левому верхнему углу %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к левому верхнему углу %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger swipe to the top right" : {
+      "comment" : "Trigger: a diagonal swipe on the trackpad with this many fingers, towards the top right corner. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streichen mit %lld Finger zur Ecke oben rechts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streichen mit %lld Fingern zur Ecke oben rechts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin supérieur droit avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin supérieur droit avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Balayer vers le coin supérieur droit avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцем до правого верхнього кута"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до правого верхнього кута"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до правого верхнього кута"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Проведення %lld пальцями до правого верхнього кута"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcem do prawego górnego rogu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do prawego górnego rogu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do prawego górnego rogu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przesunięcie %lld palcami do prawego górnego rogu"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina superior derecha con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina superior derecha con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deslizar hacia la esquina superior derecha con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к правому верхнему углу %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к правому верхнему углу %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к правому верхнему углу %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Смахивание к правому верхнему углу %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld-finger swipe up" : {
       "comment" : "Trigger: a swipe up on the trackpad with this many fingers. A noun phrase.",
       "localizations" : {
@@ -15189,6 +15833,47 @@
         }
       }
     },
+    "No finger landed in the strip along an edge a rule uses." : {
+      "comment" : "Touch Visualizer: why a two-finger touch was not a swipe in from an edge (the device does not report its size).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Finger setzte im Streifen an einem Rand auf, den eine Regel nutzt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun doigt ne s’est posé dans la bande le long d’un bord utilisé par une règle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жоден палець не торкнувся смуги вздовж краю, який використовує правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żaden palec nie dotknął pasa wzdłuż krawędzi używanej przez regułę."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún dedo se apoyó en la franja junto a un borde que usa una regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни один палец не коснулся полосы вдоль края, который использует правило."
+          }
+        }
+      }
+    },
     "No module “%@”" : {
       "comment" : "Error: there is no module with this id. %@ is an id such as “trackpad”.",
       "localizations" : {
@@ -15789,6 +16474,88 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Notification Center" : {
+      "comment" : "macOS trackpad gesture (swipe left from the right edge with two fingers), as named in System Settings → Trackpad → More Gestures. Use the macOS name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungszentrale"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centre de notifications"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Центр сповіщень"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrum powiadomień"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centro de notificaciones"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Центр уведомлений"
+          }
+        }
+      }
+    },
+    "Notification Center opens" : {
+      "comment" : "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die Mitteilungszentrale wird geöffnet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le Centre de notifications s’ouvre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "відкривається Центр сповіщень"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "otworzy się Centrum powiadomień"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se abre el Centro de notificaciones"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "откроется Центр уведомлений"
           }
         }
       }
@@ -18019,6 +18786,88 @@
         }
       }
     },
+    "The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together." : {
+      "comment" : "Touch Visualizer: why a two-finger touch was not a swipe in from an edge. %.2f is seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger setzten mehr als %.2f s nacheinander auf; Streichen vom Rand beginnt mit beiden Fingern zugleich."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts se sont posés à plus de %.2f s d’écart ; un balayage depuis le bord commence avec les deux doigts posés ensemble."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці торкнулися з різницею понад %.2f с; проведення від краю починається з дотику обома пальцями одразу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce dotknęły w odstępie ponad %.2f s; przesunięcie od krawędzi zaczyna się od dotknięcia obydwoma palcami naraz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos se apoyaron con más de %.2f s de diferencia; deslizar desde el borde empieza con los dos dedos a la vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы коснулись с разницей более %.2f с; смахивание от края начинается с касания обоими пальцами сразу."
+          }
+        }
+      }
+    },
+    "The fingers moved %1$.0f° away from straight in from the edge; a swipe in from the edge allows %2$.0f°." : {
+      "comment" : "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: it went along the edge or back out. Both are angles in degrees.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger wichen um %1$.0f° von der Richtung gerade vom Rand weg ab; Streichen vom Rand erlaubt %2$.0f°."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts se sont écartés de %1$.0f° de la direction perpendiculaire au bord ; un balayage depuis le bord tolère %2$.0f°."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці відхилилися на %1$.0f° від напрямку прямо від краю; проведення від краю допускає %2$.0f°."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce odchyliły się o %1$.0f° od kierunku prosto od krawędzi; przesunięcie od krawędzi dopuszcza %2$.0f°."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos se desviaron %1$.0f° de la dirección recta desde el borde; deslizar desde el borde admite %2$.0f°."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы отклонились на %1$.0f° от направления прямо от края; смахивание от края допускает %2$.0f°."
+          }
+        }
+      }
+    },
     "The fingers moved %1$@ of the trackpad; a swipe needs %2$@." : {
       "comment" : "Touch Visualizer: why a touch was not a swipe. Both are percentages of the trackpad's size, e.g. “8%”.",
       "localizations" : {
@@ -18224,6 +19073,47 @@
         }
       }
     },
+    "The fingers took more than %.1f s after landing to swipe in from the edge." : {
+      "comment" : "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: they rested first. %.1f is seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger brauchten nach dem Aufsetzen mehr als %.1f s, um vom Rand hereinzustreichen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts ont mis plus de %.1f s après s’être posés pour balayer depuis le bord."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після дотику пальцям знадобилося понад %.1f с, щоб провести від краю."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po dotknięciu palce potrzebowały ponad %.1f s, by przesunąć się od krawędzi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos tardaron más de %.1f s tras apoyarse en deslizarse desde el borde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После касания пальцам понадобилось более %.1f с, чтобы смахнуть от края."
+          }
+        }
+      }
+    },
     "The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time." : {
       "comment" : "Touch Visualizer: why a touch was not a tap; one finger joined too late. %.2f is seconds.",
       "localizations" : {
@@ -18265,6 +19155,47 @@
         }
       }
     },
+    "The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it." : {
+      "comment" : "Touch Visualizer: why a two-finger touch was not a swipe in from an edge. Both are millimetres.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der nächste Finger setzte %1$.0f mm von einem Rand auf, den eine Regel nutzt; Streichen vom Rand beginnt höchstens %2$.0f mm davon entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le doigt le plus proche s’est posé à %1$.0f mm d’un bord utilisé par une règle ; un balayage depuis le bord commence à %2$.0f mm au plus."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найближчий палець торкнувся за %1$.0f мм від краю, який використовує правило; проведення від краю починається не далі ніж за %2$.0f мм від нього."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najbliższy palec dotknął %1$.0f mm od krawędzi używanej przez regułę; przesunięcie od krawędzi zaczyna się najwyżej %2$.0f mm od niej."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dedo más cercano se apoyó a %1$.0f mm de un borde que usa una regla; deslizar desde el borde empieza a %2$.0f mm como máximo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ближайший палец коснулся в %1$.0f мм от края, который использует правило; смахивание от края начинается не дальше %2$.0f мм от него."
+          }
+        }
+      }
+    },
     "The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again." : {
       "comment" : "Error when deleting a rule that could not be read.",
       "localizations" : {
@@ -18302,6 +19233,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл правил змінився на диску, тому нічого не видалено. Тепер список відображає актуальний вміст файлу. Перевірте список і спробуйте ще раз."
+          }
+        }
+      }
+    },
+    "The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts." : {
+      "comment" : "Touch Visualizer: why a swipe fired nothing while a diagonal swipe rule exists. All three are angles in degrees away from straight up, down, left or right.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Streichen wich um %1$.0f° von der Geraden ab: zwischen geradem Streichen (bis %2$.0f°) und diagonalem (ab %3$.0f°), daher zählt keines von beiden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le balayage s’est écarté de %1$.0f° de la ligne droite : entre un balayage droit (jusqu’à %2$.0f°) et un balayage en diagonale (à partir de %3$.0f°), donc aucun ne compte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведення відхилилося від прямої на %1$.0f°: між прямим (до %2$.0f°) і діагональним (від %3$.0f°), тож не зараховано жодне."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesunięcie odchyliło się o %1$.0f° od prostej: między prostym (do %2$.0f°) a ukośnym (od %3$.0f°), więc żadne się nie liczy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El deslizamiento se desvió %1$.0f° de la línea recta: entre uno recto (hasta %2$.0f°) y uno diagonal (desde %3$.0f°), así que ninguno cuenta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивание отклонилось от прямой на %1$.0f°: между прямым (до %2$.0f°) и диагональным (от %3$.0f°), поэтому не засчитано ни то, ни другое."
           }
         }
       }
@@ -18522,6 +19494,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Трекпад було клацнуто, але Dexterity не зміг визначити, які пальці натискали, тож відбулося звичайне клацання і правило не спрацювало."
+          }
+        }
+      }
+    },
+    "The trackpad was clicked, so it was not a swipe in from the edge." : {
+      "comment" : "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: the user pressed the trackpad down (a click and a drag).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Trackpad wurde geklickt, daher war es kein Streichen vom Rand."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trackpad a été cliqué : ce n’était donc pas un balayage depuis le bord."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпед було натиснуто, тож це не проведення від краю."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gładzik został kliknięty, więc to nie było przesunięcie od krawędzi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se hizo clic en el trackpad, así que no fue un deslizamiento desde el borde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад был нажат, поэтому это не смахивание от края."
           }
         }
       }
@@ -19094,6 +20107,211 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вимкнути дисплей"
+          }
+        }
+      }
+    },
+    "Two-finger swipe in from an edge" : {
+      "comment" : "Touch Visualizer: two fingers land at an edge of the trackpad and swipe into it, from any edge. A noun phrase, like “4-finger tap”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streichen mit zwei Fingern von einem Rand nach innen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayer avec deux doigts depuis un bord"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведення двома пальцями від краю"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesunięcie dwoma palcami od krawędzi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deslizar con dos dedos desde un borde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивание двумя пальцами от края"
+          }
+        }
+      }
+    },
+    "Two-finger swipe in from the bottom edge" : {
+      "comment" : "Trigger: two fingers land at the bottom edge of the trackpad and swipe up, into the trackpad. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streichen mit zwei Fingern vom unteren Rand nach innen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayer avec deux doigts depuis le bord inférieur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведення двома пальцями від нижнього краю"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesunięcie dwoma palcami od dolnej krawędzi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deslizar con dos dedos desde el borde inferior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивание двумя пальцами от нижнего края"
+          }
+        }
+      }
+    },
+    "Two-finger swipe in from the left edge" : {
+      "comment" : "Trigger: two fingers land at the left edge of the trackpad and swipe to the right, into the trackpad. A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streichen mit zwei Fingern vom linken Rand nach innen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayer avec deux doigts depuis le bord gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведення двома пальцями від лівого краю"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesunięcie dwoma palcami od lewej krawędzi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deslizar con dos dedos desde el borde izquierdo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивание двумя пальцами от левого края"
+          }
+        }
+      }
+    },
+    "Two-finger swipe in from the right edge" : {
+      "comment" : "Trigger: two fingers land at the right edge of the trackpad and swipe to the left, into the trackpad (macOS uses this for Notification Center). A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streichen mit zwei Fingern vom rechten Rand nach innen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayer avec deux doigts depuis le bord droit"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведення двома пальцями від правого краю"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesunięcie dwoma palcami od prawej krawędzi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deslizar con dos dedos desde el borde derecho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивание двумя пальцами от правого края"
+          }
+        }
+      }
+    },
+    "Two-finger swipe in from the top edge" : {
+      "comment" : "Trigger: two fingers land at the top edge of the trackpad and swipe down, into the trackpad. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streichen mit zwei Fingern vom oberen Rand nach innen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayer avec deux doigts depuis le bord supérieur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведення двома пальцями від верхнього краю"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesunięcie dwoma palcami od górnej krawędzi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deslizar con dos dedos desde el borde superior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивание двумя пальцами от верхнего края"
           }
         }
       }
@@ -20572,6 +21790,47 @@
         }
       }
     },
+    "diagonal corner" : {
+      "comment" : "Search words for diagonal swipes (towards a corner of the trackpad), separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diagonal Ecke schräg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diagonale coin"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "діагональ кут навскіс"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ukośnie skos róg"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diagonal esquina"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "диагональ угол наискосок"
+          }
+        }
+      }
+    },
     "double twice" : {
       "comment" : "Search words for double taps, separated by spaces. Not shown.",
       "localizations" : {
@@ -20650,6 +21909,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "вниз"
+          }
+        }
+      }
+    },
+    "edge border notification" : {
+      "comment" : "Search words for two-finger swipes in from an edge of the trackpad, separated by spaces (one of them opens Notification Center). Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rand Kante Mitteilung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bord bordure notification"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "край межа сповіщення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "krawędź brzeg powiadomienie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "borde orilla notificación"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "край граница уведомление"
           }
         }
       }

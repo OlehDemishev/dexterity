@@ -1082,6 +1082,86 @@
 			<string>Проведення %lld пальцями вправо</string>
 		</dict>
 	</dict>
+	<key>%lld-finger swipe to the bottom left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Проведення %lld пальцями до лівого нижнього кута</string>
+			<key>many</key>
+			<string>Проведення %lld пальцями до лівого нижнього кута</string>
+			<key>one</key>
+			<string>Проведення %lld пальцем до лівого нижнього кута</string>
+			<key>other</key>
+			<string>Проведення %lld пальцями до лівого нижнього кута</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the bottom right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Проведення %lld пальцями до правого нижнього кута</string>
+			<key>many</key>
+			<string>Проведення %lld пальцями до правого нижнього кута</string>
+			<key>one</key>
+			<string>Проведення %lld пальцем до правого нижнього кута</string>
+			<key>other</key>
+			<string>Проведення %lld пальцями до правого нижнього кута</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the top left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Проведення %lld пальцями до лівого верхнього кута</string>
+			<key>many</key>
+			<string>Проведення %lld пальцями до лівого верхнього кута</string>
+			<key>one</key>
+			<string>Проведення %lld пальцем до лівого верхнього кута</string>
+			<key>other</key>
+			<string>Проведення %lld пальцями до лівого верхнього кута</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the top right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Проведення %lld пальцями до правого верхнього кута</string>
+			<key>many</key>
+			<string>Проведення %lld пальцями до правого верхнього кута</string>
+			<key>one</key>
+			<string>Проведення %lld пальцем до правого верхнього кута</string>
+			<key>other</key>
+			<string>Проведення %lld пальцями до правого верхнього кута</string>
+		</dict>
+	</dict>
 	<key>%lld-finger swipe up</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

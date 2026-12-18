@@ -52,8 +52,12 @@ trackpad until the owner's recordings and hand checks (listed in the ADR and the
 
 ## F. #58 Swipes: diagonals and from the edges (needs A)
 
-- [ ] Four diagonal directions. The four straight ones keep working as before when no diagonal rule exists.
-- [ ] Swipes that begin at an edge.
+- [x] Four diagonal directions. The four straight ones keep working as before when no diagonal rule exists.
+- [x] Swipes that begin at an edge.
+
+Done in `feat/swipes` (ADR-0041, Proposed): diagonals for 3–5 fingers, two-finger swipes in from each edge.
+The sectors and the edge-swipe thresholds are guesses until the owner's recordings of diagonal and edge
+swipes are in the fixtures (listed in the ADR and the fixtures README).
 
 ## G. #59 Rotate (needs A)
 

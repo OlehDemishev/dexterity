@@ -866,6 +866,70 @@
 			<string>Streichen mit %lld Fingern nach rechts</string>
 		</dict>
 	</dict>
+	<key>%lld-finger swipe to the bottom left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Streichen mit %lld Finger zur Ecke unten links</string>
+			<key>other</key>
+			<string>Streichen mit %lld Fingern zur Ecke unten links</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the bottom right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Streichen mit %lld Finger zur Ecke unten rechts</string>
+			<key>other</key>
+			<string>Streichen mit %lld Fingern zur Ecke unten rechts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the top left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Streichen mit %lld Finger zur Ecke oben links</string>
+			<key>other</key>
+			<string>Streichen mit %lld Fingern zur Ecke oben links</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the top right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Streichen mit %lld Finger zur Ecke oben rechts</string>
+			<key>other</key>
+			<string>Streichen mit %lld Fingern zur Ecke oben rechts</string>
+		</dict>
+	</dict>
 	<key>%lld-finger swipe up</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

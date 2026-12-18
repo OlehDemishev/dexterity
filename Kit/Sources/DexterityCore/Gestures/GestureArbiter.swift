@@ -50,6 +50,12 @@ import Foundation
 ///    before #55). With only double-tap rules, a tap that is no double tap ends as `.expired`: nothing fires.
 ///    When rule 5 starts a touch over, the waiting tap is judged again at the new first frame: a stale first
 ///    frame never makes a touch seconds later the second tap.
+/// 10. Swipes in from an edge (#58, ADR-0041) are armed like every trigger, never on a Magic Mouse. Their
+///    recognizer measures the movement exactly as the swipe recognizer does, so with a swipe of two fingers
+///    armed as well both are decided on the same frame; its priority (15, between pinch and swipe) makes a
+///    fresh two-finger touch in an armed edge strip an edge swipe, never also a swipe (rule 2). Diagonal
+///    swipes need no rule here: the swipe recognizer of a finger count splits the circle into eight only while
+///    a diagonal of that count is armed.
 /// Rules 5, 6 and 9 live here, so live input, trigger recording and replayed recordings behave the same.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
@@ -105,7 +111,7 @@ public final class GestureArbiter {
         self.device = device
     }
 
-    /// Whether this session's device can have edge slides: not a Magic Mouse (#63).
+    /// Whether this session's device can have edge slides and swipes in from an edge: not a Magic Mouse (#63).
     private var armsEdges: Bool { device?.kind != .magicMouse }
     /// Whether this session's device can have 1- and 2-finger taps: not a Magic Mouse (#63).
     private var armsSmallTaps: Bool { device?.kind != .magicMouse }
@@ -119,6 +125,7 @@ public final class GestureArbiter {
         var swipes: [Int: Set<SwipeDirection>] = [:]
         var pinches: [Int: Set<PinchDirection>] = [:]
         var edges: Set<TrackpadEdge> = []
+        var edgeSwipes: Set<SwipeEdge> = []
         var doubles: [Int: Set<TapZone?>] = [:]
         var singles: Set<Int> = []
         for trigger in activeTriggers {
@@ -138,6 +145,8 @@ public final class GestureArbiter {
                 pinches[fingers, default: []].insert(direction)
             case .trackpadEdgeSlide(let edge):
                 edges.insert(edge)
+            case .trackpadEdgeSwipe(let edge):
+                edgeSwipes.insert(edge)
             case .keyboardShortcut:
                 break
             case .trackpadClick, .trackpadForceClick:
@@ -154,7 +163,12 @@ public final class GestureArbiter {
         }
         doubleTapZones = doubles
         singleTapFingers = singles
-        built += swipes.keys.sorted().map { SwipeRecognizer(fingers: $0, directions: swipes[$0] ?? [], settings: settings) }
+        if !edgeSwipes.isEmpty, armsEdges {
+            built.append(EdgeSwipeRecognizer(edges: edgeSwipes, device: device, settings: settings))
+        }
+        built += swipes.keys.sorted().map {
+            SwipeRecognizer(fingers: $0, directions: swipes[$0] ?? [], settings: settings, device: device)
+        }
         built += pinches.keys.sorted().map { PinchRecognizer(fingers: $0, directions: pinches[$0] ?? [], settings: settings) }
         return install(built)
     }
@@ -195,10 +209,12 @@ public final class GestureArbiter {
     public var isContinuing: Bool { continuing != nil }
 
     /// The fingers of the touch under way clicked the trackpad (#56): no tap recognizer may take it as a tap,
-    /// whichever came first, the click or the frame that shows the button down.
+    /// whichever came first, the click or the frame that shows the button down; nor as a swipe in from an
+    /// edge (#58): that is a click and a drag.
     public func noteClick() {
         guard sessionActive, !waitingForLift else { return }
         for case let tap as TapRecognizer in recognizers { tap.clicked() }
+        for case let swipe as EdgeSwipeRecognizer in recognizers { swipe.clicked() }
     }
 
     private func endContinuing() -> [GestureEvent] {

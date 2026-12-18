@@ -79,7 +79,9 @@ Kit/                        Swift package
                             (fingers pressing in the newest frame), ClickOrigin (is it the trackpad's click:
                             subtype 3 + a trackpad's fingers pressing), ClickPresses (down/up pairs, forgotten after
                             a gap, Force Click once per press), ClickSuppression (one finger only in a corner),
-                            OwnUISnapshot, ADR-0040
+                            OwnUISnapshot, ADR-0040; Swipes: SwipeSettings (eight sectors with dead bands, only
+                            while a diagonal of that finger count is armed) and the two-finger EdgeSwipeRecognizer
+                            (fingers landing on the tap zones' strips; arbiter rule 10), ADR-0041
     Visualizer/             touch visualizer logic (#54, ADR-0037): TouchDiagnostics (a second, armed-with-
                             everything TouchSessions that only explains), TouchVerdict + UnarmedReason (plain
                             words), TouchSurface/TouchTrail (drawing geometry), LatestValueMailbox (newest
@@ -212,6 +214,11 @@ update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed,
   no value: never show or invent a percentage. A key is pressed only on the levels queue and only while
   `LevelSlider` says the slide goes on; Quit waits for the levels queue. Tests use `FakeBrightnessMac`; no
   test or probe may press a real key.
+- Swipes (ADR-0041): with no diagonal armed for a finger count, `SwipeRecognizer` must stay the code path from
+  before #58 (normalized, four sectors); `DiagonalSwipeTests.testWithoutADiagonalEveryAngleIsAsBefore` checks a
+  grid of angles against a copy of the old decision. `SwipeDirection.allCases` is the four straight ones on
+  purpose; all eight are `everyDirection`. An edge swipe is judged by where its fingers landed, never where
+  they pass, and measures movement exactly as a swipe does (same frame, priority decides).
 - 1-2 finger taps (ADR-0039) fire only with each finger's phase and the button state (`TouchFrame.pressed`):
   missing information means no tap. A tap waiting for a double tap is dropped, never fired, on every stop,
   reload, pause, sleep and device change; a new way the module can stop must drop it too (`dropWaitingTaps`)

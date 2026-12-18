@@ -190,6 +190,8 @@
 	<string>Ni le module trackpad ni le module clavier ne fonctionnent</string>
 	<key>New rule</key>
 	<string>Nouvelle règle</string>
+	<key>No finger landed in the strip along an edge a rule uses.</key>
+	<string>Aucun doigt ne s’est posé dans la bande le long d’un bord utilisé par une règle.</string>
 	<key>No module “%@”</key>
 	<string>Aucun module « %@ »</string>
 	<key>No such rule</key>
@@ -202,6 +204,10 @@
 	<string>Rien de reconnu : le doigt n’a pas fait de toucher.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
 	<string>Rien de reconnu : le doigt n’a pas commencé de glissement sur un bord.</string>
+	<key>Notification Center</key>
+	<string>Centre de notifications</string>
+	<key>Notification Center opens</key>
+	<string>le Centre de notifications s’ouvre</string>
 	<key>Only finished releases.</key>
 	<string>Uniquement les versions finales.</string>
 	<key>Only in</key>
@@ -302,6 +308,10 @@
 	<string>Le doigt s’est écarté de %1$.0f° de la direction du bord ; un glissement sur un bord tolère %2$.0f°.</string>
 	<key>The finger rested for more than %.1f s before it began to slide.</key>
 	<string>Le doigt est resté immobile plus de %.1f s avant de commencer à glisser.</string>
+	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
+	<string>Les doigts se sont posés à plus de %.2f s d’écart ; un balayage depuis le bord commence avec les deux doigts posés ensemble.</string>
+	<key>The fingers moved %1$.0f° away from straight in from the edge; a swipe in from the edge allows %2$.0f°.</key>
+	<string>Les doigts se sont écartés de %1$.0f° de la direction perpendiculaire au bord ; un balayage depuis le bord tolère %2$.0f°.</string>
 	<key>The fingers moved %1$@ of the trackpad; a swipe needs %2$@.</key>
 	<string>Les doigts ont parcouru %1$@ du trackpad ; un balayage demande %2$@.</string>
 	<key>The fingers moved apart or together while they moved, so it was not a clean swipe.</key>
@@ -312,12 +322,20 @@
 	<string>Les doigts ont trop bougé pour un toucher : plus de %@ du trackpad.</string>
 	<key>The fingers stayed down longer than %.2f s, the longest a tap may take.</key>
 	<string>Les doigts sont restés posés plus de %.2f s, la durée maximale d’un toucher.</string>
+	<key>The fingers took more than %.1f s after landing to swipe in from the edge.</key>
+	<string>Les doigts ont mis plus de %.1f s après s’être posés pour balayer depuis le bord.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Le dernier doigt s’est posé plus de %.2f s après le premier. Pour un toucher, tous les doigts se posent et se lèvent dans ce délai.</string>
+	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
+	<string>Le doigt le plus proche s’est posé à %1$.0f mm d’un bord utilisé par une règle ; un balayage depuis le bord commence à %2$.0f mm au plus.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des règles a changé sur le disque, rien n’a donc été supprimé. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
+	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
+	<string>Le balayage s’est écarté de %1$.0f° de la ligne droite : entre un balayage droit (jusqu’à %2$.0f°) et un balayage en diagonale (à partir de %3$.0f°), donc aucun ne compte.</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Le trackpad a été cliqué, mais Dexterity n’a pas pu savoir quels doigts appuyaient : le clic normal a eu lieu et aucune règle ne s’est exécutée.</string>
+	<key>The trackpad was clicked, so it was not a swipe in from the edge.</key>
+	<string>Le trackpad a été cliqué : ce n’était donc pas un balayage depuis le bord.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Le trackpad a été cliqué : ce n’était donc pas un toucher.</string>
 	<key>There is no sound output.</key>
@@ -346,6 +364,16 @@
 	<string>Essayez les nouveautés en avant-première. Les versions stables plus récentes sont aussi proposées.</string>
 	<key>Turn display off</key>
 	<string>Éteindre l’écran</string>
+	<key>Two-finger swipe in from an edge</key>
+	<string>Balayer avec deux doigts depuis un bord</string>
+	<key>Two-finger swipe in from the bottom edge</key>
+	<string>Balayer avec deux doigts depuis le bord inférieur</string>
+	<key>Two-finger swipe in from the left edge</key>
+	<string>Balayer avec deux doigts depuis le bord gauche</string>
+	<key>Two-finger swipe in from the right edge</key>
+	<string>Balayer avec deux doigts depuis le bord droit</string>
+	<key>Two-finger swipe in from the top edge</key>
+	<string>Balayer avec deux doigts depuis le bord supérieur</string>
 	<key>Untitled</key>
 	<string>Sans titre</string>
 	<key>Updates are not set up in this build yet.</key>
@@ -418,10 +446,14 @@
 	<string>config.json : activeProfile n’est pas un nom de profil valide, les règles de « %1$@ » sont donc utilisées. Un nom ne doit pas être vide, avoir d’espace au début ou à la fin, contenir /, \ ou :, ni commencer par un point, et fait au plus %2$lld octets.</string>
 	<key>delay pause seconds</key>
 	<string>délai pause secondes</string>
+	<key>diagonal corner</key>
+	<string>diagonale coin</string>
 	<key>double twice</key>
 	<string>double deux fois</string>
 	<key>down</key>
 	<string>bas</string>
+	<key>edge border notification</key>
+	<string>bord bordure notification</string>
 	<key>edge slider brightness volume sound display</key>
 	<string>bord curseur luminosité volume son écran</string>
 	<key>fingers</key>

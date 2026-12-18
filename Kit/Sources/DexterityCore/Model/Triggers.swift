@@ -1,7 +1,46 @@
 import Foundation
 
+/// The direction of a swipe. The four straight ones since the start; the four diagonals since #58 (ADR-0041).
+///
+/// `allCases` is the four straight directions only, on purpose (like `TapZone.allCases` leaves out landing
+/// zones): everything that armed "every swipe" before #58 (tests, `SystemGestureMap`) still arms exactly what
+/// it armed then, and a swipe recognizer with no diagonal armed splits the circle into four as before. Code
+/// that wants the diagonals too says so: `everyDirection`.
 public enum SwipeDirection: String, Codable, CaseIterable, Sendable {
     case up, down, left, right
+    case upLeft, upRight, downLeft, downRight
+
+    /// The four straight directions, as before #58.
+    public static let allCases: [SwipeDirection] = [.up, .down, .left, .right]
+    /// The four diagonals (#58).
+    public static let diagonals: [SwipeDirection] = [.upLeft, .upRight, .downLeft, .downRight]
+    /// All eight, straight ones first.
+    public static let everyDirection: [SwipeDirection] = allCases + diagonals
+
+    public var isDiagonal: Bool {
+        switch self {
+        case .up, .down, .left, .right: return false
+        case .upLeft, .upRight, .downLeft, .downRight: return true
+        }
+    }
+
+    /// The straight directions a diagonal is made of (vertical first); a straight direction is its own.
+    public var components: [SwipeDirection] {
+        switch self {
+        case .up, .down, .left, .right: return [self]
+        case .upLeft: return [.up, .left]
+        case .upRight: return [.up, .right]
+        case .downLeft: return [.down, .left]
+        case .downRight: return [.down, .right]
+        }
+    }
+}
+
+/// The edge a two-finger swipe comes in from (#58, ADR-0041): the fingers land in that edge's strip and move
+/// inwards, away from it. All four edges, unlike edge slides (`TrackpadEdge`), so an enum of its own: a rule
+/// file can never name an edge slide along the top.
+public enum SwipeEdge: String, Codable, CaseIterable, Sendable {
+    case left, right, top, bottom
 }
 
 public enum PinchDirection: String, Codable, CaseIterable, Sendable {
@@ -42,6 +81,11 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// A click pressed on into a Force Click (the trackpad's second pressure stage, #56, ADR-0040), with the
     /// fingers and zone of the click it began as. Only on a trackpad with Force Touch; never suppresses anything.
     case trackpadForceClick(fingers: Int, zone: TapZone? = nil)
+    /// Two fingers land in the strip along an edge and swipe inwards, away from it (#58, ADR-0041),
+    /// {"trackpadEdgeSwipe": {"edge": "right"}}. Always two fingers: one would be the pointer coming back from
+    /// the edge, and more fingers are macOS's own swipes. Told apart from an ordinary swipe or scroll only by
+    /// where the fingers landed.
+    case trackpadEdgeSwipe(edge: SwipeEdge)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -57,6 +101,10 @@ public enum Trigger: Codable, Hashable, Sendable {
             case .down: return Loc.format("%lld-finger swipe down", fingers, comment: "Trigger: a swipe down on the trackpad with this many fingers.")
             case .left: return Loc.format("%lld-finger swipe left", fingers, comment: "Trigger: a swipe to the left on the trackpad with this many fingers.")
             case .right: return Loc.format("%lld-finger swipe right", fingers, comment: "Trigger: a swipe to the right on the trackpad with this many fingers.")
+            case .upLeft: return Loc.format("%lld-finger swipe to the top left", fingers, comment: "Trigger: a diagonal swipe on the trackpad with this many fingers, towards the top left corner. A noun phrase.")
+            case .upRight: return Loc.format("%lld-finger swipe to the top right", fingers, comment: "Trigger: a diagonal swipe on the trackpad with this many fingers, towards the top right corner. A noun phrase.")
+            case .downLeft: return Loc.format("%lld-finger swipe to the bottom left", fingers, comment: "Trigger: a diagonal swipe on the trackpad with this many fingers, towards the bottom left corner. A noun phrase.")
+            case .downRight: return Loc.format("%lld-finger swipe to the bottom right", fingers, comment: "Trigger: a diagonal swipe on the trackpad with this many fingers, towards the bottom right corner. A noun phrase.")
             }
         case .trackpadPinch(let fingers, let direction):
             switch direction {
@@ -74,6 +122,13 @@ public enum Trigger: Codable, Hashable, Sendable {
             return Self.clickTitle(fingers, zone)
         case .trackpadForceClick(let fingers, let zone):
             return Self.forceClickTitle(fingers, zone)
+        case .trackpadEdgeSwipe(let edge):
+            switch edge {
+            case .left: return Loc.string("Two-finger swipe in from the left edge", comment: "Trigger: two fingers land at the left edge of the trackpad and swipe to the right, into the trackpad. A noun phrase: it also stands first in the rule sentence.")
+            case .right: return Loc.string("Two-finger swipe in from the right edge", comment: "Trigger: two fingers land at the right edge of the trackpad and swipe to the left, into the trackpad (macOS uses this for Notification Center). A noun phrase.")
+            case .top: return Loc.string("Two-finger swipe in from the top edge", comment: "Trigger: two fingers land at the top edge of the trackpad and swipe down, into the trackpad. A noun phrase.")
+            case .bottom: return Loc.string("Two-finger swipe in from the bottom edge", comment: "Trigger: two fingers land at the bottom edge of the trackpad and swipe up, into the trackpad. A noun phrase.")
+            }
         }
     }
 
@@ -87,7 +142,7 @@ public enum Trigger: Codable, Hashable, Sendable {
     public var sourceModuleID: String {
         switch self {
         case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
-             .trackpadClick, .trackpadForceClick: return "trackpad"
+             .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe: return "trackpad"
         case .keyboardShortcut: return "keyboard"
         }
     }

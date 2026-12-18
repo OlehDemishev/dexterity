@@ -85,12 +85,14 @@ public enum TriggerCatalog {
         case .trackpadClick, .trackpadForceClick:
             keywords.append(Loc.string("press button force middle", comment: "Search words for clicks of the trackpad, separated by spaces. Not shown."))
         case .trackpadSwipe(_, let direction):
-            switch direction {
-            case .up: keywords.append(Loc.string("up", comment: "Search word for swipes up. Not shown."))
-            case .down: keywords.append(Loc.string("down", comment: "Search word for swipes down. Not shown."))
-            case .left: keywords.append(Loc.string("left", comment: "Search word for swipes to the left. Not shown."))
-            case .right: keywords.append(Loc.string("right", comment: "Search word for swipes to the right. Not shown."))
-            }
+            // A diagonal's title names its corner ("to the top left"); its search words do not hold "up" or
+            // "left", so "3 swipe up" finds the straight swipe only.
+            keywords.append(direction.isDiagonal
+                ? Loc.string("diagonal corner", comment: "Search words for diagonal swipes (towards a corner of the trackpad), separated by spaces. Not shown.")
+                : directionWord(direction))
+        case .trackpadEdgeSwipe:
+            // The title names the edge; these words find all four.
+            keywords.append(Loc.string("edge border notification", comment: "Search words for two-finger swipes in from an edge of the trackpad, separated by spaces (one of them opens Notification Center). Not shown."))
         case .trackpadPinch(_, let direction):
             keywords.append(direction == .inward
                 ? Loc.string("zoom out squeeze", comment: "Search words for a pinch in, separated by spaces. Not shown.")
@@ -99,20 +101,29 @@ public enum TriggerCatalog {
             keywords = [Loc.string("key shortcut combo", comment: "Search words for a key combo trigger, separated by spaces. Not shown.")]
         case .trackpadEdgeSlide(let edge):
             keywords.append(Loc.string("edge slider brightness volume sound display", comment: "Search words for the edge slides, separated by spaces. Not shown."))
-            keywords.append(edge == .left
-                ? Loc.string("left", comment: "Search word for swipes to the left. Not shown.")
-                : Loc.string("right", comment: "Search word for swipes to the right. Not shown."))
+            keywords.append(directionWord(edge == .left ? .left : .right))
         default:
             break
         }
         return keywords.flatMap { $0.split(separator: " ").map(String.init) }
     }
 
+    /// The search word of a straight direction.
+    private static func directionWord(_ direction: SwipeDirection) -> String {
+        switch direction {
+        case .up: return Loc.string("up", comment: "Search word for swipes up. Not shown.")
+        case .down: return Loc.string("down", comment: "Search word for swipes down. Not shown.")
+        case .left: return Loc.string("left", comment: "Search word for swipes to the left. Not shown.")
+        case .right: return Loc.string("right", comment: "Search word for swipes to the right. Not shown.")
+        case .upLeft, .upRight, .downLeft, .downRight: return "" // never: diagonals have their own words
+        }
+    }
+
     public static func group(of trigger: Trigger) -> Group {
         switch trigger {
         case .trackpadTap, .trackpadDoubleTap: return .tap
         case .trackpadClick, .trackpadForceClick: return .click
-        case .trackpadSwipe: return .swipe
+        case .trackpadSwipe, .trackpadEdgeSwipe: return .swipe
         case .trackpadPinch: return .pinch
         case .trackpadEdgeSlide: return .edge
         case .keyboardShortcut: return .keyboard
@@ -132,6 +143,18 @@ public enum TriggerCatalog {
             case .down: return "arrow.down"
             case .left: return "arrow.left"
             case .right: return "arrow.right"
+            case .upLeft: return "arrow.up.left"
+            case .upRight: return "arrow.up.right"
+            case .downLeft: return "arrow.down.left"
+            case .downRight: return "arrow.down.right"
+            }
+        case .trackpadEdgeSwipe(let edge):
+            // The arrow points the way the fingers go: inwards, away from the edge.
+            switch edge {
+            case .left: return "arrow.right.circle"
+            case .right: return "arrow.left.circle"
+            case .top: return "arrow.down.circle"
+            case .bottom: return "arrow.up.circle"
             }
         case .trackpadPinch(_, let direction):
             return direction == .inward
@@ -188,6 +211,12 @@ extension Trigger {
         default:
             return self
         }
+    }
+
+    /// A two-finger swipe in from an edge (#58).
+    public var isEdgeSwipe: Bool {
+        if case .trackpadEdgeSwipe = self { return true }
+        return false
     }
 
     /// Whether the trigger is a double tap.

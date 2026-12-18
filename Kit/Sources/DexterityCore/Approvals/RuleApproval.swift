@@ -149,6 +149,8 @@ private struct CanonicalWriter {
             atom("trackpadClick"); number(fingers); atom(zone?.rawValue ?? "")
         case .trackpadForceClick(let fingers, let zone):
             atom("trackpadForceClick"); number(fingers); atom(zone?.rawValue ?? "")
+        case .trackpadEdgeSwipe(let edge):
+            atom("trackpadEdgeSwipe"); atom(edge.rawValue)
         }
     }
 

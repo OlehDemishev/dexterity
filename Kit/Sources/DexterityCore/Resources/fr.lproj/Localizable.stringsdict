@@ -974,6 +974,78 @@
 			<string>Balayer vers la droite avec %lld doigts</string>
 		</dict>
 	</dict>
+	<key>%lld-finger swipe to the bottom left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Balayer vers le coin inférieur gauche avec %lld doigts</string>
+			<key>one</key>
+			<string>Balayer vers le coin inférieur gauche avec %lld doigt</string>
+			<key>other</key>
+			<string>Balayer vers le coin inférieur gauche avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the bottom right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Balayer vers le coin inférieur droit avec %lld doigts</string>
+			<key>one</key>
+			<string>Balayer vers le coin inférieur droit avec %lld doigt</string>
+			<key>other</key>
+			<string>Balayer vers le coin inférieur droit avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the top left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Balayer vers le coin supérieur gauche avec %lld doigts</string>
+			<key>one</key>
+			<string>Balayer vers le coin supérieur gauche avec %lld doigt</string>
+			<key>other</key>
+			<string>Balayer vers le coin supérieur gauche avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the top right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Balayer vers le coin supérieur droit avec %lld doigts</string>
+			<key>one</key>
+			<string>Balayer vers le coin supérieur droit avec %lld doigt</string>
+			<key>other</key>
+			<string>Balayer vers le coin supérieur droit avec %lld doigts</string>
+		</dict>
+	</dict>
 	<key>%lld-finger swipe up</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
