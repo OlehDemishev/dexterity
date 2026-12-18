@@ -942,6 +942,26 @@
 			<string>Двойное касание %lld пальцами в верхней части</string>
 		</dict>
 	</dict>
+	<key>%lld-finger hold</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Удержание %lld пальцами</string>
+			<key>many</key>
+			<string>Удержание %lld пальцами</string>
+			<key>one</key>
+			<string>Удержание %lld пальцем</string>
+			<key>other</key>
+			<string>Удержание %lld пальцами</string>
+		</dict>
+	</dict>
 	<key>%lld-finger pinch</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1600,6 +1620,66 @@
 			<string>Коснулся только %lld палец: меньше, чем нужно для этого жеста.</string>
 			<key>other</key>
 			<string>Коснулись только %lld пальца: меньше, чем нужно для этого жеста.</string>
+		</dict>
+	</dict>
+	<key>Tap beside %lld resting fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание рядом с %lld неподвижными пальцами</string>
+			<key>many</key>
+			<string>Касание рядом с %lld неподвижными пальцами</string>
+			<key>one</key>
+			<string>Касание рядом с %lld неподвижным пальцем</string>
+			<key>other</key>
+			<string>Касание рядом с %lld неподвижными пальцами</string>
+		</dict>
+	</dict>
+	<key>Tap to the left of %lld resting fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание слева от %lld неподвижных пальцев</string>
+			<key>many</key>
+			<string>Касание слева от %lld неподвижных пальцев</string>
+			<key>one</key>
+			<string>Касание слева от %lld неподвижного пальца</string>
+			<key>other</key>
+			<string>Касание слева от %lld неподвижных пальцев</string>
+		</dict>
+	</dict>
+	<key>Tap to the right of %lld resting fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Касание справа от %lld неподвижных пальцев</string>
+			<key>many</key>
+			<string>Касание справа от %lld неподвижных пальцев</string>
+			<key>one</key>
+			<string>Касание справа от %lld неподвижного пальца</string>
+			<key>other</key>
+			<string>Касание справа от %lld неподвижных пальцев</string>
 		</dict>
 	</dict>
 	<key>The touch began with %lld fingers; an edge slide begins with one finger alone.</key>

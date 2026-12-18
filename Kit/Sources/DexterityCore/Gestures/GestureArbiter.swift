@@ -66,7 +66,22 @@ import Foundation
 ///    millimetres, the pinch's normalized, on a device that reports its size) could both be recognized on one
 ///    frame: then the pinch wins by its priority (rule 2), as a pinch that fires today must keep firing. A tap
 ///    needs still fingers, a click (`noteClick`) fails the rotation.
-/// Rules 5, 6 and 9 live here, so live input, trigger recording and replayed recordings behave the same.
+/// 12. Holds and taps beside resting fingers (#57, ADR-0043) are armed per finger count like every trigger,
+///    holds for 2–5 fingers and taps beside 1–3 resting fingers only, never on a Magic Mouse; with no such rule
+///    for a count, that count is decided exactly as before. Both need still fingers, so neither is ever
+///    recognized on the frame a swipe, pinch, rotation or edge gesture is (those need movement); a tap decides
+///    at the lift, before any hold time is over. A hold is decided by time, not by a frame: when its fingers
+///    have landed together and rest, the arbiter emits `GestureEvent.holding` with a number (token) and the
+///    time left; whoever runs it calls `holdTimeUp(token:)` then (the trackpad module: a one-shot timer on the
+///    input thread, as rule 9's; replays: the frames' own timestamps, since the recognizer also decides on any
+///    frame that comes late enough). The hold fires once, while the fingers are down, and decides the session:
+///    nothing of that touch fires after it (rule 2). A token of a rest that ended, of a touch that lifted or of
+///    recognizers built since finds nothing. `reset`, `configure`, `install` and `close` drop a hold with the
+///    recognizers; `interruptRests` (Pause, sleep) fails every hold and tap beside resting fingers of the touch
+///    under way, so nothing of it fires after the condition ends. A hold of N fingers and a tap beside N resting
+///    fingers are never both: the tapping finger landing ends the hold (a finger landed); a hold that fired
+///    first decided the touch.
+/// Rules 5, 6, 9 and 12 live here, so live input, trigger recording and replayed recordings behave the same.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
 public final class GestureArbiter {
@@ -104,6 +119,10 @@ public final class GestureArbiter {
     private var doubleTapZones: [Int: Set<TapZone?>] = [:]
     /// Finger counts with an armed single-tap rule: a waiting tap only fires if one exists.
     private var singleTapFingers: Set<Int> = []
+    /// A hold is armed: after each frame, a rest that began asks for its timer (rule 12).
+    private var holdsArmed = false
+    /// The number of the last hold timer asked for (rule 12).
+    private var lastHoldToken = 0
 
     /// How much longer than `doubleTapInterval` the timer waits, so a second touch that began in time has
     /// surely reached the arbiter before the timer (both run on the input thread).
@@ -128,6 +147,9 @@ public final class GestureArbiter {
     /// Whether this session's device can have rotations: not a Magic Mouse, whose surface is under the fingers
     /// all the time and has never been measured turning (#59, #63).
     private var armsRotations: Bool { device?.kind != .magicMouse }
+    /// Whether this session's device can have holds and taps beside resting fingers: not a Magic Mouse, whose
+    /// surface is under the fingers all the time (#57, #63).
+    private var armsRests: Bool { device?.kind != .magicMouse }
 
     /// Rebuild recognizers for the triggers that have rules. Ends a continuous gesture under way (rule 7).
     @discardableResult
@@ -140,6 +162,8 @@ public final class GestureArbiter {
         var edges: Set<TrackpadEdge> = []
         var edgeSwipes: Set<SwipeEdge> = []
         var rotations: [Int: Set<RotateDirection>] = [:]
+        var holds: Set<Int> = []
+        var tipTaps: [Int: Set<TipTapSide>] = [:]
         var doubles: [Int: Set<TapZone?>] = [:]
         var singles: Set<Int> = []
         for trigger in activeTriggers {
@@ -164,6 +188,13 @@ public final class GestureArbiter {
             case .trackpadRotate(let fingers, let direction):
                 guard armsRotations else { continue }
                 rotations[fingers, default: []].insert(direction)
+            case .trackpadHold(let fingers):
+                // One resting finger is every moment of pointing (ADR-0043): never armed, whatever a file says.
+                guard armsRests, HoldSettings.fingerCounts.contains(fingers) else { continue }
+                holds.insert(fingers)
+            case .trackpadTipTap(let resting, let side):
+                guard armsRests, TipTapSettings.restingCounts.contains(resting) else { continue }
+                tipTaps[resting, default: []].insert(side)
             case .keyboardShortcut:
                 break
             case .trackpadClick, .trackpadForceClick:
@@ -190,6 +221,10 @@ public final class GestureArbiter {
         built += rotations.keys.sorted().map {
             RotateRecognizer(fingers: $0, directions: rotations[$0] ?? [], device: device, settings: settings)
         }
+        built += holds.sorted().map { HoldRecognizer(fingers: $0, device: device, settings: settings) }
+        built += tipTaps.keys.sorted().map {
+            TipTapRecognizer(resting: $0, sides: tipTaps[$0] ?? [], device: device, settings: settings)
+        }
         return install(built)
     }
 
@@ -198,6 +233,7 @@ public final class GestureArbiter {
     func install(_ built: [GestureRecognizer]) -> [GestureEvent] {
         let ended = endContinuing()
         recognizers = built.sorted { $0.priority < $1.priority }
+        holdsArmed = recognizers.contains { $0 is HoldRecognizer }
         waiting = nil
         sessionActive = false
         sessionDecided = false
@@ -230,12 +266,15 @@ public final class GestureArbiter {
 
     /// The fingers of the touch under way clicked the trackpad (#56): no tap recognizer may take it as a tap,
     /// whichever came first, the click or the frame that shows the button down; nor as a swipe in from an
-    /// edge (#58): that is a click and a drag; nor as a rotation (#59).
+    /// edge (#58): that is a click and a drag; nor as a rotation (#59); nor as a hold or a tap beside resting
+    /// fingers (#57).
     public func noteClick() {
         guard sessionActive, !waitingForLift else { return }
         for case let tap as TapRecognizer in recognizers { tap.clicked() }
         for case let swipe as EdgeSwipeRecognizer in recognizers { swipe.clicked() }
         for case let rotate as RotateRecognizer in recognizers { rotate.clicked() }
+        for case let hold as HoldRecognizer in recognizers { hold.clicked() }
+        for case let tipTap as TipTapRecognizer in recognizers { tipTap.clicked() }
     }
 
     private func endContinuing() -> [GestureEvent] {
@@ -330,7 +369,50 @@ public final class GestureArbiter {
                 continue
             }
         }
+        return events + holdTimerRequests()
+    }
+
+    // MARK: - Holds (rule 12)
+
+    /// A rest that began on this frame asks for its timer: `.holding` with a new token.
+    private func holdTimerRequests() -> [GestureEvent] {
+        guard holdsArmed else { return [] }
+        var events: [GestureEvent] = []
+        for case let hold as HoldRecognizer in recognizers {
+            guard let after = hold.takeTimerRequest() else { continue }
+            lastHoldToken += 1
+            hold.token = lastHoldToken
+            events.append(.holding(.trackpadHold(fingers: hold.fingers), token: lastHoldToken, after: after))
+        }
         return events
+    }
+
+    /// The timer `token` of a rest ran out: its hold fires now, if the same fingers still rest and nothing else
+    /// decided the touch; nothing otherwise (the token of a rest that ended, a lift, a reconfiguration).
+    public func holdTimeUp(token: Int) -> [GestureEvent] {
+        guard sessionActive, !sessionDecided, !waitingForLift, continuing == nil else { return [] }
+        for case let hold as HoldRecognizer in recognizers where hold.token == token && hold.state == .possible {
+            hold.timeUp()
+            guard case .recognized(let trigger) = hold.state else { return [] }
+            sessionDecided = true
+            return resolveContested() + [.fired(trigger)]
+        }
+        return []
+    }
+
+    /// The token of the hold whose fingers rest now, if any (tests, replays, the touch visualizer's check).
+    public var holdToken: Int? {
+        for case let hold as HoldRecognizer in recognizers where hold.state == .possible && hold.token != nil {
+            return hold.token
+        }
+        return nil
+    }
+
+    /// Pause or sleep (rule 12): no hold and no tap beside resting fingers of the touch under way fires, even
+    /// after the condition ended. The touch goes on for everything else.
+    public func interruptRests() {
+        for case let hold as HoldRecognizer in recognizers { hold.interrupt() }
+        for case let tipTap as TipTapRecognizer in recognizers { tipTap.interrupt() }
     }
 
     // MARK: - Double taps (rule 9)
@@ -470,13 +552,16 @@ public enum GestureEvent: Equatable, Sendable {
     /// A tap that waited ended without firing: no second tap came and no rule uses a single tap with its
     /// fingers (only double-tap rules do). Like `resolved`, it belongs to the touch before.
     case expired(Trigger)
+    /// Fingers landed together and rest (GestureArbiter rule 12, ADR-0043): call `holdTimeUp(token:)` after
+    /// `after` seconds; the hold fires then if they still rest. Nothing has fired yet.
+    case holding(Trigger, token: Int, after: Double)
 
     /// The trigger that fires with this event: a discrete gesture, a waiting tap that fires after all, or a
     /// continuous gesture when it begins.
     public var firedTrigger: Trigger? {
         switch self {
         case .fired(let trigger), .began(let trigger), .resolved(let trigger): return trigger
-        case .changed, .ended, .waiting, .expired: return nil
+        case .changed, .ended, .waiting, .expired, .holding: return nil
         }
     }
 }

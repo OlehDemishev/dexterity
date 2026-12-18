@@ -17,6 +17,10 @@ public enum RuleWarning: Hashable, Sendable {
     /// A click rule that keeps the normal click back, while a macOS setting is on that makes clicks from
     /// touches alone (#56): the click is never kept back then; the rule runs at the up (ADR-0040).
     case clickNotKeptBack(ButtonlessClickSetting)
+    /// A hold rule (#57, ADR-0043): it also runs when a hand merely rests on the trackpad with that many fingers,
+    /// landed together and still for `seconds`. Shown for every enabled hold rule: the editor cannot tell a
+    /// deliberate hold from a resting hand, nor can Dexterity.
+    case holdRunsOnRestingHand(seconds: Double)
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
@@ -40,6 +44,8 @@ public enum RuleWarning: Hashable, Sendable {
             return availability.problem ?? ""
         case .clickNotKeptBack(let setting):
             return Loc.format("While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.", setting.title, comment: "Warning in the rule editor for a click rule with “Instead of the normal click” on. %@ is the name of a macOS setting as in System Settings (e.g. “Tap to click”). Use the quotation marks of your language.")
+        case .holdRunsOnRestingHand(let seconds):
+            return Loc.format("This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.", seconds, comment: "Warning in the rule editor for a hold rule (fingers that land on the trackpad together and rest still). %.1f is seconds, e.g. 0.6.")
         }
     }
 }
@@ -78,9 +84,15 @@ public enum RuleWarnings {
         if draft.enabled, draft.suppressesNormalClick {
             list.append(contentsOf: clicksWithoutTheButton.map(RuleWarning.clickNotKeptBack))
         }
+        if draft.enabled, draft.trigger?.isHold == true {
+            list.append(.holdRunsOnRestingHand(seconds: holdDuration))
+        }
         if draft.executesCode { list.append(.runsCode) }
         return list
     }
+
+    /// How long fingers rest before a hold fires (#57): the one value in code (`HoldSettings.duration`).
+    public static var holdDuration: Double { HoldSettings().duration }
 
     /// Enabled rules other than `excluding` with exactly this trigger whose apps overlap `scope`.
     public static func conflicting(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {

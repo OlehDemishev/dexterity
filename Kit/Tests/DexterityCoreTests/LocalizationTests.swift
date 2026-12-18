@@ -414,6 +414,7 @@ final class LocalizedTextTests: XCTestCase {
 
     /// The pickers find entries by the translated words and still by the English ones.
     func testSearchFindsTranslatedAndEnglishWords() {
+        let tapsBeside3: [Trigger] = [.trackpadTipTap(resting: 3, side: .left), .trackpadTipTap(resting: 3, side: .right)]
         Loc.$override.withValue("de") {
             XCTAssertTrue(ActionCatalog.search("beenden").contains(.quitFrontApp))
             XCTAssertTrue(ActionCatalog.search("quit").contains(.quitFrontApp), "English still works")
@@ -428,18 +429,19 @@ final class LocalizedTextTests: XCTestCase {
                 XCTAssertTrue(pinchIn.contains(.trackpadPinch(fingers: 2, direction: .inward)), "\(language): pinch in")
                 let pinchOut = TriggerCatalog.search("pinch out").map(\.trigger)
                 XCTAssertTrue(pinchOut.contains(.trackpadPinch(fingers: 2, direction: .outward)), "\(language): pinch out")
-                XCTAssertEqual(TriggerCatalog.search("3-finger tap").map(\.trigger), [.trackpadTap(fingers: 3)], "\(language): 3-finger tap")
+                // And the taps beside 3 resting fingers (#57): their titles hold "tap", "3" and "fingers" too.
+                XCTAssertEqual(TriggerCatalog.search("3-finger tap").map(\.trigger), [.trackpadTap(fingers: 3)] + tapsBeside3, "\(language): 3-finger tap")
                 XCTAssertEqual(Loc.inEnglish { TriggerCatalog.search("pinch in") }.map(\.trigger), pinchIn,
                                "\(language): the same English query finds the same triggers")
             }
         }
         Loc.$override.withValue("uk") {
             XCTAssertTrue(ActionCatalog.search("вікно").contains(.closeFrontWindow))
-            XCTAssertEqual(TriggerCatalog.search("дотик 3").map(\.trigger), [.trackpadTap(fingers: 3)])
+            XCTAssertEqual(TriggerCatalog.search("дотик 3").map(\.trigger), [.trackpadTap(fingers: 3)] + tapsBeside3)
         }
         Loc.$override.withValue("ru") {
             XCTAssertTrue(ActionCatalog.search("окно").contains(.closeFrontWindow))
-            XCTAssertEqual(TriggerCatalog.search("касание 3").map(\.trigger), [.trackpadTap(fingers: 3)])
+            XCTAssertEqual(TriggerCatalog.search("касание 3").map(\.trigger), [.trackpadTap(fingers: 3)] + tapsBeside3)
         }
         Loc.$override.withValue("pl") {
             XCTAssertTrue(TriggerCatalog.search("gładzik").count == TriggerCatalog.entries.count)

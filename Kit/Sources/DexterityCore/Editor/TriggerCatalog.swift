@@ -12,7 +12,7 @@ import Foundation
 /// not as separate list entries, so the list stays short.
 public enum TriggerCatalog {
     public enum Group: String, CaseIterable, Sendable {
-        case tap, click, swipe, pinch, rotate, edge, keyboard
+        case tap, click, swipe, pinch, rotate, hold, edge, keyboard
 
         public var title: String {
             switch self {
@@ -21,6 +21,7 @@ public enum TriggerCatalog {
             case .swipe: return Loc.string("Swipe", comment: "Section of the trigger list: swipes on the trackpad. A noun.")
             case .pinch: return Loc.string("Pinch", comment: "Section of the trigger list: pinches on the trackpad. A noun.")
             case .rotate: return SystemGesture.rotate.title
+            case .hold: return Loc.string("Hold", comment: "Section of the trigger list: fingers that land on the trackpad together and stay there, still, for a moment (not pressed down). A noun.")
             case .edge: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
             case .keyboard: return Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.")
             }
@@ -39,12 +40,14 @@ public enum TriggerCatalog {
 
     /// All list entries in the app's language, grouped tap → swipe → pinch, then by finger count. Ordered by
     /// the English titles, so the order is the same in every language.
-    /// The trackpad triggers of the list: the recordable ones, the one-finger tap, and clicks with 1–5 fingers
-    /// (#56; recording leaves clicks out: the user clicks to get around in the Rules window). A Force Click is
-    /// not a separate entry: the Force Click checkbox turns a click into one (`Trigger.withForceClick`).
+    /// The trackpad triggers of the list: the recordable ones, the one-finger tap, clicks with 1–5 fingers
+    /// (#56; recording leaves clicks out: the user clicks to get around in the Rules window) and holds with 2–5
+    /// fingers (#57; recording leaves them out: a hand that rests while the user gets ready would record one). A
+    /// Force Click is not a separate entry: the Force Click checkbox turns a click into one (`Trigger.withForceClick`).
     public static let listedTrackpadTriggers: Set<Trigger> = TriggerRecording.recordableTrackpadTriggers
         .union([.trackpadTap(fingers: 1)])
         .union((1...5).map { .trackpadClick(fingers: $0) })
+        .union(HoldSettings.fingerCounts.map { .trackpadHold(fingers: $0) })
 
     public static var entries: [Entry] {
         let all = listedTrackpadTriggers.map { trigger in
@@ -99,6 +102,12 @@ public enum TriggerCatalog {
             keywords.append(direction == .clockwise
                 ? Loc.string("right turn twist", comment: "Search words for a clockwise rotation of the fingers on the trackpad, separated by spaces. Not shown.")
                 : Loc.string("left turn twist anticlockwise", comment: "Search words for a counterclockwise rotation of the fingers on the trackpad, separated by spaces. Not shown."))
+        case .trackpadHold:
+            keywords.append(Loc.string("rest still wait long keep", comment: "Search words for holds (fingers that land together and rest still on the trackpad), separated by spaces. Not shown."))
+        case .trackpadTipTap(_, let side):
+            // Other apps' name for it ("tip-tap") finds it too, in English.
+            keywords.append(Loc.string("tiptap tip resting beside", comment: "Search words for a tap beside resting fingers (other apps call it “tip-tap”), separated by spaces. Not shown."))
+            keywords.append(directionWord(side == .left ? .left : .right))
         case .trackpadPinch(_, let direction):
             keywords.append(direction == .inward
                 ? Loc.string("zoom out squeeze", comment: "Search words for a pinch in, separated by spaces. Not shown.")
@@ -127,11 +136,12 @@ public enum TriggerCatalog {
 
     public static func group(of trigger: Trigger) -> Group {
         switch trigger {
-        case .trackpadTap, .trackpadDoubleTap: return .tap
+        case .trackpadTap, .trackpadDoubleTap, .trackpadTipTap: return .tap
         case .trackpadClick, .trackpadForceClick: return .click
         case .trackpadSwipe, .trackpadEdgeSwipe: return .swipe
         case .trackpadPinch: return .pinch
         case .trackpadRotate: return .rotate
+        case .trackpadHold: return .hold
         case .trackpadEdgeSlide: return .edge
         case .keyboardShortcut: return .keyboard
         }
@@ -169,6 +179,8 @@ public enum TriggerCatalog {
                 : "arrow.up.left.and.arrow.down.right"
         case .trackpadRotate(_, let direction):
             return direction == .clockwise ? "arrow.clockwise" : "arrow.counterclockwise"
+        case .trackpadHold: return "hand.raised"
+        case .trackpadTipTap(_, let side): return side == .left ? "hand.point.left" : "hand.point.right"
         case .keyboardShortcut: return "keyboard"
         case .trackpadEdgeSlide(let edge):
             return edge == .left ? "rectangle.lefthalf.inset.filled" : "rectangle.righthalf.inset.filled"
@@ -231,6 +243,18 @@ extension Trigger {
     /// Fingers turning around their centre (#59).
     public var isRotate: Bool {
         if case .trackpadRotate = self { return true }
+        return false
+    }
+
+    /// Fingers landing together and resting (#57).
+    public var isHold: Bool {
+        if case .trackpadHold = self { return true }
+        return false
+    }
+
+    /// A tap beside resting fingers (#57).
+    public var isTipTap: Bool {
+        if case .trackpadTipTap = self { return true }
         return false
     }
 

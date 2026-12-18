@@ -10,7 +10,8 @@ import Foundation
 ///   fingers lift (GestureArbiter rule 4).
 /// - A continuous gesture under way (ADR-0036) ends when its device goes, and on `configure` and `reset`:
 ///   those return its `ended` event, tagged with the device, so whoever follows it lets go.
-/// - A tap that waits for a second one (GestureArbiter rule 9) is dropped, never fired, on the same occasions.
+/// - A tap that waits for a second one (GestureArbiter rule 9) is dropped, never fired, on the same occasions;
+///   so is a hold whose fingers rest (rule 12): its recognizer goes with the reconfiguration or the session.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
 public final class TouchSessions {
@@ -114,6 +115,27 @@ public final class TouchSessions {
             events += arbiter.expireWaitingTap(token: token).map { (Int?(id), $0) }
         }
         return events
+    }
+
+    /// The timer `token` of a device's resting fingers ran out (GestureArbiter rule 12): their hold fires if
+    /// they still rest. Nothing for a device that is gone or a token that no longer counts.
+    public func holdTimeUp(device: Int?, token: Int) -> [GestureEvent] {
+        guard let id = device else { return unnamed.holdTimeUp(token: token) }
+        return arbiters[id]?.holdTimeUp(token: token) ?? []
+    }
+
+    /// The hold whose fingers rest on a device fires now, as if its timer had run out: the touch visualizer's
+    /// check when the real session's timer fired, and tests. Nothing if no fingers rest for a hold.
+    public func expireHold(device: Int?) -> [GestureEvent] {
+        let arbiter = device.map { arbiters[$0] } ?? unnamed
+        guard let arbiter, let token = arbiter.holdToken else { return [] }
+        return arbiter.holdTimeUp(token: token)
+    }
+
+    /// Pause, sleep: no hold and no tap beside resting fingers of a touch under way fires (rule 12).
+    public func interruptRests() {
+        unnamed.interruptRests()
+        arbiters.values.forEach { $0.interruptRests() }
     }
 
     /// The recognizers of a device's session (nil: frames without a device), as they are after the last

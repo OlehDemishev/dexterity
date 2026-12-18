@@ -57,6 +57,13 @@ public enum RotateDirection: String, Codable, CaseIterable, Sendable {
     case counterclockwise
 }
 
+/// Where the tapping finger of a tap beside resting fingers lands (#57, ADR-0043): to the left of the leftmost
+/// resting finger or to the right of the rightmost, in the trackpad's x (0 at the left edge). A tap between
+/// resting fingers, or above or below them, is neither.
+public enum TipTapSide: String, Codable, CaseIterable, Sendable {
+    case left, right
+}
+
 /// An edge of the trackpad that a finger can slide along (#65, ADR-0036). Top and bottom may follow.
 public enum TrackpadEdge: String, Codable, CaseIterable, Sendable {
     case left, right
@@ -99,6 +106,14 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// ADR-0042), {"trackpadRotate": {"fingers": 2, "direction": "clockwise"}}. Discrete: fires once, when the
     /// turn passes a threshold, like a swipe or a pinch. Never on a Magic Mouse.
     case trackpadRotate(fingers: Int, direction: RotateDirection)
+    /// N fingers land together and rest still for a moment (#57, ADR-0043), {"trackpadHold":{"fingers":3}}.
+    /// Fires once, while they are still down, when the time (`HoldSettings.duration`) is over. 2–5 fingers;
+    /// never on a Magic Mouse.
+    case trackpadHold(fingers: Int)
+    /// One to three fingers rest, and one other finger taps to their left or right (#57, ADR-0043; "tip-tap" in
+    /// other apps), {"trackpadTipTap":{"resting":1,"side":"right"}}. Fires when the tapping finger lifts, while
+    /// the resting ones stay down. Never on a Magic Mouse.
+    case trackpadTipTap(resting: Int, side: TipTapSide)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -147,6 +162,13 @@ public enum Trigger: Codable, Hashable, Sendable {
             case .clockwise: return Loc.format("%lld-finger rotate clockwise", fingers, comment: "Trigger: this many fingers turn clockwise around their centre on the trackpad. A noun phrase: it also stands first in the rule sentence. “Rotate” is the macOS trackpad gesture (System Settings → Trackpad → Scroll & Zoom): use its name.")
             case .counterclockwise: return Loc.format("%lld-finger rotate counterclockwise", fingers, comment: "Trigger: this many fingers turn counterclockwise (anticlockwise) around their centre on the trackpad. A noun phrase. “Rotate” is the macOS trackpad gesture: use its name.")
             }
+        case .trackpadHold(let fingers):
+            return Loc.format("%lld-finger hold", fingers, comment: "Trigger: this many fingers land on the trackpad together and stay there, still, for a moment (they are not pressed down, no click). A noun phrase, like “4-finger tap”: it also stands first in the rule sentence.")
+        case .trackpadTipTap(let resting, let side):
+            switch side {
+            case .left: return Loc.format("Tap to the left of %lld resting fingers", resting, comment: "Trigger: one or more fingers rest on the trackpad and one other finger taps once, to their left. The number is how many fingers rest. A noun phrase: it also stands first in the rule sentence. Other apps call it “tip-tap”; describe it plainly instead.")
+            case .right: return Loc.format("Tap to the right of %lld resting fingers", resting, comment: "Trigger: one or more fingers rest on the trackpad and one other finger taps once, to their right. The number is how many fingers rest. A noun phrase: it also stands first in the rule sentence. Other apps call it “tip-tap”; describe it plainly instead.")
+            }
         }
     }
 
@@ -160,7 +182,8 @@ public enum Trigger: Codable, Hashable, Sendable {
     public var sourceModuleID: String {
         switch self {
         case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
-             .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate: return "trackpad"
+             .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate, .trackpadHold,
+             .trackpadTipTap: return "trackpad"
         case .keyboardShortcut: return "keyboard"
         }
     }
