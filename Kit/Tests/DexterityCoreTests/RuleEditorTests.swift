@@ -28,14 +28,18 @@ final class TriggerCatalogTests: XCTestCase {
         // And the one-finger tap (#55), which recording leaves out: a hand on the trackpad would make it. And
         // clicks (#56): recording never takes a click, the user clicks to get around the Rules window. And holds
         // with 2-5 fingers (#57): a hand resting while the user gets ready would record one. And slides with 3-5
-        // fingers (#84, ADR-0044): armed while recording they would take every swipe.
+        // fingers (#84, ADR-0044): armed while recording they would take every swipe. And turns and spreads (#86, #91).
         let listed = Set(TriggerCatalog.entries.map(\.trigger))
         XCTAssertEqual(listed, TriggerRecording.recordableTrackpadTriggers.union([.trackpadTap(fingers: 1)])
             .union((1...5).map { .trackpadClick(fingers: $0) })
             .union((2...5).map { .trackpadHold(fingers: $0) })
             .union(TriggerCatalog.slideTriggers)
-            .union(TriggerCatalog.turnTriggers))
+            .union(TriggerCatalog.turnTriggers)
+            .union(TriggerCatalog.spreadTriggers))
         XCTAssertEqual(TriggerCatalog.turnTriggers.count, 4, "2, 3, 4 and 5 fingers")
+        XCTAssertEqual(TriggerCatalog.spreadTriggers.count, 4, "2, 3, 4 and 5 fingers")
+        XCTAssertTrue(TriggerCatalog.spreadTriggers.isDisjoint(with: TriggerRecording.recordableTrackpadTriggers),
+                      "a spread is picked from the list, never recorded")
         XCTAssertTrue(TriggerCatalog.turnTriggers.isDisjoint(with: TriggerRecording.recordableTrackpadTriggers),
                       "a turn is picked from the list, never recorded")
         XCTAssertEqual(TriggerCatalog.slideTriggers.count, 6, "3, 4 and 5 fingers, both axes")
@@ -58,8 +62,10 @@ final class TriggerCatalogTests: XCTestCase {
         XCTAssertEqual(Set(TriggerCatalog.search("3 swipe up").map(\.trigger)),
                        [.trackpadSwipe(fingers: 3, direction: .up), .trackpadSlide(fingers: 3, axis: .vertical)])
         XCTAssertEqual(TriggerCatalog.search("3 slide left").map(\.trigger), [.trackpadSlide(fingers: 3, axis: .horizontal)])
+        // The spreads with 2-5 fingers (#91) sit in the pinch section and answer to "spread" too.
         XCTAssertEqual(Set(TriggerCatalog.search("spread").map(\.trigger)),
-                       Set((2...5).map { Trigger.trackpadPinch(fingers: $0, direction: .outward) }))
+                       Set((2...5).map { Trigger.trackpadPinch(fingers: $0, direction: .outward) })
+                        .union(TriggerCatalog.spreadTriggers))
         XCTAssertEqual(TriggerCatalog.search("").count, TriggerCatalog.entries.count)
         XCTAssertTrue(TriggerCatalog.search("nothing like this").isEmpty)
     }

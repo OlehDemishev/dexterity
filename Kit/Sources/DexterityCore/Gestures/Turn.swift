@@ -34,12 +34,15 @@ public final class TurnRecognizer: ContinuousGestureRecognizer {
     private var measure: RotateMeasure
     /// `measure.turn` (radians, counterclockwise positive) when the turn began.
     private var origin = 0.0
+    /// The fingers it began with.
+    private var ids: [Int] = []
 
     public init(fingers: Int, device: TouchDevice? = nil, settings: GestureSettings) {
         self.fingers = fingers
         self.device = device
         self.settings = settings
         measure = RotateMeasure(fingers: fingers, device: device)
+        ids.reserveCapacity(5)
     }
 
     public func begin(at frame: TouchFrame) {
@@ -47,6 +50,7 @@ public final class TurnRecognizer: ContinuousGestureRecognizer {
         progress = 0
         miss = nil
         endReason = .interrupted
+        ids.removeAll(keepingCapacity: true)
         measure.reset(device: device)
         tracker.begin(at: frame)
         check(frame)
@@ -58,9 +62,13 @@ public final class TurnRecognizer: ContinuousGestureRecognizer {
             tracker.update(with: frame)
             check(frame)
         case .began:
+            if let reason = FollowedFingers.end(frame, ids: ids, fingers: fingers) {
+                endReason = reason
+                state = .failed
+                return
+            }
             guard measure.follow(frame, settings: settings) else {
-                // Fewer fingers: the lift, the normal end. More, or another one: a finger landed.
-                endReason = frame.touches.count < fingers ? .lifted : .interrupted
+                endReason = .interrupted
                 state = .failed
                 return
             }
@@ -85,6 +93,8 @@ public final class TurnRecognizer: ContinuousGestureRecognizer {
             fail(.rotateSpreadChanged(change: change, limit: settings.rotate.maxSpreadChange))
         case .turned:
             origin = measure.turn
+            ids.removeAll(keepingCapacity: true)
+            for touch in frame.touches { ids.append(touch.id) }
             progress = 0
             state = .began(.trackpadTurn(fingers: fingers))
         }

@@ -418,6 +418,8 @@
 	<string>Le doigt a touché à %1$@ du trackpad sur le côté des doigts posés ; il faut au moins %2$@.</string>
 	<key>The finger tapped between the resting fingers, not to their left or right.</key>
 	<string>Le doigt a touché entre les doigts posés, pas à leur gauche ni à leur droite.</string>
+	<key>The fingers had turned like a rotation before they moved apart or together, so it was not a spread.</key>
+	<string>Les doigts avaient tourné comme pour une rotation avant de s’écarter ou de se rapprocher : ce n’était donc pas un écartement.</string>
 	<key>The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.</key>
 	<string>Les doigts se sont posés à plus de %.2f s d’écart ; un maintien commence avec tous les doigts posés ensemble.</string>
 	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
@@ -444,6 +446,8 @@
 	<string>Les doigts ont tourné de %1$.0f°, mais leur centre s’est déplacé de %2$.0f mm, comme pour un défilement ou un balayage : une rotation se fait sur place.</string>
 	<key>The fingers turned %1$.0f°; a rotation needs %2$.0f°.</key>
 	<string>Les doigts ont tourné de %1$.0f° ; une rotation demande %2$.0f°.</string>
+	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
+	<string>Les doigts étaient trop proches pour mesurer leur écart : ce n’était donc pas un écartement.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Le dernier doigt s’est posé plus de %.2f s après le premier. Pour un toucher, tous les doigts se posent et se lèvent dans ce délai.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -536,8 +540,12 @@
 	<string>%1$@ dans %2$@ : %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Là où la règle de glissement « %@ » s’applique, ce balayage ne s’exécute jamais : le glissement prend les mêmes doigts.</string>
+	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
+	<string>Là où la règle d’écartement « %@ » s’applique, ce pincement ne s’exécute jamais : l’écartement prend les mêmes doigts.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Là où la règle de mouvement circulaire « %@ » s’applique, cette rotation ne s’exécute jamais : le mouvement circulaire prend les mêmes doigts.</string>
+	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
+	<string>Là où cette règle s’applique, la règle de pincement « %@ » ne s’exécute jamais : l’écartement prend les mêmes doigts.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Là où cette règle s’applique, la règle de rotation « %@ » ne s’exécute jamais : le mouvement circulaire prend les mêmes doigts.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
@@ -668,6 +676,8 @@
 	<string>glisser curseur suivre luminosité volume son écran</string>
 	<key>snap half maximize center left right resize</key>
 	<string>aligner moitié maximiser centrer gauche droite redimensionner</string>
+	<key>spread pinch apart together follow brightness volume sound display</key>
+	<string>écarter pincer rapprocher curseur suivre luminosité volume son écran</string>
 	<key>terminal bash zsh script</key>
 	<string>terminal bash zsh script</string>
 	<key>the app under the pointer turns what it shows</key>

@@ -67,6 +67,20 @@ public enum GestureEndReason: Equatable, Sendable {
     case interrupted
 }
 
+/// How a continuous gesture of N fingers that has begun ends by its fingers (slide, turn, spread; ADR-0044), in one
+/// place so every one orders the checks the same way: a finger that was not there when it began means another
+/// finger landed (`.interrupted`), whatever the count is: two fingers up and another down in one frame is no lift,
+/// and a lift picks in window switching. Only then fewer fingers is the lift (`.lifted`). `nil`: the same fingers,
+/// go on. No allocation.
+enum FollowedFingers {
+    static func end(_ frame: TouchFrame, ids: [Int], fingers: Int) -> GestureEndReason? {
+        for touch in frame.touches where !ids.contains(touch.id) { return .interrupted }
+        let count = frame.touches.count
+        if count > fingers { return .interrupted }
+        return count < fingers ? .lifted : nil
+    }
+}
+
 /// Shared bookkeeping: how many fingers at most, and movement measured while that many were down.
 final class SessionTracker {
     private(set) var startTime: Double = 0
@@ -419,6 +433,33 @@ public final class SwipeRecognizer: GestureRecognizer {
     }
 }
 
+/// The measurement of a pinch, in one place for `PinchRecognizer` (discrete) and `SpreadRecognizer` (continuous,
+/// ADR-0044): a spread begins on the very frame a pinch would be recognized, by this code. `tracker` has seen the
+/// frame already.
+///
+/// More than N fingers fail it; with N down the centre's travel of a swipe's distance fails it (`moved`); then
+/// the spread's change from when the N-th finger landed, normalized, at `pinchMinRatioChange` either way.
+enum PinchMeasure {
+    enum Result {
+        /// Nothing decided yet: fingers still landing, or the spread has not changed enough.
+        case waiting
+        case tooManyFingers(touched: Int)
+        /// The centre moved as far as a swipe needs: never a pinch now.
+        case moved
+        /// The spread changed enough: the ratio of the spread now to the spread when all fingers had landed.
+        case changed(ratio: Double)
+    }
+
+    static func measure(_ tracker: SessionTracker, fingers: Int, settings: GestureSettings) -> Result {
+        if tracker.maxFingers > fingers { return .tooManyFingers(touched: tracker.maxFingers) }
+        guard tracker.maxFingers == fingers, fingers >= 2 else { return .waiting }
+        if tracker.displacement(invertY: false).distance >= settings.swipeMinDistance { return .moved }
+        let ratio = tracker.spreadRatio
+        guard abs(ratio - 1) >= settings.pinchMinRatioChange else { return .waiting }
+        return .changed(ratio: ratio)
+    }
+}
+
 /// N-finger pinch: the fingers' spread changes while the centroid stays roughly in place.
 public final class PinchRecognizer: GestureRecognizer {
     public let fingers: Int
@@ -446,22 +487,20 @@ public final class PinchRecognizer: GestureRecognizer {
     public func update(with frame: TouchFrame) {
         guard state == .possible else { return }
         tracker.update(with: frame)
-        if tracker.maxFingers > fingers {
-            fail(.tooManyFingers(touched: tracker.maxFingers))
+        switch PinchMeasure.measure(tracker, fingers: fingers, settings: settings) {
+        case .waiting:
             return
-        }
-        guard tracker.maxFingers == fingers, fingers >= 2 else { return }
-        if tracker.displacement(invertY: false).distance >= settings.swipeMinDistance {
+        case .tooManyFingers(let touched):
+            fail(.tooManyFingers(touched: touched))
+        case .moved:
             fail(.pinchMoved)
-            return
-        }
-        let ratio = tracker.spreadRatio
-        guard abs(ratio - 1) >= settings.pinchMinRatioChange else { return }
-        let direction: PinchDirection = ratio < 1 ? .inward : .outward
-        if directions.contains(direction) {
-            state = .recognized(.trackpadPinch(fingers: fingers, direction: direction))
-        } else {
-            fail(.otherDirection)
+        case .changed(let ratio):
+            let direction: PinchDirection = ratio < 1 ? .inward : .outward
+            if directions.contains(direction) {
+                state = .recognized(.trackpadPinch(fingers: fingers, direction: direction))
+            } else {
+                fail(.otherDirection)
+            }
         }
     }
 

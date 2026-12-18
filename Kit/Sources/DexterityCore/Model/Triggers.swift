@@ -137,6 +137,10 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// Continuous: it begins where the rotation of that count would be recognized (`TurnRecognizer`); clockwise is
     /// more. Never on a Magic Mouse.
     case trackpadTurn(fingers: Int)
+    /// 2-5 fingers move apart or together and a level follows the spread (#91, ADR-0044), {"trackpadSpread":{"fingers":3}}.
+    /// Continuous: it begins where the pinch of that count would be recognized (`SpreadRecognizer`), in either direction,
+    /// and goes both ways; apart is more. Never on a Magic Mouse.
+    case trackpadSpread(fingers: Int)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -194,6 +198,8 @@ public enum Trigger: Codable, Hashable, Sendable {
             }
         case .trackpadTurn(let fingers):
             return Loc.format("%lld-finger turn", fingers, comment: "Trigger: this many fingers turn around their centre on the trackpad, like a knob, and something (the volume, the brightness) follows the turn while they move: clockwise is more. A noun phrase: it also stands first in the rule sentence. “Rotate” is the macOS trackpad gesture of turning a picture; this is a different gesture, so do not use that name.")
+        case .trackpadSpread(let fingers):
+            return Loc.format("%lld-finger spread", fingers, comment: "Trigger: this many fingers move apart or together on the trackpad, like a pinch, and something (the volume, the brightness) follows the spread while they move: apart is more. A noun phrase: it also stands first in the rule sentence. “Pinch” is the macOS trackpad gesture of zooming; this is a different gesture, so do not use that name.")
         case .trackpadTipTap(let resting, let side):
             switch side {
             case .left: return Loc.format("Tap to the left of %lld resting fingers", resting, comment: "Trigger: one or more fingers rest on the trackpad and one other finger taps once, to their left. The number is how many fingers rest. A noun phrase: it also stands first in the rule sentence. Other apps call it “tip-tap”; describe it plainly instead.")
@@ -205,7 +211,7 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// The trigger goes on while the finger moves and its rule follows it (ADR-0036), instead of firing once.
     public var isContinuous: Bool {
         switch self {
-        case .trackpadEdgeSlide, .trackpadSlide, .trackpadTurn: return true
+        case .trackpadEdgeSlide, .trackpadSlide, .trackpadTurn, .trackpadSpread: return true
         default: return false
         }
     }
@@ -222,7 +228,7 @@ public enum Trigger: Codable, Hashable, Sendable {
         switch self {
         case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
              .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate, .trackpadHold,
-             .trackpadTipTap, .trackpadSlide, .trackpadTurn: return "trackpad"
+             .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread: return "trackpad"
         case .keyboardShortcut: return "keyboard"
         }
     }

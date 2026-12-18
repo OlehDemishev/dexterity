@@ -72,7 +72,8 @@ public final class TouchDiagnostics {
             switch trigger {
             // A slide only as `real` has it (#84, ADR-0044), as rotations: armed for every count it would take the
             // touches the real session gives to a swipe.
-            case .trackpadEdgeSwipe, .trackpadRotate, .trackpadTipTap, .trackpadSlide, .trackpadTurn: triggers.insert(trigger)
+            case .trackpadEdgeSwipe, .trackpadRotate, .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread:
+                triggers.insert(trigger)
             default: continue
             }
         }

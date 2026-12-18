@@ -444,7 +444,7 @@ final class EdgeRuleTests: XCTestCase {
         XCTAssertEqual(entries.map(\.trigger), [.trackpadEdgeSlide(edge: .left), .trackpadEdgeSlide(edge: .right)])
         // The slides with 3-5 fingers (#84) change the same levels: a search for them finds those too.
         let everyLevelTrigger = Set(entries.map(\.trigger)).union(TriggerCatalog.slideTriggers)
-            .union(TriggerCatalog.turnTriggers)
+            .union(TriggerCatalog.turnTriggers).union(TriggerCatalog.spreadTriggers)
         XCTAssertEqual(Set(TriggerCatalog.search("volume").map(\.trigger)), everyLevelTrigger)
         XCTAssertEqual(Set(Loc.$override.withValue("de") { TriggerCatalog.search("Lautstärke") }.map(\.trigger)),
                        everyLevelTrigger)

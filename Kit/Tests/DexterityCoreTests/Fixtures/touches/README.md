@@ -226,3 +226,19 @@ Trackpad and the built-in one, and say which in the note:
 | `tiptap-between-01…05` | 5 | `null`: two fingers rest, a third taps between them |
 | `rest-thumb-tap-01…05` (see #55) | 5 | with tap to click on: does macOS click? (note it) |
 | `scroll2-late-01…10` | 10 | `null`: two-finger scrolls where the second finger lands a moment after the first |
+
+## Recordings still needed (#91)
+
+Spreads with 2-5 fingers (ADR-0044) share the pinch's measurement, so every pinch fixture already tests them
+(`SpreadTests`), but all nine are 2-finger pinches made carelessly, turning as they go. Three real 2-finger rotations
+(`rotate2-ccw-05`, `rotate2-cw-01`, `rotate2-cw-05`) go on after the rotation fired and draw the fingers together by
+35 % 30-50 frames later: a pinch armed alone fires there, a spread does not (it has seen the rotation first). Record on the Magic
+Trackpad and the built-in one:
+
+| Name | Sessions | Expected |
+| --- | --- | --- |
+| `pinch2-in-01…05`, `pinch2-out-01…05` | 5 each | clean 2-finger pinches in and out |
+| `pinch3-in-01…05`, `pinch3-out-01…05`, `pinch4-in-01…05`, `pinch4-out-01…05` | 5 each | 3- and 4-finger pinches: none exist yet |
+| `spread2-knob-01…05`, `spread3-knob-01…05` | 5 each | 2- and 3-finger spreads that go on for 3-5 s, apart and back, to twice the distance or more, then lift |
+| `spread3-then-land-01…05` | 5 | a 3-finger spread, a fourth finger lands in the middle: it must end |
+| `rotate2-long-01…05` | 5 | 2-finger rotations that go on a full turn or more, to see how often the fingers draw together by 35 % |

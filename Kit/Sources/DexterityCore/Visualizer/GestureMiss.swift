@@ -11,6 +11,8 @@ public enum GestureKind: Hashable, Sendable {
     case slide(fingers: Int)
     /// Fingers turning with the level following them (#86): the rotation's measurement, either way.
     case turn(fingers: Int)
+    /// Fingers moving apart or together with the level following them (#91): the pinch's measurement, either way.
+    case spread(fingers: Int)
     /// A two-finger swipe in from an edge (#58).
     case edgeSwipe
     /// Fingers turning around their centre (#59).
@@ -25,7 +27,7 @@ public enum GestureKind: Hashable, Sendable {
     /// How many fingers the gesture is made with.
     public var fingers: Int {
         switch self {
-        case .tap(let n), .swipe(let n), .pinch(let n), .click(let n), .rotate(let n), .hold(let n), .slide(let n), .turn(let n): return n
+        case .tap(let n), .swipe(let n), .pinch(let n), .click(let n), .rotate(let n), .hold(let n), .slide(let n), .turn(let n), .spread(let n): return n
         case .tipTap(let resting): return resting + 1
         case .edgeSlide: return 1
         case .edgeSwipe: return EdgeSwipeRecognizer.fingers
@@ -43,6 +45,7 @@ public enum GestureKind: Hashable, Sendable {
         case .trackpadEdgeSlide: self = .edgeSlide
         case .trackpadSlide(let n, _): self = .slide(fingers: n)
         case .trackpadTurn(let n): self = .turn(fingers: n)
+        case .trackpadSpread(let n): self = .spread(fingers: n)
         case .trackpadEdgeSwipe: self = .edgeSwipe
         case .trackpadRotate(let n, _): self = .rotate(fingers: n)
         case .trackpadHold(let n): self = .hold(fingers: n)
@@ -60,6 +63,7 @@ public enum GestureKind: Hashable, Sendable {
         case .pinch(let n): return Loc.format("%lld-finger pinch", n, comment: "Touch Visualizer: a pinch with this many fingers, in or out. A noun phrase, like “4-finger tap”.")
         case .slide(let n): return Loc.format("%lld-finger slide", n, comment: "Touch Visualizer: this many fingers sliding on the trackpad with a level (volume, brightness) following them, either way. A noun phrase, like “4-finger tap”.")
         case .turn(let n): return Loc.format("%lld-finger turn", n, comment: "Trigger: this many fingers turn around their centre on the trackpad, like a knob, and something (the volume, the brightness) follows the turn while they move: clockwise is more. A noun phrase: it also stands first in the rule sentence. “Rotate” is the macOS trackpad gesture of turning a picture; this is a different gesture, so do not use that name.")
+        case .spread(let n): return Trigger.trackpadSpread(fingers: n).title
         case .edgeSlide: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
         case .edgeSwipe: return Loc.string("Two-finger swipe in from an edge", comment: "Touch Visualizer: two fingers land at an edge of the trackpad and swipe into it, from any edge. A noun phrase, like “4-finger tap”.")
         case .rotate(let n): return Loc.format("%lld-finger rotate", n, comment: "Touch Visualizer: this many fingers turning around their centre, either way. A noun phrase, like “4-finger tap”. “Rotate” is the macOS trackpad gesture: use its name.")
@@ -84,6 +88,7 @@ public enum GestureKind: Hashable, Sendable {
         case .click: return 8
         case .slide: return 9
         case .turn: return 10
+        case .spread: return 11
         }
     }
 }
@@ -163,6 +168,12 @@ public enum GestureMiss: Hashable, Sendable {
     case rotateSpreadChanged(change: Double, limit: Double)
     /// The trackpad was clicked during the touch: not a rotation.
     case rotateClicked
+    /// The fingers had already turned as far as a rotation needs before they moved apart or together (#91): so it
+    /// was a rotation that went on, and no spread.
+    case spreadAfterRotation
+    /// The fingers were so close together, or their positions so odd, that the spread could not be measured at
+    /// the moment it would have begun (#91).
+    case spreadUnmeasurable
     /// The fingers of a hold landed too far apart in time (#57): seconds allowed.
     case holdLandedApart(limit: Double)
     /// A resting finger of a hold or of a tap beside resting fingers moved too far (#57): millimetres when the
@@ -276,6 +287,10 @@ public enum GestureMiss: Hashable, Sendable {
             return Loc.format("The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.", percent(change, missing: limit, below: false), percent(limit), comment: "Touch Visualizer: why a touch was not a rotation. Both are percentages, e.g. “30%”.")
         case .rotateClicked:
             return Loc.string("The trackpad was clicked, so it was not a rotation.", comment: "Touch Visualizer: why a touch was not a rotation: the user pressed the trackpad down.")
+        case .spreadAfterRotation:
+            return Loc.string("The fingers had turned like a rotation before they moved apart or together, so it was not a spread.", comment: "Touch Visualizer: why a touch was not a spread (fingers moving apart or together with a level following them): it began as a rotation, so the rotation had it first.")
+        case .spreadUnmeasurable:
+            return Loc.string("The fingers were too close together to measure how far apart they were, so it was not a spread.", comment: "Touch Visualizer: why a touch was not a spread (fingers moving apart or together with a level following them): at the moment it would have begun, the fingers were practically on top of each other.")
         case .holdLandedApart(let limit):
             return Loc.format("The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.", limit, comment: "Touch Visualizer: why a touch was not a hold (fingers that land and rest still). %.2f is seconds.")
         case .restMoved(let limit, true):

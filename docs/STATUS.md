@@ -5,19 +5,33 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #88: step 3 of ADR-0044, switching windows with a slide or a turn (branch `feat/switch-windows`): tried by Oleh, being merged; next: macOS's app switcher
+- #91: step 5 of ADR-0044, volume and brightness on a spread with 2-5 fingers (branch `feat/spread`): built, reviewed, waits for Oleh's try
+- #90: step 4, macOS's app switcher (Command-Tab): the measurement is ready, not run yet
 
 **Next:**
-- #60 the further steps of ADR-0044 (macOS's app switcher, spreads), then the rest of `docs/plan/step-2.md`
+- #60 after these two steps, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
+- #91: try volume with a 3-finger spread; #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
 - #56: not tried by hand: Pause with the mouse while a 3-finger click is held, fingers resting + mouse click; a measurement with tap to click on
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — Volume and brightness follow a spread with 2-5 fingers (#91, branch `feat/spread`)
+
+Done: step 5 of ADR-0044. Fingers move apart or together and volume, brightness or the window selection follows; apart is more, a
+doubling of the distance is the full range. It begins on the frame its pinch would be recognized, by the same code (`PinchMeasure`);
+where the rule does not apply, the pinch fires as before. One condition more than the pinch, found with the real recordings: a touch that
+has already turned like a rotation never becomes a spread (three real rotations draw the fingers together at their end). A finger that lands
+in the very frame others lift now interrupts a slide, a turn and a spread alike, so it never picks a window.
+Checked: check.sh; all nine real pinches begin their spread and fire their pinch when refused; no other real touch begins one;
+Gemini's review (no blockers; its points fixed); own review.
+Left: not tried by hand yet. The real pinches all have two fingers, none of 3-5 is recorded. Two fingers zoom in apps at the same time, and
+four and five start Apps / Show Desktop unless macOS's gesture is off; the editor warns.
 
 ## 2026-12-18 — A slide or a turn switches windows (#88, branch `feat/switch-windows`)
 

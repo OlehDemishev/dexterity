@@ -418,6 +418,8 @@
 	<string>Палець торкнувся за %1$@ трекпеда збоку від нерухомих пальців; потрібно щонайменше %2$@.</string>
 	<key>The finger tapped between the resting fingers, not to their left or right.</key>
 	<string>Палець торкнувся між нерухомими пальцями, а не ліворуч чи праворуч від них.</string>
+	<key>The fingers had turned like a rotation before they moved apart or together, so it was not a spread.</key>
+	<string>Пальці повернулися, як під час обертання, перш ніж розійтися чи зійтися, тож це не було розведення.</string>
 	<key>The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.</key>
 	<string>Пальці торкнулися з різницею понад %.2f с; утримання починається з усіх пальців разом.</string>
 	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
@@ -444,6 +446,8 @@
 	<string>Пальці повернулися на %1$.0f°, але їхній центр зсунувся на %2$.0f мм, як під час прокручування чи проведення: обертання відбувається на місці.</string>
 	<key>The fingers turned %1$.0f°; a rotation needs %2$.0f°.</key>
 	<string>Пальці повернулися на %1$.0f°; для обертання потрібно %2$.0f°.</string>
+	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
+	<string>Пальці були надто близько, щоб виміряти відстань між ними, тож це не було розведення.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Останній палець торкнувся більш ніж через %.2f с після першого. Під час дотику всі пальці торкаються й відриваються за цей час.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -536,8 +540,12 @@
 	<string>%1$@ в %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Там, де діє правило ковзання «%@», це проведення ніколи не спрацьовує: ковзання займає ті самі пальці.</string>
+	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
+	<string>Там, де діє правило розведення «%@», це зведення чи розведення ніколи не спрацьовує: розведення займає ті самі пальці.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Там, де діє правило кручення «%@», це обертання ніколи не спрацьовує: кручення займає ті самі пальці.</string>
+	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
+	<string>Там, де діє це правило, правило зведення й розведення «%@» ніколи не спрацьовує: розведення займає ті самі пальці.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Там, де діє це правило, правило обертання «%@» ніколи не спрацьовує: кручення займає ті самі пальці.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
@@ -668,6 +676,8 @@
 	<string>ковзання повзунок слідувати яскравість гучність звук дисплей</string>
 	<key>snap half maximize center left right resize</key>
 	<string>половина розгорнути центр ліворуч праворуч вліво вправо розмір</string>
+	<key>spread pinch apart together follow brightness volume sound display</key>
+	<string>розведення зведення розвести пальці повзунок слідувати яскравість гучність звук дисплей</string>
 	<key>terminal bash zsh script</key>
 	<string>термінал terminal bash zsh скрипт</string>
 	<key>the app under the pointer turns what it shows</key>

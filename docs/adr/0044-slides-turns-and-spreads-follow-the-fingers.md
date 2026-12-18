@@ -52,7 +52,12 @@ four-sector rule, or within `straightMaxAngle` when a diagonal swipe of that cou
 at 25° with arc ÷ travel ≥ 0.7 (ADR-0042); the spread at a 35 % change with the centre still (as
 `PinchRecognizer`). This is what keeps every existing arbitration true: whatever kept a scroll from being a
 rotation, or a pinch from being a swipe, keeps it from being a turn or a slide. `progress` counts from the start
-(as the edge slide's does), so the travel before the start changes nothing.
+(as the edge slide's does), so the travel before the start changes nothing. The spread has one extra condition,
+found with real recordings (#91): some 2-finger rotations go on and draw the fingers together by 35 % long after the
+rotation was recognized, so a touch that was already recognizable as a rotation (the rotation's own measure, fed
+until the spread begins) is never a spread; a pinch armed alone still fires on it. After its start the spread is
+measured in millimetres where the device reports its size, because the normalized spread stretches with the
+trackpad's shape and fingers that only turn would change it.
 
 After the start the measure is freed: a slide ignores sideways drift and the spread, a turn ignores the centre's
 travel and the spread, a spread ignores the centre's travel. Only the finger count ends it.

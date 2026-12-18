@@ -139,6 +139,53 @@ final class TrackpadModuleEdgeTests: XCTestCase {
         XCTAssertEqual(seen.value.count, 1, "asked once, refused: no changes, no end")
     }
 
+    /// A spread with 3 fingers (#91): begins once, follows, ends at the first finger that leaves; the pinch never fires.
+    func testAThreeFingerSpreadBeginsOnceFollowsAndEndsAtTheFirstLift() {
+        let spread = Trigger.trackpadSpread(fingers: 3)
+        let pinch = Trigger.trackpadPinch(fingers: 3, direction: .outward)
+        start([.init(key: 10)], rules: [Rule(name: "Volume", trigger: spread, actions: [.adjustLevel(level: .volume)]),
+                                        Rule(name: "Pinch", trigger: pinch, actions: [.hideFrontApp])])
+        func hand(_ i: Int) -> [TouchPoint] {
+            (0..<3).map { finger in
+                let angle = Double(finger) * 120 * Double.pi / 180
+                let radius = 0.05 + Double(i) * 0.004
+                return TouchPoint(id: finger, x: 0.5 + radius * cos(angle), y: 0.5 + radius * sin(angle))
+            }
+        }
+        var device: Int?
+        for i in 0..<25 { device = send(10, hand(i), at: Double(i) * 0.015) }
+        settle()
+        XCTAssertEqual(seen.value, [.begin(spread, device), .changed(device)])
+        send(10, Array(hand(24).prefix(2)), at: 0.5)
+        settle()
+        XCTAssertEqual(seen.value, [.begin(spread, device), .changed(device), .ended(device)])
+        send(10, [], at: 0.52)
+        settle()
+        XCTAssertEqual(seen.value.count, 3, "the last lift says nothing more")
+        XCTAssertEqual(fired.value, [], "a spread that began takes its pinch")
+    }
+
+    /// Refused (the engine says no), the pinch of the same fingers fires on the frame the spread would have begun.
+    func testARefusedSpreadLeavesThePinchToFire() {
+        accept.set(false)
+        let spread = Trigger.trackpadSpread(fingers: 3)
+        let pinch = Trigger.trackpadPinch(fingers: 3, direction: .outward)
+        start([.init(key: 10)], rules: [Rule(name: "Volume", trigger: spread, actions: [.adjustLevel(level: .volume)]),
+                                        Rule(name: "Pinch", trigger: pinch, actions: [.hideFrontApp])])
+        for i in 0..<25 {
+            let touches = (0..<3).map { finger -> TouchPoint in
+                let angle = Double(finger) * 120 * Double.pi / 180
+                let radius = 0.05 + Double(i) * 0.004
+                return TouchPoint(id: finger, x: 0.5 + radius * cos(angle), y: 0.5 + radius * sin(angle))
+            }
+            send(10, touches, at: Double(i) * 0.015)
+        }
+        send(10, [], at: 0.5)
+        settle()
+        XCTAssertEqual(fired.value, [pinch])
+        XCTAssertEqual(seen.value.count, 1, "asked once, refused: no changes, no end")
+    }
+
     /// A slide with 3 fingers (#84): begins once, follows, and ends at the first finger that leaves.
     func testAThreeFingerSlideBeginsOnceFollowsAndEndsAtTheFirstLift() {
         let slide = Trigger.trackpadSlide(fingers: 3, axis: .vertical)

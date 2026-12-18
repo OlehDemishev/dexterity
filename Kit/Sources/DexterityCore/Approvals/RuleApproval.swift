@@ -163,6 +163,8 @@ private struct CanonicalWriter {
             atom("trackpadSlide"); number(fingers); atom(axis.rawValue)
         case .trackpadTurn(let fingers):
             atom("trackpadTurn"); number(fingers)
+        case .trackpadSpread(let fingers):
+            atom("trackpadSpread"); number(fingers)
         }
     }
 

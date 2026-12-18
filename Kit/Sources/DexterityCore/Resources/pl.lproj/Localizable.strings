@@ -418,6 +418,8 @@
 	<string>Palec stuknął %1$@ gładzika z boku nieruchomych palców; potrzeba co najmniej %2$@.</string>
 	<key>The finger tapped between the resting fingers, not to their left or right.</key>
 	<string>Palec stuknął między nieruchomymi palcami, nie na lewo ani na prawo od nich.</string>
+	<key>The fingers had turned like a rotation before they moved apart or together, so it was not a spread.</key>
+	<string>Palce obróciły się jak przy obracaniu, zanim się rozsunęły lub zsunęły, więc nie było to rozsuwanie.</string>
 	<key>The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.</key>
 	<string>Palce dotknęły w odstępie ponad %.2f s; przytrzymanie zaczyna się od wszystkich palców naraz.</string>
 	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
@@ -444,6 +446,8 @@
 	<string>Palce obróciły się o %1$.0f°, ale ich środek przesunął się o %2$.0f mm, jak przy przewijaniu lub przesunięciu: obracanie odbywa się w miejscu.</string>
 	<key>The fingers turned %1$.0f°; a rotation needs %2$.0f°.</key>
 	<string>Palce obróciły się o %1$.0f°; obracanie wymaga %2$.0f°.</string>
+	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
+	<string>Palce były zbyt blisko siebie, by zmierzyć odległość między nimi, więc nie było to rozsuwanie.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Ostatni palec dotknął ponad %.2f s po pierwszym. Przy stuknięciu wszystkie palce dotykają i odrywają się w tym czasie.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -536,8 +540,12 @@
 	<string>%1$@ w %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Tam, gdzie działa reguła suwania „%@”, to przesunięcie nigdy się nie uruchamia: suwanie zajmuje te same palce.</string>
+	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
+	<string>Tam, gdzie działa reguła rozsuwania „%@”, to zsunięcie lub rozsunięcie nigdy się nie uruchamia: rozsuwanie zajmuje te same palce.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Tam, gdzie działa reguła kręcenia „%@”, to obracanie nigdy się nie uruchamia: kręcenie zajmuje te same palce.</string>
+	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
+	<string>Tam, gdzie działa ta reguła, reguła zsunięcia i rozsunięcia „%@” nigdy się nie uruchamia: rozsuwanie zajmuje te same palce.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Tam, gdzie działa ta reguła, reguła obracania „%@” nigdy się nie uruchamia: kręcenie zajmuje te same palce.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
@@ -668,6 +676,8 @@
 	<string>suwanie suwak podążać jasność głośność dźwięk wyświetlacz</string>
 	<key>snap half maximize center left right resize</key>
 	<string>przyciągnij połowa maksymalizuj wyśrodkuj lewo prawo rozmiar</string>
+	<key>spread pinch apart together follow brightness volume sound display</key>
+	<string>rozsuwanie zsuwanie rozsunąć suwak podążać jasność głośność dźwięk wyświetlacz</string>
 	<key>terminal bash zsh script</key>
 	<string>terminal bash zsh skrypt</string>
 	<key>the app under the pointer turns what it shows</key>

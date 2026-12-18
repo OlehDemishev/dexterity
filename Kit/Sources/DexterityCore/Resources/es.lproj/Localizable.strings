@@ -418,6 +418,8 @@
 	<string>El dedo tocó a un %1$@ del trackpad al lado de los dedos apoyados; se necesita al menos un %2$@.</string>
 	<key>The finger tapped between the resting fingers, not to their left or right.</key>
 	<string>El dedo tocó entre los dedos apoyados, no a su izquierda ni a su derecha.</string>
+	<key>The fingers had turned like a rotation before they moved apart or together, so it was not a spread.</key>
+	<string>Los dedos giraron como en un giro antes de separarse o juntarse, así que no fue una separación.</string>
 	<key>The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.</key>
 	<string>Los dedos se apoyaron con más de %.2f s de diferencia; mantener empieza con todos los dedos a la vez.</string>
 	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
@@ -444,6 +446,8 @@
 	<string>Los dedos giraron %1$.0f°, pero su centro se movió %2$.0f mm, como al desplazar o deslizar: un giro se hace en el sitio.</string>
 	<key>The fingers turned %1$.0f°; a rotation needs %2$.0f°.</key>
 	<string>Los dedos giraron %1$.0f°; un giro necesita %2$.0f°.</string>
+	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
+	<string>Los dedos estaban demasiado juntos para medir su separación, así que no fue una separación.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>El último dedo se apoyó más de %.2f s después del primero. En un toque, todos los dedos se apoyan y se levantan en ese tiempo.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -536,8 +540,12 @@
 	<string>%1$@ en %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Donde la regla de movimiento «%@» funciona, este deslizamiento nunca se ejecuta: el movimiento ocupa los mismos dedos.</string>
+	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
+	<string>Donde la regla de separación «%@» funciona, este pellizco nunca se ejecuta: la separación ocupa los mismos dedos.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Donde la regla de giro «%@» funciona, este giro nunca se ejecuta: el movimiento ocupa los mismos dedos.</string>
+	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
+	<string>Donde esta regla funciona, la regla de pellizcar «%@» nunca se ejecuta: la separación ocupa los mismos dedos.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Donde esta regla funciona, la regla de girar «%@» nunca se ejecuta: el giro ocupa los mismos dedos.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
@@ -668,6 +676,8 @@
 	<string>mover deslizar control seguir brillo volumen sonido pantalla</string>
 	<key>snap half maximize center left right resize</key>
 	<string>ajustar mitad maximizar centrar izquierda derecha tamaño</string>
+	<key>spread pinch apart together follow brightness volume sound display</key>
+	<string>separar juntar abrir pellizcar control seguir brillo volumen sonido pantalla</string>
 	<key>terminal bash zsh script</key>
 	<string>terminal bash zsh script</string>
 	<key>the app under the pointer turns what it shows</key>
