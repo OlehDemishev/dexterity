@@ -50,7 +50,10 @@ final class SystemGestureEngineTests: XCTestCase {
             // And so do Notification Center and the two-finger page swipe, met by swipes in from an edge (#58).
             SystemGestureUse(.notificationCenter, .trackpadEdgeSwipe(edge: .right)),
             SystemGestureUse(.pageSwipe, .trackpadEdgeSwipe(edge: .left)),
-            SystemGestureUse(.pageSwipe, .trackpadEdgeSwipe(edge: .right))
+            SystemGestureUse(.pageSwipe, .trackpadEdgeSwipe(edge: .right)),
+            // And so does Rotate, met by two-finger rotations either way (#59).
+            SystemGestureUse(.rotate, .trackpadRotate(fingers: 2, direction: .clockwise)),
+            SystemGestureUse(.rotate, .trackpadRotate(fingers: 2, direction: .counterclockwise))
         ])
         XCTAssertEqual(Set(harness.systemPreferences.reads),
                        [SystemGestureMap.builtInDomain, SystemGestureMap.bluetoothDomain, SystemGestureMap.dockDomain,

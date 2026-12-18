@@ -51,8 +51,14 @@ final class TriggerRecordingTests: XCTestCase {
         for edge in SwipeEdge.allCases {
             expected.insert(.trackpadEdgeSwipe(edge: edge))
         }
+        // Rotations with 2-5 fingers, both ways (#59): fingers turning in place, which no scroll or click is.
+        for n in 2...5 {
+            for direction in RotateDirection.allCases {
+                expected.insert(.trackpadRotate(fingers: n, direction: direction))
+            }
+        }
         XCTAssertEqual(recordable, expected)
-        XCTAssertEqual(recordable.count, 4 + 8 + 12 + 2 + 12 + 4)
+        XCTAssertEqual(recordable.count, 4 + 8 + 12 + 2 + 12 + 4 + 8)
         XCTAssertFalse(recordable.contains(.trackpadTap(fingers: 1)), "a click")
         for direction in SwipeDirection.allCases {
             XCTAssertFalse(recordable.contains(.trackpadSwipe(fingers: 2, direction: direction)), "a scroll")
