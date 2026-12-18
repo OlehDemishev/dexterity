@@ -58,7 +58,7 @@ final class EdgeSlideTests: XCTestCase {
             case .fired(let t): return "fired \(t)"
             case .began(let t): return "began \(t)"
             case .changed: return "changed"
-            case .ended(let t): return "ended \(t)"
+            case .ended(let t, _): return "ended \(t)"
             case .waiting(let t, _, _): return "waiting \(t)"
             case .resolved(let t): return "resolved \(t)"
             case .expired(let t): return "expired \(t)"
@@ -77,7 +77,7 @@ final class EdgeSlideTests: XCTestCase {
         let a = arbiter(edges)
         let list = events(a, path(line((0.02, 0.2), (0.02, 0.8), count: 31)))
         XCTAssertEqual(list.first, .began(left))
-        XCTAssertEqual(list.last, .ended(left))
+        XCTAssertEqual(list.last, .ended(left, reason: .lifted))
         XCTAssertEqual(list.filter { $0 == .began(left) }.count, 1)
         let p = progresses(list)
         XCTAssertFalse(p.isEmpty)
@@ -90,7 +90,7 @@ final class EdgeSlideTests: XCTestCase {
         let list = events(a, path(line((0.985, 0.8), (0.985, 0.3), count: 26)))
         XCTAssertEqual(list.first, .began(right))
         XCTAssertLessThan(progresses(list).last!, -0.5)
-        XCTAssertEqual(list.last, .ended(right))
+        XCTAssertEqual(list.last, .ended(right, reason: .lifted))
     }
 
     func testTurningRoundFollowsBothDirections() {
@@ -148,9 +148,9 @@ final class EdgeSlideTests: XCTestCase {
         frames.append(TouchFrame(timestamp: 0.4, touches: []))
         let list = events(a, frames)
         XCTAssertEqual(list.first, .began(left))
-        XCTAssertEqual(list.last, .ended(left))
+        XCTAssertEqual(list.last, .ended(left, reason: .interrupted))
         XCTAssertEqual(list.filter { if case .ended = $0 { return true } else { return false } }.count, 1)
-        let afterEnd = list.drop { $0 != .ended(left) }.dropFirst()
+        let afterEnd = list.drop { $0 != .ended(left, reason: .interrupted) }.dropFirst()
         XCTAssertTrue(afterEnd.isEmpty, "nothing after the second finger, not even at the lift")
     }
 
@@ -255,12 +255,12 @@ final class EdgeSlideTests: XCTestCase {
         let a = arbiter(edges)
         _ = events(a, path(line((0.02, 0.2), (0.02, 0.5), count: 16), lift: false))
         XCTAssertTrue(a.isContinuing)
-        XCTAssertEqual(a.reset(), [.ended(left)])
+        XCTAssertEqual(a.reset(), [.ended(left, reason: .interrupted)])
         XCTAssertEqual(a.reset(), [])
 
         let b = arbiter(edges)
         _ = events(b, path(line((0.02, 0.2), (0.02, 0.5), count: 16), lift: false))
-        XCTAssertEqual(b.configure(activeTriggers: edges, settings: settings), [.ended(left)])
+        XCTAssertEqual(b.configure(activeTriggers: edges, settings: settings), [.ended(left, reason: .interrupted)])
         // Silent until the lift (rule 4), and the lift reports nothing more.
         XCTAssertEqual(events(b, [frame(0.3, [(0.02, 0.6)]), TouchFrame(timestamp: 0.31, touches: [])]), [])
     }
@@ -272,8 +272,8 @@ final class EdgeSlideTests: XCTestCase {
         frames.append(frame(5.01, [(0.02, 0.7)]))
         frames.append(TouchFrame(timestamp: 5.02, touches: []))
         let list = events(a, frames)
-        XCTAssertEqual(list.filter { $0 == .ended(left) }.count, 1)
-        XCTAssertEqual(list.last, .ended(left))
+        XCTAssertEqual(list.filter { $0 == .ended(left, reason: .interrupted) }.count, 1)
+        XCTAssertEqual(list.last, .ended(left, reason: .interrupted))
     }
 
     func testAGoneDeviceEndsItsSlideOnly() {
@@ -290,7 +290,7 @@ final class EdgeSlideTests: XCTestCase {
         XCTAssertEqual(list.first, .began(left))
         let ended = sessions.setDevices([other])
         XCTAssertEqual(ended.map(\.device), [magicTrackpad.id])
-        XCTAssertEqual(ended.map(\.event), [.ended(left)])
+        XCTAssertEqual(ended.map(\.event), [.ended(left, reason: .interrupted)])
         XCTAssertTrue(sessions.setDevices([]).isEmpty, "the other device had nothing under way")
     }
 
@@ -438,9 +438,11 @@ final class EdgeRuleTests: XCTestCase {
     func testCatalogsOfferEdgesAndLevels() {
         let entries = TriggerCatalog.entries.filter { $0.group == .edge }
         XCTAssertEqual(entries.map(\.trigger), [.trackpadEdgeSlide(edge: .left), .trackpadEdgeSlide(edge: .right)])
-        XCTAssertEqual(Set(TriggerCatalog.search("volume").map(\.trigger)), Set(entries.map(\.trigger)))
+        // The slides with 3-5 fingers (#84) change the same levels: a search for them finds those too.
+        let everyLevelTrigger = Set(entries.map(\.trigger)).union(TriggerCatalog.slideTriggers)
+        XCTAssertEqual(Set(TriggerCatalog.search("volume").map(\.trigger)), everyLevelTrigger)
         XCTAssertEqual(Set(Loc.$override.withValue("de") { TriggerCatalog.search("Lautstärke") }.map(\.trigger)),
-                       Set(entries.map(\.trigger)))
+                       everyLevelTrigger)
         XCTAssertTrue(ActionCatalog.search("brightness").contains(.adjustLevel))
         XCTAssertEqual(ActionKind.adjustLevel.parameter, .level)
         XCTAssertFalse(ActionKind.adjustLevel.executesCode)

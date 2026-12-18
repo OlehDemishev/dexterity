@@ -64,6 +64,20 @@ public enum TipTapSide: String, Codable, CaseIterable, Sendable {
     case left, right
 }
 
+/// The axis a slide with 3-5 fingers follows (#84, ADR-0044). A slide goes both ways along it: up and right are more.
+public enum SlideAxis: String, Codable, CaseIterable, Sendable {
+    case vertical, horizontal
+
+    /// The two straight swipe directions along the axis: the swipes a slide on it takes over, and the directions
+    /// macOS's swipes of the same fingers use.
+    public var directions: [SwipeDirection] {
+        switch self {
+        case .vertical: return [.up, .down]
+        case .horizontal: return [.left, .right]
+        }
+    }
+}
+
 /// An edge of the trackpad that a finger can slide along (#65, ADR-0036). Top and bottom may follow.
 public enum TrackpadEdge: String, Codable, CaseIterable, Sendable {
     case left, right
@@ -114,6 +128,11 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// other apps), {"trackpadTipTap":{"resting":1,"side":"right"}}. Fires when the tapping finger lifts, while
     /// the resting ones stay down. Never on a Magic Mouse.
     case trackpadTipTap(resting: Int, side: TipTapSide)
+    /// 3-5 fingers slide along an axis and a level follows their centre (#84, ADR-0044),
+    /// {"trackpadSlide":{"fingers":3,"axis":"vertical"}}. Continuous like the edge slide: it begins where the swipe
+    /// of that count would be recognized (`SlideRecognizer`), and goes both ways along the axis; up and right are
+    /// more. Never on a Magic Mouse. Two fingers never slide: they scroll.
+    case trackpadSlide(fingers: Int, axis: SlideAxis)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -164,6 +183,11 @@ public enum Trigger: Codable, Hashable, Sendable {
             }
         case .trackpadHold(let fingers):
             return Loc.format("%lld-finger hold", fingers, comment: "Trigger: this many fingers land on the trackpad together and stay there, still, for a moment (they are not pressed down, no click). A noun phrase, like “4-finger tap”: it also stands first in the rule sentence.")
+        case .trackpadSlide(let fingers, let axis):
+            switch axis {
+            case .vertical: return Loc.format("%lld-finger slide up and down", fingers, comment: "Trigger: this many fingers slide up and down on the trackpad and something (the volume, the brightness) follows them while they move. A noun phrase: it also stands first in the rule sentence.")
+            case .horizontal: return Loc.format("%lld-finger slide left and right", fingers, comment: "Trigger: this many fingers slide left and right on the trackpad and something (the volume, the brightness) follows them while they move. A noun phrase: it also stands first in the rule sentence.")
+            }
         case .trackpadTipTap(let resting, let side):
             switch side {
             case .left: return Loc.format("Tap to the left of %lld resting fingers", resting, comment: "Trigger: one or more fingers rest on the trackpad and one other finger taps once, to their left. The number is how many fingers rest. A noun phrase: it also stands first in the rule sentence. Other apps call it “tip-tap”; describe it plainly instead.")
@@ -174,6 +198,15 @@ public enum Trigger: Codable, Hashable, Sendable {
 
     /// The trigger goes on while the finger moves and its rule follows it (ADR-0036), instead of firing once.
     public var isContinuous: Bool {
+        switch self {
+        case .trackpadEdgeSlide, .trackpadSlide: return true
+        default: return false
+        }
+    }
+
+    /// The pointer is held while this trigger's gesture goes on (ADR-0044): only the edge slide, the one continuous
+    /// gesture made with one finger. Three to five fingers do not move the pointer.
+    public var holdsPointer: Bool {
         if case .trackpadEdgeSlide = self { return true }
         return false
     }
@@ -183,7 +216,7 @@ public enum Trigger: Codable, Hashable, Sendable {
         switch self {
         case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
              .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate, .trackpadHold,
-             .trackpadTipTap: return "trackpad"
+             .trackpadTipTap, .trackpadSlide: return "trackpad"
         case .keyboardShortcut: return "keyboard"
         }
     }

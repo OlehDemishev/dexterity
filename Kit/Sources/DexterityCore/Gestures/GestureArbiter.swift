@@ -81,6 +81,12 @@ import Foundation
 ///    under way, so nothing of it fires after the condition ends. A hold of N fingers and a tap beside N resting
 ///    fingers are never both: the tapping finger landing ends the hold (a finger landed); a hold that fired
 ///    first decided the touch.
+/// 13. Slides with 3-5 fingers (#84, ADR-0044) are armed per finger count and axis like every trigger, never on a
+///    Magic Mouse. Their recognizer measures exactly as the swipe of that count does (`SwipeMeasure`) and has
+///    priority 19, so on the frame where both would be recognized the slide is asked first (rule 7). Refused, it
+///    fails and the swipe, recognized on that same frame, fires as it would without the slide. Every `ended` says
+///    why: `.lifted` when the recognizer's finger count went down (or the last finger left), `.interrupted` for
+///    everything else (a finger landed, a reset, a reconfiguration, a device gone, time going backwards).
 /// Rules 5, 6, 9 and 12 live here, so live input, trigger recording and replayed recordings behave the same.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
@@ -142,6 +148,8 @@ public final class GestureArbiter {
 
     /// Whether this session's device can have edge slides and swipes in from an edge: not a Magic Mouse (#63).
     private var armsEdges: Bool { device?.kind != .magicMouse }
+    /// Whether this session's device can have slides with 3-5 fingers: not a Magic Mouse (#84, #63).
+    private var armsSlides: Bool { device?.kind != .magicMouse }
     /// Whether this session's device can have 1- and 2-finger taps: not a Magic Mouse (#63).
     private var armsSmallTaps: Bool { device?.kind != .magicMouse }
     /// Whether this session's device can have rotations: not a Magic Mouse, whose surface is under the fingers
@@ -161,6 +169,7 @@ public final class GestureArbiter {
         var pinches: [Int: Set<PinchDirection>] = [:]
         var edges: Set<TrackpadEdge> = []
         var edgeSwipes: Set<SwipeEdge> = []
+        var slides: [Int: Set<SlideAxis>] = [:]
         var rotations: [Int: Set<RotateDirection>] = [:]
         var holds: Set<Int> = []
         var tipTaps: [Int: Set<TipTapSide>] = [:]
@@ -183,6 +192,10 @@ public final class GestureArbiter {
                 pinches[fingers, default: []].insert(direction)
             case .trackpadEdgeSlide(let edge):
                 edges.insert(edge)
+            case .trackpadSlide(let fingers, let axis):
+                // 3-5 fingers only (two scroll), whatever a file says; never on a Magic Mouse.
+                guard armsSlides, (3...5).contains(fingers) else { continue }
+                slides[fingers, default: []].insert(axis)
             case .trackpadEdgeSwipe(let edge):
                 edgeSwipes.insert(edge)
             case .trackpadRotate(let fingers, let direction):
@@ -216,6 +229,13 @@ public final class GestureArbiter {
         }
         built += swipes.keys.sorted().map {
             SwipeRecognizer(fingers: $0, directions: swipes[$0] ?? [], settings: settings, device: device)
+        }
+        for fingers in slides.keys.sorted() {
+            let diagonal = swipes[fingers]?.contains(where: \.isDiagonal) ?? false
+            for axis in SlideAxis.allCases where slides[fingers]?.contains(axis) == true {
+                built.append(SlideRecognizer(fingers: fingers, axis: axis, diagonalArmed: diagonal, device: device,
+                                             settings: settings))
+            }
         }
         built += pinches.keys.sorted().map { PinchRecognizer(fingers: $0, directions: pinches[$0] ?? [], settings: settings) }
         built += rotations.keys.sorted().map {
@@ -277,11 +297,12 @@ public final class GestureArbiter {
         for case let tipTap as TipTapRecognizer in recognizers { tipTap.clicked() }
     }
 
-    private func endContinuing() -> [GestureEvent] {
+    /// Ends the gesture under way: `reason` for the lift; `.interrupted` for every other way out.
+    private func endContinuing(_ reason: GestureEndReason = .interrupted) -> [GestureEvent] {
         guard let active = continuing else { return [] }
         continuing = nil
         active.recognizer.refuse()
-        return [.ended(active.trigger)]
+        return [.ended(active.trigger, reason: reason)]
     }
 
     /// Feed one frame. Returns the triggers that fired on this frame (zero, one, or a waiting tap and what
@@ -303,7 +324,7 @@ public final class GestureArbiter {
         if frame.touches.isEmpty {
             guard sessionActive else { return [] }
             sessionActive = false
-            if continuing != nil { return endContinuing() }
+            if continuing != nil { return endContinuing(.lifted) }
             if sessionDecided || frame.timestamp < lastTimestamp { return resolveContested() }
             for recognizer in recognizers where recognizer.state == .possible {
                 recognizer.end(at: frame.timestamp)
@@ -339,7 +360,7 @@ public final class GestureArbiter {
         lastTimestamp = frame.timestamp
         if let active = continuing {
             active.recognizer.update(with: frame)
-            guard case .began = active.recognizer.state else { return endContinuing() }
+            guard case .began = active.recognizer.state else { return endContinuing(active.recognizer.endReason) }
             return [.changed(active.trigger, progress: active.recognizer.progress)]
         }
         guard !sessionDecided else { return events + resolveContested() }
@@ -541,8 +562,8 @@ public enum GestureEvent: Equatable, Sendable {
     case began(Trigger)
     /// A frame of a continuous gesture: its travel since the start (`ContinuousGestureRecognizer.progress`).
     case changed(Trigger, progress: Double)
-    /// The continuous gesture is over. Exactly once after every `began`.
-    case ended(Trigger)
+    /// The continuous gesture is over, and how (ADR-0044). Exactly once after every `began`.
+    case ended(Trigger, reason: GestureEndReason)
     /// A tap waits for a second one (GestureArbiter rule 9, ADR-0039): call `expireWaitingTap(token:)` after
     /// `after` seconds. Nothing has fired yet.
     case waiting(Trigger, token: Int, after: Double)

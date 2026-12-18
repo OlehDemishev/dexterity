@@ -47,6 +47,24 @@ public protocol ContinuousGestureRecognizer: GestureRecognizer {
     /// The arbiter's `shouldBegin` said no (no rule applies, another slide runs): fail for this session,
     /// so the touch goes on as if this recognizer had not been armed.
     func refuse()
+    /// Why it is over, read once its state is no longer `began` (ADR-0044): `.lifted` when the fingers' count went
+    /// down, `.interrupted` for anything else. The default is `.interrupted`: a one-finger gesture that is over
+    /// without a lift was joined by another finger.
+    var endReason: GestureEndReason { get }
+}
+
+public extension ContinuousGestureRecognizer {
+    var endReason: GestureEndReason { .interrupted }
+}
+
+/// How a continuous gesture ended (ADR-0044). A level ignores it (it was applied as it went); a gesture that
+/// picks something (switching windows, later) picks on `.lifted` and cancels on `.interrupted`.
+public enum GestureEndReason: Equatable, Sendable {
+    /// The fingers' count went down: the normal end. Fingers rarely leave together, so the first lift ends it.
+    case lifted
+    /// A finger landed, a device is gone, a reset, a reconfiguration, time going backwards, or the engine ended it
+    /// (pause, a reload, sleep, quit, the watchdog).
+    case interrupted
 }
 
 /// Shared bookkeeping: how many fingers at most, and movement measured while that many were down.
@@ -291,6 +309,44 @@ public final class TapRecognizer: GestureRecognizer {
     }
 }
 
+/// How far and which way N fingers have swiped: the one measurement of a swipe (`SwipeRecognizer`) and of a slide
+/// (`SlideRecognizer`, #84, ADR-0044), so the slide begins on exactly the frame its swipe would be recognized.
+enum SwipeMeasure {
+    enum Result: Equatable {
+        /// Not decided yet: fewer fingers than the count, or not moved far enough.
+        case waiting
+        case tooManyFingers(touched: Int)
+        /// The fingers moved apart or together while moving: a pinch, not a swipe.
+        case spreadChanged
+        /// Between a straight and a diagonal direction (only where a diagonal of the count is armed).
+        case between(offStraight: Double)
+        case direction(SwipeDirection)
+    }
+
+    /// Measures the session as `tracker` has it after `frame`. With `diagonalArmed` the circle is split into
+    /// eight (`SwipeSettings.sector`), otherwise into four by the larger of the normalized x and y movement, as
+    /// before #58. Allocation-free.
+    static func measure(_ tracker: SessionTracker, fingers: Int, frame: TouchFrame, settings: GestureSettings,
+                        device: TouchDevice?, diagonalArmed: Bool) -> Result {
+        if tracker.maxFingers > fingers { return .tooManyFingers(touched: tracker.maxFingers) }
+        guard tracker.maxFingers == fingers, frame.touches.count == fingers else { return .waiting }
+        let d = tracker.displacement(invertY: settings.invertY)
+        guard d.distance >= settings.swipeMinDistance else { return .waiting }
+        // A pinch also moves the centroid a little; a real swipe keeps the fingers' spread.
+        if abs(tracker.spreadRatio - 1) >= settings.pinchMinRatioChange { return .spreadChanged }
+        if diagonalArmed {
+            let scale = device?.millimetreScale ?? (x: 1, y: 1)
+            switch settings.swipes.sector(dx: d.dx * scale.x, dy: d.dy * scale.y) {
+            case .direction(let found): return .direction(found)
+            case .between(let off): return .between(offStraight: off)
+            }
+        }
+        // As before #58: four sectors, nothing else changed.
+        if abs(d.dx) > abs(d.dy) { return .direction(d.dx > 0 ? .right : .left) }
+        return .direction(d.dy > 0 ? .up : .down)
+    }
+}
+
 /// N-finger swipe: fires during the gesture, as soon as the distance threshold is crossed.
 /// Only recognizes directions that have rules; a swipe in another direction fails, so it does not
 /// steal the session from other recognizers.
@@ -330,39 +386,23 @@ public final class SwipeRecognizer: GestureRecognizer {
     public func update(with frame: TouchFrame) {
         guard state == .possible else { return }
         tracker.update(with: frame)
-        if tracker.maxFingers > fingers {
-            fail(.tooManyFingers(touched: tracker.maxFingers))
+        switch SwipeMeasure.measure(tracker, fingers: fingers, frame: frame, settings: settings, device: device,
+                                    diagonalArmed: directions.contains(where: \.isDiagonal)) {
+        case .waiting:
             return
-        }
-        guard tracker.maxFingers == fingers, frame.touches.count == fingers else { return }
-        let d = tracker.displacement(invertY: settings.invertY)
-        guard d.distance >= settings.swipeMinDistance else { return }
-        // A pinch also moves the centroid a little; a real swipe keeps the fingers' spread.
-        if abs(tracker.spreadRatio - 1) >= settings.pinchMinRatioChange {
+        case .tooManyFingers(let touched):
+            fail(.tooManyFingers(touched: touched))
+        case .spreadChanged:
             fail(.swipeSpreadChanged)
-            return
-        }
-        let direction: SwipeDirection
-        if directions.contains(where: \.isDiagonal) {
-            let scale = device?.millimetreScale ?? (x: 1, y: 1)
-            switch settings.swipes.sector(dx: d.dx * scale.x, dy: d.dy * scale.y) {
-            case .direction(let found):
-                direction = found
-            case .between(let off):
-                fail(.swipeBetweenDirections(offStraight: off, straightMax: settings.swipes.straightMaxAngle,
-                                             diagonalMin: settings.swipes.diagonalMinAngle))
-                return
+        case .between(let off):
+            fail(.swipeBetweenDirections(offStraight: off, straightMax: settings.swipes.straightMaxAngle,
+                                         diagonalMin: settings.swipes.diagonalMinAngle))
+        case .direction(let direction):
+            if directions.contains(direction) {
+                state = .recognized(.trackpadSwipe(fingers: fingers, direction: direction))
+            } else {
+                fail(.otherDirection)
             }
-        } else if abs(d.dx) > abs(d.dy) {
-            // As before #58: four sectors, nothing else changed.
-            direction = d.dx > 0 ? .right : .left
-        } else {
-            direction = d.dy > 0 ? .up : .down
-        }
-        if directions.contains(direction) {
-            state = .recognized(.trackpadSwipe(fingers: fingers, direction: direction))
-        } else {
-            fail(.otherDirection)
         }
     }
 

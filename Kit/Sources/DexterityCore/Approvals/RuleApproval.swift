@@ -157,6 +157,8 @@ private struct CanonicalWriter {
             atom("trackpadHold"); number(fingers)
         case .trackpadTipTap(let resting, let side):
             atom("trackpadTipTap"); number(resting); atom(side.rawValue)
+        case .trackpadSlide(let fingers, let axis):
+            atom("trackpadSlide"); number(fingers); atom(axis.rawValue)
         }
     }
 
