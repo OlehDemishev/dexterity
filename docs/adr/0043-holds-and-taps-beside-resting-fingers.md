@@ -1,6 +1,6 @@
 # 0043. Holds, and taps beside resting fingers
 
-Status: Proposed, 2026-12-18 (#57)
+Status: Accepted, 2026-12-18 (#57; approved by Oleh)
 
 ## Context
 
