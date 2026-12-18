@@ -65,7 +65,8 @@ final class SwitchWindowsTests: XCTestCase {
         XCTAssertEqual(ActionKind.switchWindows.parameter, .windowPick)
         XCTAssertEqual(ActionKind.switchWindows.makeDefault(), switching)
         XCTAssertTrue(ActionKind.allCases.contains(.switchWindows))
-        for trigger in [Trigger.trackpadEdgeSlide(edge: .left), slide(3, .vertical), .trackpadTurn(fingers: 3)] {
+        for trigger in [Trigger.trackpadEdgeSlide(edge: .left), slide(3, .vertical), .trackpadTurn(fingers: 3),
+                        .trackpadSpread(fingers: 4)] {
             let rule = Rule(name: "w", trigger: trigger, actions: [switching])
             XCTAssertTrue(rule.isWellFormed, "\(trigger)")
             XCTAssertEqual(rule.followedTarget, .windows(style: .windows, pick: .lift))
@@ -89,6 +90,7 @@ final class SwitchWindowsTests: XCTestCase {
         XCTAssertEqual(slide(3, .vertical).followAxis, .vertical)
         XCTAssertEqual(Trigger.trackpadEdgeSlide(edge: .right).followAxis, .vertical)
         XCTAssertEqual(Trigger.trackpadTurn(fingers: 3).followAxis, .horizontal, "a turn: horizontally")
+        XCTAssertEqual(Trigger.trackpadSpread(fingers: 3).followAxis, .horizontal, "a spread: horizontally")
     }
 
     // MARK: - Approvals and fingerprints

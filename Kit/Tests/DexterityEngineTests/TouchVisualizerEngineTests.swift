@@ -437,6 +437,38 @@ final class TrackpadModuleVisualizerTests: XCTestCase {
         XCTAssertEqual(feed.updates.value.last?.latest?.verdict, .handled(slide, .ran(rule: "Volume")))
     }
 
+    /// A spread with 3 fingers (#91): the window gets how far it spread, apart positive, and how it ended.
+    func testASpreadShowsItsProgressAndHowItEnded() {
+        let spread = Trigger.trackpadSpread(fingers: 3)
+        module.rulesDidChange(RuleIndex(rules: [
+            Rule(name: "Volume", trigger: spread, actions: [.adjustLevel(level: .volume)])
+        ], excludedApps: []), settings: AppSettings())
+        let feed = CollectingFeed()
+        module.setTouchObserver(feed)
+        settle()
+        seen.set([])
+        func hand(_ i: Int) -> [TouchPoint] {
+            (0..<3).map { finger in
+                let angle = Double(finger) * 120 * Double.pi / 180
+                let radius = 0.05 + Double(i) * 0.004
+                return TouchPoint(id: finger, x: 0.5 + radius * cos(angle), y: 0.5 + radius * sin(angle))
+            }
+        }
+        for i in 0..<25 { send(hand(i), at: Double(i) * 0.015) }
+        send(Array(hand(24).prefix(2)), at: 0.5)
+        send([], at: 0.52)
+        settle()
+        XCTAssertEqual(seen.value, [.begin(spread), .ended])
+        let readouts = feed.updates.value.compactMap(\.slide)
+        XCTAssertEqual(readouts.first?.trigger, spread)
+        let progresses = readouts.filter { $0.ended == nil }.map(\.progress)
+        XCTAssertEqual(progresses, progresses.sorted(), "apart is more")
+        XCTAssertGreaterThan(progresses.last ?? 0, 0.1)
+        XCTAssertEqual(readouts.last?.ended, .lifted)
+        XCTAssertEqual(readouts.last?.progress, progresses.last)
+        XCTAssertEqual(feed.updates.value.last?.latest?.verdict, .handled(spread, .ran(rule: "Volume")))
+    }
+
     /// A turn with 3 fingers (#86): the window gets how far it turned, clockwise positive, and how it ended.
     func testATurnShowsItsProgressAndHowItEnded() {
         let turn = Trigger.trackpadTurn(fingers: 3)

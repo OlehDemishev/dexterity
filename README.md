@@ -41,6 +41,14 @@ everywhere except some apps.
   "3-finger turn" from the list (in the Rotate section; "Adjust volume" is filled in). The pointer is not held. A
   turn and a rotation rule of the same fingers in the same apps: the turn wins, and both rules warn about it.
   With two fingers macOS also rotates photos and maps in apps that support it (the rule editor warns).
+- Spreads with 2–5 fingers: the fingers move apart or together and the volume or the display brightness
+  follows them while they go on, apart is more; a doubling of the distance changes a level from 0 to 100 %. It
+  begins where a pinch of those fingers would be recognized (so scrolling, swiping and rotating never start one),
+  then only the fingers' distance counts; lifting a finger or putting another one down ends it. Pick
+  "3-finger spread" from the list (in the Pinch section; "Adjust volume" is filled in). The pointer is not held.
+  A spread and a pinch rule of the same fingers in the same apps: the spread wins, and both rules warn about it.
+  macOS also zooms with two fingers, and with four or five opens Apps or shows the desktop (the rule editor
+  warns; switch those off in System Settings → Trackpad to use them).
 - Holds with 2–5 fingers: the fingers land together and stay still for 0.6 s; the rule runs while they are
   still down. It also runs when you just rest your hand on the trackpad with that many fingers (the rule
   editor says so). Holds are picked from the list, not recorded.
@@ -55,7 +63,7 @@ everywhere except some apps.
   apps) act at the same time unless you turn them off in System Settings → Trackpad; the rule editor says so.
   In an app where the rule does not apply, the same fingers fire the plain swipe rule, if you have one. A slide
   and a swipe of the same fingers and axis in the same apps: the slide wins, and both rules warn about it.
-- Switch windows: pick "Switch windows" under any gesture that follows the fingers (a slide, a turn, an edge
+- Switch windows: pick "Switch windows" under any gesture that follows the fingers (a slide, a turn, a spread, an edge
   slide). While the fingers move, a panel lists the open windows of the current Space, front to back; the
   selection moves one window per eighth of the range, and lifting brings the selected window to the front.
   The rule chooses how it ends: lifting picks at once, or only when the fingers rested for 0.3 s (otherwise

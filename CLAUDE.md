@@ -76,9 +76,11 @@ Kit/                        Swift package
                             EdgeSlide: settings in mm + the one continuous recognizer (began/changed/ended,
                             asked once at the start, ADR-0036); Slide: the 3-5 finger slide (ADR-0044),
                             SlideRecognizer priority 19 on SwipeRecognizer's own measurement (`SwipeMeasure`),
-                            ContinuousSettings (60 mm, 120° = the full ranges), Turn: the 2-5 finger turn (ADR-0044, #86),
-                            TurnRecognizer priority 11 on `RotateMeasure`, the one measurement RotateRecognizer
-                            uses too (Rotate.swift), `GestureEvent.ended` says
+                            ContinuousSettings (60 mm, 120°, a doubling = the full ranges), Turn: the 2-5 finger turn
+                            (ADR-0044, #86), TurnRecognizer priority 11 on `RotateMeasure`, the one measurement
+                            RotateRecognizer uses too (Rotate.swift); Spread: the 2-5 finger spread (#91),
+                            SpreadRecognizer priority 9 on `PinchMeasure`, the one measurement PinchRecognizer
+                            uses too (Recognizers.swift); arbiter rule 14; `GestureEvent.ended` says
                             `.lifted` or `.interrupted`; arbiter rule 13; Taps: thresholds of 1-2 finger taps, double
                             taps and border zones; arbiter rule 9: a tap waits for a second one only while a
                             double-tap rule needs it (`.waiting` / `.resolved`, ADR-0039); every recognizer keeps a GestureMiss
@@ -160,7 +162,9 @@ Edge slides (ADR-0036): the arbiter asks `beginContinuous` once at the start →
 Slides with 3-5 fingers (ADR-0044) take the same way: `SlideRecognizer` begins on the frame its swipe would have
 fired and asks once; refused (another app, paused, unapproved), the swipe fires on that same frame. They hold
 no pointer (`Trigger.holdsPointer` is true only for the edge slide). Turns with 2-5 fingers (#86) the same, begun by
-`TurnRecognizer` on the frame the rotation would fire, with the rotation as the fallback when refused.
+`TurnRecognizer` on the frame the rotation would fire, with the rotation as the fallback when refused. Spreads with 2-5
+fingers (#91) the same, begun by `SpreadRecognizer` on the frame the pinch would fire (`switchWindows` on a spread lies
+along the width, `Trigger.followAxis`).
 Switch windows (#88): `Slider.begin(target: .windows)` → list built on `listQueue` (never main, never the input
 thread) → `WindowSwitchPanelState` published (newest only) → `Engine.onWindowSwitch` → `App/Sources/WindowSwitcher.swift`
 (non-activating panel, draws only). A lift decides under the lock, main commits if it is still the newest slide and
@@ -271,6 +275,14 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   `TurnTests` replay every real rotation. After a turn began it adds only the angle (centre travel and spread are
   ignored; a frame closer to the centre than the minimum radius adds nothing). Direction: counterclockwise is a positive
   angle with y up after `invertY`; never flip it anywhere else.
+- Spreads (#91, ADR-0044): `PinchMeasure` is the one decision of a pinch (more fingers fail it, the centre's travel of
+  `swipeMinDistance` fails it, then the normalized spread at `pinchMinRatioChange` either way): `PinchRecognizer` and
+  `SpreadRecognizer` both call it, so a change to it changes both. After the start the spread is measured in mm (the
+  normalized one stretches with the trackpad's shape, so fingers that only turn would change it); a frame under 1 mm
+  or not a number adds nothing, and the ids of the fingers at the start end it when one is replaced. Only 2-finger
+  pinches are recorded: `SpreadTests` replays them, and names three real 2-finger rotations that draw the fingers
+  together by 35 % late, after the rotation fired: with a spread armed and no rotation, they begin it where a pinch
+  would fire (ADR-0042 says real rotations do that); never tune it away, arm the rotation or the turn beside it.
 - Holds (ADR-0043) fire from a timer while the fingers rest (`holdTimers` in `TrackpadModule`, one per device,
   input thread), never at the lift. The timer is dropped, never fired, wherever a waiting tap is: `cancelWaits`
   takes both maps, and `dropWaitingTaps` (Pause, sleep) also calls `interruptRests`, so a later frame of that
