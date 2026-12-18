@@ -33,7 +33,9 @@ final class SystemGestureMapTests: XCTestCase {
                 SystemGestureUse(.showDesktop, .trackpadPinch(fingers: 4, direction: .outward)),
                 SystemGestureUse(.showDesktop, .trackpadPinch(fingers: 5, direction: .outward)),
                 SystemGestureUse(.zoom, .trackpadPinch(fingers: 2, direction: .inward)),
-                SystemGestureUse(.zoom, .trackpadPinch(fingers: 2, direction: .outward))
+                SystemGestureUse(.zoom, .trackpadPinch(fingers: 2, direction: .outward)),
+                // Smart zoom is on on a new Mac (#55).
+                SystemGestureUse(.smartZoom, .trackpadDoubleTap(fingers: 2))
             ])
         // App Exposé, Look up by tap, three-finger drag and tap to click are off on a new Mac.
         XCTAssertEqual(uses(), expected)
@@ -100,9 +102,41 @@ final class SystemGestureMapTests: XCTestCase {
 
     func testSecondaryClickTapNeedsTapToClick() {
         XCTAssertEqual(uses(builtIn: trackpad(["TrackpadRightClick": .number(1)])), [])
+        // Tap to click also makes the one-finger tap and double tap a click (#55): tested on their own below.
+        let tapToClick: Set<SystemGestureUse> = [SystemGestureUse(.tapToClick, .trackpadTap(fingers: 1)),
+                                                 SystemGestureUse(.tapToClick, .trackpadDoubleTap(fingers: 1))]
         XCTAssertEqual(uses(builtIn: trackpad(["TrackpadRightClick": .number(1), "Clicking": .number(1)])),
-                       [SystemGestureUse(.secondaryClick, .trackpadTap(fingers: 2))])
-        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadRightClick": .number(0), "Clicking": .number(1)])), [])
+                       tapToClick.union([SystemGestureUse(.secondaryClick, .trackpadTap(fingers: 2))]))
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadRightClick": .number(0), "Clicking": .number(1)])), tapToClick)
+    }
+
+    // MARK: - Taps (#55)
+
+    func testTapToClickTakesTheOneFingerTapAndDoubleTap() {
+        XCTAssertEqual(uses(builtIn: trackpad(["Clicking": .number(1)])), [
+            SystemGestureUse(.tapToClick, .trackpadTap(fingers: 1)),
+            SystemGestureUse(.tapToClick, .trackpadDoubleTap(fingers: 1))
+        ])
+        XCTAssertEqual(uses(builtIn: trackpad(["Clicking": .number(0)])), [], "tap to click off: a tap is no click")
+    }
+
+    func testSmartZoomTakesTheTwoFingerDoubleTap() {
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadTwoFingerDoubleTapGesture": .number(1)])),
+                       [SystemGestureUse(.smartZoom, .trackpadDoubleTap(fingers: 2))])
+        XCTAssertEqual(uses(builtIn: trackpad(["TrackpadTwoFingerDoubleTapGesture": .other])), [], "an unknown value is off")
+    }
+
+    func testSystemTapsMatchInEveryZone() {
+        let list = SystemGestureMap.uses(TrackpadPreferences(builtIn: trackpad([
+            "Clicking": .number(1), "TrackpadRightClick": .number(1), "TrackpadTwoFingerDoubleTapGesture": .number(1),
+            "TrackpadThreeFingerTapGesture": .number(2)
+        ])))
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadTap(fingers: 1, zone: .topLeftCorner), in: list), [.tapToClick])
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadDoubleTap(fingers: 1, zone: .leftEdge), in: list), [.tapToClick])
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadTap(fingers: 2, zone: .upper), in: list), [.secondaryClick])
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadDoubleTap(fingers: 2, zone: .bottomEdge), in: list), [.smartZoom])
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadTap(fingers: 3, zone: .bottomRight), in: list), [.lookUp])
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadDoubleTap(fingers: 3), in: list), [])
     }
 
     func testThreeFingerDragTakesEveryThreeFingerSwipe() {

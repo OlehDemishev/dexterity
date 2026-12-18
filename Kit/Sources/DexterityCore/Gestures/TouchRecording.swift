@@ -64,7 +64,8 @@ public struct TouchRecording: Equatable, Sendable {
     }
 
     /// Replays the frames through touch sessions armed for `activeTriggers`, one per device as live
-    /// input has them (#53); returns everything that fired.
+    /// input has them (#53); returns everything that fired. A tap still waiting for a second one at the end
+    /// fires as the trackpad module's timer would make it (GestureArbiter rule 9).
     public func replay(activeTriggers: Set<Trigger>, settings: GestureSettings) -> [Trigger] {
         let sessions = TouchSessions(settings: settings)
         sessions.configure(activeTriggers: activeTriggers, settings: settings)
@@ -83,6 +84,7 @@ public struct TouchRecording: Equatable, Sendable {
         for frame in open {
             fired += sessions.process(TouchFrame(timestamp: frame.timestamp + 0.01, touches: [], device: frame.device))
         }
+        fired += sessions.expireWaitingTaps().compactMap(\.event.firedTrigger)
         return fired
     }
 }

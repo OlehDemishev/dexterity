@@ -53,6 +53,8 @@ public final class Engine {
     private var systemAsleep = false
     private var screensAsleep = false
     private var sessionInactive = false
+    /// Any of the three above, for the input thread: no tap waits for a second one meanwhile (#55).
+    private let asleep = Atomic<Bool>(false)
     /// The trackpad module holds the feed now.
     private(set) var touchVisualizerActive = false
     /// Why the last gesture only the check recognized has no rule, by session: worked out once.
@@ -152,11 +154,16 @@ public final class Engine {
                 guard let self else { return }
                 self.slider.endAll()
                 condition.set(self, true)
+                // A tap waiting for a second one never fires after sleep (#55). The flag first: from now on no
+                // tap begins to wait, and the drop, queued after it, takes the one that may just have begun.
+                self.asleep.set(true)
+                self.trackpad?.dropWaitingTaps()
                 self.updateTouchVisualizer()
             })
             sleepObservers.append(center.addObserver(forName: condition.end, object: nil, queue: .main) { [weak self] _ in
                 guard let self else { return }
                 condition.set(self, false)
+                self.asleep.set(self.systemAsleep || self.screensAsleep || self.sessionInactive)
                 self.updateTouchVisualizer()
             })
         }
@@ -343,7 +350,11 @@ public final class Engine {
 
         case .setPaused(let value):
             paused.set(value)
-            if value { slider.endAll() }
+            if value {
+                slider.endAll()
+                // A tap waiting for a second one dies with the pause (#55).
+                trackpad?.dropWaitingTaps()
+            }
             refreshStatus()
             return .ok
 
@@ -603,6 +614,14 @@ public final class Engine {
             self.publish()
         }
         return Fired(accepted: true, outcome: .ran(rule: rule.name))
+    }
+
+    /// Called by the trackpad module on the input thread when a tap would wait for a second one (#55,
+    /// GestureArbiter rule 9): only while nothing holds Dexterity back and a double-tap rule applies in the app
+    /// in front, so a rule limited to one app does not slow single taps in the others. Snapshots only.
+    private func mayWaitForDoubleTap(_ trigger: Trigger) -> Bool {
+        if paused.value || asleep.value { return false }
+        return index.value.match(trigger, frontBundleID: frontApp.bundleID.value) != nil
     }
 
     // MARK: - Touch visualizer (#54, ADR-0037)
@@ -952,6 +971,7 @@ public final class Engine {
                     self?.beginContinuous(trigger, device: device, explain: true) ?? Fired(accepted: false, outcome: .unexplained)
                 }
             ),
+            mayWaitForDoubleTap: { [weak self] trigger in self?.mayWaitForDoubleTap(trigger) ?? false },
             statusChanged: { [weak self] in
                 DispatchQueue.main.async { self?.refreshStatus() }
             }

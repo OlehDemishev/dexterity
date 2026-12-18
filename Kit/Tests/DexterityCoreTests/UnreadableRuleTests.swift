@@ -13,7 +13,7 @@ final class UnreadableRuleTests: XCTestCase {
     }
 
     /// An unknown tap zone, as written by a newer version.
-    private let futureZone = #"{"id": "00000000-0000-0000-0000-0000000000FF", "name": "Future", "trigger": {"trackpadTap": {"fingers": 4, "zone": "leftEdge"}}, "actions": [{"quitFrontApp": {}}], "allowExternalRun": true}"#
+    private let futureZone = #"{"id": "00000000-0000-0000-0000-0000000000FF", "name": "Future", "trigger": {"trackpadTap": {"fingers": 4, "zone": "middle"}}, "actions": [{"quitFrontApp": {}}], "allowExternalRun": true}"#
 
     private func file(_ rules: [String], extra: String = "") -> String {
         #"{"schemaVersion": 1, "profile": "default", \#(extra)"rules": [\#(rules.joined(separator: ", "))]}"#
@@ -83,7 +83,7 @@ final class UnreadableRuleTests: XCTestCase {
     }
 
     func testARuleThatIsNotAnObjectAndARuleWithoutNameAreKept() throws {
-        let noName = #"{"trigger": {"trackpadTap": {"fingers": 4, "zone": "leftEdge"}}, "actions": []}"#
+        let noName = #"{"trigger": {"trackpadTap": {"fingers": 4, "zone": "middle"}}, "actions": []}"#
         let decoded = try decode(file(["42", noName, good(idA, "A")]))
         XCTAssertEqual(decoded.rules.map(\.name), ["A"])
         XCTAssertEqual(decoded.unreadableRules.map(\.summary), [

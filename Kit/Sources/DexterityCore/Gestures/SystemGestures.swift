@@ -32,6 +32,7 @@ import Foundation
 // | TrackpadRightClick                     | 0 off, 1 two-finger secondary click        | 1       |
 // | Clicking                               | 0 off, 1 tap to click                      | 0       |
 // | TrackpadPinch                          | 0 off, 1 zoom in or out                    | 1       |
+// | TrackpadTwoFingerDoubleTapGesture      | 0 off, 1 smart zoom                        | 1       |
 //
 // `com.apple.dock` (none of these keys exist on that Mac, so it uses the defaults; general knowledge):
 //
@@ -42,13 +43,17 @@ import Foundation
 // | showLaunchpadGestureEnabled       | 0 off, 1 on | 1                                           |
 // | showDesktopGestureEnabled         | 0 off, 1 on | 1                                           |
 //
+// Taps (#55): a one-finger tap clicks with tap to click on (`Clicking`), and a one-finger double tap is
+// then a double click; a two-finger tap is a secondary click with tap to click and `TrackpadRightClick` on;
+// a two-finger double tap is smart zoom (`TrackpadTwoFingerDoubleTapGesture`, confirmed; its default of on
+// is general knowledge); a three-finger tap is Look up with `TrackpadThreeFingerTapGesture` = 2.
+//
 // Not mapped, because no trigger of ours can be the same gesture: swipe between pages with two fingers
 // (NSGlobalDomain `AppleEnableSwipeNavigateWithScrolls`, confirmed), Notification Center
-// (`TrackpadTwoFingerFromRightEdgeSwipeGesture`, confirmed: an edge swipe), smart zoom
-// (`TrackpadTwoFingerDoubleTapGesture`, confirmed: a double tap), Look up by force click
+// (`TrackpadTwoFingerFromRightEdgeSwipeGesture`, confirmed: an edge swipe), Look up by force click
 // (`com.apple.trackpad.forceClick`, confirmed), rotate (`TrackpadRotate`), corner secondary click
-// (`TrackpadCornerSecondaryClick`: a one-finger click). We have no 2-finger swipe, edge, double tap,
-// force click, rotation or one-finger trigger.
+// (`TrackpadCornerSecondaryClick`: a one-finger click, not a tap). We have no 2-finger swipe, edge swipe,
+// force click, rotation or click trigger.
 //
 // Rules of the mapping:
 // - A missing key means the macOS default above.
@@ -101,6 +106,8 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
     case threeFingerDrag
     case secondaryClick
     case zoom
+    case tapToClick
+    case smartZoom
 
     /// The name in Trackpad settings.
     public var title: String {
@@ -115,6 +122,8 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
         case .threeFingerDrag: return Loc.string("Three-finger drag", comment: "macOS setting in Accessibility → Pointer Control → Trackpad Options. Use the macOS name.")
         case .secondaryClick: return Loc.string("Secondary click", comment: "macOS trackpad gesture, as named in System Settings → Trackpad. Use the macOS name.")
         case .zoom: return Loc.string("Zoom in or out", comment: "macOS trackpad gesture, as named in System Settings → Trackpad → Scroll & Zoom. Use the macOS name.")
+        case .tapToClick: return Loc.string("Tap to click", comment: "macOS trackpad setting, as named in System Settings → Trackpad → Point & Click. Use the macOS name.")
+        case .smartZoom: return Loc.string("Smart zoom", comment: "macOS trackpad gesture (double-tap with two fingers), as named in System Settings → Trackpad → Scroll & Zoom. Use the macOS name.")
         }
     }
 
@@ -136,6 +145,8 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
         case .threeFingerDrag: return Loc.string("the pointer moves and may drag what is under it", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
         case .secondaryClick: return Loc.string("macOS right-clicks", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
         case .zoom: return Loc.string("the app under the pointer zooms", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .tapToClick: return Loc.string("macOS clicks where the pointer is", comment: "What macOS does on its gesture (tap to click); a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .smartZoom: return Loc.string("the app under the pointer zooms in or back out", comment: "What macOS does on its gesture (smart zoom); a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
         }
     }
 }
@@ -168,8 +179,8 @@ public enum SystemSettingsPane: Hashable, Sendable {
     }
 }
 
-/// A system gesture and one trigger of ours it uses. Taps carry no zone: a system tap covers the whole
-/// trackpad.
+/// A system gesture and one trigger of ours it uses. Taps and double taps carry no zone: a system tap
+/// covers the whole trackpad.
 public struct SystemGestureUse: Codable, Hashable, Sendable {
     public var gesture: SystemGesture
     public var trigger: Trigger
@@ -197,6 +208,7 @@ public enum SystemGestureMap {
         static let rightClick = "TrackpadRightClick"
         static let tapToClick = "Clicking"
         static let pinch = "TrackpadPinch"
+        static let smartZoom = "TrackpadTwoFingerDoubleTapGesture"
 
         static let missionControl = "showMissionControlGestureEnabled"
         static let appExpose = "showAppExposeGestureEnabled"
@@ -208,7 +220,7 @@ public enum SystemGestureMap {
     static let trackpadDefaults: [String: Int] = [
         Key.threeVert: 2, Key.fourVert: 2, Key.threeHoriz: 2, Key.fourHoriz: 2,
         Key.fourPinch: 2, Key.fivePinch: 2, Key.threeTap: 0, Key.threeDrag: 0,
-        Key.rightClick: 1, Key.tapToClick: 0, Key.pinch: 1
+        Key.rightClick: 1, Key.tapToClick: 0, Key.pinch: 1, Key.smartZoom: 1
     ]
     static let dockDefaults: [String: Int] = [
         Key.missionControl: 1, Key.appExpose: 0, Key.launchpad: 1, Key.showDesktop: 1
@@ -241,7 +253,8 @@ public enum SystemGestureMap {
         }
     }
 
-    /// The system gestures that use `trigger`, in `uses` order. Taps match in any zone; key combos never.
+    /// The system gestures that use `trigger`, in `uses` order. Taps and double taps match in any zone; key
+    /// combos never.
     public static func gestures(using trigger: Trigger, in uses: [SystemGestureUse]) -> [SystemGesture] {
         let plain = trigger.withoutZone
         var found: [SystemGesture] = []
@@ -327,6 +340,17 @@ public enum SystemGestureMap {
         // A two-finger tap is a right click only with tap to click on; a physical click is not a tap.
         if trackpad.is(Key.rightClick, 1) && trackpad.is(Key.tapToClick, 1) {
             list.append(SystemGestureUse(.secondaryClick, .trackpadTap(fingers: 2)))
+        }
+
+        // Tap to click: a one-finger tap clicks, two in a row double-click (#55).
+        if trackpad.is(Key.tapToClick, 1) {
+            list.append(SystemGestureUse(.tapToClick, .trackpadTap(fingers: 1)))
+            list.append(SystemGestureUse(.tapToClick, .trackpadDoubleTap(fingers: 1)))
+        }
+
+        // Smart zoom: a two-finger double tap zooms in or back out (#55). Not a setting of tap to click.
+        if trackpad.is(Key.smartZoom, 1) {
+            list.append(SystemGestureUse(.smartZoom, .trackpadDoubleTap(fingers: 2)))
         }
 
         // Three-finger drag takes every three-finger movement.

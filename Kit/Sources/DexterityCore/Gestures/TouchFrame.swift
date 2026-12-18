@@ -1,7 +1,8 @@
 import Foundation
 
 /// Where a finger is in its contact with the surface, as the multitouch device reports it (MTFinger.state).
-/// Carried, not yet used to decide which fingers count (#53): every reported finger counts as a touch.
+/// Every reported finger counts as a touch (#53); 1- and 2-finger taps also need a finger that pressed on
+/// the surface (`isContact`, #55).
 public enum TouchPhase: String, Codable, Hashable, Sendable, CaseIterable {
     case notTracking, starting, hovering, making, touching, breaking, lingering, leaving
     /// A value this version does not know, from the device or from a newer recording.
@@ -24,6 +25,18 @@ public enum TouchPhase: String, Codable, Hashable, Sendable, CaseIterable {
 
     public init(from decoder: Decoder) throws {
         self = TouchPhase(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+    }
+
+    /// The finger is on the surface: making contact, touching, or just letting go. Not a finger that only
+    /// hovers near it or has left it (#55).
+    public var isContact: Bool {
+        self == .making || self == .touching || self == .breaking
+    }
+
+    /// The finger presses on the surface and is not letting go yet (#55): a click seen in such a frame is the
+    /// user's own, not the click macOS makes for tap to click when the finger lifts.
+    public var isPressing: Bool {
+        self == .making || self == .touching
     }
 }
 
@@ -53,11 +66,16 @@ public struct TouchFrame: Codable, Hashable, Sendable {
     /// `TouchDevice.id` of the device that sent it. nil: one unnamed device (recordings made before #53,
     /// tests). Frames of different devices are never mixed in one touch session (`TouchSessions`).
     public var device: Int?
+    /// A mouse button (left or right) was down when the frame arrived: a physical click (#55). Read by the
+    /// trackpad module only while a 1- or 2-finger tap is armed, a recording runs or the touch visualizer is
+    /// open; nil when not read, and in recordings made before #55.
+    public var pressed: Bool?
 
-    public init(timestamp: Double, touches: [TouchPoint], device: Int? = nil) {
+    public init(timestamp: Double, touches: [TouchPoint], device: Int? = nil, pressed: Bool? = nil) {
         self.timestamp = timestamp
         self.touches = touches
         self.device = device
+        self.pressed = pressed
     }
 
     public var centroid: (x: Double, y: Double) {

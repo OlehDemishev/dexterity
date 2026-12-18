@@ -16,8 +16,12 @@ public struct TouchSurface: Hashable, Sendable {
     public var invertY: Bool
     /// Width of each edge strip, 0…1 of the surface's width (`EdgeSlideSettings.Geometry.strip`).
     public var edgeStrip: Double
+    /// A rule uses a corner or edge zone of taps (#55): the window draws them.
+    public var borderZones: Bool
+    /// The edge strips of the tap zones (`TapZoneSettings.border(for:)`).
+    public var tapBorder: TapZone.Border
 
-    public init(device: TouchDevice?, settings: GestureSettings) {
+    public init(device: TouchDevice?, settings: GestureSettings, borderZones: Bool = false) {
         if let w = device?.width, let h = device?.height, w > 1, h > 1 {
             width = w
             height = h
@@ -29,6 +33,8 @@ public struct TouchSurface: Hashable, Sendable {
         }
         invertY = settings.invertY
         edgeStrip = settings.edgeSlide.geometry(for: device).strip
+        self.borderZones = borderZones
+        tapBorder = settings.taps.zones.border(for: device)
     }
 
     /// Width divided by height.
@@ -74,6 +80,19 @@ public struct TouchSurface: Hashable, Sendable {
     /// The line between the left and the right quarters (`TapZone.splitX`), top to bottom.
     public var quarterLine: Line {
         Line(from: Point(x: TapZone.splitX, y: 0), to: Point(x: TapZone.splitX, y: 1))
+    }
+
+    /// The inner borders of the tap zones along the four edges (#55); where two cross is a corner. Empty
+    /// unless a rule uses a corner or an edge: they would only clutter the drawing.
+    public var borderZoneLines: [Line] {
+        guard borderZones else { return [] }
+        let x = tapBorder.x, y = tapBorder.y
+        return [
+            Line(from: Point(x: x, y: 0), to: Point(x: x, y: 1)),
+            Line(from: Point(x: 1 - x, y: 0), to: Point(x: 1 - x, y: 1)),
+            Line(from: Point(x: 0, y: y), to: Point(x: 1, y: y)),
+            Line(from: Point(x: 0, y: 1 - y), to: Point(x: 1, y: 1 - y)),
+        ]
     }
 
     /// The strips along the left and the right edge where an edge slide must land.

@@ -35,6 +35,13 @@ struct TouchSurfaceView: View {
                 path.addLine(to: viewPoint(line.to, in: fitted))
                 context.stroke(path, with: .color(.secondary.opacity(0.6)), style: dashed)
             }
+            // Corner and edge zones of taps (#55), only when a rule uses them: dotted, finer than the parts.
+            for line in surface.borderZoneLines {
+                var path = Path()
+                path.move(to: viewPoint(line.from, in: fitted))
+                path.addLine(to: viewPoint(line.to, in: fitted))
+                context.stroke(path, with: .color(.secondary.opacity(0.45)), style: StrokeStyle(lineWidth: 1, dash: [1, 3]))
+            }
             let labelInset = surface.edgeStrip * fitted.width + 6
             context.draw(Text(verbatim: TriggerCatalog.tapZoneTitle(.upper)).font(.caption2).foregroundStyle(.secondary),
                          at: CGPoint(x: rect.minX + labelInset, y: viewPoint(.init(x: 0, y: TapZone.splitY), in: fitted).y - 4),

@@ -76,6 +76,8 @@ protocol TouchSourceModule: DexterityModule {
     func startRecording(label: String?)
     func stopRecording() -> TouchRecording?
     func restartDevices()
+    /// Drops every tap that waits for a second one, without firing it (#55): Pause, sleep. Main thread.
+    func dropWaitingTaps()
     /// Arm every recordable trigger instead of only those with rules (#5). Called on the main thread;
     /// kept while the module is stopped, so a module started mid-recording arms the right set.
     func setTriggerRecording(_ active: Bool)

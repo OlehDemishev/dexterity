@@ -26,6 +26,8 @@
 	<string>%1$@ : la règle « %2$@ » s’est exécutée.</string>
 	<key>%@ copy</key>
 	<string>%@ copie</string>
+	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
+	<string>%@ : Dexterity a attendu un second toucher, mais aucun n’est venu, et aucune règle n’utilise ce toucher seul.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
 	<string>%@ : reconnu, mais Dexterity est en pause, donc aucune règle ne s’est exécutée.</string>
 	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>
@@ -42,6 +44,12 @@
 	<string>%@ : enregistré comme déclencheur d’une règle.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@ ; contient un nombre trop grand, qui sera omis à l’enregistrement du fichier</string>
+	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
+	<string>Un doigt a bougé de plus de %.1f mm, trop pour un toucher avec un ou deux doigts.</string>
+	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>
+	<string>Un doigt a bougé de plus de %@ du trackpad, trop pour un toucher avec un ou deux doigts.</string>
+	<key>A finger only came near the trackpad and never pressed on it.</key>
+	<string>Un doigt s’est seulement approché du trackpad sans jamais s’y poser.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Un deuxième doigt a touché, ce n’était donc pas un glissement sur un bord.</string>
 	<key>A slide along an edge needs exactly one action: Adjust level.</key>
@@ -168,6 +176,8 @@
 	<string>Cette règle n’existe pas</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Aucun trackpad ni aucune Magic Mouse n’est connecté.</string>
+	<key>Nothing recognized: the finger did not make a tap.</key>
+	<string>Rien de reconnu : le doigt n’a pas fait de toucher.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
 	<string>Rien de reconnu : le doigt n’a pas commencé de glissement sur un bord.</string>
 	<key>Only finished releases.</key>
@@ -226,6 +236,8 @@
 	<string>Glisser le long du bord gauche</string>
 	<key>Slide along the right edge</key>
 	<string>Glisser le long du bord droit</string>
+	<key>Smart zoom</key>
+	<string>Zoom intelligent</string>
 	<key>Space</key>
 	<string>Espace</string>
 	<key>Stable</key>
@@ -242,6 +254,8 @@
 	<string>Commande système</string>
 	<key>Tap</key>
 	<string>Toucher</string>
+	<key>Tap to click</key>
+	<string>Toucher pour cliquer</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Cette règle ne figure plus telle quelle dans le fichier des règles, rien n’a donc été supprimé. Vérifiez la liste et réessayez.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -250,6 +264,8 @@
 	<string>Le module « Trackpad et Magic Mouse » ne fonctionne pas : aucun contact n’est lu.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Le module « Trackpad et Magic Mouse » est désactivé : aucun contact n’est lu. Activez-le dans Réglages → Modules.</string>
+	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
+	<string>Le contact était plus grand qu’un doigt, comme une paume : ce n’était donc pas un toucher.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>L’écart entre les doigts a changé de %1$@ ; un pincement ou un écartement demande %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
@@ -278,6 +294,8 @@
 	<string>Le dernier doigt s’est posé plus de %.2f s après le premier. Pour un toucher, tous les doigts se posent et se lèvent dans ce délai.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des règles a changé sur le disque, rien n’a donc été supprimé. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
+	<key>The trackpad was clicked, so it was not a tap.</key>
+	<string>Le trackpad a été cliqué : ce n’était donc pas un toucher.</string>
 	<key>There is no sound output.</key>
 	<string>Aucune sortie audio.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
@@ -286,6 +304,8 @@
 	<string>Cette touche n’a ni ⌘, ni ⌃, ni ⌥ : là où la règle s’applique, elle ne pourra plus être tapée.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Cette règle exécute du code avec vos autorisations. N’utilisez que du code de confiance.</string>
+	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
+	<string>Ce contact n’indique pas si les doigts se sont posés ni si le trackpad a été cliqué : ce ne peut donc pas être un toucher avec un ou deux doigts.</string>
 	<key>Three-finger drag</key>
 	<string>Faire glisser avec 3 doigts</string>
 	<key>Top half</key>
@@ -350,18 +370,28 @@
 	<string>toutes les apps sauf %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>les apps comme Safari reculent ou avancent d’une page</string>
+	<key>bottom edge</key>
+	<string>bord inférieur</string>
+	<key>bottom left corner</key>
+	<string>coin inférieur gauche</string>
 	<key>bottom left quarter</key>
 	<string>quart inférieur gauche</string>
+	<key>bottom right corner</key>
+	<string>coin inférieur droit</string>
 	<key>bottom right quarter</key>
 	<string>quart inférieur droit</string>
 	<key>brightness volume sound display slider edge</key>
 	<string>luminosité volume son écran curseur bord</string>
+	<key>click</key>
+	<string>clic cliquer</string>
 	<key>close exit front</key>
 	<string>fermer sortir quitter avant active</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json : activeProfile n’est pas un nom de profil valide, les règles de « %1$@ » sont donc utilisées. Un nom ne doit pas être vide, avoir d’espace au début ou à la fin, contenir /, \ ou :, ni commencer par un point, et fait au plus %2$lld octets.</string>
 	<key>delay pause seconds</key>
 	<string>délai pause secondes</string>
+	<key>double twice</key>
+	<string>double deux fois</string>
 	<key>down</key>
 	<string>bas</string>
 	<key>edge slider brightness volume sound display</key>
@@ -382,10 +412,14 @@
 	<string>lancer démarrer application</string>
 	<key>left</key>
 	<string>gauche</string>
+	<key>left edge</key>
+	<string>bord gauche</string>
 	<key>lower part</key>
 	<string>partie inférieure</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS ne peut pas régler le volume de cette sortie audio.</string>
+	<key>macOS clicks where the pointer is</key>
+	<string>macOS clique à l’emplacement du pointeur</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS recherche le mot sous le pointeur</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
@@ -402,6 +436,8 @@
 	<string>mission control verrouiller veille écran</string>
 	<key>right</key>
 	<string>droite</string>
+	<key>right edge</key>
+	<string>bord droit</string>
 	<key>script osascript</key>
 	<string>script osascript</string>
 	<key>shortcut send keyboard combo</key>
@@ -412,10 +448,18 @@
 	<string>terminal bash zsh script</string>
 	<key>the app under the pointer zooms</key>
 	<string>l’app sous le pointeur zoome</string>
+	<key>the app under the pointer zooms in or back out</key>
+	<string>l’app sous le pointeur fait un zoom avant ou revient en arrière</string>
 	<key>the pointer moves and may drag what is under it</key>
 	<string>le pointeur se déplace et peut faire glisser ce qui se trouve dessous</string>
+	<key>top edge</key>
+	<string>bord supérieur</string>
+	<key>top left corner</key>
+	<string>coin supérieur gauche</string>
 	<key>top left quarter</key>
 	<string>quart supérieur gauche</string>
+	<key>top right corner</key>
+	<string>coin supérieur droit</string>
 	<key>top right quarter</key>
 	<string>quart supérieur droit</string>
 	<key>trackpad</key>

@@ -26,6 +26,8 @@
 	<string>%1$@: спрацювало правило «%2$@».</string>
 	<key>%@ copy</key>
 	<string>%@ копія</string>
+	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
+	<string>%@: Dexterity чекав на другий дотик, але його не було, а одиночний дотик не використовує жодне правило.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
 	<string>%@: розпізнано, але Dexterity на паузі, тому жодне правило не спрацювало.</string>
 	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>
@@ -42,6 +44,12 @@
 	<string>%@: записано як тригер правила.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; містить завелике число, яке не буде збережено разом із файлом</string>
+	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
+	<string>Палець зсунувся більш ніж на %.1f мм — надто далеко для дотику одним або двома пальцями.</string>
+	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>
+	<string>Палець зсунувся більш ніж на %@ трекпеда — надто далеко для дотику одним або двома пальцями.</string>
+	<key>A finger only came near the trackpad and never pressed on it.</key>
+	<string>Палець лише наблизився до трекпеда й так його й не торкнувся.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Торкнувся другий палець, тож це не було ковзання вздовж краю.</string>
 	<key>A slide along an edge needs exactly one action: Adjust level.</key>
@@ -168,6 +176,8 @@
 	<string>Такого правила немає</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Не під’єднано ні трекпеда, ні Magic Mouse.</string>
+	<key>Nothing recognized: the finger did not make a tap.</key>
+	<string>Нічого не розпізнано: палець не виконав дотик.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
 	<string>Нічого не розпізнано: палець не почав ковзання вздовж краю.</string>
 	<key>Only finished releases.</key>
@@ -226,6 +236,8 @@
 	<string>Ковзання вздовж лівого краю</string>
 	<key>Slide along the right edge</key>
 	<string>Ковзання вздовж правого краю</string>
+	<key>Smart zoom</key>
+	<string>Розумне масштабування</string>
 	<key>Space</key>
 	<string>Пробіл</string>
 	<key>Stable</key>
@@ -242,6 +254,8 @@
 	<string>Системна команда</string>
 	<key>Tap</key>
 	<string>Дотик</string>
+	<key>Tap to click</key>
+	<string>Клацання дотиком</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Цього правила вже немає у файлі правил у показаному вигляді, тому нічого не видалено. Перевірте список і спробуйте ще раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -250,6 +264,8 @@
 	<string>Модуль «Трекпед і Magic Mouse» не працює, тому дотики не зчитуються.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Модуль «Трекпед і Magic Mouse» вимкнено, тому дотики не зчитуються. Увімкніть його в «Параметри → Модулі».</string>
+	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
+	<string>Контакт був більший за палець (наприклад, долоня), тож це не дотик.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Відстань між пальцями змінилася на %1$@; для зведення чи розведення потрібно %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
@@ -278,6 +294,8 @@
 	<string>Останній палець торкнувся більш ніж через %.2f с після першого. Під час дотику всі пальці торкаються й відриваються за цей час.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл правил змінився на диску, тому нічого не видалено. Тепер список відображає актуальний вміст файлу. Перевірте список і спробуйте ще раз.</string>
+	<key>The trackpad was clicked, so it was not a tap.</key>
+	<string>Трекпед було натиснуто, тож це не дотик.</string>
 	<key>There is no sound output.</key>
 	<string>Немає пристрою виведення звуку.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
@@ -286,6 +304,8 @@
 	<string>Ця клавіша без ⌘, ⌃ чи ⌥: там, де діє правило, її не вдасться ввести.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Це правило виконує код із вашими правами. Використовуйте лише код, якому довіряєте.</string>
+	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
+	<string>З цього дотику не видно, чи притискалися пальці й чи було натиснуто трекпед, тож він не може бути дотиком одним або двома пальцями.</string>
 	<key>Three-finger drag</key>
 	<string>Перетягування трьома пальцями</string>
 	<key>Top half</key>
@@ -350,18 +370,28 @@
 	<string>будь-якій програмі, крім %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>програми на кшталт Safari переходять на сторінку назад або вперед</string>
+	<key>bottom edge</key>
+	<string>нижній край</string>
+	<key>bottom left corner</key>
+	<string>нижній лівий кут</string>
 	<key>bottom left quarter</key>
 	<string>нижня ліва чверть</string>
+	<key>bottom right corner</key>
+	<string>нижній правий кут</string>
 	<key>bottom right quarter</key>
 	<string>нижня права чверть</string>
 	<key>brightness volume sound display slider edge</key>
 	<string>яскравість гучність звук дисплей повзунок край</string>
+	<key>click</key>
+	<string>клацання клік</string>
 	<key>close exit front</key>
 	<string>закрити вийти вихід активна передня</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json: activeProfile — неприпустима назва профілю, тому використано правила «%1$@». Назва не може бути порожньою, мати пробіли на початку чи в кінці, містити /, \ або : чи починатися з крапки; найбільша довжина — %2$lld Б.</string>
 	<key>delay pause seconds</key>
 	<string>затримка пауза секунди</string>
+	<key>double twice</key>
+	<string>подвійний двічі</string>
 	<key>down</key>
 	<string>вниз</string>
 	<key>edge slider brightness volume sound display</key>
@@ -382,10 +412,14 @@
 	<string>запустити старт застосунок</string>
 	<key>left</key>
 	<string>вліво ліворуч</string>
+	<key>left edge</key>
+	<string>лівий край</string>
 	<key>lower part</key>
 	<string>нижня частина</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS не може змінювати гучність цього пристрою виведення звуку.</string>
+	<key>macOS clicks where the pointer is</key>
+	<string>macOS клацне там, де розташований курсор</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS шукає тлумачення слова під вказівником</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
@@ -402,6 +436,8 @@
 	<string>mission control замкнути сон екран дисплей</string>
 	<key>right</key>
 	<string>вправо праворуч</string>
+	<key>right edge</key>
+	<string>правий край</string>
 	<key>script osascript</key>
 	<string>скрипт osascript</string>
 	<key>shortcut send keyboard combo</key>
@@ -412,10 +448,18 @@
 	<string>термінал terminal bash zsh скрипт</string>
 	<key>the app under the pointer zooms</key>
 	<string>програма під вказівником змінює масштаб</string>
+	<key>the app under the pointer zooms in or back out</key>
+	<string>програма під курсором збільшить масштаб або поверне попередній</string>
 	<key>the pointer moves and may drag what is under it</key>
 	<string>вказівник рухається й може перетягнути те, що під ним</string>
+	<key>top edge</key>
+	<string>верхній край</string>
+	<key>top left corner</key>
+	<string>верхній лівий кут</string>
 	<key>top left quarter</key>
 	<string>верхня ліва чверть</string>
+	<key>top right corner</key>
+	<string>верхній правий кут</string>
 	<key>top right quarter</key>
 	<string>верхня права чверть</string>
 	<key>trackpad</key>

@@ -95,15 +95,28 @@ final class SessionTracker {
 
 /// N-finger tap: N fingers touch briefly and lift without moving. Decides on lift.
 ///
-/// Zones (#19): where the tap was is the average position of the fingers in the first frame in which
+/// Zones (#19, #55): where the tap was is the average position of the fingers in the first frame in which
 /// all N of them are down (the landing). Later frames only jitter, and on lift the fingers leave one by
 /// one, so the landing is the stable moment. `invertY` is applied as in SwipeRecognizer: with it on, the
-/// device's Y grows downwards and is flipped to 0 at the bottom.
+/// device's Y grows downwards and is flipped to 0 at the bottom. Edge strips follow the device's size
+/// (`TapSettings.geometry`).
 /// The recognizer reports the zone only as precisely as some rule needs (`zonePrecision`): with only
 /// whole-trackpad rules it reports no zone, so recordings and trigger recording stay zoneless.
+///
+/// 1 and 2 fingers (#55, ADR-0039): the same touch is also pointing, a click, a scroll beginning, a resting
+/// thumb. On top of the rules above, such a tap fires only if
+/// - no finger moved more than `TapSettings.smallTapMaxMovement` from where it landed;
+/// - no finger is larger than `smallTapMaxContactSize` (a palm);
+/// - every finger pressed on the surface (`TouchPhase.isContact`): one that only hovered does not count;
+/// - no mouse button went down while the fingers pressed (`TouchFrame.pressed`): that was a physical click;
+/// - the frames carried what these checks need (phases, the button state). Recordings made before #55 do
+///   not, so they never make a 1- or 2-finger tap: when in doubt, nothing fires.
+/// The finger count is the most fingers down at once in the session, decided at the lift: the fingers of a
+/// 3-finger tap landing one after another never make a 1- or 2-finger tap.
 public final class TapRecognizer: GestureRecognizer {
     public let fingers: Int
     public let zonePrecision: TapZone.Precision
+    public let device: TouchDevice?
     public var settings: GestureSettings
     public private(set) var state: RecognizerState = .possible
     public private(set) var miss: GestureMiss?
@@ -111,26 +124,59 @@ public final class TapRecognizer: GestureRecognizer {
     public var kind: GestureKind? { .tap(fingers: fingers) }
     public var priority: Int { 30 }
     private let tracker = SessionTracker()
+    private var geometry: TapSettings.Geometry
 
-    public init(fingers: Int, zonePrecision: TapZone.Precision = .none, settings: GestureSettings) {
+    /// 1 or 2 fingers: the extra checks above apply.
+    public var isSmall: Bool { fingers <= 2 }
+    /// Small taps: where each finger landed, and whether it pressed on the surface. At most `fingers + 1`
+    /// entries: one more finger fails the tap.
+    private var landings: [(id: Int, x: Double, y: Double, contact: Bool)] = []
+    /// Small taps: some finger came without a phase.
+    private var phaseUnknown = false
+    /// Small taps: some frame carried the button state.
+    private var buttonKnown = false
+    /// Small taps: a button was already down on the touch's first frame and has not been seen up since. It
+    /// belongs to something before this touch (tap to click holds the button a moment after a tap when
+    /// "dragging" is on; a mouse in the other hand), not to a click of these fingers.
+    private var buttonHeldFromBefore = false
+
+    public init(fingers: Int, zonePrecision: TapZone.Precision = .none, device: TouchDevice? = nil, settings: GestureSettings) {
         self.fingers = fingers
         self.zonePrecision = zonePrecision
+        self.device = device
         self.settings = settings
+        geometry = settings.taps.geometry(for: device)
+        landings.reserveCapacity(fingers + 1)
     }
 
     public func begin(at frame: TouchFrame) {
         state = .possible
         miss = nil
+        geometry = settings.taps.geometry(for: device)
+        landings.removeAll(keepingCapacity: true)
+        phaseUnknown = false
+        buttonKnown = false
+        buttonHeldFromBefore = frame.pressed == true
         tracker.begin(at: frame)
+        if isSmall { checkSmall(frame) }
     }
 
-    /// The landing position: the tracker restarts its start centroid whenever more fingers land, so once
-    /// all N are down it holds the centroid of the first frame with N fingers.
+    /// The arbiter began this touch again because its first frame was stale (rule 5). Whether a button was
+    /// down before the touch is what that first frame showed: a button that went down since is a click of
+    /// these fingers, however long ago the stale frame was.
+    func restarted(after first: TouchFrame) {
+        if first.pressed != true { buttonHeldFromBefore = false }
+    }
+
+    /// The landing position (normalized, as the device reports it): the tracker restarts its start centroid
+    /// whenever more fingers land, so once all N are down it holds the centroid of the first frame with N.
+    public var landing: (x: Double, y: Double) { tracker.startCentroid }
+
     private var landingZone: TapZone? {
         guard zonePrecision != .none else { return nil }
         let landing = tracker.startCentroid
         let y = settings.invertY ? 1 - landing.y : landing.y
-        return TapZone.zone(x: landing.x, y: y, precision: zonePrecision)
+        return TapZone.zone(x: landing.x, y: y, precision: zonePrecision, border: geometry.border)
     }
 
     public func update(with frame: TouchFrame) {
@@ -145,6 +191,50 @@ public final class TapRecognizer: GestureRecognizer {
                                          : .tapTooLong(limit: settings.tapMaxDuration))
         } else if tracker.displacement(invertY: false).distance > settings.tapMaxMovement {
             fail(.tapMoved(limit: settings.tapMaxMovement))
+        } else if isSmall {
+            checkSmall(frame)
+        }
+    }
+
+    /// The checks of 1- and 2-finger taps on one frame (see the type's notes). Allocation-free: `landings`
+    /// keeps its capacity.
+    private func checkSmall(_ frame: TouchFrame) {
+        guard state == .possible else { return }
+        if frame.pressed != nil { buttonKnown = true }
+        if frame.pressed == false { buttonHeldFromBefore = false }
+        var anyPressing = false
+        for touch in frame.touches {
+            guard let phase = touch.phase else {
+                phaseUnknown = true
+                continue
+            }
+            if phase.isPressing { anyPressing = true }
+            if let size = touch.size, size > settings.taps.smallTapMaxContactSize {
+                fail(.tapTooLarge)
+                return
+            }
+            if let index = landings.firstIndex(where: { $0.id == touch.id }) {
+                if phase.isContact { landings[index].contact = true }
+                let moved = geometry.distance((landings[index].x, landings[index].y), (touch.x, touch.y))
+                if moved > geometry.smallTapMaxMovement {
+                    fail(.tapFingerMoved(limit: geometry.smallTapMaxMovement, inMillimetres: geometry.inMillimetres))
+                    return
+                }
+            } else {
+                // A finger that landed after another one lifted: more fingers than the tap has, in all.
+                guard landings.count < fingers else {
+                    fail(.tooManyFingers(touched: landings.count + 1))
+                    return
+                }
+                landings.append((touch.id, touch.x, touch.y, phase.isContact))
+            }
+        }
+        // A button is down while any finger presses on the surface: the user clicked. A physical click needs
+        // a pressing finger for as long as the button is down, so some frame shows both. (macOS's own click
+        // for tap to click comes as the fingers let go, on frames where none presses any more; a button held
+        // from before this touch is not its click.)
+        if frame.pressed == true, anyPressing, !buttonHeldFromBefore {
+            fail(.tapClicked)
         }
     }
 
@@ -153,6 +243,16 @@ public final class TapRecognizer: GestureRecognizer {
         if tracker.maxFingers == fingers,
            timestamp - tracker.startTime <= settings.tapMaxDuration,
            tracker.displacement(invertY: false).distance <= settings.tapMaxMovement {
+            if isSmall {
+                if phaseUnknown || !buttonKnown {
+                    fail(.tapContactUnknown)
+                    return
+                }
+                if landings.contains(where: { !$0.contact }) {
+                    fail(.tapNoContact)
+                    return
+                }
+            }
             state = .recognized(.trackpadTap(fingers: fingers, zone: landingZone))
         } else if tracker.maxFingers != fingers {
             fail(tracker.maxFingers > fingers ? .tooManyFingers(touched: tracker.maxFingers)

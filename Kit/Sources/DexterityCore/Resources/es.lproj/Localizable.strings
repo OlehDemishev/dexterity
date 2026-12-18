@@ -26,6 +26,8 @@
 	<string>%1$@: se ejecutó la regla «%2$@».</string>
 	<key>%@ copy</key>
 	<string>%@ copia</string>
+	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
+	<string>%@: Dexterity esperó un segundo toque, pero no llegó, y ninguna regla usa este toque solo.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
 	<string>%@: reconocido, pero Dexterity está en pausa, así que no se ejecutó ninguna regla.</string>
 	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>
@@ -42,6 +44,12 @@
 	<string>%@: grabado como activador de una regla.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; contiene un número demasiado grande, que se omitirá al guardar el archivo</string>
+	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
+	<string>Un dedo se movió más de %.1f mm, demasiado para un toque con uno o dos dedos.</string>
+	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>
+	<string>Un dedo se movió más del %@ del trackpad, demasiado para un toque con uno o dos dedos.</string>
+	<key>A finger only came near the trackpad and never pressed on it.</key>
+	<string>Un dedo solo se acercó al trackpad y nunca llegó a apoyarse.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Tocó un segundo dedo, así que no fue un deslizamiento por un borde.</string>
 	<key>A slide along an edge needs exactly one action: Adjust level.</key>
@@ -168,6 +176,8 @@
 	<string>No existe esa regla</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>No hay ningún trackpad ni Magic Mouse conectado.</string>
+	<key>Nothing recognized: the finger did not make a tap.</key>
+	<string>No se reconoció nada: el dedo no hizo un toque.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
 	<string>No se reconoció nada: el dedo no empezó un deslizamiento por el borde.</string>
 	<key>Only finished releases.</key>
@@ -226,6 +236,8 @@
 	<string>Deslizar por el borde izquierdo</string>
 	<key>Slide along the right edge</key>
 	<string>Deslizar por el borde derecho</string>
+	<key>Smart zoom</key>
+	<string>Zoom inteligente</string>
 	<key>Space</key>
 	<string>Espacio</string>
 	<key>Stable</key>
@@ -242,6 +254,8 @@
 	<string>Comando del sistema</string>
 	<key>Tap</key>
 	<string>Tocar</string>
+	<key>Tap to click</key>
+	<string>Tocar para hacer clic</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Esa regla ya no está en el archivo de reglas tal como se muestra, así que no se ha eliminado nada. Revisar la lista y volver a intentarlo.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -250,6 +264,8 @@
 	<string>El módulo «Trackpad y Magic Mouse» no está funcionando, así que no se leen toques.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Se puede activar en Ajustes → Módulos.</string>
+	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
+	<string>El contacto era más grande que un dedo, como una palma, así que no fue un toque.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>La distancia entre los dedos cambió un %1$@; juntar o separar los dedos necesita un %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
@@ -278,6 +294,8 @@
 	<string>El último dedo se apoyó más de %.2f s después del primero. En un toque, todos los dedos se apoyan y se levantan en ese tiempo.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>El archivo de reglas ha cambiado en el disco, así que no se ha eliminado nada. La lista muestra ahora el archivo tal como está. Revisarlo y volver a intentarlo.</string>
+	<key>The trackpad was clicked, so it was not a tap.</key>
+	<string>Se hizo clic en el trackpad, así que no fue un toque.</string>
 	<key>There is no sound output.</key>
 	<string>No hay ninguna salida de sonido.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
@@ -286,6 +304,8 @@
 	<string>Esta tecla no tiene ⌘, ⌃ ni ⌥: donde funcione la regla, ya no se podrá escribir esa tecla.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Esta regla ejecuta código con los permisos del usuario. Usar solo código de confianza.</string>
+	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
+	<string>Este contacto no indica si los dedos se apoyaron ni si se hizo clic en el trackpad, así que no puede ser un toque con uno o dos dedos.</string>
 	<key>Three-finger drag</key>
 	<string>Arrastrar con tres dedos</string>
 	<key>Top half</key>
@@ -350,18 +370,28 @@
 	<string>cualquier app excepto %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>las apps como Safari retroceden o avanzan una página</string>
+	<key>bottom edge</key>
+	<string>borde inferior</string>
+	<key>bottom left corner</key>
+	<string>esquina inferior izquierda</string>
 	<key>bottom left quarter</key>
 	<string>cuarto inferior izquierdo</string>
+	<key>bottom right corner</key>
+	<string>esquina inferior derecha</string>
 	<key>bottom right quarter</key>
 	<string>cuarto inferior derecho</string>
 	<key>brightness volume sound display slider edge</key>
 	<string>brillo volumen sonido pantalla control borde</string>
+	<key>click</key>
+	<string>clic</string>
 	<key>close exit front</key>
 	<string>cerrar salir activa delante</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json: activeProfile no es un nombre de perfil válido, así que se usan las reglas de «%1$@». El nombre no puede estar vacío, tener espacios al principio o al final, contener /, \ ni : ni empezar por un punto; la longitud máxima es de %2$lld bytes.</string>
 	<key>delay pause seconds</key>
 	<string>retraso pausa segundos</string>
+	<key>double twice</key>
+	<string>doble dos veces</string>
 	<key>down</key>
 	<string>abajo</string>
 	<key>edge slider brightness volume sound display</key>
@@ -382,10 +412,14 @@
 	<string>lanzar iniciar aplicación</string>
 	<key>left</key>
 	<string>izquierda</string>
+	<key>left edge</key>
+	<string>borde izquierdo</string>
 	<key>lower part</key>
 	<string>parte inferior</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS no puede cambiar el volumen de esta salida de sonido.</string>
+	<key>macOS clicks where the pointer is</key>
+	<string>macOS hace clic donde está el puntero</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS consulta la palabra bajo el puntero</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
@@ -402,6 +436,8 @@
 	<string>mission control bloquear reposo pantalla</string>
 	<key>right</key>
 	<string>derecha</string>
+	<key>right edge</key>
+	<string>borde derecho</string>
 	<key>script osascript</key>
 	<string>script osascript</string>
 	<key>shortcut send keyboard combo</key>
@@ -412,10 +448,18 @@
 	<string>terminal bash zsh script</string>
 	<key>the app under the pointer zooms</key>
 	<string>la app bajo el puntero cambia el zoom</string>
+	<key>the app under the pointer zooms in or back out</key>
+	<string>la app bajo el puntero amplía o vuelve a reducir</string>
 	<key>the pointer moves and may drag what is under it</key>
 	<string>el puntero se mueve y puede arrastrar lo que haya debajo</string>
+	<key>top edge</key>
+	<string>borde superior</string>
+	<key>top left corner</key>
+	<string>esquina superior izquierda</string>
 	<key>top left quarter</key>
 	<string>cuarto superior izquierdo</string>
+	<key>top right corner</key>
+	<string>esquina superior derecha</string>
 	<key>top right quarter</key>
 	<string>cuarto superior derecho</string>
 	<key>trackpad</key>

@@ -623,6 +623,102 @@ final class TouchRecordingTests: XCTestCase {
         }
     }
 
+    /// 1- and 2-finger taps and double taps (#55) armed on top of everything else: every recording fires
+    /// exactly what it fires today. With double taps armed, an expected tap waits and fires when the wait
+    /// runs out (the replay ends every wait). On its own devices and as a device of each size.
+    func testFixtureRecordingsWithSmallTapsAndDoubleTapsArmed() throws {
+        let settings = GestureSettings()
+        let edges = Set(TrackpadEdge.allCases.map { Trigger.trackpadEdgeSlide(edge: $0) })
+        for fixture in try fixtures() {
+            let expected = fixture.recording.header.expected
+            let precision = Self.zonePrecision(of: expected)
+            let small = Self.smallAndDoubleTaps(zonePrecision: precision)
+            XCTAssertEqual(fixture.recording.replay(activeTriggers: small.union(expected.map { [$0] } ?? []), settings: settings),
+                           fixture.expected, "\(fixture.name), expected trigger and the 1-2 finger and double taps armed")
+            let all = Self.broadTriggers(zonePrecision: precision).union(small).union(edges)
+            XCTAssertEqual(fixture.recording.replay(activeTriggers: all, settings: settings), fixture.expected,
+                           "\(fixture.name), everything armed")
+            for device in [TouchDevice(id: 1, kind: .magicTrackpad, width: 160, height: 115),
+                           TouchDevice(id: 1, kind: .builtInTrackpad, width: 120, height: 75)] {
+                var tagged = fixture.recording
+                tagged.header.devices = [device]
+                tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }
+                XCTAssertEqual(tagged.replay(activeTriggers: all, settings: settings), fixture.expected,
+                               "\(fixture.name) as a \(device.kind), everything armed")
+            }
+        }
+    }
+
+    /// The same recordings as if they had been made live since #55: every finger touching, no button down.
+    /// This is a stricter test than the recordings can honestly pass: a still finger of 45 ms
+    /// (`noise-touch-01`, "a click or a touch") IS a one-finger tap by shape, and only the button state it
+    /// lacks could tell. Every other recording must still fire exactly what it fires today.
+    func testFixtureRecordingsAsIfLiveWithSmallTapsArmed() throws {
+        let settings = GestureSettings()
+        let mayBeATap: [String: Trigger] = ["noise-touch-01.dexterity-touches.jsonl": .trackpadTap(fingers: 1)]
+        for fixture in try fixtures() {
+            let expected = fixture.recording.header.expected
+            let precision = Self.zonePrecision(of: expected)
+            let all = Self.broadTriggers(zonePrecision: precision).union(Self.smallAndDoubleTaps(zonePrecision: precision))
+            var live = fixture.recording
+            live.frames = live.frames.map { frame in
+                var f = frame
+                f.touches = f.touches.map { var t = $0; t.phase = t.phase ?? .touching; return t }
+                if !f.touches.isEmpty { f.pressed = f.pressed ?? false }
+                return f
+            }
+            let fired = live.replay(activeTriggers: all, settings: settings)
+            if let tap = mayBeATap[fixture.name] {
+                XCTAssertEqual(fired.map { $0.withTapZone(nil) }, [tap], "\(fixture.name): by shape, a tap")
+            } else {
+                XCTAssertEqual(fired, fixture.expected, "\(fixture.name) as if live, everything armed")
+            }
+        }
+    }
+
+    /// One arbiter for hours, with 1-2 finger taps and double taps armed (#55): the fixtures of each kind one
+    /// after another, 0.5 s apart, as if live. A waiting tap ends as the trackpad module's timer would end it,
+    /// before the next fixture lands; so a tap never pairs with the next fixture into a double tap.
+    func testFixturesOfOneKindInARowWithDoubleTapsArmed() throws {
+        let settings = GestureSettings()
+        let groups = Dictionary(grouping: try fixtures()) { $0.recording.header.expected }
+        for (expected, group) in groups {
+            let precision = Self.zonePrecision(of: expected)
+            let arbiter = GestureArbiter(settings: settings)
+            arbiter.configure(activeTriggers: Self.broadTriggers(zonePrecision: precision)
+                                .union(Self.smallAndDoubleTaps(zonePrecision: precision)), settings: settings)
+            var clock = 0.0
+            for fixture in group where fixture.name != "noise-touch-01.dexterity-touches.jsonl" {
+                var events: [GestureEvent] = []
+                var last = clock
+                for frame in fixture.recording.frames {
+                    last = clock + frame.timestamp
+                    let touches = frame.touches.map { var t = $0; t.phase = t.phase ?? .touching; return t }
+                    events += arbiter.processEvents(TouchFrame(timestamp: last, touches: touches,
+                                                               pressed: touches.isEmpty ? nil : false))
+                }
+                if fixture.recording.frames.last?.touches.isEmpty == false {
+                    last += 0.01
+                    events += arbiter.processEvents(TouchFrame(timestamp: last, touches: []))
+                }
+                if let token = arbiter.waitingToken { events += arbiter.expireWaitingTap(token: token) }
+                XCTAssertEqual(events.compactMap(\.firedTrigger), fixture.expected, "\(fixture.name) in a row, double taps armed")
+                clock = last + 0.5
+            }
+        }
+    }
+
+    /// Taps with 1 and 2 fingers in every zone of `precision`, and double taps with 1 to 5 fingers there.
+    static func smallAndDoubleTaps(zonePrecision precision: TapZone.Precision) -> Set<Trigger> {
+        let zones: [TapZone?] = precision == .none ? [nil] : TapZone.allCases.filter { $0.precision == precision }
+        var triggers = Set<Trigger>()
+        for zone in zones {
+            for fingers in 1...2 { triggers.insert(.trackpadTap(fingers: fingers, zone: zone)) }
+            for fingers in 1...5 { triggers.insert(.trackpadDoubleTap(fingers: fingers, zone: zone)) }
+        }
+        return triggers
+    }
+
     /// Live input goes through one arbiter for hours: replay the fixtures of each kind one after
     /// another through ONE arbiter, each starting 0.5 s after the previous one lifted.
     func testFixturesOfOneKindInARow() throws {

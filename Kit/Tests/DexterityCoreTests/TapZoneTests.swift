@@ -120,7 +120,7 @@ final class TapZoneTests: XCTestCase {
 
     func testUnknownZoneIsAnErrorNotAWholeTrackpadTap() {
         // Reading an unknown zone as "whole trackpad" would turn a zoned quit rule into one for every tap.
-        let json = #"{"trackpadTap": {"fingers": 4, "zone": "leftEdge"}}"#
+        let json = #"{"trackpadTap": {"fingers": 4, "zone": "middle"}}"#
         XCTAssertThrowsError(try JSONDecoder().decode(Trigger.self, from: Data(json.utf8)))
     }
 

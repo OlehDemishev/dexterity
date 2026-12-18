@@ -26,6 +26,8 @@
 	<string>%1$@: zadziałała reguła „%2$@”.</string>
 	<key>%@ copy</key>
 	<string>%@ kopia</string>
+	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
+	<string>%@: Dexterity czekał na drugie stuknięcie, ale nie nastąpiło, a żadna reguła nie używa tego stuknięcia samego.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
 	<string>%@: rozpoznano, ale Dexterity jest wstrzymany, więc żadna reguła nie zadziałała.</string>
 	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>
@@ -42,6 +44,12 @@
 	<string>%@: nagrano jako wyzwalacz reguły.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; zawiera zbyt dużą liczbę, która zostanie pominięta przy zachowywaniu pliku</string>
+	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
+	<string>Palec przesunął się o ponad %.1f mm, za daleko jak na stuknięcie jednym lub dwoma palcami.</string>
+	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>
+	<string>Palec przesunął się o ponad %@ gładzika, za daleko jak na stuknięcie jednym lub dwoma palcami.</string>
+	<key>A finger only came near the trackpad and never pressed on it.</key>
+	<string>Palec tylko zbliżył się do gładzika i nigdy go nie dotknął.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Dotknął drugi palec, więc nie było to przesunięcie wzdłuż krawędzi.</string>
 	<key>A slide along an edge needs exactly one action: Adjust level.</key>
@@ -168,6 +176,8 @@
 	<string>Nie ma takiej reguły</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Nie podłączono gładzika ani Magic Mouse.</string>
+	<key>Nothing recognized: the finger did not make a tap.</key>
+	<string>Nic nie rozpoznano: palec nie wykonał stuknięcia.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
 	<string>Nic nie rozpoznano: palec nie zaczął przesunięcia wzdłuż krawędzi.</string>
 	<key>Only finished releases.</key>
@@ -226,6 +236,8 @@
 	<string>Przesunięcie wzdłuż lewej krawędzi</string>
 	<key>Slide along the right edge</key>
 	<string>Przesunięcie wzdłuż prawej krawędzi</string>
+	<key>Smart zoom</key>
+	<string>Inteligentne powiększanie</string>
 	<key>Space</key>
 	<string>Spacja</string>
 	<key>Stable</key>
@@ -242,6 +254,8 @@
 	<string>Polecenie systemowe</string>
 	<key>Tap</key>
 	<string>Stuknięcie</string>
+	<key>Tap to click</key>
+	<string>Kliknięcie przez stuknięcie</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Tej reguły nie ma już w pliku reguł w pokazanej postaci, więc nic nie usunięto. Sprawdź listę i spróbuj ponownie.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -250,6 +264,8 @@
 	<string>Moduł „Gładzik i Magic Mouse” nie działa, więc dotknięcia nie są odczytywane.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Ustawienia → Moduły.</string>
+	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
+	<string>Dotyk był większy niż palec, jak dłoń, więc to nie było stuknięcie.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Odległość między palcami zmieniła się o %1$@; zsunięcie lub rozsunięcie wymaga %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
@@ -278,6 +294,8 @@
 	<string>Ostatni palec dotknął ponad %.2f s po pierwszym. Przy stuknięciu wszystkie palce dotykają i odrywają się w tym czasie.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik reguł zmienił się na dysku, więc nic nie usunięto. Lista pokazuje teraz plik w obecnej postaci. Sprawdź ją i spróbuj ponownie.</string>
+	<key>The trackpad was clicked, so it was not a tap.</key>
+	<string>Gładzik został kliknięty, więc to nie było stuknięcie.</string>
 	<key>There is no sound output.</key>
 	<string>Brak wyjścia dźwięku.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
@@ -286,6 +304,8 @@
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: tam, gdzie działa reguła, nie będzie można go wpisać.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Ta reguła uruchamia kod z Twoimi uprawnieniami. Używaj tylko zaufanego kodu.</string>
+	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
+	<string>Ten dotyk nie mówi, czy palce dotknęły gładzika ani czy go kliknięto, więc nie może być stuknięciem jednym lub dwoma palcami.</string>
 	<key>Three-finger drag</key>
 	<string>Przeciąganie trzema palcami</string>
 	<key>Top half</key>
@@ -350,18 +370,28 @@
 	<string>dowolnej aplikacji oprócz %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>aplikacje takie jak Safari przejdą o stronę wstecz lub do przodu</string>
+	<key>bottom edge</key>
+	<string>dolna krawędź</string>
+	<key>bottom left corner</key>
+	<string>lewy dolny róg</string>
 	<key>bottom left quarter</key>
 	<string>lewa dolna ćwiartka</string>
+	<key>bottom right corner</key>
+	<string>prawy dolny róg</string>
 	<key>bottom right quarter</key>
 	<string>prawa dolna ćwiartka</string>
 	<key>brightness volume sound display slider edge</key>
 	<string>jasność głośność dźwięk wyświetlacz suwak krawędź</string>
+	<key>click</key>
+	<string>kliknięcie</string>
 	<key>close exit front</key>
 	<string>zamknij wyjdź zakończ aktywna</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json: activeProfile nie jest prawidłową nazwą profilu, więc użyto reguł „%1$@”. Nazwa nie może być pusta, mieć spacji na początku ani na końcu, zawierać /, \ ani : ani zaczynać się od kropki; maksymalna długość to %2$lld B.</string>
 	<key>delay pause seconds</key>
 	<string>opóźnienie pauza sekundy</string>
+	<key>double twice</key>
+	<string>dwukrotne podwójne</string>
 	<key>down</key>
 	<string>dół</string>
 	<key>edge slider brightness volume sound display</key>
@@ -382,10 +412,14 @@
 	<string>uruchom start program</string>
 	<key>left</key>
 	<string>lewo</string>
+	<key>left edge</key>
+	<string>lewa krawędź</string>
 	<key>lower part</key>
 	<string>dolna część</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS nie może zmienić głośności tego wyjścia dźwięku.</string>
+	<key>macOS clicks where the pointer is</key>
+	<string>macOS kliknie tam, gdzie jest wskaźnik</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS sprawdzi słowo pod wskaźnikiem</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
@@ -402,6 +436,8 @@
 	<string>mission control zablokuj uśpij ekran monitor</string>
 	<key>right</key>
 	<string>prawo</string>
+	<key>right edge</key>
+	<string>prawa krawędź</string>
 	<key>script osascript</key>
 	<string>skrypt osascript</string>
 	<key>shortcut send keyboard combo</key>
@@ -412,10 +448,18 @@
 	<string>terminal bash zsh skrypt</string>
 	<key>the app under the pointer zooms</key>
 	<string>aplikacja pod wskaźnikiem zmieni powiększenie</string>
+	<key>the app under the pointer zooms in or back out</key>
+	<string>aplikacja pod wskaźnikiem powiększa lub wraca do zwykłego widoku</string>
 	<key>the pointer moves and may drag what is under it</key>
 	<string>wskaźnik się przesunie i może przeciągnąć to, co jest pod nim</string>
+	<key>top edge</key>
+	<string>górna krawędź</string>
+	<key>top left corner</key>
+	<string>lewy górny róg</string>
 	<key>top left quarter</key>
 	<string>lewa górna ćwiartka</string>
+	<key>top right corner</key>
+	<string>prawy górny róg</string>
 	<key>top right quarter</key>
 	<string>prawa górna ćwiartka</string>
 	<key>trackpad</key>

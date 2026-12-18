@@ -30,6 +30,16 @@ final class EdgeSlideTests: XCTestCase {
         return frames
     }
 
+    /// Frames as the trackpad module hands them over (#55): every finger touching, no button down.
+    private func live(_ frames: [TouchFrame]) -> [TouchFrame] {
+        frames.map { frame in
+            var f = frame
+            f.touches = f.touches.map { var t = $0; t.phase = .touching; return t }
+            f.pressed = f.touches.isEmpty ? nil : false
+            return f
+        }
+    }
+
     /// A straight line of `count` frames from `a` to `b`.
     private func line(_ a: (Double, Double), _ b: (Double, Double), count: Int) -> [(Double, Double)] {
         (0..<count).map { i in
@@ -49,6 +59,9 @@ final class EdgeSlideTests: XCTestCase {
             case .began(let t): return "began \(t)"
             case .changed: return "changed"
             case .ended(let t): return "ended \(t)"
+            case .waiting(let t, _, _): return "waiting \(t)"
+            case .resolved(let t): return "resolved \(t)"
+            case .expired(let t): return "expired \(t)"
             }
         }
     }
@@ -160,8 +173,9 @@ final class EdgeSlideTests: XCTestCase {
     func testATouchATapOrAClickAtTheEdgeStaysWhatItWas() {
         let tap1 = Trigger.trackpadTap(fingers: 1)
         let a = arbiter(edges.union([tap1]))
-        // A short still touch: the 1-finger tap rule fires as without edge rules.
-        XCTAssertEqual(events(a, path(Array(repeating: (0.02, 0.5), count: 10))), [.fired(tap1)])
+        // A short still touch: the 1-finger tap rule fires as without edge rules. Since #55 a 1-finger tap
+        // needs what a live frame carries (the finger's phase, the button state), so these frames have it.
+        XCTAssertEqual(events(a, live(path(Array(repeating: (0.02, 0.5), count: 10)))), [.fired(tap1)])
         // A long still press (a click) and a rest: nothing.
         XCTAssertEqual(events(a, path(Array(repeating: (0.985, 0.5), count: 120), from: 1)), [])
     }

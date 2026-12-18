@@ -10,6 +10,7 @@ import Foundation
 ///   fingers lift (GestureArbiter rule 4).
 /// - A continuous gesture under way (ADR-0036) ends when its device goes, and on `configure` and `reset`:
 ///   those return its `ended` event, tagged with the device, so whoever follows it lets go.
+/// - A tap that waits for a second one (GestureArbiter rule 9) is dropped, never fired, on the same occasions.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
 public final class TouchSessions {
@@ -77,9 +78,36 @@ public final class TouchSessions {
     }
 
     /// Feeds a frame to its device's session; `shouldBegin` as in `GestureArbiter.processEvents`.
-    public func processEvents(_ frame: TouchFrame, shouldBegin: (Trigger) -> Bool) -> [GestureEvent] {
-        guard let id = frame.device else { return unnamed.processEvents(frame, shouldBegin: shouldBegin) }
-        return arbiters[id]?.processEvents(frame, shouldBegin: shouldBegin) ?? []
+    public func processEvents(_ frame: TouchFrame, shouldBegin: (Trigger) -> Bool,
+                              mayWait: (Trigger) -> Bool = { _ in true }) -> [GestureEvent] {
+        guard let id = frame.device else { return unnamed.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait) }
+        return arbiters[id]?.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait) ?? []
+    }
+
+    /// The wait `token` of a device's session is over (GestureArbiter rule 9): its waiting tap fires unless
+    /// a new touch decides. Nothing for a device that is gone or a token that no longer waits.
+    public func expireWaitingTap(device: Int?, token: Int) -> [GestureEvent] {
+        guard let id = device else { return unnamed.expireWaitingTap(token: token) }
+        return arbiters[id]?.expireWaitingTap(token: token) ?? []
+    }
+
+    /// Drops every waiting tap without firing it (Pause, sleep).
+    public func dropWaitingTaps() {
+        unnamed.dropWaitingTap()
+        arbiters.values.forEach { $0.dropWaitingTap() }
+    }
+
+    /// Every wait is over at once, as if each timer had fired: replays and tests, which have no timers.
+    public func expireWaitingTaps() -> [DeviceEvent] {
+        var events: [DeviceEvent] = []
+        if let token = unnamed.waitingToken {
+            events += unnamed.expireWaitingTap(token: token).map { (Int?.none, $0) }
+        }
+        for id in arbiters.keys.sorted() {
+            guard let arbiter = arbiters[id], let token = arbiter.waitingToken else { continue }
+            events += arbiter.expireWaitingTap(token: token).map { (Int?(id), $0) }
+        }
+        return events
     }
 
     /// The recognizers of a device's session (nil: frames without a device), as they are after the last

@@ -57,7 +57,9 @@ App/Resources/              Info.plist, Localizable.xcstrings (SwiftUI texts), I
 Kit/                        Swift package
   Sources/CMultitouch/      MTFinger struct of the private MultitouchSupport.framework
   Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested
-    Model/                  Trigger (+ TapZone), Action, Rule, RuleIndex, config file types + migrations
+    Model/                  Trigger (+ TapZone: parts, quarters, edges, corners, internal half-edge landing
+                            zones and the match chain by where a tap landed, ADR-0039),
+                            Action, Rule, RuleIndex, config file types + migrations
     Approvals/              which rules need an approval, RuleFingerprint (pinned canonical encoding v1),
                             RuleApprovals (loaded vs unreadable), ApprovalGate (the one check: store +
                             this session + Dexterity's own default rules), WaitingRule (place + fingerprint),
@@ -70,7 +72,9 @@ Kit/                        Swift package
     Gestures/               TouchFrame (+ TouchDevice, finger size and phase), recognizers, GestureArbiter,
                             TouchSessions (one arbiter per device), TouchRecording (ADR-0005, 0007, 0035);
                             EdgeSlide: settings in mm + the one continuous recognizer (began/changed/ended,
-                            asked once at the start, ADR-0036); every recognizer keeps a GestureMiss
+                            asked once at the start, ADR-0036); Taps: thresholds of 1-2 finger taps, double
+                            taps and border zones; arbiter rule 9: a tap waits for a second one only while a
+                            double-tap rule needs it (`.waiting` / `.resolved`, ADR-0039); every recognizer keeps a GestureMiss
                             when it fails (its own words and threshold, ADR-0037)
     Visualizer/             touch visualizer logic (#54, ADR-0037): TouchDiagnostics (a second, armed-with-
                             everything TouchSessions that only explains), TouchVerdict + UnarmedReason (plain
@@ -96,6 +100,8 @@ Kit/                        Swift package
                             MultitouchFramework = dlopen + IOKit notifications (ADR-0035); KeyEventTap,
                             HIDRemapController (ADR-0008):
                             hidutil off the main thread, a marker so a crash cannot leave remaps on (D5);
+                            TrackpadModule: button state into frames while 1-2 finger taps are armed, one
+                            CFRunLoopTimer per device for a waiting tap (ADR-0039);
                             PointerHold: keeps the pointer still by repeated warps (ADR-0036);
                             TouchVisualizerFeed: input thread → main, newest only, 60/s (ADR-0037)
     Actions/                ActionExecutor + handlers, WindowManager; LevelSlider: one edge slide at a time,
@@ -195,6 +201,12 @@ update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed,
   no value: never show or invent a percentage. A key is pressed only on the levels queue and only while
   `LevelSlider` says the slide goes on; Quit waits for the levels queue. Tests use `FakeBrightnessMac`; no
   test or probe may press a real key.
+- 1-2 finger taps (ADR-0039) fire only with each finger's phase and the button state (`TouchFrame.pressed`):
+  missing information means no tap. A tap waiting for a double tap is dropped, never fired, on every stop,
+  reload, pause, sleep and device change; a new way the module can stop must drop it too (`dropWaitingTaps`)
+  and get a test in `TapModuleTests`. A tap waits only if `ModuleContext.mayWaitForDoubleTap` says yes
+  (engine snapshots: pause, sleep, the double-tap rule in the front app). Never read the buttons when no
+  small tap is armed. Landing zones (`TapZone.landingZones`) are never offered, decoded or written.
 - A continuous rule is exactly one `adjustLevel` on an edge trigger (`Rule.isWellFormed`); anything else is
   never run. The executor skips `adjustLevel`, `runRule` refuses edge rules: a level only follows a finger.
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh

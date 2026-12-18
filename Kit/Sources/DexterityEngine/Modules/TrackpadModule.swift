@@ -1,5 +1,20 @@
 import Foundation
+import CoreGraphics
 import DexterityCore
+
+/// Whether a mouse button is down now (#55): a physical click while fingers press on the trackpad is no tap.
+/// Read on the input thread; must be fast and never block.
+protocol MouseButtonsReading: AnyObject {
+    func anyButtonDown() -> Bool
+}
+
+/// The HID system's button state (CGEventSource): read-only, needs no permission, posts nothing. The left
+/// button for a click, the right one for macOS's two-finger secondary click.
+final class SystemMouseButtons: MouseButtonsReading {
+    func anyButtonDown() -> Bool {
+        CGEventSource.buttonState(.hidSystemState, button: .left) || CGEventSource.buttonState(.hidSystemState, button: .right)
+    }
+}
 
 /// Trackpad and Magic Mouse gestures (spec: "Trackpad and Magic Mouse").
 /// Frames arrive on the MultitouchSupport thread and are processed on the input thread (ADR-0006), one
@@ -23,6 +38,13 @@ final class TrackpadModule: TouchSourceModule {
     /// Touch sessions the visualizer's checks have numbered so far: the next check goes on from here, so a
     /// number never names two touches (sleep, module restarts). Input thread only.
     private var sessionsSeen = 0
+    /// The button state, read into frames only while `readsButtons` (#55).
+    private let buttons: MouseButtonsReading
+    /// A 1- or 2-finger tap or double tap is armed: frames need the button state. Input thread only.
+    private var smallTapsArmed = false
+    /// One-shot timers of taps that wait for a second one (GestureArbiter rule 9), by device. Input thread
+    /// only; each is removed from the run loop when it fires, is replaced, or the waits are dropped.
+    private var waitTimers: [Int?: CFRunLoopTimer] = [:]
     // What to arm. Main thread only; the sessions get a copy on the input thread.
     private var ruleTriggers = Set<Trigger>()
     private var gestureSettings = GestureSettings()
@@ -32,9 +54,10 @@ final class TrackpadModule: TouchSourceModule {
         recordingTriggers ? TriggerRecording.recordableTrackpadTriggers : ruleTriggers
     }
 
-    /// Tests pass a source with a fake backend, so they never open a device.
-    init(source: MultitouchSource = MultitouchSource()) {
+    /// Tests pass a source with a fake backend, so they never open a device, and may pass fake buttons.
+    init(source: MultitouchSource = MultitouchSource(), buttons: MouseButtonsReading = SystemMouseButtons()) {
         self.source = source
+        self.buttons = buttons
     }
 
     var deviceCount: Int { source.deviceCount }
@@ -51,6 +74,8 @@ final class TrackpadModule: TouchSourceModule {
             // A gone device's slide ends here (ADR-0036).
             input.perform {
                 self?.deliver(sessions.setDevices(devices))
+                // A gone device's waiting tap went with its session (#55); so does its timer.
+                self?.cancelWaits(except: Set(devices.map(\.id)))
                 // A device gone mid-touch: the visualizer drops its fingers (#54).
                 if let watcher = self?.watcher, let cleared = watcher.diagnostics.setDevices(devices) {
                     watcher.feed.post(cleared)
@@ -62,8 +87,10 @@ final class TrackpadModule: TouchSourceModule {
         let settings = gestureSettings
         input.perform { [weak self] in
             // The lift that ended the last session may have been lost while the module was stopped.
+            self?.cancelWaits()
             self?.deliver(sessions.reset())
             self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
+            self?.smallTapsArmed = Self.armsSmallTaps(triggers)
         }
         source.start()
         isRunning = true
@@ -81,6 +108,8 @@ final class TrackpadModule: TouchSourceModule {
         if let input = context?.inputThread {
             let sessions = self.sessions
             input.perform { [weak self] in
+                // A tap waiting for a second one dies with the module (#55).
+                self?.cancelWaits()
                 self?.deliver(sessions.reset())
                 self?.dropWatcher()
             }
@@ -116,11 +145,81 @@ final class TrackpadModule: TouchSourceModule {
         let settings = gestureSettings
         let sessions = self.sessions
         context?.inputThread.perform { [weak self] in
-            // Rules changed mid-slide: the slide ends (ADR-0036).
+            // Rules changed mid-slide: the slide ends (ADR-0036). A waiting tap is dropped (#55).
+            self?.cancelWaits()
             self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
+            self?.smallTapsArmed = Self.armsSmallTaps(triggers)
             self?.watcher?.diagnostics.configure(realTriggers: triggers, settings: settings)
         }
     }
+
+    /// A 1- or 2-finger tap or double tap is among the triggers.
+    private static func armsSmallTaps(_ triggers: Set<Trigger>) -> Bool {
+        triggers.contains { trigger in
+            switch trigger {
+            case .trackpadTap(let n, _), .trackpadDoubleTap(let n, _): return n <= 2
+            default: return false
+            }
+        }
+    }
+
+    // MARK: - Double taps (#55, ADR-0039)
+
+    /// Drops every tap that waits for a second one, without firing it: Pause, sleep (the engine calls this).
+    /// Main thread; the work happens on the input thread.
+    func dropWaitingTaps() {
+        guard let input = context?.inputThread else { return }
+        let sessions = self.sessions
+        input.perform { [weak self] in
+            self?.cancelWaits()
+            sessions.dropWaitingTaps()
+        }
+    }
+
+    /// Input thread. The timer of a device's waiting tap; the one before it, if any, goes.
+    private func scheduleWait(device: Int?, token: Int, after delay: Double) {
+        if let old = waitTimers.removeValue(forKey: device) { CFRunLoopTimerInvalidate(old) }
+        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + delay, 0, 0, 0) { [weak self] _ in
+            self?.waitEnded(device: device, token: token)
+        }
+        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
+        waitTimers[device] = timer
+    }
+
+    /// Input thread. Every wait timer goes; the sessions drop their waiting taps on their own (configure,
+    /// reset, a gone device), so a timer could only find nothing anyway.
+    private func cancelWaits() {
+        for timer in waitTimers.values { CFRunLoopTimerInvalidate(timer) }
+        waitTimers.removeAll()
+    }
+
+    /// Input thread. The timers of devices that are no longer present go (frames without a device keep theirs).
+    private func cancelWaits(except present: Set<Int>) {
+        for (device, timer) in waitTimers {
+            guard let device, !present.contains(device) else { continue }
+            CFRunLoopTimerInvalidate(timer)
+            waitTimers[device] = nil
+        }
+    }
+
+    /// Input thread. A wait ran out: the waiting tap fires, unless a new touch decides it.
+    private func waitEnded(device: Int?, token: Int) {
+        waitTimers[device] = nil
+        let events = sessions.expireWaitingTap(device: device, token: token)
+        for event in events {
+            if case .resolved(let trigger) = event, let watcher {
+                let fired = context?.fireExplained(trigger) ?? Fired(accepted: false, outcome: .unexplained)
+                watcher.feed.post(watcher.diagnostics.lateTap(trigger, outcome: fired.outcome, device: device))
+            } else if case .expired(let trigger) = event, let watcher {
+                watcher.feed.post(watcher.diagnostics.expiredTap(trigger, device: device))
+            } else {
+                handle(event, device: device)
+            }
+        }
+    }
+
+    /// Whether a timer is waiting for a second tap. Input thread (tests).
+    var waitingTimerCount: Int { waitTimers.count }
 
     // MARK: - Touch visualizer (#54, ADR-0037)
 
@@ -173,18 +272,23 @@ final class TrackpadModule: TouchSourceModule {
 
     // MARK: - Input thread
 
-    private func handle(_ frame: TouchFrame) {
+    private func handle(_ incoming: TouchFrame) {
         // A late frame of a device that is gone is neither recorded nor recognized.
-        guard let device = sessions.device(frame.device) else { return }
+        guard let device = sessions.device(incoming.device) else { return }
+        var frame = incoming
+        // A click while the fingers press is no tap (#55): read the buttons only when something uses them.
+        if !frame.touches.isEmpty, smallTapsArmed || recorder != nil || watcher != nil {
+            frame.pressed = buttons.anyButtonDown()
+        }
         recorder?.append(frame, device: device)
         if let watcher {
             handleWatched(frame, watcher: watcher)
             return
         }
         let context = self.context
-        let events = sessions.processEvents(frame) { trigger in
+        let events = sessions.processEvents(frame, shouldBegin: { trigger in
             context?.beginContinuous(trigger, device: frame.device) ?? false
-        }
+        }, mayWait: { context?.mayWaitForDoubleTap($0) ?? false })
         for event in events {
             handle(event, device: frame.device)
         }
@@ -195,7 +299,7 @@ final class TrackpadModule: TouchSourceModule {
     private func handleWatched(_ frame: TouchFrame, watcher: (diagnostics: TouchDiagnostics, feed: TouchObserving)) {
         let context = self.context
         var real = TouchDiagnostics.Real()
-        let events = sessions.processEvents(frame) { trigger in
+        let events = sessions.processEvents(frame, shouldBegin: { trigger in
             let fired = context?.beginContinuousExplained(trigger, device: frame.device)
                 ?? Fired(accepted: false, outcome: .unexplained)
             if fired.accepted {
@@ -204,12 +308,22 @@ final class TrackpadModule: TouchSourceModule {
                 real.refused = (trigger, fired.outcome)
             }
             return fired.accepted
-        }
+        }, mayWait: { context?.mayWaitForDoubleTap($0) ?? false })
         for event in events {
-            if case .fired(let trigger) = event {
+            switch event {
+            case .fired(let trigger):
                 let fired = context?.fireExplained(trigger) ?? Fired(accepted: false, outcome: .unexplained)
                 if real.fired == nil { real.fired = (trigger, fired.outcome) }
-            } else {
+            case .resolved(let trigger):
+                // The tap of the touch before, that waited for a second one (#55).
+                let fired = context?.fireExplained(trigger) ?? Fired(accepted: false, outcome: .unexplained)
+                real.late = (trigger, fired.outcome)
+            case .expired(let trigger):
+                real.expired = trigger
+            case .waiting:
+                real.waiting = true
+                handle(event, device: frame.device)
+            default:
                 handle(event, device: frame.device)
             }
         }
@@ -224,8 +338,12 @@ final class TrackpadModule: TouchSourceModule {
 
     private func handle(_ event: GestureEvent, device: Int?) {
         switch event {
-        case .fired(let trigger):
+        case .fired(let trigger), .resolved(let trigger):
             context?.fire(trigger)
+        case .waiting(_, let token, let after):
+            scheduleWait(device: device, token: token, after: after)
+        case .expired:
+            break  // a tap that waited ended without firing
         case .began:
             break  // `beginContinuous` already took it
         case .changed(_, let progress):

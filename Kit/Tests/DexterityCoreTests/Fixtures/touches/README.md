@@ -16,6 +16,11 @@ of each device; nothing that identifies it), `device` on each frame, and `size` 
 A session is one device's; the replay gives each device its own session. The files below were made before
 #53 and have none of these; they load and replay exactly as before.
 
+Since #55 a frame also carries `pressed` (was a mouse button down: a physical click), optional too. A tap
+with one or two fingers needs the phases and `pressed`: a recording without them never shows one (ADR-0039).
+A double tap is two touch sessions: one file holds both (`split --pairs`), and the replay ends with any tap
+still waiting for a second one fired, as its timer would.
+
 ## What the tests check
 
 - `testFixtureRecordings`: each file is replayed twice, once with only the expected trigger armed and
@@ -23,6 +28,11 @@ A session is one device's; the replay gives each device its own session. The fil
   expectation needs). Both must fire exactly the expected trigger; noise must fire nothing.
 - `testFixturesOfOneKindInARow`: all files with the same `expected` go through one arbiter one after
   another, as live input does.
+- `testFixtureRecordingsWithSmallTapsAndDoubleTapsArmed` (#55): the same with 1–2 finger taps and
+  double taps with 1–5 fingers armed on top; `testFixtureRecordingsAsIfLiveWithSmallTapsArmed` once more
+  with every finger "touching" and no button down, as if recorded live (only `noise-touch-01`, a still
+  45 ms finger, is then a one-finger tap: only its missing button state could tell);
+  `testFixturesOfOneKindInARowWithDoubleTapsArmed` in a row through one arbiter.
 - `testEnoughFixturesOfEachKind`: at least 20 of each default gesture and of noise. A missing or empty
   folder fails the tests.
 
@@ -69,3 +79,21 @@ scripts/split-touches.py split RECORDING.dexterity-touches.jsonl Kit/Tests/Dexte
 Use `--expected null` for noise, `--first N` to continue numbering, `--window START END` to cut a few
 seconds out of one long session. Check every session by eye with `list` before labelling it; a
 recording holds finger positions and relative times only (ADR-0015).
+
+## Recordings still needed (#55)
+
+The thresholds of 1–2 finger taps, double taps and the corner and edge zones are guesses (ADR-0039) until
+these exist. Record on the Magic Trackpad and on the built-in one, with "tap to click" on and with it off
+(System Settings → Trackpad), and say which in the note:
+
+| Name | Sessions | Expected |
+| --- | --- | --- |
+| `tap1-01…20` | 20 | one-finger tap, as you tap anything |
+| `tap2-01…20` | 20 | two-finger tap |
+| `doubletap1-01…10`, `doubletap2-01…10` | 10 each | double taps (`--pairs`) |
+| `tap1-corner-01…10`, `tap1-edge-01…10` | 10 each | one-finger taps in a corner or on an edge, with the zone |
+| `point-01…10` | 10 | `null`: short pointer moves, the kind made between clicks |
+| `scroll2-01…10` | 10 | `null`: short two-finger scrolls, including flicks |
+| `click1-01…10`, `click2-01…10` | 10 each | `null`: physical clicks with one finger and secondary clicks with two |
+| `tapdrag1-01…05` | 5 | one-finger tap: tap, then press and drag (`--pairs`). With tap to click on, macOS makes this a drag; Dexterity today still fires the tap of the first touch: the recording shows whether that must change |
+| `rest-thumb-tap-01…05` | 5 | `null`: a thumb resting on the trackpad while a finger taps |

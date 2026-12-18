@@ -54,7 +54,11 @@ final class TriggerRecordingTests: XCTestCase {
 
     func testRecordableArbiterRecognizesEveryKind() {
         let tap = arbiter(recordable)
-        XCTAssertEqual(run(tap, [(0, fingers(2, x: 0.4, y: 0.5)), (0.05, fingers(2, x: 0.4, y: 0.5)), (0.1, [])]),
+        // Since #55 a 2-finger tap needs what a live frame carries: each finger's phase, the button state.
+        let live = fingers(2, x: 0.4, y: 0.5).map { TouchPoint(id: $0.id, x: $0.x, y: $0.y, phase: .touching) }
+        XCTAssertEqual([TouchFrame(timestamp: 0, touches: live, pressed: false),
+                        TouchFrame(timestamp: 0.05, touches: live, pressed: false),
+                        TouchFrame(timestamp: 0.1, touches: [])].flatMap { tap.process($0) },
                        [.trackpadTap(fingers: 2)])
 
         let swipe = arbiter(recordable)

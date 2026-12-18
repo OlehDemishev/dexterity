@@ -28,9 +28,12 @@ Requested by the owner. The first continuous gesture; its ADR lays the ground fo
 
 ## C. #55 Taps: 1–5 fingers, double taps, corners and edges (needs A)
 
-- [ ] Taps with 1 and 2 fingers that do not fire while pointing, scrolling or clicking.
-- [ ] Double tap. A single tap waits for a second one only if a double-tap rule exists for that finger count.
-- [ ] Corner and edge zones, next to halves and quarters (#19).
+- [x] Taps with 1 and 2 fingers that do not fire while pointing, scrolling or clicking.
+- [x] Double tap. A single tap waits for a second one only if a double-tap rule exists for that finger count.
+- [x] Corner and edge zones, next to halves and quarters (#19).
+
+Done in `feat/taps` (ADR-0039, Proposed). The thresholds are guesses until the owner's recordings of
+1–2 finger taps, double taps, pointing, scrolling and clicks are in the fixtures (listed in the ADR).
 
 ## D. #56 Clicks and Force Click (needs A)
 

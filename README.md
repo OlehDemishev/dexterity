@@ -13,8 +13,11 @@ everywhere except some apps.
 
 **Triggers**
 
-- Trackpad taps with 2–5 fingers. A tap can be limited to a part of the trackpad: the upper or lower part,
-  or one of four quarters.
+- Trackpad taps with 1–5 fingers, and double taps. A tap can be limited to a part of the trackpad: the upper
+  or lower part, one of four quarters, an edge or a corner. A tap with one or two fingers fires only when
+  the fingers stayed still and the trackpad was not clicked, so pointing, scrolling and clicking never
+  trigger it. While a double-tap rule is on, a single tap with as many fingers waits about a third of a
+  second for the second one.
 - Trackpad swipes up, down, left or right with 3–5 fingers.
 - Trackpad pinches in or out with 2–5 fingers.
 - Edge sliders: one finger slides up or down along the very left or right edge of the trackpad and
@@ -161,7 +164,7 @@ You can also [open an issue](https://github.com/OlehDemishev/dexterity/issues) d
 
 Choose **Touch Visualizer…** in the Dexterity menu (or **Open Touch Visualizer…** in Settings → Gestures).
 The window draws your trackpad at its real proportions with your fingers on it, the lines of the tap zones
-(upper and lower part, quarters) and the strips along the edges where an edge slide starts. After each
+(upper and lower part, quarters; edges and corners when a rule uses them) and the strips along the edges where an edge slide starts. After each
 touch it says in plain words what Dexterity recognized and what came of it: the rule ran, no rule uses the
 gesture, the rule is off or waits for your approval, it only works in other apps, the app in front is
 excluded, or Dexterity is paused. If nothing was recognized, it says why: the fingers moved too far for a
@@ -240,7 +243,7 @@ If Dexterity still shows up in **System Settings → General → Login Items**, 
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
-- Trackpad clicks, Force Click, corner and edge taps, rotate, drawn shapes; Magic Mouse gestures (not
+- Trackpad clicks, Force Click, rotate, drawn shapes; Magic Mouse gestures (not
   tested yet). Edge sliders for other levels (keyboard backlight, external monitors over DDC).
 - Keyboard remaps in the app, Hyper key, tap-hold, layers, snippets.
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
