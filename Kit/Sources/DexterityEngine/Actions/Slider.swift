@@ -110,6 +110,9 @@ final class Slider {
     private var switching: Switching?
     /// The slide whose lift picked a window: main raises it if it is still the newest and nothing ended it. Lock.
     private var committing: UInt64?
+    /// The slide whose raise is queued on `raiseQueue` and has not started: a cancel or a newer slide clears it, and
+    /// the block then raises nothing. Lock.
+    private var pendingRaise: UInt64?
     /// What the panel shows now, and the newest state main has not been told yet. Lock.
     private var panelState = WindowSwitchPanelState.closed
     private var undeliveredPanel: WindowSwitchPanelState?
@@ -235,7 +238,8 @@ final class Slider {
     func cancelWindowSwitchOnEscape() -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard switching != nil else { return false }
+        // Only while the panel is open: before it (the list is being made) and after the lift Escape is the app's.
+        guard panelState.isOpen, switching != nil else { return false }
         if session != nil { finishLocked() }
         cancelWindowSwitchLocked()
         return true
@@ -294,7 +298,10 @@ final class Slider {
     private func decideLocked(_ current: Switching, liftedAt: TimeInterval) {
         switching = nil
         guard !current.accessibilityMissing, case .pick(let index) = current.selection.outcome(liftedAt: liftedAt),
-              current.windows.indices.contains(index) else { return }
+              current.windows.indices.contains(index) else {
+            windows.forget(token: current.id)
+            return
+        }
         committing = current.id
         let id = current.id
         let entry = current.windows[index]
@@ -303,8 +310,10 @@ final class Slider {
 
     /// Whatever a window switch has pending is dropped: its panel closes, nothing is raised. Lock.
     private func cancelWindowSwitchLocked() {
+        for id in Set([switching?.id, committing, pendingRaise].compactMap { $0 }) { windows.forget(token: id) }
         switching = nil
         committing = nil
+        pendingRaise = nil
         setPanelLocked(.closed)
     }
 
@@ -379,7 +388,7 @@ final class Slider {
         guard isNewest(id) else { return }
         // Without the permission nothing is listed, so no Accessibility call is made at all.
         let trusted = isAccessibilityTrusted()
-        let list = trusted ? windows.list() : []
+        let list = trusted ? windows.list(token: id) : []
         listBuilt(id, list, trusted: trusted)
     }
 
@@ -388,7 +397,11 @@ final class Slider {
     func listBuilt(_ id: UInt64, _ list: [WindowSwitchEntry], trusted: Bool) {
         lock.lock()
         defer { lock.unlock() }
-        guard lastID == id, var current = switching, current.id == id, !current.selection.isReady else { return }
+        guard lastID == id, var current = switching, current.id == id, !current.selection.isReady else {
+            // Nobody wants this list: what it learned about the windows goes with it.
+            windows.forget(token: id)
+            return
+        }
         current.windows = list
         current.accessibilityMissing = !trusted
         current.selection.listReady(count: list.count)
@@ -401,6 +414,7 @@ final class Slider {
         // worse than none).
         if now() - liftedAt > timing.listDeadline {
             switching = nil
+            windows.forget(token: id)
         } else {
             decideLocked(current, liftedAt: liftedAt)
         }
@@ -410,7 +424,10 @@ final class Slider {
     private func expireWaiting(_ id: UInt64) {
         lock.lock()
         defer { lock.unlock() }
-        if let current = switching, current.id == id, current.liftedAt != nil { switching = nil }
+        if let current = switching, current.id == id, current.liftedAt != nil {
+            switching = nil
+            windows.forget(token: id)
+        }
     }
 
     /// The panel shows the selection, or says why there is nothing to select. Lock.
@@ -443,16 +460,42 @@ final class Slider {
         lock.lock()
         let valid = committing == id && lastID == id
         if committing == id { committing = nil }
+        if valid { pendingRaise = id }
         lock.unlock()
-        guard valid else { return }
-        // AX calls to another app run off main (ADR-0006). A window that vanished: the raise finds none and nothing
-        // happens.
-        raiseQueue.async { _ = self.windows.raise(entry) }
+        guard valid else {
+            windows.forget(token: id)
+            return
+        }
+        // AX calls to another app run off main (ADR-0006). The queue may get to this block later, after a cancel or a
+        // newer slide: it checks again, and a window that vanished is not replaced by another one.
+        raiseQueue.async {
+            self.lock.lock()
+            let go = self.pendingRaise == id
+            if go { self.pendingRaise = nil }
+            self.lock.unlock()
+            if go { _ = self.windows.raise(entry, token: id) }
+            self.windows.forget(token: id)
+        }
     }
 
-    /// Blocks until the windows work queued is done: tests, and Quit.
-    func waitForWindows() {
-        raiseQueue.sync {}
+    /// Waits for the windows work queued, but not for ever: Quit must not hang on main behind an app that does not
+    /// answer (a raise that has not started is dropped by the cancel; one that has gets this long). True if done.
+    @discardableResult
+    func waitForWindows(timeout: TimeInterval = 0.5) -> Bool {
+        let done = DispatchSemaphore(value: 0)
+        raiseQueue.async { done.signal() }
+        return done.wait(timeout: .now() + timeout) == .success
+    }
+
+    /// Whether anything of the windows (titles are in them) is still kept: tests check it is nothing after every end.
+    var retainsWindowList: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        func carries(_ state: WindowSwitchPanelState?) -> Bool {
+            if case .open(let windows, _, _)? = state { return !windows.isEmpty }
+            return false
+        }
+        return switching?.windows.isEmpty == false || carries(panelState) || carries(undeliveredPanel)
     }
 
     // MARK: - Levels queue

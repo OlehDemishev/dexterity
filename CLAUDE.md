@@ -248,8 +248,10 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   never from Screen Recording. AX calls to other apps never run on main or the input thread; a hung app costs one
   per-app timeout. Every non-lift end must cancel exactly once and close the panel (`SwitchWindowsEngineTests`); a new
   way a slide can stop needs a case there. A list ready later than 1 s after the lift is dropped. Tests use
-  `FakeWindowList`; no test may list or raise this Mac's real windows. Escape cancels only while the keyboard module's
-  tap runs.
+  `FakeWindowList`; no test may list or raise this Mac's real windows. Escape cancels only while the panel is open
+  and the keyboard module's tap runs. The window that is raised is the listed one: the AX element lives in the
+  `WindowListing` object under the slide's token (`list`/`raise`/`forget`), never in `WindowSwitchEntry`; a stale
+  element fails, nothing else of the app is raised. Quit waits for a raise at most 0.5 s on main.
 - Brightness keys (ADR-0038): where macOS has no brightness, a slide presses F14/F15 for an app on
   `BrightnessKeyApp.known` (BetterDisplay only; add one only with evidence it answers F14/F15). That mode has
   no value: never show or invent a percentage. A key is pressed only on the levels queue and only while

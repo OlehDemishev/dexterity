@@ -23,7 +23,7 @@ final class SwitchWindowsTests: XCTestCase {
 
     func testMissingKeysGiveTheDefaults() throws {
         for text in [#"{"switchWindows":{}}"#, #"{"switchWindows":{"style":"windows"}}"#,
-                     #"{"switchWindows":{"pick":"lift"}}"#, #"{"switchWindows":{"pick":null,"style":null}}"#] {
+                     #"{"switchWindows":{"pick":"lift"}}"#] {
             XCTAssertEqual(try JSONDecoder().decode(Action.self, from: Data(text.utf8)), switching, text)
         }
         XCTAssertEqual(try JSONDecoder().decode(Action.self, from: Data(#"{"switchWindows":{"pick":"rest"}}"#.utf8)),
@@ -34,7 +34,10 @@ final class SwitchWindowsTests: XCTestCase {
         // "apps" is step 4 (macOS's app switcher): until then the rule is unreadable, whatever it says.
         for text in [#"{"switchWindows":{"style":"apps"}}"#, #"{"switchWindows":{"style":"apps","pick":"lift"}}"#,
                      #"{"switchWindows":{"pick":"hold"}}"#, #"{"switchWindows":{"pick":3}}"#, #"{"switchWindows":{"style":""}}"#,
-                     #"{"switchWindows":5}"#] {
+                     #"{"switchWindows":5}"#,
+                     // An explicit null is not a missing key.
+                     #"{"switchWindows":{"style":null}}"#, #"{"switchWindows":{"pick":null}}"#,
+                     #"{"switchWindows":{"style":"windows","pick":null}}"#] {
             XCTAssertThrowsError(try JSONDecoder().decode(Action.self, from: Data(text.utf8)), text)
         }
     }

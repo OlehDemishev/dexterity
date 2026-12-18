@@ -3,29 +3,52 @@ import CoreGraphics
 import DexterityCore
 @testable import DexterityEngine
 
+/// A window of an app, as Accessibility would hand it out. `alive` false: closed, or its process is gone.
+private final class FakeElement {
+    let name: String
+    var alive = true
+    init(_ name: String) { self.name = name }
+}
+
 /// What the window server and the apps say, in memory. Never this Mac's real windows or Accessibility.
 private final class FakeSources: WindowSources {
+    private let lock = NSLock()
     var candidatesList: [WindowCandidate] = []
-    var descriptionsByPid: [Int32: [WindowDescription]] = [:]
+    /// An app that is not here does not answer.
+    var answers: [Int32: AppWindows] = [:]
     /// These apps never answer (until `release`).
     var hung: Set<Int32> = []
     private let gate = DispatchSemaphore(value: 0)
+    private(set) var queries: [(pid: Int32, titles: Bool)] = []
+    private(set) var raisedNames: [String] = []
 
     func candidates() -> [WindowCandidate] { candidatesList }
 
-    func descriptions(pid: Int32) -> [WindowDescription] {
-        if hung.contains(pid) { gate.wait() }
-        return descriptionsByPid[pid] ?? []
+    func windows(pid: Int32, titles: Bool, deadline: Date) -> AppWindows? {
+        lock.lock(); queries.append((pid, titles)); lock.unlock()
+        if hung.contains(pid) { _ = gate.wait(timeout: .now() + 5) }
+        return answers[pid]
+    }
+
+    func raise(_ element: AnyObject) -> Bool {
+        guard let element = element as? FakeElement else { return false }
+        lock.lock(); defer { lock.unlock() }
+        raisedNames.append(element.name)
+        return element.alive
     }
 
     func release() { for _ in 0..<10 { gate.signal() } }
 }
 
-/// The list of windows (#88, ADR-0044): order from the window server, titles from the apps matched by frame, a hung
-/// app that never delays it, and what the window server's entries are filtered by.
+/// The list of windows (#88, ADR-0044): order from the window server, titles and the windows themselves from the
+/// apps matched by frame, the window that was listed is the one that is raised, a hung app that never delays it.
 final class WindowListTests: XCTestCase {
     private func candidate(_ number: UInt32, pid: Int32, _ frame: CGRect, name: String = "App") -> WindowCandidate {
         WindowCandidate(windowNumber: number, pid: pid, appName: name, bundleID: "test.\(pid)", frame: frame)
+    }
+
+    private func described(_ title: String, _ frame: CGRect, minimized: Bool = false, _ element: String? = nil) -> WindowDescription {
+        WindowDescription(title: title, frame: frame, minimized: minimized, element: FakeElement(element ?? title))
     }
 
     private let frameA = CGRect(x: 0, y: 25, width: 800, height: 600)
@@ -34,43 +57,142 @@ final class WindowListTests: XCTestCase {
     func testTheOrderIsTheWindowServersAndTheTitlesComeFromTheAppsByFrame() {
         let sources = FakeSources()
         sources.candidatesList = [candidate(3, pid: 10, frameB), candidate(2, pid: 20, frameA), candidate(1, pid: 10, frameA)]
-        sources.descriptionsByPid = [
-            10: [WindowDescription(title: "Back", frame: frameA), WindowDescription(title: "Front", frame: frameB)],
-            20: [WindowDescription(title: "Other", frame: frameA.offsetBy(dx: 2, dy: -2))]
+        sources.answers = [
+            10: AppWindows(windows: [described("Back", frameA), described("Front", frameB)]),
+            20: AppWindows(windows: [described("Other", frameA.offsetBy(dx: 2, dy: -2))])
         ]
-        let list = WindowListBuilder(sources: sources).list()
+        let list = WindowListBuilder(sources: sources).list(token: 1)
         XCTAssertEqual(list.map(\.windowNumber), [3, 2, 1], "front to back, as the window server has them")
         XCTAssertEqual(list.map(\.title), ["Front", "Other", "Back"], "within a few points counts as the same place")
     }
 
-    func testAWindowTheAppDoesNotKnowIsListedUnderTheAppsName() {
-        let sources = FakeSources()
-        sources.candidatesList = [candidate(1, pid: 10, frameA, name: "Mail")]
-        sources.descriptionsByPid = [10: [WindowDescription(title: "Elsewhere", frame: frameB)]]
-        let list = WindowListBuilder(sources: sources).list()
-        XCTAssertEqual(list.map(\.title), [""])
-        XCTAssertEqual(list.map(\.displayTitle), ["Mail"])
-    }
+    // MARK: - The window that was listed is the one raised
 
-    func testTwoWindowsInTheSamePlaceTakeTheirTitlesOneEach() {
+    func testTheRaisedWindowIsTheListedElementEvenWhenTwoAreAlikeInFrameAndTitle() {
         let sources = FakeSources()
         sources.candidatesList = [candidate(1, pid: 10, frameA), candidate(2, pid: 10, frameA)]
-        sources.descriptionsByPid = [10: [WindowDescription(title: "One", frame: frameA), WindowDescription(title: "Two", frame: frameA)]]
-        let list = WindowListBuilder(sources: sources).list()
-        XCTAssertEqual(Set(list.map(\.title)), ["One", "Two"])
+        sources.answers = [10: AppWindows(windows: [described("Same", frameA, "first"), described("Same", frameA, "second")])]
+        let builder = WindowListBuilder(sources: sources)
+        let list = builder.list(token: 1)
+        XCTAssertEqual(list.map(\.title), ["Same", "Same"])
+        XCTAssertTrue(builder.raise(list[1], token: 1))
+        XCTAssertTrue(builder.raise(list[0], token: 1))
+        XCTAssertEqual(sources.raisedNames, ["second", "first"], "each entry raises its own window")
+        XCTAssertTrue(sources.queries.allSatisfy { $0.titles }, "nothing was looked for again")
+        XCTAssertEqual(sources.queries.count, 1, "the app was asked once, when the list was made")
     }
+
+    func testAStaleElementRaisesNothingAndNothingElseInItsPlace() {
+        let sources = FakeSources()
+        sources.candidatesList = [candidate(1, pid: 10, frameA)]
+        let gone = described("Gone", frameA, "gone")
+        sources.answers = [10: AppWindows(windows: [gone, described("Twin", frameA, "twin")])]
+        let builder = WindowListBuilder(sources: sources)
+        let list = builder.list(token: 1)
+        (gone.element as? FakeElement)?.alive = false
+        XCTAssertFalse(builder.raise(list[0], token: 1))
+        XCTAssertEqual(sources.raisedNames, ["gone"], "only that window was tried, no other of the app")
+        XCTAssertEqual(sources.queries.count, 1, "and the app was not asked again")
+    }
+
+    func testAListIsForgottenAndListsDoNotMixTheirWindows() {
+        let sources = FakeSources()
+        sources.candidatesList = [candidate(1, pid: 10, frameA)]
+        sources.answers = [10: AppWindows(windows: [described("One", frameA)])]
+        let builder = WindowListBuilder(sources: sources)
+        let first = builder.list(token: 1)
+        sources.answers = [10: AppWindows(windows: [described("Two", frameA)])]
+        let second = builder.list(token: 2)
+        builder.forget(token: 1)
+        XCTAssertFalse(builder.raise(first[0], token: 1), "forgotten")
+        XCTAssertTrue(builder.raise(second[0], token: 2), "the newer list is its own")
+        XCTAssertEqual(sources.raisedNames, ["Two"])
+        builder.forget(token: 2)
+        XCTAssertFalse(builder.raise(second[0], token: 2))
+        XCTAssertFalse(builder.raise(second[0], token: 99), "a list nobody made")
+    }
+
+    // MARK: - Minimized windows and helper windows
+
+    func testAMinimizedWindowIsNeverMatched() {
+        let sources = FakeSources()
+        sources.candidatesList = [candidate(1, pid: 10, frameA), candidate(2, pid: 20, frameA)]
+        sources.answers = [
+            10: AppWindows(windows: [described("Minimized", frameA, minimized: true, "min"), described("Visible", frameA, "vis")]),
+            20: AppWindows(windows: [described("Only minimized", frameA, minimized: true)])
+        ]
+        let builder = WindowListBuilder(sources: sources)
+        let list = builder.list(token: 1)
+        XCTAssertEqual(list.map(\.title), ["Visible"], "the second app answered and knows no such window: left out")
+        XCTAssertTrue(builder.raise(list[0], token: 1))
+        XCTAssertEqual(sources.raisedNames, ["vis"])
+    }
+
+    func testAWindowAnAnsweringAppDoesNotKnowIsAHelperAndIsLeftOut() {
+        let sources = FakeSources()
+        sources.candidatesList = [candidate(1, pid: 10, frameA), candidate(2, pid: 10, frameB)]
+        sources.answers = [10: AppWindows(windows: [described("Real", frameA)])]
+        let list = WindowListBuilder(sources: sources).list(token: 1)
+        XCTAssertEqual(list.map(\.windowNumber), [1])
+        sources.answers = [10: AppWindows(windows: [])]
+        XCTAssertEqual(WindowListBuilder(sources: sources).list(token: 2).count, 0, "an app with no windows at all: all helpers")
+    }
+
+    func testAnAppThatDidNotAnswerKeepsItsWindowsUnderItsName() {
+        let sources = FakeSources()
+        sources.candidatesList = [candidate(1, pid: 10, frameA, name: "Mail"), candidate(2, pid: 20, frameB, name: "Notes")]
+        sources.answers = [20: AppWindows(windows: [described("Note", frameB)], complete: false)]
+        let list = WindowListBuilder(sources: sources).list(token: 1)
+        XCTAssertEqual(list.map(\.displayTitle), ["Mail", "Note"])
+        // An answer that stopped half way does not prove a window is a helper either.
+        sources.answers = [10: AppWindows(windows: [], complete: false)]
+        sources.candidatesList = [candidate(1, pid: 10, frameA, name: "Mail")]
+        XCTAssertEqual(WindowListBuilder(sources: sources).list(token: 2).map(\.displayTitle), ["Mail"])
+    }
+
+    // MARK: - An app that did not answer: found again by frame, or nothing
+
+    func testForAnUnansweredAppExactlyOneWindowAtThatFrameIsRaisedWithoutReadingTitles() {
+        let sources = FakeSources()
+        sources.candidatesList = [candidate(1, pid: 10, frameA)]
+        let builder = WindowListBuilder(sources: sources)
+        let list = builder.list(token: 1)
+        XCTAssertEqual(list.count, 1)
+        // The app answers now: one window there, one elsewhere, one minimized there.
+        sources.answers = [10: AppWindows(windows: [described("A", frameA, "there"), described("B", frameB, "elsewhere"),
+                                                    described("C", frameA, minimized: true, "minimized")])]
+        XCTAssertTrue(builder.raise(list[0], token: 1))
+        XCTAssertEqual(sources.raisedNames, ["there"])
+        XCTAssertEqual(sources.queries.last?.titles, false, "titles are never read for this")
+    }
+
+    func testForAnUnansweredAppSeveralOrNoWindowsAtThatFrameRaiseNothing() {
+        let sources = FakeSources()
+        sources.candidatesList = [candidate(1, pid: 10, frameA)]
+        let builder = WindowListBuilder(sources: sources)
+        let list = builder.list(token: 1)
+        sources.answers = [10: AppWindows(windows: [described("A", frameA), described("B", frameA)])]
+        XCTAssertFalse(builder.raise(list[0], token: 1), "two alike: which one is not known")
+        sources.answers = [10: AppWindows(windows: [described("B", frameB)])]
+        XCTAssertFalse(builder.raise(list[0], token: 1), "none there")
+        sources.answers = [:]
+        XCTAssertFalse(builder.raise(list[0], token: 1), "no answer")
+        XCTAssertEqual(sources.raisedNames, [])
+    }
+
+    // MARK: - A hung app
 
     func testAHungAppOnlyLosesItsTitlesAndNeverDelaysTheList() {
         let sources = FakeSources()
         sources.candidatesList = [candidate(1, pid: 10, frameA), candidate(2, pid: 20, frameB), candidate(3, pid: 30, frameA)]
-        sources.descriptionsByPid = [
-            10: [WindowDescription(title: "Fine", frame: frameA)],
-            20: [WindowDescription(title: "Never", frame: frameB)],
-            30: [WindowDescription(title: "Also fine", frame: frameA)]
+        sources.answers = [
+            10: AppWindows(windows: [described("Fine", frameA)]),
+            20: AppWindows(windows: [described("Never", frameB)]),
+            30: AppWindows(windows: [described("Also fine", frameA)])
         ]
         sources.hung = [20]
         let started = Date()
-        let list = WindowListBuilder(sources: sources, perAppTimeout: 0.3).list()
+        let list = WindowListBuilder(sources: sources, perAppTimeout: 0.3).list(token: 1)
         XCTAssertLessThan(Date().timeIntervalSince(started), 3, "the hung app costs the timeout, once, not more")
         XCTAssertEqual(list.map(\.windowNumber), [1, 2, 3], "its window is still listed")
         XCTAssertEqual(list.map(\.title), ["Fine", "", "Also fine"])
@@ -83,10 +205,37 @@ final class WindowListTests: XCTestCase {
         sources.candidatesList = pids.map { candidate(UInt32($0), pid: $0, frameA) }
         sources.hung = Set(pids)
         let started = Date()
-        let list = WindowListBuilder(sources: sources, perAppTimeout: 0.3).list()
+        let list = WindowListBuilder(sources: sources, perAppTimeout: 0.3).list(token: 1)
         XCTAssertLessThan(Date().timeIntervalSince(started), 1.5)
         XCTAssertEqual(list.count, 8)
         sources.release()
+    }
+
+    func testAnAppIsNotAskedAgainAfterItsFirstTimeoutOrOnceTheDeadlinePassed() {
+        let deadline = Date(timeIntervalSince1970: 1000)
+        var reads: [Int] = []
+        let timedOut = SystemWindowSources.collect([1, 2, 3, 4], deadline: deadline, now: { Date(timeIntervalSince1970: 0) }) { number in
+            reads.append(number)
+            return number == 2 ? .cannotComplete : .window(WindowDescription(title: "\(number)", frame: .zero))
+        }
+        XCTAssertEqual(reads, [1, 2], "nothing is read after the first timeout")
+        XCTAssertEqual(timedOut.windows.map(\.title), ["1"])
+        XCTAssertFalse(timedOut.complete)
+
+        reads = []
+        var clock = 0.0
+        let late = SystemWindowSources.collect([1, 2, 3, 4], deadline: deadline, now: { defer { clock += 400 }; return Date(timeIntervalSince1970: clock) }) { number in
+            reads.append(number)
+            return .window(WindowDescription(title: "\(number)", frame: .zero))
+        }
+        XCTAssertEqual(reads, [1, 2, 3], "nothing is read once the deadline has passed")
+        XCTAssertFalse(late.complete)
+
+        let fine = SystemWindowSources.collect([1, 2], deadline: deadline, now: { Date(timeIntervalSince1970: 0) }) { number in
+            number == 1 ? .skipped : .window(WindowDescription(title: "x", frame: .zero))
+        }
+        XCTAssertTrue(fine.complete)
+        XCTAssertEqual(fine.windows.count, 1)
     }
 
     // MARK: - What the window server lists
@@ -120,8 +269,8 @@ final class WindowListTests: XCTestCase {
     }
 
     func testNeitherTheDefaultNorTheFakeTouchesTheRealWindows() {
-        XCTAssertEqual(NoWindowList().list(), [])
-        XCTAssertFalse(NoWindowList().raise(WindowSwitchEntry(windowNumber: 1, pid: 1, appName: "x")))
+        XCTAssertEqual(NoWindowList().list(token: 1), [])
+        XCTAssertFalse(NoWindowList().raise(WindowSwitchEntry(windowNumber: 1, pid: 1, appName: "x"), token: 1))
         XCTAssertTrue(EngineDependencies(makeModules: { [] }, makeActionHandlers: { _ in [] }, isAccessibilityTrusted: { true },
                                          requestAccessibility: {}, loginItem: FakeLoginItem()).windows is NoWindowList)
     }

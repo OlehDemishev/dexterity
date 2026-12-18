@@ -164,8 +164,9 @@ extension Action: Codable {
         case .adjustLevel: self = .adjustLevel(level: try inner.decode(SystemLevel.self, forKey: .level))
         case .switchWindows:
             self = .switchWindows(
-                style: try inner.decodeIfPresent(WindowSwitchStyle.self, forKey: .style) ?? .windows,
-                pick: try inner.decodeIfPresent(WindowSwitchPick.self, forKey: .pick) ?? .lift)
+                // A missing key is the default; an explicit null is a value nobody knows, so the rule is unreadable.
+                style: inner.contains(.style) ? try inner.decode(WindowSwitchStyle.self, forKey: .style) : .windows,
+                pick: inner.contains(.pick) ? try inner.decode(WindowSwitchPick.self, forKey: .pick) : .lift)
         }
     }
 

@@ -3,19 +3,27 @@ import ApplicationServices
 import DexterityCore
 
 /// The windows a window switch lists and raises (#88, ADR-0044). A protocol, so tests use a fake and never see or move
-/// this Mac's real windows. Both calls block and are made off the input thread and off main.
+/// this Mac's real windows. Every call blocks and is made off the input thread and off main.
+///
+/// A list belongs to a `token` (the slide that asked for it). What it learned about each window beyond the
+/// `WindowSwitchEntry` (the Accessibility element, which is the window itself) stays inside the list object, keyed by
+/// the token, until `forget`: the entry the panel shows and the window that is raised are the same window.
 protocol WindowListing: AnyObject {
     /// The windows of regular apps on the current Space, front to back: not minimized, not hidden, not Dexterity's.
     /// Needs the Accessibility permission for titles; the caller does not ask without it.
-    func list() -> [WindowSwitchEntry]
-    /// Brings the window to the front and its app with it. False if the window is gone.
-    func raise(_ entry: WindowSwitchEntry) -> Bool
+    func list(token: UInt64) -> [WindowSwitchEntry]
+    /// Brings exactly that window of that list to the front, then its app. False if it is gone (nothing else is
+    /// raised instead).
+    func raise(_ entry: WindowSwitchEntry, token: UInt64) -> Bool
+    /// The list of `token` is not needed any more (the switch ended, was picked or a newer list replaced it).
+    func forget(token: UInt64)
 }
 
 /// No windows, nothing raised: the default outside `EngineDependencies.live`.
 final class NoWindowList: WindowListing {
-    func list() -> [WindowSwitchEntry] { [] }
-    func raise(_ entry: WindowSwitchEntry) -> Bool { false }
+    func list(token: UInt64) -> [WindowSwitchEntry] { [] }
+    func raise(_ entry: WindowSwitchEntry, token: UInt64) -> Bool { false }
+    func forget(token: UInt64) {}
 }
 
 /// A window the window server shows (`CGWindowListCopyWindowInfo`): its order, owner and place. Its name is empty
@@ -28,59 +36,134 @@ struct WindowCandidate: Equatable {
     var frame: CGRect
 }
 
-/// What an app says about one of its windows through Accessibility.
-struct WindowDescription: Equatable {
+/// What an app says about one of its windows through Accessibility. `element` is the window itself (an
+/// `AXUIElement` in the real sources): it never leaves the engine's list.
+struct WindowDescription {
     var title: String
     var frame: CGRect
+    var minimized = false
+    var element: AnyObject?
+
+    init(title: String, frame: CGRect, minimized: Bool = false, element: AnyObject? = nil) {
+        self.title = title
+        self.frame = frame
+        self.minimized = minimized
+        self.element = element
+    }
+}
+
+/// What one app answered: its windows, and whether it told all of them (an app that began to time out did not).
+struct AppWindows {
+    var windows: [WindowDescription]
+    var complete = true
 }
 
 /// Where the list takes its facts from. Tests give fakes; `SystemWindowSources` is the real one.
 protocol WindowSources: AnyObject {
     /// On-screen windows of regular, visible apps other than Dexterity, front to back.
     func candidates() -> [WindowCandidate]
-    /// The app's windows through Accessibility. Blocks as long as the app does.
-    func descriptions(pid: Int32) -> [WindowDescription]
+    /// The app's windows through Accessibility, or nil if it did not answer. Blocks as long as the app does, but
+    /// asks nothing more after its first timeout or once `deadline` has passed. `titles: false` reads frames only.
+    func windows(pid: Int32, titles: Bool, deadline: Date) -> AppWindows?
+    /// Raises that window (an element this source gave) and, only if that worked, brings its app to the front.
+    func raise(_ element: AnyObject) -> Bool
 }
 
-/// Builds the list: order and owners from the window server, titles from the apps (ADR-0044).
+/// Builds the list: order and owners from the window server, titles and the windows themselves from the apps
+/// (ADR-0044).
 ///
-/// A window is matched to what its app says by position and size (public API only). Every app is asked at the same
-/// time and none for longer than `perAppTimeout`: an app that hangs only loses its titles (its windows are listed
-/// under the app's name), it never delays the list. Nothing here is logged: titles are private.
+/// A window is matched to what its app says by position and size (public API only), once, when the list is made: the
+/// element found then is the one raised later. Every app is asked at the same time and none for longer than
+/// `perAppTimeout`: an app that does not answer keeps its windows in the list under the app's name. An app that did
+/// answer and does not know a candidate window (a helper window nobody can switch to) loses it from the list.
+/// Nothing here is logged: titles are private.
 final class WindowListBuilder: WindowListing {
+    private enum Handle {
+        case element(AnyObject)
+        /// The app did not answer in time: its window is looked for again by frame, if raised.
+        case unanswered
+    }
+
     private let sources: WindowSources
     let perAppTimeout: TimeInterval
-    private let raiser: (WindowSwitchEntry) -> Bool
+    private let lock = NSLock()
+    private var handles: [UInt64: [UInt32: Handle]] = [:]
 
-    init(sources: WindowSources, perAppTimeout: TimeInterval = 0.4,
-         raiser: @escaping (WindowSwitchEntry) -> Bool = { _ in false }) {
+    init(sources: WindowSources, perAppTimeout: TimeInterval = 0.4) {
         self.sources = sources
         self.perAppTimeout = perAppTimeout
-        self.raiser = raiser
     }
 
     /// Frames from the window server and from Accessibility agree to within this many points.
     static let frameTolerance: CGFloat = 3
 
-    func list() -> [WindowSwitchEntry] {
+    func list(token: UInt64) -> [WindowSwitchEntry] {
         let candidates = sources.candidates()
-        let described = describe(Set(candidates.map(\.pid)))
+        let answers = ask(Set(candidates.map(\.pid)), titles: true)
         var taken: [Int32: Set<Int>] = [:]
-        return candidates.map { candidate in
+        var entries: [WindowSwitchEntry] = []
+        var found: [UInt32: Handle] = [:]
+        for candidate in candidates {
             var title = ""
-            if let windows = described[candidate.pid] {
-                let used = taken[candidate.pid] ?? []
-                if let match = Self.match(candidate.frame, in: windows, excluding: used) {
+            if let answer = answers[candidate.pid] {
+                // A minimized window is never the one on screen.
+                var blocked = taken[candidate.pid] ?? []
+                for (index, window) in answer.windows.enumerated() where window.minimized { blocked.insert(index) }
+                if let match = Self.match(candidate.frame, in: answer.windows, excluding: blocked) {
                     taken[candidate.pid, default: []].insert(match)
-                    title = windows[match].title
+                    title = answer.windows[match].title
+                    if let element = answer.windows[match].element { found[candidate.windowNumber] = .element(element) }
+                } else if answer.complete {
+                    continue
+                } else {
+                    found[candidate.windowNumber] = .unanswered
                 }
+            } else {
+                found[candidate.windowNumber] = .unanswered
             }
-            return WindowSwitchEntry(windowNumber: candidate.windowNumber, pid: candidate.pid, appName: candidate.appName,
-                                     bundleID: candidate.bundleID, title: title, frame: candidate.frame)
+            entries.append(WindowSwitchEntry(windowNumber: candidate.windowNumber, pid: candidate.pid,
+                                             appName: candidate.appName, bundleID: candidate.bundleID, title: title,
+                                             frame: candidate.frame))
+        }
+        lock.lock()
+        handles[token] = found
+        lock.unlock()
+        return entries
+    }
+
+    func raise(_ entry: WindowSwitchEntry, token: UInt64) -> Bool {
+        lock.lock()
+        let handle = handles[token]?[entry.windowNumber]
+        lock.unlock()
+        switch handle {
+        case .element(let element)?:
+            // The window itself. If it is gone (closed, process ended, pid reused) this fails: nothing else is raised.
+            return sources.raise(element)
+        case .unanswered?:
+            return raiseByFrame(entry)
+        case nil:
+            return false
         }
     }
 
-    func raise(_ entry: WindowSwitchEntry) -> Bool { raiser(entry) }
+    func forget(token: UInt64) {
+        lock.lock()
+        handles[token] = nil
+        lock.unlock()
+    }
+
+    /// For a window whose app did not answer when the list was made: asks again, frames only (never titles), and
+    /// raises only if exactly one window that is not minimized is where the list saw it.
+    private func raiseByFrame(_ entry: WindowSwitchEntry) -> Bool {
+        guard let answer = sources.windows(pid: entry.pid, titles: false, deadline: Date().addingTimeInterval(perAppTimeout))
+        else { return false }
+        let same = answer.windows.filter { window in
+            !window.minimized && window.element != nil
+                && Self.match(entry.frame, in: [window], excluding: []) != nil
+        }
+        guard same.count == 1, let element = same[0].element else { return false }
+        return sources.raise(element)
+    }
 
     /// The index in `windows` of the one at `frame` that is not `used` yet: the closest within the tolerance.
     static func match(_ frame: CGRect, in windows: [WindowDescription], excluding used: Set<Int>) -> Int? {
@@ -94,16 +177,17 @@ final class WindowListBuilder: WindowListing {
         return best?.index
     }
 
-    /// Asks every app at once and takes what has come back when the time is up.
-    private func describe(_ pids: Set<Int32>) -> [Int32: [WindowDescription]] {
+    /// Asks every app at once and takes what has come back when the time is up. An app that has not answered by
+    /// then is not in the result.
+    private func ask(_ pids: Set<Int32>, titles: Bool) -> [Int32: AppWindows] {
         guard !pids.isEmpty else { return [:] }
-        let box = DescriptionBox()
+        let box = AnswerBox()
         let group = DispatchGroup()
+        let deadline = Date().addingTimeInterval(perAppTimeout)
         for pid in pids {
             group.enter()
             DispatchQueue.global(qos: .userInitiated).async { [sources] in
-                let windows = sources.descriptions(pid: pid)
-                box.set(pid, windows)
+                if let answer = sources.windows(pid: pid, titles: titles, deadline: deadline) { box.set(pid, answer) }
                 group.leave()
             }
         }
@@ -112,18 +196,18 @@ final class WindowListBuilder: WindowListing {
     }
 
     /// What the apps said, safe to fill from many threads and to read once. A late answer after `take` is dropped.
-    private final class DescriptionBox: @unchecked Sendable {
+    private final class AnswerBox: @unchecked Sendable {
         private let lock = NSLock()
-        private var values: [Int32: [WindowDescription]] = [:]
+        private var values: [Int32: AppWindows] = [:]
         private var taken = false
 
-        func set(_ pid: Int32, _ windows: [WindowDescription]) {
+        func set(_ pid: Int32, _ answer: AppWindows) {
             lock.lock()
             defer { lock.unlock() }
-            if !taken { values[pid] = windows }
+            if !taken { values[pid] = answer }
         }
 
-        func take() -> [Int32: [WindowDescription]] {
+        func take() -> [Int32: AppWindows] {
             lock.lock()
             defer { lock.unlock() }
             taken = true
@@ -170,12 +254,53 @@ final class SystemWindowSources: WindowSources {
         return result
     }
 
-    func descriptions(pid: Int32) -> [WindowDescription] {
-        guard let windows = Self.axWindows(of: pid) else { return [] }
-        return windows.compactMap { window in
-            guard let frame = AXHelpers.frame(of: window).0 else { return nil }
-            return WindowDescription(title: Self.title(of: window), frame: frame)
+    func windows(pid: Int32, titles: Bool, deadline: Date) -> AppWindows? {
+        guard Date() < deadline, let windows = Self.axWindows(of: pid) else { return nil }
+        return Self.collect(windows, deadline: deadline, now: Date.init) { window in
+            // Frame first: it is what matching needs, and a title is never read for a fallback search.
+            let (frame, frameError) = AXHelpers.frame(of: window)
+            if AXHelpers.isFatal(frameError) { return .cannotComplete }
+            guard let frame else { return .skipped }
+            var minimized = false
+            var value: CFTypeRef?
+            let minimizedError = AXUIElementCopyAttributeValue(window, kAXMinimizedAttribute as CFString, &value)
+            if AXHelpers.isFatal(minimizedError) { return .cannotComplete }
+            if minimizedError == .success, let flag = value as? Bool { minimized = flag }
+            var title = ""
+            if titles {
+                var text: CFTypeRef?
+                let titleError = AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &text)
+                if AXHelpers.isFatal(titleError) { return .cannotComplete }
+                if titleError == .success, let string = text as? String { title = string }
+            }
+            return .window(WindowDescription(title: title, frame: frame, minimized: minimized, element: window))
         }
+    }
+
+    /// One window read.
+    enum Read {
+        case window(WindowDescription)
+        /// Not a window to match (no frame): left out, the app is fine.
+        case skipped
+        /// The app did not answer in time (or the window is gone): every further call would wait as long.
+        case cannotComplete
+    }
+
+    /// Reads the windows one by one and stops asking after the first timeout and once `deadline` has passed: what
+    /// is read until then is the answer, marked incomplete if the rest was not asked. Generic and pure, so a test can
+    /// count the reads.
+    static func collect<Window>(_ windows: [Window], deadline: Date, now: () -> Date,
+                                read: (Window) -> Read) -> AppWindows {
+        var result: [WindowDescription] = []
+        for window in windows {
+            if now() >= deadline { return AppWindows(windows: result, complete: false) }
+            switch read(window) {
+            case .window(let description): result.append(description)
+            case .skipped: continue
+            case .cannotComplete: return AppWindows(windows: result, complete: false)
+            }
+        }
+        return AppWindows(windows: result, complete: true)
     }
 
     /// The app's windows, each with a short messaging timeout, or nil if it did not answer.
@@ -189,38 +314,25 @@ final class SystemWindowSources: WindowSources {
         return windows
     }
 
-    static func title(of window: AXUIElement) -> String {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &value) == .success,
-              let title = value as? String else { return "" }
-        return title
-    }
-}
-
-/// The live list: `WindowListBuilder` over the real sources, and the raise through Accessibility.
-enum LiveWindowList {
-    static func make() -> WindowListing {
-        WindowListBuilder(sources: SystemWindowSources(), raiser: raise)
-    }
-
-    /// Raises the window (found again by app and frame, since a window number is not an Accessibility value), makes it
-    /// the app's main window and brings the app to the front. False if the window is gone or the app does not answer.
-    static func raise(_ entry: WindowSwitchEntry) -> Bool {
-        guard AXIsProcessTrusted(), let windows = SystemWindowSources.axWindows(of: entry.pid) else { return false }
-        let descriptions = windows.map {
-            WindowDescription(title: SystemWindowSources.title(of: $0), frame: AXHelpers.frame(of: $0).0 ?? .null)
-        }
-        // Same place and size; of several alike, the one with the title the list saw.
-        let alike = descriptions.indices.filter {
-            WindowListBuilder.match(entry.frame, in: [descriptions[$0]], excluding: []) != nil
-        }
-        guard let index = alike.first(where: { descriptions[$0].title == entry.title }) ?? alike.first else { return false }
-        let window = windows[index]
+    /// Raises the window itself, makes it the app's main window, and only after the raise worked brings the app to the
+    /// front. False if the window is gone or the app does not answer.
+    func raise(_ element: AnyObject) -> Bool {
+        guard AXIsProcessTrusted(), CFGetTypeID(element) == AXUIElementGetTypeID() else { return false }
+        let window = element as! AXUIElement
         guard AXUIElementPerformAction(window, kAXRaiseAction as CFString) == .success else { return false }
         AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
-        let app = AXUIElementCreateApplication(entry.pid)
+        var pid: pid_t = 0
+        guard AXUIElementGetPid(window, &pid) == .success else { return true }
+        let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.3)
         AXUIElementSetAttributeValue(app, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
         return true
+    }
+}
+
+/// The live list: `WindowListBuilder` over the real sources.
+enum LiveWindowList {
+    static func make() -> WindowListing {
+        WindowListBuilder(sources: SystemWindowSources())
     }
 }

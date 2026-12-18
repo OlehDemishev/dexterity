@@ -59,3 +59,12 @@ final class SwitchWindowsReviewTests: XCTestCase {
         XCTAssertEqual(diagnostics.observe(frame, real: real).slide?.switchesWindows, false)
     }
 }
+
+extension SwitchWindowsReviewTests {
+    func testThePanelsContainerIsAsLongAsItsCells() {
+        // Cells of 156 (148 + 4 + 4 of padding each side) with 4 between and 10 at each edge.
+        XCTAssertEqual(WindowSwitchLayout.length(count: 1, cell: 156, spacing: 4, edge: 10), 176)
+        XCTAssertEqual(WindowSwitchLayout.length(count: 3, cell: 156, spacing: 4, edge: 10), 3 * 156 + 2 * 4 + 20)
+        XCTAssertEqual(WindowSwitchLayout.length(count: 0, cell: 156, spacing: 4, edge: 10), 20)
+    }
+}

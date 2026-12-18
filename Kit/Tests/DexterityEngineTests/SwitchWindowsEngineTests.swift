@@ -10,6 +10,13 @@ final class FakeWindowList: WindowListing {
     private var queued: [(entries: [WindowSwitchEntry], gate: DispatchSemaphore?)] = []
     private var listCount = 0
     private var raisedEntries: [WindowSwitchEntry] = []
+    private var tokensListed: [UInt64] = []
+    private var tokensForgotten: [UInt64] = []
+    private var tokensRaised: [UInt64] = []
+    /// Raising waits for this, when set: a hung app.
+    var raiseGate: DispatchSemaphore?
+    /// Signalled when a raise begins, before it waits for the gate.
+    let raiseStarted = DispatchSemaphore(value: 0)
     var defaultEntries: [WindowSwitchEntry] = []
     var raiseResult = true
 
@@ -21,18 +28,30 @@ final class FakeWindowList: WindowListing {
     var listCalls: Int { lock.lock(); defer { lock.unlock() }; return listCount }
     var raised: [WindowSwitchEntry] { lock.lock(); defer { lock.unlock() }; return raisedEntries }
 
-    func list() -> [WindowSwitchEntry] {
+    var listed: [UInt64] { lock.lock(); defer { lock.unlock() }; return tokensListed }
+    var forgotten: [UInt64] { lock.lock(); defer { lock.unlock() }; return tokensForgotten }
+    var raisedTokens: [UInt64] { lock.lock(); defer { lock.unlock() }; return tokensRaised }
+
+    func forget(token: UInt64) {
+        lock.lock(); tokensForgotten.append(token); lock.unlock()
+    }
+
+    func list(token: UInt64) -> [WindowSwitchEntry] {
         lock.lock()
         listCount += 1
+        tokensListed.append(token)
         let call = queued.isEmpty ? (entries: defaultEntries, gate: nil) : queued.removeFirst()
         lock.unlock()
         call.gate?.wait()
         return call.entries
     }
 
-    func raise(_ entry: WindowSwitchEntry) -> Bool {
+    func raise(_ entry: WindowSwitchEntry, token: UInt64) -> Bool {
+        raiseStarted.signal()
+        raiseGate?.wait()
         lock.lock()
         raisedEntries.append(entry)
+        tokensRaised.append(token)
         let result = raiseResult
         lock.unlock()
         return result
@@ -149,6 +168,10 @@ final class SwitchWindowsEngineTests: XCTestCase {
         XCTAssertEqual(states.filter { $0 == .closed }.count, 1, "\(message): closed once", file: file, line: line)
         XCTAssertFalse(engine.slider.isSliding, message, file: file, line: line)
         XCTAssertTrue(list.raised.isEmpty, "\(message): nothing raised", file: file, line: line)
+        XCTAssertFalse(engine.slider.retainsWindowList, "\(message): no window title is kept", file: file, line: line)
+        if let token = list.listed.last {
+            XCTAssertTrue(list.forgotten.contains(token), "\(message): what the list learned is dropped", file: file, line: line)
+        }
     }
 
     // MARK: - The panel follows, a lift picks
@@ -594,5 +617,86 @@ final class SwitchWindowsEngineTests: XCTestCase {
         XCTAssertTrue(RuleFile.readyMadeRules(missingFrom: engine.ruleFile.rules).contains { $0.trigger == slide5 })
         XCTAssertFalse(context.beginContinuous(slide5, device: 1), "arms nothing")
         XCTAssertEqual(list.listCalls, 0)
+    }
+
+    // MARK: - Review fixes (#88)
+
+    func testEscapeIsTheAppsWhileTheListIsBeingBuiltAndAfterTheLift() {
+        let gate = DispatchSemaphore(value: 0)
+        list.next(FakeWindowList.windows(5), gate: gate)
+        XCTAssertTrue(context.beginContinuous(lifting, device: 1))
+        XCTAssertFalse(swallowedEscape(), "no panel yet: the key goes to the app")
+        XCTAssertTrue(engine.slider.isSliding, "and the switch goes on")
+        gate.signal()
+        settle()
+        XCTAssertEqual(selected, 0, "the panel opens after all")
+        context.continuousChanged(device: 1, progress: 0.125)
+        context.continuousEnded(device: 1, reason: .lifted)
+        XCTAssertFalse(swallowedEscape(), "after the lift too")
+        settle()
+        XCTAssertEqual(list.raised, [list.defaultEntries[1]], "the pick was not cancelled by it")
+    }
+
+    func testTheRaisedWindowIsOfTheListThatWasShownAndTheListIsDroppedAfterwards() {
+        XCTAssertTrue(begin(lifting))
+        let token = list.listed.last!
+        move(to: 0.125)
+        lift()
+        XCTAssertEqual(list.raisedTokens, [token], "the entry is raised in its own list")
+        XCTAssertTrue(list.forgotten.contains(token), "and dropped after being used")
+    }
+
+    func testAListThatIsReadyAfterTheSwitchEndedIsDropped() {
+        let gate = DispatchSemaphore(value: 0)
+        list.next(FakeWindowList.windows(5), gate: gate)
+        XCTAssertTrue(context.beginContinuous(lifting, device: 1))
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        let token = list.listed.last!
+        gate.signal()
+        settle()
+        XCTAssertTrue(list.forgotten.contains(token))
+        XCTAssertFalse(engine.slider.retainsWindowList)
+        _ = engine.execute(.setPaused(paused: false), from: .ui)
+    }
+
+    /// The raise block that has not started when the switch is cancelled raises nothing, whatever cancelled it.
+    private func assertAQueuedRaiseIsDropped(by cancel: () -> Void, _ message: String, file: StaticString = #filePath, line: UInt = #line) {
+        let blocker = DispatchSemaphore(value: 0)
+        engine.slider.raiseQueue.async { blocker.wait() }
+        XCTAssertTrue(begin(lifting), message, file: file, line: line)
+        move(to: 0.125)
+        context.continuousEnded(device: 1, reason: .lifted)
+        drainMain()   // main committed: the raise waits behind the blocker
+        cancel()
+        blocker.signal()
+        settle()
+        XCTAssertTrue(list.raised.isEmpty, "\(message): the queued raise was dropped", file: file, line: line)
+        _ = engine.execute(.setPaused(paused: false), from: .ui)
+    }
+
+    func testARaiseThatWaitsInTheQueueIsDroppedByACancelOrANewerSlide() {
+        assertAQueuedRaiseIsDropped(by: { _ = self.engine.execute(.setPaused(paused: true), from: .ui) }, "pause")
+        assertAQueuedRaiseIsDropped(by: { self.engine.slider.endAll() }, "end all")
+        assertAQueuedRaiseIsDropped(by: { XCTAssertTrue(self.context.beginContinuous(self.turning, device: 1)) }, "a newer slide")
+        // A level slide begun later cancels it as well.
+        context.continuousEnded(device: 1, reason: .interrupted)
+        settle()
+        assertAQueuedRaiseIsDropped(by: { XCTAssertTrue(self.context.beginContinuous(self.edgeLevel, device: 1)) }, "a level slide")
+    }
+
+    func testQuitDoesNotWaitOnMainForAnAppThatDoesNotAnswer() {
+        let gate = DispatchSemaphore(value: 0)
+        list.raiseGate = gate
+        XCTAssertTrue(begin(lifting))
+        move(to: 0.125)
+        context.continuousEnded(device: 1, reason: .lifted)
+        drainMain()   // main commits, the raise starts on its queue
+        XCTAssertEqual(list.raiseStarted.wait(timeout: .now() + 10), .success, "the raise has begun and hangs")
+        let before = Date()
+        engine.stop()
+        XCTAssertLessThan(Date().timeIntervalSince(before), 2, "Quit gave up on the hung raise")
+        gate.signal()
+        engine.slider.waitForWindows(timeout: 5)
+        list.raiseGate = nil
     }
 }

@@ -19,6 +19,8 @@ enum WindowSwitcher {
     static func show(_ state: WindowSwitchPanelState) {
         guard state.isOpen else {
             panel?.orderOut(nil)
+            // No window title stays in memory once the panel is closed.
+            panel?.contentView = nil
             host = nil
             layout = nil
             announced = nil
@@ -30,9 +32,10 @@ enum WindowSwitcher {
             announce(state, from: panel)
             return
         }
+        // No display: nothing to show it on.
+        guard let screen = currentScreen() else { return }
         let panel = self.panel ?? SwitcherPanel()
         self.panel = panel
-        let screen = currentScreen()
         let area = screen.visibleFrame
         let maxSize = NSSize(width: floor(area.width * 0.9), height: floor(area.height * 0.8))
         let view = NSHostingView(rootView: WindowSwitchView(state: state, maxSize: maxSize))
@@ -53,9 +56,9 @@ enum WindowSwitcher {
     }
 
     /// The screen the pointer is on: where the person is looking when the fingers slide.
-    private static func currentScreen() -> NSScreen {
+    private static func currentScreen() -> NSScreen? {
         let mouse = NSEvent.mouseLocation
-        return NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main ?? NSScreen.screens[0]
+        return NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main ?? NSScreen.screens.first
     }
 
     private static func shapeKey(of state: WindowSwitchPanelState) -> String {
@@ -126,8 +129,14 @@ struct WindowSwitchView: View {
     let maxSize: CGSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// A cell's content, and the padding the cell puts around it: the real cell is `content + 2 * padding` long.
     private static let cell: CGFloat = 148
+    private static let columnCellPadding: CGFloat = 4
     private static let row: CGFloat = 36
+    private static let rowContent: CGFloat = 260
+    private static let rowCellPadding: CGFloat = 8
+    private static let spacing: CGFloat = 4
+    private static let edge: CGFloat = 10
 
     var body: some View {
         switch state {
@@ -164,9 +173,9 @@ struct WindowSwitchView: View {
         ScrollViewReader { proxy in
             ScrollView(axis == .vertical ? .vertical : .horizontal, showsIndicators: false) {
                 if axis == .vertical {
-                    VStack(spacing: 4) { cells(ordered, selected: selected, axis: axis) }.padding(10)
+                    VStack(spacing: Self.spacing) { cells(ordered, selected: selected, axis: axis) }.padding(Self.edge)
                 } else {
-                    HStack(spacing: 4) { cells(ordered, selected: selected, axis: axis) }.padding(10)
+                    HStack(spacing: Self.spacing) { cells(ordered, selected: selected, axis: axis) }.padding(Self.edge)
                 }
             }
             .onChange(of: selected) { _, new in
@@ -174,8 +183,14 @@ struct WindowSwitchView: View {
             }
             .onAppear { proxy.scrollTo(selected, anchor: .center) }
         }
-        .frame(width: axis == .vertical ? Self.cell * 2.4 : min(maxSize.width, CGFloat(windows.count) * (Self.cell + 4) + 20),
-               height: axis == .vertical ? min(maxSize.height, CGFloat(windows.count) * (Self.row + 4) + 20) : 112)
+        .frame(width: axis == .vertical
+                   ? Self.rowContent + 2 * Self.rowCellPadding + 2 * Self.edge
+                   : min(maxSize.width, CGFloat(WindowSwitchLayout.length(count: windows.count, cell: Double(Self.cell + 2 * Self.columnCellPadding),
+                                                                          spacing: Double(Self.spacing), edge: Double(Self.edge)))),
+               height: axis == .vertical
+                   ? min(maxSize.height, CGFloat(WindowSwitchLayout.length(count: windows.count, cell: Double(Self.row),
+                                                                           spacing: Double(Self.spacing), edge: Double(Self.edge))))
+                   : 92 + 2 * Self.edge)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: state.accessibilityLabel))
     }
@@ -183,8 +198,8 @@ struct WindowSwitchView: View {
     @ViewBuilder
     private func cells(_ ordered: [(offset: Int, element: WindowSwitchEntry)], selected: Int, axis: SlideAxis) -> some View {
         ForEach(ordered, id: \.offset) { index, entry in
-            WindowCell(entry: entry, isSelected: index == selected, axis: axis, width: Self.cell, rowHeight: Self.row,
-                       animated: !reduceMotion)
+            WindowCell(entry: entry, isSelected: index == selected, axis: axis, width: Self.cell, rowWidth: Self.rowContent,
+                       rowHeight: Self.row, animated: !reduceMotion)
                 .id(index)
         }
     }
@@ -195,6 +210,7 @@ private struct WindowCell: View {
     let isSelected: Bool
     let axis: SlideAxis
     let width: CGFloat
+    let rowWidth: CGFloat
     let rowHeight: CGFloat
     let animated: Bool
 
@@ -210,7 +226,7 @@ private struct WindowCell: View {
                     icon.resizable().frame(width: 24, height: 24)
                     label
                 }
-                .frame(width: width * 2.4 - 20, height: rowHeight, alignment: .leading)
+                .frame(width: rowWidth, height: rowHeight, alignment: .leading)
                 .padding(.horizontal, 8)
             } else {
                 VStack(spacing: 6) {

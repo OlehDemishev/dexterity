@@ -157,3 +157,12 @@ public struct WindowSwitchSelection: Sendable {
         return .pick(selected)
     }
 }
+
+/// How long the row or column of the panel's cells is: what the panel's scroll view must be given, so that every
+/// cell fits (#88). `cell` is the cell's real length, its own padding included.
+public enum WindowSwitchLayout {
+    public static func length(count: Int, cell: Double, spacing: Double, edge: Double) -> Double {
+        guard count > 0 else { return 2 * edge }
+        return Double(count) * cell + Double(count - 1) * spacing + 2 * edge
+    }
+}
