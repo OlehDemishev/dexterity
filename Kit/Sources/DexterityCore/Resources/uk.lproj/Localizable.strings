@@ -90,6 +90,8 @@
 	<string>«Змінити рівень» працює лише з жестом, що слідує за пальцями.</string>
 	<key>Adjust volume</key>
 	<string>Змінити гучність</string>
+	<key>Adjust volume with a 3-finger turn</key>
+	<string>Змінити гучність обертанням 3 пальцями</string>
 	<key>Any app</key>
 	<string>Будь-яка програма</string>
 	<key>Any app except</key>
@@ -510,6 +512,10 @@
 	<string>%1$@ в %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Там, де діє правило ковзання «%@», це проведення ніколи не спрацьовує: ковзання займає ті самі пальці.</string>
+	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
+	<string>Там, де діє правило кручення «%@», це обертання ніколи не спрацьовує: кручення займає ті самі пальці.</string>
+	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
+	<string>Там, де діє це правило, правило обертання «%@» ніколи не спрацьовує: кручення займає ті самі пальці.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
 	<string>Там, де діє це правило, правило проведення «%@» ніколи не спрацьовує: ковзання займає ті самі пальці.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
@@ -660,6 +666,8 @@
 	<string>верхня права чверть</string>
 	<key>trackpad</key>
 	<string>трекпед</string>
+	<key>turn knob follow clockwise brightness volume sound display</key>
+	<string>кручення повернути регулятор слідувати годинниковою яскравість гучність звук дисплей</string>
 	<key>unknown or invalid value</key>
 	<string>невідоме або неправильне значення</string>
 	<key>unreadable</key>

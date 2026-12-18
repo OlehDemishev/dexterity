@@ -576,9 +576,12 @@ final class RotateEditorTests: XCTestCase {
         XCTAssertEqual(TriggerCatalog.Group.rotate.title, "Rotate")
         XCTAssertEqual(TriggerCatalog.symbol(for: .trackpadRotate(fingers: 2, direction: .clockwise)), "arrow.clockwise")
         XCTAssertEqual(TriggerCatalog.symbol(for: .trackpadRotate(fingers: 3, direction: .counterclockwise)), "arrow.counterclockwise")
+        // The turns with 2-5 fingers (#86) sit in the same section, so a search for it finds them too.
         XCTAssertEqual(Set(TriggerCatalog.search("rotate").map(\.trigger)),
-                       Set((2...5).flatMap { n in RotateDirection.allCases.map { Trigger.trackpadRotate(fingers: n, direction: $0) } }))
-        XCTAssertEqual(TriggerCatalog.search("2 rotate clockwise").map(\.trigger), [.trackpadRotate(fingers: 2, direction: .clockwise)])
+                       Set((2...5).flatMap { n in RotateDirection.allCases.map { Trigger.trackpadRotate(fingers: n, direction: $0) } })
+                        .union(TriggerCatalog.turnTriggers))
+        XCTAssertEqual(Set(TriggerCatalog.search("2 rotate clockwise").map(\.trigger)),
+                       [.trackpadRotate(fingers: 2, direction: .clockwise), .trackpadTurn(fingers: 2)])
         XCTAssertEqual(Set(TriggerCatalog.search("rotate left").map(\.trigger)),
                        Set((2...5).map { Trigger.trackpadRotate(fingers: $0, direction: .counterclockwise) }))
         XCTAssertEqual(Set(TriggerCatalog.search("3 twist").map(\.trigger)),

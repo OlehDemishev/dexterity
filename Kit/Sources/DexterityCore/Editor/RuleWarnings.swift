@@ -25,6 +25,10 @@ public enum RuleWarning: Hashable, Sendable {
     /// (ADR-0044). Where both apply the slide begins and the swipe never fires. `draftIsTheSlide` says which of the
     /// two the draft is; the name is the other rule's.
     case followedInstead(ruleID: UUID, ruleName: String, draftIsTheSlide: Bool)
+    /// A turn with 2-5 fingers and a rotation of the same fingers, either way round, in some of the same apps
+    /// (ADR-0044, #86). Where both apply the turn begins and the rotation never fires. `draftIsTheTurn` says which
+    /// of the two the draft is; the name is the other rule's.
+    case rotationFollowedInstead(ruleID: UUID, ruleName: String, draftIsTheTurn: Bool)
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
@@ -52,6 +56,10 @@ public enum RuleWarning: Hashable, Sendable {
             return draftIsTheSlide
                 ? Loc.format("Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.", name, comment: "Warning in the rule editor for a slide with 3-5 fingers (a level follows the fingers). %@ is the name of another rule, for a swipe of the same fingers along the same axis. Use the quotation marks of your language.")
                 : Loc.format("Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.", name, comment: "Warning in the rule editor for a swipe with 3-5 fingers. %@ is the name of another rule, a slide of the same fingers along the same axis, which follows the fingers instead. Use the quotation marks of your language.")
+        case .rotationFollowedInstead(_, let name, let draftIsTheTurn):
+            return draftIsTheTurn
+                ? Loc.format("Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.", name, comment: "Warning in the rule editor for a turn with 2-5 fingers (a level follows the turn, like a knob). %@ is the name of another rule, for a rotation of the same fingers, either way round. Use the quotation marks of your language.")
+                : Loc.format("Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.", name, comment: "Warning in the rule editor for a rotation with 2-5 fingers. %@ is the name of another rule, a turn of the same fingers, which follows the fingers instead. Use the quotation marks of your language.")
         case .holdRunsOnRestingHand(let seconds):
             return Loc.format("This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.", seconds, comment: "Warning in the rule editor for a hold rule (fingers that land on the trackpad together and rest still). %.1f is seconds, e.g. 0.6.")
         }
@@ -100,6 +108,9 @@ public enum RuleWarnings {
             for rule in takenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
                 list.append(.followedInstead(ruleID: rule.id, ruleName: rule.name, draftIsTheSlide: trigger.isSlide))
             }
+            for rule in rotationsTakenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
+                list.append(.rotationFollowedInstead(ruleID: rule.id, ruleName: rule.name, draftIsTheTurn: trigger.isTurn))
+            }
         }
         if draft.executesCode { list.append(.runsCode) }
         return list
@@ -116,6 +127,25 @@ public enum RuleWarnings {
         case .trackpadSwipe(let fingers, let direction):
             others = Set(SlideAxis.allCases.filter { $0.directions.contains(direction) }
                 .map { .trackpadSlide(fingers: fingers, axis: $0) })
+        default:
+            return []
+        }
+        return rules.filter { rule in
+            rule.id != excluding && rule.enabled && rule.isWellFormed && others.contains(rule.trigger)
+                && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
+        }
+    }
+
+    /// The other enabled rules a turn and a rotation take from each other (ADR-0044, #86): for a turn, the rotations
+    /// of the same finger count, both ways round; for a rotation, the turn of its count. Only where their apps
+    /// overlap `scope`.
+    public static func rotationsTakenOver(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
+        let others: Set<Trigger>
+        switch trigger {
+        case .trackpadTurn(let fingers):
+            others = Set(RotateDirection.allCases.map { .trackpadRotate(fingers: fingers, direction: $0) })
+        case .trackpadRotate(let fingers, _):
+            others = [.trackpadTurn(fingers: fingers)]
         default:
             return []
         }

@@ -1622,6 +1622,26 @@
 			<string>Дотик %lld пальцями у верхній частині</string>
 		</dict>
 	</dict>
+	<key>%lld-finger turn</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Кручення %lld пальцями</string>
+			<key>many</key>
+			<string>Кручення %lld пальцями</string>
+			<key>one</key>
+			<string>Кручення %lld пальцем</string>
+			<key>other</key>
+			<string>Кручення %lld пальцями</string>
+		</dict>
+	</dict>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then double-tap with %lld fingers. Wait a moment before the next double tap.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

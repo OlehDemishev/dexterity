@@ -1622,6 +1622,26 @@
 			<string>Касание %lld пальцами в верхней части</string>
 		</dict>
 	</dict>
+	<key>%lld-finger turn</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Кручение %lld пальцами</string>
+			<key>many</key>
+			<string>Кручение %lld пальцами</string>
+			<key>one</key>
+			<string>Кручение %lld пальцем</string>
+			<key>other</key>
+			<string>Кручение %lld пальцами</string>
+		</dict>
+	</dict>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then double-tap with %lld fingers. Wait a moment before the next double tap.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

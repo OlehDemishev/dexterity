@@ -171,6 +171,7 @@ public final class GestureArbiter {
         var edgeSwipes: Set<SwipeEdge> = []
         var slides: [Int: Set<SlideAxis>] = [:]
         var rotations: [Int: Set<RotateDirection>] = [:]
+        var turns: Set<Int> = []
         var holds: Set<Int> = []
         var tipTaps: [Int: Set<TipTapSide>] = [:]
         var doubles: [Int: Set<TapZone?>] = [:]
@@ -196,6 +197,10 @@ public final class GestureArbiter {
                 // 3-5 fingers only (two scroll), whatever a file says; never on a Magic Mouse.
                 guard armsSlides, (3...5).contains(fingers) else { continue }
                 slides[fingers, default: []].insert(axis)
+            case .trackpadTurn(let fingers):
+                // 2-5 fingers (one finger has no turn), whatever a file says; never on a Magic Mouse.
+                guard armsRotations, (2...5).contains(fingers) else { continue }
+                turns.insert(fingers)
             case .trackpadEdgeSwipe(let edge):
                 edgeSwipes.insert(edge)
             case .trackpadRotate(let fingers, let direction):
@@ -238,6 +243,7 @@ public final class GestureArbiter {
             }
         }
         built += pinches.keys.sorted().map { PinchRecognizer(fingers: $0, directions: pinches[$0] ?? [], settings: settings) }
+        built += turns.sorted().map { TurnRecognizer(fingers: $0, device: device, settings: settings) }
         built += rotations.keys.sorted().map {
             RotateRecognizer(fingers: $0, directions: rotations[$0] ?? [], device: device, settings: settings)
         }
@@ -293,6 +299,7 @@ public final class GestureArbiter {
         for case let tap as TapRecognizer in recognizers { tap.clicked() }
         for case let swipe as EdgeSwipeRecognizer in recognizers { swipe.clicked() }
         for case let rotate as RotateRecognizer in recognizers { rotate.clicked() }
+        for case let turn as TurnRecognizer in recognizers { turn.clicked() }
         for case let hold as HoldRecognizer in recognizers { hold.clicked() }
         for case let tipTap as TipTapRecognizer in recognizers { tipTap.clicked() }
     }

@@ -161,6 +161,20 @@ and the built-in one, and say which in the note:
 | `scroll-from-edge-01…10` | 10 | `null`: ordinary two-finger scrolls that happen to start near an edge, slowly, as when reading |
 | `scroll-to-edge-01…05` | 5 | `null`: two-finger scrolls that end at an edge and come back |
 
+## Recordings still needed (#86)
+
+Turns with 2-5 fingers (ADR-0044) share the rotations' measurement, so every rotation fixture already tests them
+(`TurnTests`). What is missing, to judge the 120° full range and the end: turns that go on after they began, and
+4-finger rotations. Record on the Magic Trackpad and the built-in one:
+
+| Name | Sessions | Expected |
+| --- | --- | --- |
+| `turn2-knob-01…05`, `turn3-knob-01…05` | 5 each | 2- and 3-finger turns like a knob that go on for 3-5 s, clockwise and back, a full turn or more, then lift |
+| `turn3-regrip-01…05` | 5 | a 3-finger turn, lift all fingers, land and turn again (two touches) |
+| `rotate4-cw-01…05`, `rotate4-ccw-01…05` | 5 each | 4-finger rotations: none exist yet |
+| `turn3-then-land-01…05` | 5 | a 3-finger turn, a fourth finger lands in the middle: it must end |
+| `turn3-small-radius-01…05` | 5 | 3 fingers close together (under 10 mm from their centre) turning: the angle is mostly jitter |
+
 ## Recordings still needed (#84)
 
 Slides with 3-5 fingers (ADR-0044) share the swipes' measurement, so every swipe fixture already tests them. No

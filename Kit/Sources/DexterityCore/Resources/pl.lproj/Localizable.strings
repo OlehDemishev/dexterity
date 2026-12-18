@@ -90,6 +90,8 @@
 	<string>„Zmień poziom” działa tylko z gestem podążającym za palcami.</string>
 	<key>Adjust volume</key>
 	<string>Zmień głośność</string>
+	<key>Adjust volume with a 3-finger turn</key>
+	<string>Zmień głośność kręceniem 3 palcami</string>
 	<key>Any app</key>
 	<string>Dowolna aplikacja</string>
 	<key>Any app except</key>
@@ -510,6 +512,10 @@
 	<string>%1$@ w %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Tam, gdzie działa reguła suwania „%@”, to przesunięcie nigdy się nie uruchamia: suwanie zajmuje te same palce.</string>
+	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
+	<string>Tam, gdzie działa reguła kręcenia „%@”, to obracanie nigdy się nie uruchamia: kręcenie zajmuje te same palce.</string>
+	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
+	<string>Tam, gdzie działa ta reguła, reguła obracania „%@” nigdy się nie uruchamia: kręcenie zajmuje te same palce.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
 	<string>Tam, gdzie działa ta reguła, reguła przesunięcia „%@” nigdy się nie uruchamia: suwanie zajmuje te same palce.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
@@ -660,6 +666,8 @@
 	<string>prawa górna ćwiartka</string>
 	<key>trackpad</key>
 	<string>gładzik</string>
+	<key>turn knob follow clockwise brightness volume sound display</key>
+	<string>kręcenie obrót pokrętło podążać zgodnie zegara jasność głośność dźwięk wyświetlacz</string>
 	<key>unknown or invalid value</key>
 	<string>nieznana lub nieprawidłowa wartość</string>
 	<key>unreadable</key>
