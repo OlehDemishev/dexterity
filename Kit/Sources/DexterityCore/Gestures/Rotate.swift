@@ -14,6 +14,11 @@ public struct RotateSettings: Hashable, Sendable {
     /// device reports its size). A rotation turns in place; a scroll whose fingers drift along an arc moves the
     /// centre two to four times as far as the turn moves the fingers.
     public var minArcToTravel: Double
+    /// ... with two fingers. One of them resting while the other moves beside it (a thumb at rest, the index
+    /// finger pointing) gives exactly 1.0 at any angle, so two fingers need more: both have to move. The real
+    /// rotations pass it within the first degrees after `minTurn` and go on to 2.6 and more (ADR-0042, #82).
+    /// Above two fingers, one at rest does not look like a turn, and whole hands turn while they travel.
+    public var minArcToTravelTwoFingers: Double
     /// The fingers' spread (mean distance from the centre, in millimetres where known) may change by at most
     /// this fraction; more and it is no rotation. At a pinch's `GestureSettings.pinchMinRatioChange`, so a
     /// clean pinch fails the rotation as the pinch is recognized. Real rotations draw the fingers together
@@ -28,12 +33,14 @@ public struct RotateSettings: Hashable, Sendable {
     public init(
         minTurn: Double = 25,
         minArcToTravel: Double = 0.7,
+        minArcToTravelTwoFingers: Double = 1.2,
         maxSpreadChange: Double = 0.35,
         minRadiusMM: Double = 5,
         minRadiusNormalized: Double = 0.04
     ) {
         self.minTurn = minTurn
         self.minArcToTravel = minArcToTravel
+        self.minArcToTravelTwoFingers = minArcToTravelTwoFingers
         self.maxSpreadChange = maxSpreadChange
         self.minRadiusMM = minRadiusMM
         self.minRadiusNormalized = minRadiusNormalized
@@ -65,7 +72,7 @@ public struct RotateSettings: Hashable, Sendable {
 ///   or an edge swipe is; the spread changes by `maxSpreadChange` (a pinch); a click of the trackpad
 ///   (`clicked()`); at the lift, if it has not fired.
 /// - **Fires** on the first frame on which the turn is at least `minTurn` and the arc it moved the fingers
-///   is at least `minArcToTravel` times the centre's travel; in the armed direction, or fails (`otherDirection`).
+///   is at least `minArcToTravel` (two fingers: `minArcToTravelTwoFingers`) times the centre's travel; in the armed direction, or fails (`otherDirection`).
 ///   A turn past `minTurn` while the centre had moved too much does not fail yet: the turn may still grow.
 public final class RotateRecognizer: GestureRecognizer {
     public let fingers: Int
@@ -219,7 +226,8 @@ public final class RotateRecognizer: GestureRecognizer {
         largestTurn = max(largestTurn, degrees)
         guard degrees >= settings.rotate.minTurn else { return }
         let arc = abs(turn) * radius
-        guard arc >= settings.rotate.minArcToTravel * travel else {
+        let ratio = fingers == 2 ? settings.rotate.minArcToTravelTwoFingers : settings.rotate.minArcToTravel
+        guard arc >= ratio * travel else {
             turnedWhileMoving = (degrees, travel)
             return
         }

@@ -212,16 +212,20 @@ final class RotateTests: XCTestCase {
         XCTAssertEqual(needed, 25)
     }
 
-    /// The turn must move the fingers around the centre at least 0.7 times as far as the centre moves. 30° at
-    /// 15 mm is an arc of 7.85 mm: the centre may move 11.2 mm.
+    /// The turn must move the fingers around the centre at least 0.7 times as far as the centre moves, with two
+    /// fingers 1.2 times (#82). 30° at 15 mm is an arc of 7.85 mm: the centre may move 11.2 mm, with two 6.5 mm.
     func testBothSidesOfTurnAgainstTravel() {
         let device = Self.magicTrackpad
-        func drifting(_ mm: Double) -> [TouchFrame] {
-            Self.hand(2, device: device) { Pose(degrees: 30 * $0, drift: (mm * $0, 0)) }
+        func drifting(_ count: Int, _ mm: Double) -> [TouchFrame] {
+            Self.hand(count, device: device) { Pose(degrees: 30 * $0, drift: (mm * $0, 0)) }
         }
-        XCTAssertEqual(run(arbiter(Self.rotations(), device: device), drifting(10.9)), [.trackpadRotate(fingers: 2, direction: .counterclockwise)])
-        XCTAssertEqual(run(arbiter(Self.rotations(), device: device), drifting(11.6)), [])
-        let miss = recognizer(2, device: device, drifting(11.6)).miss
+        for count in 3...5 {
+            XCTAssertEqual(run(arbiter(Self.rotations(), device: device), drifting(count, 10.9)), [.trackpadRotate(fingers: count, direction: .counterclockwise)])
+            XCTAssertEqual(run(arbiter(Self.rotations(), device: device), drifting(count, 11.6)), [])
+        }
+        XCTAssertEqual(run(arbiter(Self.rotations(), device: device), drifting(2, 6.3)), [.trackpadRotate(fingers: 2, direction: .counterclockwise)])
+        XCTAssertEqual(run(arbiter(Self.rotations(), device: device), drifting(2, 6.8)), [])
+        let miss = recognizer(2, device: device, drifting(2, 11.6)).miss
         guard case .rotateCentreMoved(let turned, let moved?)? = miss else { return XCTFail("\(String(describing: miss))") }
         XCTAssertEqual(turned, 30, accuracy: 1e-6)
         XCTAssertEqual(moved, 11.6, accuracy: 1e-6)
@@ -295,9 +299,10 @@ final class RotateTests: XCTestCase {
         XCTAssertEqual(limit, 0.35)
     }
 
-    /// One finger rotating around the other (a pivot) moves their centre about as far as the turn moves the
-    /// fingers: still a rotation.
-    func testAPivotOnOneFingerIsARotation() {
+    /// One finger circling another that rests moves their centre exactly as far as the turn moves the fingers:
+    /// what a resting thumb and a pointing index finger do (#82, `rest2-point`: up to 24.6° in one touch), so no
+    /// rotation with two fingers. In a real one both fingers move.
+    func testAFingerMovingAroundARestingOneIsNoRotation() {
         let device = Self.magicTrackpad
         let frames = (0...20).map { step -> TouchFrame in
             let a = Double(step) / 20 * 35 * .pi / 180
@@ -307,7 +312,7 @@ final class RotateTests: XCTestCase {
                 TouchPoint(id: 1, x: pivot.x / 160, y: pivot.y / 115), TouchPoint(id: 2, x: moving.x / 160, y: moving.y / 115)
             ])
         } + [TouchFrame(timestamp: 0.4, touches: [])]
-        XCTAssertEqual(run(arbiter(Self.rotations(), device: device), frames), [.trackpadRotate(fingers: 2, direction: .counterclockwise)])
+        XCTAssertEqual(run(arbiter(Self.rotations(), device: device), frames), [])
     }
 
     // MARK: - Fingers that land or lift

@@ -1,6 +1,6 @@
 # 0042. Rotations turn in place
 
-Status: Proposed, 2026-12-18 (#59)
+Status: Accepted, 2026-12-18 (#59; approved by Oleh)
 
 ## Context
 
@@ -52,22 +52,23 @@ rotations alone. `RotateTests.testDirectionFollowsTheYAxisAndInvertY` pins both.
 It fires on the first frame on which all of these hold:
 
 1. **turn ≥ 25°**;
-2. **the turn moves the fingers around the centre at least 0.7 times as far as the centre has moved**: arc
-   (turn in radians × the fingers' RMS distance from the centre) ≥ 0.7 × the centre's travel since the
-   reference, both in millimetres where known. This is what tells a rotation from a scroll along an arc. A
-   rotation about the centre has no travel at all; one finger pivoting around the other moves the centre about
-   as far as the arc (ratio ≈ 1.0, tested to fire); a two-finger scroll that turns moves the centre two to
+2. **the turn moves the fingers around the centre at least 0.7 times as far as the centre has moved, with two
+   fingers 1.2 times** (#82): arc (turn in radians × the fingers' RMS distance from the centre) ≥ that ×
+   the centre's travel since the reference, both in millimetres where known. This is what tells a rotation
+   from a scroll along an arc, and with two fingers from one finger moving beside a resting one. A
+   rotation about the centre has no travel at all; one finger circling the other, which rests, moves the centre as far
+   as the arc (ratio 1.0, tested not to fire); a two-finger scroll that turns moves the centre two to
    four times as far as the arc (ratio 0.27–0.59 in the fixture below). A turn past 25° that fails this does
    not fail the rotation yet: the turn may still grow while the centre stays.
 
-   **Known risk, not solved here.** One finger resting (a thumb at the bottom) and another moving sideways to
-   point is, by its geometry, the same as a pivot: with the fingers 50 mm apart, 25 mm of sideways pointing
-   turns 26.6°, moves the centre 12.5 mm (less than a swipe's distance) and has a ratio near 1.0, so a
-   two-finger rotation fires. Geometry cannot tell the two apart (a straight line along the chord of the arc
-   stays within 2.4 % of the circle); macOS does it by knowing which contact is a resting thumb. The first
-   recordings (#82, `rest2-point` in the fixtures) give no rotation on the Magic Trackpad; the choice is still
-   to let pivots fire, as macOS's own Rotate does, and to say so; if the recordings show false rotations while pointing, the options are a
-   tighter spread limit, both fingers having to move, or contact size.
+   **One finger resting, the other moving.** A thumb at rest and an index finger pointing sideways is, by its
+   geometry, a pivot: with the fingers 50 mm apart, 25 mm of pointing turns 26.6° and moves the centre 12.5 mm,
+   less than a swipe's distance. The first guess let pivots fire, as macOS's own Rotate does. The first
+   recordings (#82, `rest2-point`) came within 0.4° of it: 24.6° in one touch on the Magic Trackpad, and 25° with
+   the same frames read as a built-in trackpad. So **both fingers have to move**: a pivot's ratio is 1.0 at
+   any angle, and two fingers need 1.2. The price: a rotation made by keeping one finger still does nothing.
+   With three fingers or more one at rest does not look like a turn, and a whole hand travels while it turns
+   (ratio 1.1 to 3.1 at 25° in the recordings), so there the limit stays 0.7.
 
 It **fails** for the rest of the touch when:
 
@@ -118,15 +119,15 @@ finger), five each way, 3 and 5 finger rotations, and pinches that turn on purpo
   pinches that turn (`pinch2-turning-in`, `-out`) stay pinches. So the limit is the pinch's own 35 %: the
   spread change at which a pinch is a pinch (`RotateSettings.maxSpreadChange`). The two rotations are in the
   fixtures (`rotate2-cw-05`, `rotate2-ccw-05`) and a test fails if they are a pinch again.
-- The small twists (`rotate2-small`, 10-15°) and the thumb resting while the index finger points
-  (`rest2-point`, on the Magic Trackpad) give no rotation, with the 25° turn and 0.7 arc ratio unchanged.
-  Rotations with 3 and 5 fingers that were made as asked were recognized as before.
-- **Not solved.** Two-finger scrolls where the second finger lands a moment after the first
-  (`known-misses/scroll2-late-*`) are read as a clockwise rotation, with the old 25 % limit as well, and a
-  thumb resting while the index finger points (`rest2-point-02`) does not rotate on its own device, but does when its frames are read as a built-in
-  trackpad's shape (the tests skip that re-tag for this file). A pinch is read in one such touch
-  (`known-misses/rest2-point-05`).
-  The measure for the turn alone cannot tell these from a rotation; the options are in "Known risk" above.
+- **Both fingers move** in them: one of the ten has a ratio of 1.09 and one of 1.06 at 25° (the thumb starts
+  later), and both pass 1.2 a moment later, as the turn goes on to 116-168° with ratios of 2.6 to 18. All ten fire.
+- The small twists (`rotate2-small`, 16-22° at most) and the thumb resting while the index finger points
+  (`rest2-point`) give no rotation. Rotations with 3 and 5 fingers that were made as asked were
+  recognized as before.
+- **Not settled.** The step "scroll with two fingers, the second landing late" gave no scrolls: the fingers moved in
+  opposite directions and turned 26-79° clockwise while their centre moved 1-4 mm. Those are rotations in
+  place, and armed rotations recognize them; they are not in the fixtures, and late scrolls are still to be recorded. A
+  pinch is read in one pointing touch (`known-misses/rest2-point-05`), with 2-finger pinches armed.
 
 ### Against every other gesture (GestureArbiter rule 11)
 
@@ -181,9 +182,9 @@ owner's Mac. macOS has no rotation with more fingers.
 
 ## Consequences
 
-- The 35 % spread is measured (#82); 25°, 0.7 and 5 mm are still guesses that the real rotations did not
+- The 35 % spread is measured (#82); 25°, 0.7, 1.2 and 5 mm are still guesses that the real rotations did not
   contradict: one hand on one Magic Trackpad. Recordings needed (`Fixtures/touches/README.md`): the same on the
-  built-in trackpad, rotations that pivot on one finger, scrolls along an arc with two fingers (the first run's
+  built-in trackpad, scrolls along an arc with two fingers (the first run's
   were made with three), and scrolls where the second finger lands late.
 - A rotation of 25° with two fingers is a deliberate twist; one with five fingers is a turn of the whole hand.
   If the recordings show hands turning less, the threshold can go down only as far as the scrolls allow.

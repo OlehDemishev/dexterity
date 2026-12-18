@@ -622,14 +622,11 @@ final class TouchRecordingTests: XCTestCase {
         return triggers
     }
 
-    /// Fixtures that are near a threshold measured in millimetres, so the same normalized frames, read as another
-    /// device's size, are another gesture: swipe3-down-right-03 is 21° off straight on the Magic Trackpad and 18.8°,
-    /// in the dead band, as the built-in one (ADR-0041); rest2-point-02 gives no rotation on the Magic Trackpad and
-    /// one, with the spread limit of ADR-0042, as the built-in one. The tests that re-tag every recording as
-    /// each device size skip them: a real touch on a trackpad of another shape would not have the same frames.
-    static let onlyOnItsOwnDevice: Set<String> = [
-        "swipe3-down-right-03.dexterity-touches.jsonl", "rest2-point-02.dexterity-touches.jsonl"
-    ]
+    /// A fixture near a threshold measured in millimetres, so the same normalized frames, read as another device's
+    /// size, are another gesture: swipe3-down-right-03 is 21° off straight on the Magic Trackpad and 18.8°, in the
+    /// dead band, as the built-in one (ADR-0041). The tests that re-tag every recording as each device size skip
+    /// it: a real touch on a trackpad of another shape would not have the same frames.
+    static let onlyOnItsOwnDevice: Set<String> = ["swipe3-down-right-03.dexterity-touches.jsonl"]
 
     /// The family of `expected` when its kind needs a rule of its own to be recognized at all (see `broadTriggers`).
     static func ownFamily(of expected: Trigger?, zonePrecision precision: TapZone.Precision) -> Set<Trigger> {

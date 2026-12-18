@@ -78,10 +78,12 @@ may come from that rather than from the device.) `GestureArbiter` starts such a 
 
 `known-misses/` is not replayed: `swipe4-down-fifth-finger-01` is a 4-finger swipe down in which a fifth
 finger touched for 3 frames, so no 4-finger swipe is recognized. The recognizers were left as they are
-for it; it is kept for whoever improves them. The same for the first gesture check's `scroll2-late-01…05`
-(two-finger scrolls where the second finger lands late: armed 2-finger rotations fire clockwise, with the
-spread limit before and after #82) and `rest2-point-05` (the thumb resting, the index finger pointing: armed
-2-finger pinches fire pinch out); both expect `null`.
+for it; it is kept for whoever improves them. The same for the first gesture check's `rest2-point-05` (the
+thumb resting, the index finger pointing: armed 2-finger pinches fire pinch out); it expects `null`.
+
+Two steps of that check were not made as asked, so their touches are not here: `scroll-arc` (three fingers) and
+`scroll2-late` (the two fingers moved in opposite directions and turned 26-79° while their centre moved 1-4 mm:
+rotations, not scrolls). Both are still to be recorded.
 
 ## Adding recordings
 
@@ -170,7 +172,7 @@ Trackpad and the built-in one, with Trackpad → Rotate on and off, and say whic
 | Name | Sessions | Expected |
 | --- | --- | --- |
 | `rotate2-cw-01…10`, `rotate2-ccw-01…10` | 10 each | two-finger rotations (thumb and index finger), as far as feels natural |
-| `rotate2-pivot-01…05` | 5 | two-finger rotations that keep one finger still and turn the other around it (note the direction) |
+| `rotate2-pivot-01…05` | 5 | `null`: one finger still, the other turning around it: both must move (ADR-0042, #82) |
 | `rotate3-cw-01…05`, `rotate3-ccw-01…05`, `rotate5-cw-01…05`, `rotate5-ccw-01…05` | 5 each | rotations with three fingers and the whole hand |
 | `rotate2-small-01…10` | 10 | `null`: small twists of about 10–15°, to see how near the threshold careless turns come |
 | `pinch2-turning-01…10` | 10 | two-finger pinches in and out made carelessly, turning as they go (note which) |
