@@ -188,6 +188,11 @@ public enum GestureMiss: Hashable, Sendable {
         Loc.percent(Int((fraction * 100).rounded()))
     }
 
+    /// A percentage that missed `limit` (a fraction too): never shown as having reached it (`MissedValue`).
+    private func percent(_ fraction: Double, missing limit: Double, below: Bool) -> String {
+        MissedValue.percent(fraction, missing: limit, below: below)
+    }
+
     /// One sentence, in the app's language. Percentages are of the trackpad's size.
     public var message: String {
         switch self {
@@ -214,7 +219,7 @@ public enum GestureMiss: Hashable, Sendable {
         case .tooFewFingers(let touched):
             return Loc.format("Only %lld fingers touched: fewer than this gesture uses.", touched, comment: "Touch Visualizer: why a gesture was not recognized. The number of fingers that touched. Plural.")
         case .swipeTooShort(let moved, let needed):
-            return Loc.format("The fingers moved %1$@ of the trackpad; a swipe needs %2$@.", percent(moved), percent(needed), comment: "Touch Visualizer: why a touch was not a swipe. Both are percentages of the trackpad's size, e.g. “8%”.")
+            return Loc.format("The fingers moved %1$@ of the trackpad; a swipe needs %2$@.", percent(moved, missing: needed, below: true), percent(needed), comment: "Touch Visualizer: why a touch was not a swipe. Both are percentages of the trackpad's size, e.g. “8%”.")
         case .swipeSpreadChanged:
             return Loc.string("The fingers moved apart or together while they moved, so it was not a clean swipe.", comment: "Touch Visualizer: why a touch was not a swipe.")
         case .otherDirection:
@@ -222,11 +227,11 @@ public enum GestureMiss: Hashable, Sendable {
         case .pinchMoved:
             return Loc.string("The fingers moved together in one direction: that is a swipe, not a pinch.", comment: "Touch Visualizer: why a touch was not a pinch.")
         case .pinchTooSmall(let change, let needed):
-            return Loc.format("The distance between the fingers changed by %1$@; a pinch needs %2$@.", percent(change), percent(needed), comment: "Touch Visualizer: why a touch was not a pinch. Both are percentages, e.g. “20%”.")
+            return Loc.format("The distance between the fingers changed by %1$@; a pinch needs %2$@.", percent(change, missing: needed, below: true), percent(needed), comment: "Touch Visualizer: why a touch was not a pinch. Both are percentages, e.g. “20%”.")
         case .edgeNotAlone(let fingers):
             return Loc.format("The touch began with %lld fingers; an edge slide begins with one finger alone.", fingers, comment: "Touch Visualizer: why a touch was not an edge slide. Plural.")
         case .edgeOutsideStrip(let distance?, let strip?):
-            return Loc.format("The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.", distance, strip, comment: "Touch Visualizer: why a touch was not an edge slide. Both are millimetres.")
+            return Loc.format("The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.", MissedValue.shown(distance, missing: strip, below: false), strip, comment: "Touch Visualizer: why a touch was not an edge slide. Both are millimetres.")
         case .edgeOutsideStrip:
             return Loc.string("The finger landed outside the strips along the left and right edges.", comment: "Touch Visualizer: why a touch was not an edge slide (the device does not report its size).")
         case .edgeSecondFinger:
@@ -234,13 +239,13 @@ public enum GestureMiss: Hashable, Sendable {
         case .edgeTooSlow(let limit):
             return Loc.format("The finger rested for more than %.1f s before it began to slide.", limit, comment: "Touch Visualizer: why a touch was not an edge slide. %.1f is seconds.")
         case .edgeAcross(let angle, let limit):
-            return Loc.format("The finger moved %1$.0f° away from the edge's direction; an edge slide allows %2$.0f°.", angle, limit, comment: "Touch Visualizer: why a touch was not an edge slide: it moved across or inwards. Both are angles in degrees.")
+            return Loc.format("The finger moved %1$.0f° away from the edge's direction; an edge slide allows %2$.0f°.", MissedValue.shown(angle, missing: limit, below: false), limit, comment: "Touch Visualizer: why a touch was not an edge slide: it moved across or inwards. Both are angles in degrees.")
         case .edgeLiftedEarly:
             return Loc.string("The finger lifted before it had slid far enough to start.", comment: "Touch Visualizer: why a touch was not an edge slide.")
         case .swipeBetweenDirections(let off, let straight, let diagonal):
-            return Loc.format("The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.", off, straight, diagonal, comment: "Touch Visualizer: why a swipe fired nothing while a diagonal swipe rule exists. All three are angles in degrees away from straight up, down, left or right.")
+            return Loc.format("The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.", MissedValue.shown(off, between: straight, and: diagonal), straight, diagonal, comment: "Touch Visualizer: why a swipe fired nothing while a diagonal swipe rule exists. All three are angles in degrees away from straight up, down, left or right.")
         case .edgeSwipeOutsideStrip(let distance?, let strip?):
-            return Loc.format("The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.", distance, strip, comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge. Both are millimetres.")
+            return Loc.format("The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.", MissedValue.shown(distance, missing: strip, below: false), strip, comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge. Both are millimetres.")
         case .edgeSwipeOutsideStrip:
             return Loc.string("No finger landed in the strip along an edge a rule uses.", comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge (the device does not report its size).")
         case .edgeSwipeLandedApart(let limit):
@@ -248,17 +253,17 @@ public enum GestureMiss: Hashable, Sendable {
         case .edgeSwipeTooSlow(let limit):
             return Loc.format("The fingers took more than %.1f s after landing to swipe in from the edge.", limit, comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: they rested first. %.1f is seconds.")
         case .edgeSwipeNotInward(let angle, let limit):
-            return Loc.format("The fingers moved %1$.0f° away from straight in from the edge; a swipe in from the edge allows %2$.0f°.", angle, limit, comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: it went along the edge or back out. Both are angles in degrees.")
+            return Loc.format("The fingers moved %1$.0f° away from straight in from the edge; a swipe in from the edge allows %2$.0f°.", MissedValue.shown(angle, missing: limit, below: false), limit, comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: it went along the edge or back out. Both are angles in degrees.")
         case .edgeSwipeClicked:
             return Loc.string("The trackpad was clicked, so it was not a swipe in from the edge.", comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: the user pressed the trackpad down (a click and a drag).")
         case .rotateTooSmall(let turned, let needed):
-            return Loc.format("The fingers turned %1$.0f°; a rotation needs %2$.0f°.", turned, needed, comment: "Touch Visualizer: why a touch was not a rotation: the fingers turned too little around their centre. Both are angles in degrees.")
+            return Loc.format("The fingers turned %1$.0f°; a rotation needs %2$.0f°.", MissedValue.shown(turned, missing: needed, below: true), needed, comment: "Touch Visualizer: why a touch was not a rotation: the fingers turned too little around their centre. Both are angles in degrees.")
         case .rotateCentreMoved(let turned, let moved?):
             return Loc.format("The fingers turned %1$.0f°, but their centre moved %2$.0f mm, as in a scroll or a swipe: a rotation turns in place.", turned, moved, comment: "Touch Visualizer: why a touch was not a rotation. %1$.0f is degrees the fingers turned, %2$.0f millimetres their centre moved.")
         case .rotateCentreMoved(let turned, nil):
             return Loc.format("The fingers turned %.0f°, but their centre moved too far, as in a scroll or a swipe: a rotation turns in place.", turned, comment: "Touch Visualizer: why a touch was not a rotation (the device does not report its size). %.0f is degrees the fingers turned.")
         case .rotateSpreadChanged(let change, let limit):
-            return Loc.format("The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.", percent(change), percent(limit), comment: "Touch Visualizer: why a touch was not a rotation. Both are percentages, e.g. “30%”.")
+            return Loc.format("The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.", percent(change, missing: limit, below: false), percent(limit), comment: "Touch Visualizer: why a touch was not a rotation. Both are percentages, e.g. “30%”.")
         case .rotateClicked:
             return Loc.string("The trackpad was clicked, so it was not a rotation.", comment: "Touch Visualizer: why a touch was not a rotation: the user pressed the trackpad down.")
         case .holdLandedApart(let limit):
@@ -268,7 +273,7 @@ public enum GestureMiss: Hashable, Sendable {
         case .restMoved(let limit, false):
             return Loc.format("A resting finger moved more than %@ of the trackpad; resting fingers must stay still.", percent(limit), comment: "Touch Visualizer: why a touch was not a hold, or not a tap beside resting fingers. %@ is a percentage of the trackpad's size, e.g. “2%”.")
         case .holdTooShort(let held, let needed):
-            return Loc.format("The fingers rested %1$.2f s; a hold needs %2$.2f s.", held, needed, comment: "Touch Visualizer: why a touch was not a hold: the fingers lifted (or one of them lifted or another landed) too early. Both are seconds.")
+            return Loc.format("The fingers rested %1$.2f s; a hold needs %2$.2f s.", MissedValue.shown(held, missing: needed, below: true, decimals: 2), needed, comment: "Touch Visualizer: why a touch was not a hold: the fingers lifted (or one of them lifted or another landed) too early. Both are seconds.")
         case .holdClicked:
             return Loc.string("The trackpad was clicked, so it was not a hold.", comment: "Touch Visualizer: why a touch was not a hold: the user pressed the trackpad down.")
         case .holdTooLarge:
@@ -276,7 +281,7 @@ public enum GestureMiss: Hashable, Sendable {
         case .restInterrupted:
             return Loc.string("Dexterity was paused, or the Mac went to sleep, while the fingers rested.", comment: "Touch Visualizer: why a touch was not a hold or a tap beside resting fingers.")
         case .tipTapNotRested(let rested, let needed):
-            return Loc.format("The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.", rested, needed, comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: the finger landed too soon after the others, or all landed together. Both are seconds.")
+            return Loc.format("The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.", MissedValue.shown(rested, missing: needed, below: true, decimals: 2), needed, comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: the finger landed too soon after the others, or all landed together. Both are seconds.")
         case .tipTapRestLifted:
             return Loc.string("A resting finger lifted before the tapping finger did.", comment: "Touch Visualizer: why a touch was not a tap beside resting fingers.")
         case .tipTapFingerMoved(let limit, true):
@@ -288,11 +293,11 @@ public enum GestureMiss: Hashable, Sendable {
         case .tipTapBetween:
             return Loc.string("The finger tapped between the resting fingers, not to their left or right.", comment: "Touch Visualizer: why a touch was not a tap beside resting fingers.")
         case .tipTapNotBeside(let angle, let limit):
-            return Loc.format("The finger tapped %1$.0f° above or below the resting fingers; a tap beside them may be at most %2$.0f° off level.", angle, limit, comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: it was above or below them rather than beside. Both are angles in degrees from horizontal.")
+            return Loc.format("The finger tapped %1$.0f° above or below the resting fingers; a tap beside them may be at most %2$.0f° off level.", MissedValue.shown(angle, missing: limit, below: false), limit, comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: it was above or below them rather than beside. Both are angles in degrees from horizontal.")
         case .tipTapTooClose(let distance, let needed, true):
-            return Loc.format("The finger tapped %1$.0f mm to the side of the resting fingers; a tap beside them needs at least %2$.0f mm.", distance, needed, comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: too close to them. Both are millimetres.")
+            return Loc.format("The finger tapped %1$.0f mm to the side of the resting fingers; a tap beside them needs at least %2$.0f mm.", MissedValue.shown(distance, missing: needed, below: true), needed, comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: too close to them. Both are millimetres.")
         case .tipTapTooClose(let distance, let needed, false):
-            return Loc.format("The finger tapped %1$@ of the trackpad to the side of the resting fingers; a tap beside them needs at least %2$@.", percent(distance), percent(needed), comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: too close to them. Both are percentages of the trackpad's width, e.g. “5%”.")
+            return Loc.format("The finger tapped %1$@ of the trackpad to the side of the resting fingers; a tap beside them needs at least %2$@.", percent(distance, missing: needed, below: true), percent(needed), comment: "Touch Visualizer: why a touch was not a tap beside resting fingers: too close to them. Both are percentages of the trackpad's width, e.g. “5%”.")
         }
     }
 }
@@ -305,5 +310,42 @@ public struct RecognizerMiss: Hashable, Sendable {
     public init(kind: GestureKind, miss: GestureMiss) {
         self.kind = kind
         self.miss = miss
+    }
+}
+
+/// How a value that missed a limit is shown next to it (#82). A text prints the value with the whole numbers (or
+/// the decimals) of its own format; rounding it normally can print the limit itself, "turned 25°, needs 25°", so
+/// a value that missed is rounded away from the limit it missed, and only then. Everything else is rounded as
+/// before. The limit is printed with the same format, so its normal rounding is what a value must not reach.
+enum MissedValue {
+    /// `value` for a text printing `decimals` places, beside `limit`: below a minimum (`below`) or above a
+    /// maximum. Rounded normally unless that would show it at or past the limit, then down (below a minimum) or
+    /// up (above a maximum), to the next shown step.
+    static func shown(_ value: Double, missing limit: Double, below: Bool, decimals: Int = 0) -> Double {
+        let scale = pow(10, Double(decimals))
+        let rounded = (value * scale).rounded() / scale
+        let shownLimit = (limit * scale).rounded() / scale
+        if below, value < limit, rounded >= shownLimit { return (value * scale).rounded(.down) / scale }
+        if !below, value > limit, rounded <= shownLimit { return (value * scale).rounded(.up) / scale }
+        return rounded
+    }
+
+    /// A value between two limits, never shown as either (a dead band): rounded normally, kept inside the shown
+    /// limits when there is a whole number between them.
+    static func shown(_ value: Double, between low: Double, and high: Double, decimals: Int = 0) -> Double {
+        let scale = pow(10, Double(decimals))
+        let rounded = (value * scale).rounded() / scale
+        let lowest = (low * scale).rounded() / scale + 1 / scale, highest = (high * scale).rounded() / scale - 1 / scale
+        guard lowest <= highest else { return rounded }
+        return min(max(rounded, lowest), highest)
+    }
+
+    /// A fraction as a percentage in the app's language, missing `limit` (also a fraction). Whole percents, as
+    /// everywhere; when whole numbers cannot show the difference (the limit has a fraction of its own), one decimal.
+    static func percent(_ fraction: Double, missing limit: Double, below: Bool) -> String {
+        let whole = shown(fraction * 100, missing: limit * 100, below: below)
+        if whole != (limit * 100).rounded() { return Loc.percent(Int(whole)) }
+        let tenth = shown(fraction * 100, missing: limit * 100, below: below, decimals: 1)
+        return (tenth / 100).formatted(.percent.precision(.fractionLength(1)).locale(Loc.locale))
     }
 }
