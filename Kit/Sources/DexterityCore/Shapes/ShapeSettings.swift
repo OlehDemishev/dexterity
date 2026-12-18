@@ -40,7 +40,7 @@ public struct ShapeSettings: Hashable, Sendable {
     public init(pointCount: Int = 64, minLengthMM: Double = 40, minLengthNormalized: Double = 0.3,
                 minExtentMM: Double = 10, minExtentNormalized: Double = 0.08, maxDuration: Double = 4,
                 straightDeviation: Double = 0.06, maxRotationDegrees: Double = 20, minScore: Double = 0.80,
-                minMargin: Double = 0.05, zeroDistance: Double = 0.45, closedStarts: Int = 32, maxPoints: Int = 1000,
+                minMargin: Double = 0.05, zeroDistance: Double = 0.5, closedStarts: Int = 64, maxPoints: Int = 1000,
                 minStepMM: Double = 0.2, minStepNormalized: Double = 0.0015) {
         self.pointCount = pointCount
         self.minLengthMM = minLengthMM

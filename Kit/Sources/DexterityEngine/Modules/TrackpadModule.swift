@@ -329,8 +329,8 @@ final class TrackpadModule: TouchSourceModule {
     /// visualizer is open, are the modifier keys read.
     private static func armsShapeKeys(_ triggers: Set<Trigger>) -> Bool {
         triggers.contains { trigger in
-            guard let (_, way) = trigger.shapeAndWay else { return false }
-            return way.isValid && way.fingers == 1
+            guard let (shape, way) = trigger.shapeAndWay else { return false }
+            return way.isValid && way.fingers == 1 && ShapeLibrary.exists(shape)
         }
     }
 
