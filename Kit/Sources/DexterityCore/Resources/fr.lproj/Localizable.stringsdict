@@ -38,6 +38,546 @@
 			<string>%lld règles ont été modifiées après avoir été affichées et attendent toujours. Vérifiez-les de nouveau.</string>
 		</dict>
 	</dict>
+	<key>%lld-finger Force Click</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click in the bottom left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts dans le coin inférieur gauche</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt dans le coin inférieur gauche</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts dans le coin inférieur gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click in the bottom right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts dans le coin inférieur droit</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt dans le coin inférieur droit</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts dans le coin inférieur droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click in the top left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts dans le coin supérieur gauche</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt dans le coin supérieur gauche</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts dans le coin supérieur gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click in the top right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts dans le coin supérieur droit</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt dans le coin supérieur droit</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts dans le coin supérieur droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the bottom edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts sur le bord inférieur</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt sur le bord inférieur</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts sur le bord inférieur</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the bottom left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts dans le quart inférieur gauche</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt dans le quart inférieur gauche</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts dans le quart inférieur gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the bottom right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts dans le quart inférieur droit</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt dans le quart inférieur droit</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts dans le quart inférieur droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the left edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts sur le bord gauche</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt sur le bord gauche</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts sur le bord gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the lower part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts dans la partie inférieure</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt dans la partie inférieure</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts dans la partie inférieure</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the right edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts sur le bord droit</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt sur le bord droit</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts sur le bord droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the top edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts sur le bord supérieur</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt sur le bord supérieur</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts sur le bord supérieur</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the top left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts dans le quart supérieur gauche</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt dans le quart supérieur gauche</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts dans le quart supérieur gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the top right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts dans le quart supérieur droit</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt dans le quart supérieur droit</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts dans le quart supérieur droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger Force Click on the upper part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic forcé avec %lld doigts dans la partie supérieure</string>
+			<key>one</key>
+			<string>Clic forcé avec %lld doigt dans la partie supérieure</string>
+			<key>other</key>
+			<string>Clic forcé avec %lld doigts dans la partie supérieure</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click in the bottom left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts dans le coin inférieur gauche</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt dans le coin inférieur gauche</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts dans le coin inférieur gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click in the bottom right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts dans le coin inférieur droit</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt dans le coin inférieur droit</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts dans le coin inférieur droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click in the top left corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts dans le coin supérieur gauche</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt dans le coin supérieur gauche</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts dans le coin supérieur gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click in the top right corner</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts dans le coin supérieur droit</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt dans le coin supérieur droit</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts dans le coin supérieur droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the bottom edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts sur le bord inférieur</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt sur le bord inférieur</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts sur le bord inférieur</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the bottom left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts dans le quart inférieur gauche</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt dans le quart inférieur gauche</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts dans le quart inférieur gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the bottom right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts dans le quart inférieur droit</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt dans le quart inférieur droit</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts dans le quart inférieur droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the left edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts sur le bord gauche</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt sur le bord gauche</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts sur le bord gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the lower part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts dans la partie inférieure</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt dans la partie inférieure</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts dans la partie inférieure</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the right edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts sur le bord droit</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt sur le bord droit</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts sur le bord droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the top edge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts sur le bord supérieur</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt sur le bord supérieur</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts sur le bord supérieur</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the top left quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts dans le quart supérieur gauche</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt dans le quart supérieur gauche</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts dans le quart supérieur gauche</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the top right quarter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts dans le quart supérieur droit</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt dans le quart supérieur droit</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts dans le quart supérieur droit</string>
+		</dict>
+	</dict>
+	<key>%lld-finger click on the upper part</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Clic avec %lld doigts dans la partie supérieure</string>
+			<key>one</key>
+			<string>Clic avec %lld doigt dans la partie supérieure</string>
+			<key>other</key>
+			<string>Clic avec %lld doigts dans la partie supérieure</string>
+		</dict>
+	</dict>
 	<key>%lld-finger double tap</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

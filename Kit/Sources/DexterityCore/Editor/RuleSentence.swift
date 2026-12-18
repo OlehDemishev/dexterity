@@ -10,7 +10,14 @@ public struct RuleSentence: Hashable, Sendable {
 
     public init(_ draft: RuleDraft, appName: (String) -> String = { $0 }) {
         let missing = Loc.string("…", comment: "Stands for a part of the rule sentence that is not chosen yet (no trigger, no app, no action).")
-        trigger = draft.trigger?.title ?? missing
+        if let title = draft.trigger?.title {
+            // A click rule that keeps back the normal click says so where the trigger is named (#56).
+            trigger = draft.suppressesNormalClick
+                ? Loc.format("%@ instead of the normal click", title, comment: "Rule sentence, the trigger part of a click rule that keeps back the normal click: the rule runs and the click itself does not happen. %@ is the trigger, e.g. “3-finger click”.")
+                : title
+        } else {
+            trigger = missing
+        }
         let names = draft.apps.map(appName)
         switch draft.scope {
         case .onlyIn where !names.isEmpty:

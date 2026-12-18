@@ -67,8 +67,8 @@ public struct TouchFrame: Codable, Hashable, Sendable {
     /// tests). Frames of different devices are never mixed in one touch session (`TouchSessions`).
     public var device: Int?
     /// A mouse button (left or right) was down when the frame arrived: a physical click (#55). Read by the
-    /// trackpad module only while a 1- or 2-finger tap is armed, a recording runs or the touch visualizer is
-    /// open; nil when not read, and in recordings made before #55.
+    /// trackpad module only while a 1- or 2-finger tap or a click (#56) is armed, a recording runs or the touch
+    /// visualizer is open; nil when not read, and in recordings made before #55.
     public var pressed: Bool?
 
     public init(timestamp: Double, touches: [TouchPoint], device: Int? = nil, pressed: Bool? = nil) {
@@ -141,11 +141,15 @@ public struct TouchDevice: Codable, Hashable, Sendable {
     /// Size of the touch surface in millimetres, if the device reports it.
     public var width: Double?
     public var height: Double?
+    /// The trackpad has Force Touch: it can make a Force Click (#56; the IORegistry's `ForceSupported`). nil
+    /// when the device does not say, and in recordings made before #56.
+    public var forceTouch: Bool?
 
-    public init(id: Int, kind: Kind, width: Double? = nil, height: Double? = nil) {
+    public init(id: Int, kind: Kind, width: Double? = nil, height: Double? = nil, forceTouch: Bool? = nil) {
         self.id = id
         self.kind = kind
         self.width = width
         self.height = height
+        self.forceTouch = forceTouch
     }
 }

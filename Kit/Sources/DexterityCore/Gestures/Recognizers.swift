@@ -113,6 +113,9 @@ final class SessionTracker {
 ///   not, so they never make a 1- or 2-finger tap: when in doubt, nothing fires.
 /// The finger count is the most fingers down at once in the session, decided at the lift: the fingers of a
 /// 3-finger tap landing one after another never make a 1- or 2-finger tap.
+///
+/// A physical click is never a tap, with any number of fingers (#56): a frame with a button down while a
+/// finger presses, or the mouse tap saying this touch clicked (`clicked()`), fails it.
 public final class TapRecognizer: GestureRecognizer {
     public let fingers: Int
     public let zonePrecision: TapZone.Precision
@@ -193,7 +196,25 @@ public final class TapRecognizer: GestureRecognizer {
             fail(.tapMoved(limit: settings.tapMaxMovement))
         } else if isSmall {
             checkSmall(frame)
+        } else {
+            checkClick(frame)
         }
+    }
+
+    /// 3–5 fingers (#56): a physical click is no tap either, so a click rule and a tap rule for the same
+    /// fingers never both fire. Only where the frame says so (a button down while a finger presses, the button
+    /// not held from before the touch); frames without the button state or the phases change nothing.
+    private func checkClick(_ frame: TouchFrame) {
+        if frame.pressed == false { buttonHeldFromBefore = false }
+        guard frame.pressed == true, !buttonHeldFromBefore else { return }
+        if frame.touches.contains(where: { $0.phase?.isPressing == true }) { fail(.tapClicked) }
+    }
+
+    /// The mouse tap saw this touch click the trackpad (#56, ADR-0040): it is no tap, even if no frame showed
+    /// the button down (a brisk click between two frames).
+    public func clicked() {
+        guard state == .possible else { return }
+        fail(.tapClicked)
     }
 
     /// The checks of 1- and 2-finger taps on one frame (see the type's notes). Allocation-free: `landings`

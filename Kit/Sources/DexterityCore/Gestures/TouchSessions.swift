@@ -84,6 +84,12 @@ public final class TouchSessions {
         return arbiters[id]?.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait) ?? []
     }
 
+    /// The fingers on a device clicked the trackpad (#56): the touch under way there is no tap.
+    public func noteClick(device: Int?) {
+        guard let id = device else { return unnamed.noteClick() }
+        arbiters[id]?.noteClick()
+    }
+
     /// The wait `token` of a device's session is over (GestureArbiter rule 9): its waiting tap fires unless
     /// a new touch decides. Nothing for a device that is gone or a token that no longer waits.
     public func expireWaitingTap(device: Int?, token: Int) -> [GestureEvent] {

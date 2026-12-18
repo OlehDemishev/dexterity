@@ -34,6 +34,9 @@ public enum ApprovalDisplay {
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
                  .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel:
                 return nil
+            case .middleClick:
+                // No text to show: the rule sentence above names it (#56).
+                return nil
             }
         }
     }

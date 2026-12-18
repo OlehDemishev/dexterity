@@ -11,10 +11,14 @@ public enum RuleWarning: Hashable, Sendable {
     case runsCode
     /// macOS uses the same gesture (#7). We cannot stop it, so both happen.
     case systemGesture(SystemGesture)
+    /// A Force Click rule that cannot fire on this Mac now (#56): no trackpad with Force Touch, or Force
+    /// Click is off in Trackpad settings.
+    case forceClickUnavailable(ForceClickAvailability)
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
         if case .systemGesture(let gesture) = self { return gesture.settingsPane }
+        if case .forceClickUnavailable(.turnedOff) = self { return .trackpad }
         return nil
     }
 
@@ -28,6 +32,8 @@ public enum RuleWarning: Hashable, Sendable {
             return Loc.string("This rule runs code with your permissions. Only use code you trust.", comment: "Warning in the rule editor for shell commands, AppleScript and links that can run programs.")
         case .systemGesture(let gesture):
             return Loc.format("macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.", gesture.title, gesture.effect, comment: "Warning in the rule editor. %1$@ is the name of a macOS trackpad gesture as in Trackpad settings (e.g. “Mission Control”), %2$@ a clause saying what macOS does (e.g. “Mission Control opens”).")
+        case .forceClickUnavailable(let availability):
+            return availability.problem ?? ""
         }
     }
 }
@@ -38,7 +44,8 @@ public enum RuleWarnings {
     public static func check(
         _ draft: RuleDraft,
         against rules: [Rule],
-        systemGestures: [SystemGestureUse] = []
+        systemGestures: [SystemGestureUse] = [],
+        forceClick: ForceClickAvailability? = nil
     ) -> [RuleWarning] {
         var list: [RuleWarning] = []
         // "Only in" with no app yet works nowhere: nothing to collide with until an app is chosen.
@@ -57,6 +64,9 @@ public enum RuleWarnings {
             for gesture in SystemGestureMap.gestures(using: trigger, in: systemGestures) {
                 list.append(.systemGesture(gesture))
             }
+        }
+        if draft.trigger?.isForceClick == true, let forceClick, forceClick != .available {
+            list.append(.forceClickUnavailable(forceClick))
         }
         if draft.executesCode { list.append(.runsCode) }
         return list

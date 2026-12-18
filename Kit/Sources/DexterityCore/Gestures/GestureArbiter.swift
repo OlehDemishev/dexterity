@@ -140,6 +140,9 @@ public final class GestureArbiter {
                 edges.insert(edge)
             case .keyboardShortcut:
                 break
+            case .trackpadClick, .trackpadForceClick:
+                // Clicks come from the mouse tap, not from a recognizer (#56, ADR-0040).
+                break
             }
         }
         var built: [GestureRecognizer] = []
@@ -190,6 +193,13 @@ public final class GestureArbiter {
 
     /// A continuous gesture is under way.
     public var isContinuing: Bool { continuing != nil }
+
+    /// The fingers of the touch under way clicked the trackpad (#56): no tap recognizer may take it as a tap,
+    /// whichever came first, the click or the frame that shows the button down.
+    public func noteClick() {
+        guard sessionActive, !waitingForLift else { return }
+        for case let tap as TapRecognizer in recognizers { tap.clicked() }
+    }
 
     private func endContinuing() -> [GestureEvent] {
         guard let active = continuing else { return [] }

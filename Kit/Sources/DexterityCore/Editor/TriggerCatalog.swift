@@ -12,11 +12,12 @@ import Foundation
 /// not as separate list entries, so the list stays short.
 public enum TriggerCatalog {
     public enum Group: String, CaseIterable, Sendable {
-        case tap, swipe, pinch, edge, keyboard
+        case tap, click, swipe, pinch, edge, keyboard
 
         public var title: String {
             switch self {
             case .tap: return Loc.string("Tap", comment: "Section of the trigger list: taps on the trackpad. A noun.")
+            case .click: return Loc.string("Click", comment: "Section of the trigger list: physical clicks of the trackpad (pressing it down). A noun. Use the macOS word for a click.")
             case .swipe: return Loc.string("Swipe", comment: "Section of the trigger list: swipes on the trackpad. A noun.")
             case .pinch: return Loc.string("Pinch", comment: "Section of the trigger list: pinches on the trackpad. A noun.")
             case .edge: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
@@ -37,9 +38,12 @@ public enum TriggerCatalog {
 
     /// All list entries in the app's language, grouped tap → swipe → pinch, then by finger count. Ordered by
     /// the English titles, so the order is the same in every language.
-    /// The trackpad triggers of the list.
+    /// The trackpad triggers of the list: the recordable ones, the one-finger tap, and clicks with 1–5 fingers
+    /// (#56; recording leaves clicks out: the user clicks to get around in the Rules window). A Force Click is
+    /// not a separate entry: the Force Click checkbox turns a click into one (`Trigger.withForceClick`).
     public static let listedTrackpadTriggers: Set<Trigger> = TriggerRecording.recordableTrackpadTriggers
         .union([.trackpadTap(fingers: 1)])
+        .union((1...5).map { .trackpadClick(fingers: $0) })
 
     public static var entries: [Entry] {
         let all = listedTrackpadTriggers.map { trigger in
@@ -78,6 +82,8 @@ public enum TriggerCatalog {
             keywords.append(Loc.string("click", comment: "Search word for the 1-finger tap (macOS calls it tap to click). Not shown."))
         case .trackpadDoubleTap:
             keywords.append(Loc.string("double twice", comment: "Search words for double taps, separated by spaces. Not shown."))
+        case .trackpadClick, .trackpadForceClick:
+            keywords.append(Loc.string("press button force middle", comment: "Search words for clicks of the trackpad, separated by spaces. Not shown."))
         case .trackpadSwipe(_, let direction):
             switch direction {
             case .up: keywords.append(Loc.string("up", comment: "Search word for swipes up. Not shown."))
@@ -105,6 +111,7 @@ public enum TriggerCatalog {
     public static func group(of trigger: Trigger) -> Group {
         switch trigger {
         case .trackpadTap, .trackpadDoubleTap: return .tap
+        case .trackpadClick, .trackpadForceClick: return .click
         case .trackpadSwipe: return .swipe
         case .trackpadPinch: return .pinch
         case .trackpadEdgeSlide: return .edge
@@ -117,6 +124,8 @@ public enum TriggerCatalog {
         switch trigger {
         case .trackpadTap: return "hand.tap"
         case .trackpadDoubleTap: return "hand.tap.fill"
+        case .trackpadClick: return "cursorarrow.click"
+        case .trackpadForceClick: return "cursorarrow.click.2"
         case .trackpadSwipe(_, let direction):
             switch direction {
             case .up: return "arrow.up"
@@ -138,19 +147,46 @@ public enum TriggerCatalog {
 // MARK: - Tap zones (#19)
 
 extension Trigger {
-    /// The tap's or double tap's zone; nil for the whole trackpad and for other triggers.
+    /// The zone of a tap, double tap, click or Force Click (#56: clicks have the same zones as taps); nil for
+    /// the whole trackpad and for other triggers.
     public var tapZone: TapZone? {
         switch self {
-        case .trackpadTap(_, let zone), .trackpadDoubleTap(_, let zone): return zone
+        case .trackpadTap(_, let zone), .trackpadDoubleTap(_, let zone),
+             .trackpadClick(_, let zone), .trackpadForceClick(_, let zone): return zone
         default: return nil
         }
     }
 
-    /// Whether the trigger can carry a zone (taps and double taps can).
+    /// Whether the trigger can carry a zone (taps, double taps, clicks and Force Clicks can).
     public var acceptsTapZone: Bool {
         switch self {
-        case .trackpadTap, .trackpadDoubleTap: return true
+        case .trackpadTap, .trackpadDoubleTap, .trackpadClick, .trackpadForceClick: return true
         default: return false
+        }
+    }
+
+    /// A click or a Force Click of the trackpad (#56).
+    public var isClick: Bool {
+        switch self {
+        case .trackpadClick, .trackpadForceClick: return true
+        default: return false
+        }
+    }
+
+    /// Whether the trigger is a Force Click.
+    public var isForceClick: Bool {
+        if case .trackpadForceClick = self { return true }
+        return false
+    }
+
+    /// The same click as a plain click or a Force Click, fingers and zone kept (#56). Other triggers are
+    /// returned unchanged.
+    public func withForceClick(_ force: Bool) -> Trigger {
+        switch self {
+        case .trackpadClick(let fingers, let zone), .trackpadForceClick(let fingers, let zone):
+            return force ? .trackpadForceClick(fingers: fingers, zone: zone) : .trackpadClick(fingers: fingers, zone: zone)
+        default:
+            return self
         }
     }
 
@@ -171,12 +207,14 @@ extension Trigger {
         }
     }
 
-    /// The same tap or double tap with another zone (nil: the whole trackpad). Other triggers are returned
-    /// unchanged.
+    /// The same tap, double tap, click or Force Click with another zone (nil: the whole trackpad). Other
+    /// triggers are returned unchanged.
     public func withTapZone(_ zone: TapZone?) -> Trigger {
         switch self {
         case .trackpadTap(let fingers, _): return .trackpadTap(fingers: fingers, zone: zone)
         case .trackpadDoubleTap(let fingers, _): return .trackpadDoubleTap(fingers: fingers, zone: zone)
+        case .trackpadClick(let fingers, _): return .trackpadClick(fingers: fingers, zone: zone)
+        case .trackpadForceClick(let fingers, _): return .trackpadForceClick(fingers: fingers, zone: zone)
         default: return self
         }
     }

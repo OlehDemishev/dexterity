@@ -28,6 +28,8 @@ public struct GestureSettings: Codable, Hashable, Sendable {
     /// 1- and 2-finger taps, double taps, corner and edge zones (#55). Not written to config.json, like
     /// `edgeSlide`.
     public var taps: TapSettings
+    /// Clicks and Force Clicks (#56). Not written to config.json, like `edgeSlide`.
+    public var clicks: ClickSettings
 
     public init(
         tapMaxDuration: Double = 0.25,
@@ -37,7 +39,8 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         invertY: Bool = false,
         doubleTapInterval: Double = 0.3,
         edgeSlide: EdgeSlideSettings = EdgeSlideSettings(),
-        taps: TapSettings = TapSettings()
+        taps: TapSettings = TapSettings(),
+        clicks: ClickSettings = ClickSettings()
     ) {
         self.tapMaxDuration = tapMaxDuration
         self.tapMaxMovement = tapMaxMovement
@@ -47,6 +50,7 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         self.doubleTapInterval = doubleTapInterval
         self.edgeSlide = edgeSlide
         self.taps = taps
+        self.clicks = clicks
     }
 
     enum CodingKeys: String, CodingKey {
@@ -65,6 +69,7 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         doubleTapInterval = try c.decodeIfPresent(Double.self, forKey: .doubleTapInterval) ?? d.doubleTapInterval
         edgeSlide = d.edgeSlide
         taps = d.taps
+        clicks = d.clicks
     }
 }
 
@@ -326,7 +331,9 @@ public struct RuleFile: Codable, Hashable, Sendable {
     }
 
     /// Rules on first launch. Their names are written into the user's file once, in the app's language
-    /// at that moment (#41); from then on they are the user's names and never translated again.
+    /// at that moment (#41); from then on they are the user's names and never translated again. Users whose
+    /// file was written before a rule was added here find it under Add Ready-Made Rule (`readyMadeRules`): the
+    /// file is never changed behind their back (#56, ADR-0040).
     public static var defaultRules: RuleFile {
         RuleFile(profile: "default", rules: [
             Rule(
@@ -357,6 +364,20 @@ public struct RuleFile: Codable, Hashable, Sendable {
                 trigger: .trackpadEdgeSlide(edge: SystemLevel.volume.defaultEdge),
                 actions: [.adjustLevel(level: .volume)]
             ),
+            // Middle click (#56, ADR-0040): off, so no click is ever kept back until the user turns it on.
+            Rule(
+                name: Loc.string("Middle click with a 3-finger tap", comment: "Name of a ready-made rule: a tap with three fingers makes a middle click. Written once into the user's rules file."),
+                enabled: false,
+                trigger: .trackpadTap(fingers: 3),
+                actions: [.middleClick]
+            ),
+            Rule(
+                name: Loc.string("Middle click with a 3-finger click", comment: "Name of a ready-made rule: clicking the trackpad with three fingers makes a middle click instead of the normal click. Written once into the user's rules file."),
+                enabled: false,
+                trigger: .trackpadClick(fingers: 3),
+                actions: [.middleClick],
+                suppressClick: true
+            ),
             Rule(
                 name: SnapPosition.leftHalf.actionTitle,
                 trigger: .keyboardShortcut(combo: KeyCombo(key: "left", modifiers: [.ctrl, .opt])),
@@ -378,6 +399,16 @@ public struct RuleFile: Codable, Hashable, Sendable {
                 actions: [.snapWindow(position: .center)]
             )
         ])
+    }
+}
+
+extension RuleFile {
+    /// The ready-made rules (`defaultRules`) that `rules` does not have yet: none of its rules does the same
+    /// (same fingerprint: trigger, apps, actions, and for a click whether it keeps back the normal click). The
+    /// Rules window offers them; adding one saves a copy with a new id, off, as the user's own rule (#56).
+    public static func readyMadeRules(missingFrom rules: [Rule]) -> [Rule] {
+        let present = Set(rules.map(\.fingerprint))
+        return defaultRules.rules.filter { !present.contains($0.fingerprint) }
     }
 }
 

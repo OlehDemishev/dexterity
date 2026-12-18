@@ -35,6 +35,13 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// One finger lands on the edge strip and slides along it (#65). Continuous (ADR-0036): its rule has
     /// exactly one action that follows the finger (`Action.adjustLevel`). Up is more.
     case trackpadEdgeSlide(edge: TrackpadEdge)
+    /// A physical click of the trackpad with this many fingers pressing, in the zone where they pressed (#56,
+    /// ADR-0040), {"trackpadClick": {"fingers": 3, "zone": "upper"}}. Whether the normal click still happens is
+    /// the rule's `suppressClick`; by default it does.
+    case trackpadClick(fingers: Int, zone: TapZone? = nil)
+    /// A click pressed on into a Force Click (the trackpad's second pressure stage, #56, ADR-0040), with the
+    /// fingers and zone of the click it began as. Only on a trackpad with Force Touch; never suppresses anything.
+    case trackpadForceClick(fingers: Int, zone: TapZone? = nil)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -63,6 +70,10 @@ public enum Trigger: Codable, Hashable, Sendable {
             case .left: return Loc.string("Slide along the left edge", comment: "Trigger: one finger lands on the left edge of the trackpad and slides up or down along it. A noun phrase: it also stands first in the rule sentence.")
             case .right: return Loc.string("Slide along the right edge", comment: "Trigger: one finger lands on the right edge of the trackpad and slides up or down along it. A noun phrase.")
             }
+        case .trackpadClick(let fingers, let zone):
+            return Self.clickTitle(fingers, zone)
+        case .trackpadForceClick(let fingers, let zone):
+            return Self.forceClickTitle(fingers, zone)
         }
     }
 
@@ -75,7 +86,8 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// Which module produces this trigger. Used to tell a module which triggers it must watch for.
     public var sourceModuleID: String {
         switch self {
-        case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide: return "trackpad"
+        case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
+             .trackpadClick, .trackpadForceClick: return "trackpad"
         case .keyboardShortcut: return "keyboard"
         }
     }
@@ -143,6 +155,52 @@ public enum Trigger: Codable, Hashable, Sendable {
         case .bottomLeftCorner?: return Loc.format("%lld-finger double tap in the bottom left corner", n, comment: "Trigger: two quick taps in the small square in the bottom left corner of the trackpad.")
         case .bottomRightCorner?: return Loc.format("%lld-finger double tap in the bottom right corner", n, comment: "Trigger: two quick taps in the small square in the bottom right corner of the trackpad.")
         default: return doubleTapTitle(n, nil) // never: `named` is never a landing zone
+        }
+    }
+
+    /// "3-finger click on the upper part": a whole text per zone (#41, #56).
+    private static func clickTitle(_ n: Int, _ zone: TapZone?) -> String {
+        // A landing zone has its edge's title (TapZone.named).
+        switch zone?.named {
+        case nil: return Loc.format("%lld-finger click", n, comment: "Trigger: a physical click of the trackpad (pressed down until it clicks) with this many fingers, anywhere on it. A noun phrase: it also stands first in the rule sentence. Use the macOS word for a click.")
+        case .upper?: return Loc.format("%lld-finger click on the upper part", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the upper part of the trackpad (the top 40 %).")
+        case .lower?: return Loc.format("%lld-finger click on the lower part", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the lower part of the trackpad.")
+        case .topLeft?: return Loc.format("%lld-finger click on the top left quarter", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the top left quarter of the trackpad.")
+        case .topRight?: return Loc.format("%lld-finger click on the top right quarter", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the top right quarter of the trackpad.")
+        case .bottomLeft?: return Loc.format("%lld-finger click on the bottom left quarter", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the bottom left quarter of the trackpad.")
+        case .bottomRight?: return Loc.format("%lld-finger click on the bottom right quarter", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the bottom right quarter of the trackpad.")
+        case .topEdge?: return Loc.format("%lld-finger click on the top edge", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the narrow strip along the top edge of the trackpad.")
+        case .bottomEdge?: return Loc.format("%lld-finger click on the bottom edge", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the narrow strip along the bottom edge of the trackpad.")
+        case .leftEdge?: return Loc.format("%lld-finger click on the left edge", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the narrow strip along the left edge of the trackpad.")
+        case .rightEdge?: return Loc.format("%lld-finger click on the right edge", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the narrow strip along the right edge of the trackpad.")
+        case .topLeftCorner?: return Loc.format("%lld-finger click in the top left corner", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the small square in the top left corner of the trackpad.")
+        case .topRightCorner?: return Loc.format("%lld-finger click in the top right corner", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the small square in the top right corner of the trackpad.")
+        case .bottomLeftCorner?: return Loc.format("%lld-finger click in the bottom left corner", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the small square in the bottom left corner of the trackpad.")
+        case .bottomRightCorner?: return Loc.format("%lld-finger click in the bottom right corner", n, comment: "Trigger: a physical click of the trackpad with this many fingers, in the small square in the bottom right corner of the trackpad.")
+        default: return clickTitle(n, nil) // never: `named` is never a landing zone
+        }
+    }
+
+    /// "3-finger Force Click on the upper part": a whole text per zone (#41, #56).
+    private static func forceClickTitle(_ n: Int, _ zone: TapZone?) -> String {
+        // A landing zone has its edge's title (TapZone.named).
+        switch zone?.named {
+        case nil: return Loc.format("%lld-finger Force Click", n, comment: "Trigger: a Force Click (pressing the trackpad on, past the click, until it clicks a second time) with this many fingers, anywhere on it. A noun phrase. “Force Click” is an Apple term: use the name macOS uses in your language.")
+        case .upper?: return Loc.format("%lld-finger Force Click on the upper part", n, comment: "Trigger: a Force Click with this many fingers, in the upper part of the trackpad (the top 40 %).")
+        case .lower?: return Loc.format("%lld-finger Force Click on the lower part", n, comment: "Trigger: a Force Click with this many fingers, in the lower part of the trackpad.")
+        case .topLeft?: return Loc.format("%lld-finger Force Click on the top left quarter", n, comment: "Trigger: a Force Click with this many fingers, in the top left quarter of the trackpad.")
+        case .topRight?: return Loc.format("%lld-finger Force Click on the top right quarter", n, comment: "Trigger: a Force Click with this many fingers, in the top right quarter of the trackpad.")
+        case .bottomLeft?: return Loc.format("%lld-finger Force Click on the bottom left quarter", n, comment: "Trigger: a Force Click with this many fingers, in the bottom left quarter of the trackpad.")
+        case .bottomRight?: return Loc.format("%lld-finger Force Click on the bottom right quarter", n, comment: "Trigger: a Force Click with this many fingers, in the bottom right quarter of the trackpad.")
+        case .topEdge?: return Loc.format("%lld-finger Force Click on the top edge", n, comment: "Trigger: a Force Click with this many fingers, in the narrow strip along the top edge of the trackpad.")
+        case .bottomEdge?: return Loc.format("%lld-finger Force Click on the bottom edge", n, comment: "Trigger: a Force Click with this many fingers, in the narrow strip along the bottom edge of the trackpad.")
+        case .leftEdge?: return Loc.format("%lld-finger Force Click on the left edge", n, comment: "Trigger: a Force Click with this many fingers, in the narrow strip along the left edge of the trackpad.")
+        case .rightEdge?: return Loc.format("%lld-finger Force Click on the right edge", n, comment: "Trigger: a Force Click with this many fingers, in the narrow strip along the right edge of the trackpad.")
+        case .topLeftCorner?: return Loc.format("%lld-finger Force Click in the top left corner", n, comment: "Trigger: a Force Click with this many fingers, in the small square in the top left corner of the trackpad.")
+        case .topRightCorner?: return Loc.format("%lld-finger Force Click in the top right corner", n, comment: "Trigger: a Force Click with this many fingers, in the small square in the top right corner of the trackpad.")
+        case .bottomLeftCorner?: return Loc.format("%lld-finger Force Click in the bottom left corner", n, comment: "Trigger: a Force Click with this many fingers, in the small square in the bottom left corner of the trackpad.")
+        case .bottomRightCorner?: return Loc.format("%lld-finger Force Click in the bottom right corner", n, comment: "Trigger: a Force Click with this many fingers, in the small square in the bottom right corner of the trackpad.")
+        default: return forceClickTitle(n, nil) // never: `named` is never a landing zone
         }
     }
 }

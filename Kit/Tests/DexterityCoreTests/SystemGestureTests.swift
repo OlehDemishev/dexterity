@@ -12,8 +12,12 @@ final class SystemGestureMapTests: XCTestCase {
         return all.merging(on) { _, new in new }
     }
 
-    private func uses(builtIn: Prefs? = nil, bluetooth: Prefs? = nil, dock: Prefs = [:]) -> Set<SystemGestureUse> {
-        Set(SystemGestureMap.uses(TrackpadPreferences(builtIn: builtIn, bluetooth: bluetooth, dock: dock)))
+    /// The uses of gestures other than clicks: the tests written before clicks (#56) look at those. The uses
+    /// by clicks and Force Clicks have their own tests below (`clicks: true`).
+    private func uses(builtIn: Prefs? = nil, bluetooth: Prefs? = nil, dock: Prefs = [:], global: Prefs = [:],
+                      clicks: Bool = false) -> Set<SystemGestureUse> {
+        Set(SystemGestureMap.uses(TrackpadPreferences(builtIn: builtIn, bluetooth: bluetooth, dock: dock, global: global))
+            .filter { clicks || $0.trigger.clickFingers == nil })
     }
 
     private func swipes(_ gesture: SystemGesture, _ fingers: Int, _ directions: [SwipeDirection]) -> Set<SystemGestureUse> {
@@ -39,6 +43,48 @@ final class SystemGestureMapTests: XCTestCase {
             ])
         // App Exposé, Look up by tap, three-finger drag and tap to click are off on a new Mac.
         XCTAssertEqual(uses(), expected)
+    }
+
+    // MARK: - Clicks (#56)
+
+    func testClicksOfANewMac() {
+        // A new Mac: secondary click with two fingers, Look up by Force Click.
+        XCTAssertEqual(uses(clicks: true).subtracting(uses()), [
+            SystemGestureUse(.secondaryClick, .trackpadClick(fingers: 2)),
+            SystemGestureUse(.lookUp, .trackpadForceClick(fingers: 1))
+        ])
+    }
+
+    func testClicksAllOff() {
+        let set = uses(builtIn: trackpad(), global: ["com.apple.trackpad.forceClick": .number(0)], clicks: true)
+        XCTAssertFalse(set.contains { $0.trigger.clickFingers != nil })
+    }
+
+    func testCornerSecondaryClick() {
+        let off = trackpad()
+        var left = off
+        left["TrackpadCornerSecondaryClick"] = .number(1)
+        var right = off
+        right["TrackpadCornerSecondaryClick"] = .number(2)
+        XCTAssertTrue(uses(builtIn: left, clicks: true).contains(SystemGestureUse(.secondaryClick, .trackpadClick(fingers: 1, zone: .bottomLeftCorner))))
+        XCTAssertTrue(uses(builtIn: right, clicks: true).contains(SystemGestureUse(.secondaryClick, .trackpadClick(fingers: 1, zone: .bottomRightCorner))))
+        let uses = SystemGestureMap.uses(TrackpadPreferences(builtIn: right, global: ["com.apple.trackpad.forceClick": .number(0)]))
+        // A click in that corner, or in what holds it, or on the whole trackpad, meets macOS's; another corner not.
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadClick(fingers: 1, zone: .bottomRightCorner), in: uses), [.secondaryClick])
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadClick(fingers: 1), in: uses), [.secondaryClick])
+        XCTAssertEqual(SystemGestureMap.gestures(using: .trackpadClick(fingers: 1, zone: .topLeftCorner), in: uses), [])
+    }
+
+    func testLookUpByForceClickNeedsForceClickOnAndNotSuppressed() {
+        var suppressed = trackpad()
+        suppressed["ForceSuppressed"] = .number(1)
+        XCTAssertTrue(uses(builtIn: trackpad(), clicks: true).contains(SystemGestureUse(.lookUp, .trackpadForceClick(fingers: 1))))
+        XCTAssertFalse(uses(builtIn: suppressed, clicks: true).contains { $0.trigger.isForceClick })
+        XCTAssertFalse(uses(builtIn: trackpad(), global: ["com.apple.trackpad.forceClick": .number(0)], clicks: true)
+            .contains { $0.trigger.isForceClick })
+        XCTAssertEqual(SystemGestureMap.forceClickSuppressed(TrackpadPreferences(builtIn: suppressed)), true)
+        XCTAssertEqual(SystemGestureMap.forceClickSuppressed(TrackpadPreferences(builtIn: trackpad())), false)
+        XCTAssertNil(SystemGestureMap.forceClickSuppressed(TrackpadPreferences()), "no trackpad set up: not known")
     }
 
     func testMissingKeyInADomainThatExistsIsTheDefault() {

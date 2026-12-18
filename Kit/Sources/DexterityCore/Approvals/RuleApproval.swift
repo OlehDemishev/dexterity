@@ -11,6 +11,10 @@ extension Action {
         switch self {
         case .runShell, .runAppleScript, .sendShortcut:
             return true
+        case .middleClick:
+            // It clicks in whatever app is in front; a middle click pastes the selection in some terminals,
+            // where a line with a return runs a command (#56, ADR-0040). Like pressing keys.
+            return true
         case .openURL:
             return executesCode
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
@@ -22,12 +26,15 @@ extension Action {
 
 extension Rule {
     /// The rule may run only once its fingerprint has been approved (ADR-0034). Window, app, HUD, delay and
-    /// system actions, and links to web pages or new mails, never ask.
+    /// system actions, and links to web pages or new mails, never ask. A click rule that keeps back the normal
+    /// click asks too (#56, ADR-0040): it changes what the user's trackpad does, and a program could use one
+    /// to take clicking away.
     public var needsApproval: Bool {
-        actions.contains(where: \.needsApproval)
+        actions.contains(where: \.needsApproval) || suppressesNormalClick
     }
 
-    /// What is approved: trigger, app filter, actions and `allowExternalRun`. Not the id, the name or on/off.
+    /// What is approved: trigger, app filter, actions and `allowExternalRun`; for a click, also whether it
+    /// keeps back the normal click (#56). Not the id, the name or on/off.
     public var fingerprint: RuleFingerprint {
         RuleFingerprint(rule: self)
     }
@@ -76,6 +83,12 @@ public struct RuleFingerprint: Hashable, Sendable, CustomStringConvertible {
         w.atom(String(version))
         w.atom("trigger")
         w.trigger(rule.trigger)
+        // Only for clicks (#56, ADR-0040), after the trigger: every rule that existed before clicks keeps its
+        // encoding, and so its approval.
+        if case .trackpadClick = rule.trigger {
+            w.atom("suppressClick")
+            w.atom(rule.suppressClick ? "true" : "false")
+        }
         w.atom("onlyInApps")
         w.appList(rule.onlyInApps)
         w.atom("exceptApps")
@@ -132,6 +145,10 @@ private struct CanonicalWriter {
             atom("keyboardShortcut"); self.combo(combo)
         case .trackpadEdgeSlide(let edge):
             atom("trackpadEdgeSlide"); atom(edge.rawValue)
+        case .trackpadClick(let fingers, let zone):
+            atom("trackpadClick"); number(fingers); atom(zone?.rawValue ?? "")
+        case .trackpadForceClick(let fingers, let zone):
+            atom("trackpadForceClick"); number(fingers); atom(zone?.rawValue ?? "")
         }
     }
 
@@ -152,6 +169,7 @@ private struct CanonicalWriter {
         case .showHUD(let text): atom("showHUD"); atom(text)
         case .delay(let seconds): atom("delay"); number(seconds)
         case .adjustLevel(let level): atom("adjustLevel"); atom(level.rawValue)
+        case .middleClick: atom("middleClick")
         }
     }
 }

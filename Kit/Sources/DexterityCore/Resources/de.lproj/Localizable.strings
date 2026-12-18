@@ -22,10 +22,14 @@
 	<string>%1$@: erkannt, aber die Regel „%2$@“ wartet im Fenster „Regeln“ auf Freigabe.</string>
 	<key>%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.</key>
 	<string>%1$@: erkannt, aber diesmal wurde die Regel „%2$@“ nicht ausgeführt. Bitte noch einmal versuchen.</string>
+	<key>%1$@: the rule “%2$@” ran instead of the normal click.</key>
+	<string>%1$@: Die Regel „%2$@“ wurde anstelle des normalen Klicks ausgeführt.</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: Die Regel „%2$@“ wurde ausgeführt.</string>
 	<key>%@ copy</key>
 	<string>%@ Kopie</string>
+	<key>%@ instead of the normal click</key>
+	<string>%@ anstelle des normalen Klicks</string>
 	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
 	<string>%@: Dexterity hat auf ein zweites Tippen gewartet, aber es kam keines, und keine Regel verwendet dieses Tippen allein.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
@@ -42,8 +46,12 @@
 	<string>%@: erkannt.</string>
 	<key>%@: recorded as the trigger of a rule.</key>
 	<string>%@: als Auslöser einer Regel aufgenommen.</string>
+	<key>%@: the fingers moved while the trackpad was pressed, so it was a drag and no rule ran.</key>
+	<string>%@: Die Finger haben sich bewegt, während das Trackpad gedrückt war. Das war ein Ziehen, keine Regel wurde ausgeführt.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; enthält eine zu große Zahl, die beim Sichern der Datei weggelassen wird</string>
+	<key>A click with one finger can replace the normal click only in a corner of the trackpad. Choose a corner, more fingers, or keep the normal click.</key>
+	<string>Ein Klick mit einem Finger kann den normalen Klick nur in einer Ecke des Trackpads ersetzen. Wähle eine Ecke, mehr Finger oder behalte den normalen Klick.</string>
 	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
 	<string>Ein Finger hat sich mehr als %.1f mm bewegt, zu weit für ein Tippen mit einem oder zwei Fingern.</string>
 	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>
@@ -104,6 +112,8 @@
 	<string>Mindestens eine App auswählen oder „Jede App“ wählen.</string>
 	<key>Choose or record a trigger.</key>
 	<string>Einen Auslöser auswählen oder aufnehmen.</string>
+	<key>Click</key>
+	<string>Klicken</string>
 	<key>Close window</key>
 	<string>Fenster schließen</string>
 	<key>Could not change Open at Login: %@</key>
@@ -132,6 +142,8 @@
 	<string>AppleScript eingeben</string>
 	<key>Enter the text to show</key>
 	<string>Anzuzeigenden Text eingeben</string>
+	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
+	<string>„Kräftiger Klick und haptisches Feedback“ ist in den Trackpad-Einstellungen deaktiviert, deshalb kann diese Regel nicht ausgeführt werden.</string>
 	<key>Force quit app</key>
 	<string>App sofort beenden</string>
 	<key>Hide app</key>
@@ -154,12 +166,20 @@
 	<string>Maximieren</string>
 	<key>Maximize window</key>
 	<string>Fenster maximieren</string>
+	<key>Middle click</key>
+	<string>Mittelklick</string>
+	<key>Middle click with a 3-finger click</key>
+	<string>Mittelklick durch Klick mit 3 Fingern</string>
+	<key>Middle click with a 3-finger tap</key>
+	<string>Mittelklick durch Tippen mit 3 Fingern</string>
 	<key>Minimize window</key>
 	<string>Fenster minimieren</string>
 	<key>Mission Control</key>
 	<string>Mission Control</string>
 	<key>Mission Control opens</key>
 	<string>Mission Control wird geöffnet</string>
+	<key>Mouse</key>
+	<string>Maus</string>
 	<key>Move window</key>
 	<string>Fenster bewegen</string>
 	<key>Multitouch device</key>
@@ -174,6 +194,8 @@
 	<string>Kein Modul „%@“</string>
 	<key>No such rule</key>
 	<string>Diese Regel gibt es nicht</string>
+	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
+	<string>Kein verbundenes Trackpad hat Force Touch, deshalb kann diese Regel erst ausgeführt werden, wenn eines verbunden ist.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Kein Trackpad und keine Magic Mouse verbunden.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
@@ -294,6 +316,8 @@
 	<string>Der letzte Finger kam mehr als %.2f s nach dem ersten. Beim Tippen müssen alle Finger in dieser Zeit aufsetzen und abheben.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Regeldatei wurde auf dem Volume geändert, daher wurde nichts gelöscht. Die Liste zeigt jetzt den aktuellen Stand der Datei. Bitte prüfen und erneut versuchen.</string>
+	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
+	<string>Das Trackpad wurde geklickt, aber Dexterity konnte nicht erkennen, welche Finger gedrückt haben. Der normale Klick fand statt, keine Regel wurde ausgeführt.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Das Trackpad wurde geklickt, daher war es kein Tippen.</string>
 	<key>There is no sound output.</key>
@@ -434,6 +458,10 @@
 	<string>Wert fehlt</string>
 	<key>mission control lock sleep display</key>
 	<string>mission control sperren ruhezustand bildschirm display</string>
+	<key>mouse button wheel third tab</key>
+	<string>maus taste rad dritte tab</string>
+	<key>press button force middle</key>
+	<string>drücken taste kräftig mitte klick</string>
 	<key>right</key>
 	<string>rechts</string>
 	<key>right edge</key>
