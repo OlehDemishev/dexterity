@@ -1562,6 +1562,46 @@
 			<string>Stuknięcie %lld palcami w górnej części</string>
 		</dict>
 	</dict>
+	<key>Keep the pointer over the drawing of the trackpad in this window, then double-tap with %lld fingers. Wait a moment before the next double tap.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stuknij dwukrotnie %lld palcami. Przed kolejnym podwójnym stuknięciem odczekaj chwilę.</string>
+			<key>many</key>
+			<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stuknij dwukrotnie %lld palcami. Przed kolejnym podwójnym stuknięciem odczekaj chwilę.</string>
+			<key>one</key>
+			<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stuknij dwukrotnie %lld palcem. Przed kolejnym podwójnym stuknięciem odczekaj chwilę.</string>
+			<key>other</key>
+			<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stuknij dwukrotnie %lld palca. Przed kolejnym podwójnym stuknięciem odczekaj chwilę.</string>
+		</dict>
+	</dict>
+	<key>Keep the pointer over the drawing of the trackpad in this window, then press the trackpad down with %lld fingers until it clicks.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i naciśnij gładzik %lld palcami, aż kliknie.</string>
+			<key>many</key>
+			<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i naciśnij gładzik %lld palcami, aż kliknie.</string>
+			<key>one</key>
+			<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i naciśnij gładzik %lld palcem, aż kliknie.</string>
+			<key>other</key>
+			<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i naciśnij gładzik %lld palca, aż kliknie.</string>
+		</dict>
+	</dict>
 	<key>Nothing recognized with %lld fingers.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1620,6 +1660,26 @@
 			<string>Dotknął tylko %lld palec: mniej, niż używa ten gest.</string>
 			<key>other</key>
 			<string>Dotknęło tylko %lld palca: mniej, niż używa ten gest.</string>
+		</dict>
+	</dict>
+	<key>Put your hand down to rest as when reading, with %lld fingers touching, for a few seconds, then lift it.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Połóż dłoń, by odpoczęła, jak podczas czytania, tak by dotykały %lld palce, na kilka sekund, potem ją unieś.</string>
+			<key>many</key>
+			<string>Połóż dłoń, by odpoczęła, jak podczas czytania, tak by dotykało %lld palców, na kilka sekund, potem ją unieś.</string>
+			<key>one</key>
+			<string>Połóż dłoń, by odpoczęła, jak podczas czytania, tak by dotykał %lld palec, na kilka sekund, potem ją unieś.</string>
+			<key>other</key>
+			<string>Połóż dłoń, by odpoczęła, jak podczas czytania, tak by dotykało %lld palca, na kilka sekund, potem ją unieś.</string>
 		</dict>
 	</dict>
 	<key>Tap beside %lld resting fingers</key>

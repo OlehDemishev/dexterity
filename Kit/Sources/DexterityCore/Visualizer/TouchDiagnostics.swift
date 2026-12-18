@@ -157,16 +157,26 @@ public final class TouchDiagnostics {
     /// The gestures the real sessions are armed for, to tell which reasons matter most. A change of the
     /// settings re-arms the check; a session under way then has no reasons.
     public func configure(realTriggers: Set<Trigger>, settings: GestureSettings) {
-        armed = Set(realTriggers.compactMap(GestureKind.init))
-        borderZones = realTriggers.contains { $0.tapZone?.precision == .border }
-        singleOneFingerTap = realTriggers.contains { if case .trackpadTap(1, _) = $0 { return true }; return false }
+        configure(realTriggers: realTriggers, checkTriggers: [], settings: settings)
+    }
+
+    /// `configure(realTriggers:settings:)`, with the triggers a step of the gesture check (#79, ADR-0045) arms on
+    /// top: the check then decides as a real session with rules for `realTriggers` and `checkTriggers` would
+    /// (`checkedTriggers(for:)` of both). Only this check: the real sessions, what fires and what runs never see
+    /// `checkTriggers`. Clicks stay the real rules' alone: a click is judged by the trackpad module, which knows
+    /// only those.
+    public func configure(realTriggers: Set<Trigger>, checkTriggers: Set<Trigger>, settings: GestureSettings) {
+        let both = realTriggers.union(checkTriggers)
+        armed = Set(both.compactMap(GestureKind.init))
+        borderZones = both.contains { $0.tapZone?.precision == .border }
+        singleOneFingerTap = both.contains { if case .trackpadTap(1, _) = $0 { return true }; return false }
         clickFingers = Set(realTriggers.compactMap { trigger -> Int? in
             switch trigger {
             case .trackpadClick(let n, _), .trackpadForceClick(let n, _): return n
             default: return nil
             }
         })
-        let checked = Self.checkedTriggers(for: realTriggers)
+        let checked = Self.checkedTriggers(for: both)
         guard settings != self.settings || checked != self.checked else { return }
         self.settings = settings
         self.checked = checked
@@ -238,6 +248,11 @@ public final class TouchDiagnostics {
         }
         if frame.touches.isEmpty && session.touching {
             session.touching = false
+            // What the check itself recognized may come after the real session fired (#79): the verdict of
+            // this session carries the check's last word, without being decided again.
+            if session.fired != nil, latest?.session == session.number, latest?.checked != session.checked {
+                latest?.checked = session.checked
+            }
             if session.clickJudged {
                 // The trackpad module said what came of the click (`click`).
             } else if session.fired == nil, let click = session.checkedClick, let fingers = click.clickFingers,
@@ -360,7 +375,7 @@ public final class TouchDiagnostics {
 
     private func publish(_ session: Session, _ verdict: TouchVerdict) {
         guard latest?.session != session.number || latest?.verdict != verdict else { return }
-        latest = SessionVerdict(session: session.number, fingers: session.fingers, verdict: verdict)
+        latest = SessionVerdict(session: session.number, fingers: session.fingers, verdict: verdict, checked: session.checked)
     }
 
     /// What the real session fired. "No rule" is left for the rules to explain on main (`.unarmed`): a tap
@@ -436,11 +451,16 @@ public struct SessionVerdict: Hashable, Sendable {
     public var session: Int
     public var fingers: Int
     public var verdict: TouchVerdict
+    /// What the visualizer's own check recognized in this session, if anything (#79): the gesture check judges by
+    /// it, since the check is armed for the step's gestures and the real session is not. nil where only the
+    /// trackpad module decided (clicks) or a waiting tap was decided later.
+    public var checked: Trigger?
 
-    public init(session: Int, fingers: Int, verdict: TouchVerdict) {
+    public init(session: Int, fingers: Int, verdict: TouchVerdict, checked: Trigger? = nil) {
         self.session = session
         self.fingers = fingers
         self.verdict = verdict
+        self.checked = checked
     }
 }
 
