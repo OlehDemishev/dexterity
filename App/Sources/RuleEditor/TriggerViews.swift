@@ -6,6 +6,8 @@ struct TriggerField: View {
     @EnvironmentObject var editor: RuleEditorModel
     let ruleID: UUID
     @Binding var trigger: Trigger?
+    /// A click rule keeps back the normal click (#56). Nil where there is no rule draft (nothing to keep back).
+    var suppressClick: Binding<Bool>? = nil
 
     @State private var showPicker = false
 
@@ -61,14 +63,18 @@ struct TriggerField: View {
                 }
                 .help("A tap in a smaller zone wins over a tap rule for a larger one")
 
-                // A recorded tap is a single tap: make it a double tap here (#55).
-                Toggle(isOn: Binding(
-                    get: { tap.isDoubleTap },
-                    set: { trigger = tap.withDoubleTap($0) }
-                )) {
-                    Text("Double tap", comment: "Rule editor: a checkbox under a tap trigger; on, the rule wants two quick taps instead of one.")
+                if tap.isClick || tap.isForceClick {
+                    ClickOptions(trigger: $trigger, click: tap, suppressClick: suppressClick)
+                } else {
+                    // A recorded tap is a single tap: make it a double tap here (#55).
+                    Toggle(isOn: Binding(
+                        get: { tap.isDoubleTap },
+                        set: { trigger = tap.withDoubleTap($0) }
+                    )) {
+                        Text("Double tap", comment: "Rule editor: a checkbox under a tap trigger; on, the rule wants two quick taps instead of one.")
+                    }
+                    .help(Text("Two quick taps with the same fingers. While a double-tap rule is on, a single tap with as many fingers waits a moment for the second one.", comment: "Tooltip of the Double tap checkbox in the rule editor."))
                 }
-                .help(Text("Two quick taps with the same fingers. While a double-tap rule is on, a single tap with as many fingers waits a moment for the second one.", comment: "Tooltip of the Double tap checkbox in the rule editor."))
             }
 
             if editor.isRecording(target) {
@@ -77,6 +83,31 @@ struct TriggerField: View {
                 Label(notice, systemImage: "info.circle")
                     .foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+/// The options of a click trigger (#56): Force Click instead of the click, and whether the click itself still
+/// happens. Clicks are picked from the list, never recorded.
+private struct ClickOptions: View {
+    @Binding var trigger: Trigger?
+    let click: Trigger
+    let suppressClick: Binding<Bool>?
+
+    var body: some View {
+        Toggle(isOn: Binding(
+            get: { click.isForceClick },
+            set: { trigger = click.withForceClick($0) }
+        )) {
+            Text("Force Click", comment: "Rule editor: a checkbox under a click trigger; on, the rule wants a Force Click (press the trackpad, then press harder) instead of a click. Use the macOS name.")
+        }
+        .help(Text("Press the trackpad until it clicks, then press harder until it clicks again. Needs a trackpad with Force Touch.", comment: "Tooltip of the Force Click checkbox in the rule editor. Use the macOS terms Force Touch and Force Click."))
+
+        if let suppressClick, click.isClick {
+            Toggle(isOn: suppressClick) {
+                Text("Instead of the normal click", comment: "Rule editor: a checkbox under a click trigger; on, the rule runs instead of the click (the app under the pointer gets no click).")
+            }
+            .help(Text("On: the rule runs when the trackpad goes down, and the app under the pointer gets no click. Off: the click happens as usual, and the rule runs when the trackpad comes back up. Dexterity's own windows always get their clicks.", comment: "Tooltip of the “Instead of the normal click” checkbox in the rule editor."))
         }
     }
 }

@@ -167,6 +167,19 @@ private struct RuleList: View {
                 .help("Add a rule")
                 .keyboardShortcut("n", modifiers: .command)
             }
+            // Ready-made rules missing from the file, e.g. the middle click rules for an older file (#56).
+            ToolbarItem {
+                let readyMade = editor.readyMadeRules
+                Menu {
+                    ForEach(readyMade) { rule in
+                        Button(rule.name) { editor.addReadyMade(rule) }
+                    }
+                } label: {
+                    Label(String(localized: "Add Ready-Made Rule", comment: "Toolbar menu of the Rules window: adds one of Dexterity's ready-made rules (e.g. a middle click) that is not in the rule list."), systemImage: "text.badge.plus")
+                }
+                .disabled(readyMade.isEmpty)
+                .help(Text("Add one of Dexterity's ready-made rules that is not in your list. It is added switched off.", comment: "Tooltip of the Add Ready-Made Rule menu in the Rules window."))
+            }
         }
         .confirmDeleteRule(id: $confirmDelete)
         .confirmDeleteUnreadableRule(id: $confirmDeleteUnreadable)

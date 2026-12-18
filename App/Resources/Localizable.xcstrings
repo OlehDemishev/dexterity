@@ -1388,6 +1388,47 @@
         }
       }
     },
+    "Add Ready-Made Rule" : {
+      "comment" : "Toolbar menu of the Rules window: adds one of Dexterity's ready-made rules (e.g. a middle click) that is not in the rule list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorgefertigte Regel hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une règle prête à l’emploi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir regla predefinida"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj gotową regułę"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить готовое правило"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати готове правило"
+          }
+        }
+      }
+    },
     "Add Rule" : {
       "comment" : "Button: add a new rule.",
       "localizations" : {
@@ -1466,6 +1507,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додати правило"
+          }
+        }
+      }
+    },
+    "Add one of Dexterity's ready-made rules that is not in your list. It is added switched off." : {
+      "comment" : "Tooltip of the Add Ready-Made Rule menu in the Rules window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt eine der vorgefertigten Regeln von Dexterity hinzu, die nicht in deiner Liste ist. Sie wird ausgeschaltet hinzugefügt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute l’une des règles prêtes à l’emploi de Dexterity absente de votre liste. Elle est ajoutée désactivée."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una de las reglas predefinidas de Dexterity que no está en tu lista. Se añade desactivada."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje jedną z gotowych reguł Dexterity, której nie ma na liście. Zostaje dodana jako wyłączona."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет одно из готовых правил Dexterity, которого нет в списке. Оно добавляется выключенным."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додає одне з готових правил Dexterity, якого немає у списку. Його буде додано вимкненим."
           }
         }
       }
@@ -4206,6 +4288,47 @@
         }
       }
     },
+    "Force Click" : {
+      "comment" : "Rule editor: a checkbox under a click trigger; on, the rule wants a Force Click (press the trackpad, then press harder) instead of a click. Use the macOS name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräftiger Klick"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic forcé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic fuerte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mocne kliknięcie"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильное нажатие"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильне натискання"
+          }
+        }
+      }
+    },
     "General" : {
       "comment" : "Settings tab. Use the macOS term.",
       "localizations" : {
@@ -4530,6 +4653,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Інсталювати оновлення…"
+          }
+        }
+      }
+    },
+    "Instead of the normal click" : {
+      "comment" : "Rule editor: a checkbox under a click trigger; on, the rule runs instead of the click (the app under the pointer gets no click).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anstelle des normalen Klicks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au lieu du clic normal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lugar del clic normal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamiast zwykłego kliknięcia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вместо обычного нажатия"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замість звичайного клацання"
           }
         }
       }
@@ -6338,6 +6502,47 @@
         }
       }
     },
+    "On: the rule runs when the trackpad goes down, and the app under the pointer gets no click. Off: the click happens as usual, and the rule runs when the trackpad comes back up. Dexterity's own windows always get their clicks." : {
+      "comment" : "Tooltip of the “Instead of the normal click” checkbox in the rule editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein: Die Regel wird ausgeführt, wenn das Trackpad gedrückt wird, und die App unter dem Zeiger erhält keinen Klick. Aus: Der Klick erfolgt wie gewohnt, und die Regel wird ausgeführt, wenn das Trackpad losgelassen wird. Die Fenster von Dexterity erhalten ihre Klicks immer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activé : la règle s’exécute quand le trackpad s’enfonce, et l’app sous le pointeur ne reçoit pas de clic. Désactivé : le clic a lieu normalement, et la règle s’exécute quand le trackpad remonte. Les fenêtres de Dexterity reçoivent toujours leurs clics."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado: la regla se ejecuta al pulsar el trackpad y la app bajo el puntero no recibe el clic. Desactivado: el clic se hace como siempre y la regla se ejecuta al soltar el trackpad. Las ventanas de Dexterity siempre reciben sus clics."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone: reguła działa po wciśnięciu gładzika, a aplikacja pod wskaźnikiem nie dostaje kliknięcia. Wyłączone: kliknięcie odbywa się jak zwykle, a reguła działa po puszczeniu gładzika. Okna Dexterity zawsze dostają swoje kliknięcia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включено: правило срабатывает, когда трекпад нажат, и приложение под указателем не получает нажатия. Выключено: нажатие происходит как обычно, а правило срабатывает, когда трекпад отпущен. Окна Dexterity всегда получают свои нажатия."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнено: правило спрацьовує, коли трекпад натиснуто, і програма під курсором не отримує клацання. Вимкнено: клацання відбувається як звичайно, а правило спрацьовує, коли трекпад відпущено. Вікна Dexterity завжди отримують свої клацання."
+          }
+        }
+      }
+    },
     "Only the first %@ of %@ characters are shown. The whole rule is kept in the file." : {
       "comment" : "Under a very long JSON. Values: numbers of characters, already formatted.",
       "localizations" : {
@@ -7195,6 +7400,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Натисніть клавіші, які треба надіслати."
+          }
+        }
+      }
+    },
+    "Press the trackpad until it clicks, then press harder until it clicks again. Needs a trackpad with Force Touch." : {
+      "comment" : "Tooltip of the Force Click checkbox in the rule editor. Use the macOS terms Force Touch and Force Click.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drücke das Trackpad, bis es klickt, und drücke dann fester, bis es erneut klickt. Erfordert ein Trackpad mit Force Touch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez sur le trackpad jusqu’au clic, puis appuyez plus fort jusqu’à un second clic. Nécessite un trackpad avec Force Touch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa el trackpad hasta que haga clic y luego pulsa más fuerte hasta que vuelva a hacer clic. Necesita un trackpad con Force Touch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wciśnij gładzik, aż kliknie, a potem naciśnij mocniej, aż kliknie ponownie. Wymaga gładzika z Force Touch."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на трекпад до щелчка, затем нажмите сильнее до второго щелчка. Нужен трекпад с Force Touch."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть на трекпад до клацання, потім натисніть сильніше до другого клацання. Потрібен трекпад із Force Touch."
           }
         }
       }

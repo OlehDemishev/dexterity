@@ -29,7 +29,7 @@ struct RuleDetailView: View {
                     TriggerField(ruleID: ruleID, trigger: Binding(
                         get: { binding.wrappedValue.trigger },
                         set: { binding.wrappedValue.setTrigger($0) }
-                    ))
+                    ), suppressClick: binding.suppressClick)
                 }
 
                 Section("In") {
