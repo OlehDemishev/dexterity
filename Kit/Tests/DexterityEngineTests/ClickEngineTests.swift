@@ -202,6 +202,18 @@ final class ClickEngineTests: XCTestCase {
         XCTAssertEqual(down(click3)?.plan, .passAndFireAtUp)
     }
 
+    /// The settings that make macOS click without the button are changed in System Settings, and are read again
+    /// only when it stops being in front: until then no click is kept back, the one that leaves it included
+    /// (its down arrives while System Settings is still the app in front).
+    func testWithSystemSettingsInFrontTheClickGoesOn() throws {
+        try startSaved([kept()])
+        engine.frontApp.bundleID.set(Engine.systemSettingsBundleID)
+        XCTAssertEqual(down(click3)?.plan, .passAndFireAtUp)
+        XCTAssertEqual(drainActions(), [], "nothing runs at the down")
+        engine.frontApp.bundleID.set("com.example.other")
+        XCTAssertEqual(down(click3)?.plan, .swallowed)
+    }
+
     func testAOneFingerClickOnTheWholeTrackpadIsNeverKeptBack() throws {
         // Written by hand into the file, approved even: the engine still lets the click through.
         let rule = kept(.trackpadClick(fingers: 1))

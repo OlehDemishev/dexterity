@@ -663,7 +663,10 @@ public final class Engine {
         guard gate.value.allows(rule, fingerprint: fingerprint) else {
             return ClickDecision(plan: .pass, outcome: .waitsForApproval(rule: rule.name))
         }
+        // Not with System Settings in front either: the settings read below change there, and are read again
+        // only when it stops being in front (the click that leaves it arrives while it still is).
         guard rule.suppressesNormalClick, front == nil || front != ownBundleID,
+              front != Self.systemSettingsBundleID,
               !ownUI.value.covers(windows),
               clicksWithoutTheButton.value.isEmpty else {
             // The click goes on; the rule fires at the up through `fire`, which checks everything again.

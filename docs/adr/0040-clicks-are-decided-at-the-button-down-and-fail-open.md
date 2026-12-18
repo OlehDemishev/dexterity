@@ -118,8 +118,10 @@ So, carefully: while any of them is on in either trackpad domain, Dexterity **ne
 `SystemGestureMap.clicksWithoutTheButton` reads them (read-only, defaults off, an unknown value off). The
 engine reads them on main only, never per event: at start, on every status refresh (reload, Rules window
 asking for the system gestures, permissions, devices) and when System Settings stops being the app in
-front, into an `Atomic` the down reads. Gap: a setting changed by other means (`defaults write`, a profile)
-while Dexterity runs counts only from the next refresh. The rule editor warns on a click rule that keeps
+front, into an `Atomic` the down reads. Between a change there and that moment the snapshot is old, so no
+click is kept back while System Settings is the app in front either; that covers the click that leaves it,
+whose down arrives while it still is in front. Gap: a setting changed by other means (`defaults write`, a
+profile) while Dexterity runs counts only from the next refresh. The rule editor warns on a click rule that keeps
 the click back while such a setting is on (`RuleWarning.clickNotKeptBack`, naming the setting). This can be
 narrowed once downs are measured with those settings on, if a field tells them from a physical click.
 
