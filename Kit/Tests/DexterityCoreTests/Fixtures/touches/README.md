@@ -21,6 +21,12 @@ with one or two fingers needs the phases and `pressed`: a recording without them
 A double tap is two touch sessions: one file holds both (`split --pairs`), and the replay ends with any tap
 still waiting for a second one fired, as its timer would.
 
+Since #61 (ADR-0046) a frame may also carry `keys`: the modifier keys held while it was recorded, only
+`ctrl`, `opt`, `shift`, `cmd`, written only when known (while a shape rule that begins with keys, or the
+visualizer, is armed). Replay needs them: a drawing with one finger begins only with its keys held. It is
+lenient: a recording without `keys`, or with names it does not know, loads, and the frame has no keys. Nothing
+else of the keyboard is ever recorded.
+
 ## What the tests check
 
 - `testFixtureRecordings`: each file is replayed twice, once with only the expected trigger armed and
@@ -242,3 +248,15 @@ Trackpad and the built-in one:
 | `spread2-knob-01…05`, `spread3-knob-01…05` | 5 each | 2- and 3-finger spreads that go on for 3-5 s, apart and back, to twice the distance or more, then lift |
 | `spread3-then-land-01…05` | 5 | a 3-finger spread, a fourth finger lands in the middle: it must end |
 | `rotate2-long-01…05` | 5 | 2-finger rotations that go on a full turn or more, to see how often the fingers draw together by 35 % |
+
+## Recordings still needed (#61)
+
+Drawn shapes (ADR-0046) are tested with synthetic drawings and with every real touch above (none may become a
+shape). Real drawings are still needed to tune the score numbers on real hands, on the Magic Trackpad and the
+built-in one, recorded with a shape rule that begins with keys armed (so frames carry `keys`):
+
+| Name | Sessions | Expected |
+| --- | --- | --- |
+| `shape-circle-01…05`, `shape-triangle-…`, `shape-square-…`, `shape-check-…`, `shape-caret-…`, `shape-zigzag-…`, `shape-l-…`, `shape-s-…` | 5 each | the shape, one finger, Control and Option held |
+| `shape5-circle-01…05` (and the other shapes) | 5 each | the shape, drawn with five fingers together |
+| `shape-point-keys-01…10` | 10 | `null`: careless pointing with Control and Option held |

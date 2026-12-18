@@ -68,6 +68,16 @@ struct TouchSurfaceView: View {
                                style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
             }
 
+            // The path of a drawn shape (ADR-0046): the line, a dot where it began.
+            if let points = update?.shape?.points, points.count > 1 {
+                var line = Path()
+                line.addLines(points.map { viewPoint(surface.position(of: TouchPoint(id: 0, x: $0.x, y: $0.y)), in: fitted) })
+                context.stroke(line, with: .color(Color.accentColor.opacity(0.9)),
+                               style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                let start = viewPoint(surface.position(of: TouchPoint(id: 0, x: points[0].x, y: points[0].y)), in: fitted)
+                context.fill(Path(ellipseIn: CGRect(x: start.x - 4, y: start.y - 4, width: 8, height: 8)), with: .color(.accentColor))
+            }
+
             // Fingers, with their contact size.
             if let touches = update?.frame.touches {
                 for touch in touches {

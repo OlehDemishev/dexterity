@@ -107,7 +107,12 @@ Kit/                        Swift package
     Levels/                 SystemLevels: LevelStep (clamped relative steps), LevelReading, LevelIndicator,
                             why a level is unavailable (ADR-0036); BrightnessWay: macOS, the brightness
                             keys for a known app (BetterDisplay) or nothing; KeyStepper: 16 presses (ADR-0038)
-    Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap
+    Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap, ModifierKeys (the four modifier keys, canonical)
+    Shapes/                 drawn shapes (#61, ADR-0046): ShapeSettings (every number), ShapeGeometry (the path buffer,
+                            resample + normalize), ShapeLibrary (eight ready-made shapes as generated polylines, templates
+                            with both directions and every start of a closed one), ShapeMatcher (score 0...1, margin to
+                            the next armed shape), ShapeRecognizer (priority 40, arbiter rule 15, decided at the end of the
+                            drawing), ShapeTrigger (`Trigger.shape(_:way:)`, canonical keys, which ways are well formed)
     Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
     Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
     Localization/Loc.swift  translated texts of the core and engine, the app's language (ADR-0013, #41)
@@ -165,6 +170,10 @@ no pointer (`Trigger.holdsPointer` is true only for the edge slide). Turns with 
 `TurnRecognizer` on the frame the rotation would fire, with the rotation as the fallback when refused. Spreads with 2-5
 fingers (#91) the same, begun by `SpreadRecognizer` on the frame the pinch would fire (`switchWindows` on a spread lies
 along the width, `Trigger.followAxis`).
+Drawn shapes (#61, ADR-0046): `TrackpadModule` reads the four modifier keys through `ModifierFlagsReading` into
+`TouchFrame.keys`, only while a shape rule that begins with keys (or the visualizer) is armed; `ShapeRecognizer` buffers the
+path and decides once at the lift (or when the keys are let go), then the usual `Engine.fire`. Pause, sleep, a reload, the
+module stopping and a device leaving drop a drawing under way (`interruptRests` / `reset`), never decide it.
 Switch windows (#88): `Slider.begin(target: .windows)` → list built on `listQueue` (never main, never the input
 thread) → `WindowSwitchPanelState` published (newest only) → `Engine.onWindowSwitch` → `App/Sources/WindowSwitcher.swift`
 (non-activating panel, draws only). A lift decides under the lock, main commits if it is still the newest slide and
@@ -287,6 +296,11 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   or not a number adds nothing. How a begun slide, turn or spread ends by its fingers is one helper,
   `FollowedFingers.end`: a finger that was not there at the start is a landing (`.interrupted`) even when the count
   went down, because a lift picks in window switching.
+- Shapes (ADR-0046) are decided only at the end of a drawing and never allocate per frame: the path buffer is reserved
+  once and capped, the comparison runs once at the lift. Every number is in `ShapeSettings`. `ShapeTests` (closest
+  pair, 32 armed shapes) and `ShapeFixtureTests` (every real touch fires what it did with every shape armed; with only
+  shapes armed none is a shape) must stay true: a real touch that is taken for a shape is fixed by a stricter condition,
+  never by exempting it. Keys are only the four modifiers; nothing else of the keyboard is read.
 - Holds (ADR-0043) fire from a timer while the fingers rest (`holdTimers` in `TrackpadModule`, one per device,
   input thread), never at the lift. The timer is dropped, never fired, wherever a waiting tap is: `cancelWaits`
   takes both maps, and `dropWaitingTaps` (Pause, sleep) also calls `interruptRests`, so a later frame of that
