@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 import DexterityCore
 @testable import DexterityEngine
@@ -493,12 +494,58 @@ final class ClickModuleTests: XCTestCase {
         XCTAssertTrue(event(.up))
     }
 
-    func testFingersThatLandWithTheClickAreNotItsFingers() {
+    func testABriskClickIsTheTrackpads() {
+        // Fingers seen pressing in a single frame, right at the down: a brisk click, still the trackpad's.
         start([.trackpadClick(fingers: 3)])
         frame(3)
-        XCTAssertFalse(event(.down))
+        XCTAssertTrue(event(.down))
+        XCTAssertTrue(event(.up))
+        XCTAssertEqual(asked.value, [.trackpadClick(fingers: 3)])
+    }
+
+    func testABriskClickOfAnotherMouseIsNot() {
+        start([.trackpadClick(fingers: 3)])
+        frame(3)
+        XCTAssertFalse(event(.down, signals: MouseDownSignals(subtype: 0)))
         XCTAssertFalse(event(.up))
         XCTAssertEqual(asked.value, [])
+    }
+
+    func testASecondDownOnAHeldButtonIsNotAskedAboutAndNothingStaysDown() {
+        start([.trackpadClick(fingers: 3)])
+        press(3)
+        XCTAssertTrue(event(.down), "the trackpad's click, swallowed")
+        XCTAssertFalse(event(.down, signals: MouseDownSignals(subtype: 0)), "another mouse's down on the same button")
+        XCTAssertEqual(asked.value, [.trackpadClick(fingers: 3)], "asked once")
+        XCTAssertFalse(event(.up), "whichever up comes first goes on")
+        XCTAssertFalse(event(.up))
+        XCTAssertEqual(held, 0)
+        XCTAssertEqual(fired.value, [])
+    }
+
+    func testATrackpadClickOnAButtonAnotherMouseHoldsIsNotAskedAbout() {
+        start([.trackpadClick(fingers: 3)])
+        press(3)
+        XCTAssertFalse(event(.down, signals: MouseDownSignals(subtype: 0)), "another mouse holds the button")
+        XCTAssertFalse(event(.down), "the trackpad's click on the same button goes on")
+        XCTAssertEqual(asked.value, [], "never decided, so never swallowed")
+        XCTAssertFalse(event(.up))
+        XCTAssertFalse(event(.up))
+        XCTAssertEqual(held, 0)
+    }
+
+    func testAStageStampedBeforeTheDownFiresNothing() {
+        plan.set(.pass)
+        start([.trackpadClick(fingers: 3), .trackpadForceClick(fingers: 3)])
+        press(3)
+        let down = clock.value
+        XCTAssertFalse(event(.down))
+        clock.set(down - 0.01)
+        stage(2)
+        XCTAssertEqual(fired.value, [], "the stage of an earlier press")
+        clock.set(down + 0.01)
+        stage(2)
+        XCTAssertEqual(fired.value, [.trackpadForceClick(fingers: 3)])
     }
 
     func testADragAwayAndBackFiresNothing() {
@@ -551,5 +598,47 @@ final class ClickModuleTests: XCTestCase {
         XCTAssertTrue(event(.dragged, x: 2, y: 2))
         XCTAssertTrue(event(.up))
         XCTAssertEqual(asked.value.count, 1, "decided once, at the down")
+    }
+}
+
+/// The pressure tap's stage bookkeeping, without a tap: no event is tapped or posted.
+final class PressureEventTapTests: XCTestCase {
+    func testOnlyChangesOfStageGoOnAndAGapForgetsTheLast() {
+        let tap = PressureEventTap()
+        var stages: [Int] = []
+        tap.onStage = { stages.append($0) }
+        tap.receive(stage: 1)
+        tap.receive(stage: 2)
+        tap.receive(stage: 2)
+        XCTAssertEqual(stages, [1, 2])
+        // Made, never posted: what macOS sends when it disables a tap.
+        let event = CGEvent(source: nil)!
+        tap.handle(type: .tapDisabledByTimeout, event: event)
+        tap.receive(stage: 2)
+        XCTAssertEqual(stages, [1, 2, 2], "the stage after the gap is a change")
+        tap.handle(type: .tapDisabledByUserInput, event: event)
+        tap.receive(stage: 2)
+        XCTAssertEqual(stages, [1, 2, 2, 2])
+        tap.stop()
+        tap.receive(stage: 2)
+        XCTAssertEqual(stages, [1, 2, 2, 2, 2], "a stopped tap forgets its stage")
+    }
+}
+
+/// Dexterity's own windows and menus, published for the engine.
+final class OwnUIMonitorTests: XCTestCase {
+    func testPublishesAtTheStartTheMenusAndAnEmptySnapshotAtTheStop() {
+        _ = NSApplication.shared
+        let monitor = OwnUIMonitor()
+        var published: [OwnUISnapshot] = []
+        monitor.start { published.append($0) }
+        XCTAssertEqual(published.count, 1, "always at the start, even if nothing changed")
+        NotificationCenter.default.post(name: NSMenu.didBeginTrackingNotification, object: NSMenu())
+        XCTAssertEqual(published.last?.menusOpen, 1, "at once: observed on the posting thread, main")
+        monitor.stop()
+        XCTAssertEqual(published.last, OwnUISnapshot(), "the engine's copy must not keep a menu open")
+        let count = published.count
+        NotificationCenter.default.post(name: NSMenu.didEndTrackingNotification, object: NSMenu())
+        XCTAssertEqual(published.count, count, "nothing after the stop")
     }
 }

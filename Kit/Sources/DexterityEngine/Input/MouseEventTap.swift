@@ -192,7 +192,7 @@ final class PressureEventTap: PressureTapping {
         CGEvent.tapEnable(tap: tap, enable: true)
         self.tap = tap
         self.source = source
-        lastStage = 0
+        gap()
         return true
     }
 
@@ -205,17 +205,31 @@ final class PressureEventTap: PressureTapping {
         if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }
         tap = nil
         source = nil
+        gap()
     }
 
-    fileprivate func handle(type: CGEventType, event: CGEvent) {
+    func handle(type: CGEventType, event: CGEvent) {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            gap()
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return
         }
-        // Main thread: AppKit is allowed here. Only changes of stage are passed on.
-        guard type.rawValue == Self.pressureType, let stage = NSEvent(cgEvent: event)?.stage, stage != lastStage else { return }
+        // Main thread: AppKit is allowed here.
+        guard type.rawValue == Self.pressureType, let stage = NSEvent(cgEvent: event)?.stage else { return }
+        receive(stage: stage)
+    }
+
+    /// Main thread. Passes on changes of stage only.
+    func receive(stage: Int) {
+        guard stage != lastStage else { return }
         lastStage = stage
         onStage?(stage)
+    }
+
+    /// Main thread. Stages were missed (the tap was off or disabled): the last one is not known any more, so the
+    /// next stage counts as a change, a Force Click included.
+    func gap() {
+        lastStage = 0
     }
 }
 
@@ -248,7 +262,8 @@ final class NoOwnUI: OwnUIWatching {
 /// The live watcher: the app's visible windows after every pass of the event loop
 /// (`NSApplication.didUpdateNotification`, sent only when the app handled something, so an idle menu bar app
 /// costs nothing) and when a window closes, and the menus being tracked (`NSMenu.didBeginTracking` /
-/// `didEndTracking`). Publishes only changes.
+/// `didEndTracking`). Publishes changes, always at the start, and an empty snapshot at the stop.
+/// Main thread only: the notifications are observed with `queue: nil`, and are posted on main.
 final class OwnUIMonitor: OwnUIWatching {
     private var observers: [NSObjectProtocol] = []
     private var snapshot = OwnUISnapshot()
@@ -259,36 +274,50 @@ final class OwnUIMonitor: OwnUIWatching {
         stop()
         self.publish = publish
         let center = NotificationCenter.default
-        let refresh: (Notification) -> Void = { [weak self] _ in self?.refreshWindows() }
+        // `queue: nil`: these are posted on main, so the snapshot changes at once, and no queued block can run
+        // after the observers were removed.
         observers = [
-            center.addObserver(forName: NSApplication.didUpdateNotification, object: nil, queue: .main, using: refresh),
-            center.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { [weak self] note in
+            center.addObserver(forName: NSApplication.didUpdateNotification, object: nil, queue: nil) { [weak self] _ in
+                self?.refreshWindows()
+            },
+            center.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: nil) { [weak self] note in
                 self?.refreshWindows(closing: (note.object as? NSWindow)?.windowNumber)
             },
-            center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+            center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { [weak self] _ in
                 self?.menus(+1)
             },
-            center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+            center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: nil) { [weak self] _ in
                 self?.menus(-1)
             },
         ]
-        refreshWindows()
+        // Always published at the start, even if it equals the last one: the engine's copy may be older.
+        snapshot = currentWindows()
+        publish(snapshot)
     }
 
     func stop() {
+        dispatchPrecondition(condition: .onQueue(.main))
         observers.forEach(NotificationCenter.default.removeObserver)
         observers = []
-        publish = nil
+        // The engine's copy must not keep "a menu is open" or a window number macOS may give to another app.
         snapshot = OwnUISnapshot()
+        publish?(snapshot)
+        publish = nil
+    }
+
+    private func currentWindows(closing: Int? = nil) -> OwnUISnapshot {
+        var windows = Set(NSApplication.shared.windows.filter { $0.isVisible }.map(\.windowNumber))
+        if let closing { windows.remove(closing) }
+        return OwnUISnapshot(windows: windows, menusOpen: snapshot.menusOpen)
     }
 
     private func refreshWindows(closing: Int? = nil) {
-        var windows = Set(NSApp.windows.filter { $0.isVisible }.map(\.windowNumber))
-        if let closing { windows.remove(closing) }
-        update(OwnUISnapshot(windows: windows, menusOpen: snapshot.menusOpen))
+        guard Thread.isMainThread else { return }
+        update(currentWindows(closing: closing))
     }
 
     private func menus(_ change: Int) {
+        guard Thread.isMainThread else { return }
         update(OwnUISnapshot(windows: snapshot.windows, menusOpen: snapshot.menusOpen + change))
     }
 

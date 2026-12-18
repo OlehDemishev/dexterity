@@ -67,10 +67,14 @@ click goes on and fires nothing:
   Measured on the owner's Mac mini (macOS 27.3) at a session tap: 3 for the trackpad's clicks, 0 for about
   65 clicks of a Logitech mouse. The events could not be labelled per device, so "3 = trackpad" is very
   likely, not proven. `mouseEventPressure` was 1.0 for every down of both and is not used;
-- the pressing fingers are on a trackpad (built-in or Magic Trackpad), not a Magic Mouse or an unknown device;
-- they were already pressing 20 ms before the button went down (fingers that land with a click do not
-  count). This also tells macOS's tap-to-click click from a physical click, whatever its subtype: its fingers
-  are lifting, not pressing.
+- the pressing fingers are on a trackpad (built-in or Magic Trackpad), not a Magic Mouse or an unknown device.
+  Pressing fingers also tell macOS's tap-to-click click from a physical click, whatever its subtype: its
+  fingers are lifting, not pressing.
+
+There is no lead time: a brisk click whose fingers show up as pressing only in the frame of the down is still
+the trackpad's (an earlier draft wanted them pressing 20 ms before the down, which would miss brisk clicks and
+added nothing the subtype does not already tell). Whenever both hold, the touch under way clicked, whatever
+the engine then decides, so `TouchSessions.noteClick` fails its tap recognizers.
 
 ### When a click is kept back: decided once, at the down
 
@@ -90,8 +94,10 @@ back and may (`Rule.suppressesNormalClick`, below), Dexterity is not the front a
 the window under the pointer (`mouseEventWindowUnderMousePointer`) is not one of Dexterity's own. The last two
 come from a snapshot (`OwnUISnapshot` in an `Atomic`) that main keeps current: the app's visible window
 numbers after each pass of its event loop (`NSApplication.didUpdateNotification`) and when a window closes,
-and the menus being tracked (`NSMenu.didBeginTracking` / `didEndTracking`). The callback only reads it and
-never asks the window server. If the rule asks to keep the click back but cannot here (its own
+and the menus being tracked (`NSMenu.didBeginTracking` / `didEndTracking`), observed on the posting thread
+(main) so the snapshot changes at once. `OwnUIMonitor` publishes it unconditionally at the start and an
+empty one at the stop, so the engine never keeps a stale "menu open" or a window number macOS may reuse.
+The callback only reads it and never asks the window server. If the rule asks to keep the click back but cannot here (its own
 window, Dexterity in front), it behaves as a rule that keeps the click: it fires at the up.
 
 ### Down and up always go together
@@ -107,6 +113,12 @@ always has its up passed, whatever happens between them:
   is about to end and could serve no tap. The up of a press it swallowed then reaches the app: a lone up does
   nothing there, and no button is left down. This is the one way a half press reaches an app.
 - **Every down starts its button over**: a press whose up was lost can never decide about a later one.
+- **Two downs on one button** (two devices hold it: a mouse and the trackpad, two trackpads): the second
+  down is not decided (the engine is not asked), never swallowed, never replaces the first press and fires
+  nothing. The two ups look alike, so if the first press was swallowed it is let through from then on: its
+  drags and whichever up comes first go on, the other up finds no press and goes on too. The app sees one up
+  more than downs (harmless) and never a button left down; the swallowed press's rule has run, so it gets
+  no Force Click either.
 - **Watchdog**: while a press is held, a timer on the input thread looks at the buttons every 0.5 s
   (`CGEventSource.buttonState`, read-only); a press whose button is found up on **two looks in a row** lost
   its up and is closed, firing nothing (the button state changes a moment before the up event arrives, so one
@@ -164,7 +176,15 @@ click). macOS itself gives a two-finger Force Click no meaning of its own (its s
 down as usual); for Dexterity it is simply the 2-finger Force Click trigger, and when its rule runs the
 2-finger click rule does not also fire at the up. It never swallows anything; a swallowed press belongs to its click rule and gets no Force
 Click. A Force Click rule that ran means the click's rule does not also fire at the up. Pressure events are
-tapped only while a Force Click rule is armed.
+tapped only while a Force Click rule is armed. A press that moved like a drag (farther than 6 points at any
+time) gets no Force Click: pressing harder while dragging is part of the drag.
+
+The stage is read on main and handed to the input thread, so it may arrive after its press ended and while
+the next one is held. Each stage is stamped on main with the module's monotonic clock, the one each press's
+down is stamped with on the input thread; a stage stamped before the held press went down belongs to an
+earlier press and is dropped. The pressure tap forgets its last stage when macOS disables it and when it
+stops, so the first stage after a gap counts as a change. A Force Click that main was too busy to read in
+time (the stage is stamped late, or arrives after the up) is missed: accepted, nothing wrong fires.
 
 Where a Force Click cannot happen, nothing fires. The engine's status says why (`EngineStatus.forceClick`,
 `ForceClickAvailability`): no connected trackpad reports Force Touch (IORegistry `ForceSupported`), or
@@ -202,6 +222,9 @@ zone, Force Click and "Instead of the normal click" under the trigger.
 - The thresholds (frame age 0.1 s, drag 6 pt, watchdog 0.5 s) are first guesses until recordings of clicks
   exist (`Fixtures/touches/README.md`). Guesses not verified on hardware: that a listen-only session tap receives
   pressure events (it may need Input Monitoring), that a right-button press also reports pressure stages,
-  that a click's frames show the fingers as pressing at least 20 ms before and within 0.1 s of the
-  button-down, and that subtype 3 holds for the built-in trackpad too.
+  that a click's frames show the fingers as pressing within 0.1 s of the button-down, and that subtype 3
+  holds for the built-in trackpad too.
 - Quit with a swallowed press outstanding lets its lone up reach the app.
+- Two devices holding one button: a swallowed press is let through from the second down on, so its app
+  may see a lone up.
+- A Force Click is missed when main is too busy to read its stage in time.
