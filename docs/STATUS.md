@@ -5,25 +5,33 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #56 clicks (PR #74), #58 swipes (PR #75), #59 rotate, stacked in that order: all wait for Oleh's try and ADR-0040…0042
+- Stacked, in this order, all waiting for Oleh's try: #56 clicks (PR #74), #58 swipes (PR #75), #59 rotate (PR #76), #57 hold and tip-tap
 
 **Next:**
-- #57 hold and tip-tap, then the rest of `docs/plan/step-2.md`
+- #60 continuous gestures, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #56: try the clicks on the Mac mini (steps in the PR), decide on ADR-0040; later, a measurement with tap to click on
-- #58: try diagonal and edge swipes (steps in the PR), decide on ADR-0041, record them for the thresholds
-- #59: try rotations (steps in the PR), decide on ADR-0042, record them (and pointing with a resting thumb)
-- #55: record touches for the tap thresholds (list in `Fixtures/touches/README.md`)
-- #65: try brightness on the left edge on the MacBook Air (its own display); record edge movements for tests
+- Try the four stacked gesture PRs on the Mac mini (steps in each PR) and decide on ADR-0040, 0041, 0042, 0043
+- Record touches for the thresholds: taps, clicks, swipes, rotations, holds (lists in `Fixtures/touches/README.md`)
+- #56: later, a measurement with tap to click on
+- #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
-- #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
-- #7, #23: check the gesture warnings and window snapping in the running build (steps in PR #28 and PR #27)
-- #8: check launch at login on the MacBook Air (steps in PR #14)
-- #41: read the Ukrainian texts in the app
+- #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — Holds and taps beside resting fingers (#57, branch `feat/hold-tiptap`, on top of `feat/rotate`)
+
+Done: a hold trigger for 2-5 fingers that land together and rest still for 0.6 s, fired while they are down by a timer on the input
+thread that every stop, reload, pause, sleep and device change drops; a tap beside 1-3 resting fingers, left or right, fired at the
+tapping finger's lift. Armed per finger count: without such rules recognition is unchanged, and taps and swipes are not later
+(ADR-0043, proposed).
+Checked: check.sh; every fixture with the new triggers armed. Finding, kept and named in a test: the two real resting hands of
+five fingers fire a 5-finger hold (they land within 0.03 s and stay still for seconds), so the editor warns on every hold rule.
+Own reading of the timer and its ways to end. Gemini's review could not run (quota) and is still owed.
+Left: nothing tried on hardware; every threshold is a guess; no recordings of holds or taps beside resting fingers. One time for
+all hold rules; one tip-tap per touch. Cannot merge before PR #74, #75 and #76.
 
 ## 2026-12-18 — Rotations with 2-5 fingers (#59, branch `feat/rotate`, on top of `feat/swipes`)
 
