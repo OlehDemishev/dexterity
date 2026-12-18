@@ -56,7 +56,8 @@ public struct RotateSettings: Hashable, Sendable {
 ///   id) adds the least-squares turn from the frame before (`RotateSettings.turn`): positions relative to each
 ///   frame's own centre, so moving the whole hand turns nothing, and in millimetres where the device reports
 ///   its size, so a circle on a wide trackpad is a circle. Summing frame by frame unwraps the angle across
-///   ±180°. A frame whose fingers are on average closer to the centre than `minRadius` adds nothing.
+///   ±180°. A frame whose fingers are on average closer to the centre than `minRadius` adds nothing and is
+///   not measured from: the next turn counts from the last frame that was far enough.
 /// - **Fails** (and never fires in this touch): more than N fingers; one of the N lifts or is replaced
 ///   (`rotateTooSmall`, with the turn so far); the centre moves `GestureSettings.swipeMinDistance`, measured as
 ///   the swipe and the pinch measure it (normalized), so a rotation is never recognized on the frame a swipe
@@ -79,7 +80,8 @@ public final class RotateRecognizer: GestureRecognizer {
 
     private let tracker = SessionTracker()
     private var scale: (x: Double, y: Double)
-    /// The fingers of the frame before, in scaled units with y up, and their centre. At most `fingers` entries.
+    /// The fingers of the reference frame (the last one far enough from its centre to have an angle), in scaled
+    /// units with y up, and their centre. At most `fingers` entries; empty until there is such a frame.
     private var previous: [(id: Int, x: Double, y: Double)] = []
     private var previousCentre = (x: 0.0, y: 0.0)
     /// The centre and spread when all N fingers had landed (scaled).
@@ -174,7 +176,8 @@ public final class RotateRecognizer: GestureRecognizer {
             measuring = true
             startCentre = now.centre
             startSpread = now.spread
-            remember(frame, centre: now.centre)
+            // The reference for the first turn, unless the fingers are too close to their centre to have an angle.
+            if now.meanSquare.squareRoot() >= minRadius { remember(frame, centre: now.centre) }
             return
         }
         let travel = hypot(now.centre.x - startCentre.x, now.centre.y - startCentre.y)
@@ -189,9 +192,10 @@ public final class RotateRecognizer: GestureRecognizer {
             fail(.rotateSpreadChanged(change: change, limit: settings.rotate.maxSpreadChange))
             return
         }
-        // The least-squares turn from the frame before, fingers paired by id.
+        // The least-squares turn from the reference (the last frame whose fingers were far enough from their
+        // centre; none yet if they landed closer), fingers paired by id.
         var cross = 0.0, dot = 0.0
-        for touch in frame.touches {
+        for touch in frame.touches where !previous.isEmpty {
             guard let index = previous.firstIndex(where: { $0.id == touch.id }) else {
                 // A finger lifted and another landed between two frames: not the same fingers turning.
                 fail(unfinished())
@@ -204,10 +208,12 @@ public final class RotateRecognizer: GestureRecognizer {
             dot += a.x * b.x + a.y * b.y
         }
         let radius = now.meanSquare.squareRoot()
+        // A frame whose fingers are too close to their centre adds nothing and is no reference either: measured
+        // from it, the way back would count as a turn, and jitter would add up to a rotation.
         if radius >= minRadius {
-            turn += RotateSettings.turn(cross: cross, dot: dot)
+            if !previous.isEmpty { turn += RotateSettings.turn(cross: cross, dot: dot) }
+            remember(frame, centre: now.centre)
         }
-        remember(frame, centre: now.centre)
         let degrees = turnedDegrees
         largestTurn = max(largestTurn, degrees)
         guard degrees >= settings.rotate.minTurn else { return }
