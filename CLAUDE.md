@@ -45,7 +45,9 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
   ProblemReport/            Report a Problem window (#10): shows the exact issue text, opens a prefilled link
   TouchVisualizer/          Touch Visualizer window (#54, ADR-0037): fingers on a drawn trackpad, zones, edge
                             strips, what was recognized or why not; named touch recordings. Turns the feed on
-                            and off from the NSWindow (SceneWindowTracker); keeps nothing after closing
+                            and off from the NSWindow (SceneWindowTracker); keeps nothing after closing.
+                            GestureCheckModel/Panel: the guided gesture check (#79, ADR-0045) in its side
+                            column; ends (saves, gives rules back) on Stop, the last step, close, Quit, restart
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
   LanguageSettings.swift    language picker (#51): AppleLanguages in the app's own defaults domain, the same
                             setting as System Settings' per-app language; restart. UI-only, not a Command
@@ -91,6 +93,10 @@ Kit/                        Swift package
                             everything TouchSessions that only explains), TouchVerdict + UnarmedReason (plain
                             words), TouchSurface/TouchTrail (drawing geometry), LatestValueMailbox (newest
                             only), TouchRecordingLabel (slug + suggestions), notices, device titles by kind
+    GestureCheck/           guided gesture check (#79, ADR-0045): GestureCheckStep + Plan.standard (ids =
+                            fixture names; expect / expectNone / observe / manual), GestureCheckJudge (one
+                            finished session → attempt or stray), GestureCheckRun (progress, no timers),
+                            GestureCheckResults (versioned, lenient, English text; run folder names)
     Levels/                 SystemLevels: LevelStep (clamped relative steps), LevelReading, LevelIndicator,
                             why a level is unavailable (ADR-0036); BrightnessWay: macOS, the brightness
                             keys for a known app (BetterDisplay) or nothing; KeyStepper: 16 presses (ADR-0038)
@@ -146,6 +152,8 @@ fired via `Engine.fire` at the up unless it was a drag) → ClickPresses keeps t
 Touch Visualizer (ADR-0037), only while its window is open: the trackpad module asks the engine what came of
 each trigger (`fireExplained`, same decision), feeds the frame to `TouchDiagnostics` too, and posts the
 update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed, it reads one optional per frame.
+Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTriggers` → the diagnostics only
+(`configure(realTriggers:checkTriggers:)`); `holdRules` sets the engine's second no-rules flag beside Pause.
 
 ## Rules
 
@@ -243,6 +251,11 @@ update to `TouchVisualizerFeed` → main → `Engine.onTouchVisualizer`. Closed,
   and get a test in `TapModuleTests`. A tap waits only if `ModuleContext.mayWaitForDoubleTap` says yes
   (engine snapshots: pause, sleep, the double-tap rule in the front app). Never read the buttons when no
   small tap, click rule, recorder or visualizer is armed. Landing zones (`TapZone.landingZones`) are never offered, decoded or written.
+- The gesture check (ADR-0045) arms a step's gestures in `TouchDiagnostics` only: never in the real sessions,
+  `smallTapsArmed`, the clicks or the mouse tap (`GestureCheckModuleTests`). It holds rules back with its own
+  flag (`gestureCheckHoldsRules`), never by writing the user's Pause; `status.paused` is the user's. Every way
+  a run can end (its end, Stop, closing the visualizer, `Engine.stop`) must clear the flag and the armed set;
+  a new one needs a test in `GestureCheckEngineTests`. Run folders only by `GestureCheckRunName`.
 - Swallowed clicks (ADR-0040) are the other worst bug: a click that should have happened, or a button left
   down. Decide at the button-down only (`Engine.clickDown`), and fail open: anything unknown, paused, asleep,
   recording, waiting, excluded, Dexterity's own window (either window the down names) or front app, stale

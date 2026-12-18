@@ -884,7 +884,9 @@ final class TapVisualizerTests: XCTestCase {
         _ = d.observe(live(3.06, []), real: TouchDiagnostics.Real(waiting: true))
         _ = d.observe(live(3.2, [(0.4, 0.5), (0.45, 0.5)]), real: .none)
         let fired = d.observe(live(3.26, []), real: TouchDiagnostics.Real(fired: (double, .ran(rule: "Zoom"))))
-        XCTAssertEqual(fired.latest, SessionVerdict(session: 5, fingers: 2, verdict: .handled(double, .ran(rule: "Zoom"))))
+        XCTAssertEqual(fired.latest, SessionVerdict(session: 5, fingers: 2, verdict: .handled(double, .ran(rule: "Zoom")),
+                                                    checked: .trackpadTap(fingers: 2, zone: .bottomLeft)),
+                       "with the tap the check itself saw in the second touch (#79)")
         XCTAssertEqual(d.lateTap(tap, outcome: .ran(rule: "Copy"), device: 7).latest?.session, 5, "the first touch never fires late")
     }
 

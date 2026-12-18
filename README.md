@@ -200,6 +200,15 @@ You can record touches there too: type a name (or pick one of the suggestions, s
 press **Start recording**, repeat the gesture, press **Stop recording**. The file is named after it, and
 **Show in Finder** shows it.
 
+**Check Gestures…** in the same window goes through every gesture Dexterity knows, one at a time, in about
+15 minutes. It says what to do and how many times, ticks each attempt it recognized, and says in the same
+words why not when it did not; some steps you try yourself and answer **Works** or **Does Not Work**. While a
+step asks for a gesture, your rules do not run (your Pause setting is left as it is), so a 4-finger tap that
+closes apps closes nothing. Your touches and the results are saved in
+`~/Library/Application Support/Dexterity/recordings/checks/<date and time>/`: finger positions and times,
+what was recognized, your answers and notes, the kind and size of your trackpad and its macOS settings, never
+its name and never any key. **Show in Finder** and **Copy Results** at the end help to send them.
+
 ### How to record a gesture for a bug report
 
 If a gesture is not recognized, or fires when it should not, a touch recording shows exactly what the

@@ -29,7 +29,9 @@ public enum Command: Codable, Hashable, Sendable {
     case updateGestureSettings(settings: GestureSettings)
     case setPaused(paused: Bool)
     case reloadConfig
-    case startTouchRecording(label: String?)
+    /// `checkRun`: a run of the gesture check (#79, ADR-0045), named as `GestureCheckRunName` makes it; the recording
+    /// is then saved in that run's folder under its label alone. Optional: older senders leave it out.
+    case startTouchRecording(label: String?, checkRun: String? = nil)
     case stopTouchRecording
     case setLaunchAtLogin(enabled: Bool)
     /// Record the next gesture or key combo instead of firing a rule (#5). The outcome arrives through
@@ -66,6 +68,17 @@ public enum Command: Codable, Hashable, Sendable {
     /// live finger positions are for the user's own eyes, so every other transport is denied (ADR-0015).
     case setTouchVisualizer(active: Bool)
 
+    // Gesture check (#79, ADR-0045)
+    /// A step of the gesture check: the Touch Visualizer's own check also arms `arm` (never the real sessions:
+    /// nothing fires, is kept back or is read because of it), and while `holdRules` no rule runs, as with Pause,
+    /// without touching the user's own Pause. `arm: [], holdRules: false` ends it; closing the visualizer and Quit
+    /// end it too. Needs the visualizer open. The Touch Visualizer window only.
+    case setGestureCheck(arm: [Trigger], holdRules: Bool)
+    /// Writes a run's results (`results.json`, `results.txt`) into its folder beside the touch recordings, with the
+    /// devices by kind and size, the gesture settings and the macOS trackpad settings filled in. Answered with
+    /// `CommandResult.gestureCheckSaved`. The Touch Visualizer window only.
+    case saveGestureCheck(run: String, results: GestureCheckResults)
+
     /// How dangerous the command is. Transports have a ceiling (ADR-0016).
     public var risk: RiskLevel {
         switch self {
@@ -75,6 +88,9 @@ public enum Command: Codable, Hashable, Sendable {
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
             return .read
+        case .setGestureCheck, .saveGestureCheck:
+            // Holds every rule back, like Pause; writes files beside the touch recordings.
+            return .modify
         case .approveRules:
             // Lets rules run code or press keys.
             return .execute
@@ -133,6 +149,11 @@ public enum Command: Codable, Hashable, Sendable {
             return "Approve \(fingerprints.count) rule(s) that run commands or press keys"
         case .setTouchVisualizer(let active):
             return active ? "Show live finger positions in the Touch Visualizer" : "Stop the Touch Visualizer"
+        case .setGestureCheck(let arm, let holdRules):
+            if arm.isEmpty && !holdRules { return "End the gesture check" }
+            return "Gesture check: watch for \(arm.count) gesture(s)" + (holdRules ? " and hold every rule back" : "")
+        case .saveGestureCheck(let run, _):
+            return "Save the results of gesture check \(run)"
         }
     }
 
@@ -157,8 +178,20 @@ public enum Command: Codable, Hashable, Sendable {
         return false
     }
 
-    /// Only the app's own windows may send it: approvals (ADR-0034) and the touch visualizer (ADR-0037).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer }
+    /// The gesture check lives in the Touch Visualizer window (#79, ADR-0045): it holds rules back and sees what the
+    /// visualizer sees.
+    public var isGestureCheck: Bool {
+        switch self {
+        case .setGestureCheck, .saveGestureCheck: return true
+        // A touch recording into a run's folder is the check's own; an ordinary one is not.
+        case .startTouchRecording(_, .some): return true
+        default: return false
+        }
+    }
+
+    /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
+    /// gesture check (ADR-0045).
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck }
 
     /// Problem reports are for the user to read before anything leaves the Mac (ADR-0015).
     public var isProblemReport: Bool {
@@ -292,6 +325,10 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     /// The macOS settings that make clicks from touches alone that are on (#56): while any is, no click is
     /// kept back. nil while not known (an older engine). Read-only, from Trackpad settings.
     public var clicksWithoutTheButton: [ButtonlessClickSetting]?
+    /// A step of the gesture check holds every rule back (#79, ADR-0045) while `paused`, the user's own Pause,
+    /// may be off: the menu says so, or a check left open behind other windows would look like a dead app.
+    /// nil while not known (an older engine).
+    public var rulesHeldByGestureCheck: Bool?
 
     public init(
         paused: Bool = false,
@@ -308,7 +345,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         waitingRules: Int = 0,
         approvalStoreProblem: String? = nil,
         forceClick: ForceClickAvailability? = nil,
-        clicksWithoutTheButton: [ButtonlessClickSetting]? = nil
+        clicksWithoutTheButton: [ButtonlessClickSetting]? = nil,
+        rulesHeldByGestureCheck: Bool? = nil
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -325,6 +363,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.approvalStoreProblem = approvalStoreProblem
         self.forceClick = forceClick
         self.clicksWithoutTheButton = clicksWithoutTheButton
+        self.rulesHeldByGestureCheck = rulesHeldByGestureCheck
     }
 }
 
@@ -337,6 +376,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
     case systemLevels([SystemLevelInfo])
     case recordingSaved(path: String)
+    /// `saveGestureCheck`: the run's folder.
+    case gestureCheckSaved(folder: String)
     /// `getProblemReport`. `latestTouchRecording` is the file name only (never a path, which would name
     /// the user's home folder), for the window's "Show in Finder"; it is never part of the report.
     /// Everything in here may leave the Mac on a confirmed MCP call: the report's fields, the crash's

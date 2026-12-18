@@ -345,6 +345,47 @@ final class CommandPolicyTests: XCTestCase {
         }
     }
 
+    /// ADR-0045: the gesture check holds rules back and writes beside the touch recordings, from the Touch
+    /// Visualizer window only. Denied on every other transport, even a confirmed one.
+    func testOnlyTheTouchVisualizerWindowMayRunTheGestureCheck() {
+        let results = GestureCheckResults(run: "2026-12-18-143205", started: Date(), saved: Date(), ending: .finished, app: nil, steps: [])
+        for command in [Command.setGestureCheck(arm: [.trackpadHold(fingers: 3)], holdRules: true),
+                        .setGestureCheck(arm: [], holdRules: false),
+                        .saveGestureCheck(run: "2026-12-18-143205", results: results)] {
+            XCTAssertEqual(command.risk, .modify)
+            XCTAssertTrue(command.isGestureCheck)
+            XCTAssertTrue(command.isUIOnly)
+            XCTAssertFalse(command.isApproval)
+            XCTAssertFalse(command.isTouchVisualizer)
+            XCTAssertEqual(Transport.ui.decision(for: command), .allow)
+            for transport in [Transport.cli, .url, .http, .mcp] {
+                XCTAssertEqual(transport.decision(for: command), .deny, "\(transport)")
+            }
+        }
+        // A touch recording into a run's folder is the check's own; an ordinary one stays as it was.
+        XCTAssertTrue(Command.startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205").isGestureCheck)
+        XCTAssertTrue(Command.startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205").isUIOnly)
+        XCTAssertFalse(Command.startTouchRecording(label: "hold3").isUIOnly)
+        for transport in [Transport.cli, .url, .http, .mcp] {
+            XCTAssertEqual(transport.decision(for: .startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205")), .deny, "\(transport)")
+        }
+        XCTAssertEqual(Command.setGestureCheck(arm: [], holdRules: false).summary, "End the gesture check")
+    }
+
+    /// A touch recording into a run of the gesture check has an ordinary recording's risk (ADR-0007), but only
+    /// the window may name a run (`testOnlyTheTouchVisualizerWindowMayRunTheGestureCheck`); without one it is
+    /// allowed as before, and a sender that does not know `checkRun` still decodes.
+    func testATouchRecordingMayNameAGestureCheckRun() throws {
+        XCTAssertEqual(Command.startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205").risk, .modify)
+        XCTAssertEqual(Transport.ui.decision(for: .startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205")), .allow)
+        XCTAssertEqual(Transport.cli.decision(for: .startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205")), .deny)
+        XCTAssertEqual(Transport.cli.decision(for: .startTouchRecording(label: "hold3")), .allow, "an ordinary recording, as before")
+        let old = try JSONDecoder().decode(Command.self, from: Data(#"{"startTouchRecording":{"label":"tap"}}"#.utf8))
+        XCTAssertEqual(old, .startTouchRecording(label: "tap", checkRun: nil))
+        let none = try JSONDecoder().decode(Command.self, from: Data(#"{"startTouchRecording":{}}"#.utf8))
+        XCTAssertEqual(none, .startTouchRecording(label: nil))
+    }
+
     func testWhichTransportsMayRunASavedRule() {
         let plain = Rule(name: "p", trigger: .trackpadTap(fingers: 4), actions: [.hideFrontApp])
         let code = Rule(name: "c", trigger: .trackpadTap(fingers: 5), actions: [.runShell(command: "echo hi")])

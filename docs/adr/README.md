@@ -46,3 +46,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0041. Diagonal swipes, and two-finger swipes in from an edge](0041-diagonal-swipes-and-swipes-in-from-an-edge.md)
 - [0042. Rotations turn in place](0042-rotations-turn-in-place.md)
 - [0043. Holds, and taps beside resting fingers](0043-holds-and-taps-beside-resting-fingers.md)
+- [0045. The gesture check arms only the visualizer](0045-the-gesture-check-arms-only-the-visualizer.md)

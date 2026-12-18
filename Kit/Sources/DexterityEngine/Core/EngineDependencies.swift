@@ -94,11 +94,16 @@ protocol TouchSourceModule: DexterityModule {
     /// Takes the click tap away at once, even with a swallowed press under way (#56): Quit only, before the
     /// input thread ends. Main thread; waits for the input thread.
     func releaseMouseTap()
+    /// The triggers a step of the gesture check arms in the touch visualizer's own check, on top of the rules
+    /// (#79, ADR-0045). Main thread; kept while the module is stopped or the visualizer is closed. Never armed in
+    /// the real sessions: nothing fires, is kept back or is read because of them.
+    func setCheckTriggers(_ triggers: Set<Trigger>)
 }
 
 extension TouchSourceModule {
     var devices: [TouchDevice] { [] }
     func releaseMouseTap() {}
+    func setCheckTriggers(_ triggers: Set<Trigger>) {}
 }
 
 /// A module with a keyboard event tap whose state the engine shows in its status.

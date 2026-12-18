@@ -1406,6 +1406,42 @@
 			<string>Toucher avec %lld doigts dans la partie supérieure</string>
 		</dict>
 	</dict>
+	<key>Keep the pointer over the drawing of the trackpad in this window, then double-tap with %lld fingers. Wait a moment before the next double tap.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis touchez deux fois avec %lld doigts. Attendez un instant avant le double toucher suivant.</string>
+			<key>one</key>
+			<string>Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis touchez deux fois avec %lld doigt. Attendez un instant avant le double toucher suivant.</string>
+			<key>other</key>
+			<string>Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis touchez deux fois avec %lld doigts. Attendez un instant avant le double toucher suivant.</string>
+		</dict>
+	</dict>
+	<key>Keep the pointer over the drawing of the trackpad in this window, then press the trackpad down with %lld fingers until it clicks.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis appuyez sur le trackpad avec %lld doigts jusqu’au clic.</string>
+			<key>one</key>
+			<string>Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis appuyez sur le trackpad avec %lld doigt jusqu’au clic.</string>
+			<key>other</key>
+			<string>Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis appuyez sur le trackpad avec %lld doigts jusqu’au clic.</string>
+		</dict>
+	</dict>
 	<key>Nothing recognized with %lld fingers.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1458,6 +1494,24 @@
 			<string>Seulement %lld doigt a touché : moins que ce geste n’en utilise.</string>
 			<key>other</key>
 			<string>Seulement %lld doigts ont touché : moins que ce geste n’en utilise.</string>
+		</dict>
+	</dict>
+	<key>Put your hand down to rest as when reading, with %lld fingers touching, for a few seconds, then lift it.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Posez la main pour la reposer comme en lisant, %lld doigts en contact, quelques secondes, puis levez-la.</string>
+			<key>one</key>
+			<string>Posez la main pour la reposer comme en lisant, %lld doigt en contact, quelques secondes, puis levez-la.</string>
+			<key>other</key>
+			<string>Posez la main pour la reposer comme en lisant, %lld doigts en contact, quelques secondes, puis levez-la.</string>
 		</dict>
 	</dict>
 	<key>Tap beside %lld resting fingers</key>

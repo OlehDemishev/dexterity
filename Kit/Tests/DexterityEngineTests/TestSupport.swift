@@ -150,6 +150,11 @@ final class FakeTrackpadModule: FakeModule, TouchSourceModule {
     private(set) var releaseMouseTapCalls: [Bool] = []
     func releaseMouseTap() { releaseMouseTapCalls.append(isRunning) }
 
+    /// What a step of the gesture check arms in the visualizer's check (#79): every call, in order.
+    private(set) var checkTriggerCalls: [Set<Trigger>] = []
+    var checkTriggers: Set<Trigger> { checkTriggerCalls.last ?? [] }
+    func setCheckTriggers(_ triggers: Set<Trigger>) { checkTriggerCalls.append(triggers) }
+
     /// A stopped module watches nothing, like the real one.
     override func stop() {
         super.stop()

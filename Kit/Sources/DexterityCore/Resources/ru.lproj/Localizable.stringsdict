@@ -1562,6 +1562,46 @@
 			<string>Касание %lld пальцами в верхней части</string>
 		</dict>
 	</dict>
+	<key>Keep the pointer over the drawing of the trackpad in this window, then double-tap with %lld fingers. Wait a moment before the next double tap.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Держите указатель над рисунком трекпада в этом окне и дважды коснитесь %lld пальцами. Перед следующим двойным касанием подождите мгновение.</string>
+			<key>many</key>
+			<string>Держите указатель над рисунком трекпада в этом окне и дважды коснитесь %lld пальцами. Перед следующим двойным касанием подождите мгновение.</string>
+			<key>one</key>
+			<string>Держите указатель над рисунком трекпада в этом окне и дважды коснитесь %lld пальцем. Перед следующим двойным касанием подождите мгновение.</string>
+			<key>other</key>
+			<string>Держите указатель над рисунком трекпада в этом окне и дважды коснитесь %lld пальца. Перед следующим двойным касанием подождите мгновение.</string>
+		</dict>
+	</dict>
+	<key>Keep the pointer over the drawing of the trackpad in this window, then press the trackpad down with %lld fingers until it clicks.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Держите указатель над рисунком трекпада в этом окне и нажмите на трекпад %lld пальцами до щелчка.</string>
+			<key>many</key>
+			<string>Держите указатель над рисунком трекпада в этом окне и нажмите на трекпад %lld пальцами до щелчка.</string>
+			<key>one</key>
+			<string>Держите указатель над рисунком трекпада в этом окне и нажмите на трекпад %lld пальцем до щелчка.</string>
+			<key>other</key>
+			<string>Держите указатель над рисунком трекпада в этом окне и нажмите на трекпад %lld пальца до щелчка.</string>
+		</dict>
+	</dict>
 	<key>Nothing recognized with %lld fingers.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1620,6 +1660,26 @@
 			<string>Коснулся только %lld палец: меньше, чем нужно для этого жеста.</string>
 			<key>other</key>
 			<string>Коснулись только %lld пальца: меньше, чем нужно для этого жеста.</string>
+		</dict>
+	</dict>
+	<key>Put your hand down to rest as when reading, with %lld fingers touching, for a few seconds, then lift it.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Положите руку отдохнуть, как при чтении, чтобы касались %lld пальца, на несколько секунд, затем поднимите её.</string>
+			<key>many</key>
+			<string>Положите руку отдохнуть, как при чтении, чтобы касались %lld пальцев, на несколько секунд, затем поднимите её.</string>
+			<key>one</key>
+			<string>Положите руку отдохнуть, как при чтении, чтобы касался %lld палец, на несколько секунд, затем поднимите её.</string>
+			<key>other</key>
+			<string>Положите руку отдохнуть, как при чтении, чтобы касались %lld пальца, на несколько секунд, затем поднимите её.</string>
 		</dict>
 	</dict>
 	<key>Tap beside %lld resting fingers</key>

@@ -80,6 +80,9 @@ final class TrackpadModule: TouchSourceModule {
     private var ruleTriggers = Set<Trigger>()
     private var gestureSettings = GestureSettings()
     private var recordingTriggers = false
+    /// What a step of the gesture check arms in the visualizer's check, on top of the rules (#79, ADR-0045). Main
+    /// thread. Only ever passed to `TouchDiagnostics`: never to the real sessions, the clicks or the buttons.
+    private var checkTriggers = Set<Trigger>()
     /// Only triggers that have rules (ADR-0005), or while recording a trigger every recordable one.
     private var armedTriggers: Set<Trigger> {
         recordingTriggers ? TriggerRecording.recordableTrackpadTriggers : ruleTriggers
@@ -259,6 +262,7 @@ final class TrackpadModule: TouchSourceModule {
     /// Mid-gesture, a session stays silent until its fingers lift (GestureArbiter rule 4).
     private func applyConfiguration() {
         let triggers = armedTriggers
+        let check = checkTriggers
         let settings = gestureSettings
         let sessions = self.sessions
         var clicks = clickArming
@@ -269,7 +273,7 @@ final class TrackpadModule: TouchSourceModule {
             self?.cancelWaits()
             self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
-            self?.watcher?.diagnostics.configure(realTriggers: triggers, settings: settings)
+            self?.watcher?.diagnostics.configure(realTriggers: triggers, checkTriggers: check, settings: settings)
             // A press under way keeps what was decided at its down (#56): only new clicks see the new rules.
             self?.inputSettings = settings
             self?.presses.settings = settings.clicks
@@ -578,6 +582,7 @@ final class TrackpadModule: TouchSourceModule {
     func setTouchObserver(_ feed: TouchObserving?) {
         guard let input = context?.inputThread, isRunning else { return }
         let triggers = armedTriggers
+        let check = checkTriggers
         let settings = gestureSettings
         let sessions = self.sessions
         input.perform { [weak self] in
@@ -589,9 +594,23 @@ final class TrackpadModule: TouchSourceModule {
             if self.watcher?.feed === feed { return }
             self.dropWatcher()
             let diagnostics = TouchDiagnostics(settings: settings, sessionsBefore: self.sessionsSeen)
-            diagnostics.configure(realTriggers: triggers, settings: settings)
+            diagnostics.configure(realTriggers: triggers, checkTriggers: check, settings: settings)
             diagnostics.setDevices(sessions.devices.values.sorted { $0.id < $1.id })
             self.watcher = (diagnostics, feed)
+        }
+    }
+
+    /// The gesture check's step (#79, ADR-0045): the visualizer's check arms `triggers` on top of the rules. Main
+    /// thread. The real sessions, `smallTapsArmed` (the button reading of the real path), the clicks and the mouse
+    /// tap are left exactly as the rules set them; only `TouchDiagnostics` hears of it, as `configure` does.
+    func setCheckTriggers(_ triggers: Set<Trigger>) {
+        guard triggers != checkTriggers else { return }
+        checkTriggers = triggers
+        guard isRunning, let input = context?.inputThread else { return }
+        let real = armedTriggers
+        let settings = gestureSettings
+        input.perform { [weak self] in
+            self?.watcher?.diagnostics.configure(realTriggers: real, checkTriggers: triggers, settings: settings)
         }
     }
 

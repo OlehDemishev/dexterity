@@ -27,9 +27,12 @@ final class TouchVisualizerModel: ObservableObject {
     private var startedRecording = false
     private let windowTracker = SceneWindowTracker()
     private unowned let app: AppModel
+    /// The guided gesture check in this window (#79, ADR-0045).
+    let gestureCheck: GestureCheckModel
 
     init(app: AppModel) {
         self.app = app
+        gestureCheck = GestureCheckModel(app: app)
         windowTracker.onOpen = { [weak self] in self?.opened() }
         windowTracker.onClose = { [weak self] in self?.closed() }
     }
@@ -46,6 +49,9 @@ final class TouchVisualizerModel: ObservableObject {
 
     private func closed() {
         isOpen = false
+        // A run under way saves its step and its results and gives the rules back, before the feed stops.
+        gestureCheck.end(.windowClosed)
+        gestureCheck.close()
         app.run(.setTouchVisualizer(active: false))
         if startedRecording && app.status.recordingTouches {
             // Saved, not dropped; the menu says where.
@@ -67,9 +73,11 @@ final class TouchVisualizerModel: ObservableObject {
         }
         // An update without fingers and without a verdict: the feed stopped or the device went. The
         // fingers go; the verdicts stay.
-        if let latest = update.latest, history.add(latest) {
+        if let latest = update.latest, history.add(latest), !gestureCheck.isRunning {
             announce(latest.verdict)
         }
+        // During a check, VoiceOver hears the step's own words for each touch instead.
+        gestureCheck.receive(update)
     }
 
     /// The surface the update's device has, with the user's settings.
