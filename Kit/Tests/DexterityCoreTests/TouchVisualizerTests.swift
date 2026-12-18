@@ -141,6 +141,83 @@ final class GestureMissTests: XCTestCase {
 
 /// The touch visualizer's check (#54): it tells what happened to each touch session from the real session's
 /// result and its own recognizers, and never decides anything itself.
+/// A value that missed a limit is never shown as having reached it (#82): "turned 25°; a rotation needs 25°".
+final class MissedValueTests: XCTestCase {
+    func testAValueBelowAMinimumNeverShowsAsTheMinimum() {
+        XCTAssertEqual(GestureMiss.rotateTooSmall(turned: 24.6, needed: 25).message, "The fingers turned 24°; a rotation needs 25°.")
+        XCTAssertEqual(GestureMiss.rotateTooSmall(turned: 24.4, needed: 25).message, "The fingers turned 24°; a rotation needs 25°.")
+        XCTAssertEqual(GestureMiss.rotateTooSmall(turned: 12.6, needed: 25).message, "The fingers turned 13°; a rotation needs 25°.", "far from it: as before")
+        XCTAssertEqual(GestureMiss.swipeTooShort(moved: 0.1196, needed: 0.12).message, "The fingers moved 11% of the trackpad; a swipe needs 12%.")
+        XCTAssertEqual(GestureMiss.pinchTooSmall(change: 0.349, needed: 0.35).message, "The distance between the fingers changed by 34%; a pinch needs 35%.")
+        XCTAssertEqual(GestureMiss.holdTooShort(held: 0.5996, needed: 0.6).message, "The fingers rested 0.59 s; a hold needs 0.60 s.")
+        XCTAssertEqual(GestureMiss.tipTapNotRested(rested: 0.299, needed: 0.3).message,
+                       "The other fingers had rested 0.29 s when this finger landed; a tap beside resting fingers needs 0.30 s of rest first.")
+        XCTAssertEqual(GestureMiss.tipTapTooClose(distance: 7.6, needed: 8, inMillimetres: true).message,
+                       "The finger tapped 7 mm to the side of the resting fingers; a tap beside them needs at least 8 mm.")
+    }
+
+    func testAValueAboveAMaximumNeverShowsAsTheMaximum() {
+        XCTAssertEqual(GestureMiss.rotateSpreadChanged(change: 0.3504, limit: 0.35).message,
+                       "The distance between the fingers changed by 36%, as in a pinch; a rotation allows 35%.")
+        XCTAssertEqual(GestureMiss.rotateSpreadChanged(change: 0.35, limit: 0.35).message,
+                       "The distance between the fingers changed by 36%, as in a pinch; a rotation allows 35%.", "fails at the limit itself")
+        XCTAssertEqual(GestureMiss.rotateSpreadChanged(change: 0.5, limit: 0.35).message,
+                       "The distance between the fingers changed by 50%, as in a pinch; a rotation allows 35%.")
+        XCTAssertEqual(GestureMiss.edgeAcross(angle: 30.4, limit: 30).message,
+                       "The finger moved 31° away from the edge's direction; an edge slide allows 30°.")
+        XCTAssertEqual(GestureMiss.edgeSwipeNotInward(angle: 30.2, limit: 30).message,
+                       "The fingers moved 31° away from straight in from the edge; a swipe in from the edge allows 30°.")
+        XCTAssertEqual(GestureMiss.edgeOutsideStrip(distanceMM: 12.4, stripMM: 12).message,
+                       "The finger landed 13 mm from the edge; an edge slide starts within 12 mm of it.")
+        XCTAssertEqual(GestureMiss.edgeSwipeOutsideStrip(distanceMM: 12.4, stripMM: 12).message,
+                       "The nearest finger landed 13 mm from an edge a rule uses; a swipe in from the edge starts within 12 mm of it.")
+        XCTAssertEqual(GestureMiss.tipTapNotBeside(angle: 45.3, limit: 45).message,
+                       "The finger tapped 46° above or below the resting fingers; a tap beside them may be at most 45° off level.")
+    }
+
+    func testADeadBandValueShowsInsideItsLimits() {
+        let message = { (off: Double) in GestureMiss.swipeBetweenDirections(offStraight: off, straightMax: 20, diagonalMin: 25).message }
+        XCTAssertEqual(message(24.6), "The swipe went 24° off straight: between a straight swipe (up to 20°) and a diagonal one (from 25°), so neither counts.")
+        XCTAssertEqual(message(20.2), "The swipe went 21° off straight: between a straight swipe (up to 20°) and a diagonal one (from 25°), so neither counts.")
+        XCTAssertEqual(message(22.4), "The swipe went 22° off straight: between a straight swipe (up to 20°) and a diagonal one (from 25°), so neither counts.")
+        // The limits now: 18° and 20°, one whole number between.
+        XCTAssertEqual(GestureMiss.swipeBetweenDirections(offStraight: 19.8, straightMax: 18, diagonalMin: 20).message,
+                       "The swipe went 19° off straight: between a straight swipe (up to 18°) and a diagonal one (from 20°), so neither counts.")
+    }
+
+    /// A limit with a fraction of its own is printed rounded; the value stays on its own side of what is printed.
+    func testALimitWithAFractionIsNeverShownAsReached() {
+        XCTAssertEqual(MissedValue.percent(0.253, missing: 0.254, below: true), "24%", "the limit is printed as 25%")
+        XCTAssertEqual(MissedValue.percent(0.348, missing: 0.346, below: false), "36%", "the limit is printed as 35%")
+        XCTAssertEqual(MissedValue.percent(0.2, missing: 0.35, below: true), "20%")
+        XCTAssertEqual(GestureMiss.edgeOutsideStrip(distanceMM: 15.8, stripMM: 15.6).message,
+                       "The finger landed 17 mm from the edge; an edge slide starts within 16 mm of it.")
+        XCTAssertEqual(GestureMiss.tipTapTooClose(distance: 6.2, needed: 6.4, inMillimetres: true).message,
+                       "The finger tapped 5 mm to the side of the resting fingers; a tap beside them needs at least 6 mm.")
+        // Every pair on a fine grid, as the texts print it (`%.0f` and `%.2f` round halves to even).
+        for decimals in [0, 2] {
+            let unit = pow(10, -Double(decimals))
+            for l in 8...120 {
+                for v in 1...160 where v != l {
+                    let limit = Double(l) / 4 * unit, value = Double(v) / 4 * unit
+                    guard value != limit else { continue }
+                    let shown = MissedValue.shown(value, missing: limit, below: value < limit, decimals: decimals)
+                    let a = Double(String(format: "%.\(decimals)f", shown))!, b = Double(String(format: "%.\(decimals)f", limit))!
+                    XCTAssertTrue(value < limit ? a < b : a > b, "\(value) beside \(limit): \(a), \(b)")
+                }
+            }
+        }
+    }
+
+    func testAValueThatIsNoNumberDoesNotCrash() {
+        for value in [Double.nan, .infinity, -.infinity] {
+            XCTAssertFalse(MissedValue.percent(value, missing: 0.35, below: true).isEmpty)
+            XCTAssertFalse(GestureMiss.rotateSpreadChanged(change: value, limit: 0.35).message.isEmpty)
+            XCTAssertFalse(GestureMiss.swipeBetweenDirections(offStraight: value, straightMax: 18, diagonalMin: 20).message.isEmpty)
+        }
+    }
+}
+
 final class TouchDiagnosticsTests: XCTestCase {
     private let settings = GestureSettings()
 
@@ -291,6 +368,9 @@ final class TouchDiagnosticsTests: XCTestCase {
         for file in files {
             let recording = try TouchRecording.decode(String(contentsOf: file, encoding: .utf8))
             let diagnostics = TouchDiagnostics(settings: settings)
+            // A rotation, a hold or a diagonal is told apart only for a rule that has one (the check arms those the
+            // real session has): the fixture's own gesture, as a rule for it.
+            diagnostics.configure(realTriggers: recording.header.expected.map { [$0] } ?? [], settings: settings)
             diagnostics.setDevices(recording.header.devices ?? [])
             var frames = recording.frames
             if let last = frames.last, !last.touches.isEmpty {

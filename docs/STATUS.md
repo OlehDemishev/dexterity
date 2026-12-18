@@ -5,20 +5,30 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- Stacked, in this order, all waiting for Oleh's try: #56 clicks (PR #74), #58 swipes (PR #75), #59 rotate (PR #76), #57 hold and tip-tap (PR #77), #79 the guided gesture check
+- #82: the stacked gesture PRs (#74, #75, #76, #77, #81 and this one) approved by Oleh, being merged in order
 
 **Next:**
-- #60 continuous gestures, then the rest of `docs/plan/step-2.md`
+- #60 continuous gestures (after the answers to ADR-0044, PR #78), then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- Run "Check Gestures…" in the Touch Visualizer on the Mac mini (about 15 minutes): it is the try of the four stacked gesture PRs and makes the recordings; then decide on ADR-0040, 0041, 0042, 0043, 0045
-- #56: later, a measurement with tap to click on
+- Answer the five questions of ADR-0044 (PR #78)
+- #56: not tried by hand: Pause with the mouse while a 3-finger click is held, fingers resting + mouse click; a measurement with tap to click on
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — Gestures tuned to Oleh's first recordings (#82, branch `feat/tune-gestures`)
+
+Done: the first run of the gesture check (53 of 58 steps, Magic Trackpad) set thresholds. Rotations may draw the fingers together by
+up to 35 % (two of ten were read as a pinch); with two fingers both must move, so a thumb at rest beside a pointing finger is no
+rotation; diagonal swipes count from 20° off straight (25° before). A reason never shows a missed value as its limit. 132 real
+touches are new tests. Oleh approved ADR-0040, 0041, 0042, 0043 and 0045 and asked to go on without the remaining hand check.
+Checked: check.sh, CI, Gemini's review; in the run no gesture fired in the eight steps where none should.
+Left: not reached in the run: Pause while a click is held, the menu bar icon, resting fingers + mouse click, Force Click, hold and
+Pause. Not recorded: taps beside resting fingers, double taps, late scrolls and arc scrolls (made another way than asked), the built-in trackpad.
 
 ## 2026-12-18 — The gesture check's window looked at and clicked through (branch `feat/gesture-check`)
 

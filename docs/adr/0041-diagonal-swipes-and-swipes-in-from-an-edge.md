@@ -30,19 +30,25 @@ straight direction armed, one at a time, and with diagonals armed for another co
 
 **Sectors with a diagonal armed** (`SwipeSettings`):
 
-- straight: at most **20°** off an axis (a 40° sector);
-- diagonal: at least **25°** off every axis, so at most 20° off 45° (a 40° sector);
-- **dead band** of 5° between each straight and each diagonal sector (eight bands, 40° in all): nothing
+- straight: at most **18°** off an axis (a 36° sector);
+- diagonal: at least **20°** off every axis, so at most 25° off 45° (a 50° sector);
+- **dead band** of 2° between each straight and each diagonal sector (eight bands, 16° in all): nothing
   fires there, and the touch visualizer says so (`swipeBetweenDirections`: how far off straight it went, and
   both limits).
 
-Why these: the 28 real straight swipes (3 and 4 fingers, Magic Trackpad) are at most 11.9° off straight in
-millimetres (8.6° normalized), so 20° leaves 8° to spare and every fixture still fires the same with
-diagonals armed (tested). There are no recordings of diagonals; a hand aims at 45° less precisely than along
-an axis, so the diagonal gets as wide a sector as the straight one, not less. The dead band is what keeps a
-hair's difference from turning one rule into another: on its border a swipe goes from "up" to nothing, never
-from "up" to "up-right". Its price: a swipe there fires nothing. Narrower bands would make a sloppy straight
-swipe a diagonal; wider ones would make many swipes do nothing.
+Why these (first guess 20°/25°, set from the first real diagonals, #82): the owner's gesture check on a Magic
+Trackpad (156 × 110 mm) recorded diagonals with 3 and 4 fingers towards the four corners and straight swipes, also after the fingers had rested. The corner of that trackpad lies at
+35° from its axes, not at 45°, and that is where the hand aims: at the moment of the decision (the frame where
+the fingers have moved `swipeMinDistance`) real diagonals were **21°-45°** off straight, the shallow ones to the
+bottom right at 21° and 24.6°; real straight swipes, also after resting fingers, at most **15°** (the 28
+earlier ones at most 11.9°). The first guess's dead band (20°-25°) swallowed two of five swipes to the bottom
+right, so the diagonal sector now starts at 20°. The straight sector shrank to 18° to keep a dead band at all,
+3° above the straightest real straight swipe's worst case. The dead band is what keeps a hair's difference from
+turning one rule into another: on its border a swipe goes from "up" to nothing, never from "up" to "up-right".
+Its price: a swipe there fires nothing, and 2° is little room, so a careless straight swipe 18°-20° off is
+the one that does nothing. Every real fixture fires the same with diagonals armed (tested); the swipe at 21°
+sits 1° above the band, as it does on the Magic Trackpad only: the same frames read as a built-in trackpad's
+shape are 18.8° (the tests that re-tag recordings as each device size skip that one file).
 
 The direction is decided once, on the frame where the fingers have moved `swipeMinDistance` (unchanged,
 normalized), and then the swipe is recognized or failed for the rest of the touch: it never flips, and it
@@ -52,7 +58,7 @@ where the device reports its size, so a hand moving at 45° is at 45° on a wide
 its normalized angle, as before.
 
 Diagonals are offered and recorded for 3–5 fingers, like the straight swipes; two fingers moving are a
-scroll. Trigger recording arms them, so while recording a swipe about 22° off straight records nothing (the dead
+scroll. Trigger recording arms them, so while recording a swipe about 19° off straight records nothing (the dead
 band) and the user tries again.
 
 ### Swipes in from an edge
@@ -124,11 +130,13 @@ needs still fingers; an edge slide is one finger. Each pairing is tested.
 
 ## Consequences
 
-- Every threshold here is a guess until recordings exist: the 20°/25° sectors, the 0.15 s landing spread,
-  0.5 s, 30°, and the strip (borrowed from tap zones). Recordings needed (`Fixtures/touches/README.md`):
-  diagonal swipes with 3 and 4 fingers in each direction, straight swipes made carelessly near 45°, swipes in
-  from each edge, and two-finger scrolls that begin on a strip — on the Magic Trackpad and the built-in one.
-- A rule for a diagonal makes straight swipes of its finger count that are 20–25° off straight fire nothing
+- The sectors (18°/20°) are measured on one hand and one Magic Trackpad (#82); the built-in trackpad, with
+  its other shape, may want other angles. The edge swipe values are still guesses: the 0.15 s landing spread,
+  0.5 s, 30°, and the strip (borrowed from tap zones). In the first run, misses landed 13-36 mm from the edge,
+  or the fingers rested first or landed apart, and no scroll that starts near an edge and must not count was
+  recorded as one: nothing was changed. Recordings needed (`Fixtures/touches/README.md`): the same with the
+  built-in trackpad, straight swipes made carelessly, and two-finger scrolls that begin on a strip.
+- A rule for a diagonal makes straight swipes of its finger count that are 18–20° off straight fire nothing
   where before they fired; the visualizer says why. Only for that finger count, and only while the rule is on.
 - A swipe in from an edge always scrolls too, and from the left or right edge it may also turn a page; from
   the right edge it also opens Notification Center while that is on.
