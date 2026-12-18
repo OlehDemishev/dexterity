@@ -663,13 +663,24 @@ final class SwitchWindowsEngineTests: XCTestCase {
         let gate = DispatchSemaphore(value: 0)
         list.next(FakeWindowList.windows(5), gate: gate)
         XCTAssertTrue(context.beginContinuous(lifting, device: 1))
+        let token = waitForTheListToBegin()
         XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
-        let token = list.listed.last!
         gate.signal()
         settle()
         XCTAssertTrue(list.forgotten.contains(token))
         XCTAssertFalse(engine.slider.retainsWindowList)
         _ = engine.execute(.setPaused(paused: false), from: .ui)
+    }
+
+    /// Waits until the list queue has begun the (first, gated) list, however busy the Mac is, and gives its token.
+    private func waitForTheListToBegin(file: StaticString = #filePath, line: UInt = #line) -> UInt64 {
+        let deadline = Date().addingTimeInterval(10)
+        while list.listed.isEmpty, Date() < deadline { usleep(1000) }
+        guard let token = list.listed.last else {
+            XCTFail("the list never began", file: file, line: line)
+            return 0
+        }
+        return token
     }
 
     /// The raise block that has not started when the switch is cancelled raises nothing, whatever cancelled it.
@@ -718,9 +729,7 @@ final class SwitchWindowsEngineTests: XCTestCase {
         let gate = DispatchSemaphore(value: 0)
         list.next(FakeWindowList.windows(5), gate: gate)
         XCTAssertTrue(context.beginContinuous(lifting, device: 1))
-        let begun = Date().addingTimeInterval(10)
-        while list.listed.isEmpty, Date() < begun { usleep(1000) }   // the list is being built, gated
-        let token = list.listed.last ?? 0
+        let token = waitForTheListToBegin()   // it is being built, gated
         XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
         drainMain()
         Thread.sleep(forTimeInterval: 0.2)   // the early forget (async on the list queue) has run, the list is still gated
