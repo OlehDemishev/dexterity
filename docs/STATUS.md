@@ -5,14 +5,13 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #84: step 1 of ADR-0044, volume and brightness on a slide with 3-5 fingers (branch `feat/slide`): waits for Oleh's try
+- #84: step 1 of ADR-0044, volume and brightness on a slide with 3-5 fingers (PR #85): tried by Oleh, being merged; next the same on a turn
 
 **Next:**
 - #60 the further steps of ADR-0044 (turns, switching windows and apps, spreads), then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #84: try the slide on the Mac mini (steps in the PR)
 - #56: not tried by hand: Pause with the mouse while a 3-finger click is held, fingers resting + mouse click; a measurement with tap to click on
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
@@ -29,7 +28,8 @@ macOS's gesture and about a swipe rule the slide takes over; the Touch Visualize
 Merged before this: all the stacked gesture PRs (#74, #75, #76, #77, #81, #83) and ADR-0044 (#78).
 Checked: check.sh; every real 3 and 4 finger straight swipe begins its slide and fires its swipe when refused; Gemini's review (no
 blockers, two notes, one fixed, one not a defect); own review (a finger replaced between two frames made the level jump; fixed).
-Left: not tried on hardware; no real recording of a slide that goes on, none of five fingers. With no rotation rule on, a turn of 3 or 5
+Oleh tried the five-finger slide on the Mac mini: works.
+Left: 3 and 4 fingers and brightness not tried by hand; no real recording of a slide that goes on, none of five fingers. With no rotation rule on, a turn of 3 or 5
 fingers can begin a horizontal slide, as it can be a swipe today.
 
 ## 2026-12-18 — ADR-0044 accepted, with every variant as a setting (#60, branch `docs/adr-continuous`)
