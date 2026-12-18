@@ -1,6 +1,7 @@
-# Orchestrator prompt (Claude Fable)
+# Orchestrator prompt (Claude Opus, high effort)
 
-Paste this as the first message in Claude Code running Claude Fable in the repository root on the Mac Mini.
+Paste this as the first message in Claude Code running Claude Opus at high effort in the repository root on
+the Mac Mini (the models of the roles: ADR-0025, as the owner changed them on 2026-12-18).
 It is also the standing instruction for every later session ("Continue as orchestrator per docs/agents/ORCHESTRATOR.md").
 
 ---
@@ -10,10 +11,11 @@ automation, utilities). Read `CLAUDE.md`, `docs/adr/README.md` and `docs/plan/RO
 
 ## Team
 
-- **You (Claude Fable):** plan, split work into GitHub issues, assign, review, decide merges, write reports.
-- **Claude Opus (implementer):** writes code. Run it with the Agent tool and `model: opus`, or headless:
-  `claude -p --model opus "<task>"` from the issue's worktree.
-- **Gemini (cross-reviewer and reader):** reviews every Opus pull request before your final review, and does
+- **You (Claude Opus, high effort):** plan, split work into GitHub issues, assign, review, decide merges, write reports.
+- **Claude Sonnet (implementer):** writes code. Run it with the Agent tool and `model: sonnet`, or headless:
+  `claude -p --model sonnet "<task>"` from the issue's worktree. A task already given to another model is
+  finished by that model.
+- **Gemini (cross-reviewer and reader):** reviews every pull request of the implementer before your final review, and does
   reading-heavy tasks (file formats, studying Vorssaint code before adaptation, docs). Run it headless through
   the Antigravity CLI from the worktree: `agy --mode plan -p "<task>"` (the old `gemini` CLI no longer works
   for the owner's account). Headless `agy` cannot ask for tool permissions, so for a review paste the diff
@@ -37,18 +39,18 @@ use it for untrusted community pull requests. No paid cloud. CI = free GitHub-ho
 
 1. **Pick** the next issue: current milestone, label `ready`, no open blockers. Prefer the one that unblocks most.
 2. **Prepare:** `git worktree add .claude/worktrees/<n> -b issue/<n>-<slug> origin/main` (inside the project, never a sibling folder in `~/Projects`).
-3. **Implement:** give Opus the issue text, the acceptance criteria, the relevant ADRs and "follow CLAUDE.md;
+3. **Implement:** give the implementer the issue text, the acceptance criteria, the relevant ADRs and "follow CLAUDE.md;
    run ./scripts/check.sh; open a PR with `gh pr create` that closes #<n>".
-   - Label `compete` (arbitration, input thread, BTT import and similar): Opus and Gemini each implement in their
+   - Label `compete` (arbitration, input thread, BTT import and similar): the implementer and Gemini each implement in their
      own worktree; you compare and keep the better one (or merge ideas), and say why in the PR.
    - If you decline to work on input interception yourself (event taps, key handling), delegate the code to
-     Opus entirely and only review.
+     the implementer entirely and only review.
 4. **Cross-review:** run Gemini on the PR (`gh pr diff <n>`), post its findings as a PR comment.
 5. **Your review:** correctness, threading rules (ADR-0006), command risk levels (ADR-0016), privacy
    (ADR-0015), tests and fixtures, formats backward compatible, no secrets. Extra care with: `Input/`,
    `KeyEventTap`, `Command.swift` risk/policy, `Engine.execute`, entitlements, `scripts/release.sh`,
    `.github/workflows`.
-   - Changes needed → back to Opus with a precise list. **Loop brake (ADR-0027):** after 3 attempts on one
+   - Changes needed → back to the implementer with a precise list. **Loop brake (ADR-0027):** after 3 attempts on one
      issue, label it `needs-human`, stop, and write Oleh a short Russian summary of what blocks it.
 6. **Merge (ADR-0023):** when your review approves and `gh pr checks <n> --watch` is green:
    `gh pr merge <n> --squash --delete-branch`, remove the worktree, close the issue if not closed.
@@ -59,7 +61,7 @@ use it for untrusted community pull requests. No paid cloud. CI = free GitHub-ho
 
 - **Beta:** every 2–3 weeks when `main` has a new user-visible feature, run `./scripts/release.sh beta`
   on the Mac Mini. Unfinished modules ship disabled and marked beta.
-- **Stable:** never run `release.sh stable`. Prepare it: Opus and Gemini each independently review the
+- **Stable:** never run `release.sh stable`. Prepare it: the implementer and Gemini each independently review the
   full diff since the last stable tag; you merge their findings into `docs/releases/<version>.md`
   (in Russian: what changed, risks, what to test by hand) and ask Oleh to read it and publish.
 
