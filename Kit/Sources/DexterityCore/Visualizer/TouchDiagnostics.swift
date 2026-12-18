@@ -245,15 +245,19 @@ public final class TouchDiagnostics {
     /// What came of a click of the trackpad, as the trackpad module decided it (#56): the verdict of the touch
     /// under way on that device. The lift adds nothing after it.
     public func click(_ verdict: TouchVerdict, device: Int?) -> TouchVisualizerUpdate {
-        let key = device ?? Self.unnamed
-        if var session = sessions[key], session.touching {
-            session.clickJudged = true
-            sessions[key] = session
-            latest = SessionVerdict(session: session.number, fingers: session.fingers, verdict: verdict)
+        // Without a device (fingers unknown), the touch under way on any trackpad.
+        let key = device.map { sessions[$0]?.touching == true ? $0 : nil }
+            ?? sessions.first(where: { $0.value.touching })?.key
+        var session = key.flatMap { sessions[$0] }
+        if let key, var judged = session, judged.touching {
+            judged.clickJudged = true
+            sessions[key] = judged
+            session = judged
         }
-        let session = sessions[key]
-        return TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: [], device: device),
-                                     device: check.device(device), session: session?.number ?? sessionCount,
+        latest = SessionVerdict(session: session?.number ?? sessionCount, fingers: session?.fingers ?? 0, verdict: verdict)
+        let shown = key == Self.unnamed ? nil : key
+        return TouchVisualizerUpdate(frame: TouchFrame(timestamp: 0, touches: [], device: shown ?? device),
+                                     device: check.device(shown ?? device), session: session?.number ?? sessionCount,
                                      touching: session?.touching ?? false, fingers: session?.fingers ?? 0,
                                      latest: latest, borderZones: borderZones)
     }

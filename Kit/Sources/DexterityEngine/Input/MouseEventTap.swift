@@ -189,6 +189,8 @@ struct SystemMiddleClick: MiddleClickPosting {
         guard events.count == 2 else { return false }
         for event in events {
             event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
+            // A single click: apps that look at the click count (browsers) see one.
+            event.setIntegerValueField(.mouseEventClickState, value: 1)
             event.post(tap: .cghidEventTap)
         }
         return true

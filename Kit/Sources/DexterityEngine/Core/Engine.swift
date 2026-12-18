@@ -640,7 +640,7 @@ public final class Engine {
     /// and may (`Rule.suppressesNormalClick`: the one-finger limit), Dexterity is not in front, and the pointer
     /// is not over one of Dexterity's own windows or menus. Then the rule runs here, at the down.
     private func clickDown(_ trigger: Trigger, isOverOwnWindow: () -> Bool, explain: Bool) -> ClickDecision {
-        if triggerRecording.state != .idle { return ClickDecision(plan: .pass, outcome: .recordedAsTrigger) }
+        if triggerRecording.state != .idle { return ClickDecision(plan: .pass, outcome: .unexplained) }  // never recorded
         if paused.value { return ClickDecision(plan: .pass, outcome: .paused) }
         if asleep.value { return ClickDecision(plan: .pass, outcome: .unexplained) }
         let index = self.index.value

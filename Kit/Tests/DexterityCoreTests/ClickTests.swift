@@ -485,6 +485,20 @@ final class ClickVisualizerTests: XCTestCase {
                        "the lift adds nothing")
     }
 
+    func testAClickWhoseFingersAreUnknownIsShownForTheTouchUnderWay() {
+        let diagnostics = TouchDiagnostics(settings: settings)
+        diagnostics.configure(realTriggers: [.trackpadClick(fingers: 3)], settings: settings)
+        let touching = TouchFrame(timestamp: 0, touches: [TouchPoint(id: 1, x: 0.5, y: 0.5, phase: .touching)], device: 4)
+        _ = diagnostics.observe(touching, real: .none)
+        let update = diagnostics.click(.clickFingersUnknown, device: nil)
+        XCTAssertEqual(update.latest?.verdict, .clickFingersUnknown)
+        XCTAssertEqual(update.latest?.session, 1)
+        let lift = diagnostics.observe(TouchFrame(timestamp: 0.1, touches: [], device: 4), real: .none)
+        XCTAssertEqual(lift.latest?.verdict, .clickFingersUnknown, "the lift adds nothing")
+        // No touch at all: the verdict is still shown.
+        XCTAssertEqual(diagnostics.click(.clickFingersUnknown, device: nil).latest?.verdict, .clickFingersUnknown)
+    }
+
     func testVerdictsInPlainWords() {
         Loc.$override.withValue("en") {
             XCTAssertEqual(TouchVerdict.handled(.trackpadClick(fingers: 3), .ranInsteadOfClick(rule: "Middle")).headline,
