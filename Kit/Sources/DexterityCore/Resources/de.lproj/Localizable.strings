@@ -18,10 +18,18 @@
 	<string>%1$@: %2$@. Verschoben nach backups/%3$@.</string>
 	<key>%1$@: %2$lld %% of the full range so far.</key>
 	<string>%1$@: bisher %2$lld %% des vollen Bereichs.</string>
+	<key>%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.</key>
+	<string>%1$@: abgebrochen (ein Finger wurde aufgesetzt oder die Geste wurde gestoppt), es wurde kein Fenster gewechselt, bei %2$lld %% des vollen Bereichs.</string>
+	<key>%1$@: ended when the finger lifted, at %2$lld %% of the full range.</key>
+	<string>%1$@: beendet, als der Finger abgehoben wurde, bei %2$lld %% des vollen Bereichs.</string>
 	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
 	<string>%1$@: beendet, als die Finger abgehoben wurden, bei %2$lld %% des vollen Bereichs.</string>
 	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
 	<string>%1$@: unterbrochen (ein Finger wurde aufgesetzt oder die Geste wurde gestoppt), bei %2$lld %% des vollen Bereichs.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the finger to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@: Finger abgehoben, also wurde zum gewählten Fenster gewechselt (außer die Regel verlangt zuerst eine kurze Ruhepause des Fingers), bei %2$lld %% des vollen Bereichs.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@: Finger abgehoben, also wurde zum gewählten Fenster gewechselt (außer die Regel verlangt zuerst eine kurze Ruhepause), bei %2$lld %% des vollen Bereichs.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: erkannt, aber die Regel „%2$@“ ist aus.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -32,6 +40,10 @@
 	<string>%1$@: Die Regel „%2$@“ wurde anstelle des normalen Klicks ausgeführt.</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: Die Regel „%2$@“ wurde ausgeführt.</string>
+	<key>%1$@: the selection of the window list follows the finger, %2$lld %% of the full range so far.</key>
+	<string>%1$@: Die Auswahl in der Fensterliste folgt dem Finger, bisher %2$lld %% des vollen Bereichs.</string>
+	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
+	<string>%1$@: Die Auswahl in der Fensterliste folgt den Fingern, bisher %2$lld %% des vollen Bereichs.</string>
 	<key>%@ copy</key>
 	<string>%@ Kopie</string>
 	<key>%@ instead of the normal click</key>
@@ -64,8 +76,8 @@
 	<string>Ein Finger hat sich mehr als %@ des Trackpads bewegt, zu weit für ein Tippen mit einem oder zwei Fingern.</string>
 	<key>A finger only came near the trackpad and never pressed on it.</key>
 	<string>Ein Finger kam dem Trackpad nur nahe und lag nie darauf auf.</string>
-	<key>A gesture that follows the fingers needs exactly one action: Adjust level.</key>
-	<string>Eine Geste, die den Fingern folgt, braucht genau eine Aktion: Stufe ändern.</string>
+	<key>A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows.</key>
+	<string>Eine Geste, die den Fingern folgt, braucht genau eine Aktion: „Stufe ändern“ oder „Fenster wechseln“.</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Ein ruhender Finger wurde vor dem tippenden Finger angehoben.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -86,8 +98,8 @@
 	<string>Helligkeit ändern</string>
 	<key>Adjust level</key>
 	<string>Stufe ändern</string>
-	<key>Adjust level works only with a gesture that follows the fingers.</key>
-	<string>„Stufe ändern“ funktioniert nur mit einer Geste, die den Fingern folgt.</string>
+	<key>Adjust level and Switch windows work only with a gesture that follows the fingers.</key>
+	<string>„Stufe ändern“ und „Fenster wechseln“ funktionieren nur mit einer Geste, die den Fingern folgt.</string>
 	<key>Adjust volume</key>
 	<string>Lautstärke ändern</string>
 	<key>Adjust volume with a 3-finger turn</key>
@@ -150,6 +162,8 @@
 	<string>Dexterity ist pausiert: Berührungen werden angezeigt und erkannt, aber keine Regel wird ausgeführt.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
 	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um die Helligkeitstasten zu drücken.</string>
+	<key>Dexterity needs the Accessibility permission to switch windows.</key>
+	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um Fenster zu wechseln.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Finger ruhten.</string>
 	<key>Edge slide</key>
@@ -188,6 +202,8 @@
 	<string>Setze beide Finger direkt an diesem Rand auf und streiche dann ins Trackpad hinein.</string>
 	<key>Left half</key>
 	<string>Linke Hälfte</string>
+	<key>Lifting the fingers picks the window</key>
+	<string>Beim Abheben der Finger wird das Fenster gewählt</string>
 	<key>Lock screen</key>
 	<string>Bildschirm sperren</string>
 	<key>Look up</key>
@@ -238,6 +254,8 @@
 	<string>Kein verbundenes Trackpad hat Force Touch, deshalb kann diese Regel erst ausgeführt werden, wenn eines verbunden ist.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Kein Trackpad und keine Magic Mouse verbunden.</string>
+	<key>No windows to switch to</key>
+	<string>Keine Fenster zum Wechseln</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Nichts erkannt: Der Finger hat nicht getippt.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -290,6 +308,8 @@
 	<string>Lege die Finger auf das Trackpad und klicke mit der Maus. Ist es ein normaler Klick, ohne dass die Regel ausgeführt wird?</string>
 	<key>Rest your palm and fingers on the trackpad for a few seconds, then lift them.</key>
 	<string>Lege Handfläche und Finger ein paar Sekunden auf das Trackpad und hebe sie dann ab.</string>
+	<key>Resting on a window picks it</key>
+	<string>Kurzes Verharren auf einem Fenster wählt es</string>
 	<key>Right half</key>
 	<string>Rechte Hälfte</string>
 	<key>Rotate</key>
@@ -348,6 +368,10 @@
 	<string>Streiche zu dieser Ecke des Trackpads.</string>
 	<key>Swipes</key>
 	<string>Streichen</string>
+	<key>Switch windows</key>
+	<string>Fenster wechseln</string>
+	<key>Switch windows with a 5-finger slide left and right</key>
+	<string>Fenster wechseln durch Schieben mit 5 Fingern nach links und rechts</string>
 	<key>System</key>
 	<string>System</string>
 	<key>System command</key>
@@ -522,6 +546,8 @@
 	<string>Solange „%@“ in macOS aktiviert ist, hält Dexterity den normalen Klick nicht zurück: Der Klick findet statt, und diese Regel wird ausgeführt, wenn du loslässt.</string>
 	<key>Whole trackpad</key>
 	<string>Ganzes Trackpad</string>
+	<key>Window %1$lld of %2$lld: %3$@</key>
+	<string>Fenster %1$lld von %2$lld: %3$@</string>
 	<key>Window bottom half</key>
 	<string>Fenster in die untere Hälfte</string>
 	<key>Window bottom left quarter</key>
@@ -678,6 +704,8 @@
 	<string>oberer Bereich</string>
 	<key>url web website browser</key>
 	<string>url web webseite website browser</string>
+	<key>window windows switch switcher alt tab cycle list</key>
+	<string>fenster wechseln umschalten wechsler tab liste</string>
 	<key>windows move aside to show the desktop</key>
 	<string>Fenster werden beiseitegeschoben und der Schreibtisch wird angezeigt</string>
 	<key>zoom in spread</key>

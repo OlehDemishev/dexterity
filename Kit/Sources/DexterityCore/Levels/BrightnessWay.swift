@@ -105,17 +105,22 @@ public struct KeyStepper: Hashable, Sendable {
     /// Presses for the full range (`EdgeSlideSettings`' travel, 60 mm).
     public static let pressesPerRange = 16
 
+    /// Steps for the full range: `pressesPerRange` for the brightness keys, fewer for the windows of a list (#88).
+    public let stepsPerRange: Int
+
     /// Where the last press was counted, in steps from the start.
     public private(set) var counted = 0
 
-    public init() {}
+    public init(stepsPerRange: Int = KeyStepper.pressesPerRange) {
+        self.stepsPerRange = stepsPerRange
+    }
 
     /// The presses for the finger at `progress` (travel since the start; 1 = the full range): positive
     /// raises, negative lowers, 0 nothing.
     public mutating func move(to progress: Double) -> Int {
         guard progress.isFinite else { return 0 }
         // A hair of slack, so a position exactly on a step is not lost to rounding.
-        let steps = progress * Double(Self.pressesPerRange) - Double(counted)
+        let steps = progress * Double(stepsPerRange) - Double(counted)
         // A finger never travels this far; a broken value must not overflow.
         guard abs(steps) < 10_000 else { return 0 }
         let whole = Int((steps + (steps > 0 ? 1e-9 : -1e-9)).rounded(.towardZero))

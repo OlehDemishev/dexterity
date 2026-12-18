@@ -670,10 +670,12 @@ final class TrackpadModule: TouchSourceModule {
     private func handleWatched(_ frame: TouchFrame, watcher: (diagnostics: TouchDiagnostics, feed: TouchObserving)) {
         let context = self.context
         var real = TouchDiagnostics.Real()
+        var switchesWindows = false
         let events = sessions.processEvents(frame, shouldBegin: { trigger in
             let fired = context?.beginContinuousExplained(trigger, device: frame.device)
                 ?? Fired(accepted: false, outcome: .unexplained)
             if fired.accepted {
+                switchesWindows = fired.switchesWindows
                 real.fired = (trigger, fired.outcome)
             } else {
                 real.refused = (trigger, fired.outcome)
@@ -695,7 +697,7 @@ final class TrackpadModule: TouchSourceModule {
                 real.waiting = true
                 handle(event, device: frame.device)
             case .began(let trigger):
-                real.slide = SlideReadout(trigger: trigger, progress: 0)
+                real.slide = SlideReadout(trigger: trigger, progress: 0, switchesWindows: switchesWindows)
                 handle(event, device: frame.device)
             case .changed(let trigger, let progress):
                 real.slide = SlideReadout(trigger: trigger, progress: progress)
@@ -734,8 +736,8 @@ final class TrackpadModule: TouchSourceModule {
             break  // `beginContinuous` already took it
         case .changed(_, let progress):
             context?.continuousChanged(device: device, progress: progress)
-        case .ended:
-            context?.continuousEnded(device: device)
+        case .ended(_, let reason):
+            context?.continuousEnded(device: device, reason: reason)
         }
     }
 }

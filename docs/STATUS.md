@@ -5,10 +5,10 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #86: step 2 of ADR-0044, volume and brightness on a turn with 2-5 fingers (PR #87): tried by Oleh, being merged; next: switching windows
+- #88: step 3 of ADR-0044, switching windows with a slide or a turn (branch `feat/switch-windows`): tried by Oleh, being merged; next: macOS's app switcher
 
 **Next:**
-- #60 the further steps of ADR-0044 (switching windows and apps, spreads), then the rest of `docs/plan/step-2.md`
+- #60 the further steps of ADR-0044 (macOS's app switcher, spreads), then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
@@ -18,6 +18,20 @@
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — A slide or a turn switches windows (#88, branch `feat/switch-windows`)
+
+Done: step 3 of ADR-0044. While the fingers slide or turn, a panel shows the open windows of this Space and the selection follows, eight
+steps per full range; lifting the fingers brings the selected window to the front. A rule can ask for a short rest before the lift instead.
+Every other end (another finger, Escape, Pause, sleep, a reload, Quit, the watchdog) closes the panel and changes nothing. The window that
+was listed is raised, never another one of the app; titles come from Accessibility, are never kept or logged, and Screen Recording is
+not needed. A ready-made rule, off: switch windows with a 5-finger slide left and right. Also two small fixes to the slide of #84: the
+visualizer's sentences for one finger, and no warning about slides and turns that are never armed.
+Checked: check.sh; two rounds of Gemini's review and own review (14 and 7 points, fixed); finding windows by place and size compared,
+read-only, with the real windows on the Mac mini: the right one each time, with a minimized Safari window 1 pt beside the visible one.
+Oleh tried the 5-finger slide on the Mac mini: works.
+Left: the turn, the edge slide, the rest before the lift and 3 and 4 fingers not tried by hand; German texts in the panel not looked at. Escape works only while the keyboard
+module runs. macOS's own app switcher is the next step.
 
 ## 2026-12-18 — Volume and brightness follow a turn with 2-5 fingers (#86, branch `feat/turn`)
 

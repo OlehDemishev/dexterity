@@ -249,6 +249,8 @@ final class EngineHarness {
         /// Edge slides (#65): never the real levels or pointer.
         levels: SystemLevelAccess = NoSystemLevels(),
         pointer: PointerHolding = NoPointerHold(),
+        /// Window switching (#88): never this Mac's real windows.
+        windowList: WindowListing = NoWindowList(),
         sliderTiming: Slider.Timing = Slider.Timing(),
         monotonicNow: (() -> TimeInterval)? = nil
     ) {
@@ -275,6 +277,7 @@ final class EngineHarness {
             ruleApprovals: ruleApprovals,
             levels: levels,
             pointer: pointer,
+            windows: windowList,
             sliderTiming: sliderTiming,
             monotonicNow: monotonicNow ?? { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)

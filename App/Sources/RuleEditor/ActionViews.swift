@@ -27,7 +27,7 @@ struct ActionListEditor: View {
 
         Button("Add Action…") { showPicker = true }
             .popover(isPresented: $showPicker, arrowEdge: .bottom) {
-                ActionPicker { kind in
+                ActionPicker(trigger: draft.trigger) { kind in
                     draft.addAction(kind)
                     showPicker = false
                 }
@@ -161,6 +161,17 @@ private struct ActionParameterInline: View {
             .labelsHidden()
             .fixedSize()
 
+        case .windowPick:
+            // How it ends, in plain words (ADR-0044).
+            Picker("How it ends", selection: Binding(
+                get: { action.windowPick ?? .lift },
+                set: { action = action.withWindowPick($0) }
+            )) {
+                ForEach(WindowSwitchPick.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
+
         case .url, .text, .shellCommand, .appleScript, .none:
             EmptyView()
         }
@@ -211,12 +222,14 @@ private struct ActionParameterBlock: View {
 
 /// The searchable action list. Return picks the first match.
 private struct ActionPicker: View {
+    /// The rule's trigger: Adjust level and Switch windows are offered only under one that follows the fingers.
+    let trigger: Trigger?
     let pick: (ActionKind) -> Void
 
     @State private var query = ""
 
     var body: some View {
-        let results = ActionCatalog.search(query)
+        let results = ActionCatalog.search(query, trigger: trigger)
         VStack(alignment: .leading, spacing: 8) {
             TextField("Search actions", text: $query)
                 .textFieldStyle(.roundedBorder)

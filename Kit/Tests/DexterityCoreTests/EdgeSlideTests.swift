@@ -406,11 +406,12 @@ final class EdgeRuleTests: XCTestCase {
 
     func testDefaultRulesAreOffAndArmNothing() {
         let defaults = RuleFile.defaultRules.rules.filter { $0.trigger.isContinuous }
-        // The two edge sliders, and the volume on a 3-finger turn (#86, ADR-0044).
+        // The two edge sliders, the volume on a 3-finger turn (#86) and the windows on a 5-finger slide (#88, ADR-0044).
         XCTAssertEqual(defaults.map(\.trigger), [.trackpadEdgeSlide(edge: .left), .trackpadEdgeSlide(edge: .right),
-                                                  .trackpadTurn(fingers: 3)])
+                                                  .trackpadTurn(fingers: 3), .trackpadSlide(fingers: 5, axis: .horizontal)])
         XCTAssertEqual(defaults.map(\.actions), [[.adjustLevel(level: .brightness)], [.adjustLevel(level: .volume)],
-                                                  [.adjustLevel(level: .volume)]])
+                                                  [.adjustLevel(level: .volume)],
+                                                  [.switchWindows(style: .windows, pick: .lift)]])
         XCTAssertTrue(defaults.allSatisfy { !$0.enabled })
         let armed = RuleIndex(rules: RuleFile.defaultRules.rules, excludedApps: []).activeTriggers
         XCTAssertFalse(armed.contains { $0.isContinuous })

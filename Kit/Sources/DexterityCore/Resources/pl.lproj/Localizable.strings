@@ -18,10 +18,18 @@
 	<string>%1$@: %2$@. Przeniesiono do backups/%3$@.</string>
 	<key>%1$@: %2$lld %% of the full range so far.</key>
 	<string>%1$@: dotąd %2$lld %% pełnego zakresu.</string>
+	<key>%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.</key>
+	<string>%1$@: anulowano (dotknął kolejny palec lub gest zatrzymano), żadne okno nie zostało przełączone, przy %2$lld %% pełnego zakresu.</string>
+	<key>%1$@: ended when the finger lifted, at %2$lld %% of the full range.</key>
+	<string>%1$@: zakończono po uniesieniu palca, przy %2$lld %% pełnego zakresu.</string>
 	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
 	<string>%1$@: zakończono po uniesieniu palców, przy %2$lld %% pełnego zakresu.</string>
 	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
 	<string>%1$@: przerwano (dotknął kolejny palec lub gest zatrzymano), przy %2$lld %% pełnego zakresu.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the finger to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@: uniesiono palec, więc przełączono na wybrane okno (chyba że reguła czeka najpierw, aż palec się zatrzyma), przy %2$lld %% pełnego zakresu.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@: uniesiono palce, więc przełączono na wybrane okno (chyba że reguła czeka najpierw, aż palce się zatrzymają), przy %2$lld %% pełnego zakresu.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: rozpoznano, ale reguła „%2$@” jest wyłączona.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -32,6 +40,10 @@
 	<string>%1$@: zadziałała reguła „%2$@” zamiast zwykłego kliknięcia.</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: zadziałała reguła „%2$@”.</string>
+	<key>%1$@: the selection of the window list follows the finger, %2$lld %% of the full range so far.</key>
+	<string>%1$@: zaznaczenie na liście okien podąża za palcem, dotąd %2$lld %% pełnego zakresu.</string>
+	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
+	<string>%1$@: zaznaczenie na liście okien podąża za palcami, dotąd %2$lld %% pełnego zakresu.</string>
 	<key>%@ copy</key>
 	<string>%@ kopia</string>
 	<key>%@ instead of the normal click</key>
@@ -64,8 +76,8 @@
 	<string>Palec przesunął się o ponad %@ gładzika, za daleko jak na stuknięcie jednym lub dwoma palcami.</string>
 	<key>A finger only came near the trackpad and never pressed on it.</key>
 	<string>Palec tylko zbliżył się do gładzika i nigdy go nie dotknął.</string>
-	<key>A gesture that follows the fingers needs exactly one action: Adjust level.</key>
-	<string>Gest podążający za palcami wymaga dokładnie jednej czynności: Zmień poziom.</string>
+	<key>A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows.</key>
+	<string>Gest podążający za palcami wymaga dokładnie jednej akcji: „Zmień poziom” lub „Przełącz okno”.</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Nieruchomy palec uniósł się przed palcem, który stukał.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -86,8 +98,8 @@
 	<string>Zmień jasność</string>
 	<key>Adjust level</key>
 	<string>Zmień poziom</string>
-	<key>Adjust level works only with a gesture that follows the fingers.</key>
-	<string>„Zmień poziom” działa tylko z gestem podążającym za palcami.</string>
+	<key>Adjust level and Switch windows work only with a gesture that follows the fingers.</key>
+	<string>„Zmień poziom” i „Przełącz okno” działają tylko z gestem podążającym za palcami.</string>
 	<key>Adjust volume</key>
 	<string>Zmień głośność</string>
 	<key>Adjust volume with a 3-finger turn</key>
@@ -150,6 +162,8 @@
 	<string>Dexterity jest wstrzymany: dotknięcia są pokazywane i rozpoznawane, ale żadna reguła nie działa.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
 	<string>Dexterity potrzebuje uprawnienia Dostępność, aby naciskać klawisze jasności.</string>
+	<key>Dexterity needs the Accessibility permission to switch windows.</key>
+	<string>Dexterity potrzebuje uprawnienia Dostępność, aby przełączać okna.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity zostało wstrzymane albo Mac przeszedł w stan uśpienia, gdy palce spoczywały.</string>
 	<key>Edge slide</key>
@@ -188,6 +202,8 @@
 	<string>Postaw oba palce tuż przy tej krawędzi, a potem przesuń do środka gładzika.</string>
 	<key>Left half</key>
 	<string>Lewa połowa</string>
+	<key>Lifting the fingers picks the window</key>
+	<string>Uniesienie palców wybiera okno</string>
 	<key>Lock screen</key>
 	<string>Zablokuj ekran</string>
 	<key>Look up</key>
@@ -238,6 +254,8 @@
 	<string>Żaden podłączony gładzik nie ma Force Touch, więc ta reguła nie zadziała, dopóki taki nie zostanie podłączony.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Nie podłączono gładzika ani Magic Mouse.</string>
+	<key>No windows to switch to</key>
+	<string>Brak okien do przełączenia</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Nic nie rozpoznano: palec nie wykonał stuknięcia.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -290,6 +308,8 @@
 	<string>Połóż palce na gładziku i kliknij myszą. Czy to zwykłe kliknięcie, bez uruchomienia reguły?</string>
 	<key>Rest your palm and fingers on the trackpad for a few seconds, then lift them.</key>
 	<string>Połóż dłoń i palce na gładziku na kilka sekund, a potem je unieś.</string>
+	<key>Resting on a window picks it</key>
+	<string>Chwilowe zatrzymanie na oknie wybiera je</string>
 	<key>Right half</key>
 	<string>Prawa połowa</string>
 	<key>Rotate</key>
@@ -348,6 +368,10 @@
 	<string>Przesuń w stronę tego rogu gładzika.</string>
 	<key>Swipes</key>
 	<string>Przesunięcia</string>
+	<key>Switch windows</key>
+	<string>Przełącz okno</string>
+	<key>Switch windows with a 5-finger slide left and right</key>
+	<string>Przełącz okno przesuwaniem 5 palców w lewo i w prawo</string>
 	<key>System</key>
 	<string>System</string>
 	<key>System command</key>
@@ -522,6 +546,8 @@
 	<string>Dopóki „%@” jest włączone w macOS, Dexterity nie wstrzymuje zwykłego kliknięcia: kliknięcie następuje, a ta reguła zadziała po puszczeniu.</string>
 	<key>Whole trackpad</key>
 	<string>Cały gładzik</string>
+	<key>Window %1$lld of %2$lld: %3$@</key>
+	<string>Okno %1$lld z %2$lld: %3$@</string>
 	<key>Window bottom half</key>
 	<string>Okno na dolną połowę</string>
 	<key>Window bottom left quarter</key>
@@ -678,6 +704,8 @@
 	<string>górna część</string>
 	<key>url web website browser</key>
 	<string>url www strona przeglądarka</string>
+	<key>window windows switch switcher alt tab cycle list</key>
+	<string>okno okna przełącz przełącznik tab lista</string>
 	<key>windows move aside to show the desktop</key>
 	<string>okna rozsuną się, pokazując biurko</string>
 	<key>zoom in spread</key>

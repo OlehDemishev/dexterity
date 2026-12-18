@@ -36,7 +36,7 @@ public enum SystemLevel: String, Codable, CaseIterable, Sendable {
 }
 
 /// What a rule does. Actions without parameters are written as {"quitFrontApp": {}} in JSON.
-public enum Action: Codable, Hashable, Sendable {
+public enum Action: Hashable, Sendable {
     case quitFrontApp
     case forceQuitFrontApp
     case hideFrontApp
@@ -56,12 +56,16 @@ public enum Action: Codable, Hashable, Sendable {
     case adjustLevel(level: SystemLevel)
     /// A click of the middle mouse button where the pointer is (#56, ADR-0040): down and up, at once.
     case middleClick
+    /// Follows a continuous gesture through the open windows (#88, ADR-0044): a panel shows them while the fingers
+    /// go on, and how it ends picks one. Only under a continuous trigger, alone. `{"switchWindows":{"style":"windows",
+    /// "pick":"lift"}}`; a missing key means its default, an unknown value makes the rule unreadable.
+    case switchWindows(style: WindowSwitchStyle, pick: WindowSwitchPick)
 
     /// The action as the rule list and the rule sentence show it, in the app's language (#41).
     public var title: String {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .runShell, .runAppleScript, .middleClick:
+             .runShell, .runAppleScript, .middleClick, .switchWindows:
             return kind.title
         case .sendShortcut(let combo):
             return Loc.format("Press %@", combo.title, comment: "Action title: press these keys, e.g. “Press ⌘C”. %@ is the key combo in symbols.")
@@ -85,8 +89,10 @@ public enum Action: Codable, Hashable, Sendable {
 
     /// Follows a continuous gesture instead of running once (ADR-0036).
     public var isContinuous: Bool {
-        if case .adjustLevel = self { return true }
-        return false
+        switch self {
+        case .adjustLevel, .switchWindows: return true
+        default: return false
+        }
     }
 
     /// Actions that run arbitrary code. They raise the risk of any command that contains them (ADR-0016).
@@ -98,7 +104,7 @@ public enum Action: Codable, Hashable, Sendable {
         case .runShell, .runAppleScript: return true
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick:
+             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows:
             return false
         }
     }
@@ -113,5 +119,103 @@ public enum Action: Codable, Hashable, Sendable {
         if text.isEmpty { return true }
         guard let scheme = URL(string: text)?.scheme?.lowercased() else { return false }
         return pageSchemes.contains(scheme)
+    }
+}
+
+// MARK: - Reading and writing
+
+extension Action: Codable {
+    /// One key per kind of action, its parameters in a nested object ({"delay":{"seconds":0.5}}), as Swift writes an
+    /// enum with associated values. Written by hand since #88, because `switchWindows` reads a missing key as its
+    /// default; every older action reads and writes exactly as it did (`ActionCodingTests` pins them).
+    private enum Kind: String, CodingKey {
+        case quitFrontApp, forceQuitFrontApp, hideFrontApp, closeFrontWindow, minimizeFrontWindow, sendShortcut
+        case openApp, openURL, runShell, runAppleScript, snapWindow, system, showHUD, delay, adjustLevel, middleClick
+        case switchWindows
+    }
+
+    private enum Parameters: String, CodingKey {
+        case combo, bundleID, url, command, source, position, text, seconds, level, style, pick
+    }
+
+    public init(from decoder: Decoder) throws {
+        let outer = try decoder.container(keyedBy: Kind.self)
+        guard outer.allKeys.count == 1, let kind = outer.allKeys.first else {
+            throw DecodingError.typeMismatch(Action.self, DecodingError.Context(
+                codingPath: decoder.codingPath, debugDescription: "Expected exactly one action key"))
+        }
+        let inner = try outer.nestedContainer(keyedBy: Parameters.self, forKey: kind)
+        switch kind {
+        case .quitFrontApp: self = .quitFrontApp
+        case .forceQuitFrontApp: self = .forceQuitFrontApp
+        case .hideFrontApp: self = .hideFrontApp
+        case .closeFrontWindow: self = .closeFrontWindow
+        case .minimizeFrontWindow: self = .minimizeFrontWindow
+        case .middleClick: self = .middleClick
+        case .sendShortcut: self = .sendShortcut(combo: try inner.decode(KeyCombo.self, forKey: .combo))
+        case .openApp: self = .openApp(bundleID: try inner.decode(String.self, forKey: .bundleID))
+        case .openURL: self = .openURL(url: try inner.decode(String.self, forKey: .url))
+        case .runShell: self = .runShell(command: try inner.decode(String.self, forKey: .command))
+        case .runAppleScript: self = .runAppleScript(source: try inner.decode(String.self, forKey: .source))
+        case .snapWindow: self = .snapWindow(position: try inner.decode(SnapPosition.self, forKey: .position))
+        case .system: self = .system(command: try inner.decode(SystemCommand.self, forKey: .command))
+        case .showHUD: self = .showHUD(text: try inner.decode(String.self, forKey: .text))
+        case .delay: self = .delay(seconds: try inner.decode(Double.self, forKey: .seconds))
+        case .adjustLevel: self = .adjustLevel(level: try inner.decode(SystemLevel.self, forKey: .level))
+        case .switchWindows:
+            self = .switchWindows(
+                // A missing key is the default; an explicit null is a value nobody knows, so the rule is unreadable.
+                style: inner.contains(.style) ? try inner.decode(WindowSwitchStyle.self, forKey: .style) : .windows,
+                pick: inner.contains(.pick) ? try inner.decode(WindowSwitchPick.self, forKey: .pick) : .lift)
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var outer = encoder.container(keyedBy: Kind.self)
+        func parameters(_ kind: Kind) -> KeyedEncodingContainer<Parameters> {
+            outer.nestedContainer(keyedBy: Parameters.self, forKey: kind)
+        }
+        switch self {
+        case .quitFrontApp: _ = parameters(.quitFrontApp)
+        case .forceQuitFrontApp: _ = parameters(.forceQuitFrontApp)
+        case .hideFrontApp: _ = parameters(.hideFrontApp)
+        case .closeFrontWindow: _ = parameters(.closeFrontWindow)
+        case .minimizeFrontWindow: _ = parameters(.minimizeFrontWindow)
+        case .middleClick: _ = parameters(.middleClick)
+        case .sendShortcut(let combo):
+            var c = parameters(.sendShortcut)
+            try c.encode(combo, forKey: .combo)
+        case .openApp(let bundleID):
+            var c = parameters(.openApp)
+            try c.encode(bundleID, forKey: .bundleID)
+        case .openURL(let url):
+            var c = parameters(.openURL)
+            try c.encode(url, forKey: .url)
+        case .runShell(let command):
+            var c = parameters(.runShell)
+            try c.encode(command, forKey: .command)
+        case .runAppleScript(let source):
+            var c = parameters(.runAppleScript)
+            try c.encode(source, forKey: .source)
+        case .snapWindow(let position):
+            var c = parameters(.snapWindow)
+            try c.encode(position, forKey: .position)
+        case .system(let command):
+            var c = parameters(.system)
+            try c.encode(command, forKey: .command)
+        case .showHUD(let text):
+            var c = parameters(.showHUD)
+            try c.encode(text, forKey: .text)
+        case .delay(let seconds):
+            var c = parameters(.delay)
+            try c.encode(seconds, forKey: .seconds)
+        case .adjustLevel(let level):
+            var c = parameters(.adjustLevel)
+            try c.encode(level, forKey: .level)
+        case .switchWindows(let style, let pick):
+            var c = parameters(.switchWindows)
+            try c.encode(style, forKey: .style)
+            try c.encode(pick, forKey: .pick)
+        }
     }
 }

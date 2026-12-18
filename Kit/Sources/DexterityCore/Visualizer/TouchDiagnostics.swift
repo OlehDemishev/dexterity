@@ -233,6 +233,9 @@ public final class TouchDiagnostics {
         if var slide = real.slide {
             // The end carries no progress of its own: the slide ended where its last frame left it.
             if slide.ended != nil, let before = session.slide { slide.progress = before.progress }
+            // Said once, when it began.
+            // Not from a slide that has ended: a level slide later in the same touch is not a window switch.
+            if let before = session.slide, before.ended == nil, before.switchesWindows { slide.switchesWindows = true }
             session.slide = slide
         }
         // The tap of a touch before, that waited for a second one, fired after all: its verdict, in its place.
@@ -533,23 +536,52 @@ public struct SlideReadout: Hashable, Sendable {
     public var trigger: Trigger
     public var progress: Double
     public var ended: GestureEndReason?
+    /// The slide switches windows instead of changing a level (#88). Whether, never which windows: titles are private
+    /// and are not in anything the visualizer shows or keeps.
+    public var switchesWindows: Bool
 
-    public init(trigger: Trigger, progress: Double, ended: GestureEndReason? = nil) {
+    public init(trigger: Trigger, progress: Double, ended: GestureEndReason? = nil, switchesWindows: Bool = false) {
         self.trigger = trigger
         self.progress = progress
         self.ended = ended
+        self.switchesWindows = switchesWindows
+    }
+
+    /// The edge slide is made with one finger: its sentences say "finger", the others "fingers".
+    private var onOneFinger: Bool {
+        if case .trackpadEdgeSlide = trigger { return true }
+        return false
     }
 
     /// One sentence, in the app's language: the progress while it goes on, how it ended after.
     public var sentence: String {
         let percent = Int((progress * 100).rounded())
+        if switchesWindows { return windowsSentence(percent) }
         switch ended {
         case nil:
             return Loc.format("%1$@: %2$lld %% of the full range so far.", trigger.title, percent, comment: "Touch Visualizer: a slide with 3-5 fingers is under way. %1$@ is its name, e.g. “3-finger slide up and down”; %2$lld is how far the fingers have moved, in percent of the distance that changes a level from 0 to 100 %. Negative means the other way. Write the percent sign as %% as in the English text.")
+        case .lifted? where onOneFinger:
+            return Loc.format("%1$@: ended when the finger lifted, at %2$lld %% of the full range.", trigger.title, percent, comment: "Touch Visualizer: an edge slide (one finger) ended in the normal way, when the finger lifted. %1$@ is its name; %2$lld is how far the finger had moved, in percent of the distance that changes a level from 0 to 100 %. Write the percent sign as %% as in the English text.")
         case .lifted?:
             return Loc.format("%1$@: ended when the fingers lifted, at %2$lld %% of the full range.", trigger.title, percent, comment: "Touch Visualizer: a slide with 3-5 fingers ended in the normal way, when a finger lifted. %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the distance that changes a level from 0 to 100 %. Write the percent sign as %% as in the English text.")
         case .interrupted?:
             return Loc.format("%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.", trigger.title, percent, comment: "Touch Visualizer: a slide with 3-5 fingers was stopped before the fingers lifted: another finger landed, or Dexterity ended it (pause, the rules changed, sleep). %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the distance that changes a level from 0 to 100 %. Write the percent sign as %% as in the English text.")
+        }
+    }
+
+    /// The same, for a slide that switches windows (#88): what became of the selection. It never names a window.
+    private func windowsSentence(_ percent: Int) -> String {
+        switch ended {
+        case nil where onOneFinger:
+            return Loc.format("%1$@: the selection of the window list follows the finger, %2$lld %% of the full range so far.", trigger.title, percent, comment: "Touch Visualizer: an edge slide (one finger) that switches windows is under way: a list of the open windows is on screen and the selection moves with the finger. %1$@ is its name; %2$lld is how far the finger has moved, in percent of the distance of the whole range (eight windows). Negative means the other way. Write the percent sign as %% as in the English text.")
+        case nil:
+            return Loc.format("%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.", trigger.title, percent, comment: "Touch Visualizer: a slide that switches windows is under way: a list of the open windows is on screen and the selection moves with the fingers. %1$@ is its name, e.g. “5-finger slide left and right”; %2$lld is how far the fingers have moved, in percent of the distance of the whole range (eight windows). Negative means the other way. Write the percent sign as %% as in the English text.")
+        case .lifted? where onOneFinger:
+            return Loc.format("%1$@: lifted, so the selected window was switched to (unless the rule waits for the finger to rest first), at %2$lld %% of the full range.", trigger.title, percent, comment: "Touch Visualizer: an edge slide (one finger) that switches windows ended in the normal way, when the finger lifted: the window selected at that moment comes to the front, if it is not the front one already. A rule can ask that the finger rests on a window first; then lifting while still moving cancels. %1$@ is its name; %2$lld is how far the finger had moved, in percent of the whole range. Write the percent sign as %% as in the English text.")
+        case .lifted?:
+            return Loc.format("%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.", trigger.title, percent, comment: "Touch Visualizer: a slide that switches windows ended in the normal way, when a finger lifted: the window selected at that moment comes to the front, if it is not the front one already. A rule can ask that the fingers rest on a window first; then lifting while still moving cancels. %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the whole range. Write the percent sign as %% as in the English text.")
+        case .interrupted?:
+            return Loc.format("%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.", trigger.title, percent, comment: "Touch Visualizer: a slide that switches windows was stopped before the fingers lifted: another finger landed, or Dexterity ended it (pause, the rules changed, sleep). Nothing is switched. %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the whole range. Write the percent sign as %% as in the English text.")
         }
     }
 }

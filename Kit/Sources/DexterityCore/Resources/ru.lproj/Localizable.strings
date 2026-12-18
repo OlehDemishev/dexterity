@@ -18,10 +18,18 @@
 	<string>%1$@: %2$@. Файл перемещен в backups/%3$@.</string>
 	<key>%1$@: %2$lld %% of the full range so far.</key>
 	<string>%1$@: пока %2$lld %% полного диапазона.</string>
+	<key>%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.</key>
+	<string>%1$@: отменено (коснулся ещё один палец или жест остановлен), ни одно окно не переключено, на %2$lld %% полного диапазона.</string>
+	<key>%1$@: ended when the finger lifted, at %2$lld %% of the full range.</key>
+	<string>%1$@: завершено, когда палец подняли, на %2$lld %% полного диапазона.</string>
 	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
 	<string>%1$@: завершено, когда пальцы подняли, на %2$lld %% полного диапазона.</string>
 	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
 	<string>%1$@: прервано (коснулся ещё один палец или жест остановлен), на %2$lld %% полного диапазона.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the finger to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@: палец подняли, поэтому переключились на выбранное окно (если правило не ждёт сначала, чтобы палец остановился), на %2$lld %% полного диапазона.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@: пальцы подняли, поэтому переключились на выбранное окно (если правило не ждёт сначала, чтобы пальцы остановились), на %2$lld %% полного диапазона.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: распознано, но правило «%2$@» выключено.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -32,6 +40,10 @@
 	<string>%1$@: вместо обычного нажатия сработало правило «%2$@».</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: сработало правило «%2$@».</string>
+	<key>%1$@: the selection of the window list follows the finger, %2$lld %% of the full range so far.</key>
+	<string>%1$@: выбор в списке окон следует за пальцем, пока %2$lld %% полного диапазона.</string>
+	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
+	<string>%1$@: выбор в списке окон следует за пальцами, пока %2$lld %% полного диапазона.</string>
 	<key>%@ copy</key>
 	<string>%@ копия</string>
 	<key>%@ instead of the normal click</key>
@@ -64,8 +76,8 @@
 	<string>Палец сместился более чем на %@ трекпада — слишком далеко для касания одним или двумя пальцами.</string>
 	<key>A finger only came near the trackpad and never pressed on it.</key>
 	<string>Палец только приблизился к трекпаду и так его и не коснулся.</string>
-	<key>A gesture that follows the fingers needs exactly one action: Adjust level.</key>
-	<string>Жесту, который следует за пальцами, нужно ровно одно действие: «Изменить уровень».</string>
+	<key>A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows.</key>
+	<string>Жест, который следует за пальцами, требует ровно одного действия: «Изменить уровень» или «Переключить окно».</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Неподвижный палец поднялся раньше, чем касавшийся.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -86,8 +98,8 @@
 	<string>Изменить яркость</string>
 	<key>Adjust level</key>
 	<string>Изменить уровень</string>
-	<key>Adjust level works only with a gesture that follows the fingers.</key>
-	<string>«Изменить уровень» работает только с жестом, который следует за пальцами.</string>
+	<key>Adjust level and Switch windows work only with a gesture that follows the fingers.</key>
+	<string>«Изменить уровень» и «Переключить окно» работают только с жестом, который следует за пальцами.</string>
 	<key>Adjust volume</key>
 	<string>Изменить громкость</string>
 	<key>Adjust volume with a 3-finger turn</key>
@@ -150,6 +162,8 @@
 	<string>Dexterity на паузе: касания показываются и распознаются, но ни одно правило не срабатывает.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
 	<string>Dexterity нужно разрешение «Универсальный доступ», чтобы нажимать клавиши яркости.</string>
+	<key>Dexterity needs the Accessibility permission to switch windows.</key>
+	<string>Dexterity нужно разрешение «Универсальный доступ», чтобы переключать окна.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity был приостановлен или Mac перешёл в режим сна, пока пальцы лежали.</string>
 	<key>Edge slide</key>
@@ -188,6 +202,8 @@
 	<string>Поставьте оба пальца прямо у этого края, затем проведите внутрь трекпада.</string>
 	<key>Left half</key>
 	<string>Левая половина</string>
+	<key>Lifting the fingers picks the window</key>
+	<string>Поднятие пальцев выбирает окно</string>
 	<key>Lock screen</key>
 	<string>Заблокировать экран</string>
 	<key>Look up</key>
@@ -238,6 +254,8 @@
 	<string>Ни у одного подключённого трекпада нет Force Touch, поэтому правило не сработает, пока такой не будет подключён.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Не подключены ни трекпад, ни Magic Mouse.</string>
+	<key>No windows to switch to</key>
+	<string>Нет окон для переключения</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Ничего не распознано: палец не выполнил касание.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -290,6 +308,8 @@
 	<string>Положите пальцы на трекпад и нажмите кнопку мыши. Это обычное нажатие, и правило не срабатывает?</string>
 	<key>Rest your palm and fingers on the trackpad for a few seconds, then lift them.</key>
 	<string>Положите ладонь и пальцы на трекпад на несколько секунд, затем поднимите их.</string>
+	<key>Resting on a window picks it</key>
+	<string>Короткая остановка на окне выбирает его</string>
 	<key>Right half</key>
 	<string>Правая половина</string>
 	<key>Rotate</key>
@@ -348,6 +368,10 @@
 	<string>Проведите к этому углу трекпада.</string>
 	<key>Swipes</key>
 	<string>Смахивания</string>
+	<key>Switch windows</key>
+	<string>Переключить окно</string>
+	<key>Switch windows with a 5-finger slide left and right</key>
+	<string>Переключить окно скольжением 5 пальцев влево и вправо</string>
 	<key>System</key>
 	<string>Система</string>
 	<key>System command</key>
@@ -522,6 +546,8 @@
 	<string>Пока в macOS включено «%@», Dexterity не задерживает обычное нажатие: нажатие происходит, а это правило сработает, когда вы отпустите трекпад.</string>
 	<key>Whole trackpad</key>
 	<string>Весь трекпад</string>
+	<key>Window %1$lld of %2$lld: %3$@</key>
+	<string>Окно %1$lld из %2$lld: %3$@</string>
 	<key>Window bottom half</key>
 	<string>Окно в нижнюю половину</string>
 	<key>Window bottom left quarter</key>
@@ -678,6 +704,8 @@
 	<string>верхняя часть</string>
 	<key>url web website browser</key>
 	<string>url веб сайт браузер</string>
+	<key>window windows switch switcher alt tab cycle list</key>
+	<string>окно окна переключить переключатель таб список</string>
 	<key>windows move aside to show the desktop</key>
 	<string>окна раздвинутся и покажут Рабочий стол</string>
 	<key>zoom in spread</key>

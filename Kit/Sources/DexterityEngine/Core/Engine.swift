@@ -18,6 +18,9 @@ public final class Engine {
     public var onShowHUD: ((String) -> Void)?
     /// A slide changed a level, or found it cannot (#65): for the indicator. Main thread, newest only.
     public var onLevelIndicator: ((LevelIndicator) -> Void)?
+    /// The panel of a window switch (#88, ADR-0044): its newest state, `closed` after every end. Main thread,
+    /// coalesced. The windows' titles are in it: show them, never store or log them.
+    public var onWindowSwitch: ((WindowSwitchPanelState) -> Void)?
     /// A trigger recording ended: exactly once per accepted `startTriggerRecording`. Main thread.
     /// A recorded key combo is a key press (ADR-0015): it goes only here, never to status or logs.
     public var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
@@ -122,10 +125,13 @@ public final class Engine {
         self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
         self.approvalStore = dependencies.ruleApprovals
         self.slider = Slider(pointer: dependencies.pointer, levels: dependencies.levels,
+                                  windows: dependencies.windows,
+                                  isAccessibilityTrusted: dependencies.isAccessibilityTrusted,
                                   timing: dependencies.sliderTiming,
                                   now: dependencies.monotonicNow)
         touchFeed = TouchVisualizerFeed(now: dependencies.monotonicNow)
         slider.onIndicator = { [weak self] indicator in self?.onLevelIndicator?(indicator) }
+        slider.onWindowSwitch = { [weak self] state in self?.onWindowSwitch?(state) }
         touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
     }
 
@@ -209,6 +215,7 @@ public final class Engine {
         endGestureCheck()
         // Brightness keys a drain may still be pressing stop at the slide's end (ADR-0038): wait for that.
         slider.waitForLevels()
+        slider.waitForWindows()
         modules.filter(\.isRunning).forEach { $0.stop() }
         // A click tap kept for a swallowed press's up goes now: the input thread is about to end (#56).
         trackpad?.releaseMouseTap()
@@ -652,6 +659,11 @@ public final class Engine {
     /// `fire`, with what came of it (#54). `explain`: work out why no rule matched (the touch visualizer is
     /// open); otherwise that case is `.unexplained` and costs nothing more than before.
     private func fire(_ trigger: Trigger, reportUnmatched: Bool, explain: Bool) -> Fired {
+        // Escape while a window switch is open cancels it and goes no further (ADR-0044). Only whether the key is
+        // Escape is looked at, and only to cancel: no key is stored, logged or shown (ADR-0015).
+        if case .keyboardShortcut(let combo) = trigger, combo == Self.escape, slider.cancelWindowSwitchOnEscape() {
+            return Fired(accepted: true, outcome: .unexplained)
+        }
         if let recorded = recordIfRecording(trigger) { return Fired(accepted: recorded, outcome: .recordedAsTrigger) }
         if paused.value { return Fired(accepted: false, outcome: .paused) }
         // A hold fires when its timer runs out, not at something the user did (#57, ADR-0043): never while the Mac,
@@ -688,6 +700,9 @@ public final class Engine {
     /// Called by the trackpad module on the input thread when a continuous gesture would begin (ADR-0036).
     /// Every check happens here, once: trigger recording, pause, excluded apps and the app filter, the
     /// approval gate (in `runIfApproved`). Nothing is checked per frame.
+    /// The Escape key with no modifier.
+    private static let escape = KeyCombo(key: "escape", modifiers: [])
+
     private func beginContinuous(_ trigger: Trigger, device: Int?) -> Bool {
         beginContinuous(trigger, device: device, explain: false).accepted
     }
@@ -712,7 +727,9 @@ public final class Engine {
             self.status.lastEvent = "\(trigger.title) → \(rule.name)"
             self.publish()
         }
-        return Fired(accepted: true, outcome: .ran(rule: rule.name))
+        var switchesWindows = false
+        if case .windows? = rule.followedTarget { switchesWindows = true }
+        return Fired(accepted: true, outcome: .ran(rule: rule.name), switchesWindows: switchesWindows)
     }
 
     /// Called by the trackpad module on the input thread when a tap would wait for a second one (#55,
@@ -923,8 +940,13 @@ public final class Engine {
     private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?, slideOn: Int?? = .none) -> Bool {
         guard gate.value.allows(rule, fingerprint: fingerprint) else { return false }
         if rule.trigger.isContinuous {
-            guard case .some(let device) = slideOn, let level = rule.followedLevel else { return false }
-            return slider.begin(level: level, device: device, holdsPointer: rule.trigger.holdsPointer, isPaused: { self.paused.value })
+            guard case .some(let device) = slideOn, let followed = rule.followedTarget else { return false }
+            let target: Slider.Target
+            switch followed {
+            case .level(let level): target = .level(level)
+            case .windows(_, let pick): target = .windows(pick: pick, axis: rule.trigger.followAxis)
+            }
+            return slider.begin(target: target, device: device, holdsPointer: rule.trigger.holdsPointer, isPaused: { self.paused.value })
         }
         executor.run(rule.actions)
         return true
@@ -1113,7 +1135,7 @@ public final class Engine {
             continuous: ModuleContext.ContinuousHandler(
                 begin: { [weak self] trigger, device in self?.beginContinuous(trigger, device: device) ?? false },
                 changed: { [weak self] device, progress in self?.slider.changed(device: device, progress: progress) },
-                ended: { [weak self] device in self?.slider.end(device: device) }
+                ended: { [weak self] device, reason in self?.slider.end(device: device, reason: reason) }
             ),
             explained: ModuleContext.ExplainedHandler(
                 fire: { [weak self] trigger in

@@ -55,6 +55,12 @@ everywhere except some apps.
   apps) act at the same time unless you turn them off in System Settings → Trackpad; the rule editor says so.
   In an app where the rule does not apply, the same fingers fire the plain swipe rule, if you have one. A slide
   and a swipe of the same fingers and axis in the same apps: the slide wins, and both rules warn about it.
+- Switch windows: pick "Switch windows" under any gesture that follows the fingers (a slide, a turn, an edge
+  slide). While the fingers move, a panel lists the open windows of the current Space, front to back; the
+  selection moves one window per eighth of the range, and lifting brings the selected window to the front.
+  The rule chooses how it ends: lifting picks at once, or only when the fingers rested for 0.3 s (otherwise
+  it cancels). A finger landing, a pause or Escape cancels. It needs the Accessibility permission, not Screen
+  Recording. The ready-made rule "Switch windows with a 5-finger slide left and right" is off until you add it.
 - Keyboard shortcuts.
 
 Instead of picking a trigger from the list, you can press **Record** and just make the gesture or press the
@@ -86,6 +92,7 @@ window shortcuts are on; switch the two gestures on in **Rules…** if you want 
 | Adjust brightness | Slide along the left edge | Display brightness follows the finger | off |
 | Adjust volume | Slide along the right edge | Volume follows the finger | off |
 | Adjust volume with a 3-finger turn | 3-finger turn | Volume follows the turn, clockwise is louder | off |
+| Switch windows with a 5-finger slide left and right | 5-finger slide left and right | Select a window while sliding, lift to switch | off |
 | Middle click with a 3-finger tap | 3-finger tap | Middle click | off |
 | Middle click with a 3-finger click | 3-finger click, instead of the normal click | Middle click | off |
 

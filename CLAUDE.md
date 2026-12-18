@@ -133,7 +133,13 @@ Kit/                        Swift package
                             downs and ups, watchdog, drains on stop (ADR-0040); SystemMiddleClick
     Actions/                ActionExecutor + handlers, WindowManager; Slider (was LevelSlider): one slide at a
                             time, the pointer held from start to end only for an edge slide, watchdog for both, coalesced level writes (ADR-0036),
-                            brightness key presses counted per frame, pressed only while it slides (ADR-0038)
+                            brightness key presses counted per frame, pressed only while it slides (ADR-0038);
+                            the same Slider also runs "Switch windows" (#88, ADR-0044): steps counted on the input
+                            thread (WindowSwitchSelection), the list built on its own queue, the panel state
+                            published newest-only, a lift commits on main, every other end cancels.
+                            WindowList: WindowListing protocol (fake in tests, NoWindowList by default),
+                            WindowListBuilder (CGWindowList order + AX titles matched by frame, per-app timeout),
+                            LiveWindowList (AXRaise + activate, off main)
     System/                 login item, permissions, other apps' preferences, crash logs (read-only),
                             RuleApprovalStore: keychain (team group, data protection keychain) + in-memory
                             default for tests; read on main only, at start and on every reload (ADR-0034);
@@ -155,6 +161,11 @@ Slides with 3-5 fingers (ADR-0044) take the same way: `SlideRecognizer` begins o
 fired and asks once; refused (another app, paused, unapproved), the swipe fires on that same frame. They hold
 no pointer (`Trigger.holdsPointer` is true only for the edge slide). Turns with 2-5 fingers (#86) the same, begun by
 `TurnRecognizer` on the frame the rotation would fire, with the rotation as the fallback when refused.
+Switch windows (#88): `Slider.begin(target: .windows)` → list built on `listQueue` (never main, never the input
+thread) → `WindowSwitchPanelState` published (newest only) → `Engine.onWindowSwitch` → `App/Sources/WindowSwitcher.swift`
+(non-activating panel, draws only). A lift decides under the lock, main commits if it is still the newest slide and
+nothing ended it, the AX raise runs on `raiseQueue`. Escape while the panel is open is swallowed in `Engine.fire`
+(the existing key tap; nothing stored or logged).
 Clicks (ADR-0040): MouseEventTap (input thread) → TrackpadModule: ClickTouchTracker reading → `clickDown`
 (`Engine.clickDown`, decided once: swallowed and run via `runIfApproved` at the down, or let through and
 fired via `Engine.fire` at the up unless it was a drag) → ClickPresses keeps the down/up pair.
@@ -232,6 +243,15 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   slide can stop (a module, a pause, a reload, sleep, quit) must call `slider.endAll()` and get a test in
   `SliderEngineTests` (edge) and `SlideEngineTests` (3-5 fingers). Tests use `FakePointer`/`FakeLevels`; the default `EngineDependencies` never
   holds the pointer or writes a level, and no test or probe may change the Mac's real volume or brightness.
+- Switch windows (#88): a window's title is private. It lives in `WindowSwitchEntry` and the panel only: never
+  `dexLog`, never a recording, a problem report or the Visualizer (a test scans the log lines). Titles come from AX,
+  never from Screen Recording. AX calls to other apps never run on main or the input thread; a hung app costs one
+  per-app timeout. Every non-lift end must cancel exactly once and close the panel (`SwitchWindowsEngineTests`); a new
+  way a slide can stop needs a case there. A list ready later than 1 s after the lift is dropped. Tests use
+  `FakeWindowList`; no test may list or raise this Mac's real windows. Escape cancels only while the panel is open
+  and the keyboard module's tap runs. The window that is raised is the listed one: the AX element lives in the
+  `WindowListing` object under the slide's token (`list`/`raise`/`forget`), never in `WindowSwitchEntry`; a stale
+  element fails, nothing else of the app is raised. Quit waits for a raise at most 0.5 s on main.
 - Brightness keys (ADR-0038): where macOS has no brightness, a slide presses F14/F15 for an app on
   `BrightnessKeyApp.known` (BetterDisplay only; add one only with evidence it answers F14/F15). That mode has
   no value: never show or invent a percentage. A key is pressed only on the levels queue and only while

@@ -64,9 +64,24 @@ public final class ModuleContext {
     struct ContinuousHandler {
         var begin: (_ trigger: Trigger, _ device: Int?) -> Bool
         var changed: (_ device: Int?, _ progress: Double) -> Void
-        var ended: (_ device: Int?) -> Void
+        var ended: (_ device: Int?, _ reason: GestureEndReason) -> Void
 
-        static let none = ContinuousHandler(begin: { _, _ in false }, changed: { _, _ in }, ended: { _ in })
+        init(begin: @escaping (_ trigger: Trigger, _ device: Int?) -> Bool,
+             changed: @escaping (_ device: Int?, _ progress: Double) -> Void,
+             ended: @escaping (_ device: Int?, _ reason: GestureEndReason) -> Void) {
+            self.begin = begin
+            self.changed = changed
+            self.ended = ended
+        }
+
+        /// For a handler that does not care why it ended (a level does not).
+        init(begin: @escaping (_ trigger: Trigger, _ device: Int?) -> Bool,
+             changed: @escaping (_ device: Int?, _ progress: Double) -> Void,
+             ended: @escaping (_ device: Int?) -> Void) {
+            self.init(begin: begin, changed: changed, ended: { device, _ in ended(device) })
+        }
+
+        static let none = ContinuousHandler(begin: { _, _ in false }, changed: { _, _ in }, ended: { _, _ in })
     }
 
     /// What the engine does with a click of the trackpad when its button goes down (#56, ADR-0040). Input
@@ -117,9 +132,10 @@ public final class ModuleContext {
         continuousHandler.changed(device, progress)
     }
 
-    /// The continuous gesture on `device` is over. Input thread.
-    public func continuousEnded(device: Int?) {
-        continuousHandler.ended(device)
+    /// The continuous gesture on `device` is over: `.lifted` when the fingers' count went down, `.interrupted` for
+    /// anything else (ADR-0044). Input thread.
+    public func continuousEnded(device: Int?, reason: GestureEndReason = .interrupted) {
+        continuousHandler.ended(device, reason)
     }
 
     /// Report a trigger. Returns true if a rule matched (so a key press can be swallowed).
@@ -173,4 +189,7 @@ struct ClickDecision: Equatable {
 struct Fired: Equatable {
     var accepted: Bool
     var outcome: FireOutcome
+    /// A slide began that switches windows, not a level (#88): the visualizer words its end differently. Says
+    /// nothing about which windows.
+    var switchesWindows = false
 }

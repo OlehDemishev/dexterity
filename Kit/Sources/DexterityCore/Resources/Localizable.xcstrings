@@ -288,6 +288,170 @@
         }
       }
     },
+    "%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range." : {
+      "comment" : "Touch Visualizer: a slide that switches windows was stopped before the fingers lifted: another finger landed, or Dexterity ended it (pause, the rules changed, sleep). Nothing is switched. %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the whole range. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: abgebrochen (ein Finger wurde aufgesetzt oder die Geste wurde gestoppt), es wurde kein Fenster gewechselt, bei %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : annulé (un doigt s’est posé ou le geste a été arrêté), aucune fenêtre n’a été changée, à %2$lld %% de la plage complète."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: скасовано (торкнувся ще один палець або жест зупинено), жодне вікно не перемкнуто, на %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: anulowano (dotknął kolejny palec lub gest zatrzymano), żadne okno nie zostało przełączone, przy %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: cancelado (se apoyó otro dedo o se detuvo el gesto), no se cambió de ventana, en el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: отменено (коснулся ещё один палец или жест остановлен), ни одно окно не переключено, на %2$lld %% полного диапазона."
+          }
+        }
+      }
+    },
+    "%1$@: ended when the finger lifted, at %2$lld %% of the full range." : {
+      "comment" : "Touch Visualizer: an edge slide (one finger) ended in the normal way, when the finger lifted. %1$@ is its name; %2$lld is how far the finger had moved, in percent of the distance that changes a level from 0 to 100 %. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: beendet, als der Finger abgehoben wurde, bei %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : terminé au relèvement du doigt, à %2$lld %% de la plage complète."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: завершено, коли палець підняли, на %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: zakończono po uniesieniu palca, przy %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: terminó al levantar el dedo, en el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: завершено, когда палец подняли, на %2$lld %% полного диапазона."
+          }
+        }
+      }
+    },
+    "%1$@: lifted, so the selected window was switched to (unless the rule waits for the finger to rest first), at %2$lld %% of the full range." : {
+      "comment" : "Touch Visualizer: an edge slide (one finger) that switches windows ended in the normal way, when the finger lifted: the window selected at that moment comes to the front, if it is not the front one already. A rule can ask that the finger rests on a window first; then lifting while still moving cancels. %1$@ is its name; %2$lld is how far the finger had moved, in percent of the whole range. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Finger abgehoben, also wurde zum gewählten Fenster gewechselt (außer die Regel verlangt zuerst eine kurze Ruhepause des Fingers), bei %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : doigt relevé, donc la fenêtre sélectionnée est passée au premier plan (sauf si la règle attend d’abord que le doigt s’arrête), à %2$lld %% de la plage complète."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: палець підняли, тож на вибране вікно перемкнулися (якщо правило не чекає спершу, щоб палець зупинився), на %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: uniesiono palec, więc przełączono na wybrane okno (chyba że reguła czeka najpierw, aż palec się zatrzyma), przy %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: se levantó el dedo, así que se cambió a la ventana seleccionada (salvo que la regla espere antes a que el dedo se detenga), en el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: палец подняли, поэтому переключились на выбранное окно (если правило не ждёт сначала, чтобы палец остановился), на %2$lld %% полного диапазона."
+          }
+        }
+      }
+    },
+    "%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range." : {
+      "comment" : "Touch Visualizer: a slide that switches windows ended in the normal way, when a finger lifted: the window selected at that moment comes to the front, if it is not the front one already. A rule can ask that the fingers rest on a window first; then lifting while still moving cancels. %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the whole range. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Finger abgehoben, also wurde zum gewählten Fenster gewechselt (außer die Regel verlangt zuerst eine kurze Ruhepause), bei %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : doigts relevés, donc la fenêtre sélectionnée est passée au premier plan (sauf si la règle attend d’abord que les doigts s’arrêtent), à %2$lld %% de la plage complète."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: пальці підняли, тож на вибране вікно перемкнулися (якщо правило не чекає спершу, щоб пальці зупинилися), на %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: uniesiono palce, więc przełączono na wybrane okno (chyba że reguła czeka najpierw, aż palce się zatrzymają), przy %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: se levantaron los dedos, así que se cambió a la ventana seleccionada (salvo que la regla espere antes a que los dedos se detengan), en el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: пальцы подняли, поэтому переключились на выбранное окно (если правило не ждёт сначала, чтобы пальцы остановились), на %2$lld %% полного диапазона."
+          }
+        }
+      }
+    },
     "%1$@: recognized, but the rule “%2$@” is off." : {
       "comment" : "Touch Visualizer: the gesture (e.g. “4-finger tap”) has a rule, but the rule is switched off. %2$@ is the rule's name. Use the quotation marks of your language.",
       "localizations" : {
@@ -489,6 +653,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: сработало правило «%2$@»."
+          }
+        }
+      }
+    },
+    "%1$@: the selection of the window list follows the finger, %2$lld %% of the full range so far." : {
+      "comment" : "Touch Visualizer: an edge slide (one finger) that switches windows is under way: a list of the open windows is on screen and the selection moves with the finger. %1$@ is its name; %2$lld is how far the finger has moved, in percent of the distance of the whole range (eight windows). Negative means the other way. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Die Auswahl in der Fensterliste folgt dem Finger, bisher %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : la sélection dans la liste des fenêtres suit le doigt, %2$lld %% de la plage complète pour l’instant."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: вибір у списку вікон іде за пальцем, поки що %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: zaznaczenie na liście okien podąża za palcem, dotąd %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: la selección de la lista de ventanas sigue al dedo, por ahora el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: выбор в списке окон следует за пальцем, пока %2$lld %% полного диапазона."
+          }
+        }
+      }
+    },
+    "%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far." : {
+      "comment" : "Touch Visualizer: a slide that switches windows is under way: a list of the open windows is on screen and the selection moves with the fingers. %1$@ is its name, e.g. “5-finger slide left and right”; %2$lld is how far the fingers have moved, in percent of the distance of the whole range (eight windows). Negative means the other way. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Die Auswahl in der Fensterliste folgt den Fingern, bisher %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : la sélection dans la liste des fenêtres suit les doigts, %2$lld %% de la plage complète pour l’instant."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: вибір у списку вікон іде за пальцями, поки що %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: zaznaczenie na liście okien podąża za palcami, dotąd %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: la selección de la lista de ventanas sigue a los dedos, por ahora el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: выбор в списке окон следует за пальцами, пока %2$lld %% полного диапазона."
           }
         }
       }
@@ -13756,6 +14002,47 @@
         }
       }
     },
+    "A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows." : {
+      "comment" : "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume, the brightness or a list of windows follows the fingers while they move (a slide along an edge, a slide with 3-5 fingers, a turn). “Adjust level” and “Switch windows” are the names of the two actions that can do it: use the same words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Geste, die den Fingern folgt, braucht genau eine Aktion: „Stufe ändern“ oder „Fenster wechseln“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un geste qui suit les doigts exige exactement une action : « Régler un niveau » ou « Changer de fenêtre »."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жест, що йде за пальцями, потребує рівно однієї дії: «Змінити рівень» або «Перемкнути вікно»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gest podążający za palcami wymaga dokładnie jednej akcji: „Zmień poziom” lub „Przełącz okno”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un gesto que sigue a los dedos necesita exactamente una acción: «Ajustar un nivel» o «Cambiar de ventana»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жест, который следует за пальцами, требует ровно одного действия: «Изменить уровень» или «Переключить окно»."
+          }
+        }
+      }
+    },
     "A resting finger lifted before the tapping finger did." : {
       "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers.",
       "localizations" : {
@@ -14160,6 +14447,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Змінити рівень"
+          }
+        }
+      }
+    },
+    "Adjust level and Switch windows work only with a gesture that follows the fingers." : {
+      "comment" : "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume, the brightness or a list of windows follows the fingers while they move (a slide along an edge, a slide with 3-5 fingers, a turn). “Adjust level” and “Switch windows” are the names of the two actions that can do it: use the same words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Stufe ändern“ und „Fenster wechseln“ funktionieren nur mit einer Geste, die den Fingern folgt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Régler un niveau » et « Changer de fenêtre » ne fonctionnent qu’avec un geste qui suit les doigts."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Змінити рівень» і «Перемкнути вікно» працюють лише з жестом, що йде за пальцями."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Zmień poziom” i „Przełącz okno” działają tylko z gestem podążającym za palcami."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Ajustar un nivel» y «Cambiar de ventana» solo funcionan con un gesto que sigue a los dedos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Изменить уровень» и «Переключить окно» работают только с жестом, который следует за пальцами."
           }
         }
       }
@@ -15392,6 +15720,47 @@
         }
       }
     },
+    "Dexterity needs the Accessibility permission to switch windows." : {
+      "comment" : "Shown in the window switcher's panel when Dexterity may not use Accessibility, so it cannot list or raise windows. Accessibility is the name of the permission in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity braucht die Berechtigung „Bedienungshilfen“, um Fenster zu wechseln."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity a besoin de l’autorisation « Accessibilité » pour changer de fenêtre."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity потрібен дозвіл «Доступність», щоб перемикати вікна."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity potrzebuje uprawnienia Dostępność, aby przełączać okna."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity necesita el permiso de Accesibilidad para cambiar de ventana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity нужно разрешение «Универсальный доступ», чтобы переключать окна."
+          }
+        }
+      }
+    },
     "Dexterity was paused, or the Mac went to sleep, while the fingers rested." : {
       "comment" : "Touch Visualizer: why a touch was not a hold or a tap beside resting fingers.",
       "localizations" : {
@@ -16528,6 +16897,47 @@
         }
       }
     },
+    "Lifting the fingers picks the window" : {
+      "comment" : "Choice for how switching windows ends: the window that is selected when the fingers lift comes to the front. Sliding back to the first window cancels.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Abheben der Finger wird das Fenster gewählt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lever les doigts choisit la fenêtre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підняття пальців вибирає вікно"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniesienie palców wybiera okno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levantar los dedos elige la ventana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поднятие пальцев выбирает окно"
+          }
+        }
+      }
+    },
     "Lock screen" : {
       "comment" : "System command: lock the screen, like Lock Screen in the Apple menu.",
       "localizations" : {
@@ -17548,6 +17958,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не подключены ни трекпад, ни Magic Mouse."
+          }
+        }
+      }
+    },
+    "No windows to switch to" : {
+      "comment" : "Shown in the window switcher's panel when there is no other window to switch to, and read by VoiceOver.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Fenster zum Wechseln"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune fenêtre vers laquelle basculer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає вікон для перемикання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak okien do przełączenia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ventanas a las que cambiar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет окон для переключения"
           }
         }
       }
@@ -19334,6 +19785,47 @@
         }
       }
     },
+    "Resting on a window picks it" : {
+      "comment" : "Choice for how switching windows ends: the selected window comes to the front only if the fingers stay still on it for a moment before they lift; lifting while still moving cancels.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurzes Verharren auf einem Fenster wählt es"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’arrêter un instant sur une fenêtre la choisit"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коротка зупинка на вікні вибирає його"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chwilowe zatrzymanie na oknie wybiera je"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detenerse un momento en una ventana la elige"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Короткая остановка на окне выбирает его"
+          }
+        }
+      }
+    },
     "Right half" : {
       "comment" : "Window position picker: the right half of the screen.",
       "localizations" : {
@@ -20516,6 +21008,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Смахивания"
+          }
+        }
+      }
+    },
+    "Switch windows" : {
+      "comment" : "Action: a list of the open windows follows the fingers and the one chosen comes to the front. Use the macOS word for windows. Also the action's title in rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster wechseln"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de fenêtre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемкнути вікно"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz okno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de ventana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключить окно"
+          }
+        }
+      }
+    },
+    "Switch windows with a 5-finger slide left and right" : {
+      "comment" : "Name of a ready-made rule: five fingers slide left and right on the trackpad and a list of the open windows follows them; lifting the fingers brings the selected window to the front. Written once into the user's rules file.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster wechseln durch Schieben mit 5 Fingern nach links und rechts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de fenêtre en glissant vers la gauche ou la droite avec 5 doigts"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемкнути вікно ковзанням 5 пальців ліворуч і праворуч"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz okno przesuwaniem 5 palców w lewo i w prawo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de ventana deslizando 5 dedos a izquierda y derecha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключить окно скольжением 5 пальцев влево и вправо"
           }
         }
       }
@@ -24636,6 +25210,47 @@
         }
       }
     },
+    "Window %1$lld of %2$lld: %3$@" : {
+      "comment" : "Read by VoiceOver in the window switcher's panel: the selected window's place in the list, then its title. %1$lld is its number, %2$lld the number of windows, %3$@ the window's title (or the app's name).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster %1$lld von %2$lld: %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtre %1$lld sur %2$lld : %3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вікно %1$lld з %2$lld: %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno %1$lld z %2$lld: %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventana %1$lld de %2$lld: %3$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно %1$lld из %2$lld: %3$@"
+          }
+        }
+      }
+    },
     "Window bottom half" : {
       "comment" : "Action title: move the front window to the bottom half of the screen.",
       "localizations" : {
@@ -24960,6 +25575,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вікно у верхню праву чверть"
+          }
+        }
+      }
+    },
+    "window windows switch switcher alt tab cycle list" : {
+      "comment" : "Search words for the Switch windows action, separated by spaces. Not shown. Add the words people use for switching between windows, e.g. what the app switcher is called.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fenster wechseln umschalten wechsler tab liste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fenêtre fenêtres changer basculer sélecteur tab liste"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вікно вікна перемкнути перемикач таб список"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "okno okna przełącz przełącznik tab lista"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ventana ventanas cambiar conmutador tab lista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "окно окна переключить переключатель таб список"
           }
         }
       }
@@ -28569,88 +29225,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "скольжение ползунок следовать яркость громкость звук дисплей"
-          }
-        }
-      }
-    },
-    "A gesture that follows the fingers needs exactly one action: Adjust level." : {
-      "comment" : "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume or the brightness changes while the fingers move (a slide along an edge, a slide with 3-5 fingers). “Adjust level” is the name of the action: use the same words.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Geste, die den Fingern folgt, braucht genau eine Aktion: Stufe ändern."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un geste qui suit les doigts demande exactement une action : Régler un niveau."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Жест, що слідує за пальцями, потребує рівно однієї дії: «Змінити рівень»."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gest podążający za palcami wymaga dokładnie jednej czynności: Zmień poziom."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un gesto que sigue a los dedos necesita exactamente una acción: Ajustar un nivel."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Жесту, который следует за пальцами, нужно ровно одно действие: «Изменить уровень»."
-          }
-        }
-      }
-    },
-    "Adjust level works only with a gesture that follows the fingers." : {
-      "comment" : "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume or the brightness changes while the fingers move (a slide along an edge, a slide with 3-5 fingers). “Adjust level” is the name of the action: use the same words.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Stufe ändern“ funktioniert nur mit einer Geste, die den Fingern folgt."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« Régler un niveau » ne fonctionne qu’avec un geste qui suit les doigts."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Змінити рівень» працює лише з жестом, що слідує за пальцями."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Zmień poziom” działa tylko z gestem podążającym za palcami."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Ajustar un nivel» solo funciona con un gesto que sigue a los dedos."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Изменить уровень» работает только с жестом, который следует за пальцами."
           }
         }
       }

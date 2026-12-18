@@ -32,7 +32,7 @@ public enum ApprovalDisplay {
                 let names = combo.modifiers.sorted().map(\.rawValue) + [combo.key]
                 return item(.keys, combo.title + "   (" + names.joined(separator: " + ") + ")")
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel:
+                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows:
                 return nil
             case .middleClick:
                 // No text to show: the rule sentence above names it (#56).

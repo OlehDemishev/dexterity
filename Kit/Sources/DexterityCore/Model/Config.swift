@@ -397,6 +397,14 @@ public struct RuleFile: Codable, Hashable, Sendable {
                 trigger: .trackpadTurn(fingers: 3),
                 actions: [.adjustLevel(level: .volume)]
             ),
+            // Window switching (#88, ADR-0044): off, so no slide is taken from a user's rules and no list of windows is
+            // made until it is switched on. Five fingers: macOS has no five-finger swipe in its settings.
+            Rule(
+                name: Loc.string("Switch windows with a 5-finger slide left and right", comment: "Name of a ready-made rule: five fingers slide left and right on the trackpad and a list of the open windows follows them; lifting the fingers brings the selected window to the front. Written once into the user's rules file."),
+                enabled: false,
+                trigger: .trackpadSlide(fingers: 5, axis: .horizontal),
+                actions: [.switchWindows(style: .windows, pick: .lift)]
+            ),
             // Middle click (#56, ADR-0040): off, so no click is ever kept back until the user turns it on.
             Rule(
                 name: Loc.string("Middle click with a 3-finger tap", comment: "Name of a ready-made rule: a tap with three fingers makes a middle click. Written once into the user's rules file."),
