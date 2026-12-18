@@ -10,10 +10,14 @@ public struct ContinuousSettings: Hashable, Sendable {
     /// slide's travel.
     public var slideFullRangeMM: Double
     public var slideFullRangeFallback: Double
+    /// Degrees the fingers turn from 0 % to 100 % of a level, for a turn with 2-5 fingers (ADR-0044). An angle,
+    /// the same on every device.
+    public var turnFullRangeDegrees: Double
 
-    public init(slideFullRangeMM: Double = 60, slideFullRangeFallback: Double = 0.6) {
+    public init(slideFullRangeMM: Double = 60, slideFullRangeFallback: Double = 0.6, turnFullRangeDegrees: Double = 120) {
         self.slideFullRangeMM = slideFullRangeMM
         self.slideFullRangeFallback = slideFullRangeFallback
+        self.turnFullRangeDegrees = turnFullRangeDegrees
     }
 
     /// The device's geometry for a slide: normalized differences times `scaleX` / `scaleY` are in the unit of

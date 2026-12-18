@@ -389,6 +389,14 @@ public struct RuleFile: Codable, Hashable, Sendable {
                 trigger: .trackpadEdgeSlide(edge: SystemLevel.volume.defaultEdge),
                 actions: [.adjustLevel(level: .volume)]
             ),
+            // A turn with three fingers changes the volume like a knob (#86, ADR-0044): off, so no rotation is taken
+            // from a user's rules and no level is touched until it is switched on.
+            Rule(
+                name: Loc.string("Adjust volume with a 3-finger turn", comment: "Name of a ready-made rule: three fingers turn on the trackpad like a knob and the volume follows, clockwise is louder. Written once into the user's rules file."),
+                enabled: false,
+                trigger: .trackpadTurn(fingers: 3),
+                actions: [.adjustLevel(level: .volume)]
+            ),
             // Middle click (#56, ADR-0040): off, so no click is ever kept back until the user turns it on.
             Rule(
                 name: Loc.string("Middle click with a 3-finger tap", comment: "Name of a ready-made rule: a tap with three fingers makes a middle click. Written once into the user's rules file."),

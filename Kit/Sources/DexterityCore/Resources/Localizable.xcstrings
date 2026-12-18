@@ -28900,6 +28900,349 @@
           }
         }
       }
+    },
+    "%lld-finger turn" : {
+      "comment" : "Trigger: this many fingers turn around their centre on the trackpad, like a knob, and something (the volume, the brightness) follows the turn while they move: clockwise is more. A noun phrase: it also stands first in the rule sentence. “Rotate” is the macOS trackpad gesture of turning a picture; this is a different gesture, so do not use that name.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger turn"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger turn"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Regler drehen mit %lld Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Regler drehen mit %lld Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tourner comme un bouton avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tourner comme un bouton avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tourner comme un bouton avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Кручення %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Кручення %lld пальцями"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Кручення %lld пальцями"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Кручення %lld пальцями"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kręcenie %lld palcem"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kręcenie %lld palcami"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kręcenie %lld palcami"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kręcenie %lld palcami"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar como una rueda con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar como una rueda con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar como una rueda con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Кручение %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Кручение %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Кручение %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Кручение %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "turn knob follow clockwise brightness volume sound display" : {
+      "comment" : "Search words for turns with 2-5 fingers (the level of the volume or the brightness follows the turn, like a knob), separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "drehen Regler Drehregler folgen Uhrzeigersinn Helligkeit Lautstärke Ton Display"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tourner bouton molette suivre horaire luminosité volume son écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "кручення повернути регулятор слідувати годинниковою яскравість гучність звук дисплей"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kręcenie obrót pokrętło podążać zgodnie zegara jasność głośność dźwięk wyświetlacz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "girar rueda perilla seguir horario brillo volumen sonido pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "кручение повернуть регулятор следовать часовой яркость громкость звук дисплей"
+          }
+        }
+      }
+    },
+    "Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers." : {
+      "comment" : "Warning in the rule editor for a turn with 2-5 fingers (a level follows the turn, like a knob). %@ is the name of another rule, for a rotation of the same fingers, either way round. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo diese Regel gilt, wird die Drehen-Regel „%@“ nie ausgeführt: Der Regler belegt dieselben Finger."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où cette règle s’applique, la règle de rotation « %@ » ne s’exécute jamais : le mouvement circulaire prend les mêmes doigts."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє це правило, правило обертання «%@» ніколи не спрацьовує: кручення займає ті самі пальці."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa ta reguła, reguła obracania „%@” nigdy się nie uruchamia: kręcenie zajmuje te same palce."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde esta regla funciona, la regla de girar «%@» nunca se ejecuta: el giro ocupa los mismos dedos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где работает это правило, правило поворота «%@» никогда не выполняется: кручение занимает те же пальцы."
+          }
+        }
+      }
+    },
+    "Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers." : {
+      "comment" : "Warning in the rule editor for a rotation with 2-5 fingers. %@ is the name of another rule, a turn of the same fingers, which follows the fingers instead. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo die Regler-Regel „%@“ gilt, wird dieses Drehen nie ausgeführt: Der Regler belegt dieselben Finger."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où la règle de mouvement circulaire « %@ » s’applique, cette rotation ne s’exécute jamais : le mouvement circulaire prend les mêmes doigts."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє правило кручення «%@», це обертання ніколи не спрацьовує: кручення займає ті самі пальці."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa reguła kręcenia „%@”, to obracanie nigdy się nie uruchamia: kręcenie zajmuje te same palce."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde la regla de giro «%@» funciona, este giro nunca se ejecuta: el movimiento ocupa los mismos dedos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где работает правило кручения «%@», этот поворот никогда не выполняется: кручение занимает те же пальцы."
+          }
+        }
+      }
+    },
+    "Adjust volume with a 3-finger turn" : {
+      "comment" : "Name of a ready-made rule: three fingers turn on the trackpad like a knob and the volume follows, clockwise is louder. Written once into the user's rules file.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautstärke mit 3 Fingern drehen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler le volume en tournant avec 3 doigts"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити гучність крученням 3 пальцями"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień głośność kręceniem 3 palcami"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar el volumen girando con 3 dedos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить громкость кручением 3 пальцами"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

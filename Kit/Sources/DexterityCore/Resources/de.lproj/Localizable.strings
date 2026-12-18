@@ -90,6 +90,8 @@
 	<string>„Stufe ändern“ funktioniert nur mit einer Geste, die den Fingern folgt.</string>
 	<key>Adjust volume</key>
 	<string>Lautstärke ändern</string>
+	<key>Adjust volume with a 3-finger turn</key>
+	<string>Lautstärke mit 3 Fingern drehen</string>
 	<key>Any app</key>
 	<string>Jede App</string>
 	<key>Any app except</key>
@@ -510,6 +512,10 @@
 	<string>%1$@ in %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Wo die Schieben-Regel „%@“ gilt, wird dieses Streichen nie ausgeführt: Das Schieben belegt dieselben Finger.</string>
+	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
+	<string>Wo die Regler-Regel „%@“ gilt, wird dieses Drehen nie ausgeführt: Der Regler belegt dieselben Finger.</string>
+	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
+	<string>Wo diese Regel gilt, wird die Drehen-Regel „%@“ nie ausgeführt: Der Regler belegt dieselben Finger.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
 	<string>Wo diese Regel gilt, wird die Streichen-Regel „%@“ nie ausgeführt: Das Schieben belegt dieselben Finger.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
@@ -660,6 +666,8 @@
 	<string>Viertel oben rechts</string>
 	<key>trackpad</key>
 	<string>trackpad</string>
+	<key>turn knob follow clockwise brightness volume sound display</key>
+	<string>drehen Regler Drehregler folgen Uhrzeigersinn Helligkeit Lautstärke Ton Display</string>
 	<key>unknown or invalid value</key>
 	<string>unbekannter oder ungültiger Wert</string>
 	<key>unreadable</key>

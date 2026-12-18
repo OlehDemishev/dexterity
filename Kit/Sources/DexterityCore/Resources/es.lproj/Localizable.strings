@@ -90,6 +90,8 @@
 	<string>«Ajustar un nivel» solo funciona con un gesto que sigue a los dedos.</string>
 	<key>Adjust volume</key>
 	<string>Ajustar el volumen</string>
+	<key>Adjust volume with a 3-finger turn</key>
+	<string>Ajustar el volumen girando con 3 dedos</string>
 	<key>Any app</key>
 	<string>Cualquier app</string>
 	<key>Any app except</key>
@@ -510,6 +512,10 @@
 	<string>%1$@ en %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Donde la regla de movimiento «%@» funciona, este deslizamiento nunca se ejecuta: el movimiento ocupa los mismos dedos.</string>
+	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
+	<string>Donde la regla de giro «%@» funciona, este giro nunca se ejecuta: el movimiento ocupa los mismos dedos.</string>
+	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
+	<string>Donde esta regla funciona, la regla de girar «%@» nunca se ejecuta: el giro ocupa los mismos dedos.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
 	<string>Donde esta regla funciona, la regla de deslizar «%@» nunca se ejecuta: el movimiento ocupa los mismos dedos.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
@@ -660,6 +666,8 @@
 	<string>cuarto superior derecho</string>
 	<key>trackpad</key>
 	<string>trackpad</string>
+	<key>turn knob follow clockwise brightness volume sound display</key>
+	<string>girar rueda perilla seguir horario brillo volumen sonido pantalla</string>
 	<key>unknown or invalid value</key>
 	<string>valor desconocido o no válido</string>
 	<key>unreadable</key>

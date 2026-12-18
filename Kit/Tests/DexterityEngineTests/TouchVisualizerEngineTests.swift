@@ -437,6 +437,38 @@ final class TrackpadModuleVisualizerTests: XCTestCase {
         XCTAssertEqual(feed.updates.value.last?.latest?.verdict, .handled(slide, .ran(rule: "Volume")))
     }
 
+    /// A turn with 3 fingers (#86): the window gets how far it turned, clockwise positive, and how it ended.
+    func testATurnShowsItsProgressAndHowItEnded() {
+        let turn = Trigger.trackpadTurn(fingers: 3)
+        module.rulesDidChange(RuleIndex(rules: [
+            Rule(name: "Volume", trigger: turn, actions: [.adjustLevel(level: .volume)])
+        ], excludedApps: []), settings: AppSettings())
+        let feed = CollectingFeed()
+        module.setTouchObserver(feed)
+        settle()
+        seen.set([])
+        func hand(_ i: Int) -> [TouchPoint] {
+            (0..<3).map { finger in
+                // Clockwise: the angle goes down.
+                let angle = (-Double(i) * 6 + Double(finger) * 120) * .pi / 180
+                return TouchPoint(id: finger, x: 0.5 + 0.12 * cos(angle), y: 0.5 + 0.12 * sin(angle))
+            }
+        }
+        for i in 0..<25 { send(hand(i), at: Double(i) * 0.015) }
+        send(Array(hand(24).prefix(2)), at: 0.5)
+        send([], at: 0.52)
+        settle()
+        XCTAssertEqual(seen.value, [.begin(turn), .ended])
+        let readouts = feed.updates.value.compactMap(\.slide)
+        XCTAssertEqual(readouts.first?.trigger, turn)
+        let progresses = readouts.filter { $0.ended == nil }.map(\.progress)
+        XCTAssertEqual(progresses, progresses.sorted(), "clockwise is more")
+        XCTAssertGreaterThan(progresses.last ?? 0, 0.1)
+        XCTAssertEqual(readouts.last?.ended, .lifted)
+        XCTAssertEqual(readouts.last?.progress, progresses.last)
+        XCTAssertEqual(feed.updates.value.last?.latest?.verdict, .handled(turn, .ran(rule: "Volume")))
+    }
+
     func testNothingIsPostedWhileClosed() {
         let feed = CollectingFeed()
         module.setTouchObserver(feed)

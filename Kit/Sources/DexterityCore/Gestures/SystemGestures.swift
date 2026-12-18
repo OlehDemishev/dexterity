@@ -379,6 +379,11 @@ public enum SystemGestureMap {
         if case .trackpadSlide(let fingers, let axis) = trigger {
             plain += axis.directions.map { Trigger.trackpadSwipe(fingers: fingers, direction: $0) }
         }
+        // A turn (#86) matches the uses of the rotations of its count, either way round: macOS Rotate turns the
+        // picture whichever way the fingers go.
+        if case .trackpadTurn(let fingers) = trigger {
+            plain += RotateDirection.allCases.map { Trigger.trackpadRotate(fingers: fingers, direction: $0) }
+        }
         var found: [SystemGesture] = []
         for use in uses where !found.contains(use.gesture) {
             let matches = use.trigger.tapZone == nil ? plain.contains(use.trigger) : use.trigger.matchChain.contains(trigger)

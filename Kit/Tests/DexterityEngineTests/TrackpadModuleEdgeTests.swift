@@ -94,6 +94,51 @@ final class TrackpadModuleEdgeTests: XCTestCase {
         XCTAssertEqual(fired.value, [])
     }
 
+    /// A turn with 3 fingers (#86): begins once, follows, ends at the first finger that leaves; the rotation never fires.
+    func testAThreeFingerTurnBeginsOnceFollowsAndEndsAtTheFirstLift() {
+        let turn = Trigger.trackpadTurn(fingers: 3)
+        let rotation = Trigger.trackpadRotate(fingers: 3, direction: .clockwise)
+        start([.init(key: 10)], rules: [Rule(name: "Volume", trigger: turn, actions: [.adjustLevel(level: .volume)]),
+                                        Rule(name: "Rotate", trigger: rotation, actions: [.hideFrontApp])])
+        func hand(_ i: Int) -> [TouchPoint] {
+            (0..<3).map { finger in
+                let angle = (Double(i) * 6 + Double(finger) * 120) * .pi / 180
+                return TouchPoint(id: finger, x: 0.5 + 0.12 * cos(angle), y: 0.5 + 0.12 * sin(angle))
+            }
+        }
+        var device: Int?
+        for i in 0..<25 { device = send(10, hand(i), at: Double(i) * 0.015) }
+        settle()
+        XCTAssertEqual(seen.value, [.begin(turn, device), .changed(device)])
+        send(10, Array(hand(24).prefix(2)), at: 0.5)
+        settle()
+        XCTAssertEqual(seen.value, [.begin(turn, device), .changed(device), .ended(device)])
+        send(10, [], at: 0.52)
+        settle()
+        XCTAssertEqual(seen.value.count, 3, "the last lift says nothing more")
+        XCTAssertEqual(fired.value, [], "a turn that began takes its rotation")
+    }
+
+    /// Refused (the engine says no), the rotation of the same fingers fires on the frame the turn would have begun.
+    func testARefusedTurnLeavesTheRotationToFire() {
+        accept.set(false)
+        let turn = Trigger.trackpadTurn(fingers: 3)
+        let rotation = Trigger.trackpadRotate(fingers: 3, direction: .counterclockwise)
+        start([.init(key: 10)], rules: [Rule(name: "Volume", trigger: turn, actions: [.adjustLevel(level: .volume)]),
+                                        Rule(name: "Rotate", trigger: rotation, actions: [.hideFrontApp])])
+        for i in 0..<25 {
+            let touches = (0..<3).map { finger -> TouchPoint in
+                let angle = (Double(i) * 6 + Double(finger) * 120) * .pi / 180
+                return TouchPoint(id: finger, x: 0.5 + 0.12 * cos(angle), y: 0.5 + 0.12 * sin(angle))
+            }
+            send(10, touches, at: Double(i) * 0.015)
+        }
+        send(10, [], at: 0.5)
+        settle()
+        XCTAssertEqual(fired.value, [rotation])
+        XCTAssertEqual(seen.value.count, 1, "asked once, refused: no changes, no end")
+    }
+
     /// A slide with 3 fingers (#84): begins once, follows, and ends at the first finger that leaves.
     func testAThreeFingerSlideBeginsOnceFollowsAndEndsAtTheFirstLift() {
         let slide = Trigger.trackpadSlide(fingers: 3, axis: .vertical)

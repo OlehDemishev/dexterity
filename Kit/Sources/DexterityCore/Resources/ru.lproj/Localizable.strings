@@ -90,6 +90,8 @@
 	<string>«Изменить уровень» работает только с жестом, который следует за пальцами.</string>
 	<key>Adjust volume</key>
 	<string>Изменить громкость</string>
+	<key>Adjust volume with a 3-finger turn</key>
+	<string>Изменить громкость кручением 3 пальцами</string>
 	<key>Any app</key>
 	<string>Любое приложение</string>
 	<key>Any app except</key>
@@ -510,6 +512,10 @@
 	<string>%1$@ в %2$@: %3$@</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Там, где работает правило скольжения «%@», это смахивание никогда не выполняется: скольжение занимает те же пальцы.</string>
+	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
+	<string>Там, где работает правило кручения «%@», этот поворот никогда не выполняется: кручение занимает те же пальцы.</string>
+	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
+	<string>Там, где работает это правило, правило поворота «%@» никогда не выполняется: кручение занимает те же пальцы.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
 	<string>Там, где работает это правило, правило смахивания «%@» никогда не выполняется: скольжение занимает те же пальцы.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
@@ -660,6 +666,8 @@
 	<string>правая верхняя четверть</string>
 	<key>trackpad</key>
 	<string>трекпад</string>
+	<key>turn knob follow clockwise brightness volume sound display</key>
+	<string>кручение повернуть регулятор следовать часовой яркость громкость звук дисплей</string>
 	<key>unknown or invalid value</key>
 	<string>неизвестное или неверное значение</string>
 	<key>unreadable</key>

@@ -33,7 +33,11 @@ final class TriggerCatalogTests: XCTestCase {
         XCTAssertEqual(listed, TriggerRecording.recordableTrackpadTriggers.union([.trackpadTap(fingers: 1)])
             .union((1...5).map { .trackpadClick(fingers: $0) })
             .union((2...5).map { .trackpadHold(fingers: $0) })
-            .union(TriggerCatalog.slideTriggers))
+            .union(TriggerCatalog.slideTriggers)
+            .union(TriggerCatalog.turnTriggers))
+        XCTAssertEqual(TriggerCatalog.turnTriggers.count, 4, "2, 3, 4 and 5 fingers")
+        XCTAssertTrue(TriggerCatalog.turnTriggers.isDisjoint(with: TriggerRecording.recordableTrackpadTriggers),
+                      "a turn is picked from the list, never recorded")
         XCTAssertEqual(TriggerCatalog.slideTriggers.count, 6, "3, 4 and 5 fingers, both axes")
         XCTAssertTrue(TriggerCatalog.slideTriggers.isDisjoint(with: TriggerRecording.recordableTrackpadTriggers),
                       "a slide is picked from the list, never recorded")

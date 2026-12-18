@@ -406,8 +406,11 @@ final class EdgeRuleTests: XCTestCase {
 
     func testDefaultRulesAreOffAndArmNothing() {
         let defaults = RuleFile.defaultRules.rules.filter { $0.trigger.isContinuous }
-        XCTAssertEqual(defaults.map(\.trigger), [.trackpadEdgeSlide(edge: .left), .trackpadEdgeSlide(edge: .right)])
-        XCTAssertEqual(defaults.map(\.actions), [[.adjustLevel(level: .brightness)], [.adjustLevel(level: .volume)]])
+        // The two edge sliders, and the volume on a 3-finger turn (#86, ADR-0044).
+        XCTAssertEqual(defaults.map(\.trigger), [.trackpadEdgeSlide(edge: .left), .trackpadEdgeSlide(edge: .right),
+                                                  .trackpadTurn(fingers: 3)])
+        XCTAssertEqual(defaults.map(\.actions), [[.adjustLevel(level: .brightness)], [.adjustLevel(level: .volume)],
+                                                  [.adjustLevel(level: .volume)]])
         XCTAssertTrue(defaults.allSatisfy { !$0.enabled })
         let armed = RuleIndex(rules: RuleFile.defaultRules.rules, excludedApps: []).activeTriggers
         XCTAssertFalse(armed.contains { $0.isContinuous })
@@ -440,6 +443,7 @@ final class EdgeRuleTests: XCTestCase {
         XCTAssertEqual(entries.map(\.trigger), [.trackpadEdgeSlide(edge: .left), .trackpadEdgeSlide(edge: .right)])
         // The slides with 3-5 fingers (#84) change the same levels: a search for them finds those too.
         let everyLevelTrigger = Set(entries.map(\.trigger)).union(TriggerCatalog.slideTriggers)
+            .union(TriggerCatalog.turnTriggers)
         XCTAssertEqual(Set(TriggerCatalog.search("volume").map(\.trigger)), everyLevelTrigger)
         XCTAssertEqual(Set(Loc.$override.withValue("de") { TriggerCatalog.search("Lautstärke") }.map(\.trigger)),
                        everyLevelTrigger)
