@@ -57,6 +57,10 @@ final class AppModel: ObservableObject {
         engine.onLevelIndicator = { indicator in
             HUD.showLevel(indicator)
         }
+        // A window switch (#88): the panel of open windows follows the fingers; titles go to the panel only.
+        engine.onWindowSwitch = { state in
+            MainActor.assumeIsolated { WindowSwitcher.show(state) }
+        }
         engine.onTriggerRecordingFinished = { [weak self] outcome in
             self?.onTriggerRecordingFinished?(outcome)
         }
