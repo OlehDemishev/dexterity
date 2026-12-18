@@ -8,11 +8,12 @@
 - Stacked, in this order, all waiting for Oleh's try: #56 clicks (PR #74), #58 swipes (PR #75), #59 rotate (PR #76), #57 hold and tip-tap
 
 **Next:**
-- #60 continuous gestures, then the rest of `docs/plan/step-2.md`
+- #60 continuous gestures (ADR-0044 proposed, no code yet), then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
 - Try the four stacked gesture PRs on the Mac mini (steps in each PR) and decide on ADR-0040, 0041, 0042, 0043
+- #60: answer the five questions at the end of ADR-0044 (continuous gestures) before any code is written
 - Record touches for the thresholds: taps, clicks, swipes, rotations, holds (lists in `Fixtures/touches/README.md`)
 - #56: later, a measurement with tap to click on
 - #65: try brightness on the MacBook Air (its own display)
@@ -20,6 +21,14 @@
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — ADR-0044 proposed: gestures that follow the fingers (#60, branch `docs/adr-continuous`)
+
+Done: the ADR that #60 asks for before code: three held triggers (slide with 3-5 fingers, turn, spread) that start on the frame
+their discrete twin would fire, `adjustLevel` and a new `switchWindows` as the continuous actions, one continuous gesture at a time,
+window switching through Dexterity's own list so that no key is ever held down, four implementation steps.
+Checked: a document only; the code tree is the one of `feat/hold-tiptap`.
+Left: five questions for Oleh at the end of the ADR; no code until they are answered and the stacked PRs are tried.
 
 ## 2026-12-18 — Holds and taps beside resting fingers (#57, branch `feat/hold-tiptap`, on top of `feat/rotate`)
 
