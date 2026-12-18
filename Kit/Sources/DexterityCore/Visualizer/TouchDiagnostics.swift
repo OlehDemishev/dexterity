@@ -51,12 +51,9 @@ public final class TouchDiagnostics {
             if case .trackpadSwipe(let n, let direction) = trigger, direction.isDiagonal { diagonalFingers.insert(n) }
         }
         // An armed rotation can win a touch that would otherwise be a pinch, a swipe or a tap of its finger count
-        // (ADR-0042): the check arms it only for the counts the real session has it for, so that without a rotate
-        // rule it explains pinches and swipes exactly as the real session decides them.
-        var rotateFingers: Set<Int> = []
-        for trigger in real {
-            if case .trackpadRotate(let n, _) = trigger { rotateFingers.insert(n) }
-        }
+        // (ADR-0042): the check arms exactly the rotations the real session has, direction included, so that it
+        // explains pinches and swipes as the real session decides them. A turn the other way is let go there
+        // (`otherDirection`) and a pinch or a swipe may follow; armed both ways, the check would take the turn.
         // An armed hold wins a touch whose fingers rest before they swipe, pinch or turn, and a tap beside resting
         // fingers wins the rest of its touch (ADR-0043): the check arms them only as the real session has them, so
         // without such a rule it explains a resting hand exactly as the real session decides it.
@@ -67,15 +64,17 @@ public final class TouchDiagnostics {
         }
         var triggers = TriggerRecording.recordableTrackpadTriggers.filter {
             switch $0 {
-            case .trackpadDoubleTap, .trackpadEdgeSwipe: return false
-            case .trackpadRotate(let n, _): return rotateFingers.contains(n)
+            case .trackpadDoubleTap, .trackpadEdgeSwipe, .trackpadRotate: return false
             case .trackpadTipTap(let n, _): return tipTapCounts.contains(n)
             case .trackpadSwipe(let n, let direction): return !direction.isDiagonal || diagonalFingers.contains(n)
             default: return true
             }
         }
         for trigger in real {
-            if case .trackpadEdgeSwipe = trigger { triggers.insert(trigger) }
+            switch trigger {
+            case .trackpadEdgeSwipe, .trackpadRotate: triggers.insert(trigger)
+            default: continue
+            }
         }
         for n in restCounts { triggers.insert(.trackpadHold(fingers: n)) }
         for n in fingers {

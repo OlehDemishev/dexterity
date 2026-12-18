@@ -120,6 +120,13 @@ fixture measured in millimetres. The 25 % spread is a margin over swipes (11 %) 
   today must keep firing, and the pinch is the gesture whose measure saw the change. Tested with two fingers
   turning 90° in one frame on a Magic Trackpad (normalized distance +39 %). A turn that spreads less than 25 %
   and turns 25° first is a rotation, even where a pinch rule exists.
+  **Known limit.** Because the pinch is normalized, on a trackpad that is wider than high a rigid turn from
+  level towards upright stretches its spread by up to the aspect ratio (39 % on 160 × 115 mm, 60 % on
+  160 × 100 mm). A rotation fires at 25° before that matters (at most about +12 % by then on the Magic
+  Trackpad), but a turn held back by the centre's travel, or made with some natural spread, can reach the
+  pinch's 35 % first where both rules exist, and the pinch fires. Measuring the pinch in millimetres would end
+  this, but it changes how pinches are recognized today, with no recordings of pinches to hold it: left for
+  the pinch's own work, with `pinch2-turning` in the fixtures' README.
 - **Tap.** A tap needs still fingers; no fixture tap turned more than 1.5°.
 - **Click.** `noteClick` fails it, as it fails taps and edge swipes.
 - **Two-finger scroll.** Fails on the arc ÷ travel test (above) or, once the centre has moved 12 %, for good.
@@ -144,10 +151,10 @@ owner's Mac. macOS has no rotation with more fingers.
   recording records nothing new by it (the tests above).
 - **Touch visualizer** (ADR-0037): misses in whole sentences: turned too little (with the degrees), the centre
   moved (with the degrees and the millimetres), the spread changed (with the percentages), clicked. Its check
-  arms rotations only for the finger counts that have a rotate rule: an armed rotation can win a touch that
-  would otherwise be a pinch or a swipe, so without a rule the check must explain those exactly as the real
-  session decides them (tested). The price: without any rotate rule, a rotation gets no "a rotation, no rule
-  uses it" verdict.
+  arms exactly the rotations the rules have, direction included: an armed rotation can win a touch that
+  would otherwise be a pinch or a swipe, so the check must explain those exactly as the real session decides
+  them (tested, also for a turn the other way followed by a pinch). The price: a rotation no rule uses gets
+  no "a rotation, no rule uses it" verdict.
 - **Ready-made rules**: none.
 
 ## Consequences
