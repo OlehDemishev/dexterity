@@ -1,6 +1,6 @@
 # 0042. Rotations turn in place
 
-Status: Proposed, 2026-12-18 (#59)
+Status: Accepted, 2026-12-18 (#59; approved by Oleh)
 
 ## Context
 
