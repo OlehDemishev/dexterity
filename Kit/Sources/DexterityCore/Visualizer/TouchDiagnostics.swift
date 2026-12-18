@@ -107,7 +107,7 @@ public final class TouchDiagnostics {
     /// pointing (a click by tap to click) and gets no verdict, even where a double-tap rule armed it (#55).
     private var singleOneFingerTap = false
     /// Finger counts a click or Force Click rule uses (#56): a click with them is judged by the trackpad
-    /// module; a click with another count gets a verdict here only with three fingers or more.
+    /// module; a click with another count gets a verdict here, only with three fingers or more.
     private var clickFingers: Set<Int> = []
     /// The number of the last touch session; numbers never repeat (see the type's notes).
     public private(set) var sessionCount: Int
@@ -205,7 +205,10 @@ public final class TouchDiagnostics {
             session.touching = false
             if session.clickJudged {
                 // The trackpad module said what came of the click (`click`).
-            } else if session.fired == nil, let click = session.checkedClick, click.clickFingers.map({ $0 >= 3 }) == true {
+            } else if session.fired == nil, let click = session.checkedClick, let fingers = click.clickFingers,
+                      fingers >= 3, !clickFingers.contains(fingers) {
+                // A click no rule uses. With one or two fingers it is how everybody clicks: no verdict. With a
+                // rule for these fingers the module judges it; if it did not (no Accessibility), say nothing.
                 publish(session, .unarmed(click, nil))
             } else if session.waiting {
                 waitingSessions[key] = (session.number, session.fingers)

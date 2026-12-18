@@ -1,0 +1,219 @@
+import XCTest
+import DexterityCore
+@testable import DexterityEngine
+
+/// What the engine decides for a click of the trackpad when its button goes down (#56, ADR-0040): kept back
+/// only when every check says yes, let through everywhere else. The click comes from the fake trackpad
+/// module's context, as the real module's mouse tap would hand it over. No event is tapped or posted.
+final class ClickEngineTests: XCTestCase {
+    private var h: EngineHarness!
+    private var engine: Engine { h.engine }
+    private let sentinel: Action = .openApp(bundleID: "test.sentinel")
+    private let click3 = Trigger.trackpadClick(fingers: 3)
+
+    override func tearDown() {
+        h?.tearDown()
+        h = nil
+        super.tearDown()
+    }
+
+    private func start(with rules: [Rule], approved: Set<RuleFingerprint> = []) throws {
+        h = EngineHarness(ruleApprovals: MainThreadOnlyApprovalStore(approved: approved, unreadableReason: nil))
+        let data = try JSONEncoder().encode(RuleFile(profile: "default", rules: rules))
+        try data.write(to: h.store.ruleFileURL("default"), options: .atomic)
+        engine.start()
+        engine.frontApp.bundleID.set("test.front")
+    }
+
+    /// Rules saved in the Rules window: the user wrote them, so they are approved.
+    private func startSaved(_ rules: [Rule]) throws {
+        try start(with: rules, approved: Set(rules.map(\.fingerprint)))
+    }
+
+    private func down(_ trigger: Trigger, ownWindow: Bool = false, explain: Bool = true) -> ClickDecision? {
+        h.trackpad.context?.clickDown(trigger, isOverOwnWindow: { ownWindow }, explain: explain)
+    }
+
+    private func drainActions() -> [Action] {
+        let done = h.handler.expectation(for: sentinel, in: self)
+        XCTAssertEqual(engine.execute(.runActions(actions: [sentinel]), from: .ui), .ok)
+        wait(for: [done], timeout: 10)
+        return h.handler.take().filter { $0 != sentinel }
+    }
+
+    private func kept(_ trigger: Trigger = .trackpadClick(fingers: 3), name: String = "Middle") -> Rule {
+        Rule(name: name, trigger: trigger, actions: [.middleClick], suppressClick: true)
+    }
+
+    // MARK: - Kept back
+
+    func testAnApprovedRuleThatKeepsTheClickRunsAtTheDown() throws {
+        try startSaved([kept()])
+        XCTAssertEqual(down(click3), ClickDecision(plan: .swallowed, outcome: .ranInsteadOfClick(rule: "Middle")))
+        XCTAssertEqual(drainActions(), [.middleClick])
+    }
+
+    func testAZoneMatchesThroughTheChain() throws {
+        try startSaved([kept(.trackpadClick(fingers: 3, zone: .upper))])
+        XCTAssertEqual(down(.trackpadClick(fingers: 3, zone: .topLeftCorner))?.plan, .swallowed)
+        XCTAssertEqual(down(.trackpadClick(fingers: 3, zone: .bottomLeftCorner))?.plan, .pass)
+    }
+
+    // MARK: - Let through: every way
+
+    func testNoRuleLetsTheClickThrough() throws {
+        try startSaved([kept()])
+        XCTAssertEqual(down(.trackpadClick(fingers: 4)), ClickDecision(plan: .pass, outcome: .noRule))
+        XCTAssertEqual(down(.trackpadClick(fingers: 4), explain: false)?.plan, .pass)
+        XCTAssertEqual(drainActions(), [])
+    }
+
+    func testARuleThatKeepsTheNormalClickFiresAtTheUp() throws {
+        try startSaved([Rule(name: "Plain", trigger: click3, actions: [.middleClick])])
+        XCTAssertEqual(down(click3)?.plan, .passAndFireAtUp)
+        XCTAssertEqual(drainActions(), [], "nothing runs at the down")
+        XCTAssertEqual(h.trackpad.context?.fire(click3), true, "the up fires it as any trigger")
+        XCTAssertEqual(drainActions(), [.middleClick])
+    }
+
+    func testPausedLetsTheClickThrough() throws {
+        try startSaved([kept()])
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        XCTAssertEqual(down(click3), ClickDecision(plan: .pass, outcome: .paused))
+        XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
+        XCTAssertEqual(down(click3)?.plan, .swallowed)
+        XCTAssertEqual(drainActions(), [.middleClick])
+    }
+
+    func testRecordingATriggerLetsEveryClickThroughAndRecordsNone() throws {
+        try startSaved([kept()])
+        XCTAssertEqual(engine.execute(.startTriggerRecording, from: .ui), .ok)
+        XCTAssertEqual(down(click3)?.plan, .pass)
+        XCTAssertEqual(h.trackpad.context?.fire(click3), false, "a click is never recorded, never fires")
+        XCTAssertEqual(engine.execute(.cancelTriggerRecording, from: .ui), .ok)
+        XCTAssertEqual(drainActions(), [])
+    }
+
+    func testAnExcludedFrontAppLetsTheClickThrough() throws {
+        var rule = kept()
+        rule.exceptApps = ["test.front"]
+        try startSaved([rule])
+        XCTAssertEqual(down(click3)?.plan, .pass)
+        engine.frontApp.bundleID.set("test.other")
+        XCTAssertEqual(down(click3)?.plan, .swallowed)
+    }
+
+    func testARuleWaitingForApprovalLetsTheClickThrough() throws {
+        // Written into the file by another program: keeping the click back needs an approval (ADR-0034).
+        let rule = Rule(name: "Outside", trigger: click3, actions: [.hideFrontApp], suppressClick: true)
+        XCTAssertTrue(rule.needsApproval)
+        try start(with: [rule])
+        XCTAssertEqual(down(click3)?.plan, .pass)
+        XCTAssertEqual(h.trackpad.context?.fire(click3), false)
+        XCTAssertEqual(drainActions(), [])
+    }
+
+    func testTheReadyMadeRulesNeedNoApproval() throws {
+        var rules = RuleFile.defaultRules.rules
+        for i in rules.indices where rules[i].actions == [.middleClick] { rules[i].enabled = true }
+        try start(with: rules)
+        XCTAssertEqual(down(click3)?.plan, .swallowed)
+        XCTAssertEqual(h.trackpad.context?.fire(.trackpadTap(fingers: 3)), true)
+        XCTAssertEqual(drainActions(), [.middleClick, .middleClick])
+    }
+
+    func testOverDexteritysOwnWindowTheClickGoesOnAndTheRuleFiresAtTheUp() throws {
+        try startSaved([kept()])
+        XCTAssertEqual(down(click3, ownWindow: true)?.plan, .passAndFireAtUp)
+        XCTAssertEqual(drainActions(), [], "nothing ran instead of the click")
+    }
+
+    func testWithDexterityInFrontTheClickGoesOn() throws {
+        try startSaved([kept()])
+        engine.frontApp.bundleID.set(Bundle.main.bundleIdentifier)
+        var asked = false
+        let decision = h.trackpad.context?.clickDown(click3, isOverOwnWindow: { asked = true; return false }, explain: false)
+        XCTAssertEqual(decision?.plan, .passAndFireAtUp)
+        XCTAssertFalse(asked, "the window server is not asked when it cannot change the answer")
+    }
+
+    func testTheWindowIsAskedOnlyWhenAClickWouldBeKeptBack() throws {
+        try startSaved([Rule(name: "Plain", trigger: click3, actions: [.middleClick])])
+        var asked = 0
+        _ = h.trackpad.context?.clickDown(click3, isOverOwnWindow: { asked += 1; return false }, explain: false)
+        _ = h.trackpad.context?.clickDown(.trackpadClick(fingers: 5), isOverOwnWindow: { asked += 1; return false }, explain: false)
+        XCTAssertEqual(asked, 0)
+    }
+
+    func testAOneFingerClickOnTheWholeTrackpadIsNeverKeptBack() throws {
+        // Written by hand into the file, approved even: the engine still lets the click through.
+        let rule = kept(.trackpadClick(fingers: 1))
+        try startSaved([rule])
+        XCTAssertEqual(down(.trackpadClick(fingers: 1))?.plan, .passAndFireAtUp)
+        XCTAssertEqual(down(.trackpadClick(fingers: 1, zone: .bottomEdge))?.plan, .passAndFireAtUp)
+        XCTAssertEqual(drainActions(), [])
+    }
+
+    func testAOneFingerClickInACornerMayBeKeptBack() throws {
+        try startSaved([kept(.trackpadClick(fingers: 1, zone: .bottomRightCorner))])
+        XCTAssertEqual(down(.trackpadClick(fingers: 1, zone: .bottomRightCorner))?.plan, .swallowed)
+        XCTAssertEqual(down(.trackpadClick(fingers: 1, zone: .bottomLeftCorner))?.plan, .pass)
+    }
+
+    // MARK: - Quit, status
+
+    func testQuitTakesTheClickTapAwayAfterTheModulesStop() throws {
+        try startSaved([kept()])
+        engine.stop()
+        XCTAssertEqual(h.trackpad.releaseMouseTapCalls, [false])
+    }
+
+    func testTheStatusSaysWhetherAForceClickCanHappen() throws {
+        try startSaved([])
+        h.trackpad.devices = [TouchDevice(id: 1, kind: .builtInTrackpad, forceTouch: false)]
+        h.systemPreferences.domains = [SystemGestureMap.builtInDomain: ["ForceSuppressed": .number(0)]]
+        XCTAssertEqual(status().forceClick, .noForceTouchTrackpad)
+        h.trackpad.devices = [TouchDevice(id: 1, kind: .magicTrackpad, forceTouch: true)]
+        XCTAssertEqual(status().forceClick, .available)
+        h.systemPreferences.domains = [SystemGestureMap.builtInDomain: ["ForceSuppressed": .number(1)]]
+        XCTAssertEqual(status().forceClick, .turnedOff)
+    }
+
+    private func status() -> EngineStatus {
+        // A status refresh reads the devices and the setting again.
+        _ = engine.execute(.reloadConfig, from: .ui)
+        guard case .status(let status) = engine.execute(.getStatus, from: .ui) else {
+            XCTFail("no status")
+            return EngineStatus()
+        }
+        return status
+    }
+}
+
+/// The Middle click action (#56): posted through a sender, on the actions queue. A fake sender: no event.
+final class MiddleClickActionTests: XCTestCase {
+    final class FakePoster: MiddleClickPosting {
+        private(set) var posts = 0
+        var works = true
+        func postMiddleClick() -> Bool { posts += 1; return works }
+    }
+
+    func testPostsOneMiddleClick() {
+        let poster = FakePoster()
+        let handler = MouseActionHandler(poster: poster)
+        XCTAssertTrue(handler.handles(.middleClick))
+        XCTAssertFalse(handler.handles(.hideFrontApp))
+        handler.perform(.middleClick)
+        handler.perform(.hideFrontApp)
+        XCTAssertEqual(poster.posts, 1)
+        poster.works = false
+        handler.perform(.middleClick)
+        XCTAssertEqual(poster.posts, 2)
+    }
+
+    func testAMiddleClickIsNoCodeAndNeedsApproval() {
+        XCTAssertFalse(Action.middleClick.executesCode)
+        XCTAssertTrue(Action.middleClick.needsApproval)
+        XCTAssertTrue(Command.runActions(actions: [.middleClick]).risk >= .run)
+    }
+}

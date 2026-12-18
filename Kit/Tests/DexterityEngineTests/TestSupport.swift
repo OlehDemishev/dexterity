@@ -144,6 +144,12 @@ final class FakeTrackpadModule: FakeModule, TouchSourceModule {
         touchObserver = isRunning ? feed : nil
     }
 
+    /// Trackpads present, for whether a Force Click can happen (#56).
+    var devices: [TouchDevice] = []
+    /// How often the engine took the click tap away (Quit, #56), and whether the module was still running then.
+    private(set) var releaseMouseTapCalls: [Bool] = []
+    func releaseMouseTap() { releaseMouseTapCalls.append(isRunning) }
+
     /// A stopped module watches nothing, like the real one.
     override func stop() {
         super.stop()
