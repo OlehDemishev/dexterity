@@ -67,6 +67,20 @@ public enum GestureEndReason: Equatable, Sendable {
     case interrupted
 }
 
+/// How a continuous gesture of N fingers that has begun ends by its fingers (slide, turn, spread; ADR-0044), in one
+/// place so every one orders the checks the same way: a finger that was not there when it began means another
+/// finger landed (`.interrupted`), whatever the count is: two fingers up and another down in one frame is no lift,
+/// and a lift picks in window switching. Only then fewer fingers is the lift (`.lifted`). `nil`: the same fingers,
+/// go on. No allocation.
+enum FollowedFingers {
+    static func end(_ frame: TouchFrame, ids: [Int], fingers: Int) -> GestureEndReason? {
+        for touch in frame.touches where !ids.contains(touch.id) { return .interrupted }
+        let count = frame.touches.count
+        if count > fingers { return .interrupted }
+        return count < fingers ? .lifted : nil
+    }
+}
+
 /// Shared bookkeeping: how many fingers at most, and movement measured while that many were down.
 final class SessionTracker {
     private(set) var startTime: Double = 0

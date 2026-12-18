@@ -288,6 +288,130 @@ final class SpreadTests: XCTestCase {
         XCTAssertTrue(list.isEmpty)
     }
 
+    // MARK: - A rotation that went on is no spread
+
+    /// Rotates 60 degrees in the first 12 steps, and only then draws the fingers together: a rotation that closes.
+    private func rotationThenClosing(_ fingers: Int, device: TouchDevice?, turned: Double = 60) -> [TouchFrame] {
+        RotateTests.hand(fingers, device: device, steps: 40) { f in
+            let turnPart = min(f / 0.3, 1)
+            let closing = max(0, (f - 0.3) / 0.7)
+            return RotateTests.Pose(degrees: turned * turnPart, spread: 1 - 0.6 * closing)
+        }
+    }
+
+    /// A touch that was already recognizable as a rotation is never a spread; the armed pinch still fires on it, as it
+    /// does today. Beside it, a spread is armed in the same arbiter.
+    func testARotationThatThenClosesBeginsNoSpreadButItsPinchFires() {
+        for device in Self.devices {
+            for n in 2...5 {
+                let frames = rotationThenClosing(n, device: device)
+                let label = "\(n) fingers, \(String(describing: device?.kind))"
+                let pinchOnly = firstFired(events(arbiter(pinches(n), device: device), frames))
+                XCTAssertNotNil(pinchOnly, "\(label): the pinch fires on it")
+                let both = events(arbiter(pinches(n).union([spread(n)]), device: device), frames)
+                XCTAssertNil(firstBegan(both), "\(label): no spread")
+                XCTAssertEqual(firstFired(both)?.trigger, pinchOnly?.trigger, label)
+                XCTAssertEqual(firstFired(both)?.index, pinchOnly?.index, "\(label): on the same frame")
+                XCTAssertNil(firstBegan(events(arbiter([spread(n)], device: device), frames)), label)
+                let r = SpreadRecognizer(fingers: n, device: device, settings: settings)
+                r.begin(at: frames[0])
+                for frame in frames.dropFirst() where !frame.touches.isEmpty { r.update(with: frame) }
+                XCTAssertEqual(r.miss, .spreadAfterRotation, label)
+            }
+        }
+    }
+
+    /// A pinch that turns a little (under the rotation's threshold) still begins its spread, on the pinch's frame.
+    func testAPinchThatTurnsALittleStillBeginsItsSpread() {
+        for device in Self.devices {
+            for n in 2...5 {
+                let frames = RotateTests.hand(n, device: device) { RotateTests.Pose(degrees: 15 * $0, spread: 1 + 1.5 * $0) }
+                let label = "\(n) fingers, \(String(describing: device?.kind))"
+                let fired = firstFired(events(arbiter(pinches(n), device: device), frames))
+                let began = firstBegan(events(arbiter([spread(n)], device: device), frames))
+                XCTAssertNotNil(fired, label)
+                XCTAssertEqual(began?.trigger, spread(n), label)
+                XCTAssertEqual(began?.index, fired?.index, label)
+            }
+        }
+    }
+
+    /// The rotation's own failures mean "no rotation" and never fail the spread: a turn that came too late (the centre
+    /// travelled) or with the spread changing at once is no reason.
+    func testARotationThatCouldNeverBeOneDoesNotFailTheSpread() {
+        let frames = RotateTests.hand(3, device: nil) { f in
+            RotateTests.Pose(degrees: 80 * f, spread: 1 + 1.5 * f, drift: (x: 0, y: 0))
+        }
+        // The spread changes by 35 % in the very frames the fingers turn: the rotation fails on its spread.
+        let list = events(arbiter([spread(3)]), frames)
+        XCTAssertEqual(firstBegan(list)?.trigger, spread(3))
+    }
+
+    // MARK: - The checks of a spread that has begun
+
+    func testAnUnmeasurableSpreadAtThePinchFailsForTheSession() {
+        // The fingers go from their size to one point in one frame: the pinch fires inward, the spread cannot begin.
+        let frames = spreading(3, [1, 1, 1, 0, 0.5, 1, 2, 3], device: Self.magicTrackpad)
+        let r = SpreadRecognizer(fingers: 3, device: Self.magicTrackpad, settings: settings)
+        r.begin(at: frames[0])
+        for frame in frames.dropFirst() where !frame.touches.isEmpty { r.update(with: frame) }
+        XCTAssertEqual(r.miss, .spreadUnmeasurable)
+        XCTAssertEqual(r.state, .failed)
+        XCTAssertNil(firstBegan(events(arbiter([spread(3)], device: Self.magicTrackpad), frames)), "never on a later frame")
+        XCTAssertEqual(firstFired(events(arbiter(pinches(3), device: Self.magicTrackpad), frames))?.trigger, pinch(3, .inward))
+        XCTAssertEqual(GestureMiss.spreadUnmeasurable.message,
+                       "The fingers were too close together to measure how far apart they were, so it was not a spread.")
+        XCTAssertEqual(GestureMiss.spreadAfterRotation.message,
+                       "The fingers had turned like a rotation before they moved apart or together, so it was not a spread.")
+        XCTAssertEqual(Loc.$override.withValue("de") { GestureMiss.spreadAfterRotation.message },
+                       "Die Finger hatten sich wie bei einem Drehen gedreht, bevor sie sich auseinander- oder zusammenbewegten, daher war es kein Spreizen.")
+    }
+
+    /// A full range that is no number, or no growth, is a doubling.
+    func testAFullRangeThatIsNoNumberIsADoubling() {
+        let frames = spreading(3, [1, 1, 1.4, 2.8, 5.6, 5.6], device: nil)
+        for ratio in [Double.nan, .infinity, 1, 0, -3] {
+            var odd = settings
+            odd.continuous.spreadFullRangeRatio = ratio
+            let a = GestureArbiter(settings: odd, device: nil)
+            a.configure(activeTriggers: [spread(3)], settings: odd)
+            let values = progresses(events(a, frames))
+            XCTAssertEqual(values.last ?? .nan, 2, accuracy: 1e-6, "\(ratio)")
+        }
+    }
+
+    /// Two fingers up and a foreign one down in the same frame is a finger landing, not a lift: the same in the slide,
+    /// the turn and the spread, which share one helper. A plain lift stays a lift.
+    func testTwoFingersUpAndAnotherDownIsAnInterruptionForSlideTurnAndSpread() {
+        func slideFrames() -> [TouchFrame] {
+            (0..<25).map { i in
+                let touches = (0..<3).map { TouchPoint(id: $0 + 1, x: 0.3 + Double($0) * 0.05, y: 0.2 + Double(i) * 0.02) }
+                return TouchFrame(timestamp: Double(i) * 0.015, touches: touches)
+            }
+        }
+        let cases: [(String, Trigger, [TouchFrame])] = [
+            ("slide", .trackpadSlide(fingers: 3, axis: .vertical), slideFrames()),
+            ("turn", .trackpadTurn(fingers: 3), RotateTests.turning(3, -150, device: Self.magicTrackpad)),
+            ("spread", spread(3), spreading(3, [1, 1, 1.4, 2.0, 2.4, 2.6], device: Self.magicTrackpad))
+        ]
+        for (name, trigger, all) in cases {
+            for plain in [true, false] {
+                let a = arbiter([trigger], device: Self.magicTrackpad)
+                let frames = all.filter { !$0.touches.isEmpty }
+                var began = false
+                for frame in frames where !began {
+                    began = a.processEvents(frame).contains { if case .began = $0 { return true } else { return false } }
+                }
+                XCTAssertTrue(began, name)
+                let last = frames.last!.touches
+                var touches = Array(last.prefix(1))
+                if !plain { touches.append(TouchPoint(id: 99, x: 0.9, y: 0.9)) }
+                let end = a.processEvents(TouchFrame(timestamp: 5, touches: touches))
+                XCTAssertEqual(end, [.ended(trigger, reason: plain ? .lifted : .interrupted)], "\(name), plain lift: \(plain)")
+            }
+        }
+    }
+
     // MARK: - Why it did not begin
 
     func testTheMissesArePinchesAndTheKindIsNamed() {

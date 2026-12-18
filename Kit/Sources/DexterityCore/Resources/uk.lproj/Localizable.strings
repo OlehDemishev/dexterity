@@ -418,6 +418,8 @@
 	<string>Палець торкнувся за %1$@ трекпеда збоку від нерухомих пальців; потрібно щонайменше %2$@.</string>
 	<key>The finger tapped between the resting fingers, not to their left or right.</key>
 	<string>Палець торкнувся між нерухомими пальцями, а не ліворуч чи праворуч від них.</string>
+	<key>The fingers had turned like a rotation before they moved apart or together, so it was not a spread.</key>
+	<string>Пальці повернулися, як під час обертання, перш ніж розійтися чи зійтися, тож це не було розведення.</string>
 	<key>The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.</key>
 	<string>Пальці торкнулися з різницею понад %.2f с; утримання починається з усіх пальців разом.</string>
 	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
@@ -444,6 +446,8 @@
 	<string>Пальці повернулися на %1$.0f°, але їхній центр зсунувся на %2$.0f мм, як під час прокручування чи проведення: обертання відбувається на місці.</string>
 	<key>The fingers turned %1$.0f°; a rotation needs %2$.0f°.</key>
 	<string>Пальці повернулися на %1$.0f°; для обертання потрібно %2$.0f°.</string>
+	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
+	<string>Пальці були надто близько, щоб виміряти відстань між ними, тож це не було розведення.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Останній палець торкнувся більш ніж через %.2f с після першого. Під час дотику всі пальці торкаються й відриваються за цей час.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>

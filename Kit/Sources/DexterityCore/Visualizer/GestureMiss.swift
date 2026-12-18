@@ -168,6 +168,12 @@ public enum GestureMiss: Hashable, Sendable {
     case rotateSpreadChanged(change: Double, limit: Double)
     /// The trackpad was clicked during the touch: not a rotation.
     case rotateClicked
+    /// The fingers had already turned as far as a rotation needs before they moved apart or together (#91): so it
+    /// was a rotation that went on, and no spread.
+    case spreadAfterRotation
+    /// The fingers were so close together, or their positions so odd, that the spread could not be measured at
+    /// the moment it would have begun (#91).
+    case spreadUnmeasurable
     /// The fingers of a hold landed too far apart in time (#57): seconds allowed.
     case holdLandedApart(limit: Double)
     /// A resting finger of a hold or of a tap beside resting fingers moved too far (#57): millimetres when the
@@ -281,6 +287,10 @@ public enum GestureMiss: Hashable, Sendable {
             return Loc.format("The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.", percent(change, missing: limit, below: false), percent(limit), comment: "Touch Visualizer: why a touch was not a rotation. Both are percentages, e.g. “30%”.")
         case .rotateClicked:
             return Loc.string("The trackpad was clicked, so it was not a rotation.", comment: "Touch Visualizer: why a touch was not a rotation: the user pressed the trackpad down.")
+        case .spreadAfterRotation:
+            return Loc.string("The fingers had turned like a rotation before they moved apart or together, so it was not a spread.", comment: "Touch Visualizer: why a touch was not a spread (fingers moving apart or together with a level following them): it began as a rotation, so the rotation had it first.")
+        case .spreadUnmeasurable:
+            return Loc.string("The fingers were too close together to measure how far apart they were, so it was not a spread.", comment: "Touch Visualizer: why a touch was not a spread (fingers moving apart or together with a level following them): at the moment it would have begun, the fingers were practically on top of each other.")
         case .holdLandedApart(let limit):
             return Loc.format("The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.", limit, comment: "Touch Visualizer: why a touch was not a hold (fingers that land and rest still). %.2f is seconds.")
         case .restMoved(let limit, true):

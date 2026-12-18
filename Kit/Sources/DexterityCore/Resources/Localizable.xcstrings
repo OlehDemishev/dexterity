@@ -30119,6 +30119,88 @@
           }
         }
       }
+    },
+    "The fingers had turned like a rotation before they moved apart or together, so it was not a spread." : {
+      "comment" : "Touch Visualizer: why a touch was not a spread (fingers moving apart or together with a level following them): it began as a rotation, so the rotation had it first.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger hatten sich wie bei einem Drehen gedreht, bevor sie sich auseinander- oder zusammenbewegten, daher war es kein Spreizen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts avaient tourné comme pour une rotation avant de s’écarter ou de se rapprocher : ce n’était donc pas un écartement."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці повернулися, як під час обертання, перш ніж розійтися чи зійтися, тож це не було розведення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce obróciły się jak przy obracaniu, zanim się rozsunęły lub zsunęły, więc nie było to rozsuwanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos giraron como en un giro antes de separarse o juntarse, así que no fue una separación."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы повернулись, как при повороте, прежде чем разойтись или сойтись, поэтому это не было разведением."
+          }
+        }
+      }
+    },
+    "The fingers were too close together to measure how far apart they were, so it was not a spread." : {
+      "comment" : "Touch Visualizer: why a touch was not a spread (fingers moving apart or together with a level following them): at the moment it would have begun, the fingers were practically on top of each other.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger waren zu nah beieinander, um ihren Abstand zu messen, daher war es kein Spreizen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts étaient trop proches pour mesurer leur écart : ce n’était donc pas un écartement."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці були надто близько, щоб виміряти відстань між ними, тож це не було розведення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce były zbyt blisko siebie, by zmierzyć odległość między nimi, więc nie było to rozsuwanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos estaban demasiado juntos para medir su separación, así que no fue una separación."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы были слишком близко, чтобы измерить расстояние между ними, поэтому это не было разведением."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

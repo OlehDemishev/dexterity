@@ -418,6 +418,8 @@
 	<string>Der Finger hat %1$@ des Trackpads seitlich der ruhenden Finger getippt; Tippen daneben braucht mindestens %2$@.</string>
 	<key>The finger tapped between the resting fingers, not to their left or right.</key>
 	<string>Der Finger hat zwischen den ruhenden Fingern getippt, nicht links oder rechts davon.</string>
+	<key>The fingers had turned like a rotation before they moved apart or together, so it was not a spread.</key>
+	<string>Die Finger hatten sich wie bei einem Drehen gedreht, bevor sie sich auseinander- oder zusammenbewegten, daher war es kein Spreizen.</string>
 	<key>The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.</key>
 	<string>Die Finger haben mehr als %.2f s nacheinander aufgesetzt; Halten beginnt mit allen Fingern gleichzeitig.</string>
 	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
@@ -444,6 +446,8 @@
 	<string>Die Finger haben sich um %1$.0f° gedreht, aber ihre Mitte hat sich um %2$.0f mm bewegt, wie beim Scrollen oder Streichen: Drehen geschieht auf der Stelle.</string>
 	<key>The fingers turned %1$.0f°; a rotation needs %2$.0f°.</key>
 	<string>Die Finger haben sich um %1$.0f° gedreht; Drehen braucht %2$.0f°.</string>
+	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
+	<string>Die Finger waren zu nah beieinander, um ihren Abstand zu messen, daher war es kein Spreizen.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Der letzte Finger kam mehr als %.2f s nach dem ersten. Beim Tippen müssen alle Finger in dieser Zeit aufsetzen und abheben.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>

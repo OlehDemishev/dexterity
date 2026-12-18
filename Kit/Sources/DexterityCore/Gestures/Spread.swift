@@ -6,6 +6,14 @@ import Foundation
 ///   measurement (`PinchMeasure`, shared with `PinchRecognizer`): the spread has changed by
 ///   `pinchMinRatioChange` either way with the centre not as far as a swipe. Anything else fails it for the
 ///   session, and the pinch recognizer of the count (priority 10) goes on as if the spread had not been armed.
+/// - **One condition more than the pinch**: a touch that was already recognizable as a rotation is never a spread
+///   (found with real recordings: some 2-finger rotations go on and draw the fingers together by 35 % long after
+///   the rotation was recognized, and a pinch armed alone fires on them). Until it begins, the recognizer also feeds
+///   a `RotateMeasure` of its finger count (the rotation's own, shared, no copy); once that says `.turned` on a frame
+///   before the spread would begin, the spread fails (`spreadAfterRotation`). The rotation's other answers
+///   (centre moved, spread changed, lost) only mean "no rotation" and never fail the spread; after one of them
+///   the rotation is not asked again, as the rotation recognizer has failed for good there. On the same frame
+///   both would happen, the spread wins, as its priority says. An armed pinch is untouched and still fires.
 /// - Priority 9: on that frame the spread is asked first (`shouldBegin`, GestureArbiter rule 7). Refused, it
 ///   fails and the pinch, recognized on the same frame, fires.
 /// - After the start the measure is freed: the centre's travel and the turning are ignored. `progress` is
@@ -39,6 +47,11 @@ public final class SpreadRecognizer: ContinuousGestureRecognizer {
     private let tracker = SessionTracker()
     private let scale: (x: Double, y: Double)
     private let minSpread: Double
+    /// The rotation's measurement of the same touch (see above), and whether it has said `.turned` already, or
+    /// failed for good.
+    private var rotation: RotateMeasure
+    private var rotated = false
+    private var rotationOver = false
     /// The ids of the fingers when the spread began (room for five, reserved once).
     private var ids: [Int] = []
     /// The spread when it began (millimetres, or normalized where the device's size is unknown).
@@ -68,7 +81,10 @@ public final class SpreadRecognizer: ContinuousGestureRecognizer {
         self.fingers = fingers
         self.device = device
         scale = device?.millimetreScale ?? (x: 1, y: 1)
-        minSpread = scale.x > 1 ? Self.minSpreadMM : Self.minSpreadNormalized
+        // Millimetres where the device reports a size (the rule `millimetreScale` itself follows).
+        let reportsSize = (device?.width ?? 0) > 1 && (device?.height ?? 0) > 1
+        minSpread = reportsSize ? Self.minSpreadMM : Self.minSpreadNormalized
+        rotation = RotateMeasure(fingers: fingers, device: device)
         self.settings = settings
         ids.reserveCapacity(5)
     }
@@ -79,6 +95,9 @@ public final class SpreadRecognizer: ContinuousGestureRecognizer {
         miss = nil
         endReason = .interrupted
         ids.removeAll(keepingCapacity: true)
+        rotation.reset(device: device)
+        rotated = false
+        rotationOver = false
         tracker.begin(at: frame)
     }
 
@@ -95,7 +114,17 @@ public final class SpreadRecognizer: ContinuousGestureRecognizer {
     }
 
     private func check(_ frame: TouchFrame) {
-        switch PinchMeasure.measure(tracker, fingers: fingers, settings: settings) {
+        let pinch = PinchMeasure.measure(tracker, fingers: fingers, settings: settings)
+        // The rotation of this touch, on every frame until it is over; its answer is used from the next frame on.
+        let rotatedBefore = rotated
+        if !rotationOver {
+            switch rotation.measure(tracker, frame: frame, settings: settings) {
+            case .waiting: break
+            case .turned: rotated = true
+            case .tooManyFingers, .lost, .centreMoved, .spreadChanged: rotationOver = true
+            }
+        }
+        switch pinch {
         case .waiting:
             return
         case .tooManyFingers(let touched):
@@ -103,10 +132,19 @@ public final class SpreadRecognizer: ContinuousGestureRecognizer {
         case .moved:
             fail(.pinchMoved)
         case .changed:
+            if rotatedBefore {
+                fail(.spreadAfterRotation)
+                return
+            }
             // Where the pinch would be recognized: all N fingers are down in this very frame (the tracker's
             // spread follows only frames with all of them). Anything else waits for such a frame.
+            guard frame.touches.count == fingers else { return }
             let spread = measuredSpread(frame)
-            guard frame.touches.count == fingers, spread.isFinite, spread >= minSpread else { return }
+            guard spread.isFinite, spread >= minSpread else {
+                // The pinch fires here; a spread that cannot be measured must not begin later, nor say "too small".
+                fail(.spreadUnmeasurable)
+                return
+            }
             ids.removeAll(keepingCapacity: true)
             for touch in frame.touches { ids.append(touch.id) }
             origin = spread
@@ -116,22 +154,16 @@ public final class SpreadRecognizer: ContinuousGestureRecognizer {
     }
 
     private func follow(_ frame: TouchFrame) {
-        let count = frame.touches.count
-        guard count == fingers else {
-            // Fewer fingers: the lift, the normal end. More: a finger landed.
-            endReason = count < fingers ? .lifted : .interrupted
-            state = .failed
-            return
-        }
-        // Another finger in the place of one between two frames: the spread would jump.
-        for touch in frame.touches where !ids.contains(touch.id) {
-            endReason = .interrupted
+        if let reason = FollowedFingers.end(frame, ids: ids, fingers: fingers) {
+            endReason = reason
             state = .failed
             return
         }
         let spread = measuredSpread(frame)
         guard spread.isFinite, spread >= minSpread, origin >= minSpread else { return }
-        let range = log(max(settings.continuous.spreadFullRangeRatio, 1.0001))
+        let ratio = settings.continuous.spreadFullRangeRatio
+        // A full range that is no number, or no growth at all, is the default: a doubling.
+        let range = log(ratio.isFinite && ratio > 1 ? ratio : 2)
         let value = log(spread / origin) / range
         if value.isFinite { progress = value }
     }

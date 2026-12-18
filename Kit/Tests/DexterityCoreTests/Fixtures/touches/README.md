@@ -232,7 +232,7 @@ Trackpad and the built-in one, and say which in the note:
 Spreads with 2-5 fingers (ADR-0044) share the pinch's measurement, so every pinch fixture already tests them
 (`SpreadTests`), but all nine are 2-finger pinches made carelessly, turning as they go. Three real 2-finger rotations
 (`rotate2-ccw-05`, `rotate2-cw-01`, `rotate2-cw-05`) go on after the rotation fired and draw the fingers together by
-35 % 30-50 frames later: a pinch armed alone fires there, and so does a spread armed alone. Record on the Magic
+35 % 30-50 frames later: a pinch armed alone fires there, a spread does not (it has seen the rotation first). Record on the Magic
 Trackpad and the built-in one:
 
 | Name | Sessions | Expected |

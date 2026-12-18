@@ -139,10 +139,8 @@ public final class SlideRecognizer: ContinuousGestureRecognizer {
                 state = .began(.trackpadSlide(fingers: fingers, axis: axis))
             }
         case .began:
-            let count = frame.touches.count
-            guard count == fingers, frame.touches.allSatisfy({ ids.contains($0.id) }) else {
-                // Fewer fingers: the lift, the normal end. More, or another one: a finger landed.
-                endReason = count < fingers ? .lifted : .interrupted
+            if let reason = FollowedFingers.end(frame, ids: ids, fingers: fingers) {
+                endReason = reason
                 state = .failed
                 return
             }

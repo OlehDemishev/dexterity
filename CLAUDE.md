@@ -277,12 +277,16 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   angle with y up after `invertY`; never flip it anywhere else.
 - Spreads (#91, ADR-0044): `PinchMeasure` is the one decision of a pinch (more fingers fail it, the centre's travel of
   `swipeMinDistance` fails it, then the normalized spread at `pinchMinRatioChange` either way): `PinchRecognizer` and
-  `SpreadRecognizer` both call it, so a change to it changes both. After the start the spread is measured in mm (the
+  `SpreadRecognizer` both call it, so a change to it changes both. One condition more: a touch that was already
+  recognizable as a rotation is never a spread. Three real 2-finger rotations go on and draw the fingers together by
+  35 % long after the rotation fired, where a pinch armed alone fires; so until it begins the spread also feeds a
+  `RotateMeasure` (shared, no copy) and fails (`spreadAfterRotation`) if it said `.turned` on an earlier frame. The
+  rotation's other answers never fail it; the pinch is untouched. `testNothingButAPinchBeginsASpread` and the real
+  pinches in `SpreadTests` keep both true: never tune either away. After the start the spread is measured in mm (the
   normalized one stretches with the trackpad's shape, so fingers that only turn would change it); a frame under 1 mm
-  or not a number adds nothing, and the ids of the fingers at the start end it when one is replaced. Only 2-finger
-  pinches are recorded: `SpreadTests` replays them, and names three real 2-finger rotations that draw the fingers
-  together by 35 % late, after the rotation fired: with a spread armed and no rotation, they begin it where a pinch
-  would fire (ADR-0042 says real rotations do that); never tune it away, arm the rotation or the turn beside it.
+  or not a number adds nothing. How a begun slide, turn or spread ends by its fingers is one helper,
+  `FollowedFingers.end`: a finger that was not there at the start is a landing (`.interrupted`) even when the count
+  went down, because a lift picks in window switching.
 - Holds (ADR-0043) fire from a timer while the fingers rest (`holdTimers` in `TrackpadModule`, one per device,
   input thread), never at the lift. The timer is dropped, never fired, wherever a waiting tap is: `cancelWaits`
   takes both maps, and `dropWaitingTaps` (Pause, sleep) also calls `interruptRests`, so a later frame of that

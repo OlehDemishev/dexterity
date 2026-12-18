@@ -418,6 +418,8 @@
 	<string>Палец коснулся в %1$@ трекпада сбоку от неподвижных пальцев; нужно не меньше %2$@.</string>
 	<key>The finger tapped between the resting fingers, not to their left or right.</key>
 	<string>Палец коснулся между неподвижными пальцами, а не слева или справа от них.</string>
+	<key>The fingers had turned like a rotation before they moved apart or together, so it was not a spread.</key>
+	<string>Пальцы повернулись, как при повороте, прежде чем разойтись или сойтись, поэтому это не было разведением.</string>
 	<key>The fingers landed more than %.2f s apart; a hold begins with all fingers landing together.</key>
 	<string>Пальцы коснулись с разницей больше %.2f с; удержание начинается со всех пальцев сразу.</string>
 	<key>The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.</key>
@@ -444,6 +446,8 @@
 	<string>Пальцы повернулись на %1$.0f°, но их центр сместился на %2$.0f мм, как при прокрутке или смахивании: поворот делается на месте.</string>
 	<key>The fingers turned %1$.0f°; a rotation needs %2$.0f°.</key>
 	<string>Пальцы повернулись на %1$.0f°; для поворота нужно %2$.0f°.</string>
+	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
+	<string>Пальцы были слишком близко, чтобы измерить расстояние между ними, поэтому это не было разведением.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
