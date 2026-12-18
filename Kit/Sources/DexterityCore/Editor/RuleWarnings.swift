@@ -33,6 +33,12 @@ public enum RuleWarning: Hashable, Sendable {
     /// Where both apply the spread begins and the pinch never fires. `draftIsTheSpread` says which of the two the
     /// draft is; the name is the other rule's.
     case pinchFollowedInstead(ruleID: UUID, ruleName: String, draftIsTheSpread: Bool)
+    /// A shape drawn with 3-5 fingers and a swipe, slide, rotation, turn, pinch or spread of the same fingers, in some of
+    /// the same apps (ADR-0046). The movement is decided first, so the drawing never gets to be one. `draftIsTheShape`
+    /// says which of the two the draft is; the name is the other rule's.
+    case shapeTakenFirst(ruleID: UUID, ruleName: String, draftIsTheShape: Bool)
+    /// The rule's shape is none that exists (ADR-0046): the rule never runs. The id as the file has it.
+    case shapeDoesNotExist(id: String)
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
@@ -68,6 +74,12 @@ public enum RuleWarning: Hashable, Sendable {
             return draftIsTheSpread
                 ? Loc.format("Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.", name, comment: "Warning in the rule editor for a spread with 2-5 fingers (a level follows the fingers moving apart or together). %@ is the name of another rule, for a pinch of the same fingers, in or out. Use the quotation marks of your language.")
                 : Loc.format("Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.", name, comment: "Warning in the rule editor for a pinch with 2-5 fingers. %@ is the name of another rule, a spread of the same fingers, which follows the fingers instead. Use the quotation marks of your language.")
+        case .shapeTakenFirst(_, let name, let draftIsTheShape):
+            return draftIsTheShape
+                ? Loc.format("Where this rule works, the rule “%@” takes the same fingers first, so this shape is never drawn there.", name, comment: "Warning in the rule editor for a shape drawn with 3-5 fingers. %@ is the name of another rule, for a swipe, slide, rotation, turn, pinch or spread with the same number of fingers, which is decided before a drawing is. Use the quotation marks of your language.")
+                : Loc.format("Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.", name, comment: "Warning in the rule editor for a swipe, slide, rotation, turn, pinch or spread with 3-5 fingers. %@ is the name of another rule, a shape drawn with the same number of fingers, which is decided after this one. Use the quotation marks of your language.")
+        case .shapeDoesNotExist(let id):
+            return Loc.format("There is no shape “%@”, so this rule never runs.", id, comment: "Warning in the rule editor: the rule names a shape that does not exist (a hand-edited file). %@ is the name as the file has it. Use the quotation marks of your language.")
         case .holdRunsOnRestingHand(let seconds):
             return Loc.format("This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.", seconds, comment: "Warning in the rule editor for a hold rule (fingers that land on the trackpad together and rest still). %.1f is seconds, e.g. 0.6.")
         }
@@ -122,6 +134,12 @@ public enum RuleWarnings {
             for rule in pinchesTakenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
                 list.append(.pinchFollowedInstead(ruleID: rule.id, ruleName: rule.name, draftIsTheSpread: trigger.isSpread))
             }
+            for rule in shapesTakenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
+                list.append(.shapeTakenFirst(ruleID: rule.id, ruleName: rule.name, draftIsTheShape: trigger.isShape))
+            }
+        }
+        if let (shape, _) = draft.trigger?.shapeAndWay, draft.enabled, !ShapeLibrary.exists(shape) {
+            list.append(.shapeDoesNotExist(id: shape))
         }
         if draft.executesCode { list.append(.runsCode) }
         return list
@@ -193,13 +211,48 @@ public enum RuleWarnings {
         }
     }
 
+    /// The other enabled rules a drawn shape and the movements of the same fingers take from each other (ADR-0046): for a
+    /// shape drawn with 3-5 fingers, the swipes, slides, rotations, turns, pinches and spreads of that count (they are
+    /// decided first); for such a movement, the shapes drawn with its count. Only where their apps overlap `scope`.
+    public static func shapesTakenOver(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
+        func movementFingers(_ trigger: Trigger) -> Int? {
+            switch trigger {
+            case .trackpadSwipe(let n, _), .trackpadSlide(let n, _), .trackpadRotate(let n, _), .trackpadTurn(let n),
+                 .trackpadPinch(let n, _), .trackpadSpread(let n): return n
+            default: return nil
+            }
+        }
+        let wantsShapes: Bool
+        let fingers: Int
+        if let (_, way) = trigger.shapeAndWay {
+            // Shapes begin with keys held or with 3-5 fingers; only the fingers collide with movements.
+            guard way.isValid, way.fingers >= 3 else { return [] }
+            wantsShapes = false
+            fingers = way.fingers
+        } else if let n = movementFingers(trigger), (3...5).contains(n) {
+            wantsShapes = true
+            fingers = n
+        } else {
+            return []
+        }
+        return rules.filter { rule in
+            guard rule.id != excluding, rule.enabled, rule.isWellFormed,
+                  AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope) else { return false }
+            if wantsShapes {
+                guard let (shape, way) = rule.trigger.shapeAndWay else { return false }
+                return way.fingers == fingers && ShapeLibrary.exists(shape)
+            }
+            return movementFingers(rule.trigger) == fingers
+        }
+    }
+
     /// How long fingers rest before a hold fires (#57): the one value in code (`HoldSettings.duration`).
     public static var holdDuration: Double { HoldSettings().duration }
 
     /// Enabled rules other than `excluding` with exactly this trigger whose apps overlap `scope`.
     public static func conflicting(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
         rules.filter { rule in
-            rule.id != excluding && rule.enabled && rule.trigger == trigger
+            rule.id != excluding && rule.enabled && rule.trigger.canonical == trigger.canonical
                 && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
         }
     }

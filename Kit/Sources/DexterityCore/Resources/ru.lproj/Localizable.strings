@@ -104,6 +104,8 @@
 	<string>Изменить громкость</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Изменить громкость кручением 3 пальцами</string>
+	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
+	<string>Коснулся ещё один палец, пока рисовалась фигура, поэтому рисование отменено.</string>
 	<key>Any app</key>
 	<string>Любое приложение</string>
 	<key>Any app except</key>
@@ -130,16 +132,22 @@
 	<string>Яркость</string>
 	<key>Built-in trackpad</key>
 	<string>Встроенный трекпад</string>
+	<key>Caret</key>
+	<string>Угол вверх (^)</string>
 	<key>Center</key>
 	<string>По центру</string>
 	<key>Center window</key>
 	<string>Окно по центру</string>
+	<key>Check mark</key>
+	<string>Галочка</string>
 	<key>Choose an app to open</key>
 	<string>Выберите приложение, которое нужно открыть</string>
 	<key>Choose at least one app, or choose Any app.</key>
 	<string>Выберите хотя бы одно приложение или вариант «Любое приложение».</string>
 	<key>Choose or record a trigger.</key>
 	<string>Выберите или запишите триггер.</string>
+	<key>Circle</key>
+	<string>Круг</string>
 	<key>Click</key>
 	<string>Нажатие</string>
 	<key>Clicks</key>
@@ -166,6 +174,22 @@
 	<string>Dexterity нужно разрешение «Универсальный доступ», чтобы переключать окна.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity был приостановлен или Mac перешёл в режим сна, пока пальцы лежали.</string>
+	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
+	<string>Dexterity был приостановлен или Mac перешёл в режим сна, пока рисовалась фигура.</string>
+	<key>Drawing: %1$@ (%2$@ held)</key>
+	<string>Рисование: %1$@ (удерживая %2$@)</string>
+	<key>Drawing: %@</key>
+	<string>Рисование: %@</string>
+	<key>Drawing: %@ (3 fingers)</key>
+	<string>Рисование: %@ (3 пальца)</string>
+	<key>Drawing: %@ (4 fingers)</key>
+	<string>Рисование: %@ (4 пальца)</string>
+	<key>Drawing: %@ (5 fingers)</key>
+	<string>Рисование: %@ (5 пальцев)</string>
+	<key>Drawn: %1$@, %2$@ (next: %3$@, %4$@).</key>
+	<string>Нарисовано: %1$@, %2$@ (следом: %3$@, %4$@).</string>
+	<key>Drawn: %1$@, %2$@.</key>
+	<string>Нарисовано: %1$@, %2$@.</string>
 	<key>Edge slide</key>
 	<string>Скольжение вдоль края</string>
 	<key>Enter a link to open</key>
@@ -202,6 +226,10 @@
 	<string>Поставьте оба пальца прямо у этого края, затем проведите внутрь трекпада.</string>
 	<key>Left half</key>
 	<string>Левая половина</string>
+	<key>Letter L</key>
+	<string>Буква L</string>
+	<key>Letter S</key>
+	<string>Буква S</string>
 	<key>Lifting the fingers picks the window</key>
 	<string>Поднятие пальцев выбирает окно</string>
 	<key>Lock screen</key>
@@ -340,6 +368,8 @@
 	<string>Прокручивайте двумя пальцами так, чтобы второй палец касался чуть позже первого.</string>
 	<key>Secondary click</key>
 	<string>Вспомогательное нажатие</string>
+	<key>Shapes</key>
+	<string>Фигуры</string>
 	<key>Show Desktop</key>
 	<string>Показ Рабочего стола</string>
 	<key>Show text</key>
@@ -354,6 +384,8 @@
 	<string>Смарт-масштабирование</string>
 	<key>Space</key>
 	<string>Пробел</string>
+	<key>Square</key>
+	<string>Квадрат</string>
 	<key>Stable</key>
 	<string>Стабильный</string>
 	<key>Swipe</key>
@@ -398,6 +430,22 @@
 	<string>Расстояние между пальцами изменилось на %1$@, как при сведении или разведении; поворот допускает %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Расстояние между пальцами изменилось на %1$@; для сведения или разведения нужно %2$@.</string>
+	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
+	<string>Рисунок между %1$@ (%2$@) и %3$@ (%4$@): их слишком трудно различить.</string>
+	<key>The drawing is like none of the armed shapes; the closest is %1$@, %2$@.</key>
+	<string>Рисунок не похож ни на одну из активных фигур; ближайшая — %1$@, %2$@.</string>
+	<key>The drawing took %1$.1f s; a shape may take at most %2$.1f s.</key>
+	<string>Рисование заняло %1$.1f с; на фигуру отводится не больше %2$.1f с.</string>
+	<key>The drawing was %1$.0f mm across; a shape needs at least %2$.0f mm.</key>
+	<string>Рисунок имел размер %1$.0f мм; для фигуры нужно не меньше %2$.0f мм.</string>
+	<key>The drawing was %1$.0f mm long; a shape needs at least %2$.0f mm.</key>
+	<string>Рисунок был длиной %1$.0f мм; для фигуры нужно не меньше %2$.0f мм.</string>
+	<key>The drawing was %1$@ of the trackpad's width across; a shape needs at least %2$@.</key>
+	<string>Рисунок имел размер %1$@ ширины трекпада; для фигуры нужно не меньше %2$@.</string>
+	<key>The drawing was %1$@ of the trackpad's width long; a shape needs at least %2$@.</key>
+	<string>Рисунок был длиной %1$@ ширины трекпада; для фигуры нужно не меньше %2$@.</string>
+	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
+	<string>Рисунок был почти прямой линией: это смахивание, а не фигура.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Файл больше %lld МБ, а файлы большего размера Dexterity не читает</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
@@ -448,6 +496,8 @@
 	<string>Пальцы повернулись на %1$.0f°; для поворота нужно %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Пальцы были слишком близко, чтобы измерить расстояние между ними, поэтому это не было разведением.</string>
+	<key>The keys %@ were not held, so the finger was only pointing.</key>
+	<string>Клавиши %@ не были зажаты, поэтому палец только двигал указатель.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -464,6 +514,8 @@
 	<string>Касавшийся палец сдвинулся больше чем на %@ трекпада — слишком далеко для касания.</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Трекпад был нажат, но Dexterity не смог понять, какие пальцы нажимали, поэтому произошло обычное нажатие и правило не сработало.</string>
+	<key>The trackpad was clicked, so it was not a drawn shape.</key>
+	<string>Трекпад был нажат, поэтому это не нарисованная фигура.</string>
 	<key>The trackpad was clicked, so it was not a hold.</key>
 	<string>Трекпад был нажат, поэтому это не удержание.</string>
 	<key>The trackpad was clicked, so it was not a rotation.</key>
@@ -472,6 +524,8 @@
 	<string>Трекпад был нажат, поэтому это не смахивание от края.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Трекпад был нажат, поэтому это не касание.</string>
+	<key>There is no shape “%@”, so this rule never runs.</key>
+	<string>Фигуры «%@» не существует, поэтому это правило никогда не выполняется.</string>
 	<key>There is no sound output.</key>
 	<string>Нет устройства вывода звука.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
@@ -498,6 +552,8 @@
 	<string>Трекпад и Magic Mouse</string>
 	<key>Trackpad Settings…</key>
 	<string>Настройки трекпада…</string>
+	<key>Triangle</key>
+	<string>Треугольник</string>
 	<key>Try new features early. You also get every newer stable release.</key>
 	<string>Новые функции раньше всех. Вы также получаете все более новые стабильные выпуски.</string>
 	<key>Turn display off</key>
@@ -538,6 +594,8 @@
 	<string>Ожидание — от %1$@ до %2$@ с</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ в %2$@: %3$@</string>
+	<key>Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.</key>
+	<string>Там, где работает правило фигуры «%@», это правило первым занимает те же пальцы, поэтому та фигура там никогда не рисуется.</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Там, где работает правило скольжения «%@», это смахивание никогда не выполняется: скольжение занимает те же пальцы.</string>
 	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
@@ -548,6 +606,8 @@
 	<string>Там, где работает это правило, правило сведения и разведения «%@» никогда не выполняется: разведение занимает те же пальцы.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Там, где работает это правило, правило поворота «%@» никогда не выполняется: кручение занимает те же пальцы.</string>
+	<key>Where this rule works, the rule “%@” takes the same fingers first, so this shape is never drawn there.</key>
+	<string>Там, где работает это правило, правило «%@» первым занимает те же пальцы, поэтому эта фигура там никогда не рисуется.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
 	<string>Там, где работает это правило, правило смахивания «%@» никогда не выполняется: скольжение занимает те же пальцы.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
@@ -578,6 +638,8 @@
 	<string>Когда впереди другое приложение, нажмите тремя пальцами на значок Dexterity в строке меню, затем тремя пальцами в окне «Правила». Оба реагируют как на обычное нажатие?</string>
 	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>
 	<string>При включённом правиле нажмите на трекпад тремя пальцами и держите. Мышью выберите «Пауза» в меню Dexterity, затем отпустите. Все кнопки после этого работают? Снова выключите «Паузу».</string>
+	<key>Zigzag</key>
+	<string>Зигзаг</string>
 	<key>Zoom in or out</key>
 	<string>Увеличение или уменьшение масштаба</string>
 	<key>any app</key>
@@ -612,6 +674,8 @@
 	<string>двойное дважды</string>
 	<key>down</key>
 	<string>вниз</string>
+	<key>draw drawing shape sketch pen gesture symbol</key>
+	<string>рисовать рисование фигура набросок перо жест символ</string>
 	<key>edge border notification</key>
 	<string>край граница уведомление</string>
 	<key>edge slider brightness volume sound display</key>

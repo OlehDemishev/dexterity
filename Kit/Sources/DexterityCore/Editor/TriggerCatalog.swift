@@ -12,7 +12,7 @@ import Foundation
 /// not as separate list entries, so the list stays short.
 public enum TriggerCatalog {
     public enum Group: String, CaseIterable, Sendable {
-        case tap, click, swipe, pinch, rotate, hold, edge, keyboard
+        case tap, click, swipe, pinch, rotate, hold, edge, shape, keyboard
 
         public var title: String {
             switch self {
@@ -23,6 +23,7 @@ public enum TriggerCatalog {
             case .rotate: return SystemGesture.rotate.title
             case .hold: return Loc.string("Hold", comment: "Section of the trigger list: fingers that land on the trackpad together and stay there, still, for a moment (not pressed down). A noun.")
             case .edge: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
+            case .shape: return Loc.string("Shapes", comment: "Section of the trigger list: shapes drawn on the trackpad (a circle, a check mark, …) that run a rule. A noun, plural.")
             case .keyboard: return Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.")
             }
         }
@@ -54,6 +55,7 @@ public enum TriggerCatalog {
         .union(slideTriggers)
         .union(turnTriggers)
         .union(spreadTriggers)
+        .union(shapeTriggers)
 
     /// Slides with 3-5 fingers, both axes (#84, ADR-0044). Listed but never recorded: armed while recording they
     /// would take every swipe of 3-5 fingers (priority 19, before the swipe's 20), so they are picked from the
@@ -73,6 +75,13 @@ public enum TriggerCatalog {
     /// Spreads with 2-5 fingers (#91, ADR-0044). Listed under Pinch but never recorded: armed while recording they
     /// would take every pinch (priority 9, before the pinch's 10), so they are picked from the list.
     public static let spreadTriggers: Set<Trigger> = Set((2...5).map { .trackpadSpread(fingers: $0) })
+
+    /// The ready-made shapes (#61, ADR-0046), each with the way a drawing begins that a new rule has: one finger while
+    /// Control and Option are held. Listed but never recorded: a drawing is picked from the list, and its way is
+    /// chosen beside it.
+    public static let shapeTriggers: Set<Trigger> = Set(ShapeLibrary.readyMadeIDs.map {
+        Trigger.shape($0, way: ShapeWay(fingers: 1, keys: .defaultForShapes))
+    })
 
     public static var entries: [Entry] {
         let all = listedTrackpadTriggers.map { trigger in
@@ -146,6 +155,8 @@ public enum TriggerCatalog {
             keywords.append(Loc.string("turn knob follow clockwise brightness volume sound display", comment: "Search words for turns with 2-5 fingers (the level of the volume or the brightness follows the turn, like a knob), separated by spaces. Not shown."))
         case .trackpadSpread:
             keywords.append(Loc.string("spread pinch apart together follow brightness volume sound display", comment: "Search words for spreads with 2-5 fingers (the level of the volume or the brightness follows the fingers moving apart or together), separated by spaces. Not shown."))
+        case .trackpadShape:
+            keywords.append(Loc.string("draw drawing shape sketch pen gesture symbol", comment: "Search words for shapes drawn on the trackpad, separated by spaces. Not shown."))
         case .trackpadEdgeSlide(let edge):
             keywords.append(Loc.string("edge slider brightness volume sound display", comment: "Search words for the edge slides, separated by spaces. Not shown."))
             keywords.append(directionWord(edge == .left ? .left : .right))
@@ -175,6 +186,7 @@ public enum TriggerCatalog {
         case .trackpadRotate, .trackpadTurn: return .rotate
         case .trackpadHold: return .hold
         case .trackpadEdgeSlide: return .edge
+        case .trackpadShape: return .shape
         case .keyboardShortcut: return .keyboard
         }
     }
@@ -215,6 +227,18 @@ public enum TriggerCatalog {
         case .trackpadTurn: return "arrow.clockwise.circle"
         case .trackpadSpread: return "arrow.up.left.and.arrow.down.right"
         case .trackpadHold: return "hand.raised"
+        case .trackpadShape(let shape, _, _):
+            switch ReadyMadeShape(rawValue: shape) {
+            case .circle?: return "circle"
+            case .triangle?: return "triangle"
+            case .square?: return "square"
+            case .check?: return "checkmark"
+            case .caret?: return "chevron.up"
+            case .zigzag?: return "bolt"
+            case .l?: return "l.square"
+            case .s?: return "s.square"
+            case nil: return "pencil.and.scribble"
+            }
         case .trackpadTipTap(_, let side): return side == .left ? "hand.point.left" : "hand.point.right"
         case .keyboardShortcut: return "keyboard"
         case .trackpadEdgeSlide(let edge):

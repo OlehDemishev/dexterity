@@ -141,6 +141,14 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// Continuous: it begins where the pinch of that count would be recognized (`SpreadRecognizer`), in either direction,
     /// and goes both ways; apart is more. Never on a Magic Mouse.
     case trackpadSpread(fingers: Int)
+    /// A shape drawn on the trackpad (#61, ADR-0046), {"trackpadShape":{"shape":"circle","fingers":5}} or
+    /// {"trackpadShape":{"shape":"circle","fingers":1,"modifiers":["ctrl","opt"]}}. Discrete: fires once, at the end of the
+    /// drawing. The shape is a ready-made one named by a word (own shapes come with step 2); an id that names none is
+    /// kept, but its rule never runs. How the drawing begins: one finger while exactly `modifiers` are held (at least
+    /// one), or 3-5 fingers (`modifiers` nil). Any other way (one finger without keys, two fingers, keys with 3-5
+    /// fingers, more than five) is not well formed and never runs. Never on a Magic Mouse. `modifiers` is a set: the
+    /// order and repeats of a file mean nothing; use `canonical` to compare, and `Trigger.shape` to make one.
+    case trackpadShape(shape: String, fingers: Int, modifiers: ModifierKeys? = nil)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -200,6 +208,17 @@ public enum Trigger: Codable, Hashable, Sendable {
             return Loc.format("%lld-finger turn", fingers, comment: "Trigger: this many fingers turn around their centre on the trackpad, like a knob, and something (the volume, the brightness) follows the turn while they move: clockwise is more. A noun phrase: it also stands first in the rule sentence. “Rotate” is the macOS trackpad gesture of turning a picture; this is a different gesture, so do not use that name.")
         case .trackpadSpread(let fingers):
             return Loc.format("%lld-finger spread", fingers, comment: "Trigger: this many fingers move apart or together on the trackpad, like a pinch, and something (the volume, the brightness) follows the spread while they move: apart is more. A noun phrase: it also stands first in the rule sentence. “Pinch” is the macOS trackpad gesture of zooming; this is a different gesture, so do not use that name.")
+        case .trackpadShape(let shape, let fingers, let modifiers):
+            let name = ShapeLibrary.title(for: shape) ?? shape
+            if fingers == 1 || !(modifiers ?? []).isEmpty {
+                return Loc.format("Drawing: %1$@ (%2$@ held)", name, (modifiers ?? []).symbols, comment: "Trigger: a shape drawn on the trackpad with one finger while modifier keys are held. %1$@ is the shape's name, e.g. “Circle”; %2$@ is the keys as symbols, e.g. “⌃⌥”, which are not translated. A noun phrase: it also stands first in the rule sentence.")
+            }
+            switch fingers {
+            case 3: return Loc.format("Drawing: %@ (3 fingers)", name, comment: "Trigger: a shape drawn on the trackpad with three fingers. %@ is the shape's name, e.g. “Circle”. A noun phrase: it also stands first in the rule sentence.")
+            case 4: return Loc.format("Drawing: %@ (4 fingers)", name, comment: "Trigger: a shape drawn on the trackpad with four fingers. %@ is the shape's name, e.g. “Circle”. A noun phrase: it also stands first in the rule sentence.")
+            case 5: return Loc.format("Drawing: %@ (5 fingers)", name, comment: "Trigger: a shape drawn on the trackpad with five fingers. %@ is the shape's name, e.g. “Circle”. A noun phrase: it also stands first in the rule sentence.")
+            default: return Loc.format("Drawing: %@", name, comment: "Trigger: a shape drawn on the trackpad, in a way that no rule can use (a hand-edited file). %@ is the shape's name, e.g. “Circle”. A noun phrase.")
+            }
         case .trackpadTipTap(let resting, let side):
             switch side {
             case .left: return Loc.format("Tap to the left of %lld resting fingers", resting, comment: "Trigger: one or more fingers rest on the trackpad and one other finger taps once, to their left. The number is how many fingers rest. A noun phrase: it also stands first in the rule sentence. Other apps call it “tip-tap”; describe it plainly instead.")
@@ -228,7 +247,7 @@ public enum Trigger: Codable, Hashable, Sendable {
         switch self {
         case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
              .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate, .trackpadHold,
-             .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread: return "trackpad"
+             .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread, .trackpadShape: return "trackpad"
         case .keyboardShortcut: return "keyboard"
         }
     }

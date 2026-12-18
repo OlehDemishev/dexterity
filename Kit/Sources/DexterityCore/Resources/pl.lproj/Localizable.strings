@@ -104,6 +104,8 @@
 	<string>Zmień głośność</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Zmień głośność kręceniem 3 palcami</string>
+	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
+	<string>Dotknął się kolejny palec podczas rysowania kształtu, więc rysowanie zostało anulowane.</string>
 	<key>Any app</key>
 	<string>Dowolna aplikacja</string>
 	<key>Any app except</key>
@@ -130,16 +132,22 @@
 	<string>Jasność</string>
 	<key>Built-in trackpad</key>
 	<string>Wbudowany gładzik</string>
+	<key>Caret</key>
+	<string>Daszek (^)</string>
 	<key>Center</key>
 	<string>Wyśrodkuj</string>
 	<key>Center window</key>
 	<string>Wyśrodkuj okno</string>
+	<key>Check mark</key>
+	<string>Ptaszek</string>
 	<key>Choose an app to open</key>
 	<string>Wybierz aplikację do otwarcia</string>
 	<key>Choose at least one app, or choose Any app.</key>
 	<string>Wybierz co najmniej jedną aplikację lub opcję „Dowolna aplikacja”.</string>
 	<key>Choose or record a trigger.</key>
 	<string>Wybierz lub nagraj wyzwalacz.</string>
+	<key>Circle</key>
+	<string>Koło</string>
 	<key>Click</key>
 	<string>Kliknięcie</string>
 	<key>Clicks</key>
@@ -166,6 +174,22 @@
 	<string>Dexterity potrzebuje uprawnienia Dostępność, aby przełączać okna.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity zostało wstrzymane albo Mac przeszedł w stan uśpienia, gdy palce spoczywały.</string>
+	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
+	<string>Dexterity zostało wstrzymane albo Mac przeszedł w stan uśpienia podczas rysowania kształtu.</string>
+	<key>Drawing: %1$@ (%2$@ held)</key>
+	<string>Rysowanie: %1$@ (przytrzymując %2$@)</string>
+	<key>Drawing: %@</key>
+	<string>Rysowanie: %@</string>
+	<key>Drawing: %@ (3 fingers)</key>
+	<string>Rysowanie: %@ (3 palce)</string>
+	<key>Drawing: %@ (4 fingers)</key>
+	<string>Rysowanie: %@ (4 palce)</string>
+	<key>Drawing: %@ (5 fingers)</key>
+	<string>Rysowanie: %@ (5 palców)</string>
+	<key>Drawn: %1$@, %2$@ (next: %3$@, %4$@).</key>
+	<string>Narysowano: %1$@, %2$@ (następny: %3$@, %4$@).</string>
+	<key>Drawn: %1$@, %2$@.</key>
+	<string>Narysowano: %1$@, %2$@.</string>
 	<key>Edge slide</key>
 	<string>Przesunięcie wzdłuż krawędzi</string>
 	<key>Enter a link to open</key>
@@ -202,6 +226,10 @@
 	<string>Postaw oba palce tuż przy tej krawędzi, a potem przesuń do środka gładzika.</string>
 	<key>Left half</key>
 	<string>Lewa połowa</string>
+	<key>Letter L</key>
+	<string>Litera L</string>
+	<key>Letter S</key>
+	<string>Litera S</string>
 	<key>Lifting the fingers picks the window</key>
 	<string>Uniesienie palców wybiera okno</string>
 	<key>Lock screen</key>
@@ -340,6 +368,8 @@
 	<string>Przewijaj dwoma palcami, przy czym drugi palec dotyka chwilę po pierwszym.</string>
 	<key>Secondary click</key>
 	<string>Kliknięcie dodatkowym przyciskiem</string>
+	<key>Shapes</key>
+	<string>Kształty</string>
 	<key>Show Desktop</key>
 	<string>Pokaż Biurko</string>
 	<key>Show text</key>
@@ -354,6 +384,8 @@
 	<string>Inteligentne powiększanie</string>
 	<key>Space</key>
 	<string>Spacja</string>
+	<key>Square</key>
+	<string>Kwadrat</string>
 	<key>Stable</key>
 	<string>Stabilny</string>
 	<key>Swipe</key>
@@ -398,6 +430,22 @@
 	<string>Odległość między palcami zmieniła się o %1$@, jak przy zsunięciu lub rozsunięciu; obracanie dopuszcza %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Odległość między palcami zmieniła się o %1$@; zsunięcie lub rozsunięcie wymaga %2$@.</string>
+	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
+	<string>Rysunek leży między %1$@ (%2$@) a %3$@ (%4$@), zbyt blisko, by je odróżnić.</string>
+	<key>The drawing is like none of the armed shapes; the closest is %1$@, %2$@.</key>
+	<string>Rysunek nie przypomina żadnego z aktywnych kształtów; najbliższy jest %1$@, %2$@.</string>
+	<key>The drawing took %1$.1f s; a shape may take at most %2$.1f s.</key>
+	<string>Rysowanie trwało %1$.1f s; kształt może trwać najwyżej %2$.1f s.</string>
+	<key>The drawing was %1$.0f mm across; a shape needs at least %2$.0f mm.</key>
+	<string>Rysunek miał %1$.0f mm; kształt wymaga co najmniej %2$.0f mm.</string>
+	<key>The drawing was %1$.0f mm long; a shape needs at least %2$.0f mm.</key>
+	<string>Rysunek miał %1$.0f mm długości; kształt wymaga co najmniej %2$.0f mm.</string>
+	<key>The drawing was %1$@ of the trackpad's width across; a shape needs at least %2$@.</key>
+	<string>Rysunek miał wielkość %1$@ szerokości gładzika; kształt wymaga co najmniej %2$@.</string>
+	<key>The drawing was %1$@ of the trackpad's width long; a shape needs at least %2$@.</key>
+	<string>Rysunek miał długość %1$@ szerokości gładzika; kształt wymaga co najmniej %2$@.</string>
+	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
+	<string>Rysunek był prawie prostą linią: to przesunięcie, a nie kształt.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Plik jest większy niż %lld MB — tyle maksymalnie odczytuje Dexterity</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
@@ -448,6 +496,8 @@
 	<string>Palce obróciły się o %1$.0f°; obracanie wymaga %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Palce były zbyt blisko siebie, by zmierzyć odległość między nimi, więc nie było to rozsuwanie.</string>
+	<key>The keys %@ were not held, so the finger was only pointing.</key>
+	<string>Klawisze %@ nie były przytrzymane, więc palec tylko przesuwał wskaźnik.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Ostatni palec dotknął ponad %.2f s po pierwszym. Przy stuknięciu wszystkie palce dotykają i odrywają się w tym czasie.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -464,6 +514,8 @@
 	<string>Stukający palec przesunął się o więcej niż %@ gładzika, za daleko na stuknięcie.</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Gładzik został kliknięty, ale Dexterity nie rozpoznał, które palce go wcisnęły, więc nastąpiło zwykłe kliknięcie i żadna reguła nie zadziałała.</string>
+	<key>The trackpad was clicked, so it was not a drawn shape.</key>
+	<string>Gładzik został kliknięty, więc to nie był narysowany kształt.</string>
 	<key>The trackpad was clicked, so it was not a hold.</key>
 	<string>Gładzik został kliknięty, więc to nie było przytrzymanie.</string>
 	<key>The trackpad was clicked, so it was not a rotation.</key>
@@ -472,6 +524,8 @@
 	<string>Gładzik został kliknięty, więc to nie było przesunięcie od krawędzi.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Gładzik został kliknięty, więc to nie było stuknięcie.</string>
+	<key>There is no shape “%@”, so this rule never runs.</key>
+	<string>Nie ma kształtu „%@”, więc ta reguła nigdy się nie uruchamia.</string>
 	<key>There is no sound output.</key>
 	<string>Brak wyjścia dźwięku.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
@@ -498,6 +552,8 @@
 	<string>Gładzik i Magic Mouse</string>
 	<key>Trackpad Settings…</key>
 	<string>Ustawienia gładzika…</string>
+	<key>Triangle</key>
+	<string>Trójkąt</string>
 	<key>Try new features early. You also get every newer stable release.</key>
 	<string>Wypróbuj nowe funkcje wcześniej. Otrzymasz też każdą nowszą wersję stabilną.</string>
 	<key>Turn display off</key>
@@ -538,6 +594,8 @@
 	<string>Czekaj od %1$@ do %2$@ s</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ w %2$@: %3$@</string>
+	<key>Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.</key>
+	<string>Tam, gdzie działa reguła kształtu „%@”, ta reguła zajmuje te same palce jako pierwsza, więc tamten kształt nigdy tam nie zostanie narysowany.</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Tam, gdzie działa reguła suwania „%@”, to przesunięcie nigdy się nie uruchamia: suwanie zajmuje te same palce.</string>
 	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
@@ -548,6 +606,8 @@
 	<string>Tam, gdzie działa ta reguła, reguła zsunięcia i rozsunięcia „%@” nigdy się nie uruchamia: rozsuwanie zajmuje te same palce.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Tam, gdzie działa ta reguła, reguła obracania „%@” nigdy się nie uruchamia: kręcenie zajmuje te same palce.</string>
+	<key>Where this rule works, the rule “%@” takes the same fingers first, so this shape is never drawn there.</key>
+	<string>Tam, gdzie działa ta reguła, reguła „%@” zajmuje te same palce jako pierwsza, więc ten kształt nigdy tam nie zostanie narysowany.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
 	<string>Tam, gdzie działa ta reguła, reguła przesunięcia „%@” nigdy się nie uruchamia: suwanie zajmuje te same palce.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
@@ -578,6 +638,8 @@
 	<string>Gdy na wierzchu jest inna aplikacja, kliknij trzema palcami ikonę Dexterity na pasku menu, a potem trzema palcami w oknie Reguły. Czy oba reagują jak na zwykłe kliknięcie?</string>
 	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>
 	<string>Przy włączonej regule naciśnij gładzik trzema palcami i przytrzymaj. Myszą wybierz Wstrzymaj w menu Dexterity, a potem puść. Czy wszystkie przyciski nadal działają? Wyłącz potem wstrzymanie.</string>
+	<key>Zigzag</key>
+	<string>Zygzak</string>
 	<key>Zoom in or out</key>
 	<string>Pomniejsz lub powiększ</string>
 	<key>any app</key>
@@ -612,6 +674,8 @@
 	<string>dwukrotne podwójne</string>
 	<key>down</key>
 	<string>dół</string>
+	<key>draw drawing shape sketch pen gesture symbol</key>
+	<string>rysować rysowanie kształt szkic pióro gest symbol</string>
 	<key>edge border notification</key>
 	<string>krawędź brzeg powiadomienie</string>
 	<key>edge slider brightness volume sound display</key>

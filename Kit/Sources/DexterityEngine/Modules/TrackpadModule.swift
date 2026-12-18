@@ -26,6 +26,31 @@ final class SystemMouseButtons: MouseButtonsReading {
     }
 }
 
+/// Which of the four modifier keys are held now (ADR-0046). Read on the input thread; must be fast and never block. Only
+/// the four modifier flags: no key is seen, stored or logged.
+protocol ModifierFlagsReading: AnyObject {
+    func current() -> ModifierKeys
+}
+
+/// The HID system's flags (CGEventSource): read-only, needs no permission, posts nothing, and says nothing about any key
+/// but Control, Option, Shift and Command.
+final class SystemModifierFlags: ModifierFlagsReading {
+    func current() -> ModifierKeys {
+        let flags = CGEventSource.flagsState(.hidSystemState)
+        var keys = ModifierKeys()
+        if flags.contains(.maskControl) { keys.insert(.ctrl) }
+        if flags.contains(.maskAlternate) { keys.insert(.opt) }
+        if flags.contains(.maskShift) { keys.insert(.shift) }
+        if flags.contains(.maskCommand) { keys.insert(.cmd) }
+        return keys
+    }
+}
+
+/// Reads nothing: the default outside `EngineDependencies.live`, so no test reads the real keyboard.
+final class NoModifierFlags: ModifierFlagsReading {
+    func current() -> ModifierKeys { [] }
+}
+
 /// Never taps anything: the default outside `EngineDependencies.live`, so no test installs a real event tap.
 final class NoMouseTap: MouseTapping {
     var onEvent: ((MouseEvent) -> Bool)?
@@ -67,6 +92,10 @@ final class TrackpadModule: TouchSourceModule {
     private var sessionsSeen = 0
     /// The button state, read into frames only while `readsButtons` (#55).
     private let buttons: MouseButtonsReading
+    /// The modifier keys, read into frames only while `shapeKeysArmed` or the visualizer is open (ADR-0046).
+    private let modifierFlags: ModifierFlagsReading
+    /// A drawn shape that begins with keys held is armed: frames need the modifier keys. Input thread only.
+    private var shapeKeysArmed = false
     /// A 1- or 2-finger tap or double tap, a hold or a tap beside resting fingers is armed: frames need the
     /// button state. Input thread only.
     private var smallTapsArmed = false
@@ -131,10 +160,11 @@ final class TrackpadModule: TouchSourceModule {
     /// Tests pass a source with a fake backend, so they never open a device, and may pass fake buttons, a fake
     /// mouse tap and a clock. The default mouse tap taps nothing; `EngineDependencies.live` passes the real one.
     init(source: MultitouchSource = MultitouchSource(), buttons: MouseButtonsReading = SystemMouseButtons(),
-         mouseTap: MouseTapping = NoMouseTap(), pressureTap: PressureTapping = NoPressureTap(),
+         modifiers: ModifierFlagsReading = NoModifierFlags(), mouseTap: MouseTapping = NoMouseTap(), pressureTap: PressureTapping = NoPressureTap(),
          now: @escaping () -> Double = { Double(DispatchTime.now().uptimeNanoseconds) / 1e9 }) {
         self.source = source
         self.buttons = buttons
+        self.modifierFlags = modifiers
         self.mouseTap = mouseTap
         self.pressureTap = pressureTap
         self.now = now
@@ -190,6 +220,7 @@ final class TrackpadModule: TouchSourceModule {
             self?.deliver(sessions.reset())
             self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
+            self?.shapeKeysArmed = Self.armsShapeKeys(triggers)
             self?.clickTouches.reset()
             self?.inputSettings = settings
             self?.presses.settings = settings.clicks
@@ -273,6 +304,7 @@ final class TrackpadModule: TouchSourceModule {
             self?.cancelWaits()
             self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
+            self?.shapeKeysArmed = Self.armsShapeKeys(triggers)
             self?.watcher?.diagnostics.configure(realTriggers: triggers, checkTriggers: check, settings: settings)
             // A press under way keeps what was decided at its down (#56): only new clicks see the new rules.
             self?.inputSettings = settings
@@ -290,6 +322,15 @@ final class TrackpadModule: TouchSourceModule {
             case .trackpadHold, .trackpadTipTap: return true
             default: return false
             }
+        }
+    }
+
+    /// A drawn shape that begins with keys held is among the triggers (ADR-0046): only then, or while the touch
+    /// visualizer is open, are the modifier keys read.
+    private static func armsShapeKeys(_ triggers: Set<Trigger>) -> Bool {
+        triggers.contains { trigger in
+            guard let (_, way) = trigger.shapeAndWay else { return false }
+            return way.isValid && way.fingers == 1
         }
     }
 
@@ -648,6 +689,11 @@ final class TrackpadModule: TouchSourceModule {
         // A click while the fingers press is no tap (#55): read the buttons only when something uses them.
         if !frame.touches.isEmpty, smallTapsArmed || armedClicks.wanted || recorder != nil || watcher != nil {
             frame.pressed = buttons.anyButtonDown()
+        }
+        // The modifier keys, for a shape drawn with keys held (ADR-0046): only the four flags, only while a rule uses them
+        // or the visualizer is open.
+        if !frame.touches.isEmpty, shapeKeysArmed || watcher != nil {
+            frame.keys = modifierFlags.current()
         }
         // Which fingers press, for a button that goes down (#56). Only while clicks are armed.
         if armedClicks.wanted { clickTouches.observe(frame, device: device, at: now()) }

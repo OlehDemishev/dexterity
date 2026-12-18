@@ -91,6 +91,14 @@ import Foundation
 ///    Mouse. Their recognizer measures exactly as the pinch of that count does (`PinchMeasure`), either direction,
 ///    and has priority 9, so on the frame where the pinch would be recognized the spread is asked first (rule 7).
 ///    Refused, it fails and the pinch, recognized on that same frame, fires. Ends as for slides (rule 13).
+/// 15. Drawn shapes (#61, ADR-0046) are armed per way like every trigger (one finger with exactly these modifier keys
+///    held, or 3, 4 or 5 fingers), never on a Magic Mouse, and only for a shape that exists (a rule for another one
+///    arms nothing). With no shape rule nothing is built and nothing is read: every touch is decided exactly as
+///    before. A shape is decided at the end of its drawing, so its recognizer has priority 40, after the tap (30): a
+///    gesture that decided the touch first (an edge slide, a swipe, a slide, a rotation, a turn, a pinch, a spread, a
+///    hold, a tap) leaves no drawing, and the fingers of a drawing cannot be those of another gesture of the same count
+///    that is armed (rule 2 decides on the frame, and the drawing decides last). A click of the trackpad (`noteClick`)
+///    cancels the drawing; `interruptRests` (Pause, sleep) drops it. It fires once, as a discrete trigger.
 /// Rules 5, 6, 9 and 12 live here, so live input, trigger recording and replayed recordings behave the same.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
@@ -162,6 +170,8 @@ public final class GestureArbiter {
     /// Whether this session's device can have holds and taps beside resting fingers: not a Magic Mouse, whose
     /// surface is under the fingers all the time (#57, #63).
     private var armsRests: Bool { device?.kind != .magicMouse }
+    /// Whether this session's device can have drawn shapes: not a Magic Mouse (#61, #63).
+    private var armsShapes: Bool { device?.kind != .magicMouse }
 
     /// Rebuild recognizers for the triggers that have rules. Ends a continuous gesture under way (rule 7).
     @discardableResult
@@ -177,6 +187,7 @@ public final class GestureArbiter {
         var rotations: [Int: Set<RotateDirection>] = [:]
         var turns: Set<Int> = []
         var spreads: Set<Int> = []
+        var shapes: [ShapeWay: Set<String>] = [:]
         var holds: Set<Int> = []
         var tipTaps: [Int: Set<TipTapSide>] = [:]
         var doubles: [Int: Set<TapZone?>] = [:]
@@ -210,6 +221,11 @@ public final class GestureArbiter {
                 // 2-5 fingers (one finger has no spread), whatever a file says; never on a Magic Mouse.
                 guard armsRotations, (2...5).contains(fingers) else { continue }
                 spreads.insert(fingers)
+            case .trackpadShape(let shape, let fingers, let modifiers):
+                // Only a way a rule can use and a shape that exists, whatever a file says; never on a Magic Mouse.
+                let way = ShapeWay(fingers: fingers, keys: modifiers ?? [])
+                guard armsShapes, way.isValid, ShapeLibrary.exists(shape) else { continue }
+                shapes[way, default: []].insert(shape)
             case .trackpadEdgeSwipe(let edge):
                 edgeSwipes.insert(edge)
             case .trackpadRotate(let fingers, let direction):
@@ -256,6 +272,11 @@ public final class GestureArbiter {
         built += turns.sorted().map { TurnRecognizer(fingers: $0, device: device, settings: settings) }
         built += rotations.keys.sorted().map {
             RotateRecognizer(fingers: $0, directions: rotations[$0] ?? [], device: device, settings: settings)
+        }
+        let ways = shapes.keys.sorted { ($0.fingers, $0.keys.rawValue) < ($1.fingers, $1.keys.rawValue) }
+        for way in ways {
+            let armed = Set((shapes[way] ?? []).sorted().prefix(ShapeSettings.maxArmedShapes))
+            built.append(ShapeRecognizer(way: way, shapes: armed, device: device, settings: settings))
         }
         built += holds.sorted().map { HoldRecognizer(fingers: $0, device: device, settings: settings) }
         built += tipTaps.keys.sorted().map {
@@ -312,6 +333,7 @@ public final class GestureArbiter {
         for case let turn as TurnRecognizer in recognizers { turn.clicked() }
         for case let hold as HoldRecognizer in recognizers { hold.clicked() }
         for case let tipTap as TipTapRecognizer in recognizers { tipTap.clicked() }
+        for case let shape as ShapeRecognizer in recognizers { shape.clicked() }
     }
 
     /// Ends the gesture under way: `reason` for the lift; `.interrupted` for every other way out.
@@ -446,11 +468,12 @@ public final class GestureArbiter {
         return nil
     }
 
-    /// Pause or sleep (rule 12): no hold and no tap beside resting fingers of the touch under way fires, even
-    /// after the condition ended. The touch goes on for everything else.
+    /// Pause or sleep (rules 12 and 15): no hold, no tap beside resting fingers and no drawn shape of the touch under
+    /// way fires, even after the condition ended. The touch goes on for everything else.
     public func interruptRests() {
         for case let hold as HoldRecognizer in recognizers { hold.interrupt() }
         for case let tipTap as TipTapRecognizer in recognizers { tipTap.interrupt() }
+        for case let shape as ShapeRecognizer in recognizers { shape.interrupt() }
     }
 
     // MARK: - Double taps (rule 9)

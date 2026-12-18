@@ -40,6 +40,8 @@ public struct GestureSettings: Codable, Hashable, Sendable {
     public var tipTap: TipTapSettings
     /// Slides with 3-5 fingers (#84, ADR-0044). Not written to config.json, like `edgeSlide`.
     public var continuous: ContinuousSettings
+    /// Drawn shapes (#61, ADR-0046). Not written to config.json, like `edgeSlide`.
+    public var shapes: ShapeSettings
 
     public init(
         tapMaxDuration: Double = 0.25,
@@ -55,7 +57,8 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         rotate: RotateSettings = RotateSettings(),
         hold: HoldSettings = HoldSettings(),
         tipTap: TipTapSettings = TipTapSettings(),
-        continuous: ContinuousSettings = ContinuousSettings()
+        continuous: ContinuousSettings = ContinuousSettings(),
+        shapes: ShapeSettings = ShapeSettings()
     ) {
         self.tapMaxDuration = tapMaxDuration
         self.tapMaxMovement = tapMaxMovement
@@ -71,6 +74,7 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         self.hold = hold
         self.tipTap = tipTap
         self.continuous = continuous
+        self.shapes = shapes
     }
 
     enum CodingKeys: String, CodingKey {
@@ -95,6 +99,7 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         hold = d.hold
         tipTap = d.tipTap
         continuous = d.continuous
+        shapes = d.shapes
     }
 }
 

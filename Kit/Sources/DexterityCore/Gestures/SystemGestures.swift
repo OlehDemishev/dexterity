@@ -389,6 +389,13 @@ public enum SystemGestureMap {
         if case .trackpadSpread(let fingers) = trigger {
             plain += PinchDirection.allCases.map { Trigger.trackpadPinch(fingers: fingers, direction: $0) }
         }
+        // A shape drawn with 3 or 4 fingers (#61, ADR-0046) matches the uses of every gesture of those fingers that
+        // moves: macOS takes the fingers whichever way they go. With 5 fingers, and with one finger and keys, macOS
+        // has nothing of its own in the settings.
+        if case .trackpadShape(_, let fingers, _) = trigger, fingers == 3 || fingers == 4 {
+            plain += SwipeDirection.allCases.map { Trigger.trackpadSwipe(fingers: fingers, direction: $0) }
+            plain += PinchDirection.allCases.map { Trigger.trackpadPinch(fingers: fingers, direction: $0) }
+        }
         var found: [SystemGesture] = []
         for use in uses where !found.contains(use.gesture) {
             let matches = use.trigger.tapZone == nil ? plain.contains(use.trigger) : use.trigger.matchChain.contains(trigger)

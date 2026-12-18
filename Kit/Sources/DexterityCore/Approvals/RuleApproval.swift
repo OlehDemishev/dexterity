@@ -165,6 +165,13 @@ private struct CanonicalWriter {
             atom("trackpadTurn"); number(fingers)
         case .trackpadSpread(let fingers):
             atom("trackpadSpread"); number(fingers)
+        case .trackpadShape(let shape, let fingers, let modifiers):
+            // The points of a shape are not in it, as a tap zone's size is not (ADR-0046): what the rule does is what is
+            // approved. The keys are a set, written sorted, so the order of a file changes nothing.
+            atom("trackpadShape"); atom(shape); number(fingers)
+            let keys = (modifiers ?? []).modifiers
+            number(keys.count)
+            for key in keys { atom(key.rawValue) }
         }
     }
 

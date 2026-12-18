@@ -162,6 +162,22 @@
 			<string>%lld-finger turn</string>
 		</dict>
 	</dict>
+	<key>Drawn shape with %lld fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Drawn shape with %lld finger</string>
+			<key>other</key>
+			<string>Drawn shape with %lld fingers</string>
+		</dict>
+	</dict>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then double-tap with %lld fingers. Wait a moment before the next double tap.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
