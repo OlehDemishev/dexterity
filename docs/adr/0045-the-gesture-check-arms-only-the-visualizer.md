@@ -1,6 +1,6 @@
 # 0045. The gesture check arms only the visualizer
 
-Status: Proposed, 2026-12-18
+Status: Accepted, 2026-12-18 (#79; approved by Oleh)
 
 ## Context
 
