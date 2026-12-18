@@ -5,14 +5,13 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #86: step 2 of ADR-0044, volume and brightness on a turn with 2-5 fingers (branch `feat/turn`): waits for Oleh's try
+- #86: step 2 of ADR-0044, volume and brightness on a turn with 2-5 fingers (PR #87): tried by Oleh, being merged; next: switching windows
 
 **Next:**
-- #60 the further steps of ADR-0044 (turns, switching windows and apps, spreads), then the rest of `docs/plan/step-2.md`
+- #60 the further steps of ADR-0044 (switching windows and apps, spreads), then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #86: try the turn on the Mac mini (steps in the PR)
 - #56: not tried by hand: Pause with the mouse while a 3-finger click is held, fingers resting + mouse click; a measurement with tap to click on
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
@@ -27,7 +26,8 @@ begins on the frame its rotation would be recognized, by the same code (`RotateM
 fires as before. A ready-made rule, off: volume with a 3-finger turn; someone who already has rules finds it under Add Ready-Made Rule.
 Checked: check.sh; all 19 real rotations begin their turn and fire their rotation when refused; no other real touch begins one;
 Gemini's review (no defects); own review.
-Left: not tried on hardware. One natural turn covers 75-118 % of the range with two fingers, 71-79 % with three, 35-45 % with five:
+Oleh tried the 3-finger turn on the Mac mini: works.
+Left: 2, 4 and 5 fingers not tried by hand. One natural turn covers 75-118 % of the range with two fingers, 71-79 % with three, 35-45 % with five:
 whether the range should depend on the finger count is for the try to show. No 4-finger rotation is recorded.
 
 ## 2026-12-18 — Volume and brightness follow a slide with 3-5 fingers (#84, branch `feat/slide`)
