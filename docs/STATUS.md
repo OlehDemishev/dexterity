@@ -5,21 +5,32 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- Stacked, in this order, all waiting for Oleh's try: #56 clicks (PR #74), #58 swipes (PR #75), #59 rotate (PR #76), #57 hold and tip-tap
+- Stacked, in this order, all waiting for Oleh's try: #56 clicks (PR #74), #58 swipes (PR #75), #59 rotate (PR #76), #57 hold and tip-tap (PR #77), #79 the guided gesture check
 
 **Next:**
 - #60 continuous gestures, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- Try the four stacked gesture PRs on the Mac mini (steps in each PR) and decide on ADR-0040, 0041, 0042, 0043
-- Record touches for the thresholds: taps, clicks, swipes, rotations, holds (lists in `Fixtures/touches/README.md`)
+- Run "Check Gestures…" in the Touch Visualizer on the Mac mini (about 15 minutes): it is the try of the four stacked gesture PRs and makes the recordings; then decide on ADR-0040, 0041, 0042, 0043, 0045
 - #56: later, a measurement with tap to click on
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — A guided gesture check in the Touch Visualizer (#79, branch `feat/gesture-check`, on top of `feat/hold-tiptap`)
+
+Done: "Check Gestures…" in the Touch Visualizer window: 58 steps (233 automatic touches and 7 tried by hand) that ask for one
+gesture at a time, judge each touch from what the visualizer's own check recognized, record each step's touches under its fixture
+name and save `results.json` / `results.txt` per run in `recordings/checks/<run>/`. A step arms its triggers only in the
+visualizer's check; the user's rules are held back during automatic steps by a flag of its own, never by his Pause, and the menu
+says so (ADR-0045, proposed).
+Checked: check.sh; tests that the same frames fire the same with and without a step armed, that every way a run ends gives the
+rules back, and that only valid run names reach the file system. Own reading of the engine side; Gemini's cross-review.
+Left: nothing tried on hardware, the window not looked at in German; double taps and clicks with 3-5 fingers are only watched,
+not judged. Cannot merge before PR #74-#77.
 
 ## 2026-12-18 — Gemini's reviews of rotations and holds, after its quota reset (#59, #57, branch `feat/hold-tiptap`)
 
