@@ -113,3 +113,18 @@ the Magic Trackpad and the built-in one:
 | `clickdrag1-01…05`, `clickdrag3-01…05` | 5 each | `null`: press, drag, let go (selecting text, three-finger window drag) |
 | `forceclick1-01…10`, `forceclick3-01…05` | 10, 5 | `null`: Force Clicks; the pressure stage is not in a recording, the note says it was one |
 | `tap3-then-click-01…05` | 5 | `null`: a 3-finger tap that turns into a click before the lift |
+
+## Recordings still needed (#58)
+
+Diagonal swipes and swipes in from an edge are judged on made-up frames only (`SwipeTests`); the sectors
+(straight within 20°, diagonal from 25°, nothing between), the edge strips and the edge-swipe times are guesses
+until these exist (ADR-0041). Record on the Magic Trackpad and the built-in one, and say which in the note:
+
+| Name | Sessions | Expected |
+| --- | --- | --- |
+| `swipe3-up-left-01…10`, `swipe3-up-right-01…10`, `swipe3-down-left-01…10`, `swipe3-down-right-01…10` | 10 each | 3-finger diagonal swipes, aimed at the corner |
+| `swipe4-up-left-01…05`, `swipe4-down-right-01…05` | 5 each | 4-finger diagonal swipes |
+| `swipe3-near-diagonal-01…10` | 10 | the straight swipe you meant: quick, careless straight swipes (note which direction), to see how far off straight they go |
+| `swipe2-from-left-01…10`, `swipe2-from-right-01…10`, `swipe2-from-top-01…10`, `swipe2-from-bottom-01…10` | 10 each | two fingers landing on that edge and swiping in (turn Notification Center off first for the right edge, or note that it opened) |
+| `scroll-from-edge-01…10` | 10 | `null`: ordinary two-finger scrolls that happen to start near an edge, slowly, as when reading |
+| `scroll-to-edge-01…05` | 5 | `null`: two-finger scrolls that end at an edge and come back |
