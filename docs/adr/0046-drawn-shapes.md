@@ -46,16 +46,21 @@ one, an "L" does not become a square), then compared point by point with each ar
 - turned by at most 20° either way (people draw crooked), never more: an arrow up and an arrow down are two shapes;
 - **either direction of drawing** counts, unless the shape says "only as drawn"; for a closed shape the start may lie
   anywhere on it;
-- the score is 1 for the same shape. It fires with a score of at least 0.80 **and** 0.05 above the next armed shape;
-  otherwise nothing fires, and the visualizer says which two were close.
+- the score is 1 for the same shape. The drawing is always compared with **every known shape**, armed or not; the best
+  of them decides. It fires only if that best shape is armed, with a score of at least 0.80 **and** 0.05 above the next
+  *armed* shape. If the best known shape is not armed, nothing fires (a sloppy square never runs a circle rule because no
+  square rule exists) and the visualizer says what the drawing looked like; if two armed shapes are close, it says which.
 
-A drawing is at least 40 mm long and 10 mm large and at most 4 s; a path that is nearly a straight line is never a
+A drawing is at least 40 mm long and 10 mm large and at most 4 s, counted from the finger's first real movement (not
+from the keys going down or the landing: people hold the keys and think) to the frame that ends it; a button pressed at
+any frame of the touch, or a frame that does not say, makes it no drawing (a drag is never a drawing); a path that is nearly a straight line is never a
 shape (that is a swipe). Why $1's way and not $P's cloud of points: every drawing here is one stroke, and the order of
 the points tells a "Z" from an "S" better. All numbers are first guesses, in `ShapeSettings`, until real drawings are
 recorded.
 
 The buffer for the path is reserved once (4 s at the device's rate, capped); a frame adds one point. The comparison runs
-once, at the end, on the input thread: at most 32 shapes are armed, and a test holds it under 2 ms.
+once, at the end, on the input thread: all known shapes are compared (8 now, room for 32 with own shapes), and a test holds it under 2 ms on a real Mac
+(measured: 0.05 ms for the eight, 0.14 ms for 32, release build).
 
 **In the arbiter** (rule 15): priority 40, after the tap: it is decided at the end, when everything else has had its
 chance. An edge slide or any other gesture that decided the touch leaves no drawing.

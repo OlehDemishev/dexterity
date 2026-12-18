@@ -166,6 +166,8 @@
 	<string>Impossible d’enregistrer le fichier des règles, la règle n’a donc pas été enregistrée.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Impossible d’enregistrer les règles : le nom du profil n’est pas valide.</string>
+	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
+	<string>Dexterity n’a pas pu savoir si le trackpad était enfoncé : ce n’est donc pas pris pour un dessin.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity est en pause : les contacts sont affichés et reconnus, mais aucune règle ne s’exécute.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -430,10 +432,14 @@
 	<string>L’écart entre les doigts a changé de %1$@, comme pour un pincement ; une rotation tolère %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>L’écart entre les doigts a changé de %1$@ ; un pincement ou un écartement demande %2$@.</string>
+	<key>The drawing had more points than a shape may have.</key>
+	<string>Le dessin comptait plus de points qu’une forme n’en peut avoir.</string>
 	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
 	<string>Le dessin est entre %1$@ (%2$@) et %3$@ (%4$@), trop proches pour les distinguer.</string>
 	<key>The drawing is like none of the armed shapes; the closest is %1$@, %2$@.</key>
 	<string>Le dessin ne ressemble à aucune des formes actives ; la plus proche est %1$@, %2$@.</string>
+	<key>The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran.</key>
+	<string>Le dessin ressemble à %1$@ (%2$@), mais aucune règle ici n’utilise cette forme : rien ne s’est exécuté.</string>
 	<key>The drawing took %1$.1f s; a shape may take at most %2$.1f s.</key>
 	<string>Le dessin a pris %1$.1f s ; une forme peut en prendre %2$.1f au plus.</string>
 	<key>The drawing was %1$.0f mm across; a shape needs at least %2$.0f mm.</key>

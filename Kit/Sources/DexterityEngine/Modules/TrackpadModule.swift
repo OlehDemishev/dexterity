@@ -92,10 +92,12 @@ final class TrackpadModule: TouchSourceModule {
     private var sessionsSeen = 0
     /// The button state, read into frames only while `readsButtons` (#55).
     private let buttons: MouseButtonsReading
-    /// The modifier keys, read into frames only while `shapeKeysArmed` or the visualizer is open (ADR-0046).
+    /// The modifier keys, read into frames only while a shape rule that begins with keys is armed (ADR-0046); nothing for the visualizer alone.
     private let modifierFlags: ModifierFlagsReading
     /// A drawn shape that begins with keys held is armed: frames need the modifier keys. Input thread only.
     private var shapeKeysArmed = false
+    /// Any drawn shape that can run is armed: frames need the button state, so a drag is never a drawing. Input thread only.
+    private var shapesArmed = false
     /// A 1- or 2-finger tap or double tap, a hold or a tap beside resting fingers is armed: frames need the
     /// button state. Input thread only.
     private var smallTapsArmed = false
@@ -221,6 +223,7 @@ final class TrackpadModule: TouchSourceModule {
             self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
             self?.shapeKeysArmed = Self.armsShapeKeys(triggers)
+            self?.shapesArmed = Self.armsShapes(triggers)
             self?.clickTouches.reset()
             self?.inputSettings = settings
             self?.presses.settings = settings.clicks
@@ -305,6 +308,7 @@ final class TrackpadModule: TouchSourceModule {
             self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
             self?.shapeKeysArmed = Self.armsShapeKeys(triggers)
+            self?.shapesArmed = Self.armsShapes(triggers)
             self?.watcher?.diagnostics.configure(realTriggers: triggers, checkTriggers: check, settings: settings)
             // A press under way keeps what was decided at its down (#56): only new clicks see the new rules.
             self?.inputSettings = settings
@@ -325,8 +329,15 @@ final class TrackpadModule: TouchSourceModule {
         }
     }
 
-    /// A drawn shape that begins with keys held is among the triggers (ADR-0046): only then, or while the touch
-    /// visualizer is open, are the modifier keys read.
+    /// A drawn shape that can run is among the triggers, in whatever way.
+    private static func armsShapes(_ triggers: Set<Trigger>) -> Bool {
+        triggers.contains { trigger in
+            guard let (shape, way) = trigger.shapeAndWay else { return false }
+            return way.isValid && ShapeLibrary.exists(shape)
+        }
+    }
+
+    /// A drawn shape that begins with keys held is among the triggers (ADR-0046): only then are the modifier keys read.
     private static func armsShapeKeys(_ triggers: Set<Trigger>) -> Bool {
         triggers.contains { trigger in
             guard let (shape, way) = trigger.shapeAndWay else { return false }
@@ -687,12 +698,12 @@ final class TrackpadModule: TouchSourceModule {
         guard let device = sessions.device(incoming.device) else { return }
         var frame = incoming
         // A click while the fingers press is no tap (#55): read the buttons only when something uses them.
-        if !frame.touches.isEmpty, smallTapsArmed || armedClicks.wanted || recorder != nil || watcher != nil {
+        if !frame.touches.isEmpty, smallTapsArmed || shapesArmed || armedClicks.wanted || recorder != nil || watcher != nil {
             frame.pressed = buttons.anyButtonDown()
         }
-        // The modifier keys, for a shape drawn with keys held (ADR-0046): only the four flags, only while a rule uses them
-        // or the visualizer is open.
-        if !frame.touches.isEmpty, shapeKeysArmed || watcher != nil {
+        // The modifier keys, for a shape drawn with keys held (ADR-0046): only the four flags, only while such a rule is
+        // armed. An armed rule covers the visualizer and a recording too: nothing is read for them alone.
+        if !frame.touches.isEmpty, shapeKeysArmed {
             frame.keys = modifierFlags.current()
         }
         // Which fingers press, for a button that goes down (#56). Only while clicks are armed.

@@ -13322,6 +13322,47 @@
           }
         }
       }
+    },
+    "Choose how to begin" : {
+      "comment" : "Rule editor: shown in the Draw with picker when the rule's way of drawing is none that works (a hand-edited file); any choice fixes it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginn wählen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir comment commencer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оберіть, як почати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz sposób rozpoczęcia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige cómo empezar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, как начать"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

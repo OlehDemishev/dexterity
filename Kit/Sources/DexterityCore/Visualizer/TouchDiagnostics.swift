@@ -297,12 +297,25 @@ public final class TouchDiagnostics {
     }
 
     /// The drawing of the check's own shape recognizers on a device, once one has begun (ADR-0046): the path so far and
-    /// what came of it. One drawing at a time, so the first recognizer with a path is the one.
-    private func shapeReadout(device: Int?) -> ShapeReadout? {
+    /// what came of it. Several ways may be armed, and a finger with Control a frame before Option makes a one-point
+    /// drawing of another way: the recognized drawing wins, then one under way, then the failed one with most points.
+    func shapeReadout(device: Int?) -> ShapeReadout? {
+        var best: ShapeReadout?
+        var bestRank = -1
         for case let recognizer as ShapeRecognizer in check.recognizers(of: device) {
-            if let readout = recognizer.readout { return readout }
+            guard let readout = recognizer.readout else { continue }
+            let rank: Int
+            switch readout.outcome {
+            case .matched?: rank = 2
+            case nil: rank = 1
+            case .missed?: rank = 0
+            }
+            if rank > bestRank || (rank == bestRank && readout.points.count > (best?.points.count ?? 0)) {
+                best = readout
+                bestRank = rank
+            }
         }
-        return nil
+        return best
     }
 
     /// A slide under way on a device ended without a frame to say so: the device is gone, the module or the engine

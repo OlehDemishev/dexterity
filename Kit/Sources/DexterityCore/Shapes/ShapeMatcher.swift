@@ -64,7 +64,7 @@ public enum ShapeMatcher {
                 bestAngle = angle
             }
         }
-        guard bestFit.isFinite else { return 0 }
+        guard bestFit.isFinite, settings.zeroDistance > 0 else { return 0 }
         let variant = template.variants[bestVariant]
         let cosA = cos(bestAngle), sinA = sin(bestAngle)
         var total = 0.0
@@ -75,6 +75,8 @@ public enum ShapeMatcher {
             total += (dx * dx + dy * dy).squareRoot()
         }
         let distance = total / Double(n)
+        // `min(1, .nan)` is 1 in Swift: a perfect score. A distance that is no number is no match.
+        guard distance.isFinite else { return 0 }
         return max(0, min(1, 1 - distance / settings.zeroDistance))
     }
 

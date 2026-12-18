@@ -166,6 +166,8 @@
 	<string>Не удалось сохранить файл правил, поэтому правило не сохранено.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Не удалось сохранить правила: недопустимое имя профиля.</string>
+	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
+	<string>Dexterity не смог определить, был ли нажат трекпад, поэтому это не принято за рисунок.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity на паузе: касания показываются и распознаются, но ни одно правило не срабатывает.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -430,10 +432,14 @@
 	<string>Расстояние между пальцами изменилось на %1$@, как при сведении или разведении; поворот допускает %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Расстояние между пальцами изменилось на %1$@; для сведения или разведения нужно %2$@.</string>
+	<key>The drawing had more points than a shape may have.</key>
+	<string>В рисунке было больше точек, чем может быть у фигуры.</string>
 	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
 	<string>Рисунок между %1$@ (%2$@) и %3$@ (%4$@): их слишком трудно различить.</string>
 	<key>The drawing is like none of the armed shapes; the closest is %1$@, %2$@.</key>
 	<string>Рисунок не похож ни на одну из активных фигур; ближайшая — %1$@, %2$@.</string>
+	<key>The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran.</key>
+	<string>Рисунок похож на %1$@ (%2$@), но ни одно правило здесь не использует эту фигуру, поэтому ничего не выполнено.</string>
 	<key>The drawing took %1$.1f s; a shape may take at most %2$.1f s.</key>
 	<string>Рисование заняло %1$.1f с; на фигуру отводится не больше %2$.1f с.</string>
 	<key>The drawing was %1$.0f mm across; a shape needs at least %2$.0f mm.</key>

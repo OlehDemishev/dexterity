@@ -88,8 +88,12 @@ public final class ShapeRecognizer: GestureRecognizer {
     /// After the tap (30): decided at the end, when everything else has had its chance.
     public var priority: Int { 40 }
 
+    /// Every known shape: a drawing is compared with all of them, so a sloppy square never runs a circle rule just
+    /// because no square rule exists. Only `shapeIDs` can fire.
     private let templates: [ShapeTemplate]
     private let scale: (x: Double, y: Double)
+    /// The device reports its size: the path is in millimetres and the limits are too. One value for every check.
+    private let inMillimetres: Bool
     private var path: ShapePath
     private var drawing = false
     private var decided = false
@@ -104,10 +108,11 @@ public final class ShapeRecognizer: GestureRecognizer {
         self.device = device
         self.settings = settings
         let known = shapes.sorted().compactMap { ShapeLibrary.template(for: $0) }
-        templates = known
+        templates = ShapeLibrary.allTemplates
         shapeIDs = known.map(\.id)
-        scale = device?.millimetreScale ?? (x: 1, y: 1)
         let reportsSize = (device?.width ?? 0) > 1 && (device?.height ?? 0) > 1
+        inMillimetres = reportsSize
+        scale = reportsSize ? (device?.millimetreScale ?? (x: 1, y: 1)) : (x: 1, y: 1)
         let shape = settings.shapes
         path = ShapePath(capacity: shape.maxPoints, minStep: reportsSize ? shape.minStepMM : shape.minStepNormalized)
         ids.reserveCapacity(5)
@@ -128,6 +133,18 @@ public final class ShapeRecognizer: GestureRecognizer {
         guard state == .possible else { return }
         let count = frame.touches.count
         maxFingers = max(maxFingers, count)
+        // A drag is never a drawing: with the button down the touch is out, also when it went down before the touch
+        // began. A frame that does not say fails too: missing information means no.
+        if count > 0 {
+            if frame.pressed == true {
+                fail(.shapeClicked)
+                return
+            }
+            if frame.pressed == nil {
+                fail(.shapeButtonUnknown)
+                return
+            }
+        }
         if way.fingers == 1 {
             updateWithKeys(frame, count: count)
         } else {
@@ -156,7 +173,7 @@ public final class ShapeRecognizer: GestureRecognizer {
             }
             guard matches else {
                 // The keys are let go: the drawing ends here.
-                decide()
+                decide(at: frame.timestamp)
                 return
             }
         }
@@ -177,7 +194,7 @@ public final class ShapeRecognizer: GestureRecognizer {
         } else {
             if count < way.fingers {
                 // The first finger to lift ends the drawing: the centre of the rest would jump.
-                decide()
+                decide(at: frame.timestamp)
                 return
             }
             for touch in frame.touches where !ids.contains(touch.id) {
@@ -200,18 +217,22 @@ public final class ShapeRecognizer: GestureRecognizer {
         y = y / n * scale.y
         if settings.invertY { y = -y }
         path.add(x: x, y: y, at: frame.timestamp)
-        if path.duration > settings.shapes.maxDuration {
+        if path.overflowed {
             decided = true
-            let miss = GestureMiss.shapeTooSlow(seconds: path.duration, limit: settings.shapes.maxDuration)
-            outcome = .missed(miss)
-            fail(miss)
+            fail(.shapeTooManyPoints(limit: settings.shapes.maxPoints))
+            return
+        }
+        let taken = path.duration(until: frame.timestamp)
+        if taken > settings.shapes.maxDuration {
+            decided = true
+            fail(.shapeTooSlow(seconds: taken, limit: settings.shapes.maxDuration))
         }
     }
 
     public func end(at timestamp: Double) {
         guard state == .possible else { return }
         if drawing {
-            decide()
+            decide(at: timestamp)
         } else if way.fingers == 1 {
             fail(.shapeKeysNotHeld(keys: way.keys.symbols))
         } else {
@@ -237,46 +258,58 @@ public final class ShapeRecognizer: GestureRecognizer {
         if drawing, outcome == nil { outcome = .missed(reason) }
     }
 
-    /// The comparison, once, at the end of the drawing.
-    private func decide() {
+    /// The comparison, once, at the end of the drawing: `end` is the time of the frame that ends it.
+    private func decide(at end: Double) {
         guard !decided else { return }
         decided = true
         let shape = settings.shapes
-        let millimetres = scale.x != 1 || scale.y != 1
-        let minLength = millimetres ? shape.minLengthMM : shape.minLengthNormalized
-        let minExtent = millimetres ? shape.minExtentMM : shape.minExtentNormalized
-        if path.overflowed || path.duration > shape.maxDuration {
-            fail(.shapeTooSlow(seconds: path.duration, limit: shape.maxDuration))
+        let minLength = inMillimetres ? shape.minLengthMM : shape.minLengthNormalized
+        let minExtent = inMillimetres ? shape.minExtentMM : shape.minExtentNormalized
+        if path.overflowed {
+            fail(.shapeTooManyPoints(limit: shape.maxPoints))
+            return
+        }
+        let taken = path.duration(until: end)
+        if taken > shape.maxDuration {
+            fail(.shapeTooSlow(seconds: taken, limit: shape.maxDuration))
             return
         }
         if path.length < minLength {
-            fail(.shapeTooShort(length: path.length, needed: minLength, inMillimetres: millimetres))
+            fail(.shapeTooShort(length: path.length, needed: minLength, inMillimetres: inMillimetres))
             return
         }
         if path.extent < minExtent {
-            fail(.shapeTooSmall(size: path.extent, needed: minExtent, inMillimetres: millimetres))
+            fail(.shapeTooSmall(size: path.extent, needed: minExtent, inMillimetres: inMillimetres))
             return
         }
         if path.isStraight(deviation: shape.straightDeviation) {
             fail(.shapeStraightLine)
             return
         }
-        guard let scores = ShapeMatcher.scores(of: path, against: templates, settings: shape),
-              let ranking = ShapeMatcher.ranking(scores) else {
-            fail(.shapeTooSmall(size: path.extent, needed: minExtent, inMillimetres: millimetres))
+        guard let scores = ShapeMatcher.scores(of: path, against: templates, settings: shape), let best = scores.first else {
+            fail(.shapeTooSmall(size: path.extent, needed: minExtent, inMillimetres: inMillimetres))
             return
         }
+        // The best of every known shape decides. Below the threshold it is like none; above it, an unarmed best means
+        // nothing runs; an armed one must also beat the next ARMED shape by the margin.
+        guard best.score >= shape.minScore else {
+            fail(.shapeLikeNone(closest: best.id, score: best.score))
+            return
+        }
+        guard shapeIDs.contains(best.id) else {
+            fail(.shapeNotArmed(shape: best.id, score: best.score))
+            return
+        }
+        let next = scores.first { $0.id != best.id && shapeIDs.contains($0.id) }
+        let ranking = ShapeRanking(best: best, next: next)
         if ShapeMatcher.isMatch(ranking, settings: shape) {
-            outcome = .matched(best: ranking.best, next: ranking.next)
-            state = .recognized(.trackpadShape(shape: ranking.best.id, fingers: way.fingers,
+            outcome = .matched(best: best, next: next)
+            state = .recognized(.trackpadShape(shape: best.id, fingers: way.fingers,
                                                modifiers: way.keys.isEmpty ? nil : way.keys))
-            return
-        }
-        let first = ranking.best
-        if let next = ranking.next, first.score >= shape.minScore {
-            fail(.shapeBetween(first: first.id, firstScore: first.score, second: next.id, secondScore: next.score))
+        } else if let next {
+            fail(.shapeBetween(first: best.id, firstScore: best.score, second: next.id, secondScore: next.score))
         } else {
-            fail(.shapeLikeNone(closest: first.id, score: first.score))
+            fail(.shapeLikeNone(closest: best.id, score: best.score))
         }
     }
 

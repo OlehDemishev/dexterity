@@ -224,9 +224,10 @@ public enum RuleWarnings {
         }
         let wantsShapes: Bool
         let fingers: Int
-        if let (_, way) = trigger.shapeAndWay {
-            // Shapes begin with keys held or with 3-5 fingers; only the fingers collide with movements.
-            guard way.isValid, way.fingers >= 3 else { return [] }
+        if let (shape, way) = trigger.shapeAndWay {
+            // Shapes begin with keys held or with 3-5 fingers; only the fingers collide with movements. A shape that
+            // does not exist is never drawn: nothing to take.
+            guard way.isValid, way.fingers >= 3, ShapeLibrary.exists(shape) else { return [] }
             wantsShapes = false
             fingers = way.fingers
         } else if let n = movementFingers(trigger), (3...5).contains(n) {

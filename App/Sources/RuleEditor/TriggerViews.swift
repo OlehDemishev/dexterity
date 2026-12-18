@@ -127,7 +127,12 @@ private struct ShapeOptions: View {
     /// How a drawing begins, for the picker: keys held, or this many fingers.
     private enum Start: Hashable { case keys, fingers(Int) }
 
-    private var start: Start { way.fingers == 1 ? .keys : .fingers(way.fingers) }
+    /// How the rule begins now; nil for a way no rule can use (a hand-edited file), which the picker then shows as
+    /// not chosen, with a tag of its own, until any choice repairs it.
+    private var start: Start? {
+        guard way.isValid else { return nil }
+        return way.fingers == 1 ? .keys : .fingers(way.fingers)
+    }
 
     /// The ready-made shapes, and this rule's own shape if the file names one that does not exist.
     private var choices: [String] {
@@ -160,15 +165,19 @@ private struct ShapeOptions: View {
                 get: { start },
                 set: { picked in
                     switch picked {
-                    case .keys: setWay(ShapeWay(fingers: 1, keys: way.keys.isEmpty ? .defaultForShapes : way.keys))
-                    case .fingers(let n): setWay(ShapeWay(fingers: n))
+                    case nil: break
+                    case .keys?: setWay(ShapeWay(fingers: 1, keys: way.keys.isEmpty ? .defaultForShapes : way.keys))
+                    case .fingers(let n)?: setWay(ShapeWay(fingers: n))
                     }
                 }
             )) {
-                Text("One finger, keys held", comment: "Rule editor: a way to begin drawing a shape: hold some modifier keys and draw with one finger.").tag(Start.keys)
-                Text("3 fingers", comment: "Rule editor: a way to begin drawing a shape: draw with three fingers together.").tag(Start.fingers(3))
-                Text("4 fingers", comment: "Rule editor: a way to begin drawing a shape: draw with four fingers together.").tag(Start.fingers(4))
-                Text("5 fingers", comment: "Rule editor: a way to begin drawing a shape: draw with five fingers together.").tag(Start.fingers(5))
+                if start == nil {
+                    Text("Choose how to begin", comment: "Rule editor: shown in the Draw with picker when the rule's way of drawing is none that works (a hand-edited file); any choice fixes it.").tag(Optional<Start>.none)
+                }
+                Text("One finger, keys held", comment: "Rule editor: a way to begin drawing a shape: hold some modifier keys and draw with one finger.").tag(Optional(Start.keys))
+                Text("3 fingers", comment: "Rule editor: a way to begin drawing a shape: draw with three fingers together.").tag(Optional(Start.fingers(3)))
+                Text("4 fingers", comment: "Rule editor: a way to begin drawing a shape: draw with four fingers together.").tag(Optional(Start.fingers(4)))
+                Text("5 fingers", comment: "Rule editor: a way to begin drawing a shape: draw with five fingers together.").tag(Optional(Start.fingers(5)))
             } label: {
                 Text("Draw with", comment: "Rule editor: the picker under a drawn-shape trigger that chooses how drawing begins.")
             }
@@ -196,6 +205,8 @@ private struct ShapeOptions: View {
                 if !keys.isEmpty { setWay(ShapeWay(fingers: 1, keys: keys)) }
             }
         )) { label }
+        // The last key stays on: one finger with no keys is only pointing.
+        .disabled(way.keys == key)
     }
 }
 

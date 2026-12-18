@@ -192,6 +192,12 @@ public enum GestureMiss: Hashable, Sendable {
     case shapeLikeNone(closest: String, score: Double)
     /// A drawing was as like two armed shapes as the other, so neither is taken.
     case shapeBetween(first: String, firstScore: Double, second: String, secondScore: Double)
+    /// A drawing looked like a known shape that no rule here uses: its id and score. Nothing runs.
+    case shapeNotArmed(shape: String, score: Double)
+    /// A drawing had more points than the buffer holds (a device that reports very fast): the most points.
+    case shapeTooManyPoints(limit: Int)
+    /// A frame did not say whether the trackpad was pressed: missing information means no drawing.
+    case shapeButtonUnknown
     /// A second finger landed (or another took the place of the first) while a shape was being drawn.
     case shapeSecondFinger
     /// A one-finger touch that was not held with the keys of the shape's way (the symbols of the keys).
@@ -333,6 +339,12 @@ public enum GestureMiss: Hashable, Sendable {
             return Loc.format("The drawing is like none of the armed shapes; the closest is %1$@, %2$@.", ShapeLibrary.title(for: closest) ?? closest, Loc.percent(Int((score * 100).rounded())), comment: "Touch Visualizer: why a touch was not a drawn shape. %1$@ is the name of the armed shape it was closest to, e.g. “Circle”; %2$@ is how well it fits that shape, a percentage, e.g. “71%”.")
         case .shapeBetween(let first, let firstScore, let second, let secondScore):
             return Loc.format("The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.", ShapeLibrary.title(for: first) ?? first, Loc.percent(Int((firstScore * 100).rounded())), ShapeLibrary.title(for: second) ?? second, Loc.percent(Int((secondScore * 100).rounded())), comment: "Touch Visualizer: why a touch was not a drawn shape: two armed shapes fit it about equally well. %1$@ and %3$@ are the names of the shapes, e.g. “Circle”; %2$@ and %4$@ are how well it fits each, percentages.")
+        case .shapeNotArmed(let shape, let score):
+            return Loc.format("The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran.", ShapeLibrary.title(for: shape) ?? shape, Loc.percent(Int((score * 100).rounded())), comment: "Touch Visualizer: why a touch ran no drawn-shape rule. %1$@ is the name of the shape it looked most like, e.g. “Square”; %2$@ is how well it fits, a percentage, e.g. “88%”.")
+        case .shapeTooManyPoints:
+            return Loc.string("The drawing had more points than a shape may have.", comment: "Touch Visualizer: why a touch was not a drawn shape: the trackpad reported more positions than Dexterity keeps for one drawing.")
+        case .shapeButtonUnknown:
+            return Loc.string("Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.", comment: "Touch Visualizer: why a touch was not a drawn shape.")
         case .shapeSecondFinger:
             return Loc.string("Another finger touched while the shape was being drawn, so the drawing was cancelled.", comment: "Touch Visualizer: why a touch was not a drawn shape.")
         case .shapeKeysNotHeld(let keys):

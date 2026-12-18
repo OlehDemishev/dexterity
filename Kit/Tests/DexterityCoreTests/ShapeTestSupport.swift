@@ -108,10 +108,10 @@ struct DrawnShape {
             let touches = offsets.enumerated().map { n, offset in
                 TouchPoint(id: n + 1, x: (80 + p.x + offset.0) / width, y: (57 + p.y + offset.1) / height)
             }
-            frames.append(TouchFrame(timestamp: startTime + t, touches: touches, device: device.id, keys: keys))
+            frames.append(TouchFrame(timestamp: startTime + t, touches: touches, device: device.id, pressed: false, keys: keys))
             t += 1 / frameRate
         }
-        frames.append(TouchFrame(timestamp: startTime + t + 0.01, touches: [], device: device.id, keys: keys == nil ? nil : []))
+        frames.append(TouchFrame(timestamp: startTime + t + 0.01, touches: [], device: device.id, pressed: false, keys: keys == nil ? nil : []))
         return frames
     }
 }

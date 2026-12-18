@@ -152,26 +152,31 @@ final class ShapeTests: XCTestCase {
 
     // MARK: - Cost
 
-    /// 32 armed shapes compared once at the end of a drawing take well under 2 ms on a real Mac. A debug build on a
-    /// slow CI machine is far slower, so the bound here is generous; the real number is printed.
-    func testThirtyTwoArmedShapesAreComparedQuickly() throws {
+    /// A drawing is compared once, at its end, with every known shape (armed or not, so a sloppy square cannot run a
+    /// circle rule), and the room is kept for 32 (the most that may be armed, own shapes included). A debug build on a
+    /// slow CI machine is far slower than a real Mac, so the bounds are generous; the real numbers are printed.
+    func testEveryKnownShapeAndThirtyTwoAreComparedQuickly() throws {
+        let known = ShapeLibrary.allTemplates
+        XCTAssertEqual(known.count, 8, "all eight known shapes are always compared")
         let base = ReadyMadeShape.allCases
-        var templates: [ShapeTemplate] = []
+        var thirtyTwo: [ShapeTemplate] = []
         for index in 0..<ShapeSettings.maxArmedShapes {
             let shape = base[index % base.count]
-            let template = try XCTUnwrap(ShapeTemplate(id: "copy\(index)", polyline: shape.polyline, closed: shape.isClosed))
-            templates.append(template)
+            thirtyTwo.append(try XCTUnwrap(ShapeTemplate(id: "copy\(index)", polyline: shape.polyline, closed: shape.isClosed)))
         }
-        XCTAssertEqual(templates.count, 32)
         var path = ShapePath(capacity: 1000, minStep: 0.2)
         let drawn = calm(.circle, seed: 4)
         for (i, p) in drawn.path().enumerated() { path.add(x: p.x + 80, y: p.y + 57, at: Double(i) * 0.01) }
-        let runs = 20
-        let start = Date()
-        for _ in 0..<runs { XCTAssertNotNil(ShapeMatcher.scores(of: path, against: templates, settings: ShapeSettings())) }
-        let each = Date().timeIntervalSince(start) / Double(runs)
-        print("32 armed shapes compared in", String(format: "%.3f", each * 1000), "ms")
-        XCTAssertLessThan(each, 0.25, "generous bound for a debug build on a slow machine")
+        func time(_ templates: [ShapeTemplate]) -> Double {
+            let runs = 20
+            let start = Date()
+            for _ in 0..<runs { XCTAssertNotNil(ShapeMatcher.scores(of: path, against: templates, settings: ShapeSettings())) }
+            return Date().timeIntervalSince(start) / Double(runs)
+        }
+        let eight = time(known), many = time(thirtyTwo)
+        print("every known shape (8) compared in", String(format: "%.3f", eight * 1000), "ms; 32 in", String(format: "%.3f", many * 1000), "ms")
+        XCTAssertLessThan(eight, 0.25, "generous bound for a debug build on a slow machine")
+        XCTAssertLessThan(many, 0.25)
     }
 
     func testThePathBufferIsCappedAndNeverGrows() {

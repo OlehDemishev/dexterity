@@ -166,6 +166,8 @@
 	<string>Не вдалося зберегти файл правил, тому правило не збережено.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Не вдалося зберегти правила: неприпустима назва профілю.</string>
+	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
+	<string>Dexterity не зміг визначити, чи було натиснуто трекпед, тож це не вважається малюнком.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity на паузі: дотики показуються й розпізнаються, але жодне правило не спрацьовує.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -430,10 +432,14 @@
 	<string>Відстань між пальцями змінилася на %1$@, як під час зведення чи розведення; обертання допускає %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Відстань між пальцями змінилася на %1$@; для зведення чи розведення потрібно %2$@.</string>
+	<key>The drawing had more points than a shape may have.</key>
+	<string>Малюнок мав більше точок, ніж може мати фігура.</string>
 	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
 	<string>Малюнок між %1$@ (%2$@) та %3$@ (%4$@): їх надто важко розрізнити.</string>
 	<key>The drawing is like none of the armed shapes; the closest is %1$@, %2$@.</key>
 	<string>Малюнок не схожий на жодну з активних фігур; найближча — %1$@, %2$@.</string>
+	<key>The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran.</key>
+	<string>Малюнок схожий на %1$@ (%2$@), але жодне правило тут не використовує цю фігуру, тож нічого не виконано.</string>
 	<key>The drawing took %1$.1f s; a shape may take at most %2$.1f s.</key>
 	<string>Малювання тривало %1$.1f с; на фігуру дозволено щонайбільше %2$.1f с.</string>
 	<key>The drawing was %1$.0f mm across; a shape needs at least %2$.0f mm.</key>

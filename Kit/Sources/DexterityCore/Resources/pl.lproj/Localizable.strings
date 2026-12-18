@@ -166,6 +166,8 @@
 	<string>Nie udało się zachować pliku reguł, więc reguła nie została zachowana.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Nie udało się zachować reguł: nazwa profilu jest nieprawidłowa.</string>
+	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
+	<string>Dexterity nie mógł ustalić, czy gładzik był wciśnięty, więc nie uznano tego za rysunek.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity jest wstrzymany: dotknięcia są pokazywane i rozpoznawane, ale żadna reguła nie działa.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -430,10 +432,14 @@
 	<string>Odległość między palcami zmieniła się o %1$@, jak przy zsunięciu lub rozsunięciu; obracanie dopuszcza %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Odległość między palcami zmieniła się o %1$@; zsunięcie lub rozsunięcie wymaga %2$@.</string>
+	<key>The drawing had more points than a shape may have.</key>
+	<string>Rysunek miał więcej punktów, niż może mieć kształt.</string>
 	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
 	<string>Rysunek leży między %1$@ (%2$@) a %3$@ (%4$@), zbyt blisko, by je odróżnić.</string>
 	<key>The drawing is like none of the armed shapes; the closest is %1$@, %2$@.</key>
 	<string>Rysunek nie przypomina żadnego z aktywnych kształtów; najbliższy jest %1$@, %2$@.</string>
+	<key>The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran.</key>
+	<string>Rysunek wygląda jak %1$@ (%2$@), ale żadna reguła tutaj nie używa tego kształtu, więc nic się nie uruchomiło.</string>
 	<key>The drawing took %1$.1f s; a shape may take at most %2$.1f s.</key>
 	<string>Rysowanie trwało %1$.1f s; kształt może trwać najwyżej %2$.1f s.</string>
 	<key>The drawing was %1$.0f mm across; a shape needs at least %2$.0f mm.</key>

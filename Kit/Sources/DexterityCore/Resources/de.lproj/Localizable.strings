@@ -166,6 +166,8 @@
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde die Regel nicht gesichert.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Regeln konnten nicht gesichert werden: Der Profilname ist ungültig.</string>
+	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
+	<string>Dexterity konnte nicht feststellen, ob das Trackpad gedrückt war, daher wurde es nicht als Zeichnung gewertet.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity ist pausiert: Berührungen werden angezeigt und erkannt, aber keine Regel wird ausgeführt.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -430,10 +432,14 @@
 	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert, wie beim Zusammen- oder Auseinanderziehen; Drehen erlaubt %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert; Zusammen- oder Auseinanderziehen braucht %2$@.</string>
+	<key>The drawing had more points than a shape may have.</key>
+	<string>Die Zeichnung hatte mehr Punkte, als eine Form haben darf.</string>
 	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
 	<string>Die Zeichnung liegt zwischen %1$@ (%2$@) und %3$@ (%4$@), zu nah beieinander, um sie zu unterscheiden.</string>
 	<key>The drawing is like none of the armed shapes; the closest is %1$@, %2$@.</key>
 	<string>Die Zeichnung gleicht keiner der aktiven Formen; am nächsten kommt %1$@, %2$@.</string>
+	<key>The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran.</key>
+	<string>Die Zeichnung sieht aus wie %1$@ (%2$@), aber keine Regel hier verwendet diese Form, daher wurde nichts ausgeführt.</string>
 	<key>The drawing took %1$.1f s; a shape may take at most %2$.1f s.</key>
 	<string>Die Zeichnung dauerte %1$.1f s; eine Form darf höchstens %2$.1f s dauern.</string>
 	<key>The drawing was %1$.0f mm across; a shape needs at least %2$.0f mm.</key>

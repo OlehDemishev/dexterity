@@ -210,7 +210,11 @@ public enum Trigger: Codable, Hashable, Sendable {
             return Loc.format("%lld-finger spread", fingers, comment: "Trigger: this many fingers move apart or together on the trackpad, like a pinch, and something (the volume, the brightness) follows the spread while they move: apart is more. A noun phrase: it also stands first in the rule sentence. “Pinch” is the macOS trackpad gesture of zooming; this is a different gesture, so do not use that name.")
         case .trackpadShape(let shape, let fingers, let modifiers):
             let name = ShapeLibrary.title(for: shape) ?? shape
-            if fingers == 1 || !(modifiers ?? []).isEmpty {
+            // A way that no rule can use (a hand-edited file) is not described as if it worked.
+            guard ShapeWay(fingers: fingers, keys: modifiers ?? []).isValid else {
+                return Loc.format("Drawing: %@", name, comment: "Trigger: a shape drawn on the trackpad, in a way that no rule can use (a hand-edited file). %@ is the shape's name, e.g. “Circle”. A noun phrase.")
+            }
+            if fingers == 1 {
                 return Loc.format("Drawing: %1$@ (%2$@ held)", name, (modifiers ?? []).symbols, comment: "Trigger: a shape drawn on the trackpad with one finger while modifier keys are held. %1$@ is the shape's name, e.g. “Circle”; %2$@ is the keys as symbols, e.g. “⌃⌥”, which are not translated. A noun phrase: it also stands first in the rule sentence.")
             }
             switch fingers {

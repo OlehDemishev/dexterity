@@ -161,6 +161,11 @@ public enum ShapeLibrary {
         cache[id]
     }
 
+    /// Every known shape's template, in the order of the list: what a drawing is compared with, whichever are armed.
+    static var allTemplates: [ShapeTemplate] { ordered }
+
+    private static let ordered: [ShapeTemplate] = ReadyMadeShape.allCases.compactMap { cache[$0.rawValue] }
+
     /// Whether `id` names a shape.
     public static func exists(_ id: String) -> Bool {
         cache[id] != nil

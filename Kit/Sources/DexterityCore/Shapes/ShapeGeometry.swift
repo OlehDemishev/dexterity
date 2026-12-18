@@ -16,9 +16,12 @@ public struct ShapePoint: Hashable, Sendable {
 struct ShapePath {
     private(set) var xs: [Double] = []
     private(set) var ys: [Double] = []
-    /// Where it began and the time of the newest frame that belongs to it.
+    /// The time the finger began to move (the last frame it was still at its first point), and the newest frame time.
+    /// Time the keys or the landing took before that does not count.
     private(set) var startTime = 0.0
     private(set) var endTime = 0.0
+    /// The path has left its first point: the clock of the drawing runs from `startTime`.
+    private(set) var moved = false
     /// The length of the path so far, and the box around it.
     private(set) var length = 0.0
     private(set) var minX = 0.0, maxX = 0.0, minY = 0.0, maxY = 0.0
@@ -36,7 +39,9 @@ struct ShapePath {
 
     var count: Int { xs.count }
     var isEmpty: Bool { xs.isEmpty }
-    var duration: Double { endTime - startTime }
+    /// How long the drawing took from its first real movement to `end`, the time of the frame that ends it. Zero while
+    /// the finger has not moved.
+    func duration(until end: Double) -> Double { moved ? max(0, end - startTime) : 0 }
     /// The longer side of the box around the path.
     var extent: Double { count == 0 ? 0 : max(maxX - minX, maxY - minY) }
 
@@ -48,11 +53,15 @@ struct ShapePath {
         overflowed = false
         startTime = 0
         endTime = 0
+        moved = false
     }
 
     /// One frame of the drawing. A point too near the last one is dropped (a finger at rest makes none), but the time
     /// goes on. No allocation: the buffers were reserved.
     mutating func add(x: Double, y: Double, at time: Double) {
+        // A value that is not a number would poison the length and the box: the frame is ignored. A buffer of no
+        // room takes not even a first point.
+        guard x.isFinite, y.isFinite, time.isFinite, capacity > 0 else { return }
         if xs.isEmpty {
             startTime = time
             minX = x; maxX = x; minY = y; maxY = y
@@ -61,7 +70,11 @@ struct ShapePath {
         if let lastX = xs.last, let lastY = ys.last {
             let dx = x - lastX, dy = y - lastY
             let step = (dx * dx + dy * dy).squareRoot()
-            guard step >= minStep else { return }
+            guard step >= minStep else {
+                if !moved { startTime = time }
+                return
+            }
+            if !moved { moved = true }
             guard xs.count < capacity else {
                 overflowed = true
                 return

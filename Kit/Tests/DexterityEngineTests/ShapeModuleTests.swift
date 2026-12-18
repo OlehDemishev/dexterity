@@ -22,6 +22,7 @@ final class ShapeModuleTests: XCTestCase {
     private var router: FrameRouter!
     private var module: TrackpadModule!
     private var keys: FakeModifierFlags!
+    private var buttons: FakeMouseButtons!
     private var input: InputThread!
     private var context: ModuleContext!
     private let fired = Atomic<[Trigger]>([])
@@ -35,7 +36,8 @@ final class ShapeModuleTests: XCTestCase {
         router = FrameRouter()
         backend.router = router
         keys = FakeModifierFlags()
-        module = TrackpadModule(source: MultitouchSource(backend: backend, router: router, scheduler: scheduler), modifiers: keys)
+        buttons = FakeMouseButtons()
+        module = TrackpadModule(source: MultitouchSource(backend: backend, router: router, scheduler: scheduler), buttons: buttons, modifiers: keys)
         input = InputThread()
         input.startAndWait()
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -217,5 +219,44 @@ final class ShapeModuleTests: XCTestCase {
         lift()
         XCTAssertEqual(fired.value, [.shape("circle", way: five)])
         XCTAssertEqual(keys.reads.value, 0)
+    }
+
+    func testADragIsNeverADrawingAndTheButtonIsReadOnlyWhileAShapeIsArmed() {
+        start([.trackpadTap(fingers: 3)])
+        keys.held.set([.ctrl, .opt])
+        drawAndLift()
+        XCTAssertEqual(buttons.reads.value, 0, "no rule needs the button")
+        rules([.shape("circle", way: way)])
+        buttons.down.set(true)
+        drawAndLift()
+        XCTAssertGreaterThan(buttons.reads.value, 0)
+        XCTAssertEqual(fired.value, [], "the button was down: a drag")
+        buttons.down.set(false)
+        drawAndLift()
+        XCTAssertEqual(fired.value, [.shape("circle", way: way)])
+    }
+
+    func testFingersShapesReadTheButtonButNotTheKeys() {
+        start([.shape("circle", way: ShapeWay(fingers: 4))])
+        for step in 0..<10 {
+            clock += 0.012
+            send([TouchPoint(id: 1, x: 0.3 + Double(step) * 0.01, y: 0.5, size: 0.8, phase: .touching)], at: clock)
+        }
+        settle()
+        XCTAssertGreaterThan(buttons.reads.value, 0)
+        XCTAssertEqual(keys.reads.value, 0)
+    }
+
+    func testTheVisualizerAloneNeverReadsTheKeys() {
+        start([.trackpadTap(fingers: 3)])
+        let feed = CollectingFeed()
+        module.setTouchObserver(feed)
+        settle()
+        keys.held.set([.ctrl, .opt])
+        drawAndLift()
+        XCTAssertEqual(keys.reads.value, 0, "the visualizer is open, and no shape rule is armed")
+        rules([.shape("circle", way: way)])
+        drawAndLift()
+        XCTAssertGreaterThan(keys.reads.value, 0, "an armed rule covers the visualizer")
     }
 }
