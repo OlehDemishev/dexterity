@@ -242,7 +242,7 @@ final class Slider {
             if time - current.lastFrame > timing.frameTimeout || time - current.began > timing.maxDuration {
                 dexLog("Dexterity: a slide had no frame for a while or went on too long; ending it")
                 finishLocked()
-            } else if holding {
+            } else if current.holdsPointer, holding {
                 keep = true
             }
         } else if holding || watchdog != nil {

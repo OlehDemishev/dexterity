@@ -45,7 +45,8 @@ public struct ContinuousSettings: Hashable, Sendable {
 /// - After the start the measure is freed: sideways drift and a changing spread are ignored. `progress` is the
 ///   travel of the centre along the axis since the start, in units of the full range (`ContinuousSettings`), up
 ///   and right positive (after `invertY`), so the travel before the start changes nothing.
-/// - Only the finger count ends it: fewer fingers ends it as `.lifted`, more as `.interrupted`.
+/// - Only the fingers end it: fewer of them ends it as `.lifted`, more, or another finger in the place of one
+///   (the centre would jump, and the level with it), as `.interrupted`.
 public final class SlideRecognizer: ContinuousGestureRecognizer {
     public let fingers: Int
     public let axis: SlideAxis
@@ -67,6 +68,8 @@ public final class SlideRecognizer: ContinuousGestureRecognizer {
     private var geometry: ContinuousSettings.SlideGeometry
     /// The centre's position along the axis (normalized, up positive) when the slide began.
     private var origin = 0.0
+    /// The fingers it began with.
+    private var ids: [Int] = []
 
     public init(fingers: Int, axis: SlideAxis, diagonalArmed: Bool, device: TouchDevice?, settings: GestureSettings) {
         self.fingers = fingers
@@ -83,6 +86,7 @@ public final class SlideRecognizer: ContinuousGestureRecognizer {
         miss = nil
         endReason = .interrupted
         geometry = settings.continuous.slideGeometry(for: device)
+        ids.removeAll(keepingCapacity: true)
         tracker.begin(at: frame)
     }
 
@@ -121,13 +125,14 @@ public final class SlideRecognizer: ContinuousGestureRecognizer {
                     return
                 }
                 origin = position(frame)
+                for touch in frame.touches { ids.append(touch.id) }
                 progress = 0
                 state = .began(.trackpadSlide(fingers: fingers, axis: axis))
             }
         case .began:
             let count = frame.touches.count
-            guard count == fingers else {
-                // Fewer fingers: the lift, the normal end. More: a finger landed.
+            guard count == fingers, frame.touches.allSatisfy({ ids.contains($0.id) }) else {
+                // Fewer fingers: the lift, the normal end. More, or another one: a finger landed.
                 endReason = count < fingers ? .lifted : .interrupted
                 state = .failed
                 return

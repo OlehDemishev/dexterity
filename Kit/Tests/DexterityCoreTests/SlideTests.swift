@@ -234,6 +234,16 @@ final class SlideTests: XCTestCase {
         XCTAssertEqual(a.processEvents(TouchFrame(timestamp: 1.01, touches: more)), [])
     }
 
+    /// One finger lifts and another lands between two frames: the count is the same, but the centre jumps, and the
+    /// level would jump with it. Over, like the edge slide whose finger is another one.
+    func testAFingerReplacedBetweenTwoFramesInterruptsIt() {
+        let (a, frames) = under()
+        var other = frames.last!.touches
+        other[0] = TouchPoint(id: 9, x: 0.9, y: 0.9)
+        XCTAssertEqual(a.processEvents(TouchFrame(timestamp: 1, touches: other)), [.ended(slide(3, .vertical), reason: .interrupted)])
+        XCTAssertEqual(a.processEvents(TouchFrame(timestamp: 1.01, touches: other)), [])
+    }
+
     func testResetReconfigureAndCloseInterruptIt() {
         var (a, _) = under()
         XCTAssertEqual(a.reset(), [.ended(slide(3, .vertical), reason: .interrupted)])
