@@ -183,14 +183,35 @@ final class MissedValueTests: XCTestCase {
                        "The swipe went 19° off straight: between a straight swipe (up to 18°) and a diagonal one (from 20°), so neither counts.")
     }
 
-    /// When whole numbers cannot show the difference, one decimal, in the app's language.
-    func testAPercentageFallsBackToOneDecimal() {
-        XCTAssertEqual(MissedValue.percent(0.253, missing: 0.254, below: true), "25.3%")
-        XCTAssertEqual(MissedValue.percent(0.2551, missing: 0.254, below: false), "26%", "whole numbers tell them apart")
+    /// A limit with a fraction of its own is printed rounded; the value stays on its own side of what is printed.
+    func testALimitWithAFractionIsNeverShownAsReached() {
+        XCTAssertEqual(MissedValue.percent(0.253, missing: 0.254, below: true), "24%", "the limit is printed as 25%")
+        XCTAssertEqual(MissedValue.percent(0.348, missing: 0.346, below: false), "36%", "the limit is printed as 35%")
         XCTAssertEqual(MissedValue.percent(0.2, missing: 0.35, below: true), "20%")
-        Loc.$override.withValue("de") {
-            XCTAssertEqual(MissedValue.percent(0.253, missing: 0.254, below: true), "25,3" + Loc.percent(0).dropFirst(), "decimal comma, the language's own space")
-            XCTAssertEqual(MissedValue.percent(0.3504, missing: 0.35, below: false), Loc.percent(36))
+        XCTAssertEqual(GestureMiss.edgeOutsideStrip(distanceMM: 15.8, stripMM: 15.6).message,
+                       "The finger landed 17 mm from the edge; an edge slide starts within 16 mm of it.")
+        XCTAssertEqual(GestureMiss.tipTapTooClose(distance: 6.2, needed: 6.4, inMillimetres: true).message,
+                       "The finger tapped 5 mm to the side of the resting fingers; a tap beside them needs at least 6 mm.")
+        // Every pair on a fine grid, as the texts print it (`%.0f` and `%.2f` round halves to even).
+        for decimals in [0, 2] {
+            let unit = pow(10, -Double(decimals))
+            for l in 8...120 {
+                for v in 1...160 where v != l {
+                    let limit = Double(l) / 4 * unit, value = Double(v) / 4 * unit
+                    guard value != limit else { continue }
+                    let shown = MissedValue.shown(value, missing: limit, below: value < limit, decimals: decimals)
+                    let a = Double(String(format: "%.\(decimals)f", shown))!, b = Double(String(format: "%.\(decimals)f", limit))!
+                    XCTAssertTrue(value < limit ? a < b : a > b, "\(value) beside \(limit): \(a), \(b)")
+                }
+            }
+        }
+    }
+
+    func testAValueThatIsNoNumberDoesNotCrash() {
+        for value in [Double.nan, .infinity, -.infinity] {
+            XCTAssertFalse(MissedValue.percent(value, missing: 0.35, below: true).isEmpty)
+            XCTAssertFalse(GestureMiss.rotateSpreadChanged(change: value, limit: 0.35).message.isEmpty)
+            XCTAssertFalse(GestureMiss.swipeBetweenDirections(offStraight: value, straightMax: 18, diagonalMin: 20).message.isEmpty)
         }
     }
 }

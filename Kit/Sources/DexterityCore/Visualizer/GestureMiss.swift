@@ -319,33 +319,43 @@ public struct RecognizerMiss: Hashable, Sendable {
 /// before. The limit is printed with the same format, so its normal rounding is what a value must not reach.
 enum MissedValue {
     /// `value` for a text printing `decimals` places, beside `limit`: below a minimum (`below`) or above a
-    /// maximum. Rounded normally unless that would show it at or past the limit, then down (below a minimum) or
-    /// up (above a maximum), to the next shown step.
+    /// maximum. Rounded normally unless that would show it at or past the limit as the text prints it; then the
+    /// next shown step on its own side of the limit. The limit may have a fraction of its own (a strip of 15.6 mm
+    /// is printed as 16), so rounding the value down or up alone is not enough. Never below zero.
     static func shown(_ value: Double, missing limit: Double, below: Bool, decimals: Int = 0) -> Double {
-        let scale = pow(10, Double(decimals))
-        let rounded = (value * scale).rounded() / scale
-        let shownLimit = (limit * scale).rounded() / scale
-        if below, value < limit, rounded >= shownLimit { return (value * scale).rounded(.down) / scale }
-        if !below, value > limit, rounded <= shownLimit { return (value * scale).rounded(.up) / scale }
-        return rounded
+        guard value.isFinite, limit.isFinite else { return value }
+        let step = pow(10, -Double(decimals))
+        return beside(printed(value, decimals), limit: printed(limit, decimals), step: step,
+                      isBelow: below && value < limit, isAbove: !below && value > limit)
+    }
+
+    /// The number a text with `%.nf` prints: the format itself decides, not a rounding that may differ from it.
+    private static func printed(_ value: Double, _ decimals: Int) -> Double {
+        Double(String(format: "%.\(decimals)f", value)) ?? value
+    }
+
+    /// `value` and `limit` as printed: `value` moved one step off the limit if it would be shown at or past it.
+    private static func beside(_ value: Double, limit: Double, step: Double, isBelow: Bool, isAbove: Bool) -> Double {
+        if isBelow, value >= limit { return max(0, limit - step) }
+        if isAbove, value <= limit { return limit + step }
+        return value
     }
 
     /// A value between two limits, never shown as either (a dead band): rounded normally, kept inside the shown
     /// limits when there is a whole number between them.
-    static func shown(_ value: Double, between low: Double, and high: Double, decimals: Int = 0) -> Double {
-        let scale = pow(10, Double(decimals))
-        let rounded = (value * scale).rounded() / scale
-        let lowest = (low * scale).rounded() / scale + 1 / scale, highest = (high * scale).rounded() / scale - 1 / scale
+    static func shown(_ value: Double, between low: Double, and high: Double) -> Double {
+        guard value.isFinite, low.isFinite, high.isFinite else { return value }
+        let rounded = value.rounded(.toNearestOrEven)
+        let lowest = low.rounded(.toNearestOrEven) + 1, highest = high.rounded(.toNearestOrEven) - 1
         guard lowest <= highest else { return rounded }
         return min(max(rounded, lowest), highest)
     }
 
-    /// A fraction as a percentage in the app's language, missing `limit` (also a fraction). Whole percents, as
-    /// everywhere; when whole numbers cannot show the difference (the limit has a fraction of its own), one decimal.
+    /// A fraction as whole percents in the app's language, missing `limit` (also a fraction, printed by
+    /// `Loc.percent` after `rounded()`).
     static func percent(_ fraction: Double, missing limit: Double, below: Bool) -> String {
-        let whole = shown(fraction * 100, missing: limit * 100, below: below)
-        if whole != (limit * 100).rounded() { return Loc.percent(Int(whole)) }
-        let tenth = shown(fraction * 100, missing: limit * 100, below: below, decimals: 1)
-        return (tenth / 100).formatted(.percent.precision(.fractionLength(1)).locale(Loc.locale))
+        let whole = beside((fraction * 100).rounded(), limit: (limit * 100).rounded(), step: 1,
+                           isBelow: below && fraction < limit, isAbove: !below && fraction > limit)
+        return Loc.percent(Int(exactly: whole) ?? 0)
     }
 }
