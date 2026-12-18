@@ -1,6 +1,6 @@
 # 0044. Slides, turns and spreads follow the fingers
 
-Status: Proposed, 2026-12-18 (#60). Extends ADR-0036; changes nothing it decided for edge slides.
+Status: Accepted, 2026-12-18 (#60; approved by Oleh). Extends ADR-0036; changes nothing it decided for edge slides.
 
 ## Context
 
