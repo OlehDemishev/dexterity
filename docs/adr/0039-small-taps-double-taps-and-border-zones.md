@@ -1,6 +1,6 @@
 # 0039. Taps with one and two fingers, double taps, corner and edge zones
 
-Status: Proposed, 2026-12-18 (#55)
+Status: Accepted, 2026-12-18 (#55; approved by Oleh)
 
 ## Context
 

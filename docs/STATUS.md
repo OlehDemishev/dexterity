@@ -5,14 +5,14 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #55: taps with 1 and 2 fingers, double taps, corner and edge zones; waits for Oleh's check and recordings
+- #56: clicks and Force Click
 
 **Next:**
-- #56 clicks, then the rest of `docs/plan/step-2.md`
+- #58 swipes (diagonals, from the edges), #59 rotate, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #55: try the taps, decide on ADR-0039, record touches (list in `Fixtures/touches/README.md`)
+- #55: record touches for the tap thresholds (list in `Fixtures/touches/README.md`)
 - #65: try brightness on the left edge on the MacBook Air (its own display); record edge movements for tests
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide whether to keep an offline copy of the update key (losing it means one manual download for every user)
@@ -26,10 +26,11 @@
 
 Done: taps with one and two fingers that a click, pointing, scrolling or a palm do not fire; double taps, where a single tap waits
 only where a double-tap rule applies in the app in front; eight corner and edge tap zones. A rule for a corner or an edge does not
-change what rules for parts and quarters match. The Rules window warns about tap to click and smart zoom (ADR-0039, proposed).
+change what rules for parts and quarters match. The Rules window warns about tap to click and smart zoom (ADR-0039, accepted).
 Checked: check.sh, CI, Gemini's review twice (six defects fixed, each with a test that fails without the fix), every fixture
 replayed with the new triggers armed.
-Left: all thresholds for one and two fingers are guesses until real recordings exist; nothing tried on a real trackpad yet.
+Oleh tried the taps on the Mac mini: they work.
+Left: all thresholds for one and two fingers are guesses until real recordings exist.
 
 ## 2026-12-17 — Brightness keys where macOS has no brightness (#69, branch `feat/brightness-keys`)
 
