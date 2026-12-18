@@ -5,20 +5,29 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #82: the stacked gesture PRs (#74, #75, #76, #77, #81 and this one) approved by Oleh, being merged in order
+- #82: the stacked gesture PRs (#74, #75, #76, #77, #81, #83) approved by Oleh, being merged in order
+- #84: step 1 of ADR-0044, volume and brightness on a slide with 3-5 fingers (branch `feat/slide`)
 
 **Next:**
-- #60 continuous gestures (after the answers to ADR-0044, PR #78), then the rest of `docs/plan/step-2.md`
+- #60 the further steps of ADR-0044 (turns, switching windows and apps, spreads), then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- Answer the five questions of ADR-0044 (PR #78)
 - #56: not tried by hand: Pause with the mouse while a 3-finger click is held, fingers resting + mouse click; a measurement with tap to click on
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — ADR-0044 accepted, with every variant as a setting (#60, branch `docs/adr-continuous`)
+
+Done: by Oleh's decision the variants the draft chose between are all offered: the gesture and finger count in the trigger;
+volume, brightness or switching in the action; switching by Dexterity's own list of windows (default) or by macOS's Command-Tab;
+picking by lifting (default) or only after resting. Command-Tab holds a key, so it has its own watchdog, crash marker and release
+on every end, and ships only if measured safe. Five implementation steps; the first is #84.
+Checked: a document only; check.sh on the branch it is merged with.
+Left: no code yet.
 
 ## 2026-12-18 — Gestures tuned to Oleh's first recordings (#82, branch `feat/tune-gestures`)
 
@@ -62,6 +71,14 @@ rules have, and fingers that never pressed are no longer explained as "landed ap
 Checked: each fix by a test seen failing first; check.sh on `feat/rotate` and on `feat/hold-tiptap`. Reviews posted on PR #76, #77.
 Left: on wide trackpads a careless turn can still fire a pinch where both rules exist (the pinch is normalized; ADR-0042,
 known limit). Nothing of the four gesture PRs is tried on hardware.
+
+## 2026-12-18 — ADR-0044 proposed: gestures that follow the fingers (#60, branch `docs/adr-continuous`)
+
+Done: the ADR that #60 asks for before code: three held triggers (slide with 3-5 fingers, turn, spread) that start on the frame
+their discrete twin would fire, `adjustLevel` and a new `switchWindows` as the continuous actions, one continuous gesture at a time,
+window switching through Dexterity's own list so that no key is ever held down, four implementation steps.
+Checked: a document only; the code tree is the one of `feat/hold-tiptap`.
+Left: five questions for Oleh at the end of the ADR; no code until they are answered and the stacked PRs are tried.
 
 ## 2026-12-18 — Holds and taps beside resting fingers (#57, branch `feat/hold-tiptap`, on top of `feat/rotate`)
 
