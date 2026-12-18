@@ -35,6 +35,56 @@ final class ShapeFixtureTests: XCTestCase {
         return copy
     }
 
+    /// Recordings from before #55 do not say whether the trackpad was pressed, and a shape refuses such a touch at once:
+    /// replayed as they are they would prove nothing. Here they count as not pressed, which is harder on the shapes.
+    /// `keys`: the modifier keys held during the whole touch.
+    private func sayingNotPressed(_ recording: TouchRecording, keys: ModifierKeys? = nil) -> TouchRecording {
+        var copy = recording
+        for index in copy.frames.indices {
+            if copy.frames[index].pressed == nil { copy.frames[index].pressed = false }
+            if let keys { copy.frames[index].keys = keys }
+        }
+        return copy
+    }
+
+    /// With the button known, every real touch decides the same with and without every shape armed beside the rest, and
+    /// is no shape when only the shapes are armed.
+    func testTouchesKnownNotToBePressedDecideTheSameWithEveryShapeArmed() throws {
+        var checked = 0, filled = 0
+        for (name, recording) in try fixtures() {
+            if recording.frames.contains(where: { $0.pressed == nil }) { filled += 1 }
+            let usual = TouchRecordingTests.broadTriggers(zonePrecision: .none, own: recording.header.expected)
+            for device in Self.devices where device == nil || !TouchRecordingTests.onlyOnItsOwnDevice.contains(name) {
+                let replay = sayingNotPressed(tagged(recording, as: device))
+                let label = "\(name) \(device.map { "\($0.kind)" } ?? "as recorded")"
+                let before = replay.replay(activeTriggers: usual, settings: settings)
+                let after = replay.replay(activeTriggers: usual.union(Self.everyShapeWithFingers), settings: settings)
+                XCTAssertEqual(after, before, "\(label): beside the usual triggers")
+                let alone = replay.replay(activeTriggers: Self.everyShapeWithFingers, settings: settings)
+                XCTAssertEqual(alone, [], "\(label): only the shapes armed")
+                checked += 1
+            }
+        }
+        XCTAssertGreaterThan(checked, 500)
+        XCTAssertGreaterThan(filled, 100, "the old recordings are the reason for this test")
+    }
+
+    /// Pointing, tapping and clicking with one finger while the drawing keys happen to be held is no shape.
+    func testRealOneFingerTouchesWithTheKeysHeldAreNoShape() throws {
+        let keys: ModifierKeys = [.ctrl, .opt]
+        let way = ShapeWay(fingers: 1, keys: keys)
+        let armed = Set(ReadyMadeShape.allCases.map { Trigger.shape($0.rawValue, way: way) })
+        var oneFinger = 0
+        for (name, recording) in try fixtures() {
+            let most = recording.frames.map(\.touches.count).max() ?? 0
+            if most == 1 { oneFinger += 1 }
+            let replay = sayingNotPressed(recording, keys: keys)
+            XCTAssertEqual(replay.replay(activeTriggers: armed, settings: settings), [], name)
+        }
+        XCTAssertGreaterThan(oneFinger, 5)
+        print("one-finger recordings replayed with keys held: \(oneFinger)")
+    }
+
     func testEveryRecordingFiresWhatItFiredWithEveryShapeArmedBesideTheUsualTriggers() throws {
         var checked = 0
         for (name, recording) in try fixtures() {
@@ -64,7 +114,7 @@ final class ShapeFixtureTests: XCTestCase {
         var fired: [Trigger] = []
         var clock = 0.0
         for (_, recording) in try fixtures() {
-            for var frame in recording.frames {
+            for var frame in sayingNotPressed(recording).frames {
                 frame.timestamp += clock
                 fired += sessions.process(frame)
             }
@@ -84,7 +134,7 @@ final class ShapeFixtureTests: XCTestCase {
                 let recognizer = ShapeRecognizer(way: ShapeWay(fingers: fingers), shapes: shapes,
                                                  device: recording.header.devices?.first, settings: settings)
                 var started = false
-                for frame in recording.frames {
+                for frame in sayingNotPressed(recording).frames {
                     if !started { recognizer.begin(at: frame); started = true }
                     recognizer.update(with: frame)
                 }

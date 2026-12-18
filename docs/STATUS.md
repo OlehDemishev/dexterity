@@ -2,24 +2,35 @@
 
 <!-- summary:start -->
 **Stage:** Step 2 — Trackpad, complete: started; third public beta is out (v0.1.0-beta.30)
-**Updated:** 2026-12-18
+**Updated:** 2026-12-19
 
 **Now:**
-- #91: step 5 of ADR-0044, volume and brightness on a spread with 2-5 fingers (branch `feat/spread`): built, reviewed, waits for Oleh's try
+- #94: drawn shapes run a rule, step 1 of ADR-0046 (branch `feat/shapes`): built, reviewed, waits for the ADR's approval
 - #90: step 4, macOS's app switcher (Command-Tab): the measurement is ready, not run yet
 
 **Next:**
-- #60 after these two steps, then the rest of `docs/plan/step-2.md`
+- #61 own shapes, #62 fine settings, then the hand test of the whole section (#93)
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #91: try volume with a 3-finger spread; #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
-- #56: not tried by hand: Pause with the mouse while a 3-finger click is held, fingers resting + mouse click; a measurement with tap to click on
+- ADR-0046 (drawn shapes): approve; #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
+- #93: one hand test of the whole trackpad section when it is finished (Oleh's order of 2026-12-19; no tries per step)
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-19 — A drawn shape runs a rule (#94, branch `feat/shapes`)
+
+Done: step 1 of ADR-0046 (Proposed). Eight ready-made shapes (circle, triangle, square, check mark, caret, zigzag, L, S) run a rule, drawn with
+one finger while modifier keys are held, or with 3, 4 or 5 fingers; each rule chooses. A drawing is compared once, at its end, with every
+known shape, and only the best one can fire. With no shape rule nothing is read or decided otherwise. The editor shows the shape
+drawn; the Touch Visualizer shows the path and why it was or was not a shape.
+The spread (#91, PR #92) was merged without a hand try: Oleh wants one test of the whole section at its end (#93).
+Checked: check.sh; none of 254 real touches is a shape, also with the keys held, and every other gesture fires as before; synthetic
+drawings; Gemini's review and own review (two serious points, fixed: a drag could be a drawing, keys were read for the visualizer alone).
+Left: no shape drawn by a real hand yet; all limits are guesses. Own shapes are the next step.
 
 ## 2026-12-18 — Volume and brightness follow a spread with 2-5 fingers (#91, branch `feat/spread`)
 
