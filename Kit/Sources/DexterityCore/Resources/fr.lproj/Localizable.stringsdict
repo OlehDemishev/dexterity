@@ -974,6 +974,60 @@
 			<string>Faire pivoter dans le sens antihoraire avec %lld doigts</string>
 		</dict>
 	</dict>
+	<key>%lld-finger slide</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Glisser avec %lld doigts</string>
+			<key>one</key>
+			<string>Glisser avec %lld doigt</string>
+			<key>other</key>
+			<string>Glisser avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger slide left and right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Glisser vers la gauche ou la droite avec %lld doigts</string>
+			<key>one</key>
+			<string>Glisser vers la gauche ou la droite avec %lld doigt</string>
+			<key>other</key>
+			<string>Glisser vers la gauche ou la droite avec %lld doigts</string>
+		</dict>
+	</dict>
+	<key>%lld-finger slide up and down</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Glisser vers le haut ou le bas avec %lld doigts</string>
+			<key>one</key>
+			<string>Glisser vers le haut ou le bas avec %lld doigt</string>
+			<key>other</key>
+			<string>Glisser vers le haut ou le bas avec %lld doigts</string>
+		</dict>
+	</dict>
 	<key>%lld-finger swipe</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

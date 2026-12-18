@@ -12789,6 +12789,47 @@
           }
         }
       }
+    },
+    "Follows fingers" : {
+      "comment" : "Rules window, trigger list: marks a gesture whose level (volume, brightness) follows the fingers while they move, instead of acting once.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folgt den Fingern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suit les doigts"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слідує за пальцями"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podąża za palcami"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue a los dedos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следует за пальцами"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

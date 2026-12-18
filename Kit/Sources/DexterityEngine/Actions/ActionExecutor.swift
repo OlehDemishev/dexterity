@@ -27,7 +27,7 @@ final class ActionExecutor {
                     Thread.sleep(forTimeInterval: max(0, min(seconds, 30)))
                     continue
                 }
-                // Follows a finger (ADR-0036): only `LevelSlider` runs it, never as a one-off.
+                // Follows a finger (ADR-0036): only `Slider` runs it, never as a one-off.
                 if action.isContinuous { continue }
                 guard let handler = self.handlers.first(where: { $0.handles(action) }) else {
                     dexLog("Dexterity: no handler for action \(action.title)")

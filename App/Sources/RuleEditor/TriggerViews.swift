@@ -168,9 +168,17 @@ private struct TriggerPicker: View {
                                 Button {
                                     pick(entry.trigger)
                                 } label: {
-                                    Label(entry.title, systemImage: entry.symbol)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .contentShape(Rectangle())
+                                    HStack {
+                                        Label(entry.title, systemImage: entry.symbol)
+                                        Spacer()
+                                        if entry.followsFingers {
+                                            Text("Follows fingers", comment: "Rules window, trigger list: marks a gesture whose level (volume, brightness) follows the fingers while they move, instead of acting once.")
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
                             }

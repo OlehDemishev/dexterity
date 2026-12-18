@@ -36,6 +36,9 @@ public enum TriggerCatalog {
         public var group: Group
 
         public var id: String { title }
+
+        /// The gesture acts while the fingers move (`Trigger.isContinuous`): the list marks it.
+        public var followsFingers: Bool { trigger.isContinuous }
     }
 
     /// All list entries in the app's language, grouped tap → swipe → pinch, then by finger count. Ordered by
@@ -48,6 +51,18 @@ public enum TriggerCatalog {
         .union([.trackpadTap(fingers: 1)])
         .union((1...5).map { .trackpadClick(fingers: $0) })
         .union(HoldSettings.fingerCounts.map { .trackpadHold(fingers: $0) })
+        .union(slideTriggers)
+
+    /// Slides with 3-5 fingers, both axes (#84, ADR-0044). Listed but never recorded: armed while recording they
+    /// would take every swipe of 3-5 fingers (priority 19, before the swipe's 20), so they are picked from the
+    /// list. Edge slides record as before.
+    public static let slideTriggers: Set<Trigger> = {
+        var triggers = Set<Trigger>()
+        for fingers in 3...5 {
+            for axis in SlideAxis.allCases { triggers.insert(.trackpadSlide(fingers: fingers, axis: axis)) }
+        }
+        return triggers
+    }()
 
     public static var entries: [Entry] {
         let all = listedTrackpadTriggers.map { trigger in
@@ -114,6 +129,9 @@ public enum TriggerCatalog {
                 : Loc.string("zoom in spread", comment: "Search words for a pinch out, separated by spaces. Not shown."))
         case .keyboardShortcut:
             keywords = [Loc.string("key shortcut combo", comment: "Search words for a key combo trigger, separated by spaces. Not shown.")]
+        case .trackpadSlide(_, let axis):
+            keywords.append(Loc.string("slide slider follow brightness volume sound display", comment: "Search words for slides with 3-5 fingers (the level of the volume or the brightness follows the fingers), separated by spaces. Not shown."))
+            keywords += axis.directions.map(directionWord)
         case .trackpadEdgeSlide(let edge):
             keywords.append(Loc.string("edge slider brightness volume sound display", comment: "Search words for the edge slides, separated by spaces. Not shown."))
             keywords.append(directionWord(edge == .left ? .left : .right))
@@ -138,7 +156,7 @@ public enum TriggerCatalog {
         switch trigger {
         case .trackpadTap, .trackpadDoubleTap, .trackpadTipTap: return .tap
         case .trackpadClick, .trackpadForceClick: return .click
-        case .trackpadSwipe, .trackpadEdgeSwipe: return .swipe
+        case .trackpadSwipe, .trackpadEdgeSwipe, .trackpadSlide: return .swipe
         case .trackpadPinch: return .pinch
         case .trackpadRotate: return .rotate
         case .trackpadHold: return .hold
@@ -179,6 +197,7 @@ public enum TriggerCatalog {
                 : "arrow.up.left.and.arrow.down.right"
         case .trackpadRotate(_, let direction):
             return direction == .clockwise ? "arrow.clockwise" : "arrow.counterclockwise"
+        case .trackpadSlide(_, let axis): return axis == .vertical ? "arrow.up.and.down" : "arrow.left.and.right"
         case .trackpadHold: return "hand.raised"
         case .trackpadTipTap(_, let side): return side == .left ? "hand.point.left" : "hand.point.right"
         case .keyboardShortcut: return "keyboard"
@@ -232,6 +251,12 @@ extension Trigger {
         default:
             return self
         }
+    }
+
+    /// A slide with 3-5 fingers (#84).
+    public var isSlide: Bool {
+        if case .trackpadSlide = self { return true }
+        return false
     }
 
     /// A two-finger swipe in from an edge (#58).

@@ -94,6 +94,24 @@ final class TrackpadModuleEdgeTests: XCTestCase {
         XCTAssertEqual(fired.value, [])
     }
 
+    /// A slide with 3 fingers (#84): begins once, follows, and ends at the first finger that leaves.
+    func testAThreeFingerSlideBeginsOnceFollowsAndEndsAtTheFirstLift() {
+        let slide = Trigger.trackpadSlide(fingers: 3, axis: .vertical)
+        start([.init(key: 10)], rules: [Rule(name: "Volume", trigger: slide, actions: [.adjustLevel(level: .volume)])])
+        func hand(_ i: Int) -> [TouchPoint] { (0..<3).map { TouchPoint(id: $0, x: 0.3 + Double($0) * 0.05, y: 0.2 + Double(i) * 0.02) } }
+        var device: Int?
+        for i in 0..<25 { device = send(10, hand(i), at: Double(i) * 0.015) }
+        settle()
+        XCTAssertEqual(seen.value, [.begin(slide, device), .changed(device)])
+        send(10, Array(hand(24).prefix(2)), at: 0.5)
+        settle()
+        XCTAssertEqual(seen.value, [.begin(slide, device), .changed(device), .ended(device)])
+        send(10, [], at: 0.52)
+        settle()
+        XCTAssertEqual(seen.value.count, 3, "the last lift says nothing more")
+        XCTAssertEqual(fired.value, [], "a slide that began takes its place: no swipe")
+    }
+
     func testAGoneDeviceEndsItsSlide() {
         start([.init(key: 10), .init(key: 20)], rules: [edgeRule])
         slideUp(10)

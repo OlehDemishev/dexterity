@@ -21,6 +21,10 @@ public enum RuleWarning: Hashable, Sendable {
     /// landed together and still for `seconds`. Shown for every enabled hold rule: the editor cannot tell a
     /// deliberate hold from a resting hand, nor can Dexterity.
     case holdRunsOnRestingHand(seconds: Double)
+    /// A slide with 3-5 fingers and a swipe of the same fingers along its axis, in some of the same apps
+    /// (ADR-0044). Where both apply the slide begins and the swipe never fires. `draftIsTheSlide` says which of the
+    /// two the draft is; the name is the other rule's.
+    case followedInstead(ruleID: UUID, ruleName: String, draftIsTheSlide: Bool)
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
@@ -44,6 +48,10 @@ public enum RuleWarning: Hashable, Sendable {
             return availability.problem ?? ""
         case .clickNotKeptBack(let setting):
             return Loc.format("While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.", setting.title, comment: "Warning in the rule editor for a click rule with “Instead of the normal click” on. %@ is the name of a macOS setting as in System Settings (e.g. “Tap to click”). Use the quotation marks of your language.")
+        case .followedInstead(_, let name, let draftIsTheSlide):
+            return draftIsTheSlide
+                ? Loc.format("Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.", name, comment: "Warning in the rule editor for a slide with 3-5 fingers (a level follows the fingers). %@ is the name of another rule, for a swipe of the same fingers along the same axis. Use the quotation marks of your language.")
+                : Loc.format("Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.", name, comment: "Warning in the rule editor for a swipe with 3-5 fingers. %@ is the name of another rule, a slide of the same fingers along the same axis, which follows the fingers instead. Use the quotation marks of your language.")
         case .holdRunsOnRestingHand(let seconds):
             return Loc.format("This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.", seconds, comment: "Warning in the rule editor for a hold rule (fingers that land on the trackpad together and rest still). %.1f is seconds, e.g. 0.6.")
         }
@@ -87,8 +95,34 @@ public enum RuleWarnings {
         if draft.enabled, draft.trigger?.isHold == true {
             list.append(.holdRunsOnRestingHand(seconds: holdDuration))
         }
+        if let trigger = draft.trigger, draft.enabled, worksSomewhere {
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
+            for rule in takenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
+                list.append(.followedInstead(ruleID: rule.id, ruleName: rule.name, draftIsTheSlide: trigger.isSlide))
+            }
+        }
         if draft.executesCode { list.append(.runsCode) }
         return list
+    }
+
+    /// The other enabled rules a slide and a swipe take from each other (ADR-0044): for a slide, the swipes of the same
+    /// finger count up and down (vertical) or left and right (horizontal); for a swipe, the slides it is one
+    /// direction of. Only where their apps overlap `scope`.
+    public static func takenOver(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
+        let others: Set<Trigger>
+        switch trigger {
+        case .trackpadSlide(let fingers, let axis):
+            others = Set(axis.directions.map { .trackpadSwipe(fingers: fingers, direction: $0) })
+        case .trackpadSwipe(let fingers, let direction):
+            others = Set(SlideAxis.allCases.filter { $0.directions.contains(direction) }
+                .map { .trackpadSlide(fingers: fingers, axis: $0) })
+        default:
+            return []
+        }
+        return rules.filter { rule in
+            rule.id != excluding && rule.enabled && rule.isWellFormed && others.contains(rule.trigger)
+                && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
+        }
     }
 
     /// How long fingers rest before a hold fires (#57): the one value in code (`HoldSettings.duration`).

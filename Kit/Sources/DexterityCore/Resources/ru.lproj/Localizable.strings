@@ -16,6 +16,12 @@
 	<string>%1$@: %2$@. Не удалось переместить файл в backups/, поэтому он оставлен как есть и не будет перезаписан.</string>
 	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
 	<string>%1$@: %2$@. Файл перемещен в backups/%3$@.</string>
+	<key>%1$@: %2$lld %% of the full range so far.</key>
+	<string>%1$@: пока %2$lld %% полного диапазона.</string>
+	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
+	<string>%1$@: завершено, когда пальцы подняли, на %2$lld %% полного диапазона.</string>
+	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
+	<string>%1$@: прервано (коснулся ещё один палец или жест остановлен), на %2$lld %% полного диапазона.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: распознано, но правило «%2$@» выключено.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -36,8 +42,8 @@
 	<string>%@: распознано, но Dexterity на паузе, поэтому ни одно правило не сработало.</string>
 	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>
 	<string>%@: распознано, но Dexterity не вмешивается в работу активного приложения (оно среди исключённых приложений).</string>
-	<key>%@: recognized, but another slide was still under way.</key>
-	<string>%@: распознано, но ещё продолжалось другое скольжение.</string>
+	<key>%@: recognized, but another gesture that follows the fingers was under way.</key>
+	<string>%@: распознано, но ещё шёл другой жест, следующий за пальцами.</string>
 	<key>%@: recognized, but its rules work only in other apps than the one in front.</key>
 	<string>%@: распознано, но правила для него действуют только в других приложениях, а не в активном.</string>
 	<key>%@: recognized, but no rule uses it.</key>
@@ -58,6 +64,8 @@
 	<string>Палец сместился более чем на %@ трекпада — слишком далеко для касания одним или двумя пальцами.</string>
 	<key>A finger only came near the trackpad and never pressed on it.</key>
 	<string>Палец только приблизился к трекпаду и так его и не коснулся.</string>
+	<key>A gesture that follows the fingers needs exactly one action: Adjust level.</key>
+	<string>Жесту, который следует за пальцами, нужно ровно одно действие: «Изменить уровень».</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Неподвижный палец поднялся раньше, чем касавшийся.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -66,8 +74,6 @@
 	<string>Неподвижный палец сдвинулся больше чем на %@ трекпада; такие пальцы должны оставаться на месте.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Коснулся второй палец, поэтому это не было скольжением вдоль края.</string>
-	<key>A slide along an edge needs exactly one action: Adjust level.</key>
-	<string>Скольжению вдоль края нужно ровно одно действие: «Изменить уровень».</string>
 	<key>Accessibility Settings…</key>
 	<string>Настройки Универсального доступа…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -80,8 +86,8 @@
 	<string>Изменить яркость</string>
 	<key>Adjust level</key>
 	<string>Изменить уровень</string>
-	<key>Adjust level works only with a slide along an edge.</key>
-	<string>«Изменить уровень» работает только со скольжением вдоль края.</string>
+	<key>Adjust level works only with a gesture that follows the fingers.</key>
+	<string>«Изменить уровень» работает только с жестом, который следует за пальцами.</string>
 	<key>Adjust volume</key>
 	<string>Изменить громкость</string>
 	<key>Any app</key>
@@ -502,6 +508,10 @@
 	<string>Ожидание — от %1$@ до %2$@ с</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ в %2$@: %3$@</string>
+	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
+	<string>Там, где работает правило скольжения «%@», это смахивание никогда не выполняется: скольжение занимает те же пальцы.</string>
+	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
+	<string>Там, где работает это правило, правило смахивания «%@» никогда не выполняется: скольжение занимает те же пальцы.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
 	<string>Пока в macOS включено «%@», Dexterity не задерживает обычное нажатие: нажатие происходит, а это правило сработает, когда вы отпустите трекпад.</string>
 	<key>Whole trackpad</key>
@@ -622,6 +632,8 @@
 	<string>скрипт сценарий osascript</string>
 	<key>shortcut send keyboard combo</key>
 	<string>сочетание комбинация отправить клавиатура</string>
+	<key>slide slider follow brightness volume sound display</key>
+	<string>скольжение ползунок следовать яркость громкость звук дисплей</string>
 	<key>snap half maximize center left right resize</key>
 	<string>половина развернуть центр влево вправо налево направо размер</string>
 	<key>terminal bash zsh script</key>

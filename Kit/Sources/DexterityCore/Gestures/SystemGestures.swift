@@ -369,11 +369,15 @@ public enum SystemGestureMap {
     /// zone, or for one that holds it, or for the whole trackpad (`Trigger.matchChain`). Key combos never.
     ///
     /// A diagonal swipe (#58) also matches the uses of the straight swipes it is made of: macOS takes it as one
-    /// of them.
+    /// of them. A slide (#84, ADR-0044) matches the uses of the swipes of its count in both directions of its axis:
+    /// macOS takes the fingers whichever way they go along it.
     public static func gestures(using trigger: Trigger, in uses: [SystemGestureUse]) -> [SystemGesture] {
         var plain = [trigger.withoutZone]
         if case .trackpadSwipe(let fingers, let direction) = trigger, direction.isDiagonal {
             plain += direction.components.map { Trigger.trackpadSwipe(fingers: fingers, direction: $0) }
+        }
+        if case .trackpadSlide(let fingers, let axis) = trigger {
+            plain += axis.directions.map { Trigger.trackpadSwipe(fingers: fingers, direction: $0) }
         }
         var found: [SystemGesture] = []
         for use in uses where !found.contains(use.gesture) {

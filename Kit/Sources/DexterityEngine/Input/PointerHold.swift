@@ -6,7 +6,7 @@ import DexterityCore
 /// only. `live` uses the real pointer; tests pass a fake, so they never touch it.
 protocol PointerHolding: AnyObject {
     func hold()
-    /// Called again and again (`LevelSlider.Timing.watchdogInterval`) while held. A hold that is not kept
+    /// Called again and again (`Slider.Timing.watchdogInterval`) while held. A hold that is not kept
     /// must end by itself: nobody releases it after a crash.
     func keep()
     /// Must be safe to call any number of times, held or not.

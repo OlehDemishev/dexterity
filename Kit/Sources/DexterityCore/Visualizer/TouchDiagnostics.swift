@@ -70,7 +70,9 @@ public final class TouchDiagnostics {
         }
         for trigger in real {
             switch trigger {
-            case .trackpadEdgeSwipe, .trackpadRotate, .trackpadTipTap: triggers.insert(trigger)
+            // A slide only as `real` has it (#84, ADR-0044), as rotations: armed for every count it would take the
+            // touches the real session gives to a swipe.
+            case .trackpadEdgeSwipe, .trackpadRotate, .trackpadTipTap, .trackpadSlide: triggers.insert(trigger)
             default: continue
             }
         }
@@ -94,9 +96,14 @@ public final class TouchDiagnostics {
         public var late: (trigger: Trigger, outcome: FireOutcome)?
         /// A tap of the touch before, that had waited, ended without firing (`GestureEvent.expired`).
         public var expired: Trigger?
+        /// A slide began, went on or ended on this frame (`GestureEvent.began/changed/ended`), as the real session
+        /// had it (ADR-0044).
+        public var slide: SlideReadout?
 
         public init(fired: (trigger: Trigger, outcome: FireOutcome)? = nil, refused: (trigger: Trigger, outcome: FireOutcome)? = nil,
-                    waiting: Bool = false, late: (trigger: Trigger, outcome: FireOutcome)? = nil, expired: Trigger? = nil) {
+                    waiting: Bool = false, late: (trigger: Trigger, outcome: FireOutcome)? = nil, expired: Trigger? = nil,
+                    slide: SlideReadout? = nil) {
+            self.slide = slide
             self.fired = fired
             self.refused = refused
             self.waiting = waiting
@@ -126,6 +133,8 @@ public final class TouchDiagnostics {
         var checkedClick: Trigger?
         /// The newest frame of this touch: what to draw when a hold fires between frames (#57).
         var lastFrame = TouchFrame(timestamp: 0, touches: [])
+        /// The slide of this touch, from its start to how it ended (ADR-0044).
+        var slide: SlideReadout?
     }
 
     private let check: TouchSessions
@@ -221,6 +230,11 @@ public final class TouchDiagnostics {
             firedNow = true
         }
         if let refused = real.refused { session.refused = refused }
+        if var slide = real.slide {
+            // The end carries no progress of its own: the slide ended where its last frame left it.
+            if slide.ended != nil, let before = session.slide { slide.progress = before.progress }
+            session.slide = slide
+        }
         // The tap of a touch before, that waited for a second one, fired after all: its verdict, in its place.
         if let late = real.late {
             waitEnded(late.trigger, outcome: late.outcome, key: key)
@@ -271,7 +285,20 @@ public final class TouchDiagnostics {
         sessions[key] = session
         return TouchVisualizerUpdate(frame: frame, device: check.device(frame.device), session: session.number,
                                      touching: session.touching, fingers: session.fingers, latest: latest,
-                                     borderZones: borderZones)
+                                     borderZones: borderZones, slide: session.slide)
+    }
+
+    /// A slide under way on a device ended without a frame to say so: the device is gone, the module or the engine
+    /// stopped, a reconfiguration (ADR-0044). Returns the update to show, or nil when no slide was under way.
+    public func slideInterrupted(device: Int?) -> TouchVisualizerUpdate? {
+        let key = device ?? Self.unnamed
+        guard var session = sessions[key], var slide = session.slide, slide.ended == nil else { return nil }
+        slide.ended = .interrupted
+        session.slide = slide
+        sessions[key] = session
+        return TouchVisualizerUpdate(frame: session.lastFrame, device: check.device(device), session: session.number,
+                                     touching: session.touching, fingers: session.fingers, latest: latest,
+                                     borderZones: borderZones, slide: slide)
     }
 
     /// A click the frames show (#56): the button goes down, after it was seen up in this touch, while fingers
@@ -484,9 +511,12 @@ public struct TouchVisualizerUpdate: Hashable, Sendable {
     public var latest: SessionVerdict?
     /// A rule uses a corner or edge zone: the window draws those zones too (#55).
     public var borderZones: Bool
+    /// The slide of this touch session, if one began: how far it went and, once over, how it ended (ADR-0044).
+    public var slide: SlideReadout?
 
     public init(frame: TouchFrame, device: TouchDevice?, session: Int, touching: Bool, fingers: Int, latest: SessionVerdict?,
-                borderZones: Bool = false) {
+                borderZones: Bool = false, slide: SlideReadout? = nil) {
+        self.slide = slide
         self.frame = frame
         self.device = device
         self.session = session
@@ -494,5 +524,32 @@ public struct TouchVisualizerUpdate: Hashable, Sendable {
         self.fingers = fingers
         self.latest = latest
         self.borderZones = borderZones
+    }
+}
+
+/// A slide, for the touch visualizer (ADR-0044): which one, how far its centre has gone in units of the full range
+/// (1 = the whole range, negative the other way), and how it ended (nil while it goes on).
+public struct SlideReadout: Hashable, Sendable {
+    public var trigger: Trigger
+    public var progress: Double
+    public var ended: GestureEndReason?
+
+    public init(trigger: Trigger, progress: Double, ended: GestureEndReason? = nil) {
+        self.trigger = trigger
+        self.progress = progress
+        self.ended = ended
+    }
+
+    /// One sentence, in the app's language: the progress while it goes on, how it ended after.
+    public var sentence: String {
+        let percent = Int((progress * 100).rounded())
+        switch ended {
+        case nil:
+            return Loc.format("%1$@: %2$lld %% of the full range so far.", trigger.title, percent, comment: "Touch Visualizer: a slide with 3-5 fingers is under way. %1$@ is its name, e.g. “3-finger slide up and down”; %2$lld is how far the fingers have moved, in percent of the distance that changes a level from 0 to 100 %. Negative means the other way. Write the percent sign as %% as in the English text.")
+        case .lifted?:
+            return Loc.format("%1$@: ended when the fingers lifted, at %2$lld %% of the full range.", trigger.title, percent, comment: "Touch Visualizer: a slide with 3-5 fingers ended in the normal way, when a finger lifted. %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the distance that changes a level from 0 to 100 %. Write the percent sign as %% as in the English text.")
+        case .interrupted?:
+            return Loc.format("%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.", trigger.title, percent, comment: "Touch Visualizer: a slide with 3-5 fingers was stopped before the fingers lifted: another finger landed, or Dexterity ended it (pause, the rules changed, sleep). %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the distance that changes a level from 0 to 100 %. Write the percent sign as %% as in the English text.")
+        }
     }
 }

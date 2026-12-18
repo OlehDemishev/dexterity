@@ -20,7 +20,8 @@ public enum FireOutcome: Hashable, Sendable {
     case waitsForApproval(rule: String)
     /// A trigger recording took it (the Rules window's Record button).
     case recordedAsTrigger
-    /// An edge slide's rule applies, but no slide could begin (another one is under way, or Dexterity quits).
+    /// A rule that follows the fingers applies, but no gesture could begin (another one is under way, or Dexterity
+    /// quits).
     case slideNotStarted
     /// Not worked out: the touch visualizer was closed when it fired.
     case unexplained
@@ -168,7 +169,7 @@ public enum TouchVerdict: Hashable, Sendable {
         case .recordedAsTrigger:
             return Loc.format("%@: recorded as the trigger of a rule.", gesture, comment: "Touch Visualizer: the Rules window was recording a trigger and took this gesture.")
         case .slideNotStarted:
-            return Loc.format("%@: recognized, but another slide was still under way.", gesture, comment: "Touch Visualizer: an edge slide was recognized, but no slide could begin.")
+            return Loc.format("%@: recognized, but another gesture that follows the fingers was under way.", gesture, comment: "Touch Visualizer: a gesture that follows the fingers (a slide along an edge, a slide with 3-5 fingers) was recognized, but another such gesture was still under way, so it did not begin.")
         case .unexplained:
             return Loc.format("%@: recognized.", gesture, comment: "Touch Visualizer: the gesture was recognized; what happened next is not known.")
         }

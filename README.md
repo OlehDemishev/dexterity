@@ -41,6 +41,13 @@ everywhere except some apps.
   once to their left or right. With tap to click on, macOS also clicks for that tap (the rule editor warns).
 - Edge sliders: one finger slides up or down along the very left or right edge of the trackpad and
   changes the display brightness or the volume while it moves (off until you switch it on, see below).
+- Slides with three, four or five fingers: the fingers slide up and down or left and right on the trackpad
+  and the volume or the display brightness follows them while they move (pick "3-finger slide up and down" and
+  the like from the list; "Adjust volume" is filled in). The pointer is not held. A full slide of 60 mm
+  changes the level from 0 to 100 %. macOS's own 3- and 4-finger swipes (Mission Control, between full-screen
+  apps) act at the same time unless you turn them off in System Settings → Trackpad; the rule editor says so.
+  In an app where the rule does not apply, the same fingers fire the plain swipe rule, if you have one. A slide
+  and a swipe of the same fingers and axis in the same apps: the slide wins, and both rules warn about it.
 - Keyboard shortcuts.
 
 Instead of picking a trigger from the list, you can press **Record** and just make the gesture or press the
@@ -88,6 +95,11 @@ Dexterity needs Accessibility for that, and BetterDisplay shows the level); othe
 instead of pretending. Volume works for
 the sound output that macOS can set (not for some HDMI and DisplayPort outputs). **Settings… → Gestures →
 Edge sliders** shows which edge works on your Mac.
+
+**Slides with 3-5 fingers.** The slide begins where a swipe of those fingers would be recognized, then follows
+the fingers' distance along its axis: up or right raises the level, down or left lowers it, and turning back
+follows at once. Lifting a finger ends it, and so does a finger landing. The Touch Visualizer shows how far it
+went and how it ended. Slides are picked from the list, never recorded with **Record**.
 
 **Careful with "Quit app":** once it is on, four fingers tapped on the trackpad quit the app in front, even
 without any permission. It is a normal quit, like ⌘Q: most apps ask about unsaved

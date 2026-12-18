@@ -694,6 +694,15 @@ final class TrackpadModule: TouchSourceModule {
             case .waiting:
                 real.waiting = true
                 handle(event, device: frame.device)
+            case .began(let trigger):
+                real.slide = SlideReadout(trigger: trigger, progress: 0)
+                handle(event, device: frame.device)
+            case .changed(let trigger, let progress):
+                real.slide = SlideReadout(trigger: trigger, progress: progress)
+                handle(event, device: frame.device)
+            case .ended(let trigger, let reason):
+                real.slide = SlideReadout(trigger: trigger, progress: 0, ended: reason)
+                handle(event, device: frame.device)
             default:
                 handle(event, device: frame.device)
             }
@@ -704,6 +713,10 @@ final class TrackpadModule: TouchSourceModule {
     private func deliver(_ events: [TouchSessions.DeviceEvent]) {
         for (device, event) in events {
             handle(event, device: device)
+            // A slide ended with no frame to say so (a device gone, a reconfiguration): the visualizer shows it.
+            if case .ended = event, let watcher, let update = watcher.diagnostics.slideInterrupted(device: device) {
+                watcher.feed.post(update)
+            }
         }
     }
 

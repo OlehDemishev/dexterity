@@ -161,6 +161,20 @@ and the built-in one, and say which in the note:
 | `scroll-from-edge-01…10` | 10 | `null`: ordinary two-finger scrolls that happen to start near an edge, slowly, as when reading |
 | `scroll-to-edge-01…05` | 5 | `null`: two-finger scrolls that end at an edge and come back |
 
+## Recordings still needed (#84)
+
+Slides with 3-5 fingers (ADR-0044) share the swipes' measurement, so every swipe fixture already tests them. No
+real 5-finger swipe and no real slide that goes on after it began exist yet; the 60 mm range, the lift and the
+landing of a finger are tested with built frames only. Record on the Magic Trackpad and the built-in one:
+
+| Name | Sessions | Expected |
+| --- | --- | --- |
+| `slide3-up-01…05`, `slide3-down-01…05`, `slide3-left-01…05`, `slide3-right-01…05` | 5 each | 3-finger slides that go on for 3-5 s, back and forth, then lift (the swipe that begins it, and the end) |
+| `slide4-vertical-01…05`, `slide4-horizontal-01…05` | 5 each | the same with 4 fingers |
+| `swipe5-up-01…05`, `swipe5-down-01…05`, `swipe5-left-01…05`, `swipe5-right-01…05` | 5 each | 5-finger swipes and slides: none exist yet |
+| `slide3-then-land-01…05` | 5 | a 3-finger slide, a fourth finger lands in the middle: it must end |
+| `rotate3-arc-01…05`, `rotate4-ccw-01…05` | 5 each | `null` for a slide: with the rotation not armed, a 3-5 finger rotation moves its centre far enough to begin one (see `SlideTests`) |
+
 ## Recordings still needed (#59)
 
 Rotations: the spread limit of 35 % was set from the first real rotations and turning pinches on the Magic

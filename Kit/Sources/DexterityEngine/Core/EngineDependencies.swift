@@ -43,7 +43,7 @@ struct EngineDependencies {
     /// Holds the pointer during a slide. The default never touches it; `live` does.
     var pointer: PointerHolding = NoPointerHold()
     /// The slider's timeouts and clock (seconds, monotonic). Tests shorten or drive them.
-    var sliderTiming = LevelSlider.Timing()
+    var sliderTiming = Slider.Timing()
     var monotonicNow: () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
     /// Dexterity's own windows and menus, for clicks (#56). Tests leave it empty or set `Engine.ownUI`.
     var ownUI: OwnUIWatching = NoOwnUI()

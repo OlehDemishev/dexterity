@@ -74,7 +74,10 @@ Kit/                        Swift package
     Gestures/               TouchFrame (+ TouchDevice, finger size and phase), recognizers, GestureArbiter,
                             TouchSessions (one arbiter per device), TouchRecording (ADR-0005, 0007, 0035);
                             EdgeSlide: settings in mm + the one continuous recognizer (began/changed/ended,
-                            asked once at the start, ADR-0036); Taps: thresholds of 1-2 finger taps, double
+                            asked once at the start, ADR-0036); Slide: the 3-5 finger slide (ADR-0044),
+                            SlideRecognizer priority 19 on SwipeRecognizer's own measurement (`SwipeMeasure`),
+                            ContinuousSettings (60 mm = the full range), `GestureEvent.ended` says
+                            `.lifted` or `.interrupted`; arbiter rule 13; Taps: thresholds of 1-2 finger taps, double
                             taps and border zones; arbiter rule 9: a tap waits for a second one only while a
                             double-tap rule needs it (`.waiting` / `.resolved`, ADR-0039); every recognizer keeps a GestureMiss
                             when it fails (its own words and threshold, ADR-0037); Clicks: ClickTouchTracker
@@ -126,8 +129,8 @@ Kit/                        Swift package
                             armed, CGEvent fields only; PressureEventTap: listen-only on main, Force Click
                             only; OwnUIMonitor: own windows/menus → Atomic snapshot; TrackpadModule pairs
                             downs and ups, watchdog, drains on stop (ADR-0040); SystemMiddleClick
-    Actions/                ActionExecutor + handlers, WindowManager; LevelSlider: one edge slide at a time,
-                            pointer held from start to end + watchdog, coalesced level writes (ADR-0036),
+    Actions/                ActionExecutor + handlers, WindowManager; Slider (was LevelSlider): one slide at a
+                            time, the pointer held from start to end only for an edge slide, watchdog for both, coalesced level writes (ADR-0036),
                             brightness key presses counted per frame, pressed only while it slides (ADR-0038)
     System/                 login item, permissions, other apps' preferences, crash logs (read-only),
                             RuleApprovalStore: keychain (team group, data protection keychain) + in-memory
@@ -145,7 +148,10 @@ the device's GestureArbiter → Trigger →
 queue) → handlers (AppKit on main). `runRule` from every transport goes through `runIfApproved` too: it is
 the one place a saved rule is run. Waiting rules are also left out of the index, so their keys pass through.
 Edge slides (ADR-0036): the arbiter asks `beginContinuous` once at the start → `runIfApproved(slideOn:)` →
-`LevelSlider.begin`; later frames go straight to `LevelSlider.changed` (levels queue), the end to `end`.
+`Slider.begin`; later frames go straight to `Slider.changed` (levels queue), the end to `end`.
+Slides with 3-5 fingers (ADR-0044) take the same way: `SlideRecognizer` begins on the frame its swipe would have
+fired and asks once; refused (another app, paused, unapproved), the swipe fires on that same frame. They hold
+no pointer (`Trigger.holdsPointer` is true only for the edge slide).
 Clicks (ADR-0040): MouseEventTap (input thread) → TrackpadModule: ClickTouchTracker reading → `clickDown`
 (`Engine.clickDown`, decided once: swallowed and run via `runIfApproved` at the down, or let through and
 fired via `Engine.fire` at the up unless it was a drag) → ClickPresses keeps the down/up pair.
@@ -219,14 +225,14 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
   0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
   A held pointer is the worst bug this app can have: hold and release only through
-  `LevelSlider` (pointer queue, watchdog that needs no frame). Every new way a
+  `Slider` (pointer queue, watchdog that needs no frame, with or without a hold). Every new way a
   slide can stop (a module, a pause, a reload, sleep, quit) must call `slider.endAll()` and get a test in
-  `EdgeSliderEngineTests`. Tests use `FakePointer`/`FakeLevels`; the default `EngineDependencies` never
+  `SliderEngineTests` (edge) and `SlideEngineTests` (3-5 fingers). Tests use `FakePointer`/`FakeLevels`; the default `EngineDependencies` never
   holds the pointer or writes a level, and no test or probe may change the Mac's real volume or brightness.
 - Brightness keys (ADR-0038): where macOS has no brightness, a slide presses F14/F15 for an app on
   `BrightnessKeyApp.known` (BetterDisplay only; add one only with evidence it answers F14/F15). That mode has
   no value: never show or invent a percentage. A key is pressed only on the levels queue and only while
-  `LevelSlider` says the slide goes on; Quit waits for the levels queue. Tests use `FakeBrightnessMac`; no
+  `Slider` says the slide goes on; Quit waits for the levels queue. Tests use `FakeBrightnessMac`; no
   test or probe may press a real key.
 - Swipes (ADR-0041): with no diagonal armed for a finger count, `SwipeRecognizer` must stay the code path from
   before #58 (normalized, four sectors); `DiagonalSwipeTests.testWithoutADiagonalEveryAngleIsAsBefore` checks a

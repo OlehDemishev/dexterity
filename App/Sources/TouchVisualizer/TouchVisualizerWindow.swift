@@ -32,7 +32,7 @@ struct TouchVisualizerWindow: View {
                 TouchSurfaceView(surface: visualizer.surface(for: visualizer.update), update: visualizer.update,
                                  trail: visualizer.trail)
                     .frame(minWidth: 320, maxWidth: .infinity, minHeight: 240, maxHeight: .infinity)
-                SideColumn(check: visualizer.gestureCheck, history: visualizer.history.entries)
+                SideColumn(check: visualizer.gestureCheck, history: visualizer.history.entries, slide: visualizer.update?.slide)
             }
             Text("Dashed lines: the upper and lower part and the quarters that taps can use. Shaded: the strips along the edges where an edge slide starts.", comment: "Touch Visualizer: legend under the drawn trackpad.")
                 .font(.caption)
@@ -77,6 +77,8 @@ struct TouchVisualizerWindow: View {
 private struct SideColumn: View {
     @ObservedObject var check: GestureCheckModel
     let history: [SessionVerdict]
+    /// A slide with 3-5 fingers under way or just ended (#84): its progress, in words from the Kit.
+    var slide: SlideReadout?
 
     var body: some View {
         // Scrolls when the reasons are long, so the window keeps its size.
@@ -85,7 +87,7 @@ private struct SideColumn: View {
                 if check.run != nil {
                     GestureCheckPanel(check: check)
                 } else {
-                    VerdictPanel(history: history)
+                    VerdictPanel(history: history, slide: slide)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -125,11 +127,18 @@ private struct BottomSection: View {
 /// What came of the latest touches, newest first.
 private struct VerdictPanel: View {
     let history: [SessionVerdict]
+    let slide: SlideReadout?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("What happened", comment: "Touch Visualizer: heading over the result of the last touch.")
                 .font(.headline)
+            if let slide {
+                Text(verbatim: slide.sentence)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let latest = history.first {
                 VerdictRow(verdict: latest.verdict, prominent: true)
                 if history.count > 1 {

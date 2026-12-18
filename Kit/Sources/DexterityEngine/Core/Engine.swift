@@ -43,7 +43,7 @@ public final class Engine {
     private var userPaused = false
     private let triggerRecording = TriggerRecordingSlot()
     /// Follows continuous gestures and holds the pointer meanwhile (ADR-0036). Internal for tests.
-    let slider: LevelSlider
+    let slider: Slider
     private var sleepObservers: [NSObjectProtocol] = []
 
     // Touch visualizer (#54, ADR-0037). Main thread, except the feed, which the input thread posts to.
@@ -121,7 +121,7 @@ public final class Engine {
         self.loginItem = dependencies.loginItem
         self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
         self.approvalStore = dependencies.ruleApprovals
-        self.slider = LevelSlider(pointer: dependencies.pointer, levels: dependencies.levels,
+        self.slider = Slider(pointer: dependencies.pointer, levels: dependencies.levels,
                                   timing: dependencies.sliderTiming,
                                   now: dependencies.monotonicNow)
         touchFeed = TouchVisualizerFeed(now: dependencies.monotonicNow)
@@ -924,7 +924,7 @@ public final class Engine {
         guard gate.value.allows(rule, fingerprint: fingerprint) else { return false }
         if rule.trigger.isContinuous {
             guard case .some(let device) = slideOn, let level = rule.followedLevel else { return false }
-            return slider.begin(level: level, device: device, isPaused: { self.paused.value })
+            return slider.begin(level: level, device: device, holdsPointer: rule.trigger.holdsPointer, isPaused: { self.paused.value })
         }
         executor.run(rule.actions)
         return true

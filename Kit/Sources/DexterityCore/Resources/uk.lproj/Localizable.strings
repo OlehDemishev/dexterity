@@ -16,6 +16,12 @@
 	<string>%1$@: %2$@. Не вдалося перемістити його в backups/, тому він залишається як є і не перезаписується.</string>
 	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
 	<string>%1$@: %2$@. Переміщено в backups/%3$@.</string>
+	<key>%1$@: %2$lld %% of the full range so far.</key>
+	<string>%1$@: поки що %2$lld %% повного діапазону.</string>
+	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
+	<string>%1$@: завершено, коли пальці підняли, на %2$lld %% повного діапазону.</string>
+	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
+	<string>%1$@: перервано (торкнувся ще один палець або жест зупинено), на %2$lld %% повного діапазону.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: розпізнано, але правило «%2$@» вимкнено.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -36,8 +42,8 @@
 	<string>%@: розпізнано, але Dexterity на паузі, тому жодне правило не спрацювало.</string>
 	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>
 	<string>%@: розпізнано, але Dexterity не втручається в роботу активної програми (вона серед виключених програм).</string>
-	<key>%@: recognized, but another slide was still under way.</key>
-	<string>%@: розпізнано, але ще тривало інше ковзання.</string>
+	<key>%@: recognized, but another gesture that follows the fingers was under way.</key>
+	<string>%@: розпізнано, але ще тривав інший жест, що слідує за пальцями.</string>
 	<key>%@: recognized, but its rules work only in other apps than the one in front.</key>
 	<string>%@: розпізнано, але правила для нього діють лише в інших програмах, а не в активній.</string>
 	<key>%@: recognized, but no rule uses it.</key>
@@ -58,6 +64,8 @@
 	<string>Палець зсунувся більш ніж на %@ трекпеда — надто далеко для дотику одним або двома пальцями.</string>
 	<key>A finger only came near the trackpad and never pressed on it.</key>
 	<string>Палець лише наблизився до трекпеда й так його й не торкнувся.</string>
+	<key>A gesture that follows the fingers needs exactly one action: Adjust level.</key>
+	<string>Жест, що слідує за пальцями, потребує рівно однієї дії: «Змінити рівень».</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Нерухомий палець піднявся раніше за той, що торкався.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -66,8 +74,6 @@
 	<string>Нерухомий палець зсунувся більш ніж на %@ трекпеда; такі пальці мають лишатися на місці.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Торкнувся другий палець, тож це не було ковзання вздовж краю.</string>
-	<key>A slide along an edge needs exactly one action: Adjust level.</key>
-	<string>Ковзанню вздовж краю потрібна рівно одна дія: «Змінити рівень».</string>
 	<key>Accessibility Settings…</key>
 	<string>Параметри доступності…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -80,8 +86,8 @@
 	<string>Змінити яскравість</string>
 	<key>Adjust level</key>
 	<string>Змінити рівень</string>
-	<key>Adjust level works only with a slide along an edge.</key>
-	<string>«Змінити рівень» працює лише з ковзанням уздовж краю.</string>
+	<key>Adjust level works only with a gesture that follows the fingers.</key>
+	<string>«Змінити рівень» працює лише з жестом, що слідує за пальцями.</string>
 	<key>Adjust volume</key>
 	<string>Змінити гучність</string>
 	<key>Any app</key>
@@ -502,6 +508,10 @@
 	<string>Очікування — від %1$@ до %2$@ с</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ в %2$@: %3$@</string>
+	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
+	<string>Там, де діє правило ковзання «%@», це проведення ніколи не спрацьовує: ковзання займає ті самі пальці.</string>
+	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
+	<string>Там, де діє це правило, правило проведення «%@» ніколи не спрацьовує: ковзання займає ті самі пальці.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
 	<string>Поки в macOS увімкнено «%@», Dexterity не затримує звичайне клацання: клацання відбувається, а це правило спрацює, коли ви відпустите трекпад.</string>
 	<key>Whole trackpad</key>
@@ -622,6 +632,8 @@
 	<string>скрипт osascript</string>
 	<key>shortcut send keyboard combo</key>
 	<string>скорочення комбінація надіслати клавіатура</string>
+	<key>slide slider follow brightness volume sound display</key>
+	<string>ковзання повзунок слідувати яскравість гучність звук дисплей</string>
 	<key>snap half maximize center left right resize</key>
 	<string>половина розгорнути центр ліворуч праворуч вліво вправо розмір</string>
 	<key>terminal bash zsh script</key>
