@@ -291,9 +291,12 @@ final class HIDRemapTests: XCTestCase {
         // Ignores SIGTERM, so it takes SIGKILL too.
         let pidFile = root.appendingPathComponent("pid")
         let runner = SystemHIDUtil(executableURL: try script("trap '' TERM\necho $$ > '\(pidFile.path)'\nwhile :; do sleep 1; done"))
+        // Long enough for the script to start and write its pid on a busy machine: with 0.5 s a CI runner
+        // once ended it before that, and the test failed on reading the file, not on what it checks.
+        let timeout = 3.0
         let started = Date()
-        XCTAssertFalse(runner.set(clearJSON, timeout: 0.5))
-        XCTAssertLessThan(Date().timeIntervalSince(started), 0.5 + 2 * SystemHIDUtil.killGrace + 1)
+        XCTAssertFalse(runner.set(clearJSON, timeout: timeout))
+        XCTAssertLessThan(Date().timeIntervalSince(started), timeout + 2 * SystemHIDUtil.killGrace + 1)
         let pid = try XCTUnwrap(Int32(String(contentsOf: pidFile, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
         XCTAssertEqual(kill(pid, 0), -1, "no hidutil left running to set its mapping later")
         XCTAssertEqual(errno, ESRCH)
