@@ -20,6 +20,16 @@
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
 
+## 2026-12-18 — The gesture check's window looked at and clicked through (branch `feat/gesture-check`)
+
+Done: the note field says "Note (optional)" (it said only "Optional", in six languages too); the results
+name the macOS version in numbers (it came in the system's language).
+Checked: a separate test copy of the app (fake trackpad, temporary settings, never committed) walked all 58
+steps with clicks on the real buttons, in Russian and German: nothing cut off or scrolling; a 4-finger-tap rule
+never ran in an automatic step, ran in all seven manual ones, and again after the end, after Stop and after the
+window closed; results and recordings written each time. `./scripts/check.sh` green.
+Left: real fingers, clicks and the menu bar can only be tried by hand.
+
 ## 2026-12-18 — A guided gesture check in the Touch Visualizer (#79, branch `feat/gesture-check`, on top of `feat/hold-tiptap`)
 
 Done: "Check Gestures…" in the Touch Visualizer window: 58 steps (233 automatic touches and 7 tried by hand) that ask for one

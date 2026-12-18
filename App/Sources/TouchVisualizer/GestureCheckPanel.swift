@@ -97,7 +97,7 @@ private struct StepView: View {
     }
 
     private var noteField: some View {
-        TextField(text: $check.note, prompt: Text("Optional", comment: "Gesture check: placeholder of the note field."), axis: .vertical) {
+        TextField(text: $check.note, prompt: Text("Note (optional)", comment: "Gesture check: placeholder of the note field."), axis: .vertical) {
             Text("Note", comment: "Gesture check: label of a field for a short note on the step, saved with the results.")
         }
         .lineLimit(1...4)

@@ -187,11 +187,13 @@ final class GestureCheckModel: ObservableObject {
     private func saveResults(_ ending: GestureCheckResults.Ending) {
         guard let current = run else { return }
         let info = Bundle.main.infoDictionary
+        // Numbers only: `operatingSystemVersionString` is in the system's language, the file is in English.
+        let os = ProcessInfo.processInfo.operatingSystemVersion
         let results = GestureCheckResults.make(
             current, run: runName, started: started, saved: Date(), ending: ending,
             app: .init(version: info?["CFBundleShortVersionString"] as? String ?? "?",
                        build: info?["CFBundleVersion"] as? String ?? "?",
-                       macOS: ProcessInfo.processInfo.operatingSystemVersionString))
+                       macOS: "\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)"))
         if case .gestureCheckSaved(let path) = app.run(.saveGestureCheck(run: runName, results: results)) {
             folder = URL(fileURLWithPath: path, isDirectory: true)
         }

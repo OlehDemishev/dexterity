@@ -6707,6 +6707,47 @@
         }
       }
     },
+    "Note (optional)" : {
+      "comment" : "Gesture check: placeholder of the note field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz (optional)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note (facultatif)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примітка (необов’язково)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notatka (opcjonalnie)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota (opcional)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметка (необязательно)"
+          }
+        }
+      }
+    },
     "Noted." : {
       "comment" : "Gesture check: in a step that only watches, the last touch was written down.",
       "localizations" : {
@@ -7441,47 +7482,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкриває заздалегідь заповнене публічне звернення у браузері. Нічого не буде опубліковано, доки ви не натиснете там «Submit»."
-          }
-        }
-      }
-    },
-    "Optional" : {
-      "comment" : "Gesture check: placeholder of the note field.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facultatif"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Необов’язково"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcjonalnie"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Необязательно"
           }
         }
       }
