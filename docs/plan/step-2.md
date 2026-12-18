@@ -47,8 +47,14 @@ trackpad until the owner's recordings and hand checks (listed in the ADR and the
 
 ## E. #57 Hold and tip-tap (needs C)
 
-- [ ] N fingers resting for a set time.
-- [ ] Tip-tap: one or more fingers rest, another taps to the left or right of them.
+- [x] N fingers resting for a set time.
+- [x] Tip-tap: one or more fingers rest, another taps to the left or right of them.
+
+Done in `feat/hold-tiptap` (ADR-0043, Proposed): holds with 2–5 fingers that land together and rest 0.6 s,
+fired while they are down by a timer per device; taps to the left or right of 1–3 resting fingers. Two real
+resting hands fire a 5-finger hold (the editor warns on every hold rule). The thresholds are guesses until the
+owner's recordings of holds and taps beside resting fingers are in the fixtures (listed in the ADR and the
+fixtures README).
 
 ## F. #58 Swipes: diagonals and from the edges (needs A)
 
