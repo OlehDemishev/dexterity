@@ -53,6 +53,6 @@ final class PointerHoldTests: XCTestCase {
     }
 
     func testTheHoldIsRenewedWellBeforeItEnds() {
-        XCTAssertLessThanOrEqual(LevelSlider.Timing().watchdogInterval * 2, WarpPointerHold.lasts)
+        XCTAssertLessThanOrEqual(Slider.Timing().watchdogInterval * 2, WarpPointerHold.lasts)
     }
 }

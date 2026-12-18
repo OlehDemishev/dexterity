@@ -87,7 +87,7 @@ final class FakeLevels: SystemLevelAccess {
 /// Edge slides through the engine (#65, ADR-0036): checks once at the start, the level follows, the
 /// pointer is held from the start to the end and released on every way out. Fakes only: the real
 /// pointer, volume and brightness are never touched.
-final class EdgeSliderEngineTests: XCTestCase {
+final class SliderEngineTests: XCTestCase {
     private var h: EngineHarness!
     private var engine: Engine { h.engine }
     private let pointer = FakePointer()
@@ -95,7 +95,7 @@ final class EdgeSliderEngineTests: XCTestCase {
     private let leftEdge = Trigger.trackpadEdgeSlide(edge: .left)
     private let rightEdge = Trigger.trackpadEdgeSlide(edge: .right)
 
-    private func makeHarness(root: URL? = nil, timing: LevelSlider.Timing = LevelSlider.Timing(),
+    private func makeHarness(root: URL? = nil, timing: Slider.Timing = Slider.Timing(),
                              now: (() -> TimeInterval)? = nil) -> EngineHarness {
         EngineHarness(root: root, levels: levels, pointer: pointer, sliderTiming: timing, monotonicNow: now)
     }
@@ -301,7 +301,7 @@ final class EdgeSliderEngineTests: XCTestCase {
     func testTheIndicatorIsShownAgainWhileTheFingerRests() {
         let clock = SliderClock()
         h.tearDown()
-        h = makeHarness(timing: LevelSlider.Timing(watchdogInterval: 3600), now: { clock.now })
+        h = makeHarness(timing: Slider.Timing(watchdogInterval: 3600), now: { clock.now })
         engine.start()
         setRules([Rule(name: "Volume", trigger: rightEdge, actions: [.adjustLevel(level: .volume)])])
         var shown = 0
@@ -416,7 +416,7 @@ final class EdgeSliderEngineTests: XCTestCase {
             XCTAssertFalse(engine.slider.isSliding)
             XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
         }
-        XCTAssertFalse(engine.slider.begin(level: .volume, device: 1, isPaused: { true }))
+        XCTAssertFalse(engine.slider.begin(level: .volume, device: 1, holdsPointer: true, isPaused: { true }))
         assertReleased("pause")
     }
 
@@ -492,7 +492,7 @@ final class EdgeSliderEngineTests: XCTestCase {
 
     func testWatchdogEndsASlideWhoseFramesStoppedWithoutAnyFrame() {
         h.tearDown()
-        h = makeHarness(timing: LevelSlider.Timing(frameTimeout: 0.15, maxDuration: 60, watchdogInterval: 0.05))
+        h = makeHarness(timing: Slider.Timing(frameTimeout: 0.15, maxDuration: 60, watchdogInterval: 0.05))
         engine.start()
         setRules([Rule(name: "Brightness", trigger: leftEdge, actions: [.adjustLevel(level: .brightness)])])
         XCTAssertTrue(begin(leftEdge))
@@ -506,7 +506,7 @@ final class EdgeSliderEngineTests: XCTestCase {
     func testWatchdogEndsASlideThatLastsTooLong() {
         h.tearDown()
         let clock = SliderClock()
-        h = makeHarness(timing: LevelSlider.Timing(frameTimeout: 0.5, maxDuration: 60, watchdogInterval: 3600),
+        h = makeHarness(timing: Slider.Timing(frameTimeout: 0.5, maxDuration: 60, watchdogInterval: 3600),
                         now: { clock.now })
         engine.start()
         setRules([Rule(name: "Brightness", trigger: leftEdge, actions: [.adjustLevel(level: .brightness)])])

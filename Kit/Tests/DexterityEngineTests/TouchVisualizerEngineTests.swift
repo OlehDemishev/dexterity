@@ -407,6 +407,36 @@ final class TrackpadModuleVisualizerTests: XCTestCase {
         XCTAssertEqual(feed.updates.value.last?.device?.kind, .magicTrackpad, "named by kind, nothing else")
     }
 
+    /// A slide with 3 fingers (#84, ADR-0044): the window gets its progress while it goes on and how it ended.
+    func testASlideShowsItsProgressAndHowItEnded() {
+        let slide = Trigger.trackpadSlide(fingers: 3, axis: .vertical)
+        module.rulesDidChange(RuleIndex(rules: [
+            Rule(name: "Volume", trigger: slide, actions: [.adjustLevel(level: .volume)])
+        ], excludedApps: []), settings: AppSettings())
+        let feed = CollectingFeed()
+        module.setTouchObserver(feed)
+        settle()
+        seen.set([])
+        func hand(_ i: Int) -> [TouchPoint] {
+            (0..<3).map { TouchPoint(id: $0, x: 0.3 + Double($0) * 0.05, y: 0.2 + Double(i) * 0.02) }
+        }
+        for i in 0..<25 { send(hand(i), at: Double(i) * 0.015) }
+        send(Array(hand(24).prefix(2)), at: 0.5)
+        send([], at: 0.52)
+        settle()
+        XCTAssertEqual(seen.value, [.begin(slide), .ended])
+        let readouts = feed.updates.value.compactMap(\.slide)
+        XCTAssertFalse(readouts.isEmpty)
+        XCTAssertEqual(readouts.first?.progress, 0)
+        XCTAssertNil(readouts.first?.ended)
+        let progresses = readouts.filter { $0.ended == nil }.map(\.progress)
+        XCTAssertEqual(progresses, progresses.sorted(), "up is more")
+        XCTAssertGreaterThan(progresses.last ?? 0, 0.3)
+        XCTAssertEqual(readouts.last?.ended, .lifted)
+        XCTAssertEqual(readouts.last?.progress, progresses.last, "the end keeps the progress where the last frame left it")
+        XCTAssertEqual(feed.updates.value.last?.latest?.verdict, .handled(slide, .ran(rule: "Volume")))
+    }
+
     func testNothingIsPostedWhileClosed() {
         let feed = CollectingFeed()
         module.setTouchObserver(feed)

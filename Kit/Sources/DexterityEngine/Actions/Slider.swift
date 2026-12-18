@@ -1,8 +1,9 @@
 import Foundation
 import DexterityCore
 
-/// Follows a continuous gesture with a system level and holds the pointer while it runs (#65, ADR-0036).
-/// One slide at a time, whatever the device.
+/// Follows a continuous gesture with a system level (#65, ADR-0036, ADR-0044). One slide at a time, whatever the
+/// device. The pointer is held only for a slide that asks for it (`holdsPointer`: the edge slide, the one continuous
+/// gesture made with one finger); a slide with 3-5 fingers holds nothing.
 ///
 /// Threads:
 /// - `begin`, `changed`, `end` come from the input thread and only take a short lock and queue work.
@@ -10,13 +11,14 @@ import DexterityCore
 ///   pending `LevelStep`; at most one drain is queued at a time and takes the newest step: no backlog.
 ///   It also counts brightness key presses (`KeyStepper`, ADR-0038) from the finger's position, so the
 ///   presses a drain makes are exactly those of every frame. Keys are pressed only while the slide goes on.
-/// - The pointer is held, kept and released on `pointerQueue`, in the order the slides began and ended, and a
-///   watchdog runs there that does not depend on frames: a slide without a frame for `frameTimeout`, or
-///   longer than `maxDuration`, is ended.
+/// - The watchdog runs on `pointerQueue` for every slide, held pointer or not, and does not depend on frames: a slide
+///   without a frame for `frameTimeout`, or longer than `maxDuration`, is ended. The pointer, for a slide that
+///   holds it, is held, kept and released there, in the order the slides began and ended.
 /// - `endAll` comes from main (pause, reload, module stopped, sleep, quit) or the watchdog.
-/// Every way out releases the pointer; releasing is idempotent. A hold lasts only as long as the watchdog's
-/// timer renews it, so a crash or a stuck queue frees the pointer by itself (`PointerHolding`).
-final class LevelSlider {
+/// Every way out ends the slide and releases the pointer if it was held; releasing is idempotent. A hold lasts only
+/// as long as the watchdog's timer renews it, so a crash or a stuck queue frees the pointer by itself
+/// (`PointerHolding`).
+final class Slider {
     struct Timing {
         /// No frame for this long ends the slide. The trackpad sends frames every ~15 ms while a finger
         /// is down, also when it rests.
@@ -33,6 +35,7 @@ final class LevelSlider {
         var id: UInt64
         var device: Int?
         var level: SystemLevel
+        var holdsPointer: Bool
         var progress: Double
         var lastFrame: TimeInterval
         var began: TimeInterval
@@ -94,23 +97,26 @@ final class LevelSlider {
     // MARK: - From the input thread
 
     /// Starts following `level` for a slide on `device`. False if a slide is already under way.
+    /// `holdsPointer`: the pointer stays where it is until the slide ends (the edge slide, ADR-0036); false for a
+    /// slide with 3-5 fingers (ADR-0044), which never touches the pointer. The watchdog runs either way.
     /// `isPaused` is asked under the lock: pausing sets it and then calls `endAll`, so a slide either sees
     /// it here or is ended there.
-    func begin(level: SystemLevel, device: Int?, isPaused: () -> Bool = { false }) -> Bool {
+    func begin(level: SystemLevel, device: Int?, holdsPointer: Bool, isPaused: () -> Bool = { false }) -> Bool {
         lock.lock()
         defer { lock.unlock() }
         guard accepting, session == nil, !isPaused() else { return false }
         lastID += 1
         let id = lastID
         let time = now()
-        session = Session(id: id, device: device, level: level, progress: 0, lastFrame: time, began: time)
+        session = Session(id: id, device: device, level: level, holdsPointer: holdsPointer, progress: 0,
+                          lastFrame: time, began: time)
         pending = LevelStep()
         stepper = KeyStepper()
         pendingPresses = 0
         drainQueued = false
         lastShown = time
-        // Queued under the lock, so the pointer queue sees holds and releases in the order they happened.
-        pointerQueue.async { self.holdPointer(for: id) }
+        // Queued under the lock, so the pointer queue sees starts and releases in the order they happened.
+        pointerQueue.async { self.startWatching(id, holdsPointer: holdsPointer) }
         levelsQueue.async { self.startFollowing(id, level) }
         return true
     }
@@ -187,13 +193,15 @@ final class LevelSlider {
 
     // MARK: - Pointer queue
 
-    private func holdPointer(for id: UInt64) {
+    /// The watchdog starts for every slide; the pointer is held only for one that asks (ADR-0044).
+    private func startWatching(_ id: UInt64, holdsPointer: Bool) {
         lock.lock()
         let current = session?.id == id
         lock.unlock()
-        // Ended before this ran: its release is queued after this, but nothing needs holding.
-        guard current, !holding else { return }
+        // Ended before this ran: its release is queued after this, but nothing needs watching or holding.
+        guard current else { return }
         startWatchdog()
+        guard holdsPointer, !holding else { return }
         pointer.hold()
         holding = true
     }
@@ -204,6 +212,15 @@ final class LevelSlider {
         guard holding else { return }
         pointer.release()
         holding = false
+    }
+
+    /// The second line of `checkWatchdog`: releases only while no slide is under way, so it can never end the hold
+    /// or the timer of a slide that began after the check.
+    private func releasePointerIfIdle() {
+        lock.lock()
+        let idle = session == nil
+        lock.unlock()
+        if idle { releasePointer() }
     }
 
     private func startWatchdog() {
@@ -228,9 +245,10 @@ final class LevelSlider {
             } else if holding {
                 keep = true
             }
-        } else if holding {
-            // Nothing slides: whatever is held goes (a release is already queued; this is the second line).
-            pointerQueue.async { self.releasePointer() }
+        } else if holding || watchdog != nil {
+            // Nothing slides: whatever is held goes and the timer with it (a release is already queued; this is
+            // the second line). Only if still nothing slides when it runs: a slide may have begun meanwhile.
+            pointerQueue.async { self.releasePointerIfIdle() }
         }
         lock.unlock()
         // Outside the lock: the input thread takes it on every frame.

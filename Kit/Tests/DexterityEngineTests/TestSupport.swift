@@ -249,7 +249,7 @@ final class EngineHarness {
         /// Edge slides (#65): never the real levels or pointer.
         levels: SystemLevelAccess = NoSystemLevels(),
         pointer: PointerHolding = NoPointerHold(),
-        sliderTiming: LevelSlider.Timing = LevelSlider.Timing(),
+        sliderTiming: Slider.Timing = Slider.Timing(),
         monotonicNow: (() -> TimeInterval)? = nil
     ) {
         self.root = root ?? makeTempRoot()
