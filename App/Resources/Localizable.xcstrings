@@ -2100,6 +2100,88 @@
         }
       }
     },
+    "Attempts: %lld of %lld" : {
+      "comment" : "Gesture check: how many touches of the step were judged, of how many it asks for.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche: %lld von %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essais : %lld sur %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спроби: %lld з %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próby: %lld z %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentos: %lld de %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попытки: %lld из %lld"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "comment" : "Gesture check: button that goes back to the step before, from its start.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstecz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atrás"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад"
+          }
+        }
+      }
+    },
     "Before" : {
       "comment" : "Touch Visualizer: heading over the results of earlier touches.",
       "localizations" : {
@@ -2305,6 +2387,47 @@
         }
       }
     },
+    "Check Gestures…" : {
+      "comment" : "Touch Visualizer: button that starts the guided gesture check in this window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesten prüfen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier les gestes…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірити жести…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź gesty…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar gestos…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить жесты…"
+          }
+        }
+      }
+    },
     "Check Now" : {
       "comment" : "Button in Settings → General → Updates.",
       "localizations" : {
@@ -2342,6 +2465,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перевірити зараз"
+          }
+        }
+      }
+    },
+    "Check finished" : {
+      "comment" : "Gesture check: heading of the summary after the last step.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfung abgeschlossen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification terminée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірку завершено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzanie zakończone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobación terminada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка завершена"
           }
         }
       }
@@ -2424,6 +2588,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Автоматично перевіряти оновлення"
+          }
+        }
+      }
+    },
+    "Check stopped" : {
+      "comment" : "Gesture check: heading of the summary when the user stopped before the end.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfung beendet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification arrêtée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірку зупинено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzanie zatrzymane"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobación detenida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка остановлена"
           }
         }
       }
@@ -2670,6 +2875,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопіювати"
+          }
+        }
+      }
+    },
+    "Copy Results" : {
+      "comment" : "Gesture check: copies the results, as plain text, to the clipboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ergebnisse kopieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier les résultats"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати результати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj wyniki"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar resultados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать результаты"
           }
         }
       }
@@ -3874,6 +4120,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Виконати жест або натиснути комбінацію клавіш замість вибору зі списку"
+          }
+        }
+      }
+    },
+    "Does Not Work" : {
+      "comment" : "Gesture check: answer to a step tried by hand: it does not work as described.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktioniert nicht"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne fonctionne pas"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не працює"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie działa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No funciona"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не работает"
           }
         }
       }
@@ -6379,6 +6666,88 @@
         }
       }
     },
+    "Note" : {
+      "comment" : "Gesture check: label of a field for a short note on the step, saved with the results.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примітка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notatka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметка"
+          }
+        }
+      }
+    },
+    "Noted." : {
+      "comment" : "Gesture check: in a step that only watches, the last touch was written down.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noté."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anotado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записано."
+          }
+        }
+      }
+    },
     "Nothing has been sent. “Open GitHub Issue…” opens a new public issue in your browser with the text below. Anyone can read it. You can still change it there, and nothing is posted until you press Submit on GitHub." : {
       "comment" : "Top of the report window. Quote the Open GitHub Issue… button with the same words. “Submit” is GitHub's English button.",
       "localizations" : {
@@ -6416,6 +6785,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нічого не надіслано. «Відкрити звернення на GitHub…» відкриває у браузері нове публічне звернення з текстом нижче. Його може прочитати будь-хто. Там його ще можна змінити, і нічого не буде опубліковано, доки ви не натиснете «Submit» на GitHub."
+          }
+        }
+      }
+    },
+    "Nothing recognized." : {
+      "comment" : "Gesture check: the check recognized no gesture in the last touch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts erkannt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été reconnu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не розпізнано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie rozpoznano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha reconocido nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не распознано."
           }
         }
       }
@@ -7035,6 +7445,47 @@
         }
       }
     },
+    "Optional" : {
+      "comment" : "Gesture check: placeholder of the note field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необов’язково"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcjonalnie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необязательно"
+          }
+        }
+      }
+    },
     "Optional. Please don’t write anything private: the issue is public." : {
       "comment" : "Under the What happened? field.",
       "localizations" : {
@@ -7113,6 +7564,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Необов’язково. Ваш текст потрапить у публічне звернення."
+          }
+        }
+      }
+    },
+    "Passed: %lld, failed: %lld, watched: %lld, not done: %lld" : {
+      "comment" : "Gesture check: summary of one group of steps. Steps that passed (or work), failed (or do not work), were only watched, and were skipped or not reached.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestanden: %lld, fehlgeschlagen: %lld, beobachtet: %lld, nicht erledigt: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussies : %lld, échouées : %lld, observées : %lld, non faites : %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пройдено: %lld, не пройдено: %lld, спостереження: %lld, не виконано: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaliczone: %lld, niezaliczone: %lld, obserwowane: %lld, niewykonane: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superados: %lld, fallidos: %lld, observados: %lld, sin hacer: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пройдено: %lld, не пройдено: %lld, наблюдение: %lld, не выполнено: %lld"
           }
         }
       }
@@ -7605,6 +8097,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завершити"
+          }
+        }
+      }
+    },
+    "Recognized: %@" : {
+      "comment" : "Gesture check: what the check recognized in the last touch. The value is a gesture's name, e.g. “3-finger swipe up”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkannt: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnu : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розпізнано: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpoznano: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconocido: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распознано: %@"
           }
         }
       }
@@ -9346,6 +9879,88 @@
         }
       }
     },
+    "Skip" : {
+      "comment" : "Gesture check: answer to a step tried by hand: not tried.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить"
+          }
+        }
+      }
+    },
+    "Skip Step" : {
+      "comment" : "Gesture check: button that leaves the current step out and goes to the next one.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt überspringen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer l’étape"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустити крок"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń krok"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir paso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить шаг"
+          }
+        }
+      }
+    },
     "Start recording" : {
       "comment" : "Touch Visualizer: starts recording touches under the name typed.",
       "localizations" : {
@@ -9465,6 +10080,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Стан"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld" : {
+      "comment" : "Gesture check: which step this is, of how many.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt %lld von %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape %lld sur %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крок %lld з %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krok %lld z %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso %lld de %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шаг %lld из %lld"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld: %@" : {
+      "comment" : "Gesture check: read by VoiceOver when a step begins. The values: the step's number, how many there are, and what to do.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt %lld von %lld: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape %lld sur %lld : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крок %lld з %lld: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krok %lld z %lld: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso %lld de %lld: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шаг %lld из %lld: %@"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "comment" : "Gesture check: button that ends the check here; what was done is saved.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановить"
           }
         }
       }
@@ -9756,6 +10494,88 @@
         }
       }
     },
+    "That was it." : {
+      "comment" : "Gesture check: the last touch was the gesture the step asks for (or, in a step of things that must not be recognized, nothing was).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das war es."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est bien ça."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Саме так."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Właśnie tak."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso es."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Именно так."
+          }
+        }
+      }
+    },
+    "That was not it." : {
+      "comment" : "Gesture check: the last touch was not what the step asks for.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das war es nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas ça."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не те."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie o to chodziło."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es eso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не то."
+          }
+        }
+      }
+    },
     "The Report a Problem window has text you typed. A restart discards it." : {
       "comment" : "Message of the question before restarting Dexterity while a problem report is being written. Use the window's title as translated.",
       "localizations" : {
@@ -9834,6 +10654,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Визуализатор касаний показывает пальцы вживую и говорит, что распознал Dexterity или почему жест не сработал. Ещё он умеет записывать касания."
+          }
+        }
+      }
+    },
+    "The gesture check is over. The results are saved." : {
+      "comment" : "Gesture check: read by VoiceOver when a run ends.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Gestenprüfung ist vorbei. Die Ergebnisse sind gesichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vérification des gestes est terminée. Les résultats sont enregistrés."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірку жестів завершено. Результати збережено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzanie gestów zakończone. Wyniki są zapisane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comprobación de gestos ha terminado. Los resultados se han guardado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка жестов завершена. Результаты сохранены."
+          }
+        }
+      }
+    },
+    "The results and your touches are saved in one folder, beside the touch recordings." : {
+      "comment" : "Gesture check: under the summary.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ergebnisse und deine Berührungen sind in einem Ordner neben den Berührungsaufnahmen gesichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les résultats et vos contacts sont enregistrés dans un dossier, à côté des enregistrements de contacts."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результати й ваші дотики збережено в одній папці поруч із записами дотиків."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyniki i Twoje dotknięcia są zapisane w jednym folderze, obok nagrań dotyku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los resultados y tus toques se guardan en una carpeta, junto a las grabaciones de toques."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результаты и Ваши касания сохранены в одной папке рядом с записями касаний."
           }
         }
       }
@@ -10535,6 +11437,47 @@
         }
       }
     },
+    "Try each gesture Dexterity knows, one at a time: the window says whether it recognized it and saves your touches, so the gestures can be tuned to your hands. About 15 minutes." : {
+      "comment" : "Touch Visualizer: next to the button that starts the gesture check.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probiere jede Geste von Dexterity einzeln aus: Das Fenster sagt, ob sie erkannt wurde, und sichert deine Berührungen, damit die Gesten an deine Hände angepasst werden können. Etwa 15 Minuten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez chaque geste que connaît Dexterity, un par un : la fenêtre indique s’il a été reconnu et enregistre vos contacts, pour adapter les gestes à vos mains. Environ 15 minutes."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спробуйте кожен жест Dexterity по черзі: вікно скаже, чи його розпізнано, і збереже ваші дотики, щоб жести можна було налаштувати під ваші руки. Близько 15 хвилин."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypróbuj po kolei każdy gest, który zna Dexterity: okno powie, czy go rozpoznało, i zapisze Twoje dotknięcia, by dopasować gesty do Twoich dłoni. Około 15 minut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba uno a uno cada gesto que conoce Dexterity: la ventana dice si lo ha reconocido y guarda tus toques para ajustar los gestos a tus manos. Unos 15 minutos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте по очереди каждый жест Dexterity: окно скажет, распознан ли он, и сохранит Ваши касания, чтобы жесты можно было настроить под Ваши руки. Около 15 минут."
+          }
+        }
+      }
+    },
     "Turn this rule off" : {
       "comment" : "Tooltip of a rule's switch in the list.",
       "localizations" : {
@@ -11232,6 +12175,47 @@
         }
       }
     },
+    "Works" : {
+      "comment" : "Gesture check: answer to a step tried by hand: it works as described.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktioniert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionne"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Працює"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает"
+          }
+        }
+      }
+    },
     "Works in" : {
       "comment" : "Label of the picker for where a rule works: any app, only in some apps, any app except some.",
       "localizations" : {
@@ -11392,6 +12376,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це також можна змінити в розділі «Системні параметри» → Загальні → Автозапуск."
+          }
+        }
+      }
+    },
+    "Your rules do not run in this step." : {
+      "comment" : "Gesture check: during an automatic step, Dexterity runs none of the user's rules, as when paused.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Schritt werden deine Regeln nicht ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos règles ne s’exécutent pas pendant cette étape."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому кроці ваші правила не спрацьовують."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym kroku Twoje reguły nie działają."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este paso no se ejecutan tus reglas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом шаге Ваши правила не срабатывают."
+          }
+        }
+      }
+    },
+    "Your rules run as usual in this step." : {
+      "comment" : "Gesture check: in a step the user tries by hand, his own rules work.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Schritt werden deine Regeln wie gewohnt ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos règles s’exécutent normalement pendant cette étape."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому кроці ваші правила працюють як завжди."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym kroku Twoje reguły działają jak zwykle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este paso tus reglas se ejecutan como siempre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом шаге Ваши правила работают как обычно."
           }
         }
       }
