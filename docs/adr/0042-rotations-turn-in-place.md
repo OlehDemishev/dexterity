@@ -60,6 +60,15 @@ It fires on the first frame on which all of these hold:
    four times as far as the arc (ratio 0.27–0.59 in the fixture below). A turn past 25° that fails this does
    not fail the rotation yet: the turn may still grow while the centre stays.
 
+   **Known risk, not solved here.** One finger resting (a thumb at the bottom) and another moving sideways to
+   point is, by its geometry, the same as a pivot: with the fingers 50 mm apart, 25 mm of sideways pointing
+   turns 26.6°, moves the centre 12.5 mm (less than a swipe's distance) and has a ratio near 1.0, so a
+   two-finger rotation fires. Geometry cannot tell the two apart (a straight line along the chord of the arc
+   stays within 2.4 % of the circle); macOS does it by knowing which contact is a resting thumb. Until
+   recordings exist (`rest2-point` in the fixtures' README) the choice is to let pivots fire, as macOS's own
+   Rotate does, and to say so; if the recordings show false rotations while pointing, the options are a
+   tighter spread limit, both fingers having to move, or contact size.
+
 It **fails** for the rest of the touch when:
 
 - the centre has moved `swipeMinDistance` (0.12, normalized), measured exactly as the swipe, the edge swipe and

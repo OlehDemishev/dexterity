@@ -165,7 +165,7 @@ public final class RotateRecognizer: GestureRecognizer {
         guard tracker.maxFingers == fingers else { return }
         guard frame.touches.count == fingers else {
             // One of the N fingers lifted: the rotation, if any, is over before it was one.
-            fail(.rotateTooSmall(turned: largestTurn, needed: settings.rotate.minTurn))
+            fail(unfinished())
             return
         }
         let now = measure(frame)
@@ -194,7 +194,7 @@ public final class RotateRecognizer: GestureRecognizer {
         for touch in frame.touches {
             guard let index = previous.firstIndex(where: { $0.id == touch.id }) else {
                 // A finger lifted and another landed between two frames: not the same fingers turning.
-                fail(.rotateTooSmall(turned: largestTurn, needed: settings.rotate.minTurn))
+                fail(unfinished())
                 return
             }
             let a = (x: previous[index].x - previousCentre.x, y: previous[index].y - previousCentre.y)
@@ -236,13 +236,16 @@ public final class RotateRecognizer: GestureRecognizer {
 
     public func end(at timestamp: Double) {
         guard state == .possible else { return }
-        if tracker.maxFingers < fingers {
-            fail(.tooFewFingers(touched: tracker.maxFingers))
-        } else if let moving = turnedWhileMoving {
-            fail(.rotateCentreMoved(turned: moving.degrees, movedMM: inMillimetres ? moving.travel : nil))
-        } else {
-            fail(.rotateTooSmall(turned: largestTurn, needed: settings.rotate.minTurn))
+        fail(tracker.maxFingers < fingers ? .tooFewFingers(touched: tracker.maxFingers) : unfinished())
+    }
+
+    /// Why a touch of all N fingers that ends now was no rotation: it turned enough while its centre moved too
+    /// far, or it turned too little. The same whether all fingers lift at once or one lifts first.
+    private func unfinished() -> GestureMiss {
+        if let moving = turnedWhileMoving {
+            return .rotateCentreMoved(turned: moving.degrees, movedMM: inMillimetres ? moving.travel : nil)
         }
+        return .rotateTooSmall(turned: largestTurn, needed: settings.rotate.minTurn)
     }
 
     /// The mouse tap saw these fingers click the trackpad (#56): a click and a drag, not a rotation.

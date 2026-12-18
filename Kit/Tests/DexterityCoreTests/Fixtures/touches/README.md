@@ -144,3 +144,4 @@ Rotate on and off, and say which in the note:
 | `rotate2-small-01…10` | 10 | `null`: small twists of about 10–15°, to see how near the threshold careless turns come |
 | `pinch2-turning-01…10` | 10 | two-finger pinches in and out made carelessly, turning as they go (note which) |
 | `scroll-arc-01…10` | 10 | `null`: two-finger scrolls along an arc, the wrist resting, up and down and sideways |
+| `rest2-point-01…10` | 10 | `null`: the thumb resting near the bottom edge while the index finger points, sideways and in circles: must never be a rotation (ADR-0042, known risk) |

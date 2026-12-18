@@ -5,15 +5,16 @@
 **Updated:** 2026-12-18
 
 **Now:**
-- #56 clicks (PR #74) and #58 swipes, stacked on it: both wait for Oleh's try and ADR-0040, ADR-0041
+- #56 clicks (PR #74), #58 swipes (PR #75), #59 rotate, stacked in that order: all wait for Oleh's try and ADR-0040…0042
 
 **Next:**
-- #59 rotate, #57 hold and tip-tap, then the rest of `docs/plan/step-2.md`
+- #57 hold and tip-tap, then the rest of `docs/plan/step-2.md`
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
 - #56: try the clicks on the Mac mini (steps in the PR), decide on ADR-0040; later, a measurement with tap to click on
 - #58: try diagonal and edge swipes (steps in the PR), decide on ADR-0041, record them for the thresholds
+- #59: try rotations (steps in the PR), decide on ADR-0042, record them (and pointing with a resting thumb)
 - #55: record touches for the tap thresholds (list in `Fixtures/touches/README.md`)
 - #65: try brightness on the left edge on the MacBook Air (its own display); record edge movements for tests
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
@@ -23,6 +24,18 @@
 - #41: read the Ukrainian texts in the app
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-18 — Rotations with 2-5 fingers (#59, branch `feat/rotate`, on top of `feat/swipes`)
+
+Done: a rotate trigger, clockwise and counterclockwise, 2-5 fingers, fired once when the fingers turned 25 degrees around their
+centre while the centre moved little (arc at least 0.7 of its travel), the spread changed under 25 % and nothing clicked. Armed per
+finger count: without a rotate rule recognition is unchanged. The Rules window warns about macOS's Rotate (two fingers); the Touch
+Visualizer explains the misses (ADR-0042, proposed).
+Checked: check.sh; every fixture replays the same with rotations armed and fires nothing with only rotations armed; the largest
+turn in a real scroll is 25.2 degrees and only the arc-to-travel test keeps it out. Own review: one wrong explanation fixed with a
+test. Gemini's review could not run (quota) and is still owed.
+Left: nothing tried on hardware; every threshold is a guess, no recordings of rotations exist. Known risk (in the ADR): a resting
+thumb and a pointing finger look like a pivot rotation. Cannot merge before PR #74 and PR #75.
 
 ## 2026-12-18 — Diagonal swipes and swipes in from an edge (#58, branch `feat/swipes`, on top of `feat/clicks`)
 

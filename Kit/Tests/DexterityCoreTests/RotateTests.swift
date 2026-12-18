@@ -227,6 +227,21 @@ final class RotateTests: XCTestCase {
         XCTAssertEqual(moved, 11.6, accuracy: 1e-6)
     }
 
+    /// A touch usually ends with one finger lifting before the other: the reason is the same as when all lift
+    /// at once. A turn that was enough, with a centre that moved too far, is "the centre moved", not "turned
+    /// too little".
+    func testOneFingerLiftingFirstGivesTheSameReasonAsAllLifting() {
+        let device = Self.magicTrackpad
+        var frames = Self.hand(2, device: device) { Pose(degrees: 30 * $0, drift: (11.6 * $0, 0)) }
+        let last = frames[frames.count - 2]
+        XCTAssertEqual(last.touches.count, 2, "the frame before the lift has both fingers")
+        frames.insert(TouchFrame(timestamp: last.timestamp + 0.008, touches: [last.touches[0]]), at: frames.count - 1)
+        let miss = recognizer(2, device: device, frames).miss
+        guard case .rotateCentreMoved(let turned, let moved?)? = miss else { return XCTFail("\(String(describing: miss))") }
+        XCTAssertEqual(turned, 30, accuracy: 1e-6)
+        XCTAssertEqual(moved, 11.6, accuracy: 1e-6)
+    }
+
     /// The centre moving a swipe's distance (normalized, as the swipe measures it) ends it, however much the
     /// fingers turned.
     func testTheCentreMovingASwipesDistanceEndsIt() {
