@@ -34,6 +34,7 @@ import Foundation
 // | TrackpadPinch                          | 0 off, 1 zoom in or out                    | 1       |
 // | TrackpadTwoFingerDoubleTapGesture      | 0 off, 1 smart zoom                        | 1       |
 // | TrackpadTwoFingerFromRightEdgeSwipeGesture | 0 off, 3 Notification Center (#58)     | 3       |
+// | TrackpadRotate (not confirmed, #59)    | 0 off, 1 rotate with two fingers           | 1       |
 //
 // `com.apple.dock` (none of these keys exist on that Mac, so it uses the defaults; general knowledge):
 //
@@ -76,8 +77,14 @@ import Foundation
 // horizontal swipe. A diagonal therefore meets the gestures of both straight directions it is made of
 // (`gestures(using:in:)`); `uses` lists straight swipes only, as before.
 //
-// Not mapped, because no trigger of ours can be the same gesture: rotate (`TrackpadRotate`). We have no
-// rotation trigger, and no plain two-finger swipe (that is a scroll).
+// Rotate (#59, ADR-0042): macOS turns what the app under the pointer shows (a photo, a map) when two fingers
+// turn, with `TrackpadRotate` = 1 in the trackpad domains (Trackpad → Scroll & Zoom → Rotate). The key, its
+// values and its default of on are general knowledge (the widely used `defaults` recipes); unlike the keys in
+// the table above it was not seen in the domains on that Mac. A two-finger rotation of ours (either way) meets
+// it; macOS has no rotation with more fingers.
+//
+// Not mapped, because no trigger of ours can be the same gesture: a plain two-finger swipe (that is a scroll;
+// we have none).
 //
 // Rules of the mapping:
 // - A missing key means the macOS default above.
@@ -166,6 +173,7 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
     case tapToClick
     case smartZoom
     case notificationCenter
+    case rotate
 
     /// The name in Trackpad settings.
     public var title: String {
@@ -183,6 +191,7 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
         case .tapToClick: return Loc.string("Tap to click", comment: "macOS trackpad setting, as named in System Settings → Trackpad → Point & Click. Use the macOS name.")
         case .smartZoom: return Loc.string("Smart zoom", comment: "macOS trackpad gesture (double-tap with two fingers), as named in System Settings → Trackpad → Scroll & Zoom. Use the macOS name.")
         case .notificationCenter: return Loc.string("Notification Center", comment: "macOS trackpad gesture (swipe left from the right edge with two fingers), as named in System Settings → Trackpad → More Gestures. Use the macOS name.")
+        case .rotate: return Loc.string("Rotate", comment: "macOS trackpad gesture (two fingers turn around each other), as named in System Settings → Trackpad → Scroll & Zoom. Use the macOS name. Also the title of the section of the trigger list that holds rotations.")
         }
     }
 
@@ -207,6 +216,7 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
         case .tapToClick: return Loc.string("macOS clicks where the pointer is", comment: "What macOS does on its gesture (tap to click); a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
         case .smartZoom: return Loc.string("the app under the pointer zooms in or back out", comment: "What macOS does on its gesture (smart zoom); a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
         case .notificationCenter: return Loc.string("Notification Center opens", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .rotate: return Loc.string("the app under the pointer turns what it shows", comment: "What macOS does on its gesture (rotate with two fingers: a photo or a map turns); a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
         }
     }
 }
@@ -277,6 +287,7 @@ public enum SystemGestureMap {
         static let forceClickLookUp = "com.apple.trackpad.forceClick"
         static let notificationCenter = "TrackpadTwoFingerFromRightEdgeSwipeGesture"
         static let twoFingerPageSwipe = "AppleEnableSwipeNavigateWithScrolls"
+        static let rotate = "TrackpadRotate"
 
         static let missionControl = "showMissionControlGestureEnabled"
         static let appExpose = "showAppExposeGestureEnabled"
@@ -289,7 +300,8 @@ public enum SystemGestureMap {
         Key.threeVert: 2, Key.fourVert: 2, Key.threeHoriz: 2, Key.fourHoriz: 2,
         Key.fourPinch: 2, Key.fivePinch: 2, Key.threeTap: 0, Key.threeDrag: 0,
         Key.rightClick: 1, Key.tapToClick: 0, Key.pinch: 1, Key.smartZoom: 1,
-        Key.cornerSecondaryClick: 0, Key.forceSuppressed: 0, Key.dragging: 0, Key.notificationCenter: 3
+        Key.cornerSecondaryClick: 0, Key.forceSuppressed: 0, Key.dragging: 0, Key.notificationCenter: 3,
+        Key.rotate: 1
     ]
     static let dockDefaults: [String: Int] = [
         Key.missionControl: 1, Key.appExpose: 0, Key.launchpad: 1, Key.showDesktop: 1
@@ -429,6 +441,13 @@ public enum SystemGestureMap {
         if trackpad.is(Key.pinch, 1) {
             for direction in PinchDirection.allCases {
                 list.append(SystemGestureUse(.zoom, .trackpadPinch(fingers: 2, direction: direction)))
+            }
+        }
+
+        // Two fingers turning rotate a photo or a map (#59), either way.
+        if trackpad.is(Key.rotate, 1) {
+            for direction in RotateDirection.allCases {
+                list.append(SystemGestureUse(.rotate, .trackpadRotate(fingers: 2, direction: direction)))
             }
         }
 

@@ -56,6 +56,16 @@ import Foundation
 ///    fresh two-finger touch in an armed edge strip an edge swipe, never also a swipe (rule 2). Diagonal
 ///    swipes need no rule here: the swipe recognizer of a finger count splits the circle into eight only while
 ///    a diagonal of that count is armed.
+/// 11. Rotations (#59, ADR-0042) are armed per finger count like every trigger, never on a Magic Mouse; with no
+///    rotate rule for a count, that count has no rotate recognizer and is decided exactly as before. Priority 12:
+///    after the pinch (10), before the edge swipe (15), the swipe (20) and the tap (30). A rotation fails once
+///    the centre has moved a swipe's distance (measured as the swipe, the edge swipe and the pinch measure it),
+///    so it is never recognized on the frame a swipe or an edge swipe is; it fails once the spread changed by
+///    `RotateSettings.maxSpreadChange`, below a pinch's threshold, so for a pinch measured the same way it has
+///    failed before the pinch is recognized. Only where the two measure differently (the rotation's spread in
+///    millimetres, the pinch's normalized, on a device that reports its size) could both be recognized on one
+///    frame: then the pinch wins by its priority (rule 2), as a pinch that fires today must keep firing. A tap
+///    needs still fingers, a click (`noteClick`) fails the rotation.
 /// Rules 5, 6 and 9 live here, so live input, trigger recording and replayed recordings behave the same.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
@@ -115,6 +125,9 @@ public final class GestureArbiter {
     private var armsEdges: Bool { device?.kind != .magicMouse }
     /// Whether this session's device can have 1- and 2-finger taps: not a Magic Mouse (#63).
     private var armsSmallTaps: Bool { device?.kind != .magicMouse }
+    /// Whether this session's device can have rotations: not a Magic Mouse, whose surface is under the fingers
+    /// all the time and has never been measured turning (#59, #63).
+    private var armsRotations: Bool { device?.kind != .magicMouse }
 
     /// Rebuild recognizers for the triggers that have rules. Ends a continuous gesture under way (rule 7).
     @discardableResult
@@ -126,6 +139,7 @@ public final class GestureArbiter {
         var pinches: [Int: Set<PinchDirection>] = [:]
         var edges: Set<TrackpadEdge> = []
         var edgeSwipes: Set<SwipeEdge> = []
+        var rotations: [Int: Set<RotateDirection>] = [:]
         var doubles: [Int: Set<TapZone?>] = [:]
         var singles: Set<Int> = []
         for trigger in activeTriggers {
@@ -147,6 +161,9 @@ public final class GestureArbiter {
                 edges.insert(edge)
             case .trackpadEdgeSwipe(let edge):
                 edgeSwipes.insert(edge)
+            case .trackpadRotate(let fingers, let direction):
+                guard armsRotations else { continue }
+                rotations[fingers, default: []].insert(direction)
             case .keyboardShortcut:
                 break
             case .trackpadClick, .trackpadForceClick:
@@ -170,6 +187,9 @@ public final class GestureArbiter {
             SwipeRecognizer(fingers: $0, directions: swipes[$0] ?? [], settings: settings, device: device)
         }
         built += pinches.keys.sorted().map { PinchRecognizer(fingers: $0, directions: pinches[$0] ?? [], settings: settings) }
+        built += rotations.keys.sorted().map {
+            RotateRecognizer(fingers: $0, directions: rotations[$0] ?? [], device: device, settings: settings)
+        }
         return install(built)
     }
 
@@ -210,11 +230,12 @@ public final class GestureArbiter {
 
     /// The fingers of the touch under way clicked the trackpad (#56): no tap recognizer may take it as a tap,
     /// whichever came first, the click or the frame that shows the button down; nor as a swipe in from an
-    /// edge (#58): that is a click and a drag.
+    /// edge (#58): that is a click and a drag; nor as a rotation (#59).
     public func noteClick() {
         guard sessionActive, !waitingForLift else { return }
         for case let tap as TapRecognizer in recognizers { tap.clicked() }
         for case let swipe as EdgeSwipeRecognizer in recognizers { swipe.clicked() }
+        for case let rotate as RotateRecognizer in recognizers { rotate.clicked() }
     }
 
     private func endContinuing() -> [GestureEvent] {

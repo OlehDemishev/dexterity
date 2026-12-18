@@ -12,7 +12,7 @@ import Foundation
 /// not as separate list entries, so the list stays short.
 public enum TriggerCatalog {
     public enum Group: String, CaseIterable, Sendable {
-        case tap, click, swipe, pinch, edge, keyboard
+        case tap, click, swipe, pinch, rotate, edge, keyboard
 
         public var title: String {
             switch self {
@@ -20,6 +20,7 @@ public enum TriggerCatalog {
             case .click: return Loc.string("Click", comment: "Section of the trigger list: physical clicks of the trackpad (pressing it down). A noun. Use the macOS word for a click.")
             case .swipe: return Loc.string("Swipe", comment: "Section of the trigger list: swipes on the trackpad. A noun.")
             case .pinch: return Loc.string("Pinch", comment: "Section of the trigger list: pinches on the trackpad. A noun.")
+            case .rotate: return SystemGesture.rotate.title
             case .edge: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
             case .keyboard: return Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.")
             }
@@ -93,6 +94,11 @@ public enum TriggerCatalog {
         case .trackpadEdgeSwipe:
             // The title names the edge; these words find all four.
             keywords.append(Loc.string("edge border notification", comment: "Search words for two-finger swipes in from an edge of the trackpad, separated by spaces (one of them opens Notification Center). Not shown."))
+        case .trackpadRotate(_, let direction):
+            // "Rotate left" and "rotate right", as other gesture apps call them.
+            keywords.append(direction == .clockwise
+                ? Loc.string("right turn twist", comment: "Search words for a clockwise rotation of the fingers on the trackpad, separated by spaces. Not shown.")
+                : Loc.string("left turn twist anticlockwise", comment: "Search words for a counterclockwise rotation of the fingers on the trackpad, separated by spaces. Not shown."))
         case .trackpadPinch(_, let direction):
             keywords.append(direction == .inward
                 ? Loc.string("zoom out squeeze", comment: "Search words for a pinch in, separated by spaces. Not shown.")
@@ -125,6 +131,7 @@ public enum TriggerCatalog {
         case .trackpadClick, .trackpadForceClick: return .click
         case .trackpadSwipe, .trackpadEdgeSwipe: return .swipe
         case .trackpadPinch: return .pinch
+        case .trackpadRotate: return .rotate
         case .trackpadEdgeSlide: return .edge
         case .keyboardShortcut: return .keyboard
         }
@@ -160,6 +167,8 @@ public enum TriggerCatalog {
             return direction == .inward
                 ? "arrow.down.right.and.arrow.up.left"
                 : "arrow.up.left.and.arrow.down.right"
+        case .trackpadRotate(_, let direction):
+            return direction == .clockwise ? "arrow.clockwise" : "arrow.counterclockwise"
         case .keyboardShortcut: return "keyboard"
         case .trackpadEdgeSlide(let edge):
             return edge == .left ? "rectangle.lefthalf.inset.filled" : "rectangle.righthalf.inset.filled"
@@ -216,6 +225,12 @@ extension Trigger {
     /// A two-finger swipe in from an edge (#58).
     public var isEdgeSwipe: Bool {
         if case .trackpadEdgeSwipe = self { return true }
+        return false
+    }
+
+    /// Fingers turning around their centre (#59).
+    public var isRotate: Bool {
+        if case .trackpadRotate = self { return true }
         return false
     }
 

@@ -9,13 +9,15 @@ public enum GestureKind: Hashable, Sendable {
     case edgeSlide
     /// A two-finger swipe in from an edge (#58).
     case edgeSwipe
+    /// Fingers turning around their centre (#59).
+    case rotate(fingers: Int)
     /// A click or a Force Click of the trackpad (#56): decided by the mouse tap, not by a recognizer.
     case click(fingers: Int)
 
     /// How many fingers the gesture is made with.
     public var fingers: Int {
         switch self {
-        case .tap(let n), .swipe(let n), .pinch(let n), .click(let n): return n
+        case .tap(let n), .swipe(let n), .pinch(let n), .click(let n), .rotate(let n): return n
         case .edgeSlide: return 1
         case .edgeSwipe: return EdgeSwipeRecognizer.fingers
         }
@@ -31,6 +33,7 @@ public enum GestureKind: Hashable, Sendable {
         case .trackpadPinch(let n, _): self = .pinch(fingers: n)
         case .trackpadEdgeSlide: self = .edgeSlide
         case .trackpadEdgeSwipe: self = .edgeSwipe
+        case .trackpadRotate(let n, _): self = .rotate(fingers: n)
         case .trackpadClick(let n, _), .trackpadForceClick(let n, _): self = .click(fingers: n)
         case .keyboardShortcut: return nil
         }
@@ -44,19 +47,21 @@ public enum GestureKind: Hashable, Sendable {
         case .pinch(let n): return Loc.format("%lld-finger pinch", n, comment: "Touch Visualizer: a pinch with this many fingers, in or out. A noun phrase, like “4-finger tap”.")
         case .edgeSlide: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
         case .edgeSwipe: return Loc.string("Two-finger swipe in from an edge", comment: "Touch Visualizer: two fingers land at an edge of the trackpad and swipe into it, from any edge. A noun phrase, like “4-finger tap”.")
+        case .rotate(let n): return Loc.format("%lld-finger rotate", n, comment: "Touch Visualizer: this many fingers turning around their centre, either way. A noun phrase, like “4-finger tap”. “Rotate” is the macOS trackpad gesture: use its name.")
         case .click(let n): return Trigger.trackpadClick(fingers: n).title
         }
     }
 
-    /// Order in which the visualizer lists them: taps, swipes, pinches, then the edge slide.
+    /// Order in which the visualizer lists them: taps, swipes, pinches, rotations, then the edge slide.
     var order: Int {
         switch self {
         case .tap: return 0
         case .swipe: return 1
         case .pinch: return 2
-        case .edgeSlide: return 3
-        case .edgeSwipe: return 4
-        case .click: return 5
+        case .rotate: return 3
+        case .edgeSlide: return 4
+        case .edgeSwipe: return 5
+        case .click: return 6
         }
     }
 }
@@ -126,6 +131,16 @@ public enum GestureMiss: Hashable, Sendable {
     case edgeSwipeNotInward(angle: Double, limit: Double)
     /// The trackpad was clicked during the touch: a click and a drag, not a swipe from the edge.
     case edgeSwipeClicked
+    /// The fingers of a rotation turned too little (#59): degrees turned at most, and needed. Also when one of
+    /// them lifted before the turn was enough.
+    case rotateTooSmall(turned: Double, needed: Double)
+    /// The fingers turned, but their centre moved too far for a rotation (a scroll or a swipe): the degrees,
+    /// and how far the centre moved in millimetres when the device size is known, else nil.
+    case rotateCentreMoved(turned: Double, movedMM: Double?)
+    /// The distance between the fingers changed too much for a rotation (a pinch): fraction changed, and allowed.
+    case rotateSpreadChanged(change: Double, limit: Double)
+    /// The trackpad was clicked during the touch: not a rotation.
+    case rotateClicked
 
     private func percent(_ fraction: Double) -> String {
         Loc.percent(Int((fraction * 100).rounded()))
@@ -194,6 +209,16 @@ public enum GestureMiss: Hashable, Sendable {
             return Loc.format("The fingers moved %1$.0f° away from straight in from the edge; a swipe in from the edge allows %2$.0f°.", angle, limit, comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: it went along the edge or back out. Both are angles in degrees.")
         case .edgeSwipeClicked:
             return Loc.string("The trackpad was clicked, so it was not a swipe in from the edge.", comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: the user pressed the trackpad down (a click and a drag).")
+        case .rotateTooSmall(let turned, let needed):
+            return Loc.format("The fingers turned %1$.0f°; a rotation needs %2$.0f°.", turned, needed, comment: "Touch Visualizer: why a touch was not a rotation: the fingers turned too little around their centre. Both are angles in degrees.")
+        case .rotateCentreMoved(let turned, let moved?):
+            return Loc.format("The fingers turned %1$.0f°, but their centre moved %2$.0f mm, as in a scroll or a swipe: a rotation turns in place.", turned, moved, comment: "Touch Visualizer: why a touch was not a rotation. %1$.0f is degrees the fingers turned, %2$.0f millimetres their centre moved.")
+        case .rotateCentreMoved(let turned, nil):
+            return Loc.format("The fingers turned %.0f°, but their centre moved too far, as in a scroll or a swipe: a rotation turns in place.", turned, comment: "Touch Visualizer: why a touch was not a rotation (the device does not report its size). %.0f is degrees the fingers turned.")
+        case .rotateSpreadChanged(let change, let limit):
+            return Loc.format("The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.", percent(change), percent(limit), comment: "Touch Visualizer: why a touch was not a rotation. Both are percentages, e.g. “30%”.")
+        case .rotateClicked:
+            return Loc.string("The trackpad was clicked, so it was not a rotation.", comment: "Touch Visualizer: why a touch was not a rotation: the user pressed the trackpad down.")
         }
     }
 }

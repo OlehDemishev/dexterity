@@ -238,6 +238,8 @@
 	<string>Enregistrement annulé.</string>
 	<key>Right half</key>
 	<string>Moitié droite</string>
+	<key>Rotate</key>
+	<string>Faire pivoter</string>
 	<key>Rule %1$lld “%2$@”</key>
 	<string>Règle %1$lld « %2$@ »</string>
 	<key>Rule %lld</key>
@@ -294,6 +296,8 @@
 	<string>Le module « Trackpad et Magic Mouse » est désactivé : aucun contact n’est lu. Activez-le dans Réglages → Modules.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
 	<string>Le contact était plus grand qu’un doigt, comme une paume : ce n’était donc pas un toucher.</string>
+	<key>The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.</key>
+	<string>L’écart entre les doigts a changé de %1$@, comme pour un pincement ; une rotation tolère %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>L’écart entre les doigts a changé de %1$@ ; un pincement ou un écartement demande %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
@@ -324,6 +328,12 @@
 	<string>Les doigts sont restés posés plus de %.2f s, la durée maximale d’un toucher.</string>
 	<key>The fingers took more than %.1f s after landing to swipe in from the edge.</key>
 	<string>Les doigts ont mis plus de %.1f s après s’être posés pour balayer depuis le bord.</string>
+	<key>The fingers turned %.0f°, but their centre moved too far, as in a scroll or a swipe: a rotation turns in place.</key>
+	<string>Les doigts ont tourné de %.0f°, mais leur centre s’est trop déplacé, comme pour un défilement ou un balayage : une rotation se fait sur place.</string>
+	<key>The fingers turned %1$.0f°, but their centre moved %2$.0f mm, as in a scroll or a swipe: a rotation turns in place.</key>
+	<string>Les doigts ont tourné de %1$.0f°, mais leur centre s’est déplacé de %2$.0f mm, comme pour un défilement ou un balayage : une rotation se fait sur place.</string>
+	<key>The fingers turned %1$.0f°; a rotation needs %2$.0f°.</key>
+	<string>Les doigts ont tourné de %1$.0f° ; une rotation demande %2$.0f°.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Le dernier doigt s’est posé plus de %.2f s après le premier. Pour un toucher, tous les doigts se posent et se lèvent dans ce délai.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -334,6 +344,8 @@
 	<string>Le balayage s’est écarté de %1$.0f° de la ligne droite : entre un balayage droit (jusqu’à %2$.0f°) et un balayage en diagonale (à partir de %3$.0f°), donc aucun ne compte.</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Le trackpad a été cliqué, mais Dexterity n’a pas pu savoir quels doigts appuyaient : le clic normal a eu lieu et aucune règle ne s’est exécutée.</string>
+	<key>The trackpad was clicked, so it was not a rotation.</key>
+	<string>Le trackpad a été cliqué : ce n’était donc pas une rotation.</string>
 	<key>The trackpad was clicked, so it was not a swipe in from the edge.</key>
 	<string>Le trackpad a été cliqué : ce n’était donc pas un balayage depuis le bord.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
@@ -474,6 +486,8 @@
 	<string>gauche</string>
 	<key>left edge</key>
 	<string>bord gauche</string>
+	<key>left turn twist anticlockwise</key>
+	<string>gauche tourner antihoraire</string>
 	<key>lower part</key>
 	<string>partie inférieure</string>
 	<key>macOS cannot change the volume of this sound output.</key>
@@ -502,6 +516,8 @@
 	<string>droite</string>
 	<key>right edge</key>
 	<string>bord droit</string>
+	<key>right turn twist</key>
+	<string>droite tourner horaire</string>
 	<key>script osascript</key>
 	<string>script osascript</string>
 	<key>shortcut send keyboard combo</key>
@@ -510,6 +526,8 @@
 	<string>aligner moitié maximiser centrer gauche droite redimensionner</string>
 	<key>terminal bash zsh script</key>
 	<string>terminal bash zsh script</string>
+	<key>the app under the pointer turns what it shows</key>
+	<string>l’app sous le pointeur fait pivoter ce qu’elle affiche</string>
 	<key>the app under the pointer zooms</key>
 	<string>l’app sous le pointeur zoome</string>
 	<key>the app under the pointer zooms in or back out</key>

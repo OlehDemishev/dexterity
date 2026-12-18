@@ -9089,6 +9089,489 @@
         }
       }
     },
+    "%lld-finger rotate" : {
+      "comment" : "Touch Visualizer: this many fingers turning around their centre, either way. A noun phrase, like “4-finger tap”. “Rotate” is the macOS trackpad gesture: use its name.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drehen mit %lld Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drehen mit %lld Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faire pivoter avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faire pivoter avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faire pivoter avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцями"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцями"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцями"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcem"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcami"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcami"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcami"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger rotate clockwise" : {
+      "comment" : "Trigger: this many fingers turn clockwise around their centre on the trackpad. A noun phrase: it also stands first in the rule sentence. “Rotate” is the macOS trackpad gesture (System Settings → Trackpad → Scroll & Zoom): use its name.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drehen mit %lld Finger im Uhrzeigersinn"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drehen mit %lld Fingern im Uhrzeigersinn"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faire pivoter dans le sens horaire avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faire pivoter dans le sens horaire avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faire pivoter dans le sens horaire avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцем за годинниковою стрілкою"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцями за годинниковою стрілкою"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцями за годинниковою стрілкою"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцями за годинниковою стрілкою"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcem zgodnie z ruchem wskazówek zegara"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcami zgodnie z ruchem wskazówek zegara"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcami zgodnie z ruchem wskazówek zegara"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcami zgodnie z ruchem wskazówek zegara"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar en el sentido de las agujas del reloj con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar en el sentido de las agujas del reloj con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar en el sentido de las agujas del reloj con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот по часовой стрелке %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот по часовой стрелке %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот по часовой стрелке %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот по часовой стрелке %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger rotate counterclockwise" : {
+      "comment" : "Trigger: this many fingers turn counterclockwise (anticlockwise) around their centre on the trackpad. A noun phrase. “Rotate” is the macOS trackpad gesture: use its name.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drehen mit %lld Finger gegen den Uhrzeigersinn"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drehen mit %lld Fingern gegen den Uhrzeigersinn"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faire pivoter dans le sens antihoraire avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faire pivoter dans le sens antihoraire avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faire pivoter dans le sens antihoraire avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцем проти годинникової стрілки"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцями проти годинникової стрілки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцями проти годинникової стрілки"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Обертання %lld пальцями проти годинникової стрілки"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcem przeciwnie do ruchu wskazówek zegara"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcami przeciwnie do ruchu wskazówek zegara"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcami przeciwnie do ruchu wskazówek zegara"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Obracanie %lld palcami przeciwnie do ruchu wskazówek zegara"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar en sentido contrario a las agujas del reloj con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar en sentido contrario a las agujas del reloj con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Girar en sentido contrario a las agujas del reloj con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот против часовой стрелки %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот против часовой стрелки %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот против часовой стрелки %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Поворот против часовой стрелки %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld-finger swipe" : {
       "comment" : "Touch Visualizer: a swipe with this many fingers, in any direction. A noun phrase, like “4-finger tap”.",
       "localizations" : {
@@ -17354,6 +17837,47 @@
         }
       }
     },
+    "Rotate" : {
+      "comment" : "macOS trackpad gesture (two fingers turn around each other), as named in System Settings → Trackpad → Scroll & Zoom. Use the macOS name. Also the title of the section of the trigger list that holds rotations.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire pivoter"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обертання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obracanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поворот"
+          }
+        }
+      }
+    },
     "Rule %1$lld “%2$@”" : {
       "comment" : "A rule that could not be read: its number in the rules file and the name it has there. Use the quotation marks of your language.",
       "localizations" : {
@@ -18499,6 +19023,47 @@
         }
       }
     },
+    "The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@." : {
+      "comment" : "Touch Visualizer: why a touch was not a rotation. Both are percentages, e.g. “30%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Abstand zwischen den Fingern hat sich um %1$@ geändert, wie beim Zusammen- oder Auseinanderziehen; Drehen erlaubt %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’écart entre les doigts a changé de %1$@, comme pour un pincement ; une rotation tolère %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відстань між пальцями змінилася на %1$@, як під час зведення чи розведення; обертання допускає %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odległość między palcami zmieniła się o %1$@, jak przy zsunięciu lub rozsunięciu; obracanie dopuszcza %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distancia entre los dedos cambió un %1$@, como al juntar o separar los dedos; un giro admite un %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расстояние между пальцами изменилось на %1$@, как при сведении или разведении; поворот допускает %2$@."
+          }
+        }
+      }
+    },
     "The distance between the fingers changed by %1$@; a pinch needs %2$@." : {
       "comment" : "Touch Visualizer: why a touch was not a pinch. Both are percentages, e.g. “20%”.",
       "localizations" : {
@@ -19114,6 +19679,129 @@
         }
       }
     },
+    "The fingers turned %.0f°, but their centre moved too far, as in a scroll or a swipe: a rotation turns in place." : {
+      "comment" : "Touch Visualizer: why a touch was not a rotation (the device does not report its size). %.0f is degrees the fingers turned.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger haben sich um %.0f° gedreht, aber ihre Mitte hat sich zu weit bewegt, wie beim Scrollen oder Streichen: Drehen geschieht auf der Stelle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts ont tourné de %.0f°, mais leur centre s’est trop déplacé, comme pour un défilement ou un balayage : une rotation se fait sur place."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці повернулися на %.0f°, але їхній центр зсунувся надто далеко, як під час прокручування чи проведення: обертання відбувається на місці."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce obróciły się o %.0f°, ale ich środek przesunął się za daleko, jak przy przewijaniu lub przesunięciu: obracanie odbywa się w miejscu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos giraron %.0f°, pero su centro se movió demasiado, como al desplazar o deslizar: un giro se hace en el sitio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы повернулись на %.0f°, но их центр сместился слишком далеко, как при прокрутке или смахивании: поворот делается на месте."
+          }
+        }
+      }
+    },
+    "The fingers turned %1$.0f°, but their centre moved %2$.0f mm, as in a scroll or a swipe: a rotation turns in place." : {
+      "comment" : "Touch Visualizer: why a touch was not a rotation. %1$.0f is degrees the fingers turned, %2$.0f millimetres their centre moved.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger haben sich um %1$.0f° gedreht, aber ihre Mitte hat sich um %2$.0f mm bewegt, wie beim Scrollen oder Streichen: Drehen geschieht auf der Stelle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts ont tourné de %1$.0f°, mais leur centre s’est déplacé de %2$.0f mm, comme pour un défilement ou un balayage : une rotation se fait sur place."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці повернулися на %1$.0f°, але їхній центр зсунувся на %2$.0f мм, як під час прокручування чи проведення: обертання відбувається на місці."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce obróciły się o %1$.0f°, ale ich środek przesunął się o %2$.0f mm, jak przy przewijaniu lub przesunięciu: obracanie odbywa się w miejscu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos giraron %1$.0f°, pero su centro se movió %2$.0f mm, como al desplazar o deslizar: un giro se hace en el sitio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы повернулись на %1$.0f°, но их центр сместился на %2$.0f мм, как при прокрутке или смахивании: поворот делается на месте."
+          }
+        }
+      }
+    },
+    "The fingers turned %1$.0f°; a rotation needs %2$.0f°." : {
+      "comment" : "Touch Visualizer: why a touch was not a rotation: the fingers turned too little around their centre. Both are angles in degrees.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Finger haben sich um %1$.0f° gedreht; Drehen braucht %2$.0f°."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doigts ont tourné de %1$.0f° ; une rotation demande %2$.0f°."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальці повернулися на %1$.0f°; для обертання потрібно %2$.0f°."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palce obróciły się o %1$.0f°; obracanie wymaga %2$.0f°."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dedos giraron %1$.0f°; un giro necesita %2$.0f°."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пальцы повернулись на %1$.0f°; для поворота нужно %2$.0f°."
+          }
+        }
+      }
+    },
     "The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time." : {
       "comment" : "Touch Visualizer: why a touch was not a tap; one finger joined too late. %.2f is seconds.",
       "localizations" : {
@@ -19494,6 +20182,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Трекпад було клацнуто, але Dexterity не зміг визначити, які пальці натискали, тож відбулося звичайне клацання і правило не спрацювало."
+          }
+        }
+      }
+    },
+    "The trackpad was clicked, so it was not a rotation." : {
+      "comment" : "Touch Visualizer: why a touch was not a rotation: the user pressed the trackpad down.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Trackpad wurde geklickt, daher war es kein Drehen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trackpad a été cliqué : ce n’était donc pas une rotation."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпед було натиснуто, тож це не обертання."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gładzik został kliknięty, więc to nie było obracanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se hizo clic en el trackpad, así que no fue un giro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад был нажат, поэтому это не поворот."
           }
         }
       }
@@ -22363,6 +23092,47 @@
         }
       }
     },
+    "left turn twist anticlockwise" : {
+      "comment" : "Search words for a counterclockwise rotation of the fingers on the trackpad, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "links drehen gegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gauche tourner antihoraire"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вліво повернути крутити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lewo obrót przekręć"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "izquierda girar rotar antihorario"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "влево повернуть крутить"
+          }
+        }
+      }
+    },
     "lower part" : {
       "comment" : "Tap zone: the lower part of the trackpad. Lower case; shown capitalized in the zone picker.",
       "localizations" : {
@@ -22936,6 +23706,47 @@
         }
       }
     },
+    "right turn twist" : {
+      "comment" : "Search words for a clockwise rotation of the fingers on the trackpad, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rechts drehen Uhrzeigersinn"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "droite tourner horaire"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вправо повернути крутити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "prawo obrót przekręć"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "derecha girar rotar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вправо повернуть крутить"
+          }
+        }
+      }
+    },
     "script osascript" : {
       "comment" : "Search words for the Run AppleScript action, separated by spaces. Not shown.",
       "localizations" : {
@@ -23096,6 +23907,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "термінал terminal bash zsh скрипт"
+          }
+        }
+      }
+    },
+    "the app under the pointer turns what it shows" : {
+      "comment" : "What macOS does on its gesture (rotate with two fingers: a photo or a map turns); a clause inside the warning “Both will happen: %2$@, and this rule runs.”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die App unter dem Zeiger dreht, was sie zeigt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’app sous le pointeur fait pivoter ce qu’elle affiche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "програма під вказівником обертає те, що показує"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aplikacja pod wskaźnikiem obróci to, co pokazuje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la app bajo el puntero gira lo que muestra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "приложение под указателем повернёт то, что показывает"
           }
         }
       }

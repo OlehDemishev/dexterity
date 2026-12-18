@@ -128,3 +128,20 @@ until these exist (ADR-0041). Record on the Magic Trackpad and the built-in one,
 | `swipe2-from-left-01…10`, `swipe2-from-right-01…10`, `swipe2-from-top-01…10`, `swipe2-from-bottom-01…10` | 10 each | two fingers landing on that edge and swiping in (turn Notification Center off first for the right edge, or note that it opened) |
 | `scroll-from-edge-01…10` | 10 | `null`: ordinary two-finger scrolls that happen to start near an edge, slowly, as when reading |
 | `scroll-to-edge-01…05` | 5 | `null`: two-finger scrolls that end at an edge and come back |
+
+## Recordings still needed (#59)
+
+Rotations are judged on made-up frames only (`RotateTests`); the 25° turn, the arc ÷ travel of 0.7, the 25 %
+spread and the 5 mm radius are guesses until these exist (ADR-0042). Only `noise-scroll-03` (an arc scroll that
+turns 19°) tests the scroll side today. Record on the Magic Trackpad and the built-in one, with Trackpad →
+Rotate on and off, and say which in the note:
+
+| Name | Sessions | Expected |
+| --- | --- | --- |
+| `rotate2-cw-01…10`, `rotate2-ccw-01…10` | 10 each | two-finger rotations (thumb and index finger), as far as feels natural |
+| `rotate2-pivot-01…05` | 5 | two-finger rotations that keep one finger still and turn the other around it (note the direction) |
+| `rotate3-cw-01…05`, `rotate3-ccw-01…05`, `rotate5-cw-01…05`, `rotate5-ccw-01…05` | 5 each | rotations with three fingers and the whole hand |
+| `rotate2-small-01…10` | 10 | `null`: small twists of about 10–15°, to see how near the threshold careless turns come |
+| `pinch2-turning-01…10` | 10 | two-finger pinches in and out made carelessly, turning as they go (note which) |
+| `scroll-arc-01…10` | 10 | `null`: two-finger scrolls along an arc, the wrist resting, up and down and sideways |
+| `rest2-point-01…10` | 10 | `null`: the thumb resting near the bottom edge while the index finger points, sideways and in circles: must never be a rotation (ADR-0042, known risk) |

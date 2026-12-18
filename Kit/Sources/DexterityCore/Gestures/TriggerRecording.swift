@@ -53,6 +53,13 @@ public enum TriggerRecording {
         for edge in SwipeEdge.allCases {
             triggers.insert(.trackpadEdgeSwipe(edge: edge))
         }
+        // Rotations with 2-5 fingers (#59): fingers that turn in place, which a scroll, a swipe or a pinch does
+        // not (ADR-0042). Two fingers included: a rotation needs a turn of 25° with the centre nearly still.
+        for fingers in 2...5 {
+            for direction in RotateDirection.allCases {
+                triggers.insert(.trackpadRotate(fingers: fingers, direction: direction))
+            }
+        }
         return triggers
     }()
 }

@@ -32,6 +32,8 @@ public struct GestureSettings: Codable, Hashable, Sendable {
     public var clicks: ClickSettings
     /// Diagonal swipes and swipes in from an edge (#58). Not written to config.json, like `edgeSlide`.
     public var swipes: SwipeSettings
+    /// Rotations (#59). Not written to config.json, like `edgeSlide`.
+    public var rotate: RotateSettings
 
     public init(
         tapMaxDuration: Double = 0.25,
@@ -43,7 +45,8 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         edgeSlide: EdgeSlideSettings = EdgeSlideSettings(),
         taps: TapSettings = TapSettings(),
         clicks: ClickSettings = ClickSettings(),
-        swipes: SwipeSettings = SwipeSettings()
+        swipes: SwipeSettings = SwipeSettings(),
+        rotate: RotateSettings = RotateSettings()
     ) {
         self.tapMaxDuration = tapMaxDuration
         self.tapMaxMovement = tapMaxMovement
@@ -55,6 +58,7 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         self.taps = taps
         self.clicks = clicks
         self.swipes = swipes
+        self.rotate = rotate
     }
 
     enum CodingKeys: String, CodingKey {
@@ -75,6 +79,7 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         taps = d.taps
         clicks = d.clicks
         swipes = d.swipes
+        rotate = d.rotate
     }
 }
 
