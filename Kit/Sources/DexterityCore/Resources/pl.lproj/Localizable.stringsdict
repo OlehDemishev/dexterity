@@ -1082,6 +1082,86 @@
 			<string>Przesunięcie %lld palcami w prawo</string>
 		</dict>
 	</dict>
+	<key>%lld-finger swipe to the bottom left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Przesunięcie %lld palcami do lewego dolnego rogu</string>
+			<key>many</key>
+			<string>Przesunięcie %lld palcami do lewego dolnego rogu</string>
+			<key>one</key>
+			<string>Przesunięcie %lld palcem do lewego dolnego rogu</string>
+			<key>other</key>
+			<string>Przesunięcie %lld palcami do lewego dolnego rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the bottom right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Przesunięcie %lld palcami do prawego dolnego rogu</string>
+			<key>many</key>
+			<string>Przesunięcie %lld palcami do prawego dolnego rogu</string>
+			<key>one</key>
+			<string>Przesunięcie %lld palcem do prawego dolnego rogu</string>
+			<key>other</key>
+			<string>Przesunięcie %lld palcami do prawego dolnego rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the top left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Przesunięcie %lld palcami do lewego górnego rogu</string>
+			<key>many</key>
+			<string>Przesunięcie %lld palcami do lewego górnego rogu</string>
+			<key>one</key>
+			<string>Przesunięcie %lld palcem do lewego górnego rogu</string>
+			<key>other</key>
+			<string>Przesunięcie %lld palcami do lewego górnego rogu</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the top right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Przesunięcie %lld palcami do prawego górnego rogu</string>
+			<key>many</key>
+			<string>Przesunięcie %lld palcami do prawego górnego rogu</string>
+			<key>one</key>
+			<string>Przesunięcie %lld palcem do prawego górnego rogu</string>
+			<key>other</key>
+			<string>Przesunięcie %lld palcami do prawego górnego rogu</string>
+		</dict>
+	</dict>
 	<key>%lld-finger swipe up</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

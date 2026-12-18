@@ -33,6 +33,7 @@ import Foundation
 // | Clicking                               | 0 off, 1 tap to click                      | 0       |
 // | TrackpadPinch                          | 0 off, 1 zoom in or out                    | 1       |
 // | TrackpadTwoFingerDoubleTapGesture      | 0 off, 1 smart zoom                        | 1       |
+// | TrackpadTwoFingerFromRightEdgeSwipeGesture | 0 off, 3 Notification Center (#58)     | 3       |
 //
 // `com.apple.dock` (none of these keys exist on that Mac, so it uses the defaults; general knowledge):
 //
@@ -62,10 +63,21 @@ import Foundation
 // touches alone, while fingers are in contact. Whether they differ from a physical click is not measured, so
 // with any of them on Dexterity never keeps a click back (`clicksWithoutTheButton`, ADR-0040).
 //
-// Not mapped, because no trigger of ours can be the same gesture: swipe between pages with two fingers
-// (NSGlobalDomain `AppleEnableSwipeNavigateWithScrolls`, confirmed), Notification Center
-// (`TrackpadTwoFingerFromRightEdgeSwipeGesture`, confirmed: an edge swipe), rotate (`TrackpadRotate`). We
-// have no 2-finger swipe, edge swipe or rotation trigger.
+// Swipes in from an edge (#58, ADR-0041) are made with two fingers, so two macOS gestures meet them:
+// Notification Center, two fingers in from the right edge (`TrackpadTwoFingerFromRightEdgeSwipeGesture` in the
+// trackpad domains, confirmed to exist; 3 on, 0 off, default on: general knowledge, not toggled on that Mac),
+// and swipe between pages by scrolling left or right with two fingers (NSGlobalDomain
+// `AppleEnableSwipeNavigateWithScrolls`, confirmed to exist; 1 on, 0 off, default on: general knowledge), which
+// a swipe in from the left or right edge also is. Scrolling itself is no setting: a swipe in from the top or
+// bottom edge scrolls the app under the pointer as any two-finger movement does; the ADR says so, the editor
+// does not warn.
+//
+// Diagonal swipes (#58): macOS has none, it takes a diagonal of three or four fingers as its vertical or its
+// horizontal swipe. A diagonal therefore meets the gestures of both straight directions it is made of
+// (`gestures(using:in:)`); `uses` lists straight swipes only, as before.
+//
+// Not mapped, because no trigger of ours can be the same gesture: rotate (`TrackpadRotate`). We have no
+// rotation trigger, and no plain two-finger swipe (that is a scroll).
 //
 // Rules of the mapping:
 // - A missing key means the macOS default above.
@@ -153,6 +165,7 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
     case zoom
     case tapToClick
     case smartZoom
+    case notificationCenter
 
     /// The name in Trackpad settings.
     public var title: String {
@@ -169,6 +182,7 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
         case .zoom: return Loc.string("Zoom in or out", comment: "macOS trackpad gesture, as named in System Settings → Trackpad → Scroll & Zoom. Use the macOS name.")
         case .tapToClick: return Loc.string("Tap to click", comment: "macOS trackpad setting, as named in System Settings → Trackpad → Point & Click. Use the macOS name.")
         case .smartZoom: return Loc.string("Smart zoom", comment: "macOS trackpad gesture (double-tap with two fingers), as named in System Settings → Trackpad → Scroll & Zoom. Use the macOS name.")
+        case .notificationCenter: return Loc.string("Notification Center", comment: "macOS trackpad gesture (swipe left from the right edge with two fingers), as named in System Settings → Trackpad → More Gestures. Use the macOS name.")
         }
     }
 
@@ -192,6 +206,7 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
         case .zoom: return Loc.string("the app under the pointer zooms", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
         case .tapToClick: return Loc.string("macOS clicks where the pointer is", comment: "What macOS does on its gesture (tap to click); a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
         case .smartZoom: return Loc.string("the app under the pointer zooms in or back out", comment: "What macOS does on its gesture (smart zoom); a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
+        case .notificationCenter: return Loc.string("Notification Center opens", comment: "What macOS does on its gesture; a clause inside the warning “Both will happen: %2$@, and this rule runs.”")
         }
     }
 }
@@ -260,6 +275,8 @@ public enum SystemGestureMap {
         static let cornerSecondaryClick = "TrackpadCornerSecondaryClick"
         static let forceSuppressed = "ForceSuppressed"
         static let forceClickLookUp = "com.apple.trackpad.forceClick"
+        static let notificationCenter = "TrackpadTwoFingerFromRightEdgeSwipeGesture"
+        static let twoFingerPageSwipe = "AppleEnableSwipeNavigateWithScrolls"
 
         static let missionControl = "showMissionControlGestureEnabled"
         static let appExpose = "showAppExposeGestureEnabled"
@@ -272,7 +289,7 @@ public enum SystemGestureMap {
         Key.threeVert: 2, Key.fourVert: 2, Key.threeHoriz: 2, Key.fourHoriz: 2,
         Key.fourPinch: 2, Key.fivePinch: 2, Key.threeTap: 0, Key.threeDrag: 0,
         Key.rightClick: 1, Key.tapToClick: 0, Key.pinch: 1, Key.smartZoom: 1,
-        Key.cornerSecondaryClick: 0, Key.forceSuppressed: 0, Key.dragging: 0
+        Key.cornerSecondaryClick: 0, Key.forceSuppressed: 0, Key.dragging: 0, Key.notificationCenter: 3
     ]
     static let dockDefaults: [String: Int] = [
         Key.missionControl: 1, Key.appExpose: 0, Key.launchpad: 1, Key.showDesktop: 1
@@ -282,7 +299,7 @@ public enum SystemGestureMap {
     public static var trackpadKeys: [String] { trackpadDefaults.keys.sorted() }
     /// The keys to read from `com.apple.dock`.
     public static var dockKeys: [String] { dockDefaults.keys.sorted() }
-    static let globalDefaults: [String: Int] = [Key.forceClickLookUp: 1]
+    static let globalDefaults: [String: Int] = [Key.forceClickLookUp: 1, Key.twoFingerPageSwipe: 1]
     /// The keys to read from NSGlobalDomain.
     public static var globalKeys: [String] { globalDefaults.keys.sorted() }
 
@@ -331,11 +348,17 @@ public enum SystemGestureMap {
     /// The system gestures that use `trigger`, in `uses` order. A use without a zone matches the trigger in
     /// any zone; a use in a zone (the corner secondary click) matches a trigger that fires there: for that
     /// zone, or for one that holds it, or for the whole trackpad (`Trigger.matchChain`). Key combos never.
+    ///
+    /// A diagonal swipe (#58) also matches the uses of the straight swipes it is made of: macOS takes it as one
+    /// of them.
     public static func gestures(using trigger: Trigger, in uses: [SystemGestureUse]) -> [SystemGesture] {
-        let plain = trigger.withoutZone
+        var plain = [trigger.withoutZone]
+        if case .trackpadSwipe(let fingers, let direction) = trigger, direction.isDiagonal {
+            plain += direction.components.map { Trigger.trackpadSwipe(fingers: fingers, direction: $0) }
+        }
         var found: [SystemGesture] = []
         for use in uses where !found.contains(use.gesture) {
-            let matches = use.trigger.tapZone == nil ? use.trigger == plain : use.trigger.matchChain.contains(trigger)
+            let matches = use.trigger.tapZone == nil ? plain.contains(use.trigger) : use.trigger.matchChain.contains(trigger)
             if matches { found.append(use.gesture) }
         }
         return found
@@ -443,6 +466,16 @@ public enum SystemGestureMap {
         // Look up with a one-finger Force Click, unless Force Click itself is off.
         if global.is(Key.forceClickLookUp, 1), trackpad.is(Key.forceSuppressed, 0) {
             list.append(SystemGestureUse(.lookUp, .trackpadForceClick(fingers: 1)))
+        }
+
+        // Swipes in from an edge (#58). Two fingers in from the right edge open Notification Center.
+        if trackpad.is(Key.notificationCenter, 3) {
+            list.append(SystemGestureUse(.notificationCenter, .trackpadEdgeSwipe(edge: .right)))
+        }
+        // Two fingers moving left or right go back or forward a page, wherever they landed.
+        if global.is(Key.twoFingerPageSwipe, 1) {
+            list.append(SystemGestureUse(.pageSwipe, .trackpadEdgeSwipe(edge: .left)))
+            list.append(SystemGestureUse(.pageSwipe, .trackpadEdgeSwipe(edge: .right)))
         }
 
         // Three-finger drag takes every three-finger movement.

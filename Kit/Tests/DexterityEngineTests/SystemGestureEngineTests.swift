@@ -46,7 +46,11 @@ final class SystemGestureEngineTests: XCTestCase {
             SystemGestureUse(.smartZoom, .trackpadDoubleTap(fingers: 2)),
             // So do the two-finger secondary click and Look up by Force Click (#56).
             SystemGestureUse(.secondaryClick, .trackpadClick(fingers: 2)),
-            SystemGestureUse(.lookUp, .trackpadForceClick(fingers: 1))
+            SystemGestureUse(.lookUp, .trackpadForceClick(fingers: 1)),
+            // And so do Notification Center and the two-finger page swipe, met by swipes in from an edge (#58).
+            SystemGestureUse(.notificationCenter, .trackpadEdgeSwipe(edge: .right)),
+            SystemGestureUse(.pageSwipe, .trackpadEdgeSwipe(edge: .left)),
+            SystemGestureUse(.pageSwipe, .trackpadEdgeSwipe(edge: .right))
         ])
         XCTAssertEqual(Set(harness.systemPreferences.reads),
                        [SystemGestureMap.builtInDomain, SystemGestureMap.bluetoothDomain, SystemGestureMap.dockDomain,

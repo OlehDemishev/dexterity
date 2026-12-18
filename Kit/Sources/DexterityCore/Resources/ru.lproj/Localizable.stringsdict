@@ -1082,6 +1082,86 @@
 			<string>Смахивание вправо %lld пальцами</string>
 		</dict>
 	</dict>
+	<key>%lld-finger swipe to the bottom left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Смахивание к левому нижнему углу %lld пальцами</string>
+			<key>many</key>
+			<string>Смахивание к левому нижнему углу %lld пальцами</string>
+			<key>one</key>
+			<string>Смахивание к левому нижнему углу %lld пальцем</string>
+			<key>other</key>
+			<string>Смахивание к левому нижнему углу %lld пальцами</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the bottom right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Смахивание к правому нижнему углу %lld пальцами</string>
+			<key>many</key>
+			<string>Смахивание к правому нижнему углу %lld пальцами</string>
+			<key>one</key>
+			<string>Смахивание к правому нижнему углу %lld пальцем</string>
+			<key>other</key>
+			<string>Смахивание к правому нижнему углу %lld пальцами</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the top left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Смахивание к левому верхнему углу %lld пальцами</string>
+			<key>many</key>
+			<string>Смахивание к левому верхнему углу %lld пальцами</string>
+			<key>one</key>
+			<string>Смахивание к левому верхнему углу %lld пальцем</string>
+			<key>other</key>
+			<string>Смахивание к левому верхнему углу %lld пальцами</string>
+		</dict>
+	</dict>
+	<key>%lld-finger swipe to the top right</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Смахивание к правому верхнему углу %lld пальцами</string>
+			<key>many</key>
+			<string>Смахивание к правому верхнему углу %lld пальцами</string>
+			<key>one</key>
+			<string>Смахивание к правому верхнему углу %lld пальцем</string>
+			<key>other</key>
+			<string>Смахивание к правому верхнему углу %lld пальцами</string>
+		</dict>
+	</dict>
 	<key>%lld-finger swipe up</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

@@ -7,6 +7,8 @@ public enum GestureKind: Hashable, Sendable {
     case swipe(fingers: Int)
     case pinch(fingers: Int)
     case edgeSlide
+    /// A two-finger swipe in from an edge (#58).
+    case edgeSwipe
     /// A click or a Force Click of the trackpad (#56): decided by the mouse tap, not by a recognizer.
     case click(fingers: Int)
 
@@ -15,6 +17,7 @@ public enum GestureKind: Hashable, Sendable {
         switch self {
         case .tap(let n), .swipe(let n), .pinch(let n), .click(let n): return n
         case .edgeSlide: return 1
+        case .edgeSwipe: return EdgeSwipeRecognizer.fingers
         }
     }
 
@@ -27,6 +30,7 @@ public enum GestureKind: Hashable, Sendable {
         case .trackpadSwipe(let n, _): self = .swipe(fingers: n)
         case .trackpadPinch(let n, _): self = .pinch(fingers: n)
         case .trackpadEdgeSlide: self = .edgeSlide
+        case .trackpadEdgeSwipe: self = .edgeSwipe
         case .trackpadClick(let n, _), .trackpadForceClick(let n, _): self = .click(fingers: n)
         case .keyboardShortcut: return nil
         }
@@ -39,6 +43,7 @@ public enum GestureKind: Hashable, Sendable {
         case .swipe(let n): return Loc.format("%lld-finger swipe", n, comment: "Touch Visualizer: a swipe with this many fingers, in any direction. A noun phrase, like “4-finger tap”.")
         case .pinch(let n): return Loc.format("%lld-finger pinch", n, comment: "Touch Visualizer: a pinch with this many fingers, in or out. A noun phrase, like “4-finger tap”.")
         case .edgeSlide: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
+        case .edgeSwipe: return Loc.string("Two-finger swipe in from an edge", comment: "Touch Visualizer: two fingers land at an edge of the trackpad and swipe into it, from any edge. A noun phrase, like “4-finger tap”.")
         case .click(let n): return Trigger.trackpadClick(fingers: n).title
         }
     }
@@ -50,7 +55,8 @@ public enum GestureKind: Hashable, Sendable {
         case .swipe: return 1
         case .pinch: return 2
         case .edgeSlide: return 3
-        case .click: return 4
+        case .edgeSwipe: return 4
+        case .click: return 5
         }
     }
 }
@@ -106,6 +112,20 @@ public enum GestureMiss: Hashable, Sendable {
     case edgeAcross(angle: Double, limit: Double)
     /// The finger lifted before it had slid far enough to start.
     case edgeLiftedEarly
+    /// Diagonals armed (#58): the swipe went between a straight and a diagonal direction, so neither fired.
+    /// Degrees off the nearest straight direction, and the limits of both.
+    case swipeBetweenDirections(offStraight: Double, straightMax: Double, diagonalMin: Double)
+    /// No finger of a swipe from the edge landed in the strip of an edge a rule uses (#58). Millimetres to
+    /// the nearest such edge, and the strip's width, when the device size is known; else nil.
+    case edgeSwipeOutsideStrip(distanceMM: Double?, stripMM: Double?)
+    /// The two fingers of a swipe from the edge landed too far apart in time.
+    case edgeSwipeLandedApart(limit: Double)
+    /// The fingers rested at the edge too long before they swiped.
+    case edgeSwipeTooSlow(limit: Double)
+    /// The fingers moved along the edge or away from it, not into the trackpad.
+    case edgeSwipeNotInward(angle: Double, limit: Double)
+    /// The trackpad was clicked during the touch: a click and a drag, not a swipe from the edge.
+    case edgeSwipeClicked
 
     private func percent(_ fraction: Double) -> String {
         Loc.percent(Int((fraction * 100).rounded()))
@@ -160,6 +180,20 @@ public enum GestureMiss: Hashable, Sendable {
             return Loc.format("The finger moved %1$.0f° away from the edge's direction; an edge slide allows %2$.0f°.", angle, limit, comment: "Touch Visualizer: why a touch was not an edge slide: it moved across or inwards. Both are angles in degrees.")
         case .edgeLiftedEarly:
             return Loc.string("The finger lifted before it had slid far enough to start.", comment: "Touch Visualizer: why a touch was not an edge slide.")
+        case .swipeBetweenDirections(let off, let straight, let diagonal):
+            return Loc.format("The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.", off, straight, diagonal, comment: "Touch Visualizer: why a swipe fired nothing while a diagonal swipe rule exists. All three are angles in degrees away from straight up, down, left or right.")
+        case .edgeSwipeOutsideStrip(let distance?, let strip?):
+            return Loc.format("The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.", distance, strip, comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge. Both are millimetres.")
+        case .edgeSwipeOutsideStrip:
+            return Loc.string("No finger landed in the strip along an edge a rule uses.", comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge (the device does not report its size).")
+        case .edgeSwipeLandedApart(let limit):
+            return Loc.format("The fingers landed more than %.2f s apart; a swipe in from the edge begins with both fingers landing together.", limit, comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge. %.2f is seconds.")
+        case .edgeSwipeTooSlow(let limit):
+            return Loc.format("The fingers took more than %.1f s after landing to swipe in from the edge.", limit, comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: they rested first. %.1f is seconds.")
+        case .edgeSwipeNotInward(let angle, let limit):
+            return Loc.format("The fingers moved %1$.0f° away from straight in from the edge; a swipe in from the edge allows %2$.0f°.", angle, limit, comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: it went along the edge or back out. Both are angles in degrees.")
+        case .edgeSwipeClicked:
+            return Loc.string("The trackpad was clicked, so it was not a swipe in from the edge.", comment: "Touch Visualizer: why a two-finger touch was not a swipe in from an edge: the user pressed the trackpad down (a click and a drag).")
         }
     }
 }

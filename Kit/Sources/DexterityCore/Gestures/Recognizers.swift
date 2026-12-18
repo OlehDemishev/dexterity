@@ -294,10 +294,19 @@ public final class TapRecognizer: GestureRecognizer {
 /// N-finger swipe: fires during the gesture, as soon as the distance threshold is crossed.
 /// Only recognizes directions that have rules; a swipe in another direction fails, so it does not
 /// steal the session from other recognizers.
+///
+/// Diagonals (#58, ADR-0041). With no diagonal among `directions`, the circle is split into four exactly as
+/// before #58: by the larger of the normalized x and y movement, nothing else. With a diagonal, into eight
+/// (`SwipeSettings.sector`): straight within `straightMaxAngle` of an axis, diagonal from `diagonalMinAngle`
+/// off every axis, and nothing in between (`GestureMiss.swipeBetweenDirections`). Those angles are measured
+/// in millimetres where the device reports its size, so a 45° movement of the hand is 45° on a wide trackpad
+/// too; normalized otherwise. The distance threshold is the same in both cases.
 public final class SwipeRecognizer: GestureRecognizer {
     public let fingers: Int
     public var directions: Set<SwipeDirection>
     public var settings: GestureSettings
+    /// The device, for the angles of diagonals (#58); nil: normalized.
+    public let device: TouchDevice?
     public private(set) var state: RecognizerState = .possible
     public private(set) var miss: GestureMiss?
     public var id: String { "swipe.\(fingers)" }
@@ -305,10 +314,11 @@ public final class SwipeRecognizer: GestureRecognizer {
     public var priority: Int { 20 }
     private let tracker = SessionTracker()
 
-    public init(fingers: Int, directions: Set<SwipeDirection>, settings: GestureSettings) {
+    public init(fingers: Int, directions: Set<SwipeDirection>, settings: GestureSettings, device: TouchDevice? = nil) {
         self.fingers = fingers
         self.directions = directions
         self.settings = settings
+        self.device = device
     }
 
     public func begin(at frame: TouchFrame) {
@@ -333,7 +343,18 @@ public final class SwipeRecognizer: GestureRecognizer {
             return
         }
         let direction: SwipeDirection
-        if abs(d.dx) > abs(d.dy) {
+        if directions.contains(where: \.isDiagonal) {
+            let scale = device?.millimetreScale ?? (x: 1, y: 1)
+            switch settings.swipes.sector(dx: d.dx * scale.x, dy: d.dy * scale.y) {
+            case .direction(let found):
+                direction = found
+            case .between(let off):
+                fail(.swipeBetweenDirections(offStraight: off, straightMax: settings.swipes.straightMaxAngle,
+                                             diagonalMin: settings.swipes.diagonalMinAngle))
+                return
+            }
+        } else if abs(d.dx) > abs(d.dy) {
+            // As before #58: four sectors, nothing else changed.
             direction = d.dx > 0 ? .right : .left
         } else {
             direction = d.dy > 0 ? .up : .down

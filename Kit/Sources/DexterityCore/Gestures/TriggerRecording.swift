@@ -36,8 +36,10 @@ public enum TriggerRecording {
                 triggers.insert(.trackpadPinch(fingers: fingers, direction: direction))
             }
         }
+        // Diagonals too (#58): while recording, a swipe of 3-5 fingers is judged in eight directions, so a
+        // swipe near 45° may record nothing (ADR-0041's dead band) instead of a straight one.
         for fingers in 3...5 {
-            for direction in SwipeDirection.allCases {
+            for direction in SwipeDirection.everyDirection {
                 triggers.insert(.trackpadSwipe(fingers: fingers, direction: direction))
             }
         }
@@ -45,6 +47,11 @@ public enum TriggerRecording {
         // when it begins; nothing follows it while recording.
         for edge in TrackpadEdge.allCases {
             triggers.insert(.trackpadEdgeSlide(edge: edge))
+        }
+        // Two fingers that land on an edge and swipe in (#58): only from a fresh touch on the strip, which a
+        // scroll in the middle of the trackpad never is.
+        for edge in SwipeEdge.allCases {
+            triggers.insert(.trackpadEdgeSwipe(edge: edge))
         }
         return triggers
     }()
