@@ -238,6 +238,8 @@
 	<string>Запись отменена.</string>
 	<key>Right half</key>
 	<string>Правая половина</string>
+	<key>Rotate</key>
+	<string>Поворот</string>
 	<key>Rule %1$lld “%2$@”</key>
 	<string>Правило %1$lld «%2$@»</string>
 	<key>Rule %lld</key>
@@ -294,6 +296,8 @@
 	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули».</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
 	<string>Контакт был больше пальца (например, ладонь), поэтому это не касание.</string>
+	<key>The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.</key>
+	<string>Расстояние между пальцами изменилось на %1$@, как при сведении или разведении; поворот допускает %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Расстояние между пальцами изменилось на %1$@; для сведения или разведения нужно %2$@.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
@@ -324,6 +328,12 @@
 	<string>Пальцы касались дольше %.2f с — больше, чем может длиться касание.</string>
 	<key>The fingers took more than %.1f s after landing to swipe in from the edge.</key>
 	<string>После касания пальцам понадобилось более %.1f с, чтобы смахнуть от края.</string>
+	<key>The fingers turned %.0f°, but their centre moved too far, as in a scroll or a swipe: a rotation turns in place.</key>
+	<string>Пальцы повернулись на %.0f°, но их центр сместился слишком далеко, как при прокрутке или смахивании: поворот делается на месте.</string>
+	<key>The fingers turned %1$.0f°, but their centre moved %2$.0f mm, as in a scroll or a swipe: a rotation turns in place.</key>
+	<string>Пальцы повернулись на %1$.0f°, но их центр сместился на %2$.0f мм, как при прокрутке или смахивании: поворот делается на месте.</string>
+	<key>The fingers turned %1$.0f°; a rotation needs %2$.0f°.</key>
+	<string>Пальцы повернулись на %1$.0f°; для поворота нужно %2$.0f°.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -334,6 +344,8 @@
 	<string>Смахивание отклонилось от прямой на %1$.0f°: между прямым (до %2$.0f°) и диагональным (от %3$.0f°), поэтому не засчитано ни то, ни другое.</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Трекпад был нажат, но Dexterity не смог понять, какие пальцы нажимали, поэтому произошло обычное нажатие и правило не сработало.</string>
+	<key>The trackpad was clicked, so it was not a rotation.</key>
+	<string>Трекпад был нажат, поэтому это не поворот.</string>
 	<key>The trackpad was clicked, so it was not a swipe in from the edge.</key>
 	<string>Трекпад был нажат, поэтому это не смахивание от края.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
@@ -474,6 +486,8 @@
 	<string>влево налево</string>
 	<key>left edge</key>
 	<string>левый край</string>
+	<key>left turn twist anticlockwise</key>
+	<string>влево повернуть крутить</string>
 	<key>lower part</key>
 	<string>нижняя часть</string>
 	<key>macOS cannot change the volume of this sound output.</key>
@@ -502,6 +516,8 @@
 	<string>вправо направо</string>
 	<key>right edge</key>
 	<string>правый край</string>
+	<key>right turn twist</key>
+	<string>вправо повернуть крутить</string>
 	<key>script osascript</key>
 	<string>скрипт сценарий osascript</string>
 	<key>shortcut send keyboard combo</key>
@@ -510,6 +526,8 @@
 	<string>половина развернуть центр влево вправо налево направо размер</string>
 	<key>terminal bash zsh script</key>
 	<string>терминал terminal bash zsh скрипт</string>
+	<key>the app under the pointer turns what it shows</key>
+	<string>приложение под указателем повернёт то, что показывает</string>
 	<key>the app under the pointer zooms</key>
 	<string>приложение под указателем изменит масштаб</string>
 	<key>the app under the pointer zooms in or back out</key>

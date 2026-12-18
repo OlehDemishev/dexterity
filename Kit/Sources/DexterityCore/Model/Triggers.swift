@@ -48,6 +48,15 @@ public enum PinchDirection: String, Codable, CaseIterable, Sendable {
     case outward = "out"
 }
 
+/// Which way the fingers of a rotation turn (#59, ADR-0042), as the user sees it, looking down at the trackpad.
+/// Measured with the trackpad's y axis pointing away from the user (0 at the bottom edge, after `invertY`): a
+/// positive angle there is counterclockwise. A device that reports y the other way round needs `invertY`, as
+/// for swipes up and down; the tests pin both.
+public enum RotateDirection: String, Codable, CaseIterable, Sendable {
+    case clockwise
+    case counterclockwise
+}
+
 /// An edge of the trackpad that a finger can slide along (#65, ADR-0036). Top and bottom may follow.
 public enum TrackpadEdge: String, Codable, CaseIterable, Sendable {
     case left, right
@@ -86,6 +95,10 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// the edge, and more fingers are macOS's own swipes. Told apart from an ordinary swipe or scroll only by
     /// where the fingers landed.
     case trackpadEdgeSwipe(edge: SwipeEdge)
+    /// The fingers turn around their common centre, clockwise or counterclockwise, with 2–5 fingers (#59,
+    /// ADR-0042), {"trackpadRotate": {"fingers": 2, "direction": "clockwise"}}. Discrete: fires once, when the
+    /// turn passes a threshold, like a swipe or a pinch. Never on a Magic Mouse.
+    case trackpadRotate(fingers: Int, direction: RotateDirection)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -129,6 +142,11 @@ public enum Trigger: Codable, Hashable, Sendable {
             case .top: return Loc.string("Two-finger swipe in from the top edge", comment: "Trigger: two fingers land at the top edge of the trackpad and swipe down, into the trackpad. A noun phrase.")
             case .bottom: return Loc.string("Two-finger swipe in from the bottom edge", comment: "Trigger: two fingers land at the bottom edge of the trackpad and swipe up, into the trackpad. A noun phrase.")
             }
+        case .trackpadRotate(let fingers, let direction):
+            switch direction {
+            case .clockwise: return Loc.format("%lld-finger rotate clockwise", fingers, comment: "Trigger: this many fingers turn clockwise around their centre on the trackpad. A noun phrase: it also stands first in the rule sentence. “Rotate” is the macOS trackpad gesture (System Settings → Trackpad → Scroll & Zoom): use its name.")
+            case .counterclockwise: return Loc.format("%lld-finger rotate counterclockwise", fingers, comment: "Trigger: this many fingers turn counterclockwise (anticlockwise) around their centre on the trackpad. A noun phrase. “Rotate” is the macOS trackpad gesture: use its name.")
+            }
         }
     }
 
@@ -142,7 +160,7 @@ public enum Trigger: Codable, Hashable, Sendable {
     public var sourceModuleID: String {
         switch self {
         case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
-             .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe: return "trackpad"
+             .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate: return "trackpad"
         case .keyboardShortcut: return "keyboard"
         }
     }

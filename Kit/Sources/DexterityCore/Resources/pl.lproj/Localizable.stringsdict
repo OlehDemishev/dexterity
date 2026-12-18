@@ -1002,6 +1002,66 @@
 			<string>Rozsunięcie %lld palców</string>
 		</dict>
 	</dict>
+	<key>%lld-finger rotate</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Obracanie %lld palcami</string>
+			<key>many</key>
+			<string>Obracanie %lld palcami</string>
+			<key>one</key>
+			<string>Obracanie %lld palcem</string>
+			<key>other</key>
+			<string>Obracanie %lld palcami</string>
+		</dict>
+	</dict>
+	<key>%lld-finger rotate clockwise</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Obracanie %lld palcami zgodnie z ruchem wskazówek zegara</string>
+			<key>many</key>
+			<string>Obracanie %lld palcami zgodnie z ruchem wskazówek zegara</string>
+			<key>one</key>
+			<string>Obracanie %lld palcem zgodnie z ruchem wskazówek zegara</string>
+			<key>other</key>
+			<string>Obracanie %lld palcami zgodnie z ruchem wskazówek zegara</string>
+		</dict>
+	</dict>
+	<key>%lld-finger rotate counterclockwise</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Obracanie %lld palcami przeciwnie do ruchu wskazówek zegara</string>
+			<key>many</key>
+			<string>Obracanie %lld palcami przeciwnie do ruchu wskazówek zegara</string>
+			<key>one</key>
+			<string>Obracanie %lld palcem przeciwnie do ruchu wskazówek zegara</string>
+			<key>other</key>
+			<string>Obracanie %lld palcami przeciwnie do ruchu wskazówek zegara</string>
+		</dict>
+	</dict>
 	<key>%lld-finger swipe</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

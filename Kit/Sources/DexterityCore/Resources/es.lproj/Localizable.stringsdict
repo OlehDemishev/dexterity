@@ -902,6 +902,60 @@
 			<string>Separar %lld dedos</string>
 		</dict>
 	</dict>
+	<key>%lld-finger rotate</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Girar con %lld dedos</string>
+			<key>one</key>
+			<string>Girar con %lld dedo</string>
+			<key>other</key>
+			<string>Girar con %lld dedos</string>
+		</dict>
+	</dict>
+	<key>%lld-finger rotate clockwise</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Girar en el sentido de las agujas del reloj con %lld dedos</string>
+			<key>one</key>
+			<string>Girar en el sentido de las agujas del reloj con %lld dedo</string>
+			<key>other</key>
+			<string>Girar en el sentido de las agujas del reloj con %lld dedos</string>
+		</dict>
+	</dict>
+	<key>%lld-finger rotate counterclockwise</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Girar en sentido contrario a las agujas del reloj con %lld dedos</string>
+			<key>one</key>
+			<string>Girar en sentido contrario a las agujas del reloj con %lld dedo</string>
+			<key>other</key>
+			<string>Girar en sentido contrario a las agujas del reloj con %lld dedos</string>
+		</dict>
+	</dict>
 	<key>%lld-finger swipe</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
