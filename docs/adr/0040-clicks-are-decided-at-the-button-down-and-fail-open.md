@@ -1,6 +1,6 @@
 # 0040. Clicks are decided at the button-down and fail open
 
-Status: Proposed, 2026-12-18 (#56)
+Status: Accepted, 2026-12-18 (#56; approved by Oleh)
 
 ## Context
 

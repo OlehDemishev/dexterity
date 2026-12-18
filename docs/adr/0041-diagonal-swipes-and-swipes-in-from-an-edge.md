@@ -1,6 +1,6 @@
 # 0041. Diagonal swipes, and two-finger swipes in from an edge
 
-Status: Proposed, 2026-12-18 (#58)
+Status: Accepted, 2026-12-18 (#58; approved by Oleh)
 
 ## Context
 

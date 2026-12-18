@@ -61,6 +61,13 @@ Left: nothing tried on hardware yet. Not measured: clicks macOS makes without th
 whether a two-finger press reports pressure, the built-in trackpad's subtype, Input Monitoring for the pressure tap. All click
 thresholds are guesses until recordings exist. The loop brake stopped the work once (three rounds); Oleh allowed a fourth.
 
+## 2026-12-18 — Models of the agent roles changed (ADR-0025, branch `docs/agent-models`)
+
+Done: by the owner's decision the orchestrator is Claude Opus at high effort and the implementer Claude Sonnet, from the next
+task on; ADR-0025 and `docs/agents/ORCHESTRATOR.md` say so. Gemini's cross-review is unchanged.
+Checked: documents only; check.sh.
+Left: #79 (the guided gesture check) was already given to Opus and is finished by it.
+
 ## 2026-12-18 — A test that failed once on CI (branch `fix/flaky-hidutil-timeout-test`)
 
 Done: `testARunThatTimesOutIsEndedBeforeTheNextOne` gave its script 0.5 s to start; a busy CI runner ended it before it wrote its
