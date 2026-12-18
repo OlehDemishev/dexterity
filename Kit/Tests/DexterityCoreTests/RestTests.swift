@@ -474,7 +474,9 @@ final class RestTests: XCTestCase {
         for (name, recording) in try fixtures() {
             let expected = recording.header.expected.map { [$0] } ?? []
             let finding = Self.restingHandsThatAreAFiveFingerHold.contains(name)
-            let onlyNew: [Trigger] = finding ? [.trackpadHold(fingers: 5)] : []
+            // The real holds (#82) are what the new ones fire on their own, as the two resting hands' 5-finger hold.
+            let ownHold = expected.filter { if case .trackpadHold = $0 { return true }; return false }
+            let onlyNew: [Trigger] = finding ? [.trackpadHold(fingers: 5)] : ownHold
             let withNew = finding ? onlyNew : expected
             let precision: TapZone.Precision = recording.header.expected?.tapZone?.precision ?? .none
             let broad = TouchRecordingTests.broadTriggers(zonePrecision: precision, own: recording.header.expected).union(edges).union(pinches2).union(newer)
@@ -484,9 +486,11 @@ final class RestTests: XCTestCase {
             XCTAssertEqual(recording.replay(activeTriggers: broad.union(new), settings: settings), withNew, "\(name), everything armed")
             XCTAssertEqual(recording.replay(activeTriggers: new, settings: settings), onlyNew, "\(name), only the new ones")
             // Without the 5-finger hold, the resting hands fire nothing new either.
-            XCTAssertEqual(recording.replay(activeTriggers: new.subtracting([.trackpadHold(fingers: 5)]), settings: settings), [],
+            XCTAssertEqual(recording.replay(activeTriggers: new.subtracting([.trackpadHold(fingers: 5)]), settings: settings),
+                           ownHold.filter { $0 != .trackpadHold(fingers: 5) },
                            "\(name), the new ones but the 5-finger hold")
-            for device in [Self.magicTrackpad, Self.builtIn] {
+            for device in [Self.magicTrackpad, Self.builtIn]
+            where !TouchRecordingTests.keepsItsAngleOnItsOwnDeviceOnly.contains(name) {
                 var tagged = recording
                 tagged.header.devices = [device]
                 tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }

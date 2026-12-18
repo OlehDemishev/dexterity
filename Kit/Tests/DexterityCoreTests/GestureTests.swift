@@ -622,6 +622,12 @@ final class TouchRecordingTests: XCTestCase {
         return triggers
     }
 
+    /// Fixtures whose swipe is so near a sector border (ADR-0041) that the same normalized frames, read as another
+    /// device's size, are another angle in millimetres and fall in the dead band (swipe3-down-right-03: 21° on the
+    /// Magic Trackpad, 18.8° as the built-in one). The tests that re-tag every recording as each device size skip
+    /// them: a real touch on a trackpad of another shape would not have the same frames.
+    static let keepsItsAngleOnItsOwnDeviceOnly: Set<String> = ["swipe3-down-right-03.dexterity-touches.jsonl"]
+
     /// The family of `expected` when its kind needs a rule of its own to be recognized at all (see `broadTriggers`).
     static func ownFamily(of expected: Trigger?, zonePrecision precision: TapZone.Precision) -> Set<Trigger> {
         var family = Set<Trigger>()
@@ -681,7 +687,8 @@ final class TouchRecordingTests: XCTestCase {
                            "\(fixture.name), only the edges armed")
             // With a device's size (millimetres) instead of the normalized fallbacks.
             for device in [TouchDevice(id: 1, kind: .magicTrackpad, width: 160, height: 115),
-                           TouchDevice(id: 1, kind: .builtInTrackpad, width: 120, height: 75)] {
+                           TouchDevice(id: 1, kind: .builtInTrackpad, width: 120, height: 75)]
+            where !Self.keepsItsAngleOnItsOwnDeviceOnly.contains(fixture.name) {
                 var tagged = fixture.recording
                 tagged.header.devices = [device]
                 tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }
@@ -707,7 +714,8 @@ final class TouchRecordingTests: XCTestCase {
             XCTAssertEqual(fixture.recording.replay(activeTriggers: all, settings: settings), fixture.expected,
                            "\(fixture.name), everything armed")
             for device in [TouchDevice(id: 1, kind: .magicTrackpad, width: 160, height: 115),
-                           TouchDevice(id: 1, kind: .builtInTrackpad, width: 120, height: 75)] {
+                           TouchDevice(id: 1, kind: .builtInTrackpad, width: 120, height: 75)]
+            where !Self.keepsItsAngleOnItsOwnDeviceOnly.contains(fixture.name) {
                 var tagged = fixture.recording
                 tagged.header.devices = [device]
                 tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }

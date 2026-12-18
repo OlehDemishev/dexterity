@@ -517,7 +517,8 @@ final class RotateTests: XCTestCase {
             XCTAssertEqual(recording.replay(activeTriggers: broad.union(rotations).union(newer), settings: settings), expected,
                            "\(name), everything and #58's armed")
             XCTAssertEqual(recording.replay(activeTriggers: rotations, settings: settings), onlyRotations, "\(name), only rotations")
-            for device in [Self.magicTrackpad, Self.builtIn] {
+            for device in [Self.magicTrackpad, Self.builtIn]
+            where !TouchRecordingTests.keepsItsAngleOnItsOwnDeviceOnly.contains(name) {
                 var tagged = recording
                 tagged.header.devices = [device]
                 tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }
