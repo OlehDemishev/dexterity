@@ -32,8 +32,16 @@ final class FakeWindowList: WindowListing {
     var forgotten: [UInt64] { lock.lock(); defer { lock.unlock() }; return tokensForgotten }
     var raisedTokens: [UInt64] { lock.lock(); defer { lock.unlock() }; return tokensRaised }
 
+    /// "list:N" when a list of token N finished, "forget:N@queue" when it was forgotten, in order.
+    private var eventLog: [String] = []
+    var events: [String] { lock.lock(); defer { lock.unlock() }; return eventLog }
+
     func forget(token: UInt64) {
-        lock.lock(); tokensForgotten.append(token); lock.unlock()
+        let queue = String(cString: __dispatch_queue_get_label(nil))
+        lock.lock()
+        tokensForgotten.append(token)
+        eventLog.append("forget:\(token)@\(queue)")
+        lock.unlock()
     }
 
     func list(token: UInt64) -> [WindowSwitchEntry] {
@@ -43,6 +51,7 @@ final class FakeWindowList: WindowListing {
         let call = queued.isEmpty ? (entries: defaultEntries, gate: nil) : queued.removeFirst()
         lock.unlock()
         call.gate?.wait()
+        lock.lock(); eventLog.append("list:\(token)"); lock.unlock()
         return call.entries
     }
 
@@ -698,5 +707,46 @@ final class SwitchWindowsEngineTests: XCTestCase {
         gate.signal()
         engine.slider.waitForWindows(timeout: 5)
         list.raiseGate = nil
+    }
+
+    func testForgettingNeverRunsOnTheInputThreadOrMainAndNeverOvertakesItsList() {
+        // Cancelled while the list is being built: the forget(s) come after the list finished, the last word is a forget.
+        let gate = DispatchSemaphore(value: 0)
+        list.next(FakeWindowList.windows(5), gate: gate)
+        XCTAssertTrue(context.beginContinuous(lifting, device: 1))
+        let begun = Date().addingTimeInterval(10)
+        while list.listed.isEmpty, Date() < begun { usleep(1000) }   // the list is being built, gated
+        let token = list.listed.last ?? 0
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        drainMain()
+        Thread.sleep(forTimeInterval: 0.2)   // the early forget (async on the list queue) has run, the list is still gated
+        gate.signal()
+        settle()
+        let mine = list.events.filter { $0.hasSuffix(":\(token)") || $0.contains("forget:\(token)@") }
+        XCTAssertTrue(mine.last?.hasPrefix("forget:\(token)@") == true, "\(mine)")
+        XCTAssertTrue(mine.contains("list:\(token)"))
+        // After a pick, the raise queue lets go; every other forget is on the list queue.
+        _ = engine.execute(.setPaused(paused: false), from: .ui)
+        XCTAssertTrue(begin(lifting))
+        move(to: 0.125)
+        lift()
+        for event in list.events where event.hasPrefix("forget:") {
+            XCTAssertTrue(event.hasSuffix("@app.dexterity.windowlist") || event.hasSuffix("@app.dexterity.windowraise"), event)
+        }
+    }
+
+    func testARaiseOfAnOlderSlideIsNotMadeOnceANewerOneBegan() {
+        let blocker = DispatchSemaphore(value: 0)
+        engine.slider.raiseQueue.async { blocker.wait() }
+        XCTAssertTrue(begin(lifting))
+        move(to: 0.125)
+        context.continuousEnded(device: 1, reason: .lifted)
+        drainMain()
+        XCTAssertTrue(context.beginContinuous(resting, device: 1))   // newer slide: lastID moved on
+        blocker.signal()
+        settle()
+        XCTAssertTrue(list.raised.isEmpty)
+        context.continuousEnded(device: 1, reason: .interrupted)
+        settle()
     }
 }

@@ -24,7 +24,7 @@ private final class FakeSources: WindowSources {
 
     func candidates() -> [WindowCandidate] { candidatesList }
 
-    func windows(pid: Int32, titles: Bool, deadline: Date) -> AppWindows? {
+    func windows(pid: Int32, titles: Bool, deadline: TimeInterval) -> AppWindows? {
         lock.lock(); queries.append((pid, titles)); lock.unlock()
         if hung.contains(pid) { _ = gate.wait(timeout: .now() + 5) }
         return answers[pid]
@@ -180,6 +180,30 @@ final class WindowListTests: XCTestCase {
         XCTAssertEqual(sources.raisedNames, [])
     }
 
+    func testAPartialAnswerRaisesNothingByFrame() {
+        let sources = FakeSources()
+        sources.candidatesList = [candidate(1, pid: 10, frameA)]
+        let builder = WindowListBuilder(sources: sources)
+        let list = builder.list(token: 1)
+        sources.answers = [10: AppWindows(windows: [described("A", frameA, "only one seen")], complete: false)]
+        XCTAssertFalse(builder.raise(list[0], token: 1), "one match in a partial answer proves nothing")
+        XCTAssertEqual(sources.raisedNames, [])
+    }
+
+    func testOnlyAnAppThatDoesNotAnswerStopsBeingAskedNotAWindowThatJustClosed() {
+        XCTAssertTrue(SystemWindowSources.stopsTheApp(.cannotComplete))
+        XCTAssertTrue(SystemWindowSources.stopsTheApp(.apiDisabled))
+        XCTAssertFalse(SystemWindowSources.stopsTheApp(.invalidUIElement), "that window only is skipped")
+        XCTAssertFalse(SystemWindowSources.stopsTheApp(.noValue))
+        XCTAssertTrue(AXHelpers.isFatal(.invalidUIElement), "the window actions keep their own rule")
+        // A skipped window does not end the reading of the app's others.
+        let read = SystemWindowSources.collect([1, 2, 3], deadline: 1000, now: { 0 }) { number in
+            number == 2 ? .skipped : .window(WindowDescription(title: "\(number)", frame: .zero))
+        }
+        XCTAssertEqual(read.windows.map(\.title), ["1", "3"])
+        XCTAssertTrue(read.complete)
+    }
+
     // MARK: - A hung app
 
     func testAHungAppOnlyLosesItsTitlesAndNeverDelaysTheList() {
@@ -212,9 +236,9 @@ final class WindowListTests: XCTestCase {
     }
 
     func testAnAppIsNotAskedAgainAfterItsFirstTimeoutOrOnceTheDeadlinePassed() {
-        let deadline = Date(timeIntervalSince1970: 1000)
+        let deadline: TimeInterval = 1000
         var reads: [Int] = []
-        let timedOut = SystemWindowSources.collect([1, 2, 3, 4], deadline: deadline, now: { Date(timeIntervalSince1970: 0) }) { number in
+        let timedOut = SystemWindowSources.collect([1, 2, 3, 4], deadline: deadline, now: { 0 }) { number in
             reads.append(number)
             return number == 2 ? .cannotComplete : .window(WindowDescription(title: "\(number)", frame: .zero))
         }
@@ -224,14 +248,14 @@ final class WindowListTests: XCTestCase {
 
         reads = []
         var clock = 0.0
-        let late = SystemWindowSources.collect([1, 2, 3, 4], deadline: deadline, now: { defer { clock += 400 }; return Date(timeIntervalSince1970: clock) }) { number in
+        let late = SystemWindowSources.collect([1, 2, 3, 4], deadline: deadline, now: { defer { clock += 400 }; return clock }) { number in
             reads.append(number)
             return .window(WindowDescription(title: "\(number)", frame: .zero))
         }
         XCTAssertEqual(reads, [1, 2, 3], "nothing is read once the deadline has passed")
         XCTAssertFalse(late.complete)
 
-        let fine = SystemWindowSources.collect([1, 2], deadline: deadline, now: { Date(timeIntervalSince1970: 0) }) { number in
+        let fine = SystemWindowSources.collect([1, 2], deadline: deadline, now: { 0 }) { number in
             number == 1 ? .skipped : .window(WindowDescription(title: "x", frame: .zero))
         }
         XCTAssertTrue(fine.complete)

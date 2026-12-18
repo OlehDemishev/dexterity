@@ -14,6 +14,9 @@ protocol WindowListing: AnyObject {
     func list(token: UInt64) -> [WindowSwitchEntry]
     /// Brings exactly that window of that list to the front, then its app. False if it is gone (nothing else is
     /// raised instead).
+    ///
+    /// Contract: `list` and `raise` block (Accessibility calls to other apps). `forget` is quick, never blocks and
+    /// never calls back; it still must not run on the input thread, since letting go of an element is a call too.
     func raise(_ entry: WindowSwitchEntry, token: UInt64) -> Bool
     /// The list of `token` is not needed any more (the switch ended, was picked or a newer list replaced it).
     func forget(token: UInt64)
@@ -64,7 +67,7 @@ protocol WindowSources: AnyObject {
     func candidates() -> [WindowCandidate]
     /// The app's windows through Accessibility, or nil if it did not answer. Blocks as long as the app does, but
     /// asks nothing more after its first timeout or once `deadline` has passed. `titles: false` reads frames only.
-    func windows(pid: Int32, titles: Bool, deadline: Date) -> AppWindows?
+    func windows(pid: Int32, titles: Bool, deadline: TimeInterval) -> AppWindows?
     /// Raises that window (an element this source gave) and, only if that worked, brings its app to the front.
     func raise(_ element: AnyObject) -> Bool
 }
@@ -126,8 +129,11 @@ final class WindowListBuilder: WindowListing {
                                              frame: candidate.frame))
         }
         lock.lock()
+        let replaced = handles[token]
         handles[token] = found
         lock.unlock()
+        // Elements of a list this one replaces are released here, outside the lock.
+        withExtendedLifetime(replaced) {}
         return entries
     }
 
@@ -148,15 +154,19 @@ final class WindowListBuilder: WindowListing {
 
     func forget(token: UInt64) {
         lock.lock()
-        handles[token] = nil
+        let removed = handles.removeValue(forKey: token)
         lock.unlock()
+        // Released after the unlock: quick, and the lock is never held while an element goes.
+        withExtendedLifetime(removed) {}
     }
 
     /// For a window whose app did not answer when the list was made: asks again, frames only (never titles), and
     /// raises only if exactly one window that is not minimized is where the list saw it.
     private func raiseByFrame(_ entry: WindowSwitchEntry) -> Bool {
-        guard let answer = sources.windows(pid: entry.pid, titles: false, deadline: Date().addingTimeInterval(perAppTimeout))
+        guard let answer = sources.windows(pid: entry.pid, titles: false, deadline: ProcessInfo.processInfo.systemUptime + perAppTimeout)
         else { return false }
+        // A partial answer proves nothing about "exactly one": raise nothing.
+        guard answer.complete else { return false }
         let same = answer.windows.filter { window in
             !window.minimized && window.element != nil
                 && Self.match(entry.frame, in: [window], excluding: []) != nil
@@ -183,7 +193,7 @@ final class WindowListBuilder: WindowListing {
         guard !pids.isEmpty else { return [:] }
         let box = AnswerBox()
         let group = DispatchGroup()
-        let deadline = Date().addingTimeInterval(perAppTimeout)
+        let deadline = ProcessInfo.processInfo.systemUptime + perAppTimeout
         for pid in pids {
             group.enter()
             DispatchQueue.global(qos: .userInitiated).async { [sources] in
@@ -254,27 +264,36 @@ final class SystemWindowSources: WindowSources {
         return result
     }
 
-    func windows(pid: Int32, titles: Bool, deadline: Date) -> AppWindows? {
-        guard Date() < deadline, let windows = Self.axWindows(of: pid) else { return nil }
-        return Self.collect(windows, deadline: deadline, now: Date.init) { window in
+    func windows(pid: Int32, titles: Bool, deadline: TimeInterval) -> AppWindows? {
+        guard ProcessInfo.processInfo.systemUptime < deadline, let windows = Self.axWindows(of: pid) else { return nil }
+        return Self.collect(windows, deadline: deadline, now: { ProcessInfo.processInfo.systemUptime }) { window in
             // Frame first: it is what matching needs, and a title is never read for a fallback search.
             let (frame, frameError) = AXHelpers.frame(of: window)
-            if AXHelpers.isFatal(frameError) { return .cannotComplete }
+            if Self.stopsTheApp(frameError) { return .cannotComplete }
+            // A window that has just closed (invalidUIElement) is left out; the app's other windows are still read.
             guard let frame else { return .skipped }
             var minimized = false
             var value: CFTypeRef?
             let minimizedError = AXUIElementCopyAttributeValue(window, kAXMinimizedAttribute as CFString, &value)
-            if AXHelpers.isFatal(minimizedError) { return .cannotComplete }
+            if Self.stopsTheApp(minimizedError) { return .cannotComplete }
+            if minimizedError == .invalidUIElement { return .skipped }
             if minimizedError == .success, let flag = value as? Bool { minimized = flag }
             var title = ""
             if titles {
                 var text: CFTypeRef?
                 let titleError = AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &text)
-                if AXHelpers.isFatal(titleError) { return .cannotComplete }
+                if Self.stopsTheApp(titleError) { return .cannotComplete }
+                if titleError == .invalidUIElement { return .skipped }
                 if titleError == .success, let string = text as? String { title = string }
             }
             return .window(WindowDescription(title: title, frame: frame, minimized: minimized, element: window))
         }
+    }
+
+    /// Only an app that does not answer, or the missing permission, stops asking it: one window gone
+    /// (`invalidUIElement`) is just that window. `AXHelpers.isFatal` also counts it, for the window actions.
+    static func stopsTheApp(_ error: AXError) -> Bool {
+        error == .cannotComplete || error == .apiDisabled
     }
 
     /// One window read.
@@ -289,7 +308,7 @@ final class SystemWindowSources: WindowSources {
     /// Reads the windows one by one and stops asking after the first timeout and once `deadline` has passed: what
     /// is read until then is the answer, marked incomplete if the rest was not asked. Generic and pure, so a test can
     /// count the reads.
-    static func collect<Window>(_ windows: [Window], deadline: Date, now: () -> Date,
+    static func collect<Window>(_ windows: [Window], deadline: TimeInterval, now: () -> TimeInterval,
                                 read: (Window) -> Read) -> AppWindows {
         var result: [WindowDescription] = []
         for window in windows {
@@ -319,6 +338,9 @@ final class SystemWindowSources: WindowSources {
     func raise(_ element: AnyObject) -> Bool {
         guard AXIsProcessTrusted(), CFGetTypeID(element) == AXUIElementGetTypeID() else { return false }
         let window = element as! AXUIElement
+        AXUIElementSetMessagingTimeout(window, 0.3)
+        // Minimized since the list was made: nothing is done (raising it would un-minimize or do nothing useful).
+        if AXHelpers.boolAttribute(window, kAXMinimizedAttribute as String) == true { return false }
         guard AXUIElementPerformAction(window, kAXRaiseAction as CFString) == .success else { return false }
         AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
         var pid: pid_t = 0

@@ -18,12 +18,7 @@ enum WindowSwitcher {
 
     static func show(_ state: WindowSwitchPanelState) {
         guard state.isOpen else {
-            panel?.orderOut(nil)
-            // No window title stays in memory once the panel is closed.
-            panel?.contentView = nil
-            host = nil
-            layout = nil
-            announced = nil
+            close()
             return
         }
         let shape = shapeKey(of: state)
@@ -33,7 +28,10 @@ enum WindowSwitcher {
             return
         }
         // No display: nothing to show it on.
-        guard let screen = currentScreen() else { return }
+        guard let screen = currentScreen() else {
+            close()
+            return
+        }
         let panel = self.panel ?? SwitcherPanel()
         self.panel = panel
         let area = screen.visibleFrame
@@ -53,6 +51,15 @@ enum WindowSwitcher {
         announced = nil
         panel.orderFrontRegardless()
         announce(state, from: panel)
+    }
+
+    /// Hides the panel and lets go of everything it showed: no window title stays in memory.
+    private static func close() {
+        panel?.orderOut(nil)
+        panel?.contentView = nil
+        host = nil
+        layout = nil
+        announced = nil
     }
 
     /// The screen the pointer is on: where the person is looking when the fingers slide.
@@ -199,7 +206,7 @@ struct WindowSwitchView: View {
     private func cells(_ ordered: [(offset: Int, element: WindowSwitchEntry)], selected: Int, axis: SlideAxis) -> some View {
         ForEach(ordered, id: \.offset) { index, entry in
             WindowCell(entry: entry, isSelected: index == selected, axis: axis, width: Self.cell, rowWidth: Self.rowContent,
-                       rowHeight: Self.row, animated: !reduceMotion)
+                       rowHeight: Self.row, rowPadding: Self.rowCellPadding, animated: !reduceMotion)
                 .id(index)
         }
     }
@@ -212,6 +219,7 @@ private struct WindowCell: View {
     let width: CGFloat
     let rowWidth: CGFloat
     let rowHeight: CGFloat
+    let rowPadding: CGFloat
     let animated: Bool
 
     private var icon: Image {
@@ -227,7 +235,7 @@ private struct WindowCell: View {
                     label
                 }
                 .frame(width: rowWidth, height: rowHeight, alignment: .leading)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, rowPadding)
             } else {
                 VStack(spacing: 6) {
                     icon.resizable().frame(width: 48, height: 48)

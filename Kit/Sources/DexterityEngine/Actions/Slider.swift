@@ -299,7 +299,7 @@ final class Slider {
         switching = nil
         guard !current.accessibilityMissing, case .pick(let index) = current.selection.outcome(liftedAt: liftedAt),
               current.windows.indices.contains(index) else {
-            windows.forget(token: current.id)
+            forgetLater([current.id])
             return
         }
         committing = current.id
@@ -310,7 +310,7 @@ final class Slider {
 
     /// Whatever a window switch has pending is dropped: its panel closes, nothing is raised. Lock.
     private func cancelWindowSwitchLocked() {
-        for id in Set([switching?.id, committing, pendingRaise].compactMap { $0 }) { windows.forget(token: id) }
+        forgetLater(Set([switching?.id, committing, pendingRaise].compactMap { $0 }))
         switching = nil
         committing = nil
         pendingRaise = nil
@@ -399,7 +399,7 @@ final class Slider {
         defer { lock.unlock() }
         guard lastID == id, var current = switching, current.id == id, !current.selection.isReady else {
             // Nobody wants this list: what it learned about the windows goes with it.
-            windows.forget(token: id)
+            forgetLater([id])
             return
         }
         current.windows = list
@@ -414,7 +414,7 @@ final class Slider {
         // worse than none).
         if now() - liftedAt > timing.listDeadline {
             switching = nil
-            windows.forget(token: id)
+            forgetLater([id])
         } else {
             decideLocked(current, liftedAt: liftedAt)
         }
@@ -426,7 +426,7 @@ final class Slider {
         defer { lock.unlock() }
         if let current = switching, current.id == id, current.liftedAt != nil {
             switching = nil
-            windows.forget(token: id)
+            forgetLater([id])
         }
     }
 
@@ -463,15 +463,16 @@ final class Slider {
         if valid { pendingRaise = id }
         lock.unlock()
         guard valid else {
-            windows.forget(token: id)
+            forgetLater([id])
             return
         }
         // AX calls to another app run off main (ADR-0006). The queue may get to this block later, after a cancel or a
         // newer slide: it checks again, and a window that vanished is not replaced by another one.
         raiseQueue.async {
             self.lock.lock()
-            let go = self.pendingRaise == id
-            if go { self.pendingRaise = nil }
+            // The same door as `commit`'s: still the newest slide, and nothing cancelled the pick.
+            let go = self.pendingRaise == id && self.lastID == id
+            if self.pendingRaise == id { self.pendingRaise = nil }
             self.lock.unlock()
             if go { _ = self.windows.raise(entry, token: id) }
             self.windows.forget(token: id)
@@ -485,6 +486,15 @@ final class Slider {
         let done = DispatchSemaphore(value: 0)
         raiseQueue.async { done.signal() }
         return done.wait(timeout: .now() + timeout) == .success
+    }
+
+    /// Lets go of the lists of these slides on the list queue: `forget` releases Accessibility elements, which must
+    /// not happen on the input thread (this is called under the lock, from there) or on main. It cannot overtake the
+    /// `list` of its token for good: a list that finishes after it is rejected by `listBuilt`, which forgets again.
+    private func forgetLater(_ ids: Set<UInt64>) {
+        guard !ids.isEmpty else { return }
+        let windows = self.windows
+        listQueue.async { for id in ids { windows.forget(token: id) } }
     }
 
     /// Whether anything of the windows (titles are in them) is still kept: tests check it is nothing after every end.
