@@ -18,10 +18,14 @@
 	<string>%1$@: %2$@. Movido a backups/%3$@.</string>
 	<key>%1$@: %2$lld %% of the full range so far.</key>
 	<string>%1$@: por ahora el %2$lld %% del rango completo.</string>
+	<key>%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.</key>
+	<string>%1$@: cancelado (se apoyó otro dedo o se detuvo el gesto), no se cambió de ventana, en el %2$lld %% del rango completo.</string>
 	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
 	<string>%1$@: terminó al levantar los dedos, en el %2$lld %% del rango completo.</string>
 	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
 	<string>%1$@: interrumpido (se apoyó otro dedo o se detuvo el gesto), en el %2$lld %% del rango completo.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@: se levantaron los dedos, así que se cambió a la ventana seleccionada (salvo que la regla espere antes a que los dedos se detengan), en el %2$lld %% del rango completo.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: reconocido, pero la regla «%2$@» está desactivada.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -32,6 +36,8 @@
 	<string>%1$@: se ejecutó la regla «%2$@» en lugar del clic normal.</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: se ejecutó la regla «%2$@».</string>
+	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
+	<string>%1$@: la selección de la lista de ventanas sigue a los dedos, por ahora el %2$lld %% del rango completo.</string>
 	<key>%@ copy</key>
 	<string>%@ copia</string>
 	<key>%@ instead of the normal click</key>

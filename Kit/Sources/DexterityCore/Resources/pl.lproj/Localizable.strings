@@ -18,10 +18,14 @@
 	<string>%1$@: %2$@. Przeniesiono do backups/%3$@.</string>
 	<key>%1$@: %2$lld %% of the full range so far.</key>
 	<string>%1$@: dotąd %2$lld %% pełnego zakresu.</string>
+	<key>%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.</key>
+	<string>%1$@: anulowano (dotknął kolejny palec lub gest zatrzymano), żadne okno nie zostało przełączone, przy %2$lld %% pełnego zakresu.</string>
 	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
 	<string>%1$@: zakończono po uniesieniu palców, przy %2$lld %% pełnego zakresu.</string>
 	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
 	<string>%1$@: przerwano (dotknął kolejny palec lub gest zatrzymano), przy %2$lld %% pełnego zakresu.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@: uniesiono palce, więc przełączono na wybrane okno (chyba że reguła czeka najpierw, aż palce się zatrzymają), przy %2$lld %% pełnego zakresu.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: rozpoznano, ale reguła „%2$@” jest wyłączona.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -32,6 +36,8 @@
 	<string>%1$@: zadziałała reguła „%2$@” zamiast zwykłego kliknięcia.</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: zadziałała reguła „%2$@”.</string>
+	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
+	<string>%1$@: zaznaczenie na liście okien podąża za palcami, dotąd %2$lld %% pełnego zakresu.</string>
 	<key>%@ copy</key>
 	<string>%@ kopia</string>
 	<key>%@ instead of the normal click</key>

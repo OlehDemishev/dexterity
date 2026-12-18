@@ -1,9 +1,10 @@
 import Foundation
 import DexterityCore
 
-/// Follows a continuous gesture with a system level (#65, ADR-0036, ADR-0044). One slide at a time, whatever the
-/// device. The pointer is held only for a slide that asks for it (`holdsPointer`: the edge slide, the one continuous
-/// gesture made with one finger); a slide with 3-5 fingers holds nothing.
+/// Follows a continuous gesture with a system level, or through the open windows (#65, #88, ADR-0036, ADR-0044). One
+/// slide at a time, whatever the device and the target. The pointer is held only for a slide that asks for it
+/// (`holdsPointer`: the edge slide, the one continuous gesture made with one finger); a slide with 3-5 fingers holds
+/// nothing.
 ///
 /// Threads:
 /// - `begin`, `changed`, `end` come from the input thread and only take a short lock and queue work.
@@ -15,6 +16,11 @@ import DexterityCore
 ///   without a frame for `frameTimeout`, or longer than `maxDuration`, is ended. The pointer, for a slide that
 ///   holds it, is held, kept and released there, in the order the slides began and ended.
 /// - `endAll` comes from main (pause, reload, module stopped, sleep, quit) or the watchdog.
+/// - A window switch (ADR-0044) does its per-frame work on the input thread too: the steps are counted under the lock
+///   (`WindowSwitchSelection`, no allocation) and the panel's newest state is handed to main. The list of windows is
+///   made on `listQueue`, off the input thread and off main (Accessibility calls to other apps can be slow); steps
+///   counted before it is ready are kept. Only a lift can pick, and only if the slide is still the newest when main
+///   gets to it (`commit`); the raise itself runs on `raiseQueue`, off main. Every other end cancels.
 /// Every way out ends the slide and releases the pointer if it was held; releasing is idempotent. A hold lasts only
 /// as long as the watchdog's timer renews it, so a crash or a stuck queue frees the pointer by itself
 /// (`PointerHolding`).
@@ -29,16 +35,36 @@ final class Slider {
         var indicatorInterval: TimeInterval = 0.4
         /// How often the watchdog looks and renews the hold. Well under `WarpPointerHold.lasts`.
         var watchdogInterval: TimeInterval = 0.1
+        /// A list of windows that is ready later than this after the lift is too late: nothing is picked.
+        var listDeadline: TimeInterval = WindowSwitchSelection.lateAfterLift
+    }
+
+    /// What a slide follows (ADR-0044).
+    enum Target: Equatable {
+        case level(SystemLevel)
+        /// `axis`: along which the panel lies.
+        case windows(pick: WindowSwitchPick, axis: SlideAxis)
     }
 
     private struct Session {
         var id: UInt64
         var device: Int?
-        var level: SystemLevel
+        var target: Target
         var holdsPointer: Bool
         var progress: Double
         var lastFrame: TimeInterval
         var began: TimeInterval
+    }
+
+    /// The window switch of the newest slide: from its begin until it is picked, cancelled or too late. After the
+    /// lift, while the list is not ready yet, it waits here (`liftedAt` set).
+    private struct Switching {
+        var id: UInt64
+        var axis: SlideAxis
+        var selection: WindowSwitchSelection
+        var windows: [WindowSwitchEntry] = []
+        var accessibilityMissing = false
+        var liftedAt: TimeInterval?
     }
 
     private struct Following {
@@ -52,10 +78,17 @@ final class Slider {
 
     let pointerQueue = DispatchQueue(label: "app.dexterity.pointer", qos: .userInteractive)
     let levelsQueue = DispatchQueue(label: "app.dexterity.levels", qos: .userInitiated)
+    /// Lists of windows are made here, several at once if slides follow each other: an old one that is slow never
+    /// holds up a new one.
+    let listQueue = DispatchQueue(label: "app.dexterity.windowlist", qos: .userInitiated, attributes: .concurrent)
+    /// Windows are raised here, one at a time, off main.
+    let raiseQueue = DispatchQueue(label: "app.dexterity.windowraise", qos: .userInitiated)
     let timing: Timing
 
     private let pointer: PointerHolding
     private let levels: SystemLevelAccess
+    private let windows: WindowListing
+    private let isAccessibilityTrusted: () -> Bool
     private let now: () -> TimeInterval
 
     private let lock = NSLock()
@@ -73,6 +106,13 @@ final class Slider {
     private var drainQueued = false
     /// When the indicator was last asked for. Lock.
     private var lastShown: TimeInterval = 0
+    /// The window switch under way, or waiting for its list after the lift. Lock.
+    private var switching: Switching?
+    /// The slide whose lift picked a window: main raises it if it is still the newest and nothing ended it. Lock.
+    private var committing: UInt64?
+    /// What the panel shows now, and the newest state main has not been told yet. Lock.
+    private var panelState = WindowSwitchPanelState.closed
+    private var undeliveredPanel: WindowSwitchPanelState?
 
     /// Pointer queue only.
     private var holding = false
@@ -85,11 +125,17 @@ final class Slider {
     private var undelivered: LevelIndicator?
     /// The level or the reason it cannot change, on main, coalesced to the newest.
     var onIndicator: ((LevelIndicator) -> Void)?
+    /// The panel of a window switch: its newest state, on main, coalesced. `closed` after every end. Titles are in
+    /// it: they go to the panel and nowhere else (never logged or stored).
+    var onWindowSwitch: ((WindowSwitchPanelState) -> Void)?
 
-    init(pointer: PointerHolding, levels: SystemLevelAccess, timing: Timing = Timing(),
+    init(pointer: PointerHolding, levels: SystemLevelAccess, windows: WindowListing = NoWindowList(),
+         isAccessibilityTrusted: @escaping () -> Bool = { false }, timing: Timing = Timing(),
          now: @escaping () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }) {
         self.pointer = pointer
         self.levels = levels
+        self.windows = windows
+        self.isAccessibilityTrusted = isAccessibilityTrusted
         self.timing = timing
         self.now = now
     }
@@ -97,27 +143,40 @@ final class Slider {
     // MARK: - From the input thread
 
     /// Starts following `level` for a slide on `device`. False if a slide is already under way.
+    func begin(level: SystemLevel, device: Int?, holdsPointer: Bool, isPaused: () -> Bool = { false }) -> Bool {
+        begin(target: .level(level), device: device, holdsPointer: holdsPointer, isPaused: isPaused)
+    }
+
+    /// Starts following `target` for a slide on `device`. False if a slide is already under way.
     /// `holdsPointer`: the pointer stays where it is until the slide ends (the edge slide, ADR-0036); false for a
     /// slide with 3-5 fingers (ADR-0044), which never touches the pointer. The watchdog runs either way.
     /// `isPaused` is asked under the lock: pausing sets it and then calls `endAll`, so a slide either sees
     /// it here or is ended there.
-    func begin(level: SystemLevel, device: Int?, holdsPointer: Bool, isPaused: () -> Bool = { false }) -> Bool {
+    func begin(target: Target, device: Int?, holdsPointer: Bool, isPaused: () -> Bool = { false }) -> Bool {
         lock.lock()
         defer { lock.unlock() }
         guard accepting, session == nil, !isPaused() else { return false }
         lastID += 1
         let id = lastID
         let time = now()
-        session = Session(id: id, device: device, level: level, holdsPointer: holdsPointer, progress: 0,
+        session = Session(id: id, device: device, target: target, holdsPointer: holdsPointer, progress: 0,
                           lastFrame: time, began: time)
         pending = LevelStep()
         stepper = KeyStepper()
         pendingPresses = 0
         drainQueued = false
         lastShown = time
+        // A switch of an older slide that still waits for its list or its commit is over: this one is the newest.
+        cancelWindowSwitchLocked()
         // Queued under the lock, so the pointer queue sees starts and releases in the order they happened.
         pointerQueue.async { self.startWatching(id, holdsPointer: holdsPointer) }
-        levelsQueue.async { self.startFollowing(id, level) }
+        switch target {
+        case .level(let level):
+            levelsQueue.async { self.startFollowing(id, level) }
+        case .windows(let pick, let axis):
+            switching = Switching(id: id, axis: axis, selection: WindowSwitchSelection(pick: pick, began: time))
+            listQueue.async { self.buildList(id) }
+        }
         return true
     }
 
@@ -126,10 +185,18 @@ final class Slider {
         lock.lock()
         defer { lock.unlock() }
         guard var current = session, current.device == device else { return }
+        let time = now()
+        if case .windows = current.target {
+            // Steps are counted here, under the lock, with no allocation; the panel hears of a change only.
+            if switching?.selection.move(to: progress, at: time) == true { showSelectionLocked() }
+            current.progress = progress
+            current.lastFrame = time
+            session = current
+            return
+        }
         pending.add(progress - current.progress)
         pendingPresses += stepper.move(to: progress)
         current.progress = progress
-        let time = now()
         current.lastFrame = time
         session = current
         guard !drainQueued else { return }
@@ -144,21 +211,34 @@ final class Slider {
         }
     }
 
-    /// The slide on `device` is over (lift, second finger, device gone). Frames already added still apply.
-    func end(device: Int?) {
+    /// The slide on `device` is over. Frames already added still apply. A level ignores `reason`; a window switch
+    /// picks only after `.lifted`, every other end cancels.
+    func end(device: Int?, reason: GestureEndReason = .interrupted) {
         lock.lock()
         defer { lock.unlock() }
         guard session != nil, session?.device == device else { return }
-        finishLocked()
+        finishLocked(reason)
     }
 
     // MARK: - From anywhere
 
-    /// Ends the slide under way, if any.
+    /// Ends the slide under way, if any. Also a window switch that waits for its list or its commit: it is cancelled.
     func endAll() {
         lock.lock()
         defer { lock.unlock() }
         if session != nil { finishLocked() }
+        cancelWindowSwitchLocked()
+    }
+
+    /// Escape while a window switch is open (the key tap, ADR-0044): cancels it. True if there was one, so the key
+    /// is not passed on to the app in front. Nothing about the key is kept: only whether it hit a switch.
+    func cancelWindowSwitchOnEscape() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard switching != nil else { return false }
+        if session != nil { finishLocked() }
+        cancelWindowSwitchLocked()
+        return true
     }
 
     /// Quit: ends the slide under way and refuses new ones, so none can begin on the input thread after
@@ -168,6 +248,7 @@ final class Slider {
         defer { lock.unlock() }
         accepting = false
         if session != nil { finishLocked() }
+        cancelWindowSwitchLocked()
     }
 
     var isSliding: Bool {
@@ -186,9 +267,45 @@ final class Slider {
         levelsQueue.sync {}
     }
 
-    private func finishLocked() {
+    /// The slide is over: `.lifted` may pick a window (a level has nothing to pick), anything else cancels. Lock.
+    private func finishLocked(_ reason: GestureEndReason = .interrupted) {
+        let ended = session
         session = nil
         pointerQueue.async { self.releasePointer() }
+        guard let ended, case .windows = ended.target else { return }
+        guard reason == .lifted, var current = switching, current.id == ended.id else {
+            cancelWindowSwitchLocked()
+            return
+        }
+        // The panel closes at the lift, whatever comes of it.
+        setPanelLocked(.closed)
+        guard current.selection.isReady else {
+            // The list is not ready: the lift waits for it, for a second at most.
+            current.liftedAt = now()
+            switching = current
+            let id = ended.id
+            listQueue.asyncAfter(deadline: .now() + timing.listDeadline) { self.expireWaiting(id) }
+            return
+        }
+        decideLocked(current, liftedAt: now())
+    }
+
+    /// What the lift means once the list is there: pick a window (main raises it) or nothing. Lock.
+    private func decideLocked(_ current: Switching, liftedAt: TimeInterval) {
+        switching = nil
+        guard !current.accessibilityMissing, case .pick(let index) = current.selection.outcome(liftedAt: liftedAt),
+              current.windows.indices.contains(index) else { return }
+        committing = current.id
+        let id = current.id
+        let entry = current.windows[index]
+        DispatchQueue.main.async { self.commit(id, entry) }
+    }
+
+    /// Whatever a window switch has pending is dropped: its panel closes, nothing is raised. Lock.
+    private func cancelWindowSwitchLocked() {
+        switching = nil
+        committing = nil
+        setPanelLocked(.closed)
     }
 
     // MARK: - Pointer queue
@@ -253,6 +370,89 @@ final class Slider {
         lock.unlock()
         // Outside the lock: the input thread takes it on every frame.
         if keep { pointer.keep() }
+    }
+
+    // MARK: - The list of windows (ADR-0044)
+
+    /// Makes the list for slide `id`, off the input thread and off main.
+    private func buildList(_ id: UInt64) {
+        guard isNewest(id) else { return }
+        // Without the permission nothing is listed, so no Accessibility call is made at all.
+        let trusted = isAccessibilityTrusted()
+        let list = trusted ? windows.list() : []
+        listBuilt(id, list, trusted: trusted)
+    }
+
+    /// The list for slide `id` is ready. It counts only if that slide is still the newest and its switch was not
+    /// cancelled meanwhile; the steps counted so far are walked through it.
+    func listBuilt(_ id: UInt64, _ list: [WindowSwitchEntry], trusted: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard lastID == id, var current = switching, current.id == id, !current.selection.isReady else { return }
+        current.windows = list
+        current.accessibilityMissing = !trusted
+        current.selection.listReady(count: list.count)
+        guard let liftedAt = current.liftedAt else {
+            switching = current
+            showSelectionLocked()
+            return
+        }
+        // Lifted before the list was ready: picked only if it is not too late (a switch the user no longer expects is
+        // worse than none).
+        if now() - liftedAt > timing.listDeadline {
+            switching = nil
+        } else {
+            decideLocked(current, liftedAt: liftedAt)
+        }
+    }
+
+    /// The lift waited for a list that never came in time: it is over. List queue.
+    private func expireWaiting(_ id: UInt64) {
+        lock.lock()
+        defer { lock.unlock() }
+        if let current = switching, current.id == id, current.liftedAt != nil { switching = nil }
+    }
+
+    /// The panel shows the selection, or says why there is nothing to select. Lock.
+    private func showSelectionLocked() {
+        guard let current = switching, current.selection.isReady else { return }
+        setPanelLocked(current.accessibilityMissing
+            ? .needsAccessibility(axis: current.axis)
+            : .open(windows: current.windows, selected: current.selection.selected, axis: current.axis))
+    }
+
+    /// Hands main the newest state of the panel, one delivery at a time: a state that is replaced before main looks is
+    /// never shown. Lock.
+    private func setPanelLocked(_ state: WindowSwitchPanelState) {
+        guard state != panelState else { return }
+        panelState = state
+        let queued = undeliveredPanel != nil
+        undeliveredPanel = state
+        guard !queued else { return }
+        DispatchQueue.main.async {
+            self.lock.lock()
+            let newest = self.undeliveredPanel
+            self.undeliveredPanel = nil
+            self.lock.unlock()
+            if let newest { self.onWindowSwitch?(newest) }
+        }
+    }
+
+    /// Main. The lift picked `entry`: raised only if that slide is still the newest and nothing ended it since.
+    private func commit(_ id: UInt64, _ entry: WindowSwitchEntry) {
+        lock.lock()
+        let valid = committing == id && lastID == id
+        if committing == id { committing = nil }
+        lock.unlock()
+        guard valid else { return }
+        // AX calls to another app run off main (ADR-0006). A window that vanished: the raise finds none and nothing
+        // happens.
+        raiseQueue.async { _ = self.windows.raise(entry) }
+    }
+
+    /// Blocks until the windows work queued is done: tests, and Quit.
+    func waitForWindows() {
+        raiseQueue.sync {}
     }
 
     // MARK: - Levels queue

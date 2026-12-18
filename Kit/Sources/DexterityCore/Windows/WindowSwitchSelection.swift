@@ -152,7 +152,8 @@ public struct WindowSwitchSelection: Sendable {
 
     public func outcome(liftedAt time: TimeInterval) -> Outcome {
         guard let count, count > 0, selected > 0, selected < count else { return .stay }
-        if pick == .rest, time - changedAt < Self.restTime { return .cancel }
+        // A hair of slack: 0.3 s after, as the clock counts it, is 0.3 s.
+        if pick == .rest, time - changedAt < Self.restTime - 1e-9 { return .cancel }
         return .pick(selected)
     }
 }

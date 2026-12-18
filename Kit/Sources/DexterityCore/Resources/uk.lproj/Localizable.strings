@@ -18,10 +18,14 @@
 	<string>%1$@: %2$@. Переміщено в backups/%3$@.</string>
 	<key>%1$@: %2$lld %% of the full range so far.</key>
 	<string>%1$@: поки що %2$lld %% повного діапазону.</string>
+	<key>%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.</key>
+	<string>%1$@: скасовано (торкнувся ще один палець або жест зупинено), жодне вікно не перемкнуто, на %2$lld %% повного діапазону.</string>
 	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
 	<string>%1$@: завершено, коли пальці підняли, на %2$lld %% повного діапазону.</string>
 	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
 	<string>%1$@: перервано (торкнувся ще один палець або жест зупинено), на %2$lld %% повного діапазону.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@: пальці підняли, тож на вибране вікно перемкнулися (якщо правило не чекає спершу, щоб пальці зупинилися), на %2$lld %% повного діапазону.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: розпізнано, але правило «%2$@» вимкнено.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -32,6 +36,8 @@
 	<string>%1$@: замість звичайного клацання спрацювало правило «%2$@».</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: спрацювало правило «%2$@».</string>
+	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
+	<string>%1$@: вибір у списку вікон іде за пальцями, поки що %2$lld %% повного діапазону.</string>
 	<key>%@ copy</key>
 	<string>%@ копія</string>
 	<key>%@ instead of the normal click</key>

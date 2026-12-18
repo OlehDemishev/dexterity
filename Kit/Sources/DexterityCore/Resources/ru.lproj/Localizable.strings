@@ -18,10 +18,14 @@
 	<string>%1$@: %2$@. Файл перемещен в backups/%3$@.</string>
 	<key>%1$@: %2$lld %% of the full range so far.</key>
 	<string>%1$@: пока %2$lld %% полного диапазона.</string>
+	<key>%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.</key>
+	<string>%1$@: отменено (коснулся ещё один палец или жест остановлен), ни одно окно не переключено, на %2$lld %% полного диапазона.</string>
 	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
 	<string>%1$@: завершено, когда пальцы подняли, на %2$lld %% полного диапазона.</string>
 	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
 	<string>%1$@: прервано (коснулся ещё один палец или жест остановлен), на %2$lld %% полного диапазона.</string>
+	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
+	<string>%1$@: пальцы подняли, поэтому переключились на выбранное окно (если правило не ждёт сначала, чтобы пальцы остановились), на %2$lld %% полного диапазона.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: распознано, но правило «%2$@» выключено.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -32,6 +36,8 @@
 	<string>%1$@: вместо обычного нажатия сработало правило «%2$@».</string>
 	<key>%1$@: the rule “%2$@” ran.</key>
 	<string>%1$@: сработало правило «%2$@».</string>
+	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
+	<string>%1$@: выбор в списке окон следует за пальцами, пока %2$lld %% полного диапазона.</string>
 	<key>%@ copy</key>
 	<string>%@ копия</string>
 	<key>%@ instead of the normal click</key>

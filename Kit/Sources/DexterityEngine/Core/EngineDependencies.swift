@@ -42,6 +42,9 @@ struct EngineDependencies {
     var levels: SystemLevelAccess = NoSystemLevels()
     /// Holds the pointer during a slide. The default never touches it; `live` does.
     var pointer: PointerHolding = NoPointerHold()
+    /// The windows a window switch lists and raises (#88). The default has none and raises nothing, so a test never
+    /// sees or moves this Mac's real windows; `live` uses the window server and Accessibility.
+    var windows: WindowListing = NoWindowList()
     /// The slider's timeouts and clock (seconds, monotonic). Tests shorten or drive them.
     var sliderTiming = Slider.Timing()
     var monotonicNow: () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
@@ -69,6 +72,7 @@ struct EngineDependencies {
         ruleApprovals: KeychainRuleApprovalStore(),
         levels: LiveSystemLevels(),
         pointer: WarpPointerHold(),
+        windows: LiveWindowList.make(),
         ownUI: OwnUIMonitor()
     )
 }

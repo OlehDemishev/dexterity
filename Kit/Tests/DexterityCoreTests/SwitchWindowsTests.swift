@@ -349,3 +349,36 @@ extension SwitchWindowsTests {
         XCTAssertTrue(ActionKind.allCases.filter(\.isContinuous) == [.adjustLevel, .switchWindows])
     }
 }
+
+extension SwitchWindowsTests {
+    /// The visualizer says what became of a switch without naming a window (#88).
+    func testTheVisualizerWordsEndsOfAWindowSwitchWithoutNamingAWindow() {
+        let trigger = slide(5, .horizontal)
+        let going = SlideReadout(trigger: trigger, progress: 0.25, switchesWindows: true).sentence
+        let lifted = SlideReadout(trigger: trigger, progress: 0.25, ended: .lifted, switchesWindows: true).sentence
+        let cancelled = SlideReadout(trigger: trigger, progress: 0.25, ended: .interrupted, switchesWindows: true).sentence
+        XCTAssertTrue(going.contains("5-finger slide left and right"))
+        XCTAssertTrue(lifted.hasPrefix("5-finger slide left and right: lifted"))
+        XCTAssertTrue(cancelled.contains("cancelled"))
+        XCTAssertEqual(Set([going, lifted, cancelled]).count, 3)
+        // A level slide is worded as before.
+        XCTAssertEqual(SlideReadout(trigger: trigger, progress: 0.25).sentence, "5-finger slide left and right: 25 % of the full range so far.")
+        XCTAssertEqual(SlideReadout(trigger: trigger, progress: 0.25, ended: .lifted).sentence,
+                       "5-finger slide left and right: ended when the fingers lifted, at 25 % of the full range.")
+        // It is carried from the start to the end, as the readout of each frame only says the rest.
+        let diagnostics = TouchDiagnostics(settings: GestureSettings())
+        var real = TouchDiagnostics.Real()
+        real.slide = SlideReadout(trigger: trigger, progress: 0, switchesWindows: true)
+        let frame = TouchFrame(timestamp: 0, touches: [TouchPoint(id: 1, x: 0.5, y: 0.5)], device: 1)
+        _ = diagnostics.observe(frame, real: real)
+        real.slide = SlideReadout(trigger: trigger, progress: 0.4)
+        let update = diagnostics.observe(frame, real: real)
+        XCTAssertEqual(update.slide?.switchesWindows, true)
+        for language in ["de", "fr", "uk", "pl", "es", "ru"] {
+            Loc.$override.withValue(language) {
+                XCTAssertNotEqual(SlideReadout(trigger: trigger, progress: 0.25, ended: .lifted, switchesWindows: true).sentence, lifted, language)
+                XCTAssertNotEqual(SlideReadout(trigger: trigger, progress: 0.25, ended: .interrupted, switchesWindows: true).sentence, cancelled, language)
+            }
+        }
+    }
+}
