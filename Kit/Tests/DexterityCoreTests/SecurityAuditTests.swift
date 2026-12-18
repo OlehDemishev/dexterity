@@ -16,6 +16,7 @@ final class SecurityAuditTests: XCTestCase {
         case startTouchRecording, stopTouchRecording, setLaunchAtLogin, startTriggerRecording
         case cancelTriggerRecording, getProblemReport, markCrashReportShown, listUnreadableRules
         case deleteUnreadableRule, listWaitingRules, approveRules, listSystemLevels, setTouchVisualizer
+        case setGestureCheck, saveGestureCheck
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -46,6 +47,8 @@ final class SecurityAuditTests: XCTestCase {
         case .approveRules: return .approveRules
         case .listSystemLevels: return .listSystemLevels
         case .setTouchVisualizer: return .setTouchVisualizer
+        case .setGestureCheck: return .setGestureCheck
+        case .saveGestureCheck: return .saveGestureCheck
         }
     }
 
@@ -77,7 +80,11 @@ final class SecurityAuditTests: XCTestCase {
             .deleteUnreadableRule(id: UnreadableRuleID(position: 0, contentHash: String(repeating: "0", count: 64))),
             .listWaitingRules,
             .approveRules(fingerprints: [code.fingerprint.value]), .approveRules(fingerprints: []),
-            .setTouchVisualizer(active: true), .setTouchVisualizer(active: false)
+            .setTouchVisualizer(active: true), .setTouchVisualizer(active: false),
+            .startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205"),
+            .setGestureCheck(arm: [.trackpadHold(fingers: 3)], holdRules: true), .setGestureCheck(arm: [], holdRules: false),
+            .saveGestureCheck(run: "2026-12-18-143205", results: GestureCheckResults(
+                run: "2026-12-18-143205", started: Date(), saved: Date(), ending: .finished, app: nil, steps: []))
         ]
     }
 
@@ -88,7 +95,8 @@ final class SecurityAuditTests: XCTestCase {
                                                .listSystemLevels]
     /// Only the user in the Rules window approves rules (ADR-0034): denied everywhere else, never "confirm".
     /// Live finger positions go to the Touch Visualizer window only (ADR-0037).
-    private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer]
+    /// The gesture check lives in the Touch Visualizer window (ADR-0045).
+    private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck]
 
     func testEveryCommandCaseHasASample() {
         XCTAssertEqual(Set(everyCommand.map(caseName)), Set(CaseName.allCases))

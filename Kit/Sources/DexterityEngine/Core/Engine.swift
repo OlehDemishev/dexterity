@@ -37,7 +37,10 @@ public final class Engine {
     /// Internal, not private, so tests can pretend another app is in front.
     let frontApp = FrontAppTracker()
     private let index = Atomic<RuleIndex>(.empty)
+    /// No rule runs: the user's Pause, or a gesture check step that holds rules back. What the input thread reads.
     private let paused = Atomic<Bool>(false)
+    /// The user's own Pause (the menu, `setPaused`): what the status shows. Main thread.
+    private var userPaused = false
     private let triggerRecording = TriggerRecordingSlot()
     /// Follows continuous gestures and holds the pointer meanwhile (ADR-0036). Internal for tests.
     let slider: LevelSlider
@@ -59,6 +62,15 @@ public final class Engine {
     private(set) var touchVisualizerActive = false
     /// Why the last gesture only the check recognized has no rule, by session: worked out once.
     private var unarmedReason: (session: Int, reason: UnarmedReason)?
+
+    // Gesture check (#79, ADR-0045). Main thread.
+    /// A step of the check holds every rule back. Never the user's Pause: ending the check puts back exactly
+    /// what the user has chosen, whatever he chose meanwhile.
+    private var gestureCheckHoldsRules = false
+    /// What the visualizer's check arms on top of the rules for the step.
+    private var gestureCheckArm: Set<Trigger> = []
+    /// The run whose folder the touch recording under way is saved in, if any.
+    private var touchRecordingRun: String?
 
     // Approvals (ADR-0034). `gate` is the one check before any rule runs; the input thread only reads it.
     // The store (the keychain) is read on main, at start and on every reload, never on the input thread.
@@ -193,6 +205,8 @@ public final class Engine {
         slider.waitForPointer()
         touchVisualizerWanted = false
         updateTouchVisualizer()
+        // The gesture check ends with the window (#79): nothing is held back or armed after Quit.
+        endGestureCheck()
         // Brightness keys a drain may still be pressing stop at the slide's end (ADR-0038): wait for that.
         slider.waitForLevels()
         modules.filter(\.isRunning).forEach { $0.stop() }
@@ -362,21 +376,19 @@ public final class Engine {
             return .ok
 
         case .setPaused(let value):
-            paused.set(value)
-            if value {
-                slider.endAll()
-                // A tap waiting for a second one dies with the pause (#55).
-                trackpad?.dropWaitingTaps()
-            }
-            refreshStatus()
+            userPaused = value
+            applyPause(paused: value)
             return .ok
 
         case .reloadConfig:
             reload()
             return .ok
 
-        case .startTouchRecording(let label):
+        case .startTouchRecording(let label, let checkRun):
             guard let trackpad else { return .failed(message: "No touch module") }
+            // A run's folder has a name `GestureCheckRunName` makes, or there is none (#79).
+            if let checkRun, !GestureCheckRunName.isValid(checkRun) { return .failed(message: "Not a gesture check run") }
+            touchRecordingRun = checkRun
             trackpad.startRecording(label: label)
             status.recordingTouches = true
             publish()
@@ -385,10 +397,17 @@ public final class Engine {
         case .stopTouchRecording:
             status.recordingTouches = false
             publish()
+            let run = touchRecordingRun
+            touchRecordingRun = nil
             guard let recording = trackpad?.stopRecording() else {
                 return .failed(message: "Nothing was recorded")
             }
             do {
+                if let run {
+                    // A step of the gesture check nobody touched in leaves no empty file (#79).
+                    guard !recording.frames.isEmpty else { return .ok }
+                    return .recordingSaved(path: try store.saveGestureCheckRecording(recording, run: run).path)
+                }
                 let url = try store.saveRecording(recording)
                 return .recordingSaved(path: url.path)
             } catch {
@@ -416,8 +435,65 @@ public final class Engine {
             guard trackpad != nil else { return .failed(message: "No touch module") }
             touchVisualizerWanted = active
             updateTouchVisualizer()
+            // The gesture check lives in the window: closed, it ends, whatever the window did or did not say (#79).
+            if !active { endGestureCheck() }
             return .ok
+
+        case .setGestureCheck(let arm, let holdRules):
+            guard trackpad != nil else { return .failed(message: "No touch module") }
+            if arm.isEmpty && !holdRules {
+                endGestureCheck()
+                return .ok
+            }
+            guard touchVisualizerWanted else { return .failed(message: "The Touch Visualizer is not open") }
+            setGestureCheck(arm: Set(arm.filter { GestureKind($0) != nil }), holdRules: holdRules)
+            return .ok
+
+        case .saveGestureCheck(let run, var results):
+            results.run = run
+            results.environment = GestureCheckEnvironment.make(
+                devices: trackpad?.devices ?? [], settings: settings.gestures,
+                preferences: dependencies.systemPreferences.trackpadPreferences())
+            do {
+                return .gestureCheckSaved(folder: try store.saveGestureCheck(results, run: run).path)
+            } catch {
+                return .failed(message: error.localizedDescription)
+            }
         }
+    }
+
+    // MARK: - Pause and the gesture check (#79, ADR-0045)
+
+    /// Main thread. Rules run unless the user paused or a step of the gesture check holds them back. `paused`:
+    /// this call pauses (the user's Pause, or the check beginning to hold rules): a slide under way ends and a tap
+    /// waiting for a second one is dropped (#55), as Pause always did. The flag first: from then on no tap begins
+    /// to wait, and the drop, queued after it, takes the one that may just have begun.
+    private func applyPause(paused pausing: Bool) {
+        paused.set(userPaused || gestureCheckHoldsRules)
+        if pausing {
+            slider.endAll()
+            trackpad?.dropWaitingTaps()
+        }
+        refreshStatus()
+    }
+
+    /// Main thread. A step of the gesture check: what the visualizer's check arms on top of the rules, and
+    /// whether rules are held back. Only the visualizer's check sees `arm` (`TouchSourceModule.setCheckTriggers`).
+    private func setGestureCheck(arm: Set<Trigger>, holdRules: Bool) {
+        if arm != gestureCheckArm {
+            gestureCheckArm = arm
+            trackpad?.setCheckTriggers(arm)
+        }
+        guard holdRules != gestureCheckHoldsRules else { return }
+        let pausing = holdRules && !userPaused
+        gestureCheckHoldsRules = holdRules
+        applyPause(paused: pausing)
+    }
+
+    /// Main thread. The gesture check is over (ended, the window closed, Quit): nothing armed for it, and rules
+    /// run again unless the user paused.
+    private func endGestureCheck() {
+        setGestureCheck(arm: [], holdRules: false)
     }
 
     // MARK: - Crash reports (#10, ADR-0015)
@@ -1152,7 +1228,8 @@ public final class Engine {
     }
 
     private func updateStatusFields() {
-        status.paused = paused.value
+        // The user's Pause: a step of the gesture check holds rules back without it (#79).
+        status.paused = userPaused
         status.accessibilityGranted = dependencies.isAccessibilityTrusted()
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         // Trackpad settings, read on main, here only (start, reload, every refresh), never per event.

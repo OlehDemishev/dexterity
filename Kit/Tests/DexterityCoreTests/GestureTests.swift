@@ -345,6 +345,37 @@ final class CommandPolicyTests: XCTestCase {
         }
     }
 
+    /// ADR-0045: the gesture check holds rules back and writes beside the touch recordings, from the Touch
+    /// Visualizer window only. Denied on every other transport, even a confirmed one.
+    func testOnlyTheTouchVisualizerWindowMayRunTheGestureCheck() {
+        let results = GestureCheckResults(run: "2026-12-18-143205", started: Date(), saved: Date(), ending: .finished, app: nil, steps: [])
+        for command in [Command.setGestureCheck(arm: [.trackpadHold(fingers: 3)], holdRules: true),
+                        .setGestureCheck(arm: [], holdRules: false),
+                        .saveGestureCheck(run: "2026-12-18-143205", results: results)] {
+            XCTAssertEqual(command.risk, .modify)
+            XCTAssertTrue(command.isGestureCheck)
+            XCTAssertTrue(command.isUIOnly)
+            XCTAssertFalse(command.isApproval)
+            XCTAssertFalse(command.isTouchVisualizer)
+            XCTAssertEqual(Transport.ui.decision(for: command), .allow)
+            for transport in [Transport.cli, .url, .http, .mcp] {
+                XCTAssertEqual(transport.decision(for: command), .deny, "\(transport)")
+            }
+        }
+        XCTAssertEqual(Command.setGestureCheck(arm: [], holdRules: false).summary, "End the gesture check")
+    }
+
+    /// A touch recording into a run of the gesture check is still an ordinary recording (ADR-0007): the same risk
+    /// and transports; a sender that does not know `checkRun` still decodes.
+    func testATouchRecordingMayNameAGestureCheckRun() throws {
+        XCTAssertEqual(Command.startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205").risk, .modify)
+        XCTAssertEqual(Transport.cli.decision(for: .startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205")), .allow)
+        let old = try JSONDecoder().decode(Command.self, from: Data(#"{"startTouchRecording":{"label":"tap"}}"#.utf8))
+        XCTAssertEqual(old, .startTouchRecording(label: "tap", checkRun: nil))
+        let none = try JSONDecoder().decode(Command.self, from: Data(#"{"startTouchRecording":{}}"#.utf8))
+        XCTAssertEqual(none, .startTouchRecording(label: nil))
+    }
+
     func testWhichTransportsMayRunASavedRule() {
         let plain = Rule(name: "p", trigger: .trackpadTap(fingers: 4), actions: [.hideFrontApp])
         let code = Rule(name: "c", trigger: .trackpadTap(fingers: 5), actions: [.runShell(command: "echo hi")])
