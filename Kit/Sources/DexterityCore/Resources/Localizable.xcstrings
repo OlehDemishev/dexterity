@@ -698,47 +698,6 @@
         }
       }
     },
-    "%@: recognized, but another slide was still under way." : {
-      "comment" : "Touch Visualizer: an edge slide was recognized, but no slide could begin.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: erkannt, aber ein anderes Streichen am Rand lief noch."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ : reconnu, mais un autre glissement était encore en cours."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: розпізнано, але ще тривало інше ковзання."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: rozpoznano, ale inne przesunięcie wciąż trwało."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: reconocido, pero otro deslizamiento seguía en curso."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: распознано, но ещё продолжалось другое скольжение."
-          }
-        }
-      }
-    },
     "%@: recognized, but its rules work only in other apps than the one in front." : {
       "comment" : "Touch Visualizer: the gesture's rules are limited to other apps.",
       "localizations" : {
@@ -13961,46 +13920,6 @@
         }
       }
     },
-    "A slide along an edge needs exactly one action: Adjust level." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streichen am Rand braucht genau eine Aktion: Stufe ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deslizar por un borde necesita exactamente una acción: Ajustar un nivel."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un glissement le long d’un bord demande exactement une action : Régler un niveau."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przesunięcie wzdłuż krawędzi wymaga dokładnie jednej czynności: Zmień poziom."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скольжению вдоль края нужно ровно одно действие: «Изменить уровень»."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ковзанню вздовж краю потрібна рівно одна дія: «Змінити рівень»."
-          }
-        }
-      }
-    },
     "Accessibility Settings…" : {
       "comment" : "Button next to a warning: opens System Settings → Accessibility. Use the macOS name of the pane.",
       "localizations" : {
@@ -14241,46 +14160,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Змінити рівень"
-          }
-        }
-      }
-    },
-    "Adjust level works only with a slide along an edge." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Stufe ändern“ funktioniert nur mit Streichen am Rand."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Ajustar un nivel» solo funciona al deslizar por un borde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« Régler un niveau » ne fonctionne qu’avec un glissement le long d’un bord."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Zmień poziom” działa tylko z przesunięciem wzdłuż krawędzi."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Изменить уровень» работает только со скольжением вдоль края."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Змінити рівень» працює лише з ковзанням уздовж краю."
           }
         }
       }
@@ -28112,6 +27991,912 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "…"
+          }
+        }
+      }
+    },
+    "%lld-finger slide up and down" : {
+      "comment" : "Trigger: this many fingers slide up and down on the trackpad and something (the volume, the brightness) follows them while they move. A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger slide up and down"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger slide up and down"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schieben mit %lld Finger nach oben und unten"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schieben mit %lld Fingern nach oben und unten"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Glisser vers le haut ou le bas avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Glisser vers le haut ou le bas avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Glisser vers le haut ou le bas avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцем вгору й вниз"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцями вгору й вниз"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцями вгору й вниз"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцями вгору й вниз"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcem w górę i w dół"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcami w górę i w dół"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcami w górę i w dół"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcami w górę i w dół"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover con %lld dedo arriba y abajo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover con %lld dedos arriba y abajo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover con %lld dedos arriba y abajo"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцем вверх и вниз"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцами вверх и вниз"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцами вверх и вниз"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцами вверх и вниз"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger slide left and right" : {
+      "comment" : "Trigger: this many fingers slide left and right on the trackpad and something (the volume, the brightness) follows them while they move. A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger slide left and right"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger slide left and right"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schieben mit %lld Finger nach links und rechts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schieben mit %lld Fingern nach links und rechts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Glisser vers la gauche ou la droite avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Glisser vers la gauche ou la droite avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Glisser vers la gauche ou la droite avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцем уліво й управо"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцями уліво й управо"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцями уліво й управо"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцями уліво й управо"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcem w lewo i w prawo"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcami w lewo i w prawo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcami w lewo i w prawo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcami w lewo i w prawo"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover con %lld dedo a izquierda y derecha"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover con %lld dedos a izquierda y derecha"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover con %lld dedos a izquierda y derecha"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцем влево и вправо"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцами влево и вправо"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцами влево и вправо"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцами влево и вправо"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld-finger slide" : {
+      "comment" : "Touch Visualizer: this many fingers sliding on the trackpad with a level (volume, brightness) following them, either way. A noun phrase, like “4-finger tap”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger slide"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-finger slide"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schieben mit %lld Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schieben mit %lld Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Glisser avec %lld doigt"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Glisser avec %lld doigts"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Glisser avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцями"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцями"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ковзання %lld пальцями"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcem"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcami"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcami"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suwanie %lld palcami"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover con %lld dedo"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover con %lld dedos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцем"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцами"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скольжение %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "slide slider follow brightness volume sound display" : {
+      "comment" : "Search words for slides with 3-5 fingers (the level of the volume or the brightness follows the fingers), separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "schieben gleiten Regler folgen Helligkeit Lautstärke Ton Display"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "glisser curseur suivre luminosité volume son écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ковзання повзунок слідувати яскравість гучність звук дисплей"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "suwanie suwak podążać jasność głośność dźwięk wyświetlacz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mover deslizar control seguir brillo volumen sonido pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "скольжение ползунок следовать яркость громкость звук дисплей"
+          }
+        }
+      }
+    },
+    "A gesture that follows the fingers needs exactly one action: Adjust level." : {
+      "comment" : "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume or the brightness changes while the fingers move (a slide along an edge, a slide with 3-5 fingers). “Adjust level” is the name of the action: use the same words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Geste, die den Fingern folgt, braucht genau eine Aktion: Stufe ändern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un geste qui suit les doigts demande exactement une action : Régler un niveau."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жест, що слідує за пальцями, потребує рівно однієї дії: «Змінити рівень»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gest podążający za palcami wymaga dokładnie jednej czynności: Zmień poziom."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un gesto que sigue a los dedos necesita exactamente una acción: Ajustar un nivel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жесту, который следует за пальцами, нужно ровно одно действие: «Изменить уровень»."
+          }
+        }
+      }
+    },
+    "Adjust level works only with a gesture that follows the fingers." : {
+      "comment" : "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume or the brightness changes while the fingers move (a slide along an edge, a slide with 3-5 fingers). “Adjust level” is the name of the action: use the same words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Stufe ändern“ funktioniert nur mit einer Geste, die den Fingern folgt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Régler un niveau » ne fonctionne qu’avec un geste qui suit les doigts."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Змінити рівень» працює лише з жестом, що слідує за пальцями."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Zmień poziom” działa tylko z gestem podążającym za palcami."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Ajustar un nivel» solo funciona con un gesto que sigue a los dedos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Изменить уровень» работает только с жестом, который следует за пальцами."
+          }
+        }
+      }
+    },
+    "%@: recognized, but another gesture that follows the fingers was under way." : {
+      "comment" : "Touch Visualizer: a gesture that follows the fingers (a slide along an edge, a slide with 3-5 fingers) was recognized, but another such gesture was still under way, so it did not begin.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: erkannt, aber eine andere Geste, die den Fingern folgt, lief noch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : reconnu, mais un autre geste qui suit les doigts était encore en cours."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: розпізнано, але ще тривав інший жест, що слідує за пальцями."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: rozpoznano, ale trwał jeszcze inny gest podążający za palcami."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: reconocido, pero otro gesto que sigue a los dedos seguía en curso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: распознано, но ещё шёл другой жест, следующий за пальцами."
+          }
+        }
+      }
+    },
+    "Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers." : {
+      "comment" : "Warning in the rule editor for a slide with 3-5 fingers (a level follows the fingers). %@ is the name of another rule, for a swipe of the same fingers along the same axis. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo diese Regel gilt, wird die Streichen-Regel „%@“ nie ausgeführt: Das Schieben belegt dieselben Finger."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où cette règle s’applique, la règle de balayage « %@ » ne s’exécute jamais : le glissement prend les mêmes doigts."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє це правило, правило проведення «%@» ніколи не спрацьовує: ковзання займає ті самі пальці."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa ta reguła, reguła przesunięcia „%@” nigdy się nie uruchamia: suwanie zajmuje te same palce."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde esta regla funciona, la regla de deslizar «%@» nunca se ejecuta: el movimiento ocupa los mismos dedos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где работает это правило, правило смахивания «%@» никогда не выполняется: скольжение занимает те же пальцы."
+          }
+        }
+      }
+    },
+    "Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers." : {
+      "comment" : "Warning in the rule editor for a swipe with 3-5 fingers. %@ is the name of another rule, a slide of the same fingers along the same axis, which follows the fingers instead. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo die Schieben-Regel „%@“ gilt, wird dieses Streichen nie ausgeführt: Das Schieben belegt dieselben Finger."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où la règle de glissement « %@ » s’applique, ce balayage ne s’exécute jamais : le glissement prend les mêmes doigts."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє правило ковзання «%@», це проведення ніколи не спрацьовує: ковзання займає ті самі пальці."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa reguła suwania „%@”, to przesunięcie nigdy się nie uruchamia: suwanie zajmuje te same palce."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde la regla de movimiento «%@» funciona, este deslizamiento nunca se ejecuta: el movimiento ocupa los mismos dedos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где работает правило скольжения «%@», это смахивание никогда не выполняется: скольжение занимает те же пальцы."
+          }
+        }
+      }
+    },
+    "%1$@: %2$lld %% of the full range so far." : {
+      "comment" : "Touch Visualizer: a slide with 3-5 fingers is under way. %1$@ is its name, e.g. “3-finger slide up and down”; %2$lld is how far the fingers have moved, in percent of the distance that changes a level from 0 to 100 %. Negative means the other way. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: bisher %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : %2$lld %% de la plage complète pour l’instant."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: поки що %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: dotąd %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: por ahora el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: пока %2$lld %% полного диапазона."
+          }
+        }
+      }
+    },
+    "%1$@: ended when the fingers lifted, at %2$lld %% of the full range." : {
+      "comment" : "Touch Visualizer: a slide with 3-5 fingers ended in the normal way, when a finger lifted. %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the distance that changes a level from 0 to 100 %. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: beendet, als die Finger abgehoben wurden, bei %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : terminé au relèvement des doigts, à %2$lld %% de la plage complète."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: завершено, коли пальці підняли, на %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: zakończono po uniesieniu palców, przy %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: terminó al levantar los dedos, en el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: завершено, когда пальцы подняли, на %2$lld %% полного диапазона."
+          }
+        }
+      }
+    },
+    "%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range." : {
+      "comment" : "Touch Visualizer: a slide with 3-5 fingers was stopped before the fingers lifted: another finger landed, or Dexterity ended it (pause, the rules changed, sleep). %1$@ is its name; %2$lld is how far the fingers had moved, in percent of the distance that changes a level from 0 to 100 %. Write the percent sign as %% as in the English text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: unterbrochen (ein Finger wurde aufgesetzt oder die Geste wurde gestoppt), bei %2$lld %% des vollen Bereichs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : interrompu (un doigt s’est posé ou le geste a été arrêté), à %2$lld %% de la plage complète."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: перервано (торкнувся ще один палець або жест зупинено), на %2$lld %% повного діапазону."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: przerwano (dotknął kolejny palec lub gest zatrzymano), przy %2$lld %% pełnego zakresu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: interrumpido (se apoyó otro dedo o se detuvo el gesto), en el %2$lld %% del rango completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: прервано (коснулся ещё один палец или жест остановлен), на %2$lld %% полного диапазона."
           }
         }
       }

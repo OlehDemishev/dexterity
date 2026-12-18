@@ -16,6 +16,12 @@
 	<string>%1$@: %2$@. Nie udało się go przenieść do backups/, więc pozostaje bez zmian i nie zostanie nadpisany.</string>
 	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
 	<string>%1$@: %2$@. Przeniesiono do backups/%3$@.</string>
+	<key>%1$@: %2$lld %% of the full range so far.</key>
+	<string>%1$@: dotąd %2$lld %% pełnego zakresu.</string>
+	<key>%1$@: ended when the fingers lifted, at %2$lld %% of the full range.</key>
+	<string>%1$@: zakończono po uniesieniu palców, przy %2$lld %% pełnego zakresu.</string>
+	<key>%1$@: interrupted (a finger landed or the gesture was stopped), at %2$lld %% of the full range.</key>
+	<string>%1$@: przerwano (dotknął kolejny palec lub gest zatrzymano), przy %2$lld %% pełnego zakresu.</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: rozpoznano, ale reguła „%2$@” jest wyłączona.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -36,8 +42,8 @@
 	<string>%@: rozpoznano, ale Dexterity jest wstrzymany, więc żadna reguła nie zadziałała.</string>
 	<key>%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).</key>
 	<string>%@: rozpoznano, ale Dexterity nie działa w aplikacji na pierwszym planie (jest na liście wykluczonych aplikacji).</string>
-	<key>%@: recognized, but another slide was still under way.</key>
-	<string>%@: rozpoznano, ale inne przesunięcie wciąż trwało.</string>
+	<key>%@: recognized, but another gesture that follows the fingers was under way.</key>
+	<string>%@: rozpoznano, ale trwał jeszcze inny gest podążający za palcami.</string>
 	<key>%@: recognized, but its rules work only in other apps than the one in front.</key>
 	<string>%@: rozpoznano, ale reguły dla tego gestu działają tylko w innych aplikacjach niż ta na pierwszym planie.</string>
 	<key>%@: recognized, but no rule uses it.</key>
@@ -58,6 +64,8 @@
 	<string>Palec przesunął się o ponad %@ gładzika, za daleko jak na stuknięcie jednym lub dwoma palcami.</string>
 	<key>A finger only came near the trackpad and never pressed on it.</key>
 	<string>Palec tylko zbliżył się do gładzika i nigdy go nie dotknął.</string>
+	<key>A gesture that follows the fingers needs exactly one action: Adjust level.</key>
+	<string>Gest podążający za palcami wymaga dokładnie jednej czynności: Zmień poziom.</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Nieruchomy palec uniósł się przed palcem, który stukał.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -66,8 +74,6 @@
 	<string>Nieruchomy palec przesunął się o więcej niż %@ gładzika; spoczywające palce nie mogą się ruszać.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Dotknął drugi palec, więc nie było to przesunięcie wzdłuż krawędzi.</string>
-	<key>A slide along an edge needs exactly one action: Adjust level.</key>
-	<string>Przesunięcie wzdłuż krawędzi wymaga dokładnie jednej czynności: Zmień poziom.</string>
 	<key>Accessibility Settings…</key>
 	<string>Ustawienia dostępności…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -80,8 +86,8 @@
 	<string>Zmień jasność</string>
 	<key>Adjust level</key>
 	<string>Zmień poziom</string>
-	<key>Adjust level works only with a slide along an edge.</key>
-	<string>„Zmień poziom” działa tylko z przesunięciem wzdłuż krawędzi.</string>
+	<key>Adjust level works only with a gesture that follows the fingers.</key>
+	<string>„Zmień poziom” działa tylko z gestem podążającym za palcami.</string>
 	<key>Adjust volume</key>
 	<string>Zmień głośność</string>
 	<key>Any app</key>
@@ -502,6 +508,10 @@
 	<string>Czekaj od %1$@ do %2$@ s</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ w %2$@: %3$@</string>
+	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
+	<string>Tam, gdzie działa reguła suwania „%@”, to przesunięcie nigdy się nie uruchamia: suwanie zajmuje te same palce.</string>
+	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
+	<string>Tam, gdzie działa ta reguła, reguła przesunięcia „%@” nigdy się nie uruchamia: suwanie zajmuje te same palce.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
 	<string>Dopóki „%@” jest włączone w macOS, Dexterity nie wstrzymuje zwykłego kliknięcia: kliknięcie następuje, a ta reguła zadziała po puszczeniu.</string>
 	<key>Whole trackpad</key>
@@ -622,6 +632,8 @@
 	<string>skrypt osascript</string>
 	<key>shortcut send keyboard combo</key>
 	<string>skrót wyślij klawiatura kombinacja</string>
+	<key>slide slider follow brightness volume sound display</key>
+	<string>suwanie suwak podążać jasność głośność dźwięk wyświetlacz</string>
 	<key>snap half maximize center left right resize</key>
 	<string>przyciągnij połowa maksymalizuj wyśrodkuj lewo prawo rozmiar</string>
 	<key>terminal bash zsh script</key>
