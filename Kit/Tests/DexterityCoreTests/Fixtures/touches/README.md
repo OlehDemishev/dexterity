@@ -80,6 +80,11 @@ Use `--expected null` for noise, `--first N` to continue numbering, `--window ST
 seconds out of one long session. Check every session by eye with `list` before labelling it; a
 recording holds finger positions and relative times only (ADR-0015).
 
+The gesture check in the Touch Visualizer (#79, ADR-0045) asks for the gestures below one step at a time and
+saves one recording per step in `recordings/checks/<run>/<step id>.dexterity-touches.jsonl`, the step id being
+the start of the fixture names here; its `results.txt` says which touch of the step was recognized as what.
+Split such a file as above, with the expected trigger for an `expect` step and `null` for an `expectNone` one.
+
 ## Recordings still needed (#55)
 
 The thresholds of 1–2 finger taps, double taps and the corner and edge zones are guesses (ADR-0039) until
