@@ -1,0 +1,14 @@
+{"devices":[{"forceTouch":true,"height":110.4,"id":1,"kind":"magicTrackpad","width":156}],"expected":{"trackpadTap":{"fingers":2}},"format":"dexterity-touches","note":"Magic Trackpad, real fingers: 2-finger tap, tap to click off","version":1}
+{"device":1,"pressed":false,"timestamp":0,"touches":[{"id":8,"phase":"making","size":0.6367,"x":0.5241,"y":0.6598}]}
+{"device":1,"pressed":false,"timestamp":0.015,"touches":[{"id":6,"phase":"starting","size":0.4766,"x":0.3915,"y":0.4938},{"id":8,"phase":"touching","size":0.8789,"x":0.5235,"y":0.661}]}
+{"device":1,"pressed":false,"timestamp":0.03,"touches":[{"id":6,"phase":"making","size":0.6797,"x":0.3913,"y":0.495},{"id":8,"phase":"touching","size":0.918,"x":0.5235,"y":0.6608}]}
+{"device":1,"pressed":false,"timestamp":0.045,"touches":[{"id":6,"phase":"touching","size":0.6797,"x":0.3912,"y":0.4946},{"id":8,"phase":"touching","size":0.918,"x":0.5232,"y":0.6606}]}
+{"device":1,"pressed":false,"timestamp":0.06,"touches":[{"id":6,"phase":"touching","size":0.7188,"x":0.3908,"y":0.4946},{"id":8,"phase":"touching","size":0.918,"x":0.5233,"y":0.6606}]}
+{"device":1,"pressed":false,"timestamp":0.075,"touches":[{"id":6,"phase":"touching","size":0.7578,"x":0.3915,"y":0.4948},{"id":8,"phase":"touching","size":0.918,"x":0.5235,"y":0.6606}]}
+{"device":1,"pressed":false,"timestamp":0.09,"touches":[{"id":6,"phase":"touching","size":0.7578,"x":0.3919,"y":0.4946},{"id":8,"phase":"touching","size":0.918,"x":0.5233,"y":0.661}]}
+{"device":1,"pressed":false,"timestamp":0.105,"touches":[{"id":6,"phase":"touching","size":0.7969,"x":0.3917,"y":0.4942},{"id":8,"phase":"touching","size":0.918,"x":0.5235,"y":0.6612}]}
+{"device":1,"pressed":false,"timestamp":0.12,"touches":[{"id":6,"phase":"touching","size":0.7578,"x":0.3917,"y":0.4944},{"id":8,"phase":"touching","size":0.8789,"x":0.5236,"y":0.6618}]}
+{"device":1,"pressed":false,"timestamp":0.135,"touches":[{"id":6,"phase":"touching","size":0.6797,"x":0.3917,"y":0.4948},{"id":8,"phase":"touching","size":0.5977,"x":0.5241,"y":0.6626}]}
+{"device":1,"pressed":false,"timestamp":0.15,"touches":[{"id":6,"phase":"breaking","size":0.2383,"x":0.3916,"y":0.4952},{"id":8,"phase":"breaking","size":0.1992,"x":0.5252,"y":0.6655}]}
+{"device":1,"pressed":false,"timestamp":0.165,"touches":[{"id":6,"phase":"leaving","size":0,"x":0.3916,"y":0.4952},{"id":8,"phase":"leaving","size":0,"x":0.5252,"y":0.6655}]}
+{"device":1,"timestamp":0.18,"touches":[]}

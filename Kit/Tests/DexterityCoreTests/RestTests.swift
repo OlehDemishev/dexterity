@@ -490,7 +490,7 @@ final class RestTests: XCTestCase {
                            ownHold.filter { $0 != .trackpadHold(fingers: 5) },
                            "\(name), the new ones but the 5-finger hold")
             for device in [Self.magicTrackpad, Self.builtIn]
-            where !TouchRecordingTests.keepsItsAngleOnItsOwnDeviceOnly.contains(name) {
+            where !TouchRecordingTests.onlyOnItsOwnDevice.contains(name) {
                 var tagged = recording
                 tagged.header.devices = [device]
                 tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }
@@ -518,6 +518,8 @@ final class RestTests: XCTestCase {
         loose.hold.duration = 10_000
         var longestDeliberate = 0.0
         for (name, recording) in try fixtures() where !name.hasPrefix("noise-rest") {
+            // The real holds (#82) rest on purpose: this is about everything that must not be one.
+            if case .trackpadHold? = recording.header.expected { continue }
             for n in 2...5 {
                 var frames = recording.frames
                 guard frames.contains(where: { $0.touches.count == n }) else { continue }

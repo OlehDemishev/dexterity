@@ -291,13 +291,17 @@ final class DiagonalSwipeTests: XCTestCase {
         let edges = Set(TrackpadEdge.allCases.map { Trigger.trackpadEdgeSlide(edge: $0) })
         for (name, recording) in try fixtures() {
             let expected = recording.header.expected.map { [$0] } ?? []
+            // A real rotation moves its centre: with no rotation armed, 3 or 5 fingers turning are a swipe as well.
+            let isRotation = expected.contains { if case .trackpadRotate = $0 { return true }; return false }
             let onlyAdded = expected.filter { added.contains($0) }
             let precision: TapZone.Precision = recording.header.expected?.tapZone?.precision ?? .none
             let broad = TouchRecordingTests.broadTriggers(zonePrecision: precision, own: recording.header.expected).union(edges)
             XCTAssertEqual(recording.replay(activeTriggers: broad.union(added), settings: settings), expected, "\(name), everything armed")
-            XCTAssertEqual(recording.replay(activeTriggers: added, settings: settings), onlyAdded, "\(name), only diagonals and edge swipes")
+            if !isRotation {
+                XCTAssertEqual(recording.replay(activeTriggers: added, settings: settings), onlyAdded, "\(name), only diagonals and edge swipes")
+            }
             for device in [Self.magicTrackpad, Self.builtIn]
-            where !TouchRecordingTests.keepsItsAngleOnItsOwnDeviceOnly.contains(name) {
+            where !TouchRecordingTests.onlyOnItsOwnDevice.contains(name) {
                 var tagged = recording
                 tagged.header.devices = [device]
                 tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }

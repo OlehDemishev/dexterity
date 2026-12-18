@@ -622,11 +622,14 @@ final class TouchRecordingTests: XCTestCase {
         return triggers
     }
 
-    /// Fixtures whose swipe is so near a sector border (ADR-0041) that the same normalized frames, read as another
-    /// device's size, are another angle in millimetres and fall in the dead band (swipe3-down-right-03: 21° on the
-    /// Magic Trackpad, 18.8° as the built-in one). The tests that re-tag every recording as each device size skip
-    /// them: a real touch on a trackpad of another shape would not have the same frames.
-    static let keepsItsAngleOnItsOwnDeviceOnly: Set<String> = ["swipe3-down-right-03.dexterity-touches.jsonl"]
+    /// Fixtures that are near a threshold measured in millimetres, so the same normalized frames, read as another
+    /// device's size, are another gesture: swipe3-down-right-03 is 21° off straight on the Magic Trackpad and 18.8°,
+    /// in the dead band, as the built-in one (ADR-0041); rest2-point-02 turns a little on the Magic Trackpad and
+    /// 25° with a 30 % change of spread as the built-in one (ADR-0042). The tests that re-tag every recording as
+    /// each device size skip them: a real touch on a trackpad of another shape would not have the same frames.
+    static let onlyOnItsOwnDevice: Set<String> = [
+        "swipe3-down-right-03.dexterity-touches.jsonl", "rest2-point-02.dexterity-touches.jsonl"
+    ]
 
     /// The family of `expected` when its kind needs a rule of its own to be recognized at all (see `broadTriggers`).
     static func ownFamily(of expected: Trigger?, zonePrecision precision: TapZone.Precision) -> Set<Trigger> {
@@ -688,7 +691,7 @@ final class TouchRecordingTests: XCTestCase {
             // With a device's size (millimetres) instead of the normalized fallbacks.
             for device in [TouchDevice(id: 1, kind: .magicTrackpad, width: 160, height: 115),
                            TouchDevice(id: 1, kind: .builtInTrackpad, width: 120, height: 75)]
-            where !Self.keepsItsAngleOnItsOwnDeviceOnly.contains(fixture.name) {
+            where !Self.onlyOnItsOwnDevice.contains(fixture.name) {
                 var tagged = fixture.recording
                 tagged.header.devices = [device]
                 tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }
@@ -715,7 +718,7 @@ final class TouchRecordingTests: XCTestCase {
                            "\(fixture.name), everything armed")
             for device in [TouchDevice(id: 1, kind: .magicTrackpad, width: 160, height: 115),
                            TouchDevice(id: 1, kind: .builtInTrackpad, width: 120, height: 75)]
-            where !Self.keepsItsAngleOnItsOwnDeviceOnly.contains(fixture.name) {
+            where !Self.onlyOnItsOwnDevice.contains(fixture.name) {
                 var tagged = fixture.recording
                 tagged.header.devices = [device]
                 tagged.frames = tagged.frames.map { var f = $0; f.device = 1; return f }
@@ -804,13 +807,17 @@ final class TouchRecordingTests: XCTestCase {
             let arbiter = GestureArbiter(settings: settings)
             arbiter.configure(activeTriggers: Self.broadTriggers(zonePrecision: Self.zonePrecision(of: expected), own: expected),
                               settings: settings)
+            // A 1-2 finger tap needs each finger's phase and the button state (ADR-0039): as live input has them.
+            var smallTap = false
+            if case .trackpadTap(let n, _)? = expected, n <= 2 { smallTap = true }
             var clock = 0.0
             for fixture in group {
                 var fired: [Trigger] = []
                 var last = clock
                 for frame in fixture.recording.frames {
                     last = clock + frame.timestamp
-                    fired += arbiter.process(TouchFrame(timestamp: last, touches: frame.touches))
+                    let touches = smallTap ? frame.touches.map { var t = $0; t.phase = t.phase ?? .touching; return t } : frame.touches
+                    fired += arbiter.process(TouchFrame(timestamp: last, touches: touches, pressed: smallTap && !touches.isEmpty ? false : nil))
                 }
                 if fixture.recording.frames.last?.touches.isEmpty == false {
                     last += 0.01
