@@ -1,6 +1,6 @@
 # 0047. Sensitivity per gesture kind, palm rejection, haptic feedback
 
-Status: Proposed, 2026-12-19 (#62)
+Status: Accepted, 2026-12-19 (#62; approved by Oleh)
 
 ## Context
 

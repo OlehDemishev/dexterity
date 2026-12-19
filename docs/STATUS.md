@@ -6,7 +6,7 @@
 
 **Now:**
 - #94, #96: drawn shapes and shapes of one's own (ADR-0046, accepted): merged, not tried by hand
-- #62: fine settings, ADR-0047 (branch `feat/fine-settings`): built, reviewed, waits for the ADR's approval
+- #62: sensitivity steps, palm rejection, haptic feedback (ADR-0047, accepted): merged, not tried by hand
 - #90: step 4, macOS's app switcher (Command-Tab): the measurement is ready, not run yet
 
 **Next:**
@@ -14,7 +14,7 @@
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- ADR-0047 (fine settings): approve; #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
+- #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
 - #93: one hand test of the whole trackpad section when it is finished (Oleh's order of 2026-12-19; no tries per step)
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
@@ -24,7 +24,7 @@
 
 ## 2026-12-19 — Sensitivity, palm rejection, haptic feedback (#62, branch `feat/fine-settings`)
 
-Done: ADR-0047 (Proposed). Seven kinds of gesture have five steps each, the middle one is exactly today; the pause of a double tap has a
+Done: ADR-0047. Seven kinds of gesture have five steps each, the middle one is exactly today; the pause of a double tap has a
 slider. Palm rejection (off at first) leaves out contacts larger than any recorded finger; one that lands small and grows starts the touch
 over, a finger that becomes a palm later ends the gesture. Haptic feedback (off at first) when a trackpad rule ran, and at each step of a
 slide. Three-finger drag is shown as macOS has it, with a button to its settings. The raw numbers moved under "Exact Values".
