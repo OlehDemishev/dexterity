@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import DexterityCore
 
 /// State of the Touch Visualizer window (#54, ADR-0037). Talks to the engine only through commands; the
@@ -12,6 +13,9 @@ final class TouchVisualizerModel: ObservableObject {
     @Published private(set) var trail = TouchTrail()
     /// The latest verdicts, newest first, one per touch session.
     @Published private(set) var history = TouchVerdictHistory()
+    /// The shapes Dexterity knows, to name a drawn shape (ADR-0046).
+    var shapes: ShapeLibrary { app.shapes }
+
     /// The name typed for the next touch recording.
     @Published var label = ""
     /// The recording this window saved last.
@@ -27,6 +31,7 @@ final class TouchVisualizerModel: ObservableObject {
     private var startedRecording = false
     private let windowTracker = SceneWindowTracker()
     private unowned let app: AppModel
+    private var shapeObservation: Set<AnyCancellable> = []
     /// The guided gesture check in this window (#79, ADR-0045).
     let gestureCheck: GestureCheckModel
 
@@ -35,6 +40,10 @@ final class TouchVisualizerModel: ObservableObject {
         gestureCheck = GestureCheckModel(app: app)
         windowTracker.onOpen = { [weak self] in self?.opened() }
         windowTracker.onClose = { [weak self] in self?.closed() }
+        // A shape renamed, added or deleted while the window is open: the words that name it follow.
+        app.$shapes
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &shapeObservation)
     }
 
     /// The window's NSWindow (#31): opening and closing are read from it.
@@ -89,7 +98,7 @@ final class TouchVisualizerModel: ObservableObject {
     /// gesture's name, then the sentence, as the window shows them.
     private func announce(_ verdict: TouchVerdict) {
         guard NSWorkspace.shared.isVoiceOverEnabled, let window = NSApp.windows.first(where: { $0.isVisible && $0.isKeyWindow }) else { return }
-        let spoken = ([verdict.headline] + verdict.misses.flatMap { [$0.kind.title, $0.miss.message] }).joined(separator: "\n")
+        let spoken = ([verdict.headline(shapes: shapes)] + verdict.misses.flatMap { [$0.kind.title, $0.miss.message(shapes: shapes)] }).joined(separator: "\n")
         NSAccessibility.post(element: window, notification: .announcementRequested, userInfo: [
             .announcement: spoken,
             .priority: NSAccessibilityPriorityLevel.high.rawValue

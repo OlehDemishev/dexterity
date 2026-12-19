@@ -102,12 +102,18 @@ protocol TouchSourceModule: DexterityModule {
     /// (#79, ADR-0045). Main thread; kept while the module is stopped or the visualizer is closed. Never armed in
     /// the real sessions: nothing fires, is kept back or is read because of them.
     func setCheckTriggers(_ triggers: Set<Trigger>)
+    /// A new shape is being recorded (ADR-0046): while on, the module arms nothing for rules, keeps every click, reads the
+    /// button and reports each touch's drawing (`ModuleContext.shapeRecorded`). Main thread; off again on every way the
+    /// recording ends. Kept while the module is stopped. `number` names the recording: results carry it back, and the engine
+    /// drops those of another one; nil is off.
+    func setShapeRecording(_ number: Int?)
 }
 
 extension TouchSourceModule {
     var devices: [TouchDevice] { [] }
     func releaseMouseTap() {}
     func setCheckTriggers(_ triggers: Set<Trigger>) {}
+    func setShapeRecording(_ number: Int?) {}
 }
 
 /// A module with a keyboard event tap whose state the engine shows in its status.

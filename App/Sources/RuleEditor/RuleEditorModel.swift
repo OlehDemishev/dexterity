@@ -82,10 +82,49 @@ final class RuleEditorModel: ObservableObject {
         app.onTriggerRecordingFinished = { [weak self] outcome in
             self?.recordingFinished(outcome)
         }
+        // The shapes in the pickers follow the known shapes (a save, a delete, an edit of the file outside).
+        app.$shapes
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        // The counts of shapes that cannot be read and of those not used follow the file too.
+        app.$shapesUnreadable
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        app.$shapesUnused
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
         windowTracker.onOpen = { [weak self] in self?.windowOpened() }
         // The editor no longer needs the recording: stop it so the trackpad and keys work as usual.
         // Drafts stay: they live as long as the app.
-        windowTracker.onClose = { [weak self] in self?.cancelRecording(silently: true) }
+        windowTracker.onClose = { [weak self] in
+            self?.cancelRecording(silently: true)
+            // A drawing recorded for a new shape ends with the window too (ADR-0046); nothing if none is.
+            self?.app.run(.cancelShapeRecording)
+        }
+    }
+
+    // MARK: - Own shapes (ADR-0046)
+
+    /// Every shape Dexterity knows, the ready-made and the user's own.
+    var shapes: ShapeLibrary { app.shapes }
+    /// Shapes in shapes.json that cannot be read (kept as they are), and shapes kept but not used (over 24).
+    var unreadableShapes: Int { app.shapesUnreadable }
+    var unusedShapes: Int { app.shapesUnused }
+
+    func makeShapeEditor(editing shape: OwnShape?) -> OwnShapeEditorModel {
+        OwnShapeEditorModel(app: app, editing: shape)
+    }
+
+    /// The names of the rules that use this shape, for the confirmation before it is deleted.
+    func rulesUsing(shape id: String) -> [String] {
+        session.rules.filter { $0.trigger.shapeAndWay?.shape == id }.map(\.name)
+    }
+
+    func deleteShape(_ id: String) {
+        if case .failed(let text) = app.run(.deleteShape(id: id)) {
+            app.message = nil
+            failure = text
+        }
     }
 
     // MARK: - Window (#31)
@@ -196,7 +235,8 @@ final class RuleEditorModel: ObservableObject {
         guard let draft = session.draft(for: id) else { return [] }
         return RuleWarnings.check(draft, against: session.rules, systemGestures: systemGestures,
                                   forceClick: app.status.forceClick,
-                                  clicksWithoutTheButton: app.status.clicksWithoutTheButton ?? [])
+                                  clicksWithoutTheButton: app.status.clicksWithoutTheButton ?? [],
+                                  shapes: app.shapes)
     }
 
     /// The system gestures that also fire on this draft's trigger; empty for a switched-off rule.
@@ -220,7 +260,7 @@ final class RuleEditorModel: ObservableObject {
 
     func sentence(_ draft: RuleDraft) -> RuleSentence {
         let catalog = apps.catalog
-        return RuleSentence(draft) { catalog.displayName(for: $0) }
+        return RuleSentence(draft, shapes: app.shapes) { catalog.displayName(for: $0) }
     }
 
     // MARK: - Commands

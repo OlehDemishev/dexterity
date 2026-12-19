@@ -198,7 +198,7 @@ final class ShapeReviewTests: XCTestCase {
     }
 
     func testAScoreIsNeverMadeOfNothing() throws {
-        let template = try XCTUnwrap(ShapeLibrary.template(for: "circle"))
+        let template = try XCTUnwrap(ShapeLibrary.readyMade.template(for: "circle"))
         let nan = [Double](repeating: .nan, count: 128)
         XCTAssertEqual(ShapeMatcher.score(of: nan, against: template, settings: ShapeSettings()), 0)
         let good = try XCTUnwrap(template.variants.first)

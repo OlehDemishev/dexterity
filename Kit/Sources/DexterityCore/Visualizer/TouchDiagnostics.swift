@@ -159,6 +159,8 @@ public final class TouchDiagnostics {
     /// The number of the last touch session; numbers never repeat (see the type's notes).
     public private(set) var sessionCount: Int
     private var latest: SessionVerdict?
+    /// The known drawn shapes the check compares with (ADR-0046), the same the real sessions have.
+    private var shapes = ShapeLibrary.readyMade
 
     public init(settings: GestureSettings, sessionsBefore: Int = 0) {
         self.settings = settings
@@ -178,7 +180,8 @@ public final class TouchDiagnostics {
     /// (`checkedTriggers(for:)` of both). Only this check: the real sessions, what fires and what runs never see
     /// `checkTriggers`. Clicks stay the real rules' alone: a click is judged by the trackpad module, which knows
     /// only those.
-    public func configure(realTriggers: Set<Trigger>, checkTriggers: Set<Trigger>, settings: GestureSettings) {
+    public func configure(realTriggers: Set<Trigger>, checkTriggers: Set<Trigger>, settings: GestureSettings,
+                          shapes: ShapeLibrary = .readyMade) {
         let both = realTriggers.union(checkTriggers)
         armed = Set(both.compactMap(GestureKind.init))
         borderZones = both.contains { $0.tapZone?.precision == .border }
@@ -190,10 +193,11 @@ public final class TouchDiagnostics {
             }
         })
         let checked = Self.checkedTriggers(for: both)
-        guard settings != self.settings || checked != self.checked else { return }
+        guard settings != self.settings || checked != self.checked || shapes != self.shapes else { return }
         self.settings = settings
         self.checked = checked
-        check.configure(activeTriggers: checked, settings: settings)
+        self.shapes = shapes
+        check.configure(activeTriggers: checked, settings: settings, shapes: shapes)
         for key in sessions.keys where sessions[key]?.touching == true {
             sessions[key]?.interrupted = true
         }

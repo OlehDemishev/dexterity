@@ -20,7 +20,7 @@ struct TriggerField: View {
                     showPicker = true
                 } label: {
                     if let trigger {
-                        Label(trigger.title, systemImage: TriggerCatalog.symbol(for: trigger))
+                        Label(trigger.title(shapes: editor.shapes), systemImage: TriggerCatalog.symbol(for: trigger))
                     } else {
                         Label("Choose Trigger…", systemImage: "hand.tap")
                     }
@@ -120,6 +120,7 @@ private struct ClickOptions: View {
 /// The options of a drawn shape (ADR-0046): the shape with a picture of it, and how drawing begins: with keys held and
 /// one finger, or with 3, 4 or 5 fingers.
 private struct ShapeOptions: View {
+    @EnvironmentObject var editor: RuleEditorModel
     @Binding var trigger: Trigger?
     let shape: String
     let way: ShapeWay
@@ -134,9 +135,10 @@ private struct ShapeOptions: View {
         return way.fingers == 1 ? .keys : .fingers(way.fingers)
     }
 
-    /// The ready-made shapes, and this rule's own shape if the file names one that does not exist.
+    /// The ready-made shapes, then the user's own, and this rule's shape if it is none of them (deleted, or not in the file).
     private var choices: [String] {
-        ShapeLibrary.readyMadeIDs.contains(shape) ? ShapeLibrary.readyMadeIDs : ShapeLibrary.readyMadeIDs + [shape]
+        let known = editor.shapes.ids
+        return known.contains(shape) ? known : known + [shape]
     }
 
     private func setWay(_ way: ShapeWay) {
@@ -151,15 +153,17 @@ private struct ShapeOptions: View {
                     set: { trigger = trigger?.withShape($0) }
                 )) {
                     ForEach(choices, id: \.self) { id in
-                        Text(verbatim: ShapeLibrary.title(for: id) ?? id).tag(id)
+                        Text(verbatim: editor.shapes.displayName(for: id)).tag(id)
                     }
                 } label: {
                     Text("Shape", comment: "Rule editor: the picker under a drawn-shape trigger that chooses which shape (circle, triangle, …) is drawn.")
                 }
-                ShapePreview(id: shape)
+                ShapeDrawing(points: editor.shapes.template(for: shape)?.preview ?? [])
                     .frame(width: 44, height: 44)
                     .accessibilityHidden(true)
             }
+
+            OwnShapeTools(current: shape) { id in trigger = trigger?.withShape(id) }
 
             Picker(selection: Binding(
                 get: { start },
@@ -207,29 +211,6 @@ private struct ShapeOptions: View {
         )) { label }
         // The last key stays on: one finger with no keys is only pointing.
         .disabled(way.keys == key)
-    }
-}
-
-/// A shape as it is drawn: the line, and a dot where it begins. System colors, so light and dark both read.
-private struct ShapePreview: View {
-    let id: String
-
-    var body: some View {
-        Canvas { context, size in
-            guard let points = ShapeLibrary.template(for: id)?.preview, points.count > 1 else { return }
-            let inset = 6.0
-            let box = CGSize(width: max(0, size.width - 2 * inset), height: max(0, size.height - 2 * inset))
-            func place(_ p: ShapePoint) -> CGPoint {
-                CGPoint(x: inset + p.x * box.width, y: inset + (1 - p.y) * box.height)
-            }
-            var line = Path()
-            line.addLines(points.map(place))
-            context.stroke(line, with: .color(.primary), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-            let start = place(points[0])
-            context.fill(Path(ellipseIn: CGRect(x: start.x - 3.5, y: start.y - 3.5, width: 7, height: 7)), with: .color(.accentColor))
-        }
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(nsColor: .separatorColor), lineWidth: 1))
     }
 }
 

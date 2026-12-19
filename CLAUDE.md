@@ -112,7 +112,11 @@ Kit/                        Swift package
                             resample + normalize), ShapeLibrary (eight ready-made shapes as generated polylines, templates
                             with both directions and every start of a closed one), ShapeMatcher (score 0...1, margin to
                             the next armed shape), ShapeRecognizer (priority 40, arbiter rule 15, decided at the end of the
-                            drawing), ShapeTrigger (`Trigger.shape(_:way:)`, canonical keys, which ways are well formed)
+                            drawing), ShapeTrigger (`Trigger.shape(_:way:)`, canonical keys, which ways are well formed);
+                            step 2 (#96): OwnShapes (OwnShape: uppercase UUID id, name, 1-3 samples of 64 points in the unit
+                            box; ShapeFile = shapes.json with unreadable ones kept, ADR-0030 style), `ShapeLibrary` is now a
+                            VALUE (ready-made + own, at most 24 own used, `.readyMade` is the one without own), ShapeCapture
+                            (records a drawing for a new shape: 1 finger with or without keys, or 3-5 fingers)
     Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
     Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
     Localization/Loc.swift  translated texts of the core and engine, the app's language (ADR-0013, #41)
@@ -301,6 +305,18 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   pair, 32 armed shapes) and `ShapeFixtureTests` (every real touch fires what it did with every shape armed; with only
   shapes armed none is a shape) must stay true: a real touch that is taken for a shape is fixed by a stricter condition,
   never by exempting it. Keys are only the four modifiers; nothing else of the keyboard is read.
+- Own shapes (ADR-0046, #96): `shapes.json` is never created before the first save (missing = none). The engine builds the
+  `ShapeLibrary` on main (`rebuildShapes`) and hands the same value to modules and touch sessions, which rebuild
+  recognizers and drop a drawing under way when it changes; never a global library. Only `saveShape`/`deleteShape` write the
+  file (UI only, they refuse when the file changed on disk meanwhile). Recording a drawing (`startShapeRecording`) holds the
+  rules with `recordingShape` in the engine's pause formula (never the user's Pause) and arms nothing in the module; every
+  new way it can end must call `endShapeRecording()` and get a test in `OwnShapeEngineTests`. A rule naming a deleted shape
+  stays, and its shape is never armed. Names, ids and points never go into logs, summaries, status or the problem report.
+  In the sheet one finger records only while a modifier key is held (the same keys for the whole drawing; none = pointing,
+  no result, no notice), 3-5 fingers need none. Each recording has a number carried to the module and back
+  (`ModuleContext.shapeRecorded(_:number:)`); main drops results of another number. The live path goes through
+  `ShapeLiveFeed` (newest only, 60/s, only while recording). Shape ids are exactly `UUID().uuidString`, any other
+  spelling is unreadable (kept), so a rule's id and the file's agree.
 - Holds (ADR-0043) fire from a timer while the fingers rest (`holdTimers` in `TrackpadModule`, one per device,
   input thread), never at the lift. The timer is dropped, never fired, wherever a waiting tap is: `cancelWaits`
   takes both maps, and `dropWaitingTaps` (Pause, sleep) also calls `interruptRests`, so a later frame of that

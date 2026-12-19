@@ -166,6 +166,12 @@
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde die Regel nicht gesichert.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Regeln konnten nicht gesichert werden: Der Profilname ist ungültig.</string>
+	<key>Could not save the shapes file, so nothing was deleted.</key>
+	<string>Die Formen-Datei konnte nicht gesichert werden, daher wurde nichts gelöscht.</string>
+	<key>Could not save the shapes file, so the shape was not saved.</key>
+	<string>Die Formen-Datei konnte nicht gesichert werden, daher wurde die Form nicht gesichert.</string>
+	<key>Deleted shape</key>
+	<string>Gelöschte Form</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity konnte nicht feststellen, ob das Trackpad gedrückt war, daher wurde es nicht als Zeichnung gewertet.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
@@ -174,6 +180,8 @@
 	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um die Helligkeitstasten zu drücken.</string>
 	<key>Dexterity needs the Accessibility permission to switch windows.</key>
 	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um Fenster zu wechseln.</string>
+	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
+	<string>Dexterity verwendet höchstens %lld eigene Formen. Zuerst eine löschen.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Finger ruhten.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
@@ -280,6 +288,8 @@
 	<string>Kein Modul „%@“</string>
 	<key>No such rule</key>
 	<string>Diese Regel gibt es nicht</string>
+	<key>No such shape</key>
+	<string>Diese Form gibt es nicht.</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
 	<string>Kein verbundenes Trackpad hat Force Touch, deshalb kann diese Regel erst ausgeführt werden, wenn eines verbunden ist.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
@@ -512,12 +522,20 @@
 	<string>Die anderen Finger hatten %1$.2f s geruht, als dieser Finger aufsetzte; Tippen neben ruhenden Fingern braucht zuerst %2$.2f s Ruhe.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Regeldatei wurde auf dem Volume geändert, daher wurde nichts gelöscht. Die Liste zeigt jetzt den aktuellen Stand der Datei. Bitte prüfen und erneut versuchen.</string>
+	<key>The shape this rule uses was deleted, so the rule never runs. Choose another shape.</key>
+	<string>Die Form dieser Regel wurde gelöscht, daher wird die Regel nie ausgeführt. Eine andere Form wählen.</string>
+	<key>The shape “%1$@” looks like “%2$@” (%4$@), which the rule “%3$@” uses with the same fingers or keys. A drawing of either may be too close to tell apart, and then neither runs.</key>
+	<string>Die Form „%1$@“ ähnelt „%2$@“ (%4$@), die von der Regel „%3$@“ mit denselben Fingern oder Tasten verwendet wird. Eine Zeichnung von beiden ist womöglich nicht zu unterscheiden, dann wird keine ausgeführt.</string>
+	<key>The shapes file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
+	<string>Die Formen-Datei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen und erneut versuchen.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>Das Streichen wich um %1$.0f° von der Geraden ab: zwischen geradem Streichen (bis %2$.0f°) und diagonalem (ab %3$.0f°), daher zählt keines von beiden.</string>
 	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
 	<string>Der tippende Finger hat sich mehr als %.1f mm bewegt, zu weit für Tippen.</string>
 	<key>The tapping finger moved more than %@ of the trackpad, too far for a tap.</key>
 	<string>Der tippende Finger hat sich mehr als %@ des Trackpads bewegt, zu weit für Tippen.</string>
+	<key>The trackpad module is not running</key>
+	<string>Das Trackpad-Modul läuft nicht</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Das Trackpad wurde geklickt, aber Dexterity konnte nicht erkennen, welche Finger gedrückt haben. Der normale Klick fand statt, keine Regel wurde ausgeführt.</string>
 	<key>The trackpad was clicked, so it was not a drawn shape.</key>
@@ -542,6 +560,8 @@
 	<string>Diese Regel führt Code mit den Rechten des Benutzers aus. Nur vertrauenswürdigen Code verwenden.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
 	<string>Diese Regel läuft immer, wenn so viele Finger gleichzeitig aufsetzen und %.1f s stillhalten, auch wenn du nur die Hand auf das Trackpad legst.</string>
+	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
+	<string>Diese Form kann nicht gesichert werden: Sie braucht einen Namen und ein bis drei Zeichnungen.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers.</key>
 	<string>Diese Berührung sagt nicht, ob die Finger aufgedrückt haben oder das Trackpad geklickt wurde, daher kann sie kein Tippen neben ruhenden Fingern sein.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>

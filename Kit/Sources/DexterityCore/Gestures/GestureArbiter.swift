@@ -175,7 +175,8 @@ public final class GestureArbiter {
 
     /// Rebuild recognizers for the triggers that have rules. Ends a continuous gesture under way (rule 7).
     @discardableResult
-    public func configure(activeTriggers: Set<Trigger>, settings: GestureSettings) -> [GestureEvent] {
+    public func configure(activeTriggers: Set<Trigger>, settings: GestureSettings,
+                          shapes library: ShapeLibrary = .readyMade) -> [GestureEvent] {
         self.settings = settings
         // Fingers → how precisely the tap's zone is needed: the most precise zone any rule uses (#19).
         var taps: [Int: TapZone.Precision] = [:]
@@ -224,7 +225,7 @@ public final class GestureArbiter {
             case .trackpadShape(let shape, let fingers, let modifiers):
                 // Only a way a rule can use and a shape that exists, whatever a file says; never on a Magic Mouse.
                 let way = ShapeWay(fingers: fingers, keys: modifiers ?? [])
-                guard armsShapes, way.isValid, ShapeLibrary.exists(shape) else { continue }
+                guard armsShapes, way.isValid, library.exists(shape) else { continue }
                 shapes[way, default: []].insert(shape)
             case .trackpadEdgeSwipe(let edge):
                 edgeSwipes.insert(edge)
@@ -276,7 +277,7 @@ public final class GestureArbiter {
         let ways = shapes.keys.sorted { ($0.fingers, $0.keys.rawValue) < ($1.fingers, $1.keys.rawValue) }
         for way in ways {
             let armed = Set((shapes[way] ?? []).sorted().prefix(ShapeSettings.maxArmedShapes))
-            built.append(ShapeRecognizer(way: way, shapes: armed, device: device, settings: settings))
+            built.append(ShapeRecognizer(way: way, shapes: armed, library: library, device: device, settings: settings))
         }
         built += holds.sorted().map { HoldRecognizer(fingers: $0, device: device, settings: settings) }
         built += tipTaps.keys.sorted().map {

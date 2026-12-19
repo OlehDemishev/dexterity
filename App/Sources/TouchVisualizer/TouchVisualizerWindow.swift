@@ -32,7 +32,7 @@ struct TouchVisualizerWindow: View {
                 TouchSurfaceView(surface: visualizer.surface(for: visualizer.update), update: visualizer.update,
                                  trail: visualizer.trail)
                     .frame(minWidth: 320, maxWidth: .infinity, minHeight: 240, maxHeight: .infinity)
-                SideColumn(check: visualizer.gestureCheck, history: visualizer.history.entries, slide: visualizer.update?.slide, shape: visualizer.update?.shape)
+                SideColumn(check: visualizer.gestureCheck, history: visualizer.history.entries, slide: visualizer.update?.slide, shape: visualizer.update?.shape, shapes: visualizer.shapes)
             }
             Text("Dashed lines: the upper and lower part and the quarters that taps can use. Shaded: the strips along the edges where an edge slide starts.", comment: "Touch Visualizer: legend under the drawn trackpad.")
                 .font(.caption)
@@ -81,6 +81,7 @@ private struct SideColumn: View {
     var slide: SlideReadout?
     /// A shape just drawn (ADR-0046): what it was, or why it was none, in words from the Kit.
     var shape: ShapeReadout?
+    var shapes = ShapeLibrary.readyMade
 
     var body: some View {
         // Scrolls when the reasons are long, so the window keeps its size.
@@ -89,7 +90,7 @@ private struct SideColumn: View {
                 if check.run != nil {
                     GestureCheckPanel(check: check)
                 } else {
-                    VerdictPanel(history: history, slide: slide, shape: shape)
+                    VerdictPanel(history: history, slide: slide, shape: shape, shapes: shapes)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -131,6 +132,7 @@ private struct VerdictPanel: View {
     let history: [SessionVerdict]
     let slide: SlideReadout?
     let shape: ShapeReadout?
+    let shapes: ShapeLibrary
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -142,21 +144,21 @@ private struct VerdictPanel: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let sentence = shape?.sentence {
+            if let sentence = shape?.sentence(shapes: shapes) {
                 Text(verbatim: sentence)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let latest = history.first {
-                VerdictRow(verdict: latest.verdict, prominent: true)
+                VerdictRow(verdict: latest.verdict, prominent: true, shapes: shapes)
                 if history.count > 1 {
                     Text("Before", comment: "Touch Visualizer: heading over the results of earlier touches.")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .padding(.top, 4)
                     ForEach(history.dropFirst(), id: \.session) { entry in
-                        VerdictRow(verdict: entry.verdict, prominent: false)
+                        VerdictRow(verdict: entry.verdict, prominent: false, shapes: shapes)
                     }
                 }
             } else {
@@ -170,6 +172,7 @@ private struct VerdictPanel: View {
 private struct VerdictRow: View {
     let verdict: TouchVerdict
     let prominent: Bool
+    let shapes: ShapeLibrary
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -177,7 +180,7 @@ private struct VerdictRow: View {
                 .foregroundStyle(color)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: verdict.headline)
+                Text(verbatim: verdict.headline(shapes: shapes))
                     .font(prominent ? .body.weight(.semibold) : .caption)
                     .fixedSize(horizontal: false, vertical: true)
                 if prominent {
@@ -186,7 +189,7 @@ private struct VerdictRow: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(verbatim: entry.kind.title)
                                 .font(.caption.weight(.semibold))
-                            Text(verbatim: entry.miss.message)
+                            Text(verbatim: entry.miss.message(shapes: shapes))
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)

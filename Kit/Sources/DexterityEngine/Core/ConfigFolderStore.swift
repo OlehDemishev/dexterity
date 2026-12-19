@@ -7,6 +7,8 @@ public final class ConfigFolderStore {
     public var configURL: URL { root.appendingPathComponent("config.json") }
     public var modulesDirectory: URL { root.appendingPathComponent("modules", isDirectory: true) }
     public var rulesDirectory: URL { root.appendingPathComponent("rules", isDirectory: true) }
+    /// The user's own drawn shapes (ADR-0046). Never created before the first save.
+    public var shapesURL: URL { root.appendingPathComponent("shapes.json") }
     public var backupsDirectory: URL { root.appendingPathComponent("backups", isDirectory: true) }
     public var recordingsDirectory: URL { root.appendingPathComponent("recordings", isDirectory: true) }
     /// Dexterity's own state, not configuration: never read as config and not watched, so writing here
@@ -86,6 +88,13 @@ public final class ConfigFolderStore {
         return file
     }
 
+    /// `shapes.json`. A missing file means no own shapes and is not created: only a save makes it. One that is
+    /// broken or too large is moved to backups/ like the others, and the shapes are then none (the file is not recreated
+    /// either). A shape in it that cannot be read is in `unreadable`, kept.
+    public func loadShapes() -> ShapeFile {
+        read(shapesURL, default: ShapeFile(), createsMissing: false)
+    }
+
     public func loadModuleSettings(id: String) -> ModuleSettings {
         read(modulesDirectory.appendingPathComponent("\(id).json"), default: ModuleSettings())
     }
@@ -112,6 +121,12 @@ public final class ConfigFolderStore {
             return false
         }
         return write(rules, to: ruleFileURL(rules.profile))
+    }
+
+    /// False if the file could not be written; it is then as it was, and `errors` says why. A backup is taken first.
+    @discardableResult
+    public func save(_ shapes: ShapeFile) -> Bool {
+        write(shapes, to: shapesURL)
     }
 
     public func save(_ module: ModuleSettings, id: String) {
@@ -247,11 +262,14 @@ public final class ConfigFolderStore {
 
     // MARK: - Internals
 
-    private func read<T: Codable>(_ url: URL, default fallback: T) -> T {
+    /// `createsMissing` false: a file that is not there, or that had to be moved aside, is not written with the defaults
+    /// (shapes.json exists only once the user has a shape).
+    private func read<T: Codable>(_ url: URL, default fallback: T, createsMissing: Bool = true) -> T {
         guard FileManager.default.fileExists(atPath: url.path) else {
             // Gone (the user removed it, or a link that leads nowhere): nothing is left to protect.
             keptAsIs.remove(url)
-            write(fallback, to: url)
+            knownContents[url] = nil
+            if createsMissing { write(fallback, to: url) }
             return fallback
         }
         do {
@@ -278,8 +296,9 @@ public final class ConfigFolderStore {
                 return fallback
             }
             keptAsIs.remove(url)
+            knownContents[url] = nil
             errors.append(Loc.format("%1$@: %2$@. Moved to backups/%3$@.", url.lastPathComponent, error.localizedDescription, broken.lastPathComponent, comment: "Error in the menu: a config file could not be read and was moved aside. %1$@ is its file name, %2$@ the system's error text, %3$@ the new file name in the backups folder. Keep “backups/” as it is: it is a folder name."))
-            write(fallback, to: url)
+            if createsMissing { write(fallback, to: url) }
             return fallback
         }
     }

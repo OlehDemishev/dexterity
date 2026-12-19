@@ -247,7 +247,10 @@ public enum GestureMiss: Hashable, Sendable {
     }
 
     /// One sentence, in the app's language. Percentages are of the trackpad's size.
-    public var message: String {
+    public var message: String { message(shapes: .readyMade) }
+
+    /// The sentence, with the names of `shapes`: a drawing may be like one of the user's own.
+    public func message(shapes: ShapeLibrary) -> String {
         switch self {
         case .tapTooLong(let limit):
             return Loc.format("The fingers stayed down longer than %.2f s, the longest a tap may take.", limit, comment: "Touch Visualizer: why a touch was not a tap. %.2f is seconds, e.g. 0.25.")
@@ -336,11 +339,11 @@ public enum GestureMiss: Hashable, Sendable {
         case .shapeTooSlow(let seconds, let limit):
             return Loc.format("The drawing took %1$.1f s; a shape may take at most %2$.1f s.", MissedValue.shown(seconds, missing: limit, below: false, decimals: 1), limit, comment: "Touch Visualizer: why a touch was not a drawn shape: it took too long. %1$.1f is the seconds taken; %2$.1f is the most a shape may take.")
         case .shapeLikeNone(let closest, let score):
-            return Loc.format("The drawing is like none of the armed shapes; the closest is %1$@, %2$@.", ShapeLibrary.title(for: closest) ?? closest, Loc.percent(Int((score * 100).rounded())), comment: "Touch Visualizer: why a touch was not a drawn shape. %1$@ is the name of the armed shape it was closest to, e.g. “Circle”; %2$@ is how well it fits that shape, a percentage, e.g. “71%”.")
+            return Loc.format("The drawing is like none of the armed shapes; the closest is %1$@, %2$@.", shapes.displayName(for: closest), Loc.percent(Int((score * 100).rounded())), comment: "Touch Visualizer: why a touch was not a drawn shape. %1$@ is the name of the armed shape it was closest to, e.g. “Circle”; %2$@ is how well it fits that shape, a percentage, e.g. “71%”.")
         case .shapeBetween(let first, let firstScore, let second, let secondScore):
-            return Loc.format("The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.", ShapeLibrary.title(for: first) ?? first, Loc.percent(Int((firstScore * 100).rounded())), ShapeLibrary.title(for: second) ?? second, Loc.percent(Int((secondScore * 100).rounded())), comment: "Touch Visualizer: why a touch was not a drawn shape: two armed shapes fit it about equally well. %1$@ and %3$@ are the names of the shapes, e.g. “Circle”; %2$@ and %4$@ are how well it fits each, percentages.")
+            return Loc.format("The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.", shapes.displayName(for: first), Loc.percent(Int((firstScore * 100).rounded())), shapes.displayName(for: second), Loc.percent(Int((secondScore * 100).rounded())), comment: "Touch Visualizer: why a touch was not a drawn shape: two armed shapes fit it about equally well. %1$@ and %3$@ are the names of the shapes, e.g. “Circle”; %2$@ and %4$@ are how well it fits each, percentages.")
         case .shapeNotArmed(let shape, let score):
-            return Loc.format("The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran.", ShapeLibrary.title(for: shape) ?? shape, Loc.percent(Int((score * 100).rounded())), comment: "Touch Visualizer: why a touch ran no drawn-shape rule. %1$@ is the name of the shape it looked most like, e.g. “Square”; %2$@ is how well it fits, a percentage, e.g. “88%”.")
+            return Loc.format("The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran.", shapes.displayName(for: shape), Loc.percent(Int((score * 100).rounded())), comment: "Touch Visualizer: why a touch ran no drawn-shape rule. %1$@ is the name of the shape it looked most like, e.g. “Square”; %2$@ is how well it fits, a percentage, e.g. “88%”.")
         case .shapeTooManyPoints:
             return Loc.string("The drawing had more points than a shape may have.", comment: "Touch Visualizer: why a touch was not a drawn shape: the trackpad reported more positions than Dexterity keeps for one drawing.")
         case .shapeButtonUnknown:

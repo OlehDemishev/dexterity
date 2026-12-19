@@ -39,6 +39,21 @@ public enum Command: Codable, Hashable, Sendable {
     case startTriggerRecording
     case cancelTriggerRecording
 
+    // Own drawn shapes (ADR-0046)
+    /// The user's own shapes, with how many in shapes.json cannot be read or are beyond the 24 that are used. Answered with
+    /// `CommandResult.shapes`. The app's windows only: names and drawings are for the user's eyes (ADR-0015).
+    case listShapes
+    /// Record a drawing for a new shape instead of firing a rule: while it is on no rule runs and every touch is looked at.
+    /// Each drawing arrives through `Engine.onShapeRecording`, never in a CommandResult or status (ADR-0015). It ends with
+    /// `cancelShapeRecording`, a saved shape, Pause, sleep, Quit or a module that stops. The app's windows only.
+    case startShapeRecording
+    case cancelShapeRecording
+    /// Saves a shape, new or changed (the one with its `id`) in shapes.json. Nothing else writes the file. The app's
+    /// windows only.
+    case saveShape(shape: OwnShape)
+    /// Deletes the own shape with this id. The rules that name it stay and never run. The app's windows only.
+    case deleteShape(id: String)
+
     // Problem reports (#10, ADR-0015)
     /// The report "Report a Problem…" shows: this Mac, the modules that are on and the crash from the
     /// previous run if it was not shown yet. Answered with `CommandResult.problemReport`.
@@ -83,7 +98,7 @@ public enum Command: Codable, Hashable, Sendable {
     public var risk: RiskLevel {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
-             .listWaitingRules, .listSystemLevels:
+             .listWaitingRules, .listSystemLevels, .listShapes:
             return .read
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
@@ -103,7 +118,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings,
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
-             .deleteUnreadableRule:
+             .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape:
             return .modify
         }
     }
@@ -135,6 +150,11 @@ public enum Command: Codable, Hashable, Sendable {
         case .setLaunchAtLogin(let enabled): return enabled ? "Open Dexterity at login" : "Do not open Dexterity at login"
         case .startTriggerRecording: return "Record the next gesture or key combo"
         case .cancelTriggerRecording: return "Cancel trigger recording"
+        case .listShapes: return "Read your own drawn shapes"
+        case .startShapeRecording: return "Record a drawing for a new shape"
+        case .cancelShapeRecording: return "Stop recording a drawing"
+        case .saveShape: return "Save a drawn shape"
+        case .deleteShape: return "Delete a drawn shape"
         case .getProblemReport:
             return "Read the problem report: Dexterity and macOS versions, Mac model, modules on, "
                 + "the last crash (time, exception, stack) and the newest touch recording's file name"
@@ -189,9 +209,18 @@ public enum Command: Codable, Hashable, Sendable {
         }
     }
 
+    /// Own drawn shapes are for the app's own windows (ADR-0046): a drawing is read from the trackpad like the visualizer's
+    /// fingers, and a shape's name and points are the user's (ADR-0015).
+    public var isShapeCommand: Bool {
+        switch self {
+        case .listShapes, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape: return true
+        default: return false
+        }
+    }
+
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
-    /// gesture check (ADR-0045).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck }
+    /// gesture check (ADR-0045), and own shapes (ADR-0046).
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand }
 
     /// Problem reports are for the user to read before anything leaves the Mac (ADR-0015).
     public var isProblemReport: Bool {
@@ -329,6 +358,9 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     /// may be off: the menu says so, or a check left open behind other windows would look like a dead app.
     /// nil while not known (an older engine).
     public var rulesHeldByGestureCheck: Bool?
+    /// Counts up whenever the known drawn shapes change (ADR-0046): the app lists them again then. Never the shapes
+    /// themselves (ADR-0015). nil while not known (an older engine).
+    public var shapesRevision: Int?
 
     public init(
         paused: Bool = false,
@@ -346,7 +378,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         approvalStoreProblem: String? = nil,
         forceClick: ForceClickAvailability? = nil,
         clicksWithoutTheButton: [ButtonlessClickSetting]? = nil,
-        rulesHeldByGestureCheck: Bool? = nil
+        rulesHeldByGestureCheck: Bool? = nil,
+        shapesRevision: Int? = nil
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -364,7 +397,36 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.forceClick = forceClick
         self.clicksWithoutTheButton = clicksWithoutTheButton
         self.rulesHeldByGestureCheck = rulesHeldByGestureCheck
+        self.shapesRevision = shapesRevision
     }
+}
+
+/// The user's own shapes as `listShapes` answers (ADR-0046).
+public struct ShapeList: Codable, Hashable, Sendable {
+    /// The shapes in use, with the ready-made ones.
+    public var library: ShapeLibrary
+    /// Shapes in shapes.json that cannot be read: kept as they are, never used.
+    public var unreadable: Int
+    /// Readable shapes beyond the 24 that are used: kept, not used.
+    public var unused: Int
+
+    public init(library: ShapeLibrary, unreadable: Int = 0, unused: Int = 0) {
+        self.library = library
+        self.unreadable = unreadable
+        self.unused = unused
+    }
+}
+
+/// What happens while a new shape is being recorded (ADR-0046). Delivered once each, in order, on the main thread.
+public enum ShapeRecordingEvent: Hashable, Sendable {
+    /// A drawing that passed every check, as a sample (y up, in the unit box).
+    case drawn([ShapePoint])
+    /// A touch that was no drawing, and why.
+    case rejected(GestureMiss)
+    /// The drawing that counts, as far as it has come, newest only; nil when it is over. Never kept.
+    case live(ShapeLive?)
+    /// The recording ended, whichever way (cancelled, saved, Pause, sleep, Quit, a module that stopped). The last event.
+    case ended
 }
 
 public enum CommandResult: Codable, Hashable, Sendable {
@@ -387,6 +449,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case unreadableRules([UnreadableRule])
     /// `listWaitingRules`: in file order (ADR-0034).
     case waitingRules([WaitingRule])
+    /// `listShapes`: the user's own shapes (ADR-0046).
+    case shapes(ShapeList)
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)
     case denied(reason: String)

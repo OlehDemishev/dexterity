@@ -28,10 +28,28 @@ public final class Engine {
     /// not. Main thread, at most one per screen refresh, only between `setTouchVisualizer(active: true)`
     /// and `false`. Never stored or logged (ADR-0015).
     public var onTouchVisualizer: ((TouchVisualizerUpdate) -> Void)?
+    /// What happens while a new shape is being recorded (ADR-0046): each drawing, each touch that was none, and the end,
+    /// exactly once per accepted `startShapeRecording`. Main thread. A drawing goes only here: never stored, logged or
+    /// put in a status (ADR-0015).
+    public var onShapeRecording: ((ShapeRecordingEvent) -> Void)?
 
     public private(set) var status = EngineStatus()
     public private(set) var settings = AppSettings()
     public private(set) var ruleFile = RuleFile(profile: "default", rules: [])
+    /// The user's own shapes as shapes.json holds them, unreadable ones too (ADR-0046). Main thread.
+    public private(set) var shapeFile = ShapeFile()
+    /// The known drawn shapes: the ready-made ones and the own ones in use. The modules have the same value.
+    public private(set) var shapes = ShapeLibrary.readyMade
+    private var shapesRevision = 0
+    /// What the unreadable shapes were when the revision last moved: a change to them alone is a change too.
+    private var shapesUnreadableSeen: [UnreadableShape] = []
+    private var shapesUnusedSeen = 0
+    /// A new shape is being recorded: no rule runs meanwhile, as in a gesture check step. Main thread.
+    private var recordingShape = false
+    /// Each recording has a number; a result that carries another one is from a recording that ended, and is dropped.
+    private var recordingNumber = 0
+    /// The drawing being made, from the input thread to main, newest only (ADR-0046). Never kept.
+    let shapeLiveFeed: ShapeLiveFeed
 
     public let store: ConfigFolderStore
     /// Internal, not private, so tests can wait for blocks queued on it.
@@ -130,9 +148,11 @@ public final class Engine {
                                   timing: dependencies.sliderTiming,
                                   now: dependencies.monotonicNow)
         touchFeed = TouchVisualizerFeed(now: dependencies.monotonicNow)
+        shapeLiveFeed = ShapeLiveFeed(now: dependencies.monotonicNow)
         slider.onIndicator = { [weak self] indicator in self?.onLevelIndicator?(indicator) }
         slider.onWindowSwitch = { [weak self] state in self?.onWindowSwitch?(state) }
         touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
+        shapeLiveFeed.onUpdate = { [weak self] value in self?.shapeLiveArrived(value) }
     }
 
     // MARK: - Lifecycle
@@ -179,6 +199,8 @@ public final class Engine {
             sleepObservers.append(center.addObserver(forName: condition.start, object: nil, queue: .main) { [weak self] _ in
                 guard let self else { return }
                 self.slider.endAll()
+                // A drawing being recorded is not carried over a sleep (ADR-0046).
+                self.endShapeRecording()
                 condition.set(self, true)
                 // A tap waiting for a second one never fires after sleep (#55). The flag first: from now on no
                 // tap begins to wait, and the drop, queued after it, takes the one that may just have begun.
@@ -206,6 +228,7 @@ public final class Engine {
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
+        endShapeRecording()
         // The pointer is released before Quit goes on (ADR-0036), and no slide begins after that.
         slider.close()
         slider.waitForPointer()
@@ -372,6 +395,7 @@ public final class Engine {
             }
             updateTouchVisualizer()
             cancelTriggerRecordingIfNothingListens()
+            endShapeRecordingIfNothingListens()
             updateActionHandlers()
             refreshStatus()
             return .ok
@@ -384,6 +408,8 @@ public final class Engine {
 
         case .setPaused(let value):
             userPaused = value
+            // Pause ends a recording of a shape (ADR-0046).
+            if value { endShapeRecording() }
             applyPause(paused: value)
             return .ok
 
@@ -438,6 +464,22 @@ public final class Engine {
             finishTriggerRecording(.cancelled)
             return .ok
 
+        case .listShapes:
+            return .shapes(ShapeList(library: shapes, unreadable: shapeFile.unreadable.count, unused: shapeFile.unusedCount))
+
+        case .startShapeRecording:
+            return startShapeRecording()
+
+        case .cancelShapeRecording:
+            endShapeRecording()
+            return .ok
+
+        case .saveShape(let shape):
+            return saveShape(shape)
+
+        case .deleteShape(let id):
+            return deleteShape(id)
+
         case .setTouchVisualizer(let active):
             guard trackpad != nil else { return .failed(message: "No touch module") }
             touchVisualizerWanted = active
@@ -476,7 +518,7 @@ public final class Engine {
     /// waiting for a second one is dropped (#55), as Pause always did. The flag first: from then on no tap begins
     /// to wait, and the drop, queued after it, takes the one that may just have begun.
     private func applyPause(paused pausing: Bool) {
-        paused.set(userPaused || gestureCheckHoldsRules)
+        paused.set(userPaused || gestureCheckHoldsRules || recordingShape)
         if pausing {
             slider.endAll()
             trackpad?.dropWaitingTaps()
@@ -564,6 +606,7 @@ public final class Engine {
         // its own outcome if the input thread already finished it and the report is still queued.
         // Done before the module check, so a failed start still ends the old recording.
         finishTriggerRecording(.cancelled)
+        endShapeRecording()
         // The report's callback may itself have started a recording. That one stands: beginning
         // another here would drop it without a report.
         if case .recording = triggerRecording.state { return .ok }
@@ -793,6 +836,130 @@ public final class Engine {
     /// while any is, no click is kept back (ADR-0040). Set on main with each status refresh, read at a down.
     let clicksWithoutTheButton = Atomic<[ButtonlessClickSetting]>([])
 
+    // MARK: - Own shapes (ADR-0046)
+
+    /// Main thread. The known shapes follow `shapeFile`; every module that has a use for them is told when they change.
+    /// The same shapes change nothing.
+    private func rebuildShapes() {
+        let library = ShapeLibrary(own: shapeFile.shapes)
+        let libraryChanged = library != shapes
+        // The editor shows how many shapes cannot be read and how many are not used: a change to those alone moves the
+        // revision too, though no module has anything new to learn.
+        let countsChanged = shapeFile.unreadable != shapesUnreadableSeen || shapeFile.unusedCount != shapesUnusedSeen
+        guard libraryChanged || countsChanged else { return }
+        shapesUnreadableSeen = shapeFile.unreadable
+        shapesUnusedSeen = shapeFile.unusedCount
+        shapesRevision += 1
+        guard libraryChanged else { return }
+        shapes = library
+        for module in modules { module.shapesDidChange(library) }
+    }
+
+    /// Main thread. Recording a drawing: nothing runs meanwhile, every click goes on, and the trackpad module reports each
+    /// drawing. Only while the sheet that asked for it is open.
+    private func startShapeRecording() -> CommandResult {
+        // Starting again restarts cleanly.
+        endShapeRecording()
+        finishTriggerRecording(.cancelled)
+        guard let trackpad, trackpad.isRunning else {
+            return .failed(message: Loc.string("The trackpad module is not running", comment: "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See Settings → Modules."))
+        }
+        recordingShape = true
+        recordingNumber += 1
+        trackpad.setShapeRecording(recordingNumber)
+        // The flag first: from then on no tap begins to wait, and the drop queued after it takes the one that may have.
+        applyPause(paused: true)
+        return .ok
+    }
+
+    /// Main thread. Every way the recording ends comes here: cancel, a saved shape, Pause, sleep, Quit, a module that
+    /// stopped, a new trigger recording. The rules run again (unless the user paused) and the end is reported once.
+    private func endShapeRecording() {
+        guard recordingShape else { return }
+        recordingShape = false
+        trackpad?.setShapeRecording(nil)
+        shapeLiveFeed.clear()
+        applyPause(paused: false)
+        onShapeRecording?(.ended)
+    }
+
+    private func endShapeRecordingIfNothingListens() {
+        if recordingShape, trackpad?.isRunning != true { endShapeRecording() }
+    }
+
+    /// Main thread. A drawing, or a touch that was none, from the input thread: only while recording goes on.
+    private func shapeWasRecorded(_ result: ShapeCaptureResult, number: Int) {
+        guard recordingShape, number == recordingNumber else { return }
+        switch result {
+        case .drawn(let points): onShapeRecording?(.drawn(points))
+        case .rejected(let miss): onShapeRecording?(.rejected(miss))
+        }
+    }
+
+    /// Main thread. The drawing so far (or its end), only for the recording that is on.
+    private func shapeLiveArrived(_ value: ShapeLiveFeed.Value) {
+        guard recordingShape, value.number == recordingNumber else { return }
+        onShapeRecording?(.live(value.live))
+    }
+
+    /// Main thread. The file was changed on disk and not reloaded yet (the watcher waits): saving over it would undo the
+    /// change, and the list the user chose from may be out of date. Reads the file and lets the user look again.
+    private func shapesChangedOnDisk() -> Bool {
+        guard store.hasChangedOnDisk(store.shapesURL) else { return false }
+        reload()
+        return true
+    }
+
+    /// Writes shapes.json and makes the shapes follow it; false, with the file as it was, if it could not be written.
+    private func commitShapes(_ file: ShapeFile) -> Bool {
+        guard store.save(file) else { return false }
+        shapeFile = file
+        rebuildShapes()
+        refreshStatus()
+        return true
+    }
+
+    private func saveShape(_ shape: OwnShape) -> CommandResult {
+        var shape = shape
+        shape.name = OwnShape.clean(name: shape.name)
+        guard shape.problem == nil else {
+            return .failed(message: Loc.string("This shape cannot be saved: it needs a name and one to three drawings.", comment: "Error when saving a drawn shape."))
+        }
+        guard !shapesChangedOnDisk() else {
+            return .failed(message: Loc.string("The shapes file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving or deleting a drawn shape."))
+        }
+        var file = shapeFile
+        if let index = file.shapes.firstIndex(where: { $0.id == shape.id }) {
+            file.shapes[index] = shape
+        } else {
+            guard file.shapes.count < ShapeLibrary.maxOwnShapes else {
+                return .failed(message: Loc.format("Dexterity uses at most %lld shapes of your own. Delete one first.", ShapeLibrary.maxOwnShapes, comment: "Error when saving a new drawn shape: the most own shapes are in use already. %lld is a number (24)."))
+            }
+            file.shapes.append(shape)
+        }
+        guard commitShapes(file) else {
+            return .failed(message: Loc.string("Could not save the shapes file, so the shape was not saved.", comment: "Error when saving a drawn shape."))
+        }
+        // A saved shape ends the recording that made it (ADR-0046).
+        endShapeRecording()
+        return .ok
+    }
+
+    private func deleteShape(_ id: String) -> CommandResult {
+        guard !shapesChangedOnDisk() else {
+            return .failed(message: Loc.string("The shapes file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving or deleting a drawn shape."))
+        }
+        guard shapeFile.shapes.contains(where: { $0.id == id }) else {
+            return .failed(message: Loc.string("No such shape", comment: "Error: the drawn shape to delete is no longer in the shapes file."))
+        }
+        var file = shapeFile
+        file.shapes.removeAll { $0.id == id }
+        guard commitShapes(file) else {
+            return .failed(message: Loc.string("Could not save the shapes file, so nothing was deleted.", comment: "Error when deleting a drawn shape."))
+        }
+        return .ok
+    }
+
     // MARK: - Touch visualizer (#54, ADR-0037)
 
     /// Hands the feed to the trackpad module while the window wants it, the module runs and the Mac is
@@ -839,6 +1006,8 @@ public final class Engine {
         store.beginLoad()
         settings = store.loadSettings()
         ruleFile = store.loadRules(profile: settings.activeProfile)
+        shapeFile = store.loadShapes()
+        rebuildShapes()
         for module in modules {
             moduleSettings[module.id] = store.loadModuleSettings(id: module.id)
         }
@@ -861,6 +1030,7 @@ public final class Engine {
         rebuildIndex()
         updateTouchVisualizer()
         cancelTriggerRecordingIfNothingListens()
+        endShapeRecordingIfNothingListens()
         updateActionHandlers()
         refreshStatus()
     }
@@ -1150,6 +1320,12 @@ public final class Engine {
                 self?.clickDown(trigger, windows: windows, explain: explain)
                     ?? ClickDecision(plan: .pass, outcome: .unexplained)
             }),
+            shapeRecorded: { [weak self] result, number in
+                DispatchQueue.main.async { self?.shapeWasRecorded(result, number: number) }
+            },
+            shapeLive: { [weak self] live, number in
+                self?.shapeLiveFeed.post(live, number: number)
+            },
             statusChanged: { [weak self] in
                 DispatchQueue.main.async { self?.refreshStatus() }
             }
@@ -1253,6 +1429,7 @@ public final class Engine {
         // The user's Pause: a step of the gesture check holds rules back without it (#79).
         status.paused = userPaused
         status.rulesHeldByGestureCheck = gestureCheckHoldsRules
+        status.shapesRevision = shapesRevision
         status.accessibilityGranted = dependencies.isAccessibilityTrusted()
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         // Trackpad settings, read on main, here only (start, reload, every refresh), never per event.

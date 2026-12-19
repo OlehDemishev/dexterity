@@ -31815,6 +31815,416 @@
           }
         }
       }
+    },
+    "Could not save the shapes file, so nothing was deleted." : {
+      "comment" : "Error when deleting a drawn shape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Formen-Datei konnte nicht gesichert werden, daher wurde nichts gelöscht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le fichier des formes : rien n’a été supprimé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти файл фігур, тож нічого не видалено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować pliku kształtów, więc nic nie usunięto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el archivo de formas, así que no se eliminó nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл фигур, поэтому ничего не удалено."
+          }
+        }
+      }
+    },
+    "Could not save the shapes file, so the shape was not saved." : {
+      "comment" : "Error when saving a drawn shape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Formen-Datei konnte nicht gesichert werden, daher wurde die Form nicht gesichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le fichier des formes : la forme n’a pas été enregistrée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти файл фігур, тож фігуру не збережено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować pliku kształtów, więc kształt nie został zachowany."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el archivo de formas, así que la forma no se guardó."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл фигур, поэтому фигура не сохранена."
+          }
+        }
+      }
+    },
+    "Deleted shape" : {
+      "comment" : "Name shown where a rule uses a drawn shape of one's own that has been deleted since.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelöschte Form"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forme supprimée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалена фігура"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięty kształt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forma eliminada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалённая фигура"
+          }
+        }
+      }
+    },
+    "Dexterity uses at most %lld shapes of your own. Delete one first." : {
+      "comment" : "Error when saving a new drawn shape: the most own shapes are in use already. %lld is a number (24).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity verwendet höchstens %lld eigene Formen. Zuerst eine löschen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity utilise au plus %lld formes personnelles. Supprimez-en d’abord une."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity використовує щонайбільше %lld ваших фігур. Спершу видаліть одну."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity używa najwyżej %lld własnych kształtów. Najpierw usuń jeden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity usa como máximo %lld formas propias. Eliminar una primero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity использует не более %lld ваших фигур. Сначала удалите одну."
+          }
+        }
+      }
+    },
+    "No such shape" : {
+      "comment" : "Error: the drawn shape to delete is no longer in the shapes file.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Form gibt es nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette forme n’existe pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Такої фігури немає."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma takiego kształtu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No existe esa forma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Такой фигуры нет."
+          }
+        }
+      }
+    },
+    "The shape this rule uses was deleted, so the rule never runs. Choose another shape." : {
+      "comment" : "Warning in the rule editor: the rule names a drawn shape of one's own that was deleted.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Form dieser Regel wurde gelöscht, daher wird die Regel nie ausgeführt. Eine andere Form wählen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La forme de cette règle a été supprimée : la règle ne s’exécute donc jamais. Choisissez une autre forme."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фігуру цього правила видалено, тож правило ніколи не спрацьовує. Виберіть іншу фігуру."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kształt używany przez tę regułę został usunięty, więc reguła nigdy się nie uruchamia. Wybierz inny kształt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La forma de esta regla se eliminó, así que la regla nunca se ejecuta. Elegir otra forma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фигура этого правила удалена, поэтому правило никогда не выполняется. Выберите другую фигуру."
+          }
+        }
+      }
+    },
+    "The shape “%1$@” looks like “%2$@” (%4$@), which the rule “%3$@” uses with the same fingers or keys. A drawing of either may be too close to tell apart, and then neither runs." : {
+      "comment" : "Warning in the rule editor: two shapes drawn on the trackpad look alike. %1$@ is the name of the shape of this rule, %2$@ the name of the other shape, e.g. “Circle”; %3$@ is the name of the other rule that uses it; %4$@ is how alike they are, a percentage, e.g. “86%”. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Form „%1$@“ ähnelt „%2$@“ (%4$@), die von der Regel „%3$@“ mit denselben Fingern oder Tasten verwendet wird. Eine Zeichnung von beiden ist womöglich nicht zu unterscheiden, dann wird keine ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La forme « %1$@ » ressemble à « %2$@ » (%4$@), utilisée par la règle « %3$@ » avec les mêmes doigts ou touches. Un tracé de l’une ou l’autre peut être trop proche pour les distinguer, et aucune ne s’exécute alors."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фігура «%1$@» схожа на «%2$@» (%4$@), яку правило «%3$@» використовує з тими самими пальцями чи клавішами. Малюнок будь-якої з них може бути надто близьким, щоб їх розрізнити, і тоді не спрацює жодна."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kształt „%1$@” przypomina „%2$@” (%4$@), którego reguła „%3$@” używa z tymi samymi palcami lub klawiszami. Rysunek któregokolwiek z nich może być zbyt podobny, by je rozróżnić, i wtedy żaden się nie uruchomi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La forma «%1$@» se parece a «%2$@» (%4$@), que usa la regla «%3$@» con los mismos dedos o teclas. Un dibujo de cualquiera de las dos puede ser demasiado parecido para distinguirlas, y entonces no se ejecuta ninguna."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фигура «%1$@» похожа на «%2$@» (%4$@), которую правило «%3$@» использует с теми же пальцами или клавишами. Рисунок любой из них может быть слишком близок, чтобы их различить, и тогда не выполнится ни одна."
+          }
+        }
+      }
+    },
+    "The shapes file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again." : {
+      "comment" : "Error when saving or deleting a drawn shape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Formen-Datei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen und erneut versuchen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier des formes a changé sur le disque : rien n’a été enregistré. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-le et réessayez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл фігур змінено на диску, тож нічого не збережено. Тепер список показує файл таким, який він є. Перевірте його й спробуйте ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik kształtów został zmieniony na dysku, więc nic nie zachowano. Lista pokazuje teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo de formas cambió en el disco, así que no se guardó nada. La lista muestra ahora el archivo tal como está. Revisarlo e intentarlo de nuevo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл фигур изменён на диске, поэтому ничего не сохранено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The trackpad module is not running" : {
+      "comment" : "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See Settings → Modules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Trackpad-Modul läuft nicht"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le module Trackpad n’est pas actif"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль трекпеда не працює"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduł gładzika nie działa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El módulo del trackpad no está en marcha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль трекпада не работает"
+          }
+        }
+      }
+    },
+    "This shape cannot be saved: it needs a name and one to three drawings." : {
+      "comment" : "Error when saving a drawn shape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Form kann nicht gesichert werden: Sie braucht einen Namen und ein bis drei Zeichnungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette forme ne peut pas être enregistrée : il lui faut un nom et un à trois tracés."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цю фігуру не можна зберегти: потрібні назва та від одного до трьох малюнків."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego kształtu nie można zachować: potrzebuje nazwy i od jednego do trzech rysunków."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede guardar esta forma: necesita un nombre y de uno a tres dibujos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эту фигуру нельзя сохранить: нужны название и от одного до трёх рисунков."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -39,6 +39,10 @@ public enum RuleWarning: Hashable, Sendable {
     case shapeTakenFirst(ruleID: UUID, ruleName: String, draftIsTheShape: Bool)
     /// The rule's shape is none that exists (ADR-0046): the rule never runs. The id as the file has it.
     case shapeDoesNotExist(id: String)
+    /// The draft's shape looks like another shape that another enabled rule uses with the same way to begin (ADR-0046):
+    /// a drawing of either may be too close to tell apart, and then neither runs. The names of the two shapes, the other
+    /// rule's name and how alike they are, in percent.
+    case shapesLookAlike(shape: String, other: String, ruleName: String, percent: Int)
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
@@ -78,6 +82,10 @@ public enum RuleWarning: Hashable, Sendable {
             return draftIsTheShape
                 ? Loc.format("Where this rule works, the rule “%@” takes the same fingers first, so this shape is never drawn there.", name, comment: "Warning in the rule editor for a shape drawn with 3-5 fingers. %@ is the name of another rule, for a swipe, slide, rotation, turn, pinch or spread with the same number of fingers, which is decided before a drawing is. Use the quotation marks of your language.")
                 : Loc.format("Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.", name, comment: "Warning in the rule editor for a swipe, slide, rotation, turn, pinch or spread with 3-5 fingers. %@ is the name of another rule, a shape drawn with the same number of fingers, which is decided after this one. Use the quotation marks of your language.")
+        case .shapesLookAlike(let shape, let other, let ruleName, let percent):
+            return Loc.format("The shape “%1$@” looks like “%2$@” (%4$@), which the rule “%3$@” uses with the same fingers or keys. A drawing of either may be too close to tell apart, and then neither runs.", shape, other, ruleName, Loc.percent(percent), comment: "Warning in the rule editor: two shapes drawn on the trackpad look alike. %1$@ is the name of the shape of this rule, %2$@ the name of the other shape, e.g. “Circle”; %3$@ is the name of the other rule that uses it; %4$@ is how alike they are, a percentage, e.g. “86%”. Use the quotation marks of your language.")
+        case .shapeDoesNotExist(let id) where OwnShape.isID(id):
+            return Loc.string("The shape this rule uses was deleted, so the rule never runs. Choose another shape.", comment: "Warning in the rule editor: the rule's drawn shape was one of the user's own, and it has been deleted.")
         case .shapeDoesNotExist(let id):
             return Loc.format("There is no shape “%@”, so this rule never runs.", id, comment: "Warning in the rule editor: the rule names a shape that does not exist (a hand-edited file). %@ is the name as the file has it. Use the quotation marks of your language.")
         case .holdRunsOnRestingHand(let seconds):
@@ -94,7 +102,8 @@ public enum RuleWarnings {
         against rules: [Rule],
         systemGestures: [SystemGestureUse] = [],
         forceClick: ForceClickAvailability? = nil,
-        clicksWithoutTheButton: [ButtonlessClickSetting] = []
+        clicksWithoutTheButton: [ButtonlessClickSetting] = [],
+        shapes: ShapeLibrary = .readyMade
     ) -> [RuleWarning] {
         var list: [RuleWarning] = []
         // "Only in" with no app yet works nowhere: nothing to collide with until an app is chosen.
@@ -134,12 +143,16 @@ public enum RuleWarnings {
             for rule in pinchesTakenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
                 list.append(.pinchFollowedInstead(ruleID: rule.id, ruleName: rule.name, draftIsTheSpread: trigger.isSpread))
             }
-            for rule in shapesTakenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
+            for rule in shapesTakenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules, shapes: shapes) {
                 list.append(.shapeTakenFirst(ruleID: rule.id, ruleName: rule.name, draftIsTheShape: trigger.isShape))
             }
         }
-        if let (shape, _) = draft.trigger?.shapeAndWay, draft.enabled, !ShapeLibrary.exists(shape) {
+        if let (shape, _) = draft.trigger?.shapeAndWay, draft.enabled, !shapes.exists(shape) {
             list.append(.shapeDoesNotExist(id: shape))
+        }
+        if let trigger = draft.trigger, draft.enabled, worksSomewhere {
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
+            list += shapesLookingAlike(trigger: trigger, scope: scope, excluding: draft.id, in: rules, shapes: shapes)
         }
         if draft.executesCode { list.append(.runsCode) }
         return list
@@ -214,7 +227,8 @@ public enum RuleWarnings {
     /// The other enabled rules a drawn shape and the movements of the same fingers take from each other (ADR-0046): for a
     /// shape drawn with 3-5 fingers, the swipes, slides, rotations, turns, pinches and spreads of that count (they are
     /// decided first); for such a movement, the shapes drawn with its count. Only where their apps overlap `scope`.
-    public static func shapesTakenOver(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
+    public static func shapesTakenOver(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule],
+                                       shapes: ShapeLibrary = .readyMade) -> [Rule] {
         func movementFingers(_ trigger: Trigger) -> Int? {
             switch trigger {
             case .trackpadSwipe(let n, _), .trackpadSlide(let n, _), .trackpadRotate(let n, _), .trackpadTurn(let n),
@@ -227,7 +241,7 @@ public enum RuleWarnings {
         if let (shape, way) = trigger.shapeAndWay {
             // Shapes begin with keys held or with 3-5 fingers; only the fingers collide with movements. A shape that
             // does not exist is never drawn: nothing to take.
-            guard way.isValid, way.fingers >= 3, ShapeLibrary.exists(shape) else { return [] }
+            guard way.isValid, way.fingers >= 3, shapes.exists(shape) else { return [] }
             wantsShapes = false
             fingers = way.fingers
         } else if let n = movementFingers(trigger), (3...5).contains(n) {
@@ -241,10 +255,32 @@ public enum RuleWarnings {
                   AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope) else { return false }
             if wantsShapes {
                 guard let (shape, way) = rule.trigger.shapeAndWay else { return false }
-                return way.fingers == fingers && ShapeLibrary.exists(shape)
+                return way.fingers == fingers && shapes.exists(shape)
             }
             return movementFingers(rule.trigger) == fingers
         }
+    }
+
+    /// The shapes other enabled rules draw in the same way (the same fingers, the same keys: one recognizer, so they are
+    /// compared with each other) that look like the draft's shape, `ShapeSettings.minScore` or more (ADR-0046). One warning
+    /// for each other shape, with the first rule that uses it. Only where the apps of the two rules overlap.
+    public static func shapesLookingAlike(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule],
+                                          shapes: ShapeLibrary) -> [RuleWarning] {
+        guard let (shape, way) = trigger.shapeAndWay, way.isValid, shapes.exists(shape) else { return [] }
+        var seen: Set<String> = [shape]
+        var found: [RuleWarning] = []
+        for rule in rules {
+            guard rule.id != excluding, rule.enabled, rule.isWellFormed,
+                  let (other, otherWay) = rule.trigger.shapeAndWay, otherWay == way,
+                  !seen.contains(other), shapes.exists(other),
+                  AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope),
+                  let alike = shapes.similarity(shape, other), alike >= ShapeSettings().minScore else { continue }
+            // Marked as seen only now: an earlier rule whose apps do not overlap must not hide a later one that does.
+            seen.insert(other)
+            found.append(.shapesLookAlike(shape: shapes.displayName(for: shape), other: shapes.displayName(for: other),
+                                          ruleName: rule.name, percent: Int((alike * 100).rounded())))
+        }
+        return found
     }
 
     /// How long fingers rest before a hold fires (#57): the one value in code (`HoldSettings.duration`).

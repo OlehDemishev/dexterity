@@ -34,7 +34,12 @@ public struct ShapeRanking: Hashable, Sendable {
 public enum ShapeMatcher {
     /// The drawing, resampled and normalized, ready to compare; nil if it has no length or no size.
     static func prepare(_ path: ShapePath, settings: ShapeSettings) -> [Double]? {
-        guard var points = ShapeNormalizer.resample(xs: path.xs, ys: path.ys, count: settings.pointCount),
+        prepare(xs: path.xs, ys: path.ys, settings: settings)
+    }
+
+    /// The same for a path given as coordinates (a drawing the editor holds).
+    static func prepare(xs: [Double], ys: [Double], settings: ShapeSettings) -> [Double]? {
+        guard var points = ShapeNormalizer.resample(xs: xs, ys: ys, count: settings.pointCount),
               ShapeNormalizer.normalize(&points) else { return nil }
         return points
     }
