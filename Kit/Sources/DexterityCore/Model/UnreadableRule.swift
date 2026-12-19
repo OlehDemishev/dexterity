@@ -201,11 +201,21 @@ public enum RawJSON: Hashable, Sendable, Codable {
     public init(from decoder: Decoder) throws {
         if let c = try? decoder.singleValueContainer() {
             if c.decodeNil() { self = .null; return }
+            // A failed attempt throws and is slow, and a broken file may hold a million numbers: the likely kinds first.
+            if let v = try? c.decode(Double.self) {
+                // A whole number is kept as an integer, so a large one is not rounded.
+                if v.rounded() == v {
+                    if let whole = try? c.decode(Int.self) { self = .int(whole); return }
+                    if let whole = try? c.decode(UInt64.self) { self = .uint(whole); return }
+                }
+                self = .double(v)
+                return
+            }
+            if let v = try? c.decode(String.self) { self = .string(v); return }
             if let v = try? c.decode(Bool.self) { self = .bool(v); return }
+            // Numbers Double refuses but an integer type takes, if there are any.
             if let v = try? c.decode(Int.self) { self = .int(v); return }
             if let v = try? c.decode(UInt64.self) { self = .uint(v); return }
-            if let v = try? c.decode(Double.self) { self = .double(v); return }
-            if let v = try? c.decode(String.self) { self = .string(v); return }
         }
         if var c = try? decoder.unkeyedContainer() {
             var items: [RawJSON] = []
