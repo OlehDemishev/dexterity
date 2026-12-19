@@ -178,4 +178,36 @@ final class HapticEngineTests: XCTestCase {
         wait(for: [main], timeout: 10)
         XCTAssertEqual(played.value, 2)
     }
+
+    /// The time is read inside the lock: calls from several threads see it in the order they pass the limit, so the
+    /// taps are exactly a limit apart however the threads interleave.
+    func testTwoThreadsCannotBothPassTheLimit() {
+        let ticks = Atomic(0)
+        let tickLock = NSLock()
+        let now: () -> Double = {
+            tickLock.lock()
+            defer { tickLock.unlock() }
+            ticks.set(ticks.value + 1)
+            return Double(ticks.value) * 0.01
+        }
+        let played = Atomic(0)
+        let live = TrackpadHaptics(now: now, perform: { played.set(played.value + 1) })
+        DispatchQueue.concurrentPerform(iterations: 8) { _ in
+            for _ in 0..<50 { live.play() }
+        }
+        let main = expectation(description: "main drained")
+        DispatchQueue.main.async { main.fulfill() }
+        wait(for: [main], timeout: 10)
+        // The same 400 times in order, on one thread: what the limit lets through.
+        let sequentialTicks = Atomic(0)
+        let expected = Atomic(0)
+        let reference = TrackpadHaptics(now: { sequentialTicks.set(sequentialTicks.value + 1); return Double(sequentialTicks.value) * 0.01 },
+                                        perform: { expected.set(expected.value + 1) })
+        for _ in 0..<400 { reference.play() }
+        let again = expectation(description: "main drained again")
+        DispatchQueue.main.async { again.fulfill() }
+        wait(for: [again], timeout: 10)
+        XCTAssertGreaterThan(expected.value, 60)
+        XCTAssertEqual(played.value, expected.value)
+    }
 }

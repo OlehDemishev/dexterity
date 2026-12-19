@@ -34,8 +34,9 @@ final class TrackpadHaptics: HapticPlaying, @unchecked Sendable {
     }
 
     func play() {
-        let time = now()
+        // The time is taken inside the lock: two threads cannot both pass the limit with times read before it.
         lock.lock()
+        let time = now()
         if let last, time - last < Self.minInterval, time >= last {
             lock.unlock()
             return
