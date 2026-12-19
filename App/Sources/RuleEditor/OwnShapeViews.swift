@@ -24,6 +24,35 @@ struct ShapeDrawing: View {
     }
 }
 
+/// A trackpad-shaped area that shows the drawing while it is made. Only a drawing that counts is shown (keys held with
+/// one finger, or 3-5 fingers); nothing stays after the lift.
+private struct LivePad: View {
+    let live: ShapeLive?
+    let aspect: Double
+    let recording: Bool
+
+    var body: some View {
+        Canvas { context, size in
+            let frame = RoundedRectangle(cornerRadius: 10).path(in: CGRect(origin: .zero, size: size))
+            context.fill(frame, with: .color(Color(nsColor: .controlBackgroundColor)))
+            context.stroke(frame, with: .color(Color(nsColor: .separatorColor)), lineWidth: 1)
+            guard let live, live.points.count > 1, live.width > 0, live.height > 0 else { return }
+            func place(_ p: ShapePoint) -> CGPoint {
+                CGPoint(x: p.x / live.width * size.width, y: (1 - p.y / live.height) * size.height)
+            }
+            var line = Path()
+            line.addLines(live.points.map(place))
+            context.stroke(line, with: .color(.accentColor), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            let start = place(live.points[0])
+            context.fill(Path(ellipseIn: CGRect(x: start.x - 4, y: start.y - 4, width: 8, height: 8)), with: .color(.accentColor))
+        }
+        .aspectRatio(aspect, contentMode: .fit)
+        .frame(maxWidth: 260)
+        .opacity(recording ? 1 : 0.5)
+        .accessibilityHidden(true)
+    }
+}
+
 /// The New Shape sheet (ADR-0046): draw the shape on the trackpad up to three times, name it, save it. While it is open
 /// the engine records drawings and no rule runs; closing it, however, gives the rules back.
 struct OwnShapeSheet: View {
@@ -42,6 +71,8 @@ struct OwnShapeSheet: View {
             .font(.title2.weight(.semibold))
 
             instructions
+
+            LivePad(live: model.live, aspect: model.padAspect, recording: model.recording)
 
             HStack(alignment: .top, spacing: 12) {
                 ForEach(Array(model.samples.enumerated()), id: \.offset) { index, sample in
@@ -97,6 +128,11 @@ struct OwnShapeSheet: View {
             .onChange(of: model.name) { _, value in
                 if value.count > OwnShape.maxNameLength { model.name = String(value.prefix(OwnShape.maxNameLength)) }
             }
+            if let nameNotice = model.nameNotice {
+                Text(verbatim: nameNotice)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
 
             Toggle(isOn: $model.onlyAsDrawn) {
                 Text("Only in the direction I drew it", comment: "New Shape sheet: a checkbox. On, the shape is recognized only when drawn the same way round and from the same place as in the drawings; off, either way round (and from anywhere on a closed shape) counts.")
@@ -145,8 +181,8 @@ struct OwnShapeSheet: View {
                 ProgressView().controlSize(.small).accessibilityHidden(true)
             }
             if model.recording {
-                Text("Draw the shape on the trackpad: with one finger, or with three, four or five fingers together. Lift to finish a drawing. Draw it two or three times the way you would normally draw it. No rule runs meanwhile.",
-                     comment: "New Shape sheet: what to do while Dexterity is watching the trackpad for a drawing.")
+                Text("Draw the shape on the trackpad: hold Control, Option, Shift or Command and draw with one finger, or draw with three, four or five fingers together. Lift to finish a drawing. Draw it two or three times the way you would normally draw it. No rule runs meanwhile.",
+                     comment: "New Shape sheet: what to do while Dexterity is watching the trackpad for a drawing. Use the names of the keys on a Mac keyboard in your language (Control, Option, Shift, Command).")
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("The trackpad is not being watched now. Press Draw Again to draw on it.",

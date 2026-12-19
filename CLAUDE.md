@@ -312,6 +312,11 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   rules with `recordingShape` in the engine's pause formula (never the user's Pause) and arms nothing in the module; every
   new way it can end must call `endShapeRecording()` and get a test in `OwnShapeEngineTests`. A rule naming a deleted shape
   stays, and its shape is never armed. Names, ids and points never go into logs, summaries, status or the problem report.
+  In the sheet one finger records only while a modifier key is held (the same keys for the whole drawing; none = pointing,
+  no result, no notice), 3-5 fingers need none. Each recording has a number carried to the module and back
+  (`ModuleContext.shapeRecorded(_:number:)`); main drops results of another number. The live path goes through
+  `ShapeLiveFeed` (newest only, 60/s, only while recording). Shape ids are exactly `UUID().uuidString`, any other
+  spelling is unreadable (kept), so a rule's id and the file's agree.
 - Holds (ADR-0043) fire from a timer while the fingers rest (`holdTimers` in `TrackpadModule`, one per device,
   input thread), never at the lift. The timer is dropped, never fired, wherever a waiting tap is: `cancelWaits`
   takes both maps, and `dropWaitingTaps` (Pause, sleep) also calls `interruptRests`, so a later frame of that

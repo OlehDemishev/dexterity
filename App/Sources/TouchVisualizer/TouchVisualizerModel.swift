@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import DexterityCore
 
 /// State of the Touch Visualizer window (#54, ADR-0037). Talks to the engine only through commands; the
@@ -30,6 +31,7 @@ final class TouchVisualizerModel: ObservableObject {
     private var startedRecording = false
     private let windowTracker = SceneWindowTracker()
     private unowned let app: AppModel
+    private var shapeObservation: Set<AnyCancellable> = []
     /// The guided gesture check in this window (#79, ADR-0045).
     let gestureCheck: GestureCheckModel
 
@@ -38,6 +40,10 @@ final class TouchVisualizerModel: ObservableObject {
         gestureCheck = GestureCheckModel(app: app)
         windowTracker.onOpen = { [weak self] in self?.opened() }
         windowTracker.onClose = { [weak self] in self?.closed() }
+        // A shape renamed, added or deleted while the window is open: the words that name it follow.
+        app.$shapes
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &shapeObservation)
     }
 
     /// The window's NSWindow (#31): opening and closing are read from it.

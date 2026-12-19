@@ -55,8 +55,8 @@ everywhere except some apps.
   and choose how drawing begins. Size, speed, tilt (up to 20°) and direction do not matter, a caret upside down is
   not a caret, and a line is a swipe, not a shape. The Touch Visualizer shows the path and how well it fitted. With
   3 or 4 fingers macOS also swipes and pinches (the rule editor warns), and a swipe or pinch rule of the same fingers wins.
-  Your own shapes: in the shape picker choose "New Shape…", draw it on the trackpad up to three times, name it
-  and save. Up to 24 own shapes are used. Own shapes are compared with the ready-made ones, so one that looks
+  Your own shapes: in the shape picker choose "New Shape…", draw it on the trackpad up to three times (one finger with Control, Option, Shift or
+  Command held, or three to five fingers), name it and save. Up to 24 own shapes are used. Own shapes are compared with the ready-made ones, so one that looks
   like a known shape is named before you save it. Edit or delete one from the same place: the rules that use a
   deleted shape stay and say so. Own shapes live in `shapes.json` in the config folder.
 - Holds with 2–5 fingers: the fingers land together and stay still for 0.6 s; the rule runs while they are

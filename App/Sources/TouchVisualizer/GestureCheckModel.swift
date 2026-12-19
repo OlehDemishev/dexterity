@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import DexterityCore
 
 /// The guided gesture check in the Touch Visualizer window (#79, ADR-0045). The steps, the judging and the
@@ -27,11 +28,16 @@ final class GestureCheckModel: ObservableObject {
     /// The step whose touches are being recorded, if any.
     private var recordingStep: Int?
     private unowned let app: AppModel
+    private var shapeObservation: Set<AnyCancellable> = []
     /// The shapes Dexterity knows, to name a drawn shape (ADR-0046).
     var shapes: ShapeLibrary { app.shapes }
 
     init(app: AppModel) {
         self.app = app
+        // A shape renamed, added or deleted while the check runs: the words that name it follow.
+        app.$shapes
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &shapeObservation)
     }
 
     // MARK: - Starting and ending

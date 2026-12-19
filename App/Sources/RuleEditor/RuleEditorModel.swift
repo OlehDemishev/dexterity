@@ -86,6 +86,13 @@ final class RuleEditorModel: ObservableObject {
         app.$shapes
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
+        // The counts of shapes that cannot be read and of those not used follow the file too.
+        app.$shapesUnreadable
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        app.$shapesUnused
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
         windowTracker.onOpen = { [weak self] in self?.windowOpened() }
         // The editor no longer needs the recording: stop it so the trackpad and keys work as usual.
         // Drafts stay: they live as long as the app.

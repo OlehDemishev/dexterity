@@ -13774,47 +13774,6 @@
         }
       }
     },
-    "Draw the shape on the trackpad: with one finger, or with three, four or five fingers together. Lift to finish a drawing. Draw it two or three times the way you would normally draw it. No rule runs meanwhile." : {
-      "comment" : "New Shape sheet: what to do while Dexterity is watching the trackpad for a drawing.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Form auf dem Trackpad zeichnen: mit einem Finger oder mit drei, vier oder fünf Fingern zusammen. Zum Beenden einer Zeichnung die Finger anheben. Die Form zwei- oder dreimal so zeichnen, wie man sie normalerweise zeichnet. Währenddessen wird keine Regel ausgeführt."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dessinez la forme sur le trackpad : avec un doigt, ou avec trois, quatre ou cinq doigts ensemble. Levez les doigts pour terminer un tracé. Dessinez-la deux ou trois fois comme vous le feriez normalement. Aucune règle ne s’exécute pendant ce temps."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Намалюйте фігуру на трекпеді: одним пальцем або трьома, чотирма чи п’ятьма пальцями разом. Підніміть пальці, щоб завершити малюнок. Намалюйте її два чи три рази так, як ви зазвичай це робите. Доти жодне правило не спрацьовує."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Narysuj kształt na gładziku: jednym palcem albo trzema, czterema lub pięcioma palcami razem. Unieś palce, aby zakończyć rysunek. Narysuj go dwa lub trzy razy tak, jak zwykle go rysujesz. W tym czasie żadna reguła się nie uruchamia."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dibujar la forma en el trackpad: con un dedo, o con tres, cuatro o cinco dedos juntos. Levantar los dedos para terminar un dibujo. Dibujarla dos o tres veces como se haría normalmente. Mientras tanto, no se ejecuta ninguna regla."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нарисуйте фигуру на трекпаде: одним пальцем или тремя, четырьмя или пятью пальцами вместе. Поднимите пальцы, чтобы завершить рисунок. Нарисуйте её два или три раза так, как вы обычно её рисуете. Пока это идёт, ни одно правило не выполняется."
-          }
-        }
-      }
-    },
     "The trackpad is not being watched now. Press Draw Again to draw on it." : {
       "comment" : "New Shape sheet: shown after the recording stopped (Pause, sleep, or another reason).",
       "localizations" : {
@@ -14374,6 +14333,129 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Draw the shape on the trackpad: hold Control, Option, Shift or Command and draw with one finger, or draw with three, four or five fingers together. Lift to finish a drawing. Draw it two or three times the way you would normally draw it. No rule runs meanwhile." : {
+      "comment" : "New Shape sheet: what to do while Dexterity is watching the trackpad for a drawing. Use the names of the keys on a Mac keyboard in your language (Control, Option, Shift, Command).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Form auf dem Trackpad zeichnen: Control, Wahltaste, Umschalttaste oder Befehlstaste gedrückt halten und mit einem Finger zeichnen, oder mit drei, vier oder fünf Fingern zusammen zeichnen. Zum Beenden einer Zeichnung die Finger anheben. Die Form zwei- oder dreimal so zeichnen, wie man sie normalerweise zeichnet. Währenddessen wird keine Regel ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessinez la forme sur le trackpad : maintenez Contrôle, Option, Majuscule ou Commande et dessinez avec un doigt, ou dessinez avec trois, quatre ou cinq doigts ensemble. Levez les doigts pour terminer un tracé. Dessinez-la deux ou trois fois comme vous le feriez normalement. Aucune règle ne s’exécute pendant ce temps."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намалюйте фігуру на трекпеді: утримуйте Control, Option, Shift або Command і малюйте одним пальцем, або малюйте трьома, чотирма чи п’ятьма пальцями разом. Підніміть пальці, щоб завершити малюнок. Намалюйте її два чи три рази так, як ви зазвичай це робите. Доти жодне правило не спрацьовує."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narysuj kształt na gładziku: przytrzymaj Control, Option, Shift lub Command i rysuj jednym palcem albo rysuj trzema, czterema lub pięcioma palcami razem. Unieś palce, aby zakończyć rysunek. Narysuj go dwa lub trzy razy tak, jak zwykle go rysujesz. W tym czasie żadna reguła się nie uruchamia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujar la forma en el trackpad: mantener pulsada Control, Opción, Mayúsculas o Comando y dibujar con un dedo, o dibujar con tres, cuatro o cinco dedos juntos. Levantar los dedos para terminar un dibujo. Dibujarla dos o tres veces como se haría normalmente. Mientras tanto, no se ejecuta ninguna regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нарисуйте фигуру на трекпаде: удерживайте Control, Option, Shift или Command и рисуйте одним пальцем, либо рисуйте тремя, четырьмя или пятью пальцами вместе. Поднимите пальцы, чтобы завершить рисунок. Нарисуйте её два или три раза так, как вы обычно её рисуете. Пока это идёт, ни одно правило не выполняется."
+          }
+        }
+      }
+    },
+    "The name has a control or invisible character. Remove it to save." : {
+      "comment" : "New Shape sheet: the name holds a character that cannot be seen or typed normally (a control character, a zero-width space, a direction mark). Shown under the name field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name enthält ein Steuerzeichen oder unsichtbares Zeichen. Zum Sichern entfernen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom contient un caractère de contrôle ou invisible. Supprimez-le pour enregistrer."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назва містить керівний або невидимий символ. Вилучіть його, щоб зберегти."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa zawiera znak sterujący lub niewidoczny. Usuń go, aby zachować."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre contiene un carácter de control o invisible. Eliminarlo para guardar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В названии есть управляющий или невидимый символ. Удалите его, чтобы сохранить."
+          }
+        }
+      }
+    },
+    "The name is too long." : {
+      "comment" : "New Shape sheet: the name has more characters than a shape's name may have. Shown under the name field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name ist zu lang."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom est trop long."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назва задовга."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa jest za długa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre es demasiado largo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название слишком длинное."
           }
         }
       }
