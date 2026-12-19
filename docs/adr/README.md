@@ -48,3 +48,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0043. Holds, and taps beside resting fingers](0043-holds-and-taps-beside-resting-fingers.md)
 - [0044. Slides, turns and spreads follow the fingers](0044-slides-turns-and-spreads-follow-the-fingers.md)
 - [0045. The gesture check arms only the visualizer](0045-the-gesture-check-arms-only-the-visualizer.md)
+- [0046. Drawn shapes run a rule](0046-drawn-shapes.md)

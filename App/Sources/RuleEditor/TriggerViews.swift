@@ -77,6 +77,11 @@ struct TriggerField: View {
                 }
             }
 
+            // A drawn shape (#61, ADR-0046): which one, and how it begins. Picked from the list, never recorded.
+            if let (shape, way) = trigger?.shapeAndWay {
+                ShapeOptions(trigger: $trigger, shape: shape, way: way)
+            }
+
             if editor.isRecording(target) {
                 RecordingStatus(prompt: String(localized: "Do a gesture on the trackpad or press a key combo.", comment: "While recording a rule's trigger."))
             } else if let notice = editor.notice(for: target) {
@@ -109,6 +114,122 @@ private struct ClickOptions: View {
             }
             .help(Text("On: the rule runs when the trackpad goes down, and the app under the pointer gets no click. Off: the click happens as usual, and the rule runs when the trackpad comes back up. Dexterity's own windows always get their clicks.", comment: "Tooltip of the “Instead of the normal click” checkbox in the rule editor."))
         }
+    }
+}
+
+/// The options of a drawn shape (ADR-0046): the shape with a picture of it, and how drawing begins: with keys held and
+/// one finger, or with 3, 4 or 5 fingers.
+private struct ShapeOptions: View {
+    @Binding var trigger: Trigger?
+    let shape: String
+    let way: ShapeWay
+
+    /// How a drawing begins, for the picker: keys held, or this many fingers.
+    private enum Start: Hashable { case keys, fingers(Int) }
+
+    /// How the rule begins now; nil for a way no rule can use (a hand-edited file), which the picker then shows as
+    /// not chosen, with a tag of its own, until any choice repairs it.
+    private var start: Start? {
+        guard way.isValid else { return nil }
+        return way.fingers == 1 ? .keys : .fingers(way.fingers)
+    }
+
+    /// The ready-made shapes, and this rule's own shape if the file names one that does not exist.
+    private var choices: [String] {
+        ShapeLibrary.readyMadeIDs.contains(shape) ? ShapeLibrary.readyMadeIDs : ShapeLibrary.readyMadeIDs + [shape]
+    }
+
+    private func setWay(_ way: ShapeWay) {
+        trigger = trigger?.withShapeWay(way)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 12) {
+                Picker(selection: Binding(
+                    get: { shape },
+                    set: { trigger = trigger?.withShape($0) }
+                )) {
+                    ForEach(choices, id: \.self) { id in
+                        Text(verbatim: ShapeLibrary.title(for: id) ?? id).tag(id)
+                    }
+                } label: {
+                    Text("Shape", comment: "Rule editor: the picker under a drawn-shape trigger that chooses which shape (circle, triangle, …) is drawn.")
+                }
+                ShapePreview(id: shape)
+                    .frame(width: 44, height: 44)
+                    .accessibilityHidden(true)
+            }
+
+            Picker(selection: Binding(
+                get: { start },
+                set: { picked in
+                    switch picked {
+                    case nil: break
+                    case .keys?: setWay(ShapeWay(fingers: 1, keys: way.keys.isEmpty ? .defaultForShapes : way.keys))
+                    case .fingers(let n)?: setWay(ShapeWay(fingers: n))
+                    }
+                }
+            )) {
+                if start == nil {
+                    Text("Choose how to begin", comment: "Rule editor: shown in the Draw with picker when the rule's way of drawing is none that works (a hand-edited file); any choice fixes it.").tag(Optional<Start>.none)
+                }
+                Text("One finger, keys held", comment: "Rule editor: a way to begin drawing a shape: hold some modifier keys and draw with one finger.").tag(Optional(Start.keys))
+                Text("3 fingers", comment: "Rule editor: a way to begin drawing a shape: draw with three fingers together.").tag(Optional(Start.fingers(3)))
+                Text("4 fingers", comment: "Rule editor: a way to begin drawing a shape: draw with four fingers together.").tag(Optional(Start.fingers(4)))
+                Text("5 fingers", comment: "Rule editor: a way to begin drawing a shape: draw with five fingers together.").tag(Optional(Start.fingers(5)))
+            } label: {
+                Text("Draw with", comment: "Rule editor: the picker under a drawn-shape trigger that chooses how drawing begins.")
+            }
+            .help(Text("Keys: hold them, draw with one finger, let go to run the rule. Fingers: put them down together, draw, lift to run the rule.", comment: "Tooltip of the Draw with picker in the rule editor."))
+
+            if way.fingers == 1 {
+                HStack(spacing: 12) {
+                    keyToggle(.ctrl, Text("Control key", comment: "Rule editor: a checkbox for a modifier key held while drawing a shape. Use the name of the key on a Mac keyboard in your language."))
+                    keyToggle(.opt, Text("Option key", comment: "Rule editor: a checkbox for a modifier key held while drawing a shape. Use the name of the key on a Mac keyboard in your language."))
+                    keyToggle(.shift, Text("Shift key", comment: "Rule editor: a checkbox for a modifier key held while drawing a shape. Use the name of the key on a Mac keyboard in your language."))
+                    keyToggle(.cmd, Text("Command key", comment: "Rule editor: a checkbox for a modifier key held while drawing a shape. Use the name of the key on a Mac keyboard in your language."))
+                }
+                .toggleStyle(.checkbox)
+            }
+        }
+    }
+
+    /// A key that goes with the drawing. The last one cannot be turned off: one finger with no keys is only pointing.
+    private func keyToggle(_ key: ModifierKeys, _ label: Text) -> some View {
+        Toggle(isOn: Binding(
+            get: { way.keys.contains(key) },
+            set: { on in
+                var keys = way.keys
+                if on { keys.insert(key) } else { keys.remove(key) }
+                if !keys.isEmpty { setWay(ShapeWay(fingers: 1, keys: keys)) }
+            }
+        )) { label }
+        // The last key stays on: one finger with no keys is only pointing.
+        .disabled(way.keys == key)
+    }
+}
+
+/// A shape as it is drawn: the line, and a dot where it begins. System colors, so light and dark both read.
+private struct ShapePreview: View {
+    let id: String
+
+    var body: some View {
+        Canvas { context, size in
+            guard let points = ShapeLibrary.template(for: id)?.preview, points.count > 1 else { return }
+            let inset = 6.0
+            let box = CGSize(width: max(0, size.width - 2 * inset), height: max(0, size.height - 2 * inset))
+            func place(_ p: ShapePoint) -> CGPoint {
+                CGPoint(x: inset + p.x * box.width, y: inset + (1 - p.y) * box.height)
+            }
+            var line = Path()
+            line.addLines(points.map(place))
+            context.stroke(line, with: .color(.primary), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            let start = place(points[0])
+            context.fill(Path(ellipseIn: CGRect(x: start.x - 3.5, y: start.y - 3.5, width: 7, height: 7)), with: .color(.accentColor))
+        }
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(nsColor: .separatorColor), lineWidth: 1))
     }
 }
 

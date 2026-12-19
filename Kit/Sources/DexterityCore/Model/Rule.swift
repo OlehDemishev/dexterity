@@ -51,7 +51,7 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Untitled"
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
-        trigger = try c.decode(Trigger.self, forKey: .trigger)
+        trigger = try c.decode(Trigger.self, forKey: .trigger).canonical
         onlyInApps = try c.decodeIfPresent([String].self, forKey: .onlyInApps)
         exceptApps = try c.decodeIfPresent([String].self, forKey: .exceptApps)
         actions = try c.decode([Action].self, forKey: .actions)
@@ -93,6 +93,8 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
     /// A continuous trigger with exactly one continuous action, or a discrete trigger with only discrete
     /// actions (ADR-0036). A rule that mixes them is refused by the editor and never runs.
     public var isWellFormed: Bool {
+        // A drawn shape begins in a way a rule can use (ADR-0046), or never runs.
+        guard trigger.hasUsableWay else { return false }
         if trigger.isContinuous {
             return actions.count == 1 && actions[0].isContinuous
         }

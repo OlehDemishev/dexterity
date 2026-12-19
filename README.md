@@ -49,6 +49,12 @@ everywhere except some apps.
   A spread and a pinch rule of the same fingers in the same apps: the spread wins, and both rules warn about it.
   macOS also zooms with two fingers, and with four or five opens Apps or shows the desktop (the rule editor
   warns; switch those off in System Settings → Trackpad to use them).
+- Drawn shapes: draw a circle, triangle, square, check mark, caret (^), zigzag, L or S with one finger while holding
+  keys (Control and Option by default, or any of Control, Option, Shift, Command), or with 3, 4 or 5 fingers together,
+  and a rule runs when you lift. Pick "Drawing: Circle" and the other shapes from the list (in the Shapes section)
+  and choose how drawing begins. Size, speed, tilt (up to 20°) and direction do not matter, a caret upside down is
+  not a caret, and a line is a swipe, not a shape. The Touch Visualizer shows the path and how well it fitted. With
+  3 or 4 fingers macOS also swipes and pinches (the rule editor warns), and a swipe or pinch rule of the same fingers wins.
 - Holds with 2–5 fingers: the fingers land together and stay still for 0.6 s; the rule runs while they are
   still down. It also runs when you just rest your hand on the trackpad with that many fingers (the rule
   editor says so). Holds are picked from the list, not recorded.

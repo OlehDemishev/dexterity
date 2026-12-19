@@ -32,7 +32,7 @@ struct TouchVisualizerWindow: View {
                 TouchSurfaceView(surface: visualizer.surface(for: visualizer.update), update: visualizer.update,
                                  trail: visualizer.trail)
                     .frame(minWidth: 320, maxWidth: .infinity, minHeight: 240, maxHeight: .infinity)
-                SideColumn(check: visualizer.gestureCheck, history: visualizer.history.entries, slide: visualizer.update?.slide)
+                SideColumn(check: visualizer.gestureCheck, history: visualizer.history.entries, slide: visualizer.update?.slide, shape: visualizer.update?.shape)
             }
             Text("Dashed lines: the upper and lower part and the quarters that taps can use. Shaded: the strips along the edges where an edge slide starts.", comment: "Touch Visualizer: legend under the drawn trackpad.")
                 .font(.caption)
@@ -79,6 +79,8 @@ private struct SideColumn: View {
     let history: [SessionVerdict]
     /// A slide with 3-5 fingers under way or just ended (#84): its progress, in words from the Kit.
     var slide: SlideReadout?
+    /// A shape just drawn (ADR-0046): what it was, or why it was none, in words from the Kit.
+    var shape: ShapeReadout?
 
     var body: some View {
         // Scrolls when the reasons are long, so the window keeps its size.
@@ -87,7 +89,7 @@ private struct SideColumn: View {
                 if check.run != nil {
                     GestureCheckPanel(check: check)
                 } else {
-                    VerdictPanel(history: history, slide: slide)
+                    VerdictPanel(history: history, slide: slide, shape: shape)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -128,6 +130,7 @@ private struct BottomSection: View {
 private struct VerdictPanel: View {
     let history: [SessionVerdict]
     let slide: SlideReadout?
+    let shape: ShapeReadout?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -135,6 +138,12 @@ private struct VerdictPanel: View {
                 .font(.headline)
             if let slide {
                 Text(verbatim: slide.sentence)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let sentence = shape?.sentence {
+                Text(verbatim: sentence)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

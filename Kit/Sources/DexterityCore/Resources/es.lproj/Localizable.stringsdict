@@ -1496,6 +1496,24 @@
 			<string>Girar como una rueda con %lld dedos</string>
 		</dict>
 	</dict>
+	<key>Drawn shape with %lld fingers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Forma dibujada con %lld dedos</string>
+			<key>one</key>
+			<string>Forma dibujada con %lld dedo</string>
+			<key>other</key>
+			<string>Forma dibujada con %lld dedos</string>
+		</dict>
+	</dict>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then double-tap with %lld fingers. Wait a moment before the next double tap.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

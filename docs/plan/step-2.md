@@ -76,8 +76,11 @@ guesses until more recordings are in the fixtures (listed in the ADR and the fix
 
 ## H. #60 Continuous gestures (needs F, G)
 
-- [ ] A gesture that acts while it goes on: began, changed, ended (an ADR first: how rules describe it).
-- [ ] First uses: volume, display brightness, switching between windows.
+- [x] A gesture that acts while it goes on: began, changed, ended (an ADR first: how rules describe it).
+- [x] First uses: volume, display brightness, switching between windows.
+
+Done (ADR-0044): slides, turns and spreads with volume, brightness and switching windows (#84, #86, #88, #91). Open: macOS's
+own app switcher (#90), which is measured on the owner's Mac first. Hand checks of the whole section: #93.
 
 ## I. #61 Drawn shapes (needs B)
 

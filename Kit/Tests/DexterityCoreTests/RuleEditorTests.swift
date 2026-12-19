@@ -29,13 +29,18 @@ final class TriggerCatalogTests: XCTestCase {
         // clicks (#56): recording never takes a click, the user clicks to get around the Rules window. And holds
         // with 2-5 fingers (#57): a hand resting while the user gets ready would record one. And slides with 3-5
         // fingers (#84, ADR-0044): armed while recording they would take every swipe. And turns and spreads (#86, #91).
+        // And drawn shapes (#61, ADR-0046): picked from the list, with the way they begin chosen next to it.
         let listed = Set(TriggerCatalog.entries.map(\.trigger))
         XCTAssertEqual(listed, TriggerRecording.recordableTrackpadTriggers.union([.trackpadTap(fingers: 1)])
             .union((1...5).map { .trackpadClick(fingers: $0) })
             .union((2...5).map { .trackpadHold(fingers: $0) })
             .union(TriggerCatalog.slideTriggers)
             .union(TriggerCatalog.turnTriggers)
-            .union(TriggerCatalog.spreadTriggers))
+            .union(TriggerCatalog.spreadTriggers)
+            .union(TriggerCatalog.shapeTriggers))
+        XCTAssertEqual(TriggerCatalog.shapeTriggers.count, 8, "the eight ready-made shapes")
+        XCTAssertTrue(TriggerCatalog.shapeTriggers.isDisjoint(with: TriggerRecording.recordableTrackpadTriggers),
+                      "a shape is picked from the list, never recorded")
         XCTAssertEqual(TriggerCatalog.turnTriggers.count, 4, "2, 3, 4 and 5 fingers")
         XCTAssertEqual(TriggerCatalog.spreadTriggers.count, 4, "2, 3, 4 and 5 fingers")
         XCTAssertTrue(TriggerCatalog.spreadTriggers.isDisjoint(with: TriggerRecording.recordableTrackpadTriggers),

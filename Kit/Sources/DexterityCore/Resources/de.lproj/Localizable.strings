@@ -104,6 +104,8 @@
 	<string>Lautstärke ändern</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Lautstärke mit 3 Fingern drehen</string>
+	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
+	<string>Ein weiterer Finger hat berührt, während die Form gezeichnet wurde; die Zeichnung wurde abgebrochen.</string>
 	<key>Any app</key>
 	<string>Jede App</string>
 	<key>Any app except</key>
@@ -130,16 +132,22 @@
 	<string>Helligkeit</string>
 	<key>Built-in trackpad</key>
 	<string>Integriertes Trackpad</string>
+	<key>Caret</key>
+	<string>Winkel nach oben (^)</string>
 	<key>Center</key>
 	<string>Zentrieren</string>
 	<key>Center window</key>
 	<string>Fenster zentrieren</string>
+	<key>Check mark</key>
+	<string>Häkchen</string>
 	<key>Choose an app to open</key>
 	<string>Zu öffnende App auswählen</string>
 	<key>Choose at least one app, or choose Any app.</key>
 	<string>Mindestens eine App auswählen oder „Jede App“ wählen.</string>
 	<key>Choose or record a trigger.</key>
 	<string>Einen Auslöser auswählen oder aufnehmen.</string>
+	<key>Circle</key>
+	<string>Kreis</string>
 	<key>Click</key>
 	<string>Klicken</string>
 	<key>Clicks</key>
@@ -158,6 +166,8 @@
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde die Regel nicht gesichert.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Regeln konnten nicht gesichert werden: Der Profilname ist ungültig.</string>
+	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
+	<string>Dexterity konnte nicht feststellen, ob das Trackpad gedrückt war, daher wurde es nicht als Zeichnung gewertet.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity ist pausiert: Berührungen werden angezeigt und erkannt, aber keine Regel wird ausgeführt.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -166,6 +176,22 @@
 	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um Fenster zu wechseln.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Finger ruhten.</string>
+	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
+	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Form gezeichnet wurde.</string>
+	<key>Drawing: %1$@ (%2$@ held)</key>
+	<string>Zeichnen: %1$@ (%2$@ gehalten)</string>
+	<key>Drawing: %@</key>
+	<string>Zeichnen: %@</string>
+	<key>Drawing: %@ (3 fingers)</key>
+	<string>Zeichnen: %@ (3 Finger)</string>
+	<key>Drawing: %@ (4 fingers)</key>
+	<string>Zeichnen: %@ (4 Finger)</string>
+	<key>Drawing: %@ (5 fingers)</key>
+	<string>Zeichnen: %@ (5 Finger)</string>
+	<key>Drawn: %1$@, %2$@ (next: %3$@, %4$@).</key>
+	<string>Gezeichnet: %1$@, %2$@ (als Nächstes: %3$@, %4$@).</string>
+	<key>Drawn: %1$@, %2$@.</key>
+	<string>Gezeichnet: %1$@, %2$@.</string>
 	<key>Edge slide</key>
 	<string>Am Rand streichen</string>
 	<key>Enter a link to open</key>
@@ -202,6 +228,10 @@
 	<string>Setze beide Finger direkt an diesem Rand auf und streiche dann ins Trackpad hinein.</string>
 	<key>Left half</key>
 	<string>Linke Hälfte</string>
+	<key>Letter L</key>
+	<string>Buchstabe L</string>
+	<key>Letter S</key>
+	<string>Buchstabe S</string>
 	<key>Lifting the fingers picks the window</key>
 	<string>Beim Abheben der Finger wird das Fenster gewählt</string>
 	<key>Lock screen</key>
@@ -340,6 +370,8 @@
 	<string>Scrolle mit zwei Fingern; der zweite Finger setzt einen Moment nach dem ersten auf.</string>
 	<key>Secondary click</key>
 	<string>Sekundärklick</string>
+	<key>Shapes</key>
+	<string>Formen</string>
 	<key>Show Desktop</key>
 	<string>Schreibtisch anzeigen</string>
 	<key>Show text</key>
@@ -354,6 +386,8 @@
 	<string>Intelligentes Zoomen</string>
 	<key>Space</key>
 	<string>Leertaste</string>
+	<key>Square</key>
+	<string>Quadrat</string>
 	<key>Stable</key>
 	<string>Stabil</string>
 	<key>Swipe</key>
@@ -398,6 +432,26 @@
 	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert, wie beim Zusammen- oder Auseinanderziehen; Drehen erlaubt %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert; Zusammen- oder Auseinanderziehen braucht %2$@.</string>
+	<key>The drawing had more points than a shape may have.</key>
+	<string>Die Zeichnung hatte mehr Punkte, als eine Form haben darf.</string>
+	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
+	<string>Die Zeichnung liegt zwischen %1$@ (%2$@) und %3$@ (%4$@), zu nah beieinander, um sie zu unterscheiden.</string>
+	<key>The drawing is like none of the armed shapes; the closest is %1$@, %2$@.</key>
+	<string>Die Zeichnung gleicht keiner der aktiven Formen; am nächsten kommt %1$@, %2$@.</string>
+	<key>The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran.</key>
+	<string>Die Zeichnung sieht aus wie %1$@ (%2$@), aber keine Regel hier verwendet diese Form, daher wurde nichts ausgeführt.</string>
+	<key>The drawing took %1$.1f s; a shape may take at most %2$.1f s.</key>
+	<string>Die Zeichnung dauerte %1$.1f s; eine Form darf höchstens %2$.1f s dauern.</string>
+	<key>The drawing was %1$.0f mm across; a shape needs at least %2$.0f mm.</key>
+	<string>Die Zeichnung war %1$.0f mm groß; eine Form braucht mindestens %2$.0f mm.</string>
+	<key>The drawing was %1$.0f mm long; a shape needs at least %2$.0f mm.</key>
+	<string>Die Zeichnung war %1$.0f mm lang; eine Form braucht mindestens %2$.0f mm.</string>
+	<key>The drawing was %1$@ of the trackpad's width across; a shape needs at least %2$@.</key>
+	<string>Die Zeichnung war %1$@ der Trackpad-Breite groß; eine Form braucht mindestens %2$@.</string>
+	<key>The drawing was %1$@ of the trackpad's width long; a shape needs at least %2$@.</key>
+	<string>Die Zeichnung war %1$@ der Trackpad-Breite lang; eine Form braucht mindestens %2$@.</string>
+	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
+	<string>Die Zeichnung war fast eine gerade Linie: das ist ein Streichen, keine Form.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Die Datei ist größer als %lld MB, das Maximum, das Dexterity liest</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
@@ -448,6 +502,8 @@
 	<string>Die Finger haben sich um %1$.0f° gedreht; Drehen braucht %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Die Finger waren zu nah beieinander, um ihren Abstand zu messen, daher war es kein Spreizen.</string>
+	<key>The keys %@ were not held, so the finger was only pointing.</key>
+	<string>Die Tasten %@ wurden nicht gehalten, der Finger hat also nur den Zeiger bewegt.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Der letzte Finger kam mehr als %.2f s nach dem ersten. Beim Tippen müssen alle Finger in dieser Zeit aufsetzen und abheben.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -464,6 +520,8 @@
 	<string>Der tippende Finger hat sich mehr als %@ des Trackpads bewegt, zu weit für Tippen.</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Das Trackpad wurde geklickt, aber Dexterity konnte nicht erkennen, welche Finger gedrückt haben. Der normale Klick fand statt, keine Regel wurde ausgeführt.</string>
+	<key>The trackpad was clicked, so it was not a drawn shape.</key>
+	<string>Das Trackpad wurde geklickt, daher war es keine gezeichnete Form.</string>
 	<key>The trackpad was clicked, so it was not a hold.</key>
 	<string>Das Trackpad wurde geklickt, daher war es kein Halten.</string>
 	<key>The trackpad was clicked, so it was not a rotation.</key>
@@ -472,6 +530,8 @@
 	<string>Das Trackpad wurde geklickt, daher war es kein Streichen vom Rand.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Das Trackpad wurde geklickt, daher war es kein Tippen.</string>
+	<key>There is no shape “%@”, so this rule never runs.</key>
+	<string>Es gibt keine Form „%@“, daher wird diese Regel nie ausgeführt.</string>
 	<key>There is no sound output.</key>
 	<string>Es gibt keine Tonausgabe.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
@@ -498,6 +558,8 @@
 	<string>Trackpad &amp; Magic Mouse</string>
 	<key>Trackpad Settings…</key>
 	<string>Trackpad-Einstellungen …</string>
+	<key>Triangle</key>
+	<string>Dreieck</string>
 	<key>Try new features early. You also get every newer stable release.</key>
 	<string>Neue Funktionen frühzeitig ausprobieren. Jede neuere stabile Version wird ebenfalls angeboten.</string>
 	<key>Turn display off</key>
@@ -538,6 +600,8 @@
 	<string>Zwischen %1$@ und %2$@ Sekunden warten</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ in %2$@: %3$@</string>
+	<key>Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.</key>
+	<string>Wo die Formregel „%@“ gilt, belegt diese Regel dieselben Finger zuerst, daher wird jene Form dort nie gezeichnet.</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Wo die Schieben-Regel „%@“ gilt, wird dieses Streichen nie ausgeführt: Das Schieben belegt dieselben Finger.</string>
 	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
@@ -548,6 +612,8 @@
 	<string>Wo diese Regel gilt, wird die Zusammen-/Auseinanderziehen-Regel „%@“ nie ausgeführt: Das Spreizen belegt dieselben Finger.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Wo diese Regel gilt, wird die Drehen-Regel „%@“ nie ausgeführt: Der Regler belegt dieselben Finger.</string>
+	<key>Where this rule works, the rule “%@” takes the same fingers first, so this shape is never drawn there.</key>
+	<string>Wo diese Regel gilt, belegt die Regel „%@“ dieselben Finger zuerst, daher wird diese Form dort nie gezeichnet.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
 	<string>Wo diese Regel gilt, wird die Streichen-Regel „%@“ nie ausgeführt: Das Schieben belegt dieselben Finger.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
@@ -578,6 +644,8 @@
 	<string>Klicke, während eine andere App vorne ist, mit drei Fingern auf das Symbol von Dexterity in der Menüleiste und dann mit drei Fingern in das Fenster „Regeln“. Reagieren beide wie auf einen normalen Klick?</string>
 	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>
 	<string>Drücke bei eingeschalteter Regel das Trackpad mit drei Fingern und halte es gedrückt. Wähle mit der Maus „Pausieren“ im Menü von Dexterity und lass dann los. Funktionieren danach alle Tasten noch? Schalte „Pausieren“ wieder aus.</string>
+	<key>Zigzag</key>
+	<string>Zickzack</string>
 	<key>Zoom in or out</key>
 	<string>Ein- oder Auszoomen</string>
 	<key>any app</key>
@@ -612,6 +680,8 @@
 	<string>doppelt zweimal doppeltippen</string>
 	<key>down</key>
 	<string>unten abwärts</string>
+	<key>draw drawing shape sketch pen gesture symbol</key>
+	<string>zeichnen Zeichnung Form Skizze Stift Geste Symbol</string>
 	<key>edge border notification</key>
 	<string>Rand Kante Mitteilung</string>
 	<key>edge slider brightness volume sound display</key>

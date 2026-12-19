@@ -30201,6 +30201,1620 @@
           }
         }
       }
+    },
+    "Drawing: %1$@ (%2$@ held)" : {
+      "comment" : "Trigger: a shape drawn on the trackpad with one finger while modifier keys are held. %1$@ is the shape's name, e.g. “Circle”; %2$@ is the keys as symbols, e.g. “⌃⌥”, which are not translated. A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnen: %1$@ (%2$@ gehalten)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessin : %1$@ (en maintenant %2$@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малювання: %1$@ (утримуючи %2$@)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysowanie: %1$@ (przytrzymując %2$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujo: %1$@ (manteniendo %2$@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисование: %1$@ (удерживая %2$@)"
+          }
+        }
+      }
+    },
+    "Drawing: %@ (3 fingers)" : {
+      "comment" : "Trigger: a shape drawn on the trackpad with three fingers. %@ is the shape's name, e.g. “Circle”. A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnen: %@ (3 Finger)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessin : %@ (3 doigts)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малювання: %@ (3 пальці)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysowanie: %@ (3 palce)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujo: %@ (3 dedos)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисование: %@ (3 пальца)"
+          }
+        }
+      }
+    },
+    "Drawing: %@ (4 fingers)" : {
+      "comment" : "Trigger: a shape drawn on the trackpad with four fingers. %@ is the shape's name, e.g. “Circle”. A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnen: %@ (4 Finger)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessin : %@ (4 doigts)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малювання: %@ (4 пальці)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysowanie: %@ (4 palce)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujo: %@ (4 dedos)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисование: %@ (4 пальца)"
+          }
+        }
+      }
+    },
+    "Drawing: %@ (5 fingers)" : {
+      "comment" : "Trigger: a shape drawn on the trackpad with five fingers. %@ is the shape's name, e.g. “Circle”. A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnen: %@ (5 Finger)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessin : %@ (5 doigts)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малювання: %@ (5 пальців)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysowanie: %@ (5 palców)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujo: %@ (5 dedos)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисование: %@ (5 пальцев)"
+          }
+        }
+      }
+    },
+    "Drawing: %@" : {
+      "comment" : "Trigger: a shape drawn on the trackpad, in a way that no rule can use (a hand-edited file). %@ is the shape's name, e.g. “Circle”. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnen: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessin : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малювання: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysowanie: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujo: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисование: %@"
+          }
+        }
+      }
+    },
+    "Circle" : {
+      "comment" : "Name of a ready-made shape drawn on the trackpad to run a rule: a round shape, “O”. A noun, used on its own in lists and after a colon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kreis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cercle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коло"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koło"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Círculo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Круг"
+          }
+        }
+      }
+    },
+    "Triangle" : {
+      "comment" : "Name of a ready-made shape drawn on the trackpad to run a rule: three straight sides. A noun, used on its own in lists and after a colon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dreieck"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triangle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трикутник"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trójkąt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triángulo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Треугольник"
+          }
+        }
+      }
+    },
+    "Square" : {
+      "comment" : "Name of a ready-made shape drawn on the trackpad to run a rule: four straight sides of the same length, joined at right angles. A noun, used on its own in lists and after a colon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quadrat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carré"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Квадрат"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kwadrat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuadrado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Квадрат"
+          }
+        }
+      }
+    },
+    "Check mark" : {
+      "comment" : "Name of a ready-made shape drawn on the trackpad to run a rule: a short stroke down and to the right, then a long one up and to the right, “✓”. A noun, used on its own in lists and after a colon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häkchen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Галочка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ptaszek"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca de verificación"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Галочка"
+          }
+        }
+      }
+    },
+    "Caret" : {
+      "comment" : "Name of a ready-made shape drawn on the trackpad to run a rule: two strokes meeting at the top, like an arrowhead pointing up or the sign “^”. A noun, used on its own in lists and after a colon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winkel nach oben (^)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chevron vers le haut (^)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кутик угору (^)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daszek (^)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ángulo hacia arriba (^)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Угол вверх (^)"
+          }
+        }
+      }
+    },
+    "Zigzag" : {
+      "comment" : "Name of a ready-made shape drawn on the trackpad to run a rule: a line that goes up and down in sharp turns, “/\\/\\”. A noun, used on its own in lists and after a colon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zickzack"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zigzag"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зигзаг"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zygzak"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zigzag"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зигзаг"
+          }
+        }
+      }
+    },
+    "Letter L" : {
+      "comment" : "Name of a ready-made shape drawn on the trackpad to run a rule: a stroke down, then one to the right, like the letter L. A noun, used on its own in lists and after a colon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchstabe L"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettre L"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Літера L"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Litera L"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra L"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буква L"
+          }
+        }
+      }
+    },
+    "Letter S" : {
+      "comment" : "Name of a ready-made shape drawn on the trackpad to run a rule: a curve like the letter S. A noun, used on its own in lists and after a colon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchstabe S"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettre S"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Літера S"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Litera S"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra S"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буква S"
+          }
+        }
+      }
+    },
+    "Shapes" : {
+      "comment" : "Section of the trigger list: shapes drawn on the trackpad (a circle, a check mark, …) that run a rule. A noun, plural.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фігури"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kształty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фигуры"
+          }
+        }
+      }
+    },
+    "draw drawing shape sketch pen gesture symbol" : {
+      "comment" : "Search words for shapes drawn on the trackpad, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zeichnen Zeichnung Form Skizze Stift Geste Symbol"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dessiner dessin forme croquis stylo geste symbole"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "малювати малювання фігура ескіз перо жест символ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rysować rysowanie kształt szkic pióro gest symbol"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dibujar dibujo forma boceto lápiz gesto símbolo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "рисовать рисование фигура набросок перо жест символ"
+          }
+        }
+      }
+    },
+    "The drawing was %1$.0f mm long; a shape needs at least %2$.0f mm." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape. %1$.0f is the length of the path the finger or fingers drew, in millimetres; %2$.0f is the least a shape needs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnung war %1$.0f mm lang; eine Form braucht mindestens %2$.0f mm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dessin faisait %1$.0f mm de long ; une forme demande au moins %2$.0f mm."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнок мав довжину %1$.0f мм; для фігури потрібно щонайменше %2$.0f мм."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysunek miał %1$.0f mm długości; kształt wymaga co najmniej %2$.0f mm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dibujo medía %1$.0f mm de largo; una forma necesita al menos %2$.0f mm."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисунок был длиной %1$.0f мм; для фигуры нужно не меньше %2$.0f мм."
+          }
+        }
+      }
+    },
+    "The drawing was %1$@ of the trackpad's width long; a shape needs at least %2$@." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape (the device does not report its size). Both are percentages of the trackpad's width.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnung war %1$@ der Trackpad-Breite lang; eine Form braucht mindestens %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dessin faisait %1$@ de la largeur du trackpad ; une forme demande au moins %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнок мав довжину %1$@ ширини трекпеда; для фігури потрібно щонайменше %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysunek miał długość %1$@ szerokości gładzika; kształt wymaga co najmniej %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dibujo medía el %1$@ del ancho del trackpad; una forma necesita al menos el %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисунок был длиной %1$@ ширины трекпада; для фигуры нужно не меньше %2$@."
+          }
+        }
+      }
+    },
+    "The drawing was %1$.0f mm across; a shape needs at least %2$.0f mm." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape. %1$.0f is the longer side of the box around the path, in millimetres; %2$.0f is the least a shape needs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnung war %1$.0f mm groß; eine Form braucht mindestens %2$.0f mm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dessin faisait %1$.0f mm de large ; une forme demande au moins %2$.0f mm."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнок мав розмір %1$.0f мм; для фігури потрібно щонайменше %2$.0f мм."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysunek miał %1$.0f mm; kształt wymaga co najmniej %2$.0f mm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dibujo medía %1$.0f mm de ancho; una forma necesita al menos %2$.0f mm."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисунок имел размер %1$.0f мм; для фигуры нужно не меньше %2$.0f мм."
+          }
+        }
+      }
+    },
+    "The drawing was %1$@ of the trackpad's width across; a shape needs at least %2$@." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape (the device does not report its size). Both are percentages of the trackpad's width.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnung war %1$@ der Trackpad-Breite groß; eine Form braucht mindestens %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dessin faisait %1$@ de la largeur du trackpad ; une forme demande au moins %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнок мав розмір %1$@ ширини трекпеда; для фігури потрібно щонайменше %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysunek miał wielkość %1$@ szerokości gładzika; kształt wymaga co najmniej %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dibujo medía el %1$@ del ancho del trackpad; una forma necesita al menos el %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисунок имел размер %1$@ ширины трекпада; для фигуры нужно не меньше %2$@."
+          }
+        }
+      }
+    },
+    "The drawing was nearly a straight line: that is a swipe, not a shape." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnung war fast eine gerade Linie: das ist ein Streichen, keine Form."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dessin était presque une ligne droite : c’est un balayage, pas une forme."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнок був майже прямою лінією: це проведення, а не фігура."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysunek był prawie prostą linią: to przesunięcie, a nie kształt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dibujo era casi una línea recta: eso es un deslizamiento, no una forma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисунок был почти прямой линией: это смахивание, а не фигура."
+          }
+        }
+      }
+    },
+    "The drawing took %1$.1f s; a shape may take at most %2$.1f s." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape: it took too long. %1$.1f is the seconds taken; %2$.1f is the most a shape may take.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnung dauerte %1$.1f s; eine Form darf höchstens %2$.1f s dauern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dessin a pris %1$.1f s ; une forme peut en prendre %2$.1f au plus."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малювання тривало %1$.1f с; на фігуру дозволено щонайбільше %2$.1f с."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysowanie trwało %1$.1f s; kształt może trwać najwyżej %2$.1f s."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dibujo tardó %1$.1f s; una forma puede tardar como máximo %2$.1f s."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисование заняло %1$.1f с; на фигуру отводится не больше %2$.1f с."
+          }
+        }
+      }
+    },
+    "The drawing is like none of the armed shapes; the closest is %1$@, %2$@." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape. %1$@ is the name of the armed shape it was closest to, e.g. “Circle”; %2$@ is how well it fits that shape, a percentage, e.g. “71%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnung gleicht keiner der aktiven Formen; am nächsten kommt %1$@, %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dessin ne ressemble à aucune des formes actives ; la plus proche est %1$@, %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнок не схожий на жодну з активних фігур; найближча — %1$@, %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysunek nie przypomina żadnego z aktywnych kształtów; najbliższy jest %1$@, %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dibujo no se parece a ninguna de las formas activas; la más cercana es %1$@, %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисунок не похож ни на одну из активных фигур; ближайшая — %1$@, %2$@."
+          }
+        }
+      }
+    },
+    "The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape: two armed shapes fit it about equally well. %1$@ and %3$@ are the names of the shapes, e.g. “Circle”; %2$@ and %4$@ are how well it fits each, percentages.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnung liegt zwischen %1$@ (%2$@) und %3$@ (%4$@), zu nah beieinander, um sie zu unterscheiden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dessin est entre %1$@ (%2$@) et %3$@ (%4$@), trop proches pour les distinguer."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнок між %1$@ (%2$@) та %3$@ (%4$@): їх надто важко розрізнити."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysunek leży między %1$@ (%2$@) a %3$@ (%4$@), zbyt blisko, by je odróżnić."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dibujo está entre %1$@ (%2$@) y %3$@ (%4$@), demasiado cerca para distinguirlos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисунок между %1$@ (%2$@) и %3$@ (%4$@): их слишком трудно различить."
+          }
+        }
+      }
+    },
+    "Another finger touched while the shape was being drawn, so the drawing was cancelled." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein weiterer Finger hat berührt, während die Form gezeichnet wurde; die Zeichnung wurde abgebrochen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre doigt a touché pendant le dessin de la forme ; le dessin a été annulé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкнувся ще один палець під час малювання фігури, тож малювання скасовано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotknął się kolejny palec podczas rysowania kształtu, więc rysowanie zostało anulowane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocó otro dedo mientras se dibujaba la forma, así que el dibujo se canceló."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснулся ещё один палец, пока рисовалась фигура, поэтому рисование отменено."
+          }
+        }
+      }
+    },
+    "The keys %@ were not held, so the finger was only pointing." : {
+      "comment" : "Touch Visualizer: why a one-finger touch was not a drawn shape. %@ is the modifier keys the rule asks to hold, as symbols, e.g. “⌃⌥”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Tasten %@ wurden nicht gehalten, der Finger hat also nur den Zeiger bewegt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les touches %@ n’étaient pas maintenues ; le doigt ne faisait que déplacer le pointeur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіші %@ не утримувалися, тож палець лише рухав вказівник."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisze %@ nie były przytrzymane, więc palec tylko przesuwał wskaźnik."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las teclas %@ no estaban pulsadas, así que el dedo solo movía el puntero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиши %@ не были зажаты, поэтому палец только двигал указатель."
+          }
+        }
+      }
+    },
+    "The trackpad was clicked, so it was not a drawn shape." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape: the user pressed the trackpad down.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Trackpad wurde geklickt, daher war es keine gezeichnete Form."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trackpad a été cliqué : ce n’était donc pas une forme dessinée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпед було натиснуто, тож це не намальована фігура."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gładzik został kliknięty, więc to nie był narysowany kształt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se hizo clic en el trackpad, así que no fue una forma dibujada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад был нажат, поэтому это не нарисованная фигура."
+          }
+        }
+      }
+    },
+    "Dexterity was paused, or the Mac went to sleep, while the shape was being drawn." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Form gezeichnet wurde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity a été mis en pause, ou le Mac a suspendu son activité, pendant le dessin de la forme."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity було призупинено або Mac перейшов у режим сну, поки малювалася фігура."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity zostało wstrzymane albo Mac przeszedł w stan uśpienia podczas rysowania kształtu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity se puso en pausa, o el Mac entró en reposo, mientras se dibujaba la forma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity был приостановлен или Mac перешёл в режим сна, пока рисовалась фигура."
+          }
+        }
+      }
+    },
+    "Drawn shape with %lld fingers" : {
+      "comment" : "Touch Visualizer: a shape drawn on the trackpad (one finger with modifier keys held, or 3-5 fingers), named by how many fingers draw it. A noun phrase, like “4-finger tap”. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drawn shape with %lld finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drawn shape with %lld fingers"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gezeichnete Form mit %lld Finger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gezeichnete Form mit %lld Fingern"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forme dessinée avec %lld doigt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forme dessinée avec %lld doigts"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forme dessinée avec %lld doigts"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Намальована фігура %lld пальцем"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Намальована фігура %lld пальцями"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Намальована фігура %lld пальцями"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Намальована фігура %lld пальцями"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Narysowany kształt %lld palcem"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Narysowany kształt %lld palcami"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Narysowany kształt %lld palcami"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Narysowany kształt %lld palcami"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forma dibujada con %lld dedo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forma dibujada con %lld dedos"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forma dibujada con %lld dedos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Нарисованная фигура %lld пальцем"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Нарисованная фигура %lld пальцами"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Нарисованная фигура %lld пальцами"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Нарисованная фигура %lld пальцами"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Drawn: %1$@, %2$@." : {
+      "comment" : "Touch Visualizer: a drawing was recognized as this shape. %1$@ is the shape's name, e.g. “Circle”; %2$@ is how well the drawing fits it, a percentage, e.g. “92%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezeichnet: %1$@, %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessiné : %1$@, %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намальовано: %1$@, %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narysowano: %1$@, %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujado: %1$@, %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нарисовано: %1$@, %2$@."
+          }
+        }
+      }
+    },
+    "Drawn: %1$@, %2$@ (next: %3$@, %4$@)." : {
+      "comment" : "Touch Visualizer: a drawing was recognized as this shape. %1$@ is the shape's name, e.g. “Circle”; %2$@ is how well the drawing fits it, a percentage, e.g. “92%”; %3$@ and %4$@ are the next best armed shape and its percentage.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezeichnet: %1$@, %2$@ (als Nächstes: %3$@, %4$@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessiné : %1$@, %2$@ (ensuite : %3$@, %4$@)."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намальовано: %1$@, %2$@ (далі: %3$@, %4$@)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narysowano: %1$@, %2$@ (następny: %3$@, %4$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujado: %1$@, %2$@ (siguiente: %3$@, %4$@)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нарисовано: %1$@, %2$@ (следом: %3$@, %4$@)."
+          }
+        }
+      }
+    },
+    "Where this rule works, the rule “%@” takes the same fingers first, so this shape is never drawn there." : {
+      "comment" : "Warning in the rule editor for a shape drawn with 3-5 fingers. %@ is the name of another rule, for a swipe, slide, rotation, turn, pinch or spread with the same number of fingers, which is decided before a drawing is. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo diese Regel gilt, belegt die Regel „%@“ dieselben Finger zuerst, daher wird diese Form dort nie gezeichnet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où cette règle s’applique, la règle « %@ » prend les mêmes doigts en premier : cette forme n’y est donc jamais dessinée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє це правило, правило «%@» першим займає ті самі пальці, тож ця фігура там ніколи не малюється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa ta reguła, reguła „%@” zajmuje te same palce jako pierwsza, więc ten kształt nigdy tam nie zostanie narysowany."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde esta regla funciona, la regla «%@» ocupa antes los mismos dedos, así que esta forma nunca se dibuja allí."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где работает это правило, правило «%@» первым занимает те же пальцы, поэтому эта фигура там никогда не рисуется."
+          }
+        }
+      }
+    },
+    "Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there." : {
+      "comment" : "Warning in the rule editor for a swipe, slide, rotation, turn, pinch or spread with 3-5 fingers. %@ is the name of another rule, a shape drawn with the same number of fingers, which is decided after this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo die Formregel „%@“ gilt, belegt diese Regel dieselben Finger zuerst, daher wird jene Form dort nie gezeichnet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où la règle de forme « %@ » s’applique, cette règle prend les mêmes doigts en premier : cette forme n’y est donc jamais dessinée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє правило фігури «%@», це правило першим займає ті самі пальці, тож ця фігура там ніколи не малюється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa reguła kształtu „%@”, ta reguła zajmuje te same palce jako pierwsza, więc tamten kształt nigdy tam nie zostanie narysowany."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde funciona la regla de forma «%@», esta regla ocupa antes los mismos dedos, así que esa forma nunca se dibuja allí."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где работает правило фигуры «%@», это правило первым занимает те же пальцы, поэтому та фигура там никогда не рисуется."
+          }
+        }
+      }
+    },
+    "There is no shape “%@”, so this rule never runs." : {
+      "comment" : "Warning in the rule editor: the rule names a shape that does not exist (a hand-edited file). %@ is the name as the file has it. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Form „%@“, daher wird diese Regel nie ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’existe pas de forme « %@ » : cette règle ne s’exécute donc jamais."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фігури «%@» не існує, тож це правило ніколи не спрацьовує."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma kształtu „%@”, więc ta reguła nigdy się nie uruchamia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No existe la forma «%@», así que esta regla nunca se ejecuta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фигуры «%@» не существует, поэтому это правило никогда не выполняется."
+          }
+        }
+      }
+    },
+    "The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran." : {
+      "comment" : "Touch Visualizer: why a touch ran no drawn-shape rule. %1$@ is the name of the shape it looked most like, e.g. “Square”; %2$@ is how well it fits, a percentage, e.g. “88%”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnung sieht aus wie %1$@ (%2$@), aber keine Regel hier verwendet diese Form, daher wurde nichts ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dessin ressemble à %1$@ (%2$@), mais aucune règle ici n’utilise cette forme : rien ne s’est exécuté."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнок схожий на %1$@ (%2$@), але жодне правило тут не використовує цю фігуру, тож нічого не виконано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysunek wygląda jak %1$@ (%2$@), ale żadna reguła tutaj nie używa tego kształtu, więc nic się nie uruchomiło."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dibujo se parece a %1$@ (%2$@), pero ninguna regla de aquí usa esa forma, así que no se ejecutó nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисунок похож на %1$@ (%2$@), но ни одно правило здесь не использует эту фигуру, поэтому ничего не выполнено."
+          }
+        }
+      }
+    },
+    "The drawing had more points than a shape may have." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape: the trackpad reported more positions than Dexterity keeps for one drawing.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnung hatte mehr Punkte, als eine Form haben darf."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dessin comptait plus de points qu’une forme n’en peut avoir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнок мав більше точок, ніж може мати фігура."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysunek miał więcej punktów, niż może mieć kształt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dibujo tenía más puntos de los que puede tener una forma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В рисунке было больше точек, чем может быть у фигуры."
+          }
+        }
+      }
+    },
+    "Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing." : {
+      "comment" : "Touch Visualizer: why a touch was not a drawn shape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity konnte nicht feststellen, ob das Trackpad gedrückt war, daher wurde es nicht als Zeichnung gewertet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity n’a pas pu savoir si le trackpad était enfoncé : ce n’est donc pas pris pour un dessin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity не зміг визначити, чи було натиснуто трекпед, тож це не вважається малюнком."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity nie mógł ustalić, czy gładzik był wciśnięty, więc nie uznano tego za rysunek."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity no pudo saber si el trackpad estaba pulsado, así que no se tomó por un dibujo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity не смог определить, был ли нажат трекпад, поэтому это не принято за рисунок."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

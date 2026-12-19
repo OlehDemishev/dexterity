@@ -72,7 +72,8 @@ public final class TouchDiagnostics {
             switch trigger {
             // A slide only as `real` has it (#84, ADR-0044), as rotations: armed for every count it would take the
             // touches the real session gives to a swipe.
-            case .trackpadEdgeSwipe, .trackpadRotate, .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread:
+            case .trackpadEdgeSwipe, .trackpadRotate, .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread,
+                 .trackpadShape:
                 triggers.insert(trigger)
             default: continue
             }
@@ -136,6 +137,8 @@ public final class TouchDiagnostics {
         var lastFrame = TouchFrame(timestamp: 0, touches: [])
         /// The slide of this touch, from its start to how it ended (ADR-0044).
         var slide: SlideReadout?
+        /// The shape drawn in this touch and what came of it (ADR-0046).
+        var shape: ShapeReadout?
     }
 
     private let check: TouchSessions
@@ -260,6 +263,7 @@ public final class TouchDiagnostics {
                 }
             }
         }
+        if let shape = shapeReadout(device: frame.device) { session.shape = shape }
 
         if firedNow, let fired = session.fired, session.touching {
             publish(session, handled(fired, checked: session.checked))
@@ -289,7 +293,29 @@ public final class TouchDiagnostics {
         sessions[key] = session
         return TouchVisualizerUpdate(frame: frame, device: check.device(frame.device), session: session.number,
                                      touching: session.touching, fingers: session.fingers, latest: latest,
-                                     borderZones: borderZones, slide: session.slide)
+                                     borderZones: borderZones, slide: session.slide, shape: session.shape)
+    }
+
+    /// The drawing of the check's own shape recognizers on a device, once one has begun (ADR-0046): the path so far and
+    /// what came of it. Several ways may be armed, and a finger with Control a frame before Option makes a one-point
+    /// drawing of another way: the recognized drawing wins, then one under way, then the failed one with most points.
+    func shapeReadout(device: Int?) -> ShapeReadout? {
+        var best: ShapeReadout?
+        var bestRank = -1
+        for case let recognizer as ShapeRecognizer in check.recognizers(of: device) {
+            guard let readout = recognizer.readout else { continue }
+            let rank: Int
+            switch readout.outcome {
+            case .matched?: rank = 2
+            case nil: rank = 1
+            case .missed?: rank = 0
+            }
+            if rank > bestRank || (rank == bestRank && readout.points.count > (best?.points.count ?? 0)) {
+                best = readout
+                bestRank = rank
+            }
+        }
+        return best
     }
 
     /// A slide under way on a device ended without a frame to say so: the device is gone, the module or the engine
@@ -302,7 +328,7 @@ public final class TouchDiagnostics {
         sessions[key] = session
         return TouchVisualizerUpdate(frame: session.lastFrame, device: check.device(device), session: session.number,
                                      touching: session.touching, fingers: session.fingers, latest: latest,
-                                     borderZones: borderZones, slide: slide)
+                                     borderZones: borderZones, slide: slide, shape: session.shape)
     }
 
     /// A click the frames show (#56): the button goes down, after it was seen up in this touch, while fingers
@@ -456,6 +482,8 @@ public final class TouchDiagnostics {
             case .edgeOutsideStrip(let distance?, let strip?): return distance > 2 * strip
             case .edgeOutsideStrip: return true
             case .tapMoved, .tapFingerMoved, .tapTooLong: return entry.kind == .tap(fingers: 1)
+            // Pointing without the keys of a drawn shape's way (ADR-0046): nothing to say.
+            case .shapeKeysNotHeld: return true
             default: return false
             }
         }
@@ -517,10 +545,13 @@ public struct TouchVisualizerUpdate: Hashable, Sendable {
     public var borderZones: Bool
     /// The slide of this touch session, if one began: how far it went and, once over, how it ended (ADR-0044).
     public var slide: SlideReadout?
+    /// The shape drawn in this touch session, if one is being drawn or was: its path and what came of it (ADR-0046).
+    public var shape: ShapeReadout?
 
     public init(frame: TouchFrame, device: TouchDevice?, session: Int, touching: Bool, fingers: Int, latest: SessionVerdict?,
-                borderZones: Bool = false, slide: SlideReadout? = nil) {
+                borderZones: Bool = false, slide: SlideReadout? = nil, shape: ShapeReadout? = nil) {
         self.slide = slide
+        self.shape = shape
         self.frame = frame
         self.device = device
         self.session = session

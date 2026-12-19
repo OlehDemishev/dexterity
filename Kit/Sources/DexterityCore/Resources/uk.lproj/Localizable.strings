@@ -104,6 +104,8 @@
 	<string>Змінити гучність</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Змінити гучність крученням 3 пальцями</string>
+	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
+	<string>Торкнувся ще один палець під час малювання фігури, тож малювання скасовано.</string>
 	<key>Any app</key>
 	<string>Будь-яка програма</string>
 	<key>Any app except</key>
@@ -130,16 +132,22 @@
 	<string>Яскравість</string>
 	<key>Built-in trackpad</key>
 	<string>Вбудований трекпед</string>
+	<key>Caret</key>
+	<string>Кутик угору (^)</string>
 	<key>Center</key>
 	<string>По центру</string>
 	<key>Center window</key>
 	<string>Вікно по центру</string>
+	<key>Check mark</key>
+	<string>Галочка</string>
 	<key>Choose an app to open</key>
 	<string>Виберіть програму для відкриття</string>
 	<key>Choose at least one app, or choose Any app.</key>
 	<string>Виберіть принаймні одну програму або виберіть «Будь-яка програма».</string>
 	<key>Choose or record a trigger.</key>
 	<string>Виберіть або запишіть тригер.</string>
+	<key>Circle</key>
+	<string>Коло</string>
 	<key>Click</key>
 	<string>Клацання</string>
 	<key>Clicks</key>
@@ -158,6 +166,8 @@
 	<string>Не вдалося зберегти файл правил, тому правило не збережено.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Не вдалося зберегти правила: неприпустима назва профілю.</string>
+	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
+	<string>Dexterity не зміг визначити, чи було натиснуто трекпед, тож це не вважається малюнком.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity на паузі: дотики показуються й розпізнаються, але жодне правило не спрацьовує.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -166,6 +176,22 @@
 	<string>Dexterity потрібен дозвіл «Доступність», щоб перемикати вікна.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity було призупинено або Mac перейшов у режим сну, поки пальці лежали.</string>
+	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
+	<string>Dexterity було призупинено або Mac перейшов у режим сну, поки малювалася фігура.</string>
+	<key>Drawing: %1$@ (%2$@ held)</key>
+	<string>Малювання: %1$@ (утримуючи %2$@)</string>
+	<key>Drawing: %@</key>
+	<string>Малювання: %@</string>
+	<key>Drawing: %@ (3 fingers)</key>
+	<string>Малювання: %@ (3 пальці)</string>
+	<key>Drawing: %@ (4 fingers)</key>
+	<string>Малювання: %@ (4 пальці)</string>
+	<key>Drawing: %@ (5 fingers)</key>
+	<string>Малювання: %@ (5 пальців)</string>
+	<key>Drawn: %1$@, %2$@ (next: %3$@, %4$@).</key>
+	<string>Намальовано: %1$@, %2$@ (далі: %3$@, %4$@).</string>
+	<key>Drawn: %1$@, %2$@.</key>
+	<string>Намальовано: %1$@, %2$@.</string>
 	<key>Edge slide</key>
 	<string>Ковзання вздовж краю</string>
 	<key>Enter a link to open</key>
@@ -202,6 +228,10 @@
 	<string>Поставте обидва пальці просто на цьому краї, а потім проведіть усередину трекпеда.</string>
 	<key>Left half</key>
 	<string>Ліва половина</string>
+	<key>Letter L</key>
+	<string>Літера L</string>
+	<key>Letter S</key>
+	<string>Літера S</string>
 	<key>Lifting the fingers picks the window</key>
 	<string>Підняття пальців вибирає вікно</string>
 	<key>Lock screen</key>
@@ -340,6 +370,8 @@
 	<string>Прокручуйте двома пальцями так, щоб другий палець торкався трохи пізніше за перший.</string>
 	<key>Secondary click</key>
 	<string>Допоміжне клацання</string>
+	<key>Shapes</key>
+	<string>Фігури</string>
 	<key>Show Desktop</key>
 	<string>Показати Робочий стіл</string>
 	<key>Show text</key>
@@ -354,6 +386,8 @@
 	<string>Розумне масштабування</string>
 	<key>Space</key>
 	<string>Пробіл</string>
+	<key>Square</key>
+	<string>Квадрат</string>
 	<key>Stable</key>
 	<string>Стабільний</string>
 	<key>Swipe</key>
@@ -398,6 +432,26 @@
 	<string>Відстань між пальцями змінилася на %1$@, як під час зведення чи розведення; обертання допускає %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Відстань між пальцями змінилася на %1$@; для зведення чи розведення потрібно %2$@.</string>
+	<key>The drawing had more points than a shape may have.</key>
+	<string>Малюнок мав більше точок, ніж може мати фігура.</string>
+	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
+	<string>Малюнок між %1$@ (%2$@) та %3$@ (%4$@): їх надто важко розрізнити.</string>
+	<key>The drawing is like none of the armed shapes; the closest is %1$@, %2$@.</key>
+	<string>Малюнок не схожий на жодну з активних фігур; найближча — %1$@, %2$@.</string>
+	<key>The drawing looks like %1$@ (%2$@), but no rule here uses that shape, so nothing ran.</key>
+	<string>Малюнок схожий на %1$@ (%2$@), але жодне правило тут не використовує цю фігуру, тож нічого не виконано.</string>
+	<key>The drawing took %1$.1f s; a shape may take at most %2$.1f s.</key>
+	<string>Малювання тривало %1$.1f с; на фігуру дозволено щонайбільше %2$.1f с.</string>
+	<key>The drawing was %1$.0f mm across; a shape needs at least %2$.0f mm.</key>
+	<string>Малюнок мав розмір %1$.0f мм; для фігури потрібно щонайменше %2$.0f мм.</string>
+	<key>The drawing was %1$.0f mm long; a shape needs at least %2$.0f mm.</key>
+	<string>Малюнок мав довжину %1$.0f мм; для фігури потрібно щонайменше %2$.0f мм.</string>
+	<key>The drawing was %1$@ of the trackpad's width across; a shape needs at least %2$@.</key>
+	<string>Малюнок мав розмір %1$@ ширини трекпеда; для фігури потрібно щонайменше %2$@.</string>
+	<key>The drawing was %1$@ of the trackpad's width long; a shape needs at least %2$@.</key>
+	<string>Малюнок мав довжину %1$@ ширини трекпеда; для фігури потрібно щонайменше %2$@.</string>
+	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
+	<string>Малюнок був майже прямою лінією: це проведення, а не фігура.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Файл більший за %lld МБ — найбільший розмір, який читає Dexterity</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
@@ -448,6 +502,8 @@
 	<string>Пальці повернулися на %1$.0f°; для обертання потрібно %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Пальці були надто близько, щоб виміряти відстань між ними, тож це не було розведення.</string>
+	<key>The keys %@ were not held, so the finger was only pointing.</key>
+	<string>Клавіші %@ не утримувалися, тож палець лише рухав вказівник.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Останній палець торкнувся більш ніж через %.2f с після першого. Під час дотику всі пальці торкаються й відриваються за цей час.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -464,6 +520,8 @@
 	<string>Палець, що торкався, зсунувся більш ніж на %@ трекпеда — забагато для дотику.</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
 	<string>Трекпад було клацнуто, але Dexterity не зміг визначити, які пальці натискали, тож відбулося звичайне клацання і правило не спрацювало.</string>
+	<key>The trackpad was clicked, so it was not a drawn shape.</key>
+	<string>Трекпед було натиснуто, тож це не намальована фігура.</string>
 	<key>The trackpad was clicked, so it was not a hold.</key>
 	<string>Трекпед було натиснуто, тож це не утримання.</string>
 	<key>The trackpad was clicked, so it was not a rotation.</key>
@@ -472,6 +530,8 @@
 	<string>Трекпед було натиснуто, тож це не проведення від краю.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Трекпед було натиснуто, тож це не дотик.</string>
+	<key>There is no shape “%@”, so this rule never runs.</key>
+	<string>Фігури «%@» не існує, тож це правило ніколи не спрацьовує.</string>
 	<key>There is no sound output.</key>
 	<string>Немає пристрою виведення звуку.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
@@ -498,6 +558,8 @@
 	<string>Трекпед і Magic Mouse</string>
 	<key>Trackpad Settings…</key>
 	<string>Параметри трекпеда…</string>
+	<key>Triangle</key>
+	<string>Трикутник</string>
 	<key>Try new features early. You also get every newer stable release.</key>
 	<string>Нові функції раніше. Новіші стабільні випуски теж надходять.</string>
 	<key>Turn display off</key>
@@ -538,6 +600,8 @@
 	<string>Очікування — від %1$@ до %2$@ с</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ в %2$@: %3$@</string>
+	<key>Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.</key>
+	<string>Там, де діє правило фігури «%@», це правило першим займає ті самі пальці, тож ця фігура там ніколи не малюється.</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
 	<string>Там, де діє правило ковзання «%@», це проведення ніколи не спрацьовує: ковзання займає ті самі пальці.</string>
 	<key>Where the spread rule “%@” works, this pinch never runs: the spread takes the same fingers.</key>
@@ -548,6 +612,8 @@
 	<string>Там, де діє це правило, правило зведення й розведення «%@» ніколи не спрацьовує: розведення займає ті самі пальці.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
 	<string>Там, де діє це правило, правило обертання «%@» ніколи не спрацьовує: кручення займає ті самі пальці.</string>
+	<key>Where this rule works, the rule “%@” takes the same fingers first, so this shape is never drawn there.</key>
+	<string>Там, де діє це правило, правило «%@» першим займає ті самі пальці, тож ця фігура там ніколи не малюється.</string>
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
 	<string>Там, де діє це правило, правило проведення «%@» ніколи не спрацьовує: ковзання займає ті самі пальці.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
@@ -578,6 +644,8 @@
 	<string>Коли попереду інша програма, клацніть трьома пальцями значок Dexterity на смузі меню, а потім трьома пальцями у вікні «Правила». Чи обидва реагують як на звичайне клацання?</string>
 	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>
 	<string>Коли правило ввімкнене, натисніть на трекпед трьома пальцями й тримайте. Мишею виберіть «Пауза» в меню Dexterity, потім відпустіть. Чи всі кнопки потім працюють? Вимкніть «Паузу» знову.</string>
+	<key>Zigzag</key>
+	<string>Зигзаг</string>
 	<key>Zoom in or out</key>
 	<string>Збільшення або зменшення</string>
 	<key>any app</key>
@@ -612,6 +680,8 @@
 	<string>подвійний двічі</string>
 	<key>down</key>
 	<string>вниз</string>
+	<key>draw drawing shape sketch pen gesture symbol</key>
+	<string>малювати малювання фігура ескіз перо жест символ</string>
 	<key>edge border notification</key>
 	<string>край межа сповіщення</string>
 	<key>edge slider brightness volume sound display</key>

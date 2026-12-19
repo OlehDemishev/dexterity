@@ -70,12 +70,34 @@ public struct TouchFrame: Codable, Hashable, Sendable {
     /// trackpad module only while a 1- or 2-finger tap or a click (#56) is armed, a recording runs or the touch
     /// visualizer is open; nil when not read, and in recordings made before #55.
     public var pressed: Bool?
+    /// The modifier keys held when the frame arrived (ADR-0046): only Control, Option, Shift and Command, never any
+    /// other key. Read by the trackpad module only while a shape rule that begins with keys is armed or the touch
+    /// visualizer is open; nil when not read, and in every recording made before. A recording made while they were
+    /// read carries them, because a drawing with keys held cannot be replayed without them; one that cannot be
+    /// read (a name this version does not know) is read as not there.
+    public var keys: ModifierKeys?
 
-    public init(timestamp: Double, touches: [TouchPoint], device: Int? = nil, pressed: Bool? = nil) {
+    public init(timestamp: Double, touches: [TouchPoint], device: Int? = nil, pressed: Bool? = nil,
+                keys: ModifierKeys? = nil) {
         self.timestamp = timestamp
         self.touches = touches
         self.device = device
         self.pressed = pressed
+        self.keys = keys
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case timestamp, touches, device, pressed, keys
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        timestamp = try c.decode(Double.self, forKey: .timestamp)
+        touches = try c.decode([TouchPoint].self, forKey: .touches)
+        device = try c.decodeIfPresent(Int.self, forKey: .device)
+        pressed = try c.decodeIfPresent(Bool.self, forKey: .pressed)
+        // Lenient: a list this version cannot read is no key state.
+        keys = (try? c.decodeIfPresent(ModifierKeys.self, forKey: .keys)) ?? nil
     }
 
     public var centroid: (x: Double, y: Double) {

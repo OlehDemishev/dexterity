@@ -52,7 +52,7 @@ struct EngineDependencies {
     var ownUI: OwnUIWatching = NoOwnUI()
 
     static let live = EngineDependencies(
-        makeModules: { [TrackpadModule(mouseTap: MouseEventTap(), pressureTap: PressureEventTap()), KeyboardModule(), WindowsModule()] },
+        makeModules: { [TrackpadModule(modifiers: SystemModifierFlags(), mouseTap: MouseEventTap(), pressureTap: PressureEventTap()), KeyboardModule(), WindowsModule()] },
         makeActionHandlers: { showHUD in
             [
                 AppActionHandler(),
