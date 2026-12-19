@@ -104,6 +104,7 @@ import Foundation
 /// Not thread-safe: call it from the input thread only (ADR-0006).
 public final class GestureArbiter {
     public private(set) var recognizers: [GestureRecognizer] = []
+    /// The settings the recognizers use: the raw ones with their sensitivity steps applied, once, here (ADR-0047).
     public private(set) var settings: GestureSettings
     /// The device this session reads, if known. A Magic Mouse never arms edge slides (#63).
     public let device: TouchDevice?
@@ -154,7 +155,7 @@ public final class GestureArbiter {
     public static let staleFirstFrameGap: Double = 1.0
 
     public init(settings: GestureSettings, device: TouchDevice? = nil) {
-        self.settings = settings
+        self.settings = settings.effective
         self.device = device
     }
 
@@ -177,6 +178,8 @@ public final class GestureArbiter {
     @discardableResult
     public func configure(activeTriggers: Set<Trigger>, settings: GestureSettings,
                           shapes library: ShapeLibrary = .readyMade) -> [GestureEvent] {
+        // The one place where the steps of the sensitivity are applied (ADR-0047): every recognizer below is made from this.
+        let settings = settings.effective
         self.settings = settings
         // Fingers → how precisely the tap's zone is needed: the most precise zone any rule uses (#19).
         var taps: [Int: TapZone.Precision] = [:]

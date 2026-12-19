@@ -71,6 +71,9 @@ public struct GestureCheckEnvironment: Codable, Hashable, Sendable {
             add("bluetooth", preferences.bluetooth, keys: SystemGestureMap.trackpadKeys)
             add("dock", preferences.dock, keys: SystemGestureMap.dockKeys)
             add("global", preferences.global, keys: SystemGestureMap.globalKeys)
+            // The numbers in force are the effective ones (the steps of the sensitivity applied, ADR-0047); the steps are listed too.
+            let raw = settings
+            let settings = raw.effective
             return GestureCheckEnvironment(
                 devices: devices.map { Device(kind: $0.kind.rawValue, widthMM: $0.width, heightMM: $0.height, forceTouch: $0.forceTouch) },
                 gestureSettings: [
@@ -79,7 +82,9 @@ public struct GestureCheckEnvironment: Codable, Hashable, Sendable {
                     "invertY": "\(settings.invertY)", "doubleTapInterval": "\(settings.doubleTapInterval)",
                     "edgeSlide": "\(settings.edgeSlide)", "taps": "\(settings.taps)", "clicks": "\(settings.clicks)",
                     "swipes": "\(settings.swipes)", "rotate": "\(settings.rotate)", "hold": "\(settings.hold)",
-                    "tipTap": "\(settings.tipTap)"
+                    "tipTap": "\(settings.tipTap)", "continuous": "\(settings.continuous)", "shapes": "\(settings.shapes)",
+                    "sensitivity": "\(raw.sensitivity)", "palmRejection": raw.palmRejection.rawValue,
+                    "haptics": raw.haptics.rawValue
                 ],
                 trackpadSettings: trackpad,
                 systemGestures: SystemGestureMap.uses(preferences).map { "\($0.gesture.rawValue): \($0.trigger.title)" },
