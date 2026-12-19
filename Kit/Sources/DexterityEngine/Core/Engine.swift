@@ -151,6 +151,7 @@ public final class Engine {
         shapeLiveFeed = ShapeLiveFeed(now: dependencies.monotonicNow)
         slider.onIndicator = { [weak self] indicator in self?.onLevelIndicator?(indicator) }
         slider.onWindowSwitch = { [weak self] state in self?.onWindowSwitch?(state) }
+        slider.onStep = { [weak self] in self?.playStepHaptic() }
         touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
         shapeLiveFeed.onUpdate = { [weak self] value in self?.shapeLiveArrived(value) }
     }
@@ -731,6 +732,7 @@ public final class Engine {
         guard runIfApproved(rule, fingerprint: index.fingerprint(of: rule)) else {
             return Fired(accepted: false, outcome: .waitsForApproval(rule: rule.name))
         }
+        playRuleHaptic(for: trigger)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.status.lastEvent = "\(trigger.title) → \(rule.name)"
@@ -738,6 +740,22 @@ public final class Engine {
             if self.settings.showHUD { self.onRuleFired?(rule) }
         }
         return Fired(accepted: true, outcome: .ran(rule: rule.name))
+    }
+
+    /// The user's choice of haptic feedback, as the input thread reads it (ADR-0047). Set on every rebuild of the index.
+    private let hapticMode = Atomic(HapticFeedbackMode.off)
+
+    /// A tap of the trackpad for a rule that really ran (ADR-0047): called only after `runIfApproved` said yes, for a
+    /// trigger of the trackpad that is no click (a click already has its own feel). The one place rules play it.
+    private func playRuleHaptic(for trigger: Trigger) {
+        guard hapticMode.value.playsForRules, trigger.sourceModuleID == "trackpad", !trigger.isClick else { return }
+        dependencies.haptics.play()
+    }
+
+    /// A step of a slide: another window, or a level at its end (`Slider.onStep`). Only with "rules and steps".
+    private func playStepHaptic() {
+        guard hapticMode.value.playsForSteps else { return }
+        dependencies.haptics.play()
     }
 
     /// Called by the trackpad module on the input thread when a continuous gesture would begin (ADR-0036).
@@ -765,6 +783,7 @@ public final class Engine {
             return Fired(accepted: false, outcome: gate.value.allows(rule, fingerprint: fingerprint)
                 ? .slideNotStarted : .waitsForApproval(rule: rule.name))
         }
+        playRuleHaptic(for: trigger)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.status.lastEvent = "\(trigger.title) → \(rule.name)"
@@ -1089,6 +1108,7 @@ public final class Engine {
     }
 
     private func rebuildIndex() {
+        hapticMode.set(settings.gestures.haptics)
         // Rules changed or were reloaded: a slide under way ends; its rule may be gone or different.
         slider.endAll()
         // Waiting rules are left out: their triggers are not armed and their keys pass through.
