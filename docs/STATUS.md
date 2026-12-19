@@ -34,7 +34,7 @@ Left: not tried by hand, the sheet has not been seen in the running app (#93).
 
 ## 2026-12-19 — A drawn shape runs a rule (#94, branch `feat/shapes`)
 
-Done: step 1 of ADR-0046 (Proposed). Eight ready-made shapes (circle, triangle, square, check mark, caret, zigzag, L, S) run a rule, drawn with
+Done: step 1 of ADR-0046. Eight ready-made shapes (circle, triangle, square, check mark, caret, zigzag, L, S) run a rule, drawn with
 one finger while modifier keys are held, or with 3, 4 or 5 fingers; each rule chooses. A drawing is compared once, at its end, with every
 known shape, and only the best one can fire. With no shape rule nothing is read or decided otherwise. The editor shows the shape
 drawn; the Touch Visualizer shows the path and why it was or was not a shape.
