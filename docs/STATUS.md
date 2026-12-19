@@ -5,8 +5,7 @@
 **Updated:** 2026-12-19
 
 **Now:**
-- #94: drawn shapes run a rule, step 1 of ADR-0046 (branch `feat/shapes`): built, reviewed, waits for the ADR's approval
-- #96: own shapes, step 2 of ADR-0046 (branch `feat/own-shapes`, on top of #94): built, reviewed, merged after it
+- #94, #96: drawn shapes and shapes of one's own (ADR-0046, accepted): merged, not tried by hand
 - #90: step 4, macOS's app switcher (Command-Tab): the measurement is ready, not run yet
 
 **Next:**
@@ -14,7 +13,7 @@
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- ADR-0046 (drawn shapes): approve; #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
+- #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
 - #93: one hand test of the whole trackpad section when it is finished (Oleh's order of 2026-12-19; no tries per step)
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
