@@ -142,10 +142,54 @@ final class OwnShapeTests: XCTestCase {
         XCTAssertEqual(file.unreadable.first?.reason, OwnShapeProblem.duplicateID.rawValue)
     }
 
-    func testAnIdInSmallLettersIsReadAsCapitals() throws {
+    /// A rule names the id as `UUID().uuidString` writes it. An id written otherwise is not changed silently (the rule's id and
+    /// the file's would disagree): the shape is unreadable, kept and not used.
+    func testAnIdNotWrittenAsUUIDStringIsUnreadableNotChanged() throws {
         let good = own("Letter U", Self.uShape)
         let file = try decodeOne(good) { $0["id"] = good.id.lowercased() }
-        XCTAssertEqual(file.shapes.first?.id, good.id)
+        XCTAssertEqual(file.shapes, [])
+        XCTAssertEqual(file.unreadable.first?.reason, OwnShapeProblem.id.rawValue)
+        XCTAssertNotNil(file.unreadable.first?.json)
+        let braces = try decodeOne(good) { $0["id"] = "{" + good.id + "}" }
+        XCTAssertEqual(braces.shapes, [])
+    }
+
+    /// The reader stops at the limits instead of building what the file says.
+    func testSamplesAndPointsPastTheLimitsAreStoppedWhileReading() throws {
+        let good = own("Letter U", Self.uShape)
+        let pair = "[0.5,0.5]"
+        let hugeSample = "[" + Array(repeating: pair, count: 200_000).joined(separator: ",") + "]"
+        let text = String(decoding: try JSONEncoder().encode(good), as: UTF8.self)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+        let id = try XCTUnwrap(object["id"] as? String)
+        let json = #"{"shapes":[{"id":"\#(id)","name":"Big","samples":[\#(hugeSample)]}]}"#
+        let started = Date()
+        let file = try JSONDecoder().decode(ShapeFile.self, from: Data(json.utf8))
+        XCTAssertEqual(file.shapes, [])
+        XCTAssertEqual(file.unreadable.first?.reason, OwnShapeProblem.points.rawValue)
+        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
+        let many = "[" + Array(repeating: "[[0,0],[1,1]]", count: 5000).joined(separator: ",") + "]"
+        let manyFile = try JSONDecoder().decode(ShapeFile.self, from: Data(#"{"shapes":[{"id":"\#(id)","name":"X","samples":\#(many)}]}"#.utf8))
+        XCTAssertEqual(manyFile.unreadable.first?.reason, OwnShapeProblem.samples.rawValue)
+    }
+
+    /// A readable shape whose template cannot be built is unreadable, not invisible: trimming a loop's overshoot may leave
+    /// nothing, and then the sample as it is is used.
+    func testAShapeWithATemplateThatCannotBeBuiltIsUnreadableAndATrimmedLoopFallsBack() throws {
+        // A loop that goes round and comes back on itself: trimming at the nearest point to the start leaves almost nothing.
+        var loop: [ShapePoint] = (0..<56).map { i in
+            let angle = 2 * Double.pi * Double(i) / 56
+            return ShapePoint(x: 0.5 + 0.5 * cos(angle), y: 0.5 + 0.5 * sin(angle))
+        }
+        loop += (0..<8).map { ShapePoint(x: 1 - Double($0) * 0.001, y: 0.5 + Double($0) * 0.001) }
+        let sample = try XCTUnwrap(OwnShape.sample(from: loop))
+        let shape = OwnShape(name: "Loop", onlyAsDrawn: false, samples: [sample])
+        XCTAssertNil(shape.problem)
+        XCTAssertNotNil(ShapeTemplate(id: shape.id, samples: shape.samples, onlyAsDrawn: false))
+        XCTAssertEqual(ShapeLibrary(own: [shape]).own.count, 1)
+        // And what the library cannot build is a problem of the shape itself, so it is never listed and never invisible.
+        let tiny = (0..<64).map { ShapePoint(x: 0.5 + Double($0 % 2) * 1e-12, y: 0.5) }
+        XCTAssertNotNil(OwnShape(name: "Tiny", onlyAsDrawn: false, samples: [tiny]).problem)
     }
 
     func testANameIsTrimmedAndSamplesAreRoundedToAThousandth() throws {
@@ -166,7 +210,7 @@ final class OwnShapeTests: XCTestCase {
         let shapes = (0..<30).map { own("Shape \($0)", $0 % 2 == 0 ? Self.uShape : Self.zShape, samples: 1) }
         let library = ShapeLibrary(own: shapes)
         XCTAssertEqual(library.own.count, ShapeLibrary.maxOwnShapes)
-        XCTAssertEqual(library.unusedOwn, 6)
+        XCTAssertEqual(ShapeFile(shapes: shapes).unusedCount, 6)
         XCTAssertEqual(library.ids.count, ShapeSettings.maxArmedShapes)
         XCTAssertEqual(ShapeFile(shapes: shapes).unusedCount, 6)
         XCTAssertTrue(library.exists(shapes[23].id))
@@ -348,14 +392,30 @@ final class OwnShapeTests: XCTestCase {
         var circle = DrawnShape(shape: .circle)
         circle.size = 50; circle.wobble = 0.01; circle.jitter = 0.002; circle.seed = 1
         let points = circle.path().map { ShapePoint(x: $0.x, y: $0.y) }
-        let alike = try XCTUnwrap(library.lookAlike(points))
+        let sample = try XCTUnwrap(OwnShape.sample(from: points))
+        let alike = try XCTUnwrap(library.lookAlike(samples: [sample], onlyAsDrawn: false))
         XCTAssertEqual(alike.id, "circle")
         XCTAssertGreaterThanOrEqual(alike.score, 0.8)
-        XCTAssertNil(library.lookAlike(points, excluding: "circle").map { $0.id == "circle" ? $0 : nil } ?? nil)
-        let unlike = Self.uShape.map { ShapePoint(x: $0.x * 50, y: $0.y * 50) }
-        XCTAssertNil(library.lookAlike(drawn(Self.nShape, closed: false, seed: 1).path().map { ShapePoint(x: $0.x, y: $0.y) }, excluding: nil)
-            .flatMap { ["circle", "triangle", "square"].contains($0.id) ? $0 : nil })
-        _ = unlike
+        XCTAssertNotEqual(library.lookAlike(samples: [sample], onlyAsDrawn: false, excluding: "circle")?.id, "circle")
+        let other = try XCTUnwrap(OwnShape.sample(from: Self.nShape))
+        XCTAssertNil(library.lookAlike(samples: [other], onlyAsDrawn: false))
+    }
+
+    /// The drawing is judged as the shape will be stored, with `onlyAsDrawn`, and against rivals both ways: a drawing
+    /// of a shape's mirror image looks alike when the direction is free, and does not when it is fixed.
+    func testTheLookAlikeCheckUsesTheShapeAsItWillBeStored() throws {
+        let hook = own("Hook", Self.uShape, onlyAsDrawn: true)
+        let library = ShapeLibrary(own: [hook])
+        let backwards = try XCTUnwrap(OwnShape.sample(from: Self.uShape.reversed()))
+        XCTAssertNil(library.lookAlike(samples: [backwards], onlyAsDrawn: true), "the rival is only as drawn, and so is this")
+        XCTAssertEqual(library.lookAlike(samples: [backwards], onlyAsDrawn: false)?.id, hook.id, "free direction: alike")
+        // The other way round: the rival is free, the new one fixed.
+        let free = own("Free", Self.uShape)
+        let freeLibrary = ShapeLibrary(own: [free])
+        XCTAssertEqual(freeLibrary.lookAlike(samples: [backwards], onlyAsDrawn: true)?.id, free.id)
+        // Any of the samples may be the one that is alike.
+        let far = try XCTUnwrap(OwnShape.sample(from: Self.nShape))
+        XCTAssertEqual(freeLibrary.lookAlike(samples: [far, backwards], onlyAsDrawn: false)?.id, free.id)
     }
 
     func testTwoShapesThatLookAlikeAreFoundAndTwoThatDoNotAreNot() {
@@ -396,9 +456,11 @@ final class OwnShapeTests: XCTestCase {
 
     // MARK: - Recording a drawing
 
-    private func capture(_ drawing: DrawnShape, fingers: Int = 1, keys: ModifierKeys? = nil, pressed: Bool = false) -> [ShapeCaptureResult] {
+    /// With one finger the keys default to Control: one finger with no key is only pointing.
+    private func capture(_ drawing: DrawnShape, fingers: Int = 1, keys: ModifierKeys? = [.ctrl], pressed: Bool = false,
+                         on kind: TouchDevice? = nil) -> [ShapeCaptureResult] {
         let capture = ShapeCapture(settings: settings)
-        capture.setDevices([device])
+        capture.setDevices([kind ?? device])
         var results: [ShapeCaptureResult] = []
         for var frame in drawing.frames(device: device, fingers: fingers, keys: keys) {
             frame.pressed = frame.touches.isEmpty ? false : pressed
@@ -408,7 +470,7 @@ final class OwnShapeTests: XCTestCase {
     }
 
     func testADrawingIsRecordedWithOneFingerWithOrWithoutKeysAndWithThreeToFiveFingers() throws {
-        for (fingers, keys) in [(1, nil), (1, ModifierKeys([.ctrl, .opt])), (1, ModifierKeys([.shift])), (3, nil), (4, nil), (5, nil)] as [(Int, ModifierKeys?)] {
+        for (fingers, keys) in [(1, ModifierKeys([.ctrl])), (1, ModifierKeys([.ctrl, .opt])), (1, ModifierKeys([.shift])), (3, nil), (4, nil), (5, nil)] as [(Int, ModifierKeys?)] {
             let results = capture(drawn(Self.uShape, closed: false, seed: 3), fingers: fingers, keys: keys)
             XCTAssertEqual(results.count, 1, "\(fingers) fingers, keys \(String(describing: keys))")
             guard case .drawn(let sample)? = results.first else { return XCTFail("\(fingers) fingers: \(results)") }
@@ -452,7 +514,7 @@ final class OwnShapeTests: XCTestCase {
     func testEachTouchIsOneResultAndAHalfDrawingGoneWithReset() {
         let capture = ShapeCapture(settings: settings)
         capture.setDevices([device])
-        let frames = drawn(Self.uShape, closed: false, seed: 3).frames(device: device)
+        let frames = drawn(Self.uShape, closed: false, seed: 3).frames(device: device, keys: [.ctrl])
         var results: [ShapeCaptureResult] = []
         for frame in frames + frames.map({ var f = $0; f.timestamp += 100; return f }) {
             if let r = capture.process(frame) { results.append(r) }
@@ -531,5 +593,161 @@ final class OwnShapeTests: XCTestCase {
         XCTAssertEqual(sessions.recognizers(of: nil).count, 1)
         sessions.configure(activeTriggers: Set(armedByRule), settings: settings, shapes: .readyMade)
         XCTAssertEqual(sessions.recognizers(of: nil).count, 0)
+    }
+
+    // MARK: - Recording rules: keys, live, end state, device
+
+    func testOneFingerWithNoKeyIsOnlyPointingAndSaysNothing() {
+        let pointing = drawn(Self.uShape, closed: false, seed: 3)
+        XCTAssertEqual(capture(pointing, keys: nil), [], "no result and no reason")
+        XCTAssertEqual(capture(pointing, keys: [], pressed: true), [], "not even for a click while pointing")
+        XCTAssertEqual(capture(pointing, fingers: 3, keys: nil, pressed: false).count, 1, "three fingers need no key")
+    }
+
+    func testAClickWithFewerFingersThanTheWayIsNoRejectedDrawing() {
+        // One finger pressing on Save: neither the one-finger (no keys) nor a three-finger recognizer has anything to say.
+        XCTAssertEqual(capture(drawn(Self.uShape, closed: false, seed: 3), keys: nil, pressed: true), [])
+        // A drag with the key held is a drag.
+        guard case .rejected(.shapeClicked)? = capture(drawn(Self.uShape, closed: false, seed: 3), keys: [.ctrl], pressed: true).first else {
+            return XCTFail("a drag is never a drawing")
+        }
+    }
+
+    func testTheKeysOfADrawingAreTheSameForItsWholeLength() throws {
+        let frames = drawn(Self.uShape, closed: false, seed: 3).frames(device: device, keys: [.ctrl])
+        let capture = ShapeCapture(settings: settings)
+        capture.setDevices([device])
+        var results: [ShapeCaptureResult] = []
+        for (index, var frame) in frames.enumerated() {
+            frame.pressed = false
+            // The keys are let go three quarters of the way: the drawing ends there, as it does for a rule.
+            if index > frames.count * 3 / 4, !frame.touches.isEmpty { frame.keys = [] }
+            if let result = capture.process(frame) { results.append(result) }
+        }
+        XCTAssertEqual(results.count, 1)
+        guard case .drawn(let sample)? = results.first else { return XCTFail("\(results)") }
+        XCTAssertNil(OwnShape(name: "x", onlyAsDrawn: false, samples: [sample]).problem)
+        // Other keys instead of the first: the same.
+        let other = ShapeCapture(settings: settings)
+        other.setDevices([device])
+        var again: [ShapeCaptureResult] = []
+        for (index, var frame) in frames.enumerated() {
+            frame.pressed = false
+            if index > frames.count / 2, !frame.touches.isEmpty { frame.keys = [.ctrl, .opt] }
+            if let result = other.process(frame) { again.append(result) }
+        }
+        XCTAssertEqual(again.count, 1, "a result at the lift, whichever way it ended")
+    }
+
+    func testACapturedDrawingHasAnEndState() {
+        let recognizer = ShapeRecognizer(capturingWith: 1, device: device, settings: settings)
+        let frames = drawn(Self.uShape, closed: false, seed: 3).frames(device: device, keys: [.ctrl])
+        recognizer.begin(at: frames[0])
+        for var frame in frames where !frame.touches.isEmpty {
+            frame.pressed = false
+            recognizer.update(with: frame)
+        }
+        recognizer.end(at: frames.last?.timestamp ?? 1)
+        XCTAssertNotNil(recognizer.captured)
+        XCTAssertNotEqual(recognizer.state, .possible)
+        XCTAssertFalse(recognizer.isLive)
+    }
+
+    /// What the sheet takes is what can be saved: sweep a stroke from a line to a curve across the border of "straight".
+    func testWhatIsCapturedCanAlwaysBeSaved() {
+        var taken = 0, turnedAway = 0
+        for step in 0...40 {
+            let bulge = 0.004 + Double(step) * 0.003
+            let stroke = [ShapePoint(x: 0, y: 0), ShapePoint(x: 0.5, y: bulge), ShapePoint(x: 1, y: 0)]
+            for result in capture(drawn(stroke, closed: false, seed: UInt64(step))) {
+                switch result {
+                case .drawn(let sample):
+                    taken += 1
+                    XCTAssertNil(OwnShape(name: "x", onlyAsDrawn: false, samples: [sample]).problem, "bulge \(bulge)")
+                case .rejected:
+                    turnedAway += 1
+                }
+            }
+        }
+        XCTAssertGreaterThan(taken, 0)
+        XCTAssertGreaterThan(turnedAway, 0, "the sweep crossed the border")
+    }
+
+    func testAMagicMouseIsNoDrawingSurface() {
+        let mouse = TouchDevice(id: 9, kind: .magicMouse, width: 50, height: 100)
+        XCTAssertEqual(capture(drawn(Self.uShape, closed: false, seed: 3), on: mouse), [])
+        XCTAssertEqual(capture(drawn(Self.uShape, closed: false, seed: 3), fingers: 3, keys: nil, on: mouse), [])
+    }
+
+    func testTheDrawingIsLiveOnlyWhileItCounts() throws {
+        let frames = drawn(Self.uShape, closed: false, seed: 3).frames(device: device, keys: [.ctrl])
+        let capture = ShapeCapture(settings: settings)
+        capture.setDevices([device])
+        XCTAssertFalse(capture.isLive)
+        var counts: [Int] = []
+        for var frame in frames {
+            frame.pressed = false
+            _ = capture.process(frame)
+            if capture.isLive, let live = capture.live {
+                counts.append(live.points.count)
+                XCTAssertEqual(live.width, 160, accuracy: 20)
+                XCTAssertTrue(live.points.allSatisfy { $0.x >= -1 && $0.x <= live.width + 1 && $0.y >= -1 && $0.y <= live.height + 1 })
+            }
+        }
+        XCTAssertFalse(counts.isEmpty)
+        XCTAssertEqual(counts, counts.sorted(), "the path only grows")
+        XCTAssertFalse(capture.isLive, "after the lift nothing is kept")
+        XCTAssertNil(capture.live)
+        // With no key one finger never shows anything.
+        let pointing = ShapeCapture(settings: settings)
+        pointing.setDevices([device])
+        for var frame in drawn(Self.uShape, closed: false, seed: 3).frames(device: device) {
+            frame.pressed = false
+            _ = pointing.process(frame)
+            XCTAssertFalse(pointing.isLive)
+        }
+    }
+
+    func testAFileOfANewerVersionIsReadAsItIsAndKept() throws {
+        let good = own("Letter U", Self.uShape)
+        let text = String(decoding: try JSONEncoder().encode(good), as: UTF8.self)
+        let json = #"{"schemaVersion":7,"shapes":[\#(text),{"id":"nope","name":"Future","samples":[],"extra":1}]}"#
+        let file = try JSONDecoder().decode(ShapeFile.self, from: Data(json.utf8))
+        XCTAssertEqual(file.schemaVersion, 7)
+        XCTAssertEqual(file.shapes, [good])
+        XCTAssertEqual(file.unreadable.count, 1)
+        let again = try JSONDecoder().decode(ShapeFile.self, from: try JSONEncoder().encode(file))
+        XCTAssertEqual(again.schemaVersion, 7, "its version is written back unchanged")
+        XCTAssertEqual(again.unreadable, file.unreadable)
+    }
+
+    func testANameWithHiddenCharactersHasOneCheckForSaveAndFile() {
+        XCTAssertEqual(OwnShape.nameProblem("   "), .empty)
+        XCTAssertEqual(OwnShape.nameProblem(String(repeating: "a", count: 41)), .tooLong)
+        XCTAssertEqual(OwnShape.nameProblem("a\u{200B}b"), .hiddenCharacters, "zero width space")
+        XCTAssertEqual(OwnShape.nameProblem("a\u{202E}b"), .hiddenCharacters)
+        XCTAssertEqual(OwnShape.nameProblem("a\u{7}b"), .hiddenCharacters)
+        XCTAssertNil(OwnShape.nameProblem("  Hook  "))
+        var shape = own("x", Self.uShape)
+        shape.name = "a\u{200B}b"
+        XCTAssertEqual(shape.problem, .name)
+    }
+
+    /// An earlier rule whose apps do not overlap must not hide a later one that does.
+    func testALookAlikeIsNotHiddenByAnEarlierRuleInAnotherApp() {
+        let a = own("U", Self.uShape)
+        var b = own("U again", Self.uShape)
+        b.id = UUID().uuidString
+        let library = ShapeLibrary(own: [a, b])
+        let elsewhere = Rule(name: "Elsewhere", trigger: .shape(b.id, way: keysWay), onlyInApps: ["com.example.other"], actions: [.hideFrontApp])
+        let everywhere = rule("Everywhere", .shape(b.id, way: keysWay))
+        var draft = RuleDraft(rule: Rule(name: "Draft", trigger: .shape(a.id, way: keysWay), onlyInApps: ["com.example.mine"], actions: [.hideFrontApp]))
+        draft.id = UUID()
+        let found = RuleWarnings.check(draft, against: [elsewhere, everywhere], shapes: library)
+        let names = found.compactMap { warning -> String? in
+            if case .shapesLookAlike(_, _, let ruleName, _) = warning { return ruleName }
+            return nil
+        }
+        XCTAssertEqual(names, ["Everywhere"])
     }
 }

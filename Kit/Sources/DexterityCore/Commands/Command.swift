@@ -423,6 +423,8 @@ public enum ShapeRecordingEvent: Hashable, Sendable {
     case drawn([ShapePoint])
     /// A touch that was no drawing, and why.
     case rejected(GestureMiss)
+    /// The drawing that counts, as far as it has come, newest only; nil when it is over. Never kept.
+    case live(ShapeLive?)
     /// The recording ended, whichever way (cancelled, saved, Pause, sleep, Quit, a module that stopped). The last event.
     case ended
 }

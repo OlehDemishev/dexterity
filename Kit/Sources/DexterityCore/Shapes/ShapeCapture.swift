@@ -8,18 +8,36 @@ public enum ShapeCaptureResult: Hashable, Sendable {
     case rejected(GestureMiss)
 }
 
-/// Looks at the touches of every device while the "New Shape…" sheet is open (ADR-0046) and says what each drawing was.
-/// It draws with one finger, with any keys held or none, or with 3, 4 or 5 fingers: whatever is drawn counts, as long as it
-/// passes the same checks as a drawing that runs a rule (length, size, not a straight line, time, no button pressed).
-/// Two fingers are a scroll and never a drawing. It compares nothing and fires nothing.
+/// The drawing that counts, as far as it has come, for the sheet to show while the fingers move (ADR-0046): the path in
+/// the units of the trackpad's area (millimetres where the device says its size), y up from the bottom edge, in a box
+/// `width` × `height`. Kept nowhere: the next one replaces it, the lift or the end drops it.
+public struct ShapeLive: Hashable, Sendable {
+    public var points: [ShapePoint]
+    public var width: Double
+    public var height: Double
+
+    public init(points: [ShapePoint], width: Double, height: Double) {
+        self.points = points
+        self.width = width
+        self.height = height
+    }
+}
+
+/// Looks at the touches of every trackpad while the "New Shape…" sheet is open (ADR-0046) and says what each drawing was.
+/// It draws with one finger while at least one of the modifier keys is held (the same ones for the whole drawing), or
+/// with 3, 4 or 5 fingers: it must pass the same checks as a drawing that runs a rule (length, size, not a straight line,
+/// time, no button pressed). One finger with no key is only pointing, and two fingers are a scroll: they give nothing, not
+/// even a reason. A Magic Mouse is no drawing surface. It compares nothing and fires nothing.
 ///
 /// Not thread-safe: the input thread only (ADR-0006). One touch gives one result, when the fingers lift.
 public final class ShapeCapture {
     private final class Touch {
         var touching = false
+        let device: TouchDevice?
         let recognizers: [ShapeRecognizer]
 
         init(device: TouchDevice?, settings: GestureSettings) {
+            self.device = device
             recognizers = [1, 3, 4, 5].map { ShapeRecognizer(capturingWith: $0, device: device, settings: settings) }
         }
     }
@@ -28,6 +46,8 @@ public final class ShapeCapture {
     private var devices: [Int: TouchDevice] = [:]
     private var touches: [Int: Touch] = [:]
     private let unnamedKey = -1
+    /// The touch of the newest frame, for `isLive` and `live`.
+    private var latest: Touch?
 
     public init(settings: GestureSettings) {
         self.settings = settings
@@ -41,6 +61,19 @@ public final class ShapeCapture {
     /// Forgets every touch under way: a drawing half done is gone and never reported.
     public func reset() {
         touches.removeAll()
+        latest = nil
+    }
+
+    /// A drawing that counts is under way on the newest touch: cheap, safe to ask for every frame.
+    public var isLive: Bool { latest?.recognizers.contains { $0.isLive } ?? false }
+
+    /// The path so far. Allocates: ask only when it is to be shown, a few times a frame at most.
+    public var live: ShapeLive? {
+        guard let touch = latest else { return nil }
+        for recognizer in touch.recognizers {
+            if let path = recognizer.livePath { return ShapeLive(points: path.points, width: path.width, height: path.height) }
+        }
+        return nil
     }
 
     /// One frame. Returns what the touch was when this frame lifted its fingers; nil otherwise (also for a touch no drawing
@@ -48,9 +81,12 @@ public final class ShapeCapture {
     public func process(_ frame: TouchFrame) -> ShapeCaptureResult? {
         let key = frame.device ?? unnamedKey
         if frame.device != nil, devices[key] == nil { return nil }
+        // The same device check as the arbiter: a Magic Mouse has no drawing surface.
+        if devices[key]?.kind == .magicMouse { return nil }
         if frame.touches.isEmpty {
             guard let touch = touches[key], touch.touching else { return nil }
             touch.touching = false
+            latest = nil
             for recognizer in touch.recognizers where recognizer.state == .possible { recognizer.end(at: frame.timestamp) }
             return result(of: touch)
         }
@@ -61,6 +97,7 @@ public final class ShapeCapture {
             touch = Touch(device: devices[key], settings: settings)
             touches[key] = touch
         }
+        latest = touch
         if !touch.touching {
             touch.touching = true
             touch.recognizers.forEach { $0.begin(at: frame) }

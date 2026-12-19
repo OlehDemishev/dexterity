@@ -65,7 +65,8 @@ public final class ModuleContext {
     private let explainedHandler: ExplainedHandler?
     private let doubleTapWaitHandler: (Trigger) -> Bool
     private let clickHandler: ClickHandler
-    private let shapeHandler: (ShapeCaptureResult) -> Void
+    private let shapeHandler: (ShapeCaptureResult, Int) -> Void
+    private let shapeLiveHandler: (ShapeLive?, Int) -> Void
 
     /// What the engine does with a continuous gesture (ADR-0036). Input thread.
     struct ContinuousHandler {
@@ -115,10 +116,12 @@ public final class ModuleContext {
         explained: ExplainedHandler? = nil,
         mayWaitForDoubleTap: @escaping (Trigger) -> Bool = { _ in true },
         clicks: ClickHandler = .none,
-        shapeRecorded: @escaping (ShapeCaptureResult) -> Void = { _ in },
+        shapeRecorded: @escaping (ShapeCaptureResult, Int) -> Void = { _, _ in },
+        shapeLive: @escaping (ShapeLive?, Int) -> Void = { _, _ in },
         statusChanged: @escaping () -> Void
     ) {
         self.shapeHandler = shapeRecorded
+        self.shapeLiveHandler = shapeLive
         self.clickHandler = clicks
         self.explainedHandler = explained
         self.doubleTapWaitHandler = mayWaitForDoubleTap
@@ -181,10 +184,16 @@ public final class ModuleContext {
         clickHandler.down(trigger, windows, explain)
     }
 
-    /// A touch ended while a new shape is being recorded (ADR-0046): the drawing, or why it is none. Input thread; the
-    /// engine hands it to main. Never stored or logged.
-    func shapeRecorded(_ result: ShapeCaptureResult) {
-        shapeHandler(result)
+    /// A touch ended while a new shape is being recorded (ADR-0046): the drawing, or why it is none. `number` is the
+    /// recording the module was told to serve; the engine drops a result of another one. Input thread; the engine hands it
+    /// to main. Never stored or logged.
+    func shapeRecorded(_ result: ShapeCaptureResult, number: Int) {
+        shapeHandler(result, number)
+    }
+
+    /// The drawing so far, newest only (nil: it is over). Input thread, at most 60 a second; the engine hands it to main.
+    func shapeLive(_ live: ShapeLive?, number: Int) {
+        shapeLiveHandler(live, number)
     }
 
     /// Ask the engine to republish status (device count changed etc.).

@@ -160,9 +160,11 @@ final class FakeTrackpadModule: FakeModule, TouchSourceModule {
     func setCheckTriggers(_ triggers: Set<Trigger>) { checkTriggerCalls.append(triggers) }
 
     /// Every call of `setShapeRecording` (ADR-0046), in order.
-    private(set) var shapeRecordingCalls: [Bool] = []
-    var shapeRecording: Bool { shapeRecordingCalls.last ?? false }
-    func setShapeRecording(_ active: Bool) { shapeRecordingCalls.append(active) }
+    private(set) var shapeRecordingCalls: [Int?] = []
+    var shapeRecording: Bool { (shapeRecordingCalls.last ?? nil) != nil }
+    /// The number of the recording the engine asked this module to serve now.
+    var shapeRecordingNumber: Int? { shapeRecordingCalls.last ?? nil }
+    func setShapeRecording(_ number: Int?) { shapeRecordingCalls.append(number) }
 
     /// A stopped module watches nothing, like the real one.
     override func stop() {

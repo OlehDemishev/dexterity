@@ -95,8 +95,11 @@ public final class ShapeRecognizer: GestureRecognizer {
     /// circle rule just because no square rule exists. Only `shapeIDs` can fire.
     private let templates: [ShapeTemplate]
     /// Recording a new shape (ADR-0046) instead of recognizing one: the drawing is checked the same way and, if it passes,
-    /// kept (`captured`) instead of compared. Any keys may be held with one finger.
+    /// kept (`captured`) instead of compared. With one finger, at least one key must be held, the same ones for the whole
+    /// drawing: one finger with no key is only pointing and gives nothing, not even a reason.
     private let capturing: Bool
+    /// The keys held when a capturing one-finger drawing began.
+    private var drawnKeys: ModifierKeys = []
     /// The drawing of a capturing recognizer once it passed every check, as a sample (`OwnShape.sample`).
     public private(set) var captured: [ShapePoint]?
     private let scale: (x: Double, y: Double)
@@ -154,8 +157,26 @@ public final class ShapeRecognizer: GestureRecognizer {
         drawing = false
         decided = false
         maxFingers = 0
+        drawnKeys = []
         ids.removeAll(keepingCapacity: true)
         path.removeAll()
+    }
+
+    /// A drawing that counts is under way (keys held with one finger, or the fingers of the way), and nothing has ended it:
+    /// what a sheet shows live. Millimetres where the device reports its size, y up (`liveBox` is its size).
+    public var isLive: Bool { capturing && drawing && state == .possible }
+
+    /// The path so far (allocates: ask only when it is to be shown), with the size of the trackpad's area in the same units
+    /// and y up from the bottom edge, whatever `invertY` says.
+    public var livePath: (points: [ShapePoint], width: Double, height: Double)? {
+        guard isLive else { return nil }
+        let width = inMillimetres ? scale.x : 1
+        let height = inMillimetres ? scale.y : 1
+        var points = path.points
+        if settings.invertY {
+            for index in points.indices { points[index].y += height }
+        }
+        return (points, width, height)
     }
 
     public func update(with frame: TouchFrame) {
@@ -164,7 +185,11 @@ public final class ShapeRecognizer: GestureRecognizer {
         maxFingers = max(maxFingers, count)
         // A drag is never a drawing: with the button down the touch is out, also when it went down before the touch
         // began. A frame that does not say fails too: missing information means no.
-        if count > 0 {
+        // One finger with no key, recording a shape: only pointing, whatever the button does.
+        // Fingers other than this recognizer's count, before it began: not its business, so a click while pointing (on Save)
+        // is no rejected drawing.
+        let pointing = capturing && !drawing && (way.fingers == 1 ? (frame.keys ?? []).isEmpty : count != way.fingers)
+        if count > 0, !pointing {
             if frame.pressed == true {
                 fail(.shapeClicked)
                 return
@@ -188,10 +213,11 @@ public final class ShapeRecognizer: GestureRecognizer {
         }
         guard count == 1 else { return }
         let held = frame.keys ?? []
-        let matches = capturing || held == way.keys
+        let matches = capturing ? (!held.isEmpty && (!drawing || held == drawnKeys)) : held == way.keys
         if !drawing {
             guard matches else { return }
             drawing = true
+            drawnKeys = held
             ids.removeAll(keepingCapacity: true)
             ids.append(frame.touches[0].id)
         } else {
@@ -317,11 +343,19 @@ public final class ShapeRecognizer: GestureRecognizer {
         }
         if capturing {
             // Recording a shape: the drawing passed every check; it is kept as a sample, not compared.
-            if let sample = OwnShape.sample(from: path.points) {
-                captured = sample
-            } else {
+            // What can be taken is exactly what can be saved: the resampled, rounded sample is judged as the file will judge it,
+            // so a drawing on the border of "straight" is turned away here and not at Save.
+            guard let sample = OwnShape.sample(from: path.points) else {
                 fail(.shapeTooSmall(size: path.extent, needed: minExtent, inMillimetres: inMillimetres))
+                return
             }
+            guard OwnShape.isAcceptable(sample) else {
+                fail(.shapeStraightLine)
+                return
+            }
+            captured = sample
+            // Done: the touch gives this one result, at the lift, and nothing more is looked at.
+            state = .failed
             return
         }
         guard let scores = ShapeMatcher.scores(of: path, against: templates, settings: shape), let best = scores.first else {

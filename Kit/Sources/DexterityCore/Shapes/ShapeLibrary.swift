@@ -33,8 +33,17 @@ public struct ShapeTemplate: Sendable {
         var anyClosed = false
         for sample in samples {
             let closed = ShapeTemplate.endsMeet(sample)
-            guard let built = ShapeTemplate.build(polyline: closed ? ShapeTemplate.withoutOvershoot(sample) : sample, closed: closed, onlyAsDrawn: onlyAsDrawn,
-                                                  count: ShapeSettings().pointCount, starts: ShapeSettings.ownClosedStarts) else { return nil }
+            // A loop that went past its start is cut there; if nothing is left of it, the sample as it is.
+            var made: (preview: [ShapePoint], variants: [[Double]])?
+            if closed {
+                made = ShapeTemplate.build(polyline: ShapeTemplate.withoutOvershoot(sample), closed: true, onlyAsDrawn: onlyAsDrawn,
+                                           count: ShapeSettings().pointCount, starts: ShapeSettings.ownClosedStarts)
+            }
+            if made == nil {
+                made = ShapeTemplate.build(polyline: sample, closed: closed, onlyAsDrawn: onlyAsDrawn,
+                                           count: ShapeSettings().pointCount, starts: ShapeSettings.ownClosedStarts)
+            }
+            guard let built = made else { return nil }
             if firstPreview == nil { firstPreview = built.preview }
             anyClosed = anyClosed || closed
             all += built.variants
@@ -215,8 +224,6 @@ public struct ShapeLibrary: Sendable, Hashable, Codable {
 
     /// The own shapes in use, in the order of the file.
     public let own: [OwnShape]
-    /// Own shapes beyond `maxOwnShapes`, kept in the file and not used.
-    public let unusedOwn: Int
     private let templates: [ShapeTemplate]
     private let positions: [String: Int]
 
@@ -234,27 +241,22 @@ public struct ShapeLibrary: Sendable, Hashable, Codable {
         var made = Self.readyMadeTemplates
         var used: [OwnShape] = []
         var ids = Set(made.map(\.id))
-        var unused = 0
         for shape in shapes {
             guard !ids.contains(shape.id) else { continue }
-            guard used.count < Self.maxOwnShapes else {
-                unused += 1
-                continue
-            }
+            guard used.count < Self.maxOwnShapes else { continue }
             guard let template = ShapeTemplate(id: shape.id, samples: shape.samples, onlyAsDrawn: shape.onlyAsDrawn) else { continue }
             ids.insert(shape.id)
             used.append(shape)
             made.append(template)
         }
         own = used
-        unusedOwn = unused
         templates = made
         var map: [String: Int] = [:]
         for (index, template) in made.enumerated() { map[template.id] = index }
         positions = map
     }
 
-    private enum CodingKeys: String, CodingKey { case own, unusedOwn }
+    private enum CodingKeys: String, CodingKey { case own }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -268,11 +270,10 @@ public struct ShapeLibrary: Sendable, Hashable, Codable {
 
     public func hash(into hasher: inout Hasher) {
         hasher.combine(own)
-        hasher.combine(unusedOwn)
     }
 
     public static func == (a: ShapeLibrary, b: ShapeLibrary) -> Bool {
-        a.own == b.own && a.unusedOwn == b.unusedOwn
+        a.own == b.own
     }
 
     /// The template of a shape id: nil for an id that is no known shape.
@@ -328,14 +329,21 @@ public struct ShapeLibrary: Sendable, Hashable, Codable {
         return max(ShapeMatcher.similarity(x, y), ShapeMatcher.similarity(y, x))
     }
 
-    /// The known shape a drawing looks most like, and its score, if that is `ShapeSettings.minScore` or more: the
-    /// editor warns before saving a drawing that is already a shape. `excluding` is a shape being edited (its own old
-    /// samples are not a rival). nil if the drawing cannot be compared or looks like none.
-    public func lookAlike(_ drawing: [ShapePoint], excluding: String? = nil, settings: ShapeSettings = ShapeSettings()) -> ShapeScore? {
-        guard let prepared = ShapeMatcher.prepare(xs: drawing.map(\.x), ys: drawing.map(\.y), settings: settings) else { return nil }
-        let rivals = templates.filter { $0.id != excluding }
-        let best = ShapeMatcher.scores(ofPrepared: prepared, against: rivals, settings: settings).first
-        guard let best, best.score >= settings.minScore else { return nil }
+    /// The known shape a new shape looks most like, and how much, if that is `ShapeSettings.minScore` or more: the editor warns
+    /// before saving drawings that are already a shape. The shape is judged as it will be stored: the template of all its
+    /// `samples` with `onlyAsDrawn`, each sample compared with every rival and every rival with it, as `similarity` does.
+    /// `excluding` is a shape being edited (its old samples are no rival). nil if nothing can be compared or nothing is alike.
+    public func lookAlike(samples: [[ShapePoint]], onlyAsDrawn: Bool, excluding: String? = nil,
+                          settings: ShapeSettings = ShapeSettings()) -> ShapeScore? {
+        var best: ShapeScore?
+        for sample in samples {
+            guard let mine = ShapeTemplate(id: "draft", samples: [sample], onlyAsDrawn: onlyAsDrawn) else { continue }
+            for rival in templates where rival.id != excluding {
+                let score = max(ShapeMatcher.similarity(mine, rival, settings: settings),
+                                ShapeMatcher.similarity(rival, mine, settings: settings))
+                if score >= settings.minScore, best == nil || score > best!.score { best = ShapeScore(id: rival.id, score: score) }
+            }
+        }
         return best
     }
 }

@@ -113,8 +113,14 @@ final class TrackpadModule: TouchSourceModule {
     private var shapes = ShapeLibrary.readyMade
     /// A new shape is being recorded (ADR-0046). Main thread; nothing is armed for rules meanwhile.
     private var recordingShape = false
+    /// The number of the recording being served (the engine's), or nil. Main thread.
+    private var recordingNumber: Int?
     /// Looks at every touch while a shape is recorded. Input thread only; nil when not recording.
     private var capture: ShapeCapture?
+    /// The recording `capture` serves, the time of the last live drawing posted, and whether one is on the sheet now.
+    private var captureNumber = 0
+    private var lastLivePost = -1.0
+    private var liveShown = false
     private var gestureSettings = GestureSettings()
     private var recordingTriggers = false
     /// What a step of the gesture check arms in the visualizer's check, on top of the rules (#79, ADR-0045). Main
@@ -225,6 +231,7 @@ final class TrackpadModule: TouchSourceModule {
         let settings = gestureSettings
         let library = shapes
         let recordingShape = self.recordingShape
+        let number = recordingNumber ?? 0
         var clicks = recordingShape ? ClickArming() : clickArming
         clicks.wanted = !clicks.precision.isEmpty
         input.perform { [weak self] in
@@ -235,7 +242,7 @@ final class TrackpadModule: TouchSourceModule {
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
             self?.shapeKeysArmed = Self.armsShapeKeys(triggers, shapes: library)
             self?.shapesArmed = Self.armsShapes(triggers, shapes: library)
-            self?.setCapture(recordingShape, settings: settings)
+            self?.setCapture(recordingShape, settings: settings, number: number)
             self?.clickTouches.reset()
             self?.inputSettings = settings
             self?.presses.settings = settings.clicks
@@ -309,14 +316,18 @@ final class TrackpadModule: TouchSourceModule {
 
     /// A new shape is recorded while on (ADR-0046): no rule is armed, no click is kept back, every touch is looked at. The
     /// way back arms the rules again. Main thread.
-    func setShapeRecording(_ active: Bool) {
-        guard active != recordingShape else { return }
-        recordingShape = active
+    func setShapeRecording(_ number: Int?) {
+        guard number != recordingNumber else { return }
+        recordingNumber = number
+        recordingShape = number != nil
         applyConfiguration()
     }
 
     /// Input thread. Starts or ends looking at touches for a new shape; a drawing half done is gone.
-    private func setCapture(_ on: Bool, settings: GestureSettings) {
+    private func setCapture(_ on: Bool, settings: GestureSettings, number: Int) {
+        liveShown = false
+        lastLivePost = -1
+        captureNumber = number
         guard on else {
             capture = nil
             return
@@ -340,6 +351,7 @@ final class TrackpadModule: TouchSourceModule {
         let settings = gestureSettings
         let library = shapes
         let recordingShape = self.recordingShape
+        let number = recordingNumber ?? 0
         let sessions = self.sessions
         // A new shape being recorded keeps every click: nothing is held back for a drawing.
         var clicks = recordingShape ? ClickArming() : clickArming
@@ -352,7 +364,7 @@ final class TrackpadModule: TouchSourceModule {
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
             self?.shapeKeysArmed = Self.armsShapeKeys(triggers, shapes: library)
             self?.shapesArmed = Self.armsShapes(triggers, shapes: library)
-            self?.setCapture(recordingShape, settings: settings)
+            self?.setCapture(recordingShape, settings: settings, number: number)
             self?.watcher?.diagnostics.configure(realTriggers: triggers, checkTriggers: check, settings: settings, shapes: library)
             // A press under way keeps what was decided at its down (#56): only new clicks see the new rules.
             self?.inputSettings = settings
@@ -749,16 +761,14 @@ final class TrackpadModule: TouchSourceModule {
         }
         // The modifier keys, for a shape drawn with keys held (ADR-0046): only the four flags, only while such a rule is
         // armed. An armed rule covers the visualizer and a recording too: nothing is read for them alone.
-        if !frame.touches.isEmpty, shapeKeysArmed {
+        if !frame.touches.isEmpty, shapeKeysArmed || capture != nil {
             frame.keys = modifierFlags.current()
         }
         // Which fingers press, for a button that goes down (#56). Only while clicks are armed.
         if armedClicks.wanted { clickTouches.observe(frame, device: device, at: now()) }
         recorder?.append(frame, device: device)
         // A new shape is being recorded (ADR-0046): the drawing of each touch goes to the sheet, and only there.
-        if let capture, let result = capture.process(frame) {
-            context?.shapeRecorded(result)
-        }
+        if let capture { handleCapture(capture, frame) }
         if let watcher {
             handleWatched(frame, watcher: watcher)
             return
@@ -769,6 +779,30 @@ final class TrackpadModule: TouchSourceModule {
         }, mayWait: { context?.mayWaitForDoubleTap($0) ?? false })
         for event in events {
             handle(event, device: frame.device)
+        }
+    }
+
+    /// A frame while a shape is recorded: a finished drawing goes to the sheet; one under way is shown live, newest only, at
+    /// most 60 a second, and only while it counts (keys held, or 3-5 fingers).
+    private func handleCapture(_ capture: ShapeCapture, _ frame: TouchFrame) {
+        if let result = capture.process(frame) {
+            context?.shapeRecorded(result, number: captureNumber)
+            if liveShown {
+                liveShown = false
+                context?.shapeLive(nil, number: captureNumber)
+            }
+            return
+        }
+        if capture.isLive {
+            guard frame.timestamp - lastLivePost >= 1.0 / 60 || frame.timestamp < lastLivePost else { return }
+            lastLivePost = frame.timestamp
+            if let live = capture.live {
+                liveShown = true
+                context?.shapeLive(live, number: captureNumber)
+            }
+        } else if liveShown {
+            liveShown = false
+            context?.shapeLive(nil, number: captureNumber)
         }
     }
 

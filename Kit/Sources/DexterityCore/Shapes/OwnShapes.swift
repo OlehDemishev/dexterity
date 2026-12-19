@@ -12,6 +12,14 @@ public enum OwnShapeProblem: String, Error, Hashable, Sendable {
     case degenerate = "samples: a drawing has no size, or is a straight line"
 }
 
+/// What is wrong with a name (the sheet says which, in words; the file only says `OwnShapeProblem.name`).
+public enum OwnShapeNameProblem: Hashable, Sendable {
+    case empty
+    case tooLong
+    /// A control, invisible or direction-changing character.
+    case hiddenCharacters
+}
+
 /// A shape the user drew (ADR-0046): a name and one to three drawings of it, each as points in the unit box (0…1, y up).
 /// Read from and written to `shapes.json`; a rule names it by `id`.
 public struct OwnShape: Hashable, Sendable, Codable, Identifiable {
@@ -52,12 +60,19 @@ public struct OwnShape: Hashable, Sendable, Codable, Identifiable {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// What is wrong with a name as it would be stored, or nil. The one check the sheet's Save button and `problem` share.
+    public static func nameProblem(_ name: String) -> OwnShapeNameProblem? {
+        let trimmed = clean(name: name)
+        if trimmed.isEmpty { return .empty }
+        if trimmed.count > maxNameLength { return .tooLong }
+        if trimmed.unicodeScalars.contains(where: isHiddenOrControl) { return .hiddenCharacters }
+        return nil
+    }
+
     /// What is wrong with the shape, or nil if it can be used. Checked after reading and before saving.
     public var problem: OwnShapeProblem? {
         if !Self.isID(id) { return .id }
-        let trimmed = Self.clean(name: name)
-        guard !trimmed.isEmpty, trimmed.count <= Self.maxNameLength,
-              !trimmed.unicodeScalars.contains(where: Self.isHiddenOrControl) else { return .name }
+        if Self.nameProblem(name) != nil { return .name }
         guard (1...Self.maxSamples).contains(samples.count) else { return .samples }
         for sample in samples {
             guard Self.pointCountRange.contains(sample.count) else { return .points }
@@ -66,10 +81,12 @@ public struct OwnShape: Hashable, Sendable, Codable, Identifiable {
             }
             guard Self.isUsable(sample) else { return .degenerate }
         }
+        // A shape that cannot be compared would be invisible, not deletable by its rules' sake, and take a slot.
+        guard ShapeTemplate(id: id, samples: samples, onlyAsDrawn: onlyAsDrawn) != nil else { return .degenerate }
         return nil
     }
 
-    private static func isHiddenOrControl(_ scalar: Unicode.Scalar) -> Bool {
+    static func isHiddenOrControl(_ scalar: Unicode.Scalar) -> Bool {
         switch scalar.properties.generalCategory {
         case .control, .format, .lineSeparator, .paragraphSeparator, .unassigned, .privateUse, .surrogate: return true
         default: return false
@@ -84,6 +101,12 @@ public struct OwnShape: Hashable, Sendable, Codable, Identifiable {
         guard path.length > 0, path.extent > 1e-9 else { return false }
         return !path.isStraight(deviation: ShapeSettings().straightDeviation)
             && ShapeNormalizer.resample(xs: sample.map(\.x), ys: sample.map(\.y), count: ShapeSettings().pointCount) != nil
+    }
+
+    /// Whether a sample is one the sheet may take and the file may hold: as `problem` will judge it.
+    static func isAcceptable(_ sample: [ShapePoint]) -> Bool {
+        guard pointCountRange.contains(sample.count), isUsable(sample) else { return false }
+        return ShapeTemplate(id: "draft", samples: [sample], onlyAsDrawn: false) != nil
     }
 
     /// A drawing, as the recognizer collected it (millimetres, y up, any size), made into a sample: `pointCount` points at
@@ -107,19 +130,27 @@ public struct OwnShape: Hashable, Sendable, Codable, Identifiable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        // The id is written as `UUID().uuidString` writes it, or the rule's id and the file's could disagree.
         let rawID = try c.decode(String.self, forKey: .id)
-        guard let uuid = UUID(uuidString: rawID) else { throw OwnShapeProblem.id }
-        id = uuid.uuidString
+        guard Self.isID(rawID) else { throw OwnShapeProblem.id }
+        id = rawID
         name = Self.clean(name: try c.decode(String.self, forKey: .name))
         onlyAsDrawn = try c.decodeIfPresent(Bool.self, forKey: .onlyAsDrawn) ?? false
-        let raw = try c.decode([[[Double]]].self, forKey: .samples)
+        // Read sample by sample and point by point, and stop at the limits: a file with a million points in it costs no more
+        // than the limit.
+        var list = try c.nestedUnkeyedContainer(forKey: .samples)
         var made: [[ShapePoint]] = []
-        for sample in raw {
+        while !list.isAtEnd {
+            guard made.count < Self.maxSamples else { throw OwnShapeProblem.samples }
+            var sample = try list.nestedUnkeyedContainer()
             var points: [ShapePoint] = []
-            points.reserveCapacity(sample.count)
-            for pair in sample {
+            while !sample.isAtEnd {
+                guard points.count < Self.pointCountRange.upperBound else { throw OwnShapeProblem.points }
+                var pair = try sample.nestedUnkeyedContainer()
                 guard pair.count == 2 else { throw OwnShapeProblem.notNumbers }
-                points.append(ShapePoint(x: pair[0], y: pair[1]))
+                let x = try pair.decode(Double.self)
+                let y = try pair.decode(Double.self)
+                points.append(ShapePoint(x: x, y: y))
             }
             made.append(points)
         }

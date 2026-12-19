@@ -41,8 +41,15 @@ public final class Engine {
     /// The known drawn shapes: the ready-made ones and the own ones in use. The modules have the same value.
     public private(set) var shapes = ShapeLibrary.readyMade
     private var shapesRevision = 0
+    /// What the unreadable shapes were when the revision last moved: a change to them alone is a change too.
+    private var shapesUnreadableSeen: [UnreadableShape] = []
+    private var shapesUnusedSeen = 0
     /// A new shape is being recorded: no rule runs meanwhile, as in a gesture check step. Main thread.
     private var recordingShape = false
+    /// Each recording has a number; a result that carries another one is from a recording that ended, and is dropped.
+    private var recordingNumber = 0
+    /// The drawing being made, from the input thread to main, newest only (ADR-0046). Never kept.
+    let shapeLiveFeed: ShapeLiveFeed
 
     public let store: ConfigFolderStore
     /// Internal, not private, so tests can wait for blocks queued on it.
@@ -141,9 +148,11 @@ public final class Engine {
                                   timing: dependencies.sliderTiming,
                                   now: dependencies.monotonicNow)
         touchFeed = TouchVisualizerFeed(now: dependencies.monotonicNow)
+        shapeLiveFeed = ShapeLiveFeed(now: dependencies.monotonicNow)
         slider.onIndicator = { [weak self] indicator in self?.onLevelIndicator?(indicator) }
         slider.onWindowSwitch = { [weak self] state in self?.onWindowSwitch?(state) }
         touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
+        shapeLiveFeed.onUpdate = { [weak self] value in self?.shapeLiveArrived(value) }
     }
 
     // MARK: - Lifecycle
@@ -833,9 +842,16 @@ public final class Engine {
     /// The same shapes change nothing.
     private func rebuildShapes() {
         let library = ShapeLibrary(own: shapeFile.shapes)
-        guard library != shapes else { return }
-        shapes = library
+        let libraryChanged = library != shapes
+        // The editor shows how many shapes cannot be read and how many are not used: a change to those alone moves the
+        // revision too, though no module has anything new to learn.
+        let countsChanged = shapeFile.unreadable != shapesUnreadableSeen || shapeFile.unusedCount != shapesUnusedSeen
+        guard libraryChanged || countsChanged else { return }
+        shapesUnreadableSeen = shapeFile.unreadable
+        shapesUnusedSeen = shapeFile.unusedCount
         shapesRevision += 1
+        guard libraryChanged else { return }
+        shapes = library
         for module in modules { module.shapesDidChange(library) }
     }
 
@@ -849,7 +865,8 @@ public final class Engine {
             return .failed(message: Loc.string("The trackpad module is not running", comment: "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See Settings → Modules."))
         }
         recordingShape = true
-        trackpad.setShapeRecording(true)
+        recordingNumber += 1
+        trackpad.setShapeRecording(recordingNumber)
         // The flag first: from then on no tap begins to wait, and the drop queued after it takes the one that may have.
         applyPause(paused: true)
         return .ok
@@ -860,7 +877,8 @@ public final class Engine {
     private func endShapeRecording() {
         guard recordingShape else { return }
         recordingShape = false
-        trackpad?.setShapeRecording(false)
+        trackpad?.setShapeRecording(nil)
+        shapeLiveFeed.clear()
         applyPause(paused: false)
         onShapeRecording?(.ended)
     }
@@ -870,12 +888,18 @@ public final class Engine {
     }
 
     /// Main thread. A drawing, or a touch that was none, from the input thread: only while recording goes on.
-    private func shapeWasRecorded(_ result: ShapeCaptureResult) {
-        guard recordingShape else { return }
+    private func shapeWasRecorded(_ result: ShapeCaptureResult, number: Int) {
+        guard recordingShape, number == recordingNumber else { return }
         switch result {
         case .drawn(let points): onShapeRecording?(.drawn(points))
         case .rejected(let miss): onShapeRecording?(.rejected(miss))
         }
+    }
+
+    /// Main thread. The drawing so far (or its end), only for the recording that is on.
+    private func shapeLiveArrived(_ value: ShapeLiveFeed.Value) {
+        guard recordingShape, value.number == recordingNumber else { return }
+        onShapeRecording?(.live(value.live))
     }
 
     /// Main thread. The file was changed on disk and not reloaded yet (the watcher waits): saving over it would undo the
@@ -1296,8 +1320,11 @@ public final class Engine {
                 self?.clickDown(trigger, windows: windows, explain: explain)
                     ?? ClickDecision(plan: .pass, outcome: .unexplained)
             }),
-            shapeRecorded: { [weak self] result in
-                DispatchQueue.main.async { self?.shapeWasRecorded(result) }
+            shapeRecorded: { [weak self] result, number in
+                DispatchQueue.main.async { self?.shapeWasRecorded(result, number: number) }
+            },
+            shapeLive: { [weak self] live, number in
+                self?.shapeLiveFeed.post(live, number: number)
             },
             statusChanged: { [weak self] in
                 DispatchQueue.main.async { self?.refreshStatus() }

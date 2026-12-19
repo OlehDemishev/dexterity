@@ -272,9 +272,11 @@ public enum RuleWarnings {
         for rule in rules {
             guard rule.id != excluding, rule.enabled, rule.isWellFormed,
                   let (other, otherWay) = rule.trigger.shapeAndWay, otherWay == way,
-                  seen.insert(other).inserted, shapes.exists(other),
+                  !seen.contains(other), shapes.exists(other),
                   AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope),
                   let alike = shapes.similarity(shape, other), alike >= ShapeSettings().minScore else { continue }
+            // Marked as seen only now: an earlier rule whose apps do not overlap must not hide a later one that does.
+            seen.insert(other)
             found.append(.shapesLookAlike(shape: shapes.displayName(for: shape), other: shapes.displayName(for: other),
                                           ruleName: rule.name, percent: Int((alike * 100).rounded())))
         }
