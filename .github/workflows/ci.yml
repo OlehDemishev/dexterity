@@ -27,6 +27,13 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: "1"
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: brew install xcodegen
+      # The runner's default Xcode is far behind the one Dexterity is built with: its compiler gives up on
+      # expressions ours takes at once, and it leaves out the code for macOS 26 and later (`#if compiler(>=6.2)`).
+      - name: Use the newest released Xcode of the runner
+        run: |
+          ls -d /Applications/Xcode*.app
+          newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|rc|candidate' | sort -V | tail -1)
+          sudo xcode-select --switch "$newest"
       - name: Show toolchain
         run: |
           xcodebuild -version

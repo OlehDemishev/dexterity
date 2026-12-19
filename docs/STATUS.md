@@ -32,6 +32,13 @@ Checked: check.sh; none of 254 real touches is a shape, also with the keys held,
 drawings; Gemini's review and own review (two serious points, fixed: a drag could be a drawing, keys were read for the visualizer alone).
 Left: no shape drawn by a real hand yet; all limits are guesses. Own shapes are the next step.
 
+## 2026-12-19 — CI builds with the newest Xcode of the runner (branch `chore/ci-xcode`)
+
+Done: CI used the runner's default Xcode 16.4 (Swift 6.1). Its compiler gave up on two test expressions that Xcode 27.3 takes at once,
+and it left out the code for macOS 26 and later. It now selects the newest released Xcode installed on the runner and prints the list.
+Checked: the pull request's own CI run.
+Left: the runner's newest Xcode may still be older than the Mac mini's.
+
 ## 2026-12-18 — Volume and brightness follow a spread with 2-5 fingers (#91, branch `feat/spread`)
 
 Done: step 5 of ADR-0044. Fingers move apart or together and volume, brightness or the window selection follows; apart is more, a
