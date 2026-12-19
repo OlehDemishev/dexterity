@@ -25,8 +25,7 @@ final class RecordingKeyTap: KeyTapping {
 /// The key tap, the keyboard module and the keys of the app switcher together (#90): a typed key is stopped in the tap
 /// itself, a module that stops lets go of Command first, and the failures of a release are tried again.
 final class SwitchAppsKeyTapTests: XCTestCase {
-    private static let fast = Slider.Timing(watchdogInterval: 3600, keyDelay: 0.001, keyStepSpacing: 0.0005, keyQuitTimeout: 0.3,
-                                            keyGateWait: 0.05)
+    private static let fast = Slider.Timing(watchdogInterval: 3600, keyDelay: 0.001, keyStepSpacing: 0.0005, keyQuitTimeout: 0.3)
 
     private func keyEvent(_ code: CGKeyCode, autorepeat: Bool = false, synthetic: Bool = false) -> CGEvent {
         let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: true)!
@@ -90,7 +89,7 @@ final class SwitchAppsKeyTapTests: XCTestCase {
     private func settle() {
         h.engine.slider.waitForPointer()
         h.engine.slider.waitForLevels()
-        XCTAssertTrue(h.engine.slider.keys.waitUntilIdle())
+        XCTAssertTrue(h.engine.slider.keys.waitUntilQuiet())
         let main = expectation(description: "main")
         DispatchQueue.main.async { main.fulfill() }
         wait(for: [main], timeout: 10)
@@ -188,14 +187,14 @@ final class SwitchAppsKeyTapTests: XCTestCase {
         let (owner, _) = makeKeys(fake)
         fake.failing = [.commandUp]
         XCTAssertTrue(owner.begin(token: 1))
-        XCTAssertTrue(owner.waitUntilIdle())
+        XCTAssertTrue(owner.waitUntilQuiet())
         owner.finish(token: 1, pick: false)
-        XCTAssertTrue(owner.waitUntilIdle())
+        Thread.sleep(forTimeInterval: 0.2)
         XCTAssertTrue(fake.isDown, "the up did not go out")
         XCTAssertTrue(owner.isHolding, "typed keys are still stopped")
         XCTAssertTrue(owner.markerExists, "and a crash now is still covered")
         fake.failing = []
-        owner.watchdogQueue.sync { owner.checkWatchdog() }
+        XCTAssertTrue(owner.waitUntilIdle(timeout: 3), "the next try works")
         XCTAssertFalse(fake.isDown)
         XCTAssertFalse(owner.isHolding)
         XCTAssertFalse(owner.markerExists, "removed only after a successful up")
@@ -213,37 +212,36 @@ final class SwitchAppsKeyTapTests: XCTestCase {
         XCTAssertTrue(owner.markerExists, "nothing could be released, so the next start must try")
     }
 
-    func testQuitWaitsForAReleaseTheWatchdogIsInTheMiddleOf() {
+    func testQuitWaitsForAReleaseThatIsInTheMiddleOfItsEscape() {
         let fake = FakeSwitcherKeys()
         let (owner, _) = makeKeys(fake)
         XCTAssertTrue(owner.begin(token: 1))
-        XCTAssertTrue(owner.waitUntilIdle())
+        XCTAssertTrue(owner.waitUntilQuiet())
         owner.frame(token: 1, position: 0)
-        XCTAssertTrue(owner.waitUntilIdle())
+        XCTAssertTrue(owner.waitUntilQuiet())
         let inEscape = fake.block(.escape)
-        // The watchdog starts the release (the hold is old) and is held in the middle of it, Command still down.
-        DispatchQueue.global().async {
-            self.keysClock.advance(100)
-            owner.watchdogQueue.sync { owner.checkWatchdog() }
-        }
+        keysClock.advance(100)
+        owner.checkWatchdog()
         XCTAssertEqual(inEscape.entered.wait(timeout: .now() + 10), .success)
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.1) { inEscape.release.signal() }
         owner.close()
-        let idle = owner.settleForQuit(timeout: 2)
-        XCTAssertTrue(idle)
+        XCTAssertTrue(owner.settleForQuit(timeout: 2))
         XCTAssertFalse(fake.isDown, "Quit did not return while Command was still down")
         XCTAssertFalse(owner.isHolding)
+        XCTAssertFalse(owner.markerExists)
     }
 
-    func testSecureInputIsLookedAtOnEveryTickEvenWhenAnotherSlideIsStale() {
+    func testSecureInputIsLookedAtOnEveryTickWhileASlideWaits() {
         let fake = FakeSwitcherKeys()
         let (owner, _) = makeKeys(fake)
         XCTAssertTrue(owner.begin(token: 1))
-        XCTAssertTrue(owner.waitUntilIdle())
+        XCTAssertTrue(owner.waitUntilQuiet())
         XCTAssertTrue(owner.begin(token: 2))   // waits its turn
         fake.secureInput = true
-        owner.watchdogQueue.sync { owner.checkWatchdog() }
+        owner.checkWatchdog()
+        XCTAssertTrue(owner.waitUntilIdle())
         XCTAssertFalse(fake.isDown)
         XCTAssertFalse(owner.isHolding)
+        XCTAssertFalse(owner.markerExists)
     }
 }

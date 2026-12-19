@@ -42,9 +42,7 @@ final class Slider {
         /// Between the Tabs of one catch-up.
         var keyStepSpacing: TimeInterval = 0.01
         /// How long Quit waits for the Command key to be let go.
-        var keyQuitTimeout: TimeInterval = 0.5
-        /// How long a forced release waits, in all, for a poster that is stuck inside the backend (`AppSwitcherKeys`).
-        var keyGateWait: TimeInterval = 0.2
+        var keyQuitTimeout: TimeInterval = 1
     }
 
     /// What a slide follows (ADR-0044).

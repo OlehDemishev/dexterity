@@ -199,8 +199,8 @@ pointer (ADR-0036), so:
 
 - **One owner of the key.** Only the slider holds and releases it, through `KeySender` with the synthetic marker.
   Every end of the list above releases it. An end that cancels presses Escape first, so that macOS picks nothing.
-- **A watchdog of its own**, on a timer that needs no frame and no main thread: no frame for 0.5 s, or 60 s in all,
-  releases the key. The release is posted even if the slide's state says it was released already.
+- **A watchdog of its own** that needs no frame and no main thread: no frame for 0.5 s, or 60 s in all, releases the key
+  (as built: the worker's own wait; see "Switching apps: as built").
 - **After a crash.** A marker file is written before Command goes down and removed after it is up, as for hidutil
   remaps; a start that finds it posts Command up. Until then the key may stay down.
 - **Never begun** while the user holds a modifier, or with Secure Input on: nothing is pressed, the panel says why.
@@ -257,40 +257,43 @@ up switches; Shift-Tab goes back; Escape closes it with Command still down; afte
 Command, Command stays down (the session's flags still say so) and the front app does not change; another process that
 posts Escape and then Command up clears it. So the style ships with the protections above, and these decisions:
 
-- **One owner, one machine**: `AppSwitcherKeys` (behind `SwitcherKeyBackend`: `SystemSwitcherKeys` live, a fake in tests,
-  `NoSwitcherKeys` in the default `EngineDependencies`). Only `Slider` uses it. Everything it posts goes through `KeySender`
-  with the synthetic marker (Command as a flags-change event, exactly as measured: down carries the Command flag, up none),
-  never on the input thread or main. One state under one lock: idle, pressing, held, releasing; at most one hold. A begin
-  that comes while the state is not idle waits its turn and is dropped if it ended meanwhile; it never starts during a
-  release, whoever runs it. Every transition that posts (look at the state, post, update it) is one critical section under
-  `gate`; a release (Escape if the switcher was opened, about 50 ms, Command up, marker removed, idle) is one too.
-- **Steps**: Command down, about 50 ms, the opening Tab, which selects the next app, so the fingers' position 0 (the app
-  you were in) is one Shift-Tab back from it; then one Tab or Shift-Tab per step, coalesced to the net result, in order.
-  A position advances only when its post succeeded; an opening Tab that fails cancels. Positions below 0 clamp; there is
-  no upper clamp (macOS wraps).
-- **One release per hold, claimed once** (held to releasing, under the lock; whoever does not get the claim posts nothing).
-  A lift that selected another app (and, for `pick: rest`, rested) is Command up, after the switcher was caught up with the
-  fingers: one catch-up budget of 16 steps per hold, well inside the watchdog's 0.5 s; a quick flick that lifts before the
-  first Tab still posts it, catches up and picks. Not caught up means cancel, never a wrong app. Every other end (pause,
-  reload, rule change, a module stopped, sleep, display sleep, a user switch, quit, a device gone, a finger landed, the
-  watchdog, a newer slide, a typed key) and a lift on the app you were in or without the rest is Escape, about 50 ms,
-  Command up; **Escape only if a Tab was posted**, so a cancel before the first Tab is Command up alone (a stray Command-Escape
-  would reach the user's app). Nothing is ever posted after Command up.
-- **A watchdog of its own** on a queue that is neither main, nor the input thread, nor the posting queue: no frame for
-  0.5 s, 60 s in all, or Secure Input coming on during the hold (looked at on every tick). It releases itself and asks
-  the slider to end the slide. **A stuck poster is the one exception to "one critical section"**: if `gate` is not free
-  within one bounded wait (0.2 s in all) a forced release (the watchdog, Quit) posts Command up alone and raises an
-  epoch; a poster that comes back from the backend after the epoch changed and had posted Command down posts Command up
-  again (no Escape) and finishes the hold. The marker stays until it is through.
-- **`isHolding`** is true from just before Command goes down until Command up was posted successfully, a release
-  included. A failed Command up keeps the state `releasing`, the marker and `isHolding`; the watchdog retries on every
-  tick; the marker goes only after a successful up. A failed Command down posts no up, removes the marker and shows the
-  refusal. Quit (and a keyboard module that stops) waits for the state to be idle, whichever queue releases: 0.5 s, then
-  a forced release, 0.2 s more at most.
-- **The marker** `state/command-key-held.json` is written before Command goes down and removed after it is up; if it
-  cannot be written, nothing is pressed. At start, a marker with Command still reading as down posts Escape and Command
-  up; with Command up it is only removed (a stray Escape must not reach the user's app); without Accessibility, or when
-  the release could not be posted, the marker stays for the next start.
+- **One owner, one worker**: `AppSwitcherKeys` (behind `SwitcherKeyBackend`: `SystemSwitcherKeys` live, a fake in tests,
+  `NoSwitcherKeys` in the default `EngineDependencies`). Only `Slider` uses it. ONE worker (a block on its own serial queue
+  that runs while there is work, never the input thread or main) alone calls the backend, sleeps and touches the marker;
+  everybody else only writes a request under one `NSCondition` and signals it (`begin`, `frame`, `finish`: a moment under
+  the condition, nothing else, so the slider may call them with its own lock held). The shared state is the active
+  request, one pending request (a newer begin replaces it), `closed`, `holding` and when the end was asked for. Posts go
+  through `KeySender` with the synthetic marker; Command is a flags-change event exactly as measured. Several threads
+  that may release one key were tried and were the mistake: there is no second poster. A `CGEvent.post` that hangs means the
+  window server hangs; a second thread would hang as well, so that case is not defended against, only covered by the marker
+  at the next start.
+- **What the worker does**, top to bottom: refuse (nothing pressed) if a modifier is held, Secure Input is on, Accessibility
+  is missing or the marker cannot be written; drop the request if it was cancelled or closed meanwhile; Command down (a
+  failure removes the marker and refuses); about 50 ms; the opening Tab, which selects the next app, so the fingers' position
+  0 (the app you were in) is one Shift-Tab back; then, waiting on the condition for at most the watchdog interval each time,
+  one Tab or Shift-Tab per step until the switcher shows where the fingers are. A step that fails cancels. Positions below 0
+  clamp; there is no upper clamp (macOS wraps).
+- **The watchdog is that wait**: it needs no frame, no main thread and no timer. No frame for 0.5 s, 60 s in all, Secure
+  Input coming on, or Quit ends the hold as a cancel and the worker tells the slider (`onStopped`) after it let go. The
+  frame timeout counts only while the hold is not ended.
+- **One end per hold, the first writer wins.** A lift that selected another app (and, for `pick: rest`, rested) is a pick:
+  the switcher is caught up with where the fingers were (at most 16 steps; a quick flick that lifts before the first Tab
+  still posts it), then Command up. If it cannot catch up it cancels, never a wrong app. Every other end (pause, reload,
+  rule change, a module stopped, sleep, display sleep, a user switch, quit, a device gone, a finger landed, the watchdog,
+  a newer slide, a typed key) and a lift on the app you were in or without the rest is a cancel: **Escape only if a Tab was
+  posted** (a stray Command-Escape would reach the user's app), about 50 ms, Command up.
+- **Command up** that fails is tried again every tick for 2 s; then the worker gives up and keeps the marker. After a
+  successful up the worker waits (50 ms at most) until the backend no longer reads Command as down, so a key typed right
+  now cannot become Command-Q. The marker is removed only after a successful up; `holding` is cleared last.
+- **Typed keys**: `isHolding` is `holding`, but never longer than 2 s after the end was asked for: whatever goes wrong here
+  must not take the user's keyboard away.
+- **Quit and a keyboard module that stops** ask for the end and wait for idle, 1 s at most. Only if that fails, one Command
+  up is posted from the caller (the single exception to "one worker"), the marker stays, and the worker posts nothing when
+  it comes back. Quit closes first, so nothing begins later.
+- **The marker** `state/command-key-held.json` is written before Command goes down and removed after it is up. At start
+  `clearLeftovers` is the worker's first job: a marker with Command still reading as down posts Escape and Command up; with
+  Command up it is only removed (a stray Escape must not reach the user's app); without Accessibility, or when the release
+  could not be posted, the marker stays for the next start.
 - **Never begun** (nothing is pressed; the panel says why in one plain sentence): the user holds Shift, Control, Option
   or Command; Secure Input is on; Accessibility is missing; the keyboard module's key tap is not running (it is what
   protects the user next); the marker cannot be written. A refused slide moves no selection and feels no step.

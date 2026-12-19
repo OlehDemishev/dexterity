@@ -86,7 +86,8 @@ final class FakeSwitcherKeys: SwitcherKeyBackend, @unchecked Sendable {
     }
 
     func commandIsDown() -> Bool { lock.lock(); defer { lock.unlock() }; return commandDown || commandDownAtStart }
-    func userHoldsModifier() -> Bool { modifierHeld }
+    /// A modifier the user holds, or Command as this fake's own key reads on a real Mac while it is down.
+    func userHoldsModifier() -> Bool { lock.lock(); defer { lock.unlock() }; return modifierHeld || commandDown }
     func secureInputIsOn() -> Bool { secureInput }
 
     /// What is wrong with this order of events, or nil: every Tab and Escape inside a hold, Escape at most once and
@@ -192,7 +193,7 @@ final class SwitchAppsEngineTests: XCTestCase {
     private func settle() {
         engine.slider.waitForPointer()
         engine.slider.waitForLevels()
-        XCTAssertTrue(engine.slider.keys.waitUntilIdle(), "the posting queue is idle")
+        XCTAssertTrue(engine.slider.keys.waitUntilQuiet(), "the worker has done what it was asked")
         drainMain()
     }
 
@@ -606,7 +607,7 @@ final class SwitchAppsEngineTests: XCTestCase {
             }),
             ("keys watchdog", {
                 self.clock.advance(0.6)
-                self.engine.slider.keys.watchdogQueue.sync { self.engine.slider.keys.checkWatchdog() }
+                self.engine.slider.keys.checkWatchdog()
             }),
             ("slider watchdog, too long", {
                 // A slide that lasts longer than a minute, with frames all the way.
@@ -623,7 +624,7 @@ final class SwitchAppsEngineTests: XCTestCase {
                     self.clock.advance(0.4)
                     self.context.continuousChanged(device: 1, progress: 0.25)
                 }
-                self.engine.slider.keys.watchdogQueue.sync { self.engine.slider.keys.checkWatchdog() }
+                self.engine.slider.keys.checkWatchdog()
             }),
             ("a key typed", { XCTAssertTrue(self.typeCommandQ()) }),
             ("Escape typed", { XCTAssertTrue(self.context.fire(.keyboardShortcut(combo: KeyCombo(key: "escape", modifiers: [])), reportUnmatched: false)) })
@@ -681,26 +682,23 @@ final class SwitchAppsEngineTests: XCTestCase {
         assertValid()
         XCTAssertFalse(engine.slider.begin(target: .apps(pick: .lift, axis: .horizontal), device: 1, holdsPointer: false), "nothing begins after Quit")
         XCTAssertFalse(engine.slider.keys.begin(token: 99), "nor in the keys")
-        engine.slider.keys.queue.sync {}
+        _ = engine.slider.keys.waitUntilIdle()
         XCTAssertEqual(keys.events.suffix(2), [.escape, .commandUp])
     }
 
-    func testQuitWithAStuckPostingQueueStillPostsTheRelease() {
+    func testQuitWithAStuckBackendPostsOneUpFromItsOwnThreadAndLeavesTheMarker() {
         let stuck = keys.block(.tab)
         XCTAssertTrue(context.beginContinuous(lifting, device: 1))
         XCTAssertEqual(stuck.entered.wait(timeout: .now() + 10), .success)
         let before = Date()
         engine.stop()
-        XCTAssertLessThan(Date().timeIntervalSince(before), 3, "Quit gave up on the stuck queue")
+        XCTAssertLessThan(Date().timeIntervalSince(before), 3, "Quit gave up on the stuck worker")
         XCTAssertFalse(keys.isDown, "Command was let go from Quit's own thread")
-        XCTAssertEqual(keys.events, [.commandDown, .commandUp], "Command up alone: the poster that is stuck holds the gate")
-        XCTAssertTrue(engine.slider.keys.markerExists, "the marker stays until the stuck poster is through")
+        XCTAssertEqual(keys.events, [.commandDown, .commandUp])
+        XCTAssertTrue(engine.slider.keys.markerExists, "the marker stays: the next start checks")
         stuck.release.signal()
-        engine.slider.keys.queue.sync {}
-        XCTAssertEqual(keys.events.filter { $0 == .commandDown }.count, 1)
-        XCTAssertFalse(keys.isDown)
-        XCTAssertFalse(engine.slider.keys.markerExists)
-        XCTAssertFalse(engine.slider.keys.isHolding)
+        _ = engine.slider.keys.waitUntilIdle()
+        XCTAssertEqual(keys.events, [.commandDown, .commandUp, .tab], "only the Tab that was already out: the worker posts nothing more when it comes back")
     }
 
     // MARK: - The watchdog
@@ -723,57 +721,80 @@ final class SwitchAppsEngineTests: XCTestCase {
         while stopped.value == nil, Date() < deadline { Thread.sleep(forTimeInterval: 0.005) }
         XCTAssertEqual(stopped.value, 7, "the slider is told")
         XCTAssertTrue(fake.log.allSatisfy { !$0.onMain })
-        XCTAssertFalse(fake.log.contains { $0.queue == "app.dexterity.switcherkeys" && $0.event == .escape },
-                       "the release came from the watchdog's queue, not the posting queue")
         XCTAssertFalse(owner.markerExists)
         _ = owner.waitUntilIdle()
         XCTAssertNil(FakeSwitcherKeys.problem(in: fake.events), "\(fake.events)")
     }
 
-    func testTheKeysOwnWatchdogReleasesWhileThePostingQueueIsStuck() {
+    func testASlowBackendStillEndsRight() {
         let fake = FakeSwitcherKeys()
         let root = makeTempRoot()
         defer { try? FileManager.default.removeItem(at: root) }
-        let clock = self.clock
+        fake.markerURL = root.appendingPathComponent("m.json")
+        fake.behavior = { _ in (Double.random(in: 0.02...0.1), false) }
         let owner = AppSwitcherKeys(backend: fake, markerURL: root.appendingPathComponent("m.json"), isAccessibilityTrusted: { true },
-                                    timing: Self.fast, now: { clock.now })
-        let stuck = fake.block(.tab)
+                                    timing: Slider.Timing(frameTimeout: 5, maxDuration: 60, watchdogInterval: 0.02, keyDelay: 0.001, keyStepSpacing: 0.0005))
         XCTAssertTrue(owner.begin(token: 1))
-        XCTAssertEqual(stuck.entered.wait(timeout: .now() + 10), .success)
-        clock.advance(0.6)
-        owner.watchdogQueue.sync { owner.checkWatchdog() }
-        XCTAssertEqual(fake.events, [.commandDown, .commandUp], "Command up alone from the watchdog while a Tab hangs")
-        XCTAssertFalse(fake.isDown)
-        XCTAssertTrue(owner.isHolding, "until the stuck poster is through")
-        XCTAssertTrue(owner.markerExists)
-        stuck.release.signal()
+        owner.frame(token: 1, position: 3)
+        XCTAssertTrue(owner.waitUntilQuiet())
+        owner.finish(token: 1, pick: true)
         XCTAssertTrue(owner.waitUntilIdle())
-        XCTAssertEqual(fake.events.filter { $0 == .commandDown }.count, 1)
-        XCTAssertEqual(fake.events.last, .tab, "only the Tab that was already out")
-        XCTAssertFalse(fake.events.contains(.escape), "no Escape with Command up")
-        XCTAssertFalse(fake.isDown)
-        XCTAssertFalse(owner.isHolding)
+        XCTAssertEqual(fake.events, [.commandDown, .tab, .tab, .tab, .commandUp], "caught up to where the fingers are, picked")
         XCTAssertFalse(owner.markerExists)
+        XCTAssertFalse(owner.isHolding)
     }
 
-    func testACommandDownThatWasStuckIsLetGoOfWhenItFinallyGoesOut() {
+    func testACommandUpThatFailsAtFirstIsTriedAgainAndThenWorks() {
         let fake = FakeSwitcherKeys()
         let root = makeTempRoot()
         defer { try? FileManager.default.removeItem(at: root) }
-        let clock = self.clock
+        fake.markerURL = root.appendingPathComponent("m.json")
+        let tries = Atomic(0)
+        fake.behavior = { event in
+            guard event == .commandUp else { return (0, false) }
+            tries.set(tries.value + 1)
+            return (0, tries.value < 3)
+        }
         let owner = AppSwitcherKeys(backend: fake, markerURL: root.appendingPathComponent("m.json"), isAccessibilityTrusted: { true },
-                                    timing: Self.fast, now: { clock.now })
-        let stuck = fake.block(.commandDown)
+                                    timing: Slider.Timing(frameTimeout: 5, maxDuration: 60, watchdogInterval: 0.01, keyDelay: 0.001, keyStepSpacing: 0.0005))
         XCTAssertTrue(owner.begin(token: 1))
-        XCTAssertEqual(stuck.entered.wait(timeout: .now() + 10), .success)
-        clock.advance(0.6)
-        owner.watchdogQueue.sync { owner.checkWatchdog() }
-        stuck.release.signal()
+        XCTAssertTrue(owner.waitUntilQuiet())
+        owner.finish(token: 1, pick: false)
         XCTAssertTrue(owner.waitUntilIdle())
-        XCTAssertEqual(fake.events, [.commandUp, .commandDown, .commandUp],
-                       "the bypassing up, the down that came out late, and its own up: never an Escape, never a Tab")
         XCTAssertFalse(fake.isDown)
-        XCTAssertFalse(owner.isHolding)
+        XCTAssertGreaterThanOrEqual(tries.value, 3)
+        XCTAssertFalse(owner.markerExists, "removed after the successful up")
+    }
+
+    func testACommandUpThatNeverWorksKeepsTheMarkerAndGivesTheKeyboardBackAfterTwoSeconds() {
+        let fake = FakeSwitcherKeys()
+        let root = makeTempRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        fake.markerURL = root.appendingPathComponent("m.json")
+        fake.failing = [.commandUp]
+        let owner = AppSwitcherKeys(backend: fake, markerURL: root.appendingPathComponent("m.json"), isAccessibilityTrusted: { true },
+                                    timing: Slider.Timing(frameTimeout: 5, maxDuration: 60, watchdogInterval: 0.01, keyDelay: 0.001, keyStepSpacing: 0.0005))
+        XCTAssertTrue(owner.begin(token: 1))
+        XCTAssertTrue(owner.waitUntilQuiet())
+        let ended = Date()
+        owner.finish(token: 1, pick: false)
+        XCTAssertTrue(owner.isHolding, "typed keys are swallowed while the release is tried")
+        Thread.sleep(forTimeInterval: AppSwitcherKeys.holdingBound + 0.15)
+        XCTAssertFalse(owner.isHolding, "never longer than the bound: the keyboard is the user's again")
+        XCTAssertGreaterThan(Date().timeIntervalSince(ended), AppSwitcherKeys.holdingBound)
+        XCTAssertTrue(owner.waitUntilIdle(timeout: 5), "the worker gives up too")
+        XCTAssertTrue(owner.markerExists, "never released: the next start checks")
+        XCTAssertTrue(fake.isDown, "Command is still down: only the next start can let go of it")
+        fake.failing = []
+        owner.clearLeftovers()
+        XCTAssertTrue(owner.waitUntilIdle())
+        XCTAssertFalse(fake.isDown, "the next start let go of it")
+        XCTAssertFalse(owner.markerExists)
+        XCTAssertTrue(owner.begin(token: 2), "and a new slide can begin")
+        XCTAssertTrue(owner.waitUntilQuiet())
+        owner.finish(token: 2, pick: false)
+        XCTAssertTrue(owner.waitUntilIdle())
+        XCTAssertFalse(fake.isDown)
         XCTAssertFalse(owner.markerExists)
     }
 
@@ -781,7 +802,7 @@ final class SwitchAppsEngineTests: XCTestCase {
         XCTAssertTrue(begin(lifting))
         move(to: 0.125)
         keys.secureInput = true
-        engine.slider.keys.watchdogQueue.sync { engine.slider.keys.checkWatchdog() }
+        engine.slider.keys.checkWatchdog()
         settle()
         XCTAssertEqual(keys.events.suffix(2), [.escape, .commandUp])
         XCTAssertFalse(engine.slider.isSliding)
@@ -793,12 +814,12 @@ final class SwitchAppsEngineTests: XCTestCase {
         for _ in 0..<5 {
             clock.advance(0.4)
             context.continuousChanged(device: 1, progress: 0.01)
-            engine.slider.keys.watchdogQueue.sync { engine.slider.keys.checkWatchdog() }
+            engine.slider.keys.checkWatchdog()
         }
         settle()
         XCTAssertFalse(keys.events.contains(.escape), "frames every 0.4 s keep it alive")
         clock.advance(0.6)
-        engine.slider.keys.watchdogQueue.sync { engine.slider.keys.checkWatchdog() }
+        engine.slider.keys.checkWatchdog()
         settle()
         XCTAssertEqual(keys.events.suffix(2), [.escape, .commandUp])
     }
