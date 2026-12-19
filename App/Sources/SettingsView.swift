@@ -166,29 +166,35 @@ private struct GesturesTab: View {
     var body: some View {
         let g = model.gestures
         Form {
-            Section("Tap") {
-                Slider(value: binding(\.tapMaxDuration), in: 0.1...0.6) {
-                    Text("Max duration: \(g.tapMaxDuration, specifier: "%.2f") s")
-                }
-                Slider(value: binding(\.tapMaxMovement), in: 0.01...0.1) {
-                    Text("Max movement: \(g.tapMaxMovement, specifier: "%.3f")")
-                }
-            }
-            Section("Swipe and pinch") {
-                Slider(value: binding(\.swipeMinDistance), in: 0.05...0.4) {
-                    Text("Min swipe distance: \(g.swipeMinDistance, specifier: "%.2f")")
-                }
-                Slider(value: binding(\.pinchMinRatioChange), in: 0.1...0.8) {
-                    Text("Pinch threshold: \(g.pinchMinRatioChange, specifier: "%.2f")")
-                }
-                Toggle("Invert Y axis (if up and down are swapped)", isOn: Binding(
-                    get: { model.gestures.invertY },
-                    set: { newValue in
-                        var settings = model.gestures
-                        settings.invertY = newValue
-                        model.run(.updateGestureSettings(settings: settings))
+            FineSettingsSections()
+            Section {
+                DisclosureGroup {
+                    Slider(value: binding(\.tapMaxDuration), in: 0.1...0.6) {
+                        Text("Max duration: \(g.tapMaxDuration, specifier: "%.2f") s")
                     }
-                ))
+                    Slider(value: binding(\.tapMaxMovement), in: 0.01...0.1) {
+                        Text("Max movement: \(g.tapMaxMovement, specifier: "%.3f")")
+                    }
+                    Slider(value: binding(\.swipeMinDistance), in: 0.05...0.4) {
+                        Text("Min swipe distance: \(g.swipeMinDistance, specifier: "%.2f")")
+                    }
+                    Slider(value: binding(\.pinchMinRatioChange), in: 0.1...0.8) {
+                        Text("Pinch threshold: \(g.pinchMinRatioChange, specifier: "%.2f")")
+                    }
+                    Toggle("Invert Y axis (if up and down are swapped)", isOn: Binding(
+                        get: { model.gestures.invertY },
+                        set: { newValue in
+                            var settings = model.gestures
+                            settings.invertY = newValue
+                            model.run(.updateGestureSettings(settings: settings))
+                        }
+                    ))
+                    Text("The sensitivity steps above move these numbers a little for each kind of gesture; change them here only for an exact value.", comment: "Settings → Gestures → Exact Values: how the numbers relate to the sensitivity steps.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } label: {
+                    Text("Exact Values", comment: "Settings → Gestures: collapsed group with the raw sliders (tap time and movement, swipe distance, pinch threshold).")
+                }
             }
             EdgeSlidersSection()
             Section("Check") {
