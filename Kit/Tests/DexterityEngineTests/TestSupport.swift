@@ -101,6 +101,10 @@ class FakeModule: DexterityModule {
     /// Every index the module was given, in order.
     private(set) var indexHistory: [RuleIndex] = []
 
+    /// Every library of known shapes the engine handed over, in order (ADR-0046).
+    private(set) var shapeHistory: [ShapeLibrary] = []
+    func shapesDidChange(_ library: ShapeLibrary) { shapeHistory.append(library) }
+
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {
         indexHistory.append(index)
         lastIndex = index
@@ -154,6 +158,11 @@ final class FakeTrackpadModule: FakeModule, TouchSourceModule {
     private(set) var checkTriggerCalls: [Set<Trigger>] = []
     var checkTriggers: Set<Trigger> { checkTriggerCalls.last ?? [] }
     func setCheckTriggers(_ triggers: Set<Trigger>) { checkTriggerCalls.append(triggers) }
+
+    /// Every call of `setShapeRecording` (ADR-0046), in order.
+    private(set) var shapeRecordingCalls: [Bool] = []
+    var shapeRecording: Bool { shapeRecordingCalls.last ?? false }
+    func setShapeRecording(_ active: Bool) { shapeRecordingCalls.append(active) }
 
     /// A stopped module watches nothing, like the real one.
     override func stop() {
