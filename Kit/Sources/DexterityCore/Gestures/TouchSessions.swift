@@ -13,18 +13,27 @@ import Foundation
 /// - A tap that waits for a second one (GestureArbiter rule 9) is dropped, never fired, on the same occasions;
 ///   so is a hold whose fingers rest (rule 12): its recognizer goes with the reconfiguration or the session.
 ///
+/// - With palm rejection on (`GestureSettings.palmRejection`, ADR-0047) each session has a `PalmFilter` in front of its
+///   arbiter: the one place where palms are left out. Off, no frame is looked at for it. A Magic Mouse has none. The
+///   recorder and the clicks read the frames before they get here, so they see every contact.
+///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
 public final class TouchSessions {
     public private(set) var devices: [Int: TouchDevice] = [:]
     private var arbiters: [Int: GestureArbiter] = [:]
+    private var palmFilters: [Int: PalmFilter] = [:]
     private let unnamed: GestureArbiter
+    private let unnamedPalm: PalmFilter
+    private var palmMode: PalmRejection
     private var activeTriggers: Set<Trigger> = []
     private var shapes = ShapeLibrary.readyMade
     private var settings: GestureSettings
 
     public init(settings: GestureSettings) {
         self.settings = settings
+        palmMode = settings.palmRejection
         unnamed = GestureArbiter(settings: settings)
+        unnamedPalm = PalmFilter(mode: settings.palmRejection)
     }
 
     /// An event of one device's session; `device` nil for the session of frames without a device.
@@ -39,6 +48,9 @@ public final class TouchSessions {
         self.activeTriggers = activeTriggers
         self.settings = settings
         self.shapes = shapes
+        palmMode = settings.palmRejection
+        unnamedPalm.configure(palmMode)
+        for (id, filter) in palmFilters { filter.configure(devices[id]?.kind == .magicMouse ? .off : palmMode) }
         var events = unnamed.configure(activeTriggers: activeTriggers, settings: settings, shapes: shapes).map { (Int?.none, $0) }
         for id in arbiters.keys.sorted() {
             let more = arbiters[id]?.configure(activeTriggers: activeTriggers, settings: settings, shapes: shapes) ?? []
@@ -50,6 +62,8 @@ public final class TouchSessions {
     /// Forgets every touch in progress, e.g. when the device streams restart and lifts may have been lost.
     @discardableResult
     public func reset() -> [DeviceEvent] {
+        unnamedPalm.reset()
+        palmFilters.values.forEach { $0.reset() }
         var events = unnamed.reset().map { (Int?.none, $0) }
         for id in arbiters.keys.sorted() {
             events += (arbiters[id]?.reset() ?? []).map { (Int?(id), $0) }
@@ -67,11 +81,14 @@ public final class TouchSessions {
         for id in arbiters.keys.sorted() where present[id] == nil {
             events += (arbiters[id]?.close() ?? []).map { (Int?(id), $0) }
             arbiters[id] = nil
+            palmFilters[id] = nil
         }
         for id in present.keys where arbiters[id] == nil {
             let arbiter = GestureArbiter(settings: settings, device: present[id])
             arbiter.configure(activeTriggers: activeTriggers, settings: settings, shapes: shapes)
             arbiters[id] = arbiter
+            // A Magic Mouse has a palm on it all the time: its contacts are not judged by size (ADR-0047).
+            palmFilters[id] = PalmFilter(mode: present[id]?.kind == .magicMouse ? .off : palmMode)
         }
         devices = present
         return events
@@ -80,15 +97,40 @@ public final class TouchSessions {
     /// Feeds a frame to its device's session. Returns the triggers that fired (a continuous gesture
     /// counts when it begins).
     public func process(_ frame: TouchFrame) -> [Trigger] {
-        guard let id = frame.device else { return unnamed.process(frame) }
-        return arbiters[id]?.process(frame) ?? []
+        processEvents(frame, shouldBegin: { _ in true }).compactMap(\.firedTrigger)
     }
 
     /// Feeds a frame to its device's session; `shouldBegin` as in `GestureArbiter.processEvents`.
     public func processEvents(_ frame: TouchFrame, shouldBegin: (Trigger) -> Bool,
                               mayWait: (Trigger) -> Bool = { _ in true }) -> [GestureEvent] {
-        guard let id = frame.device else { return unnamed.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait) }
-        return arbiters[id]?.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait) ?? []
+        guard let id = frame.device else {
+            return feed(unnamed, unnamedPalm, frame, shouldBegin: shouldBegin, mayWait: mayWait)
+        }
+        guard let arbiter = arbiters[id], let filter = palmFilters[id] else { return [] }
+        return feed(arbiter, filter, frame, shouldBegin: shouldBegin, mayWait: mayWait)
+    }
+
+    /// One frame into one session, through its palm filter (ADR-0047). Palm rejection off: straight to the arbiter, as
+    /// before. On: a contact that is a palm is left out of the frame; a finger that became one ends the touch's gestures
+    /// first (`GestureArbiter.abandonTouch`).
+    private func feed(_ arbiter: GestureArbiter, _ filter: PalmFilter, _ frame: TouchFrame,
+                      shouldBegin: (Trigger) -> Bool, mayWait: (Trigger) -> Bool) -> [GestureEvent] {
+        guard filter.isOn else { return arbiter.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait) }
+        let result = filter.filter(frame, decided: arbiter.touchIsDecided)
+        var events: [GestureEvent] = []
+        switch result.action {
+        case .none: break
+        case .restart: events = arbiter.restartTouch()
+        case .abandon: events = arbiter.abandonTouch()
+        }
+        return events + arbiter.processEvents(result.frame, shouldBegin: shouldBegin, mayWait: mayWait)
+    }
+
+    /// What palm rejection did to the touch under way on a device: its palms, a contact left out, a finger that became one
+    /// (nil: nothing, or it is off). For the touch visualizer.
+    public func palmReadout(device: Int?) -> PalmReadout? {
+        guard let id = device else { return unnamedPalm.readout }
+        return palmFilters[id]?.readout
     }
 
     /// The fingers on a device clicked the trackpad (#56): the touch under way there is no tap.

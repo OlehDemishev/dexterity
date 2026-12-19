@@ -42,6 +42,19 @@ public struct GestureSettings: Codable, Hashable, Sendable {
     public var continuous: ContinuousSettings
     /// Drawn shapes (#61, ADR-0046). Not written to config.json, like `edgeSlide`.
     public var shapes: ShapeSettings
+    /// How much effort each kind of gesture takes: five steps from -2 to 2, 0 as always (#62, ADR-0047). Optional key.
+    /// Applied in one place, `effective`, before any recognizer is made.
+    public var sensitivity: GestureSensitivity
+    /// Contacts that are palms are left out (#62, ADR-0047). Optional key; off.
+    public var palmRejection: PalmRejection
+    /// A tap of the trackpad when a gesture ran a rule (#62, ADR-0047). Optional key; off.
+    public var haptics: HapticFeedbackMode
+    /// Set only by `effective` (never decoded, never written): the swipe distance before the swipes' step. A pinch and a
+    /// rotation give way at this one whatever the step of the swipes (ADR-0047); nil is `swipeMinDistance`.
+    public var swipeGiveWayDistance: Double?
+    /// Set only by `effective`: the pinch threshold of 3-5 fingers, where the step differs from the one for two fingers.
+    /// nil is `pinchMinRatioChange`.
+    public var pinchMinRatioChangeManyFingers: Double?
 
     public init(
         tapMaxDuration: Double = 0.25,
@@ -58,7 +71,10 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         hold: HoldSettings = HoldSettings(),
         tipTap: TipTapSettings = TipTapSettings(),
         continuous: ContinuousSettings = ContinuousSettings(),
-        shapes: ShapeSettings = ShapeSettings()
+        shapes: ShapeSettings = ShapeSettings(),
+        sensitivity: GestureSensitivity = GestureSensitivity(),
+        palmRejection: PalmRejection = .off,
+        haptics: HapticFeedbackMode = .off
     ) {
         self.tapMaxDuration = tapMaxDuration
         self.tapMaxMovement = tapMaxMovement
@@ -75,10 +91,39 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         self.tipTap = tipTap
         self.continuous = continuous
         self.shapes = shapes
+        self.sensitivity = sensitivity
+        self.palmRejection = palmRejection
+        self.haptics = haptics
     }
 
     enum CodingKeys: String, CodingKey {
         case tapMaxDuration, tapMaxMovement, swipeMinDistance, pinchMinRatioChange, invertY, doubleTapInterval
+        case sensitivity, palmRejection, haptics
+    }
+
+    /// The optional keys of #62 are written only when they are not the default: a file of someone who changes nothing
+    /// stays as it was.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(tapMaxDuration, forKey: .tapMaxDuration)
+        try c.encode(tapMaxMovement, forKey: .tapMaxMovement)
+        try c.encode(swipeMinDistance, forKey: .swipeMinDistance)
+        try c.encode(pinchMinRatioChange, forKey: .pinchMinRatioChange)
+        try c.encode(invertY, forKey: .invertY)
+        try c.encode(doubleTapInterval, forKey: .doubleTapInterval)
+        if !sensitivity.isNormal { try c.encode(sensitivity, forKey: .sensitivity) }
+        if palmRejection != .off { try c.encode(palmRejection, forKey: .palmRejection) }
+        if haptics != .off { try c.encode(haptics, forKey: .haptics) }
+    }
+
+    /// The distance at which a pinch, a spread, a rotation and a turn give way to a swipe: the swipe distance as it was
+    /// before any step (ADR-0047). The swipes, edge swipes and slides use `swipeMinDistance`, the stepped one.
+    public var giveWayDistance: Double { swipeGiveWayDistance ?? swipeMinDistance }
+
+    /// The change of the spread a pinch or a spread of `fingers` fingers needs (and that a swipe of that many fingers
+    /// fails at): the same for every count unless a step set another one for 3-5 fingers (ADR-0047).
+    public func pinchChange(fingers: Int) -> Double {
+        fingers >= 3 ? (pinchMinRatioChangeManyFingers ?? pinchMinRatioChange) : pinchMinRatioChange
     }
 
     public init(from decoder: Decoder) throws {
@@ -100,6 +145,10 @@ public struct GestureSettings: Codable, Hashable, Sendable {
         tipTap = d.tipTap
         continuous = d.continuous
         shapes = d.shapes
+        // Lenient: a missing, unreadable or unknown value is the default (#62).
+        sensitivity = (try? c.decodeIfPresent(GestureSensitivity.self, forKey: .sensitivity)) ?? d.sensitivity
+        palmRejection = (try? c.decodeIfPresent(PalmRejection.self, forKey: .palmRejection)) ?? d.palmRejection
+        haptics = (try? c.decodeIfPresent(HapticFeedbackMode.self, forKey: .haptics)) ?? d.haptics
     }
 }
 

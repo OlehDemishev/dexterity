@@ -131,6 +131,10 @@ final class Slider {
     /// The panel of a window switch: its newest state, on main, coalesced. `closed` after every end. Titles are in
     /// it: they go to the panel and nowhere else (never logged or stored).
     var onWindowSwitch: ((WindowSwitchPanelState) -> Void)?
+    /// A step of a slide that deserves a tap of the trackpad (ADR-0047): the window switch moved to another window, or a level
+    /// reached its end. Any thread, called with no lock held, never for a frame that changes nothing. The engine decides
+    /// whether the user wants it.
+    var onStep: (() -> Void)?
 
     init(pointer: PointerHolding, levels: SystemLevelAccess, windows: WindowListing = NoWindowList(),
          isAccessibilityTrusted: @escaping () -> Bool = { false }, timing: Timing = Timing(),
@@ -185,24 +189,33 @@ final class Slider {
 
     /// A frame of the slide on `device`: its travel since the start. Also the heartbeat.
     func changed(device: Int?, progress: Double) {
+        if changedLocked(device: device, progress: progress) { onStep?() }
+    }
+
+    /// `changed` under the lock. True: the window switch moved to another window.
+    private func changedLocked(device: Int?, progress: Double) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard var current = session, current.device == device else { return }
+        guard var current = session, current.device == device else { return false }
         let time = now()
         if case .windows = current.target {
             // Steps are counted here, under the lock, with no allocation; the panel hears of a change only.
-            if switching?.selection.move(to: progress, at: time) == true { showSelectionLocked() }
+            var moved = false
+            if switching?.selection.move(to: progress, at: time) == true {
+                showSelectionLocked()
+                moved = true
+            }
             current.progress = progress
             current.lastFrame = time
             session = current
-            return
+            return moved
         }
         pending.add(progress - current.progress)
         pendingPresses += stepper.move(to: progress)
         current.progress = progress
         current.lastFrame = time
         session = current
-        guard !drainQueued else { return }
+        guard !drainQueued else { return false }
         let id = current.id
         if !pending.isIdentity {
             drainQueued = true
@@ -212,6 +225,7 @@ final class Slider {
             lastShown = time
             levelsQueue.async { self.showAgain(id) }
         }
+        return false
     }
 
     /// The slide on `device` is over. Frames already added still apply. A level ignores `reason`; a window switch
@@ -566,6 +580,7 @@ final class Slider {
                 dexLog("Dexterity: could not press the \(follow.level.rawValue) keys")
             }
         }
+        var reachedEnd = false
         if case .available(let value, let muted, let target) = follow.reading {
             let new = step.apply(to: value)
             // Raising the volume unmutes it, as the volume keys do, also when it is at the top already.
@@ -576,6 +591,8 @@ final class Slider {
                     // Some outputs do not let macOS change their mute: show what is true.
                     if unmute, case .available(_, let now, _) = levels.read(follow.level) { stillMuted = now }
                     follow.reading = .available(value: new, muted: stillMuted, target: target)
+                    // The level reached an end it was not at: one tap, never again while it stays there (ADR-0047).
+                    if new != value, new <= 0 || new >= 1 { reachedEnd = true }
                 } else if !follow.writeFailed {
                     follow.writeFailed = true
                     dexLog("Dexterity: could not set the \(follow.level.rawValue) level")
@@ -584,6 +601,7 @@ final class Slider {
         }
         following = follow
         publish(LevelIndicator(level: follow.level, reading: follow.reading))
+        if reachedEnd { onStep?() }
     }
 
     private func publish(_ indicator: LevelIndicator) {

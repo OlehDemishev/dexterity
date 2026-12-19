@@ -50,6 +50,9 @@ struct EngineDependencies {
     var monotonicNow: () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
     /// Dexterity's own windows and menus, for clicks (#56). Tests leave it empty or set `Engine.ownUI`.
     var ownUI: OwnUIWatching = NoOwnUI()
+    /// A tap of the trackpad for a rule that ran and for the steps of a slide (#62, ADR-0047). The default plays nothing,
+    /// so a test never moves a real actuator; `live` uses `NSHapticFeedbackManager`.
+    var haptics: HapticPlaying = NoHaptics()
 
     static let live = EngineDependencies(
         makeModules: { [TrackpadModule(modifiers: SystemModifierFlags(), mouseTap: MouseEventTap(), pressureTap: PressureEventTap()), KeyboardModule(), WindowsModule()] },
@@ -73,7 +76,8 @@ struct EngineDependencies {
         levels: LiveSystemLevels(),
         pointer: WarpPointerHold(),
         windows: LiveWindowList.make(),
-        ownUI: OwnUIMonitor()
+        ownUI: OwnUIMonitor(),
+        haptics: TrackpadHaptics()
     )
 }
 

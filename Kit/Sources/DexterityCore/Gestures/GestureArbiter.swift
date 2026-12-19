@@ -104,6 +104,7 @@ import Foundation
 /// Not thread-safe: call it from the input thread only (ADR-0006).
 public final class GestureArbiter {
     public private(set) var recognizers: [GestureRecognizer] = []
+    /// The settings the recognizers use: the raw ones with their sensitivity steps applied, once, here (ADR-0047).
     public private(set) var settings: GestureSettings
     /// The device this session reads, if known. A Magic Mouse never arms edge slides (#63).
     public let device: TouchDevice?
@@ -154,7 +155,7 @@ public final class GestureArbiter {
     public static let staleFirstFrameGap: Double = 1.0
 
     public init(settings: GestureSettings, device: TouchDevice? = nil) {
-        self.settings = settings
+        self.settings = settings.effective
         self.device = device
     }
 
@@ -177,6 +178,8 @@ public final class GestureArbiter {
     @discardableResult
     public func configure(activeTriggers: Set<Trigger>, settings: GestureSettings,
                           shapes library: ShapeLibrary = .readyMade) -> [GestureEvent] {
+        // The one place where the steps of the sensitivity are applied (ADR-0047): every recognizer below is made from this.
+        let settings = settings.effective
         self.settings = settings
         // Fingers → how precisely the tap's zone is needed: the most precise zone any rule uses (#19).
         var taps: [Int: TapZone.Precision] = [:]
@@ -321,6 +324,40 @@ public final class GestureArbiter {
 
     /// A continuous gesture is under way.
     public var isContinuing: Bool { continuing != nil }
+
+    /// The touch under way has been decided: a gesture fired or began. The palm filter reads it (ADR-0047).
+    public var touchIsDecided: Bool { sessionActive && (sessionDecided || continuing != nil) }
+
+    /// A finger of the touch under way became a palm (ADR-0047): its gestures end here. A continuous gesture under way ends
+    /// as `.interrupted`, never `.lifted`, so a window switch cancels and a level stays where it was; a tap that waited
+    /// for a second one fires as the single tap it was (this touch can no longer be the second); nothing else of the
+    /// touch fires, and the frames that follow are ignored until all fingers lift, as after a reconfiguration (rule 4).
+    /// Every recognizer forgets the touch (`abandon`), so nothing reads it or goes on. Changing the finger count in the
+    /// middle of a gesture would invent one.
+    public func abandonTouch() -> [GestureEvent] {
+        guard sessionActive, !waitingForLift else { return [] }
+        let events = endContinuing() + resolveContested()
+        recognizers.forEach { $0.abandon() }
+        sessionActive = false
+        sessionDecided = false
+        onlyFrame = nil
+        waitingForLift = true
+        return events
+    }
+
+    /// A finger the touch had was a palm from its first frames after all (ADR-0047): the touch starts over with the fingers
+    /// that are left, as if they had landed on the next frame. Nothing fires; a tap waiting from an earlier touch is not
+    /// touched (the new touch judges it again when it begins, as every first frame does); with no finger left nothing begins,
+    /// so nothing can come of it. Only before the touch was decided: after that a palm ends it (`abandonTouch`).
+    public func restartTouch() -> [GestureEvent] {
+        guard sessionActive, !waitingForLift else { return [] }
+        if sessionDecided || continuing != nil { return abandonTouch() }
+        recognizers.forEach { $0.abandon() }
+        sessionActive = false
+        onlyFrame = nil
+        waiting?.contested = false
+        return []
+    }
 
     /// The fingers of the touch under way clicked the trackpad (#56): no tap recognizer may take it as a tap,
     /// whichever came first, the click or the frame that shows the button down; nor as a swipe in from an

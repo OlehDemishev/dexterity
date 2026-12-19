@@ -168,12 +168,19 @@ public final class SpreadRecognizer: ContinuousGestureRecognizer {
         if value.isFinite { progress = value }
     }
 
+
+    /// The touch was abandoned (a palm, ADR-0047): nothing of it may be read or go on. Its data is replaced by `begin` at the
+    /// next touch.
+    public func abandon() {
+        state = .failed
+    }
+
     public func end(at timestamp: Double) {
         // Lifted before the start; after a start the spread is simply over.
         if state == .possible {
             fail(tracker.maxFingers < fingers
                 ? .tooFewFingers(touched: tracker.maxFingers)
-                : .pinchTooSmall(change: abs(tracker.spreadRatio - 1), needed: settings.pinchMinRatioChange))
+                : .pinchTooSmall(change: abs(tracker.spreadRatio - 1), needed: settings.pinchChange(fingers: fingers)))
         } else {
             if state != .failed { endReason = .lifted }
             state = .failed

@@ -263,7 +263,9 @@ final class EngineHarness {
         /// Window switching (#88): never this Mac's real windows.
         windowList: WindowListing = NoWindowList(),
         sliderTiming: Slider.Timing = Slider.Timing(),
-        monotonicNow: (() -> TimeInterval)? = nil
+        monotonicNow: (() -> TimeInterval)? = nil,
+        /// Haptic feedback (#62): never the real actuator.
+        haptics: HapticPlaying = NoHaptics()
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -290,7 +292,8 @@ final class EngineHarness {
             pointer: pointer,
             windows: windowList,
             sliderTiming: sliderTiming,
-            monotonicNow: monotonicNow ?? { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
+            monotonicNow: monotonicNow ?? { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 },
+            haptics: haptics
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

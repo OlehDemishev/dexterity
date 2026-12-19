@@ -70,6 +70,10 @@
 	<string>%@; enthält eine zu große Zahl, die beim Sichern der Datei weggelassen wird</string>
 	<key>A click with one finger can replace the normal click only in a corner of the trackpad. Choose a corner, more fingers, or keep the normal click.</key>
 	<string>Ein Klick mit einem Finger kann den normalen Klick nur in einer Ecke des Trackpads ersetzen. Wähle eine Ecke, mehr Finger oder behalte den normalen Klick.</string>
+	<key>A contact that looks like a palm was left out; the fingers beside it count as if it were not there.</key>
+	<string>Ein Kontakt, der wie eine Handfläche aussieht, wurde ignoriert; die Finger daneben zählen, als wäre er nicht da.</string>
+	<key>A finger became a palm, so the gesture was ended. Nothing fires until the other fingers lift; the palm then counts as not there.</key>
+	<string>Ein Finger wurde zur Handfläche, deshalb wurde die Geste beendet. Es wird nichts ausgelöst, bis die anderen Finger abgehoben sind; die Handfläche zählt dann als nicht vorhanden.</string>
 	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
 	<string>Ein Finger hat sich mehr als %.1f mm bewegt, zu weit für ein Tippen mit einem oder zwei Fingern.</string>
 	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>

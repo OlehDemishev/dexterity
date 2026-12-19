@@ -10330,88 +10330,6 @@
         }
       }
     },
-    "Swipe and pinch" : {
-      "comment" : "Section in Settings → Gestures.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streichen, Zusammen-/Auseinanderziehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deslizar y pellizcar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Balayage et pincement"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przesunięcie, zsunięcie i rozsunięcie"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Смахивание, сведение и разведение"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проведення, зведення й розведення"
-          }
-        }
-      }
-    },
-    "Tap" : {
-      "comment" : "Section in Settings → Gestures: tap thresholds. A noun.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toucher"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stuknięcie"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Касание"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дотик"
-          }
-        }
-      }
-    },
     "Text" : {
       "comment" : "Hidden label of the text field of a Show text action (read by VoiceOver).",
       "localizations" : {
@@ -14456,6 +14374,1482 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Название слишком длинное."
+          }
+        }
+      }
+    },
+    "%.2f s" : {
+      "comment" : "Settings → Gestures: VoiceOver value of the double tap pause slider, in seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.2f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.2f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.2f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.2f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.2f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.2f с"
+          }
+        }
+      }
+    },
+    "A contact much bigger than a fingertip, such as a resting palm, is left out of gestures, so it does not count as another finger. Strong leaves out smaller ones too. Clicks still see every contact. The Touch Visualizer shows what was left out." : {
+      "comment" : "Settings → Gestures → Palm rejection: what it does and does not do.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Kontakt, der viel größer als eine Fingerspitze ist, etwa eine aufliegende Handfläche, wird bei Gesten ignoriert und zählt daher nicht als weiterer Finger. „Stark“ ignoriert auch kleinere Kontakte. Klicks berücksichtigen weiterhin jeden Kontakt. Der Touch-Visualisierer zeigt, was ignoriert wurde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un contact bien plus grand que le bout d’un doigt, comme une paume posée, est ignoré par les gestes et ne compte donc pas comme un doigt de plus. « Fort » ignore aussi les contacts plus petits. Les clics tiennent toujours compte de tous les contacts. Le visualiseur tactile montre ce qui a été ignoré."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контакт, значно більший за кінчик пальця, наприклад долоня, що лежить на трекпаді, не враховується в жестах і тому не вважається ще одним пальцем. «Сильне» відкидає й менші контакти. Кліки, як і раніше, бачать кожен контакт. Візуалізатор дотиків показує, що було відкинуто."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt znacznie większy niż opuszek palca, na przykład spoczywająca dłoń, jest pomijany w gestach, więc nie liczy się jako kolejny palec. „Mocna” pomija także mniejsze kontakty. Kliknięcia nadal widzą każdy kontakt. Wizualizator dotyku pokazuje, co zostało pominięte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un contacto mucho más grande que la yema de un dedo, como una palma apoyada, se deja fuera de los gestos y no cuenta como otro dedo. «Fuerte» deja fuera también los contactos más pequeños. Los clics siguen viendo todos los contactos. El visualizador de toques muestra qué se dejó fuera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контакт, намного больший кончика пальца, например лежащая на трекпаде ладонь, не учитывается в жестах и поэтому не считается ещё одним пальцем. «Сильное» отбрасывает и меньшие контакты. Клики по-прежнему видят каждый контакт. Визуализатор касаний показывает, что было отброшено."
+          }
+        }
+      }
+    },
+    "Drawn shapes" : {
+      "comment" : "Settings → Gestures → Sensitivity: the row for shapes drawn on the trackpad.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezeichnete Formen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formes dessinées"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намальовані фігури"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysowane kształty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formas dibujadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нарисованные фигуры"
+          }
+        }
+      }
+    },
+    "Exact Values" : {
+      "comment" : "Settings → Gestures: collapsed group with the raw sliders (tap time and movement, swipe distance, pinch threshold).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genaue Werte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeurs exactes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Точні значення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokładne wartości"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valores exactos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Точные значения"
+          }
+        }
+      }
+    },
+    "Haptic feedback" : {
+      "comment" : "Settings → Gestures: picker for the trackpad tapping back.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haptisches Feedback"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour haptique"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тактильний відгук"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reakcja haptyczna"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta háptica"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тактильный отклик"
+          }
+        }
+      }
+    },
+    "Holds" : {
+      "comment" : "Settings → Gestures → Sensitivity: the row for resting fingers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuis prolongés"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymania"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержания"
+          }
+        }
+      }
+    },
+    "Less" : {
+      "comment" : "Settings → Gestures → Sensitivity: the left end of a slider, the gesture is harder to make.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Менше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mniej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше"
+          }
+        }
+      }
+    },
+    "Longest pause between the two taps: %.2f s" : {
+      "comment" : "Settings → Gestures: slider label for how long a double tap may pause between its taps. The value is in seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längste Pause zwischen den beiden Tipps: %.2f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause maximale entre les deux appuis : %.2f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найдовша пауза між двома дотиками: %.2f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najdłuższa przerwa między dwoma stuknięciami: %.2f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa máxima entre los dos toques: %.2f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Максимальная пауза между двумя касаниями: %.2f с"
+          }
+        }
+      }
+    },
+    "More" : {
+      "comment" : "Settings → Gestures → Sensitivity: the right end of a slider, the gesture is easier to make.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Більше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше"
+          }
+        }
+      }
+    },
+    "More accepts rougher drawings." : {
+      "comment" : "Settings → Gestures → Sensitivity: what More does for drawn shapes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Mehr“ akzeptiert auch ungenauere Zeichnungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Plus » accepte des dessins plus approximatifs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Більше» приймає менш точні рисунки."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Więcej” akceptuje mniej dokładne rysunki."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Más» acepta dibujos menos precisos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Больше» принимает менее точные рисунки."
+          }
+        }
+      }
+    },
+    "More changes a level or the selected window with less movement." : {
+      "comment" : "Settings → Gestures → Sensitivity: what More does for slides that follow the fingers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Mehr“ ändert einen Pegel oder das ausgewählte Fenster mit weniger Bewegung."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Plus » modifie un niveau ou la fenêtre sélectionnée avec moins de mouvement."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Більше» змінює рівень або вибране вікно за меншого руху."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Więcej” zmienia poziom lub wybrane okno przy mniejszym ruchu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Más» cambia un nivel o la ventana seleccionada con menos movimiento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Больше» меняет уровень или выбранное окно при меньшем движении."
+          }
+        }
+      }
+    },
+    "More fires after a shorter rest." : {
+      "comment" : "Settings → Gestures → Sensitivity: what More does for holds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Mehr“ löst nach kürzerem Aufliegen aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Plus » se déclenche après un appui plus court."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Більше» спрацьовує після коротшого утримання."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Więcej” działa po krótszym przytrzymaniu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Más» se activa tras un reposo más corto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Больше» срабатывает после более короткого удержания."
+          }
+        }
+      }
+    },
+    "More lets a slower or looser tap count." : {
+      "comment" : "Settings → Gestures → Sensitivity: what More does for taps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Mehr“ lässt auch langsamere oder unsauberere Tipps gelten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Plus » accepte aussi un appui plus lent ou moins précis."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Більше» зараховує й повільніші або менш точні дотики."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Więcej” uznaje także wolniejsze lub mniej precyzyjne stuknięcia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Más» da por válido un toque más lento o menos preciso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Больше» засчитывает и более медленные или неточные касания."
+          }
+        }
+      }
+    },
+    "More makes a gesture easier to make; Less makes it harder. Normal is how Dexterity worked before these steps existed." : {
+      "comment" : "Settings → Gestures → Sensitivity: what the steps mean.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit „Mehr“ gelingt eine Geste leichter, mit „Weniger“ schwerer. „Normal“ entspricht dem Verhalten von Dexterity vor diesen Stufen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec « Plus », un geste est plus facile à faire ; avec « Moins », plus difficile. « Normal » correspond au fonctionnement de Dexterity avant ces niveaux."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Більше» полегшує виконання жесту, «Менше» ускладнює. «Звичайно» — так Dexterity працював до появи цих рівнів."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Więcej” ułatwia wykonanie gestu, „Mniej” utrudnia. „Normalnie” to sposób działania Dexterity sprzed tych poziomów."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Más» facilita un gesto y «Menos» lo dificulta. «Normal» es como funcionaba Dexterity antes de estos niveles."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Больше» облегчает выполнение жеста, «Меньше» усложняет. «Обычно» — так Dexterity работал до появления этих ступеней."
+          }
+        }
+      }
+    },
+    "More recognizes shorter swipes." : {
+      "comment" : "Settings → Gestures → Sensitivity: what More does for swipes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Mehr“ erkennt auch kürzere Wischbewegungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Plus » reconnaît aussi les balayages plus courts."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Більше» розпізнає й коротші змахи."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Więcej” rozpoznaje także krótsze przeciągnięcia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Más» reconoce también deslizamientos más cortos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Больше» распознаёт и более короткие смахивания."
+          }
+        }
+      }
+    },
+    "More recognizes smaller pinches and spreads." : {
+      "comment" : "Settings → Gestures → Sensitivity: what More does for pinches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Mehr“ erkennt auch kleinere Zoom-Gesten zum Zusammen- und Auseinanderziehen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Plus » reconnaît aussi les pincements et écartements plus petits."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Більше» розпізнає й менші зведення та розведення пальців."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Więcej” rozpoznaje także mniejsze zsunięcia i rozsunięcia palców."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Más» reconoce también pellizcos y separaciones más pequeños."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Больше» распознаёт и меньшие сведения и разведения пальцев."
+          }
+        }
+      }
+    },
+    "More recognizes smaller rotations and turns." : {
+      "comment" : "Settings → Gestures → Sensitivity: what More does for rotations.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Mehr“ erkennt auch kleinere Drehungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Plus » reconnaît aussi les rotations plus petites."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Більше» розпізнає й менші повороти."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Więcej” rozpoznaje także mniejsze obroty."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Más» reconoce también giros más pequeños."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Больше» распознаёт и меньшие повороты."
+          }
+        }
+      }
+    },
+    "Much less" : {
+      "comment" : "Settings → Gestures → Sensitivity: VoiceOver value of the lowest step.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viel weniger"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beaucoup moins"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значно менше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znacznie mniej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mucho menos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намного меньше"
+          }
+        }
+      }
+    },
+    "Much more" : {
+      "comment" : "Settings → Gestures → Sensitivity: VoiceOver value of the highest step.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viel mehr"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beaucoup plus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значно більше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znacznie więcej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mucho más"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намного больше"
+          }
+        }
+      }
+    },
+    "Normal" : {
+      "comment" : "Settings → Gestures → Palm rejection and Sensitivity: the middle step, how it worked before.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звичайно"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normalnie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычно"
+          }
+        }
+      }
+    },
+    "On" : {
+      "comment" : "Settings → Gestures: a macOS setting is on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включено"
+          }
+        }
+      }
+    },
+    "Palm rejection" : {
+      "comment" : "Settings → Gestures: picker for leaving large contacts out of gestures.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handballenerkennung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejet de la paume"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відхилення долоні"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucanie dłoni"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazo de la palma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отклонение ладони"
+          }
+        }
+      }
+    },
+    "Pinches and spreads" : {
+      "comment" : "Settings → Gestures → Sensitivity: the row for pinches and spreads.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammen- und Auseinanderziehen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pincements et écartements"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зведення та розведення пальців"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zsuwanie i rozsuwanie palców"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pellizcos y separaciones"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сведение и разведение пальцев"
+          }
+        }
+      }
+    },
+    "Reset to Normal" : {
+      "comment" : "Settings → Gestures: button that puts every sensitivity step back to the middle one.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf „Normal“ zurücksetzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir à Normal"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скинути до «Звичайно»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć „Normalnie”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer a Normal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить на «Обычно»"
+          }
+        }
+      }
+    },
+    "Rotations and turns" : {
+      "comment" : "Settings → Gestures → Sensitivity: the row for rotations and turns.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehungen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rotations"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повороти"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obroty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giros"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повороты"
+          }
+        }
+      }
+    },
+    "Rules and steps" : {
+      "comment" : "Settings → Gestures → Haptic feedback: a tap when a rule ran, and for each window and at the end of a level.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln und Schritte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règles et étapes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила та кроки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguły i kroki"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reglas y pasos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила и шаги"
+          }
+        }
+      }
+    },
+    "Sensitivity" : {
+      "comment" : "Settings → Gestures: heading over one row per kind of gesture, each with five steps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfindlichkeit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensibilité"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чутливість"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czułość"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensibilidad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чувствительность"
+          }
+        }
+      }
+    },
+    "Slides that follow your fingers" : {
+      "comment" : "Settings → Gestures → Sensitivity: the row for slides, turns and spreads that change a level or the windows list as the fingers move.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschieben, das den Fingern folgt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glissements qui suivent vos doigts"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ковзання, що слідує за пальцями"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesuwanie podążające za palcami"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deslizamientos que siguen tus dedos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скольжения, следующие за пальцами"
+          }
+        }
+      }
+    },
+    "Strong" : {
+      "comment" : "Settings → Gestures → Palm rejection: a smaller contact is left out too.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stark"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fort"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильне"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mocna"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuerte"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильное"
+          }
+        }
+      }
+    },
+    "Swipes" : {
+      "comment" : "Settings → Gestures → Sensitivity: the row for swipes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wischbewegungen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayages"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змахи"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeciągnięcia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deslizamientos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивания"
+          }
+        }
+      }
+    },
+    "Taps" : {
+      "comment" : "Settings → Gestures → Sensitivity: the row for taps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuis"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотики"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknięcia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toques"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Касания"
+          }
+        }
+      }
+    },
+    "The sensitivity steps above move these numbers a little for each kind of gesture; change them here only for an exact value." : {
+      "comment" : "Settings → Gestures → Exact Values: how the numbers relate to the sensitivity steps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Empfindlichkeitsstufen oben verschieben diese Werte für jede Art von Geste ein wenig; ändere sie hier nur, wenn du einen genauen Wert brauchst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les niveaux de sensibilité ci-dessus modifient légèrement ces valeurs pour chaque type de geste ; ne les changez ici que pour obtenir une valeur précise."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рівні чутливості вище трохи зсувають ці значення для кожного виду жестів; змінюйте їх тут лише для точного значення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poziomy czułości powyżej nieco przesuwają te wartości dla każdego rodzaju gestu; zmieniaj je tutaj tylko, gdy potrzebujesz dokładnej wartości."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los niveles de sensibilidad de arriba mueven un poco estos valores para cada tipo de gesto; cámbialos aquí solo si necesitas un valor exacto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ступени чувствительности выше немного сдвигают эти значения для каждого вида жестов; меняйте их здесь только ради точного значения."
+          }
+        }
+      }
+    },
+    "The trackpad taps back when a rule ran, and with Rules and steps also for each window while switching windows and when a volume or brightness slide reaches its end. macOS plays it only while a finger rests on a Force Touch trackpad, so a gesture that fires as you lift your fingers may stay silent." : {
+      "comment" : "Settings → Gestures → Haptic feedback: what it does, and the limit macOS sets.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Trackpad gibt einen Impuls, wenn eine Regel ausgeführt wurde; mit „Regeln und Schritte“ auch für jedes Fenster beim Fensterwechsel und wenn ein Lautstärke- oder Helligkeitsregler sein Ende erreicht. macOS spielt das nur ab, solange ein Finger auf einem Force-Touch-Trackpad liegt; eine Geste, die beim Abheben der Finger auslöst, bleibt daher eventuell ohne Impuls."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trackpad vibre quand une règle a été exécutée ; avec « Règles et étapes », aussi pour chaque fenêtre lors du changement de fenêtre et quand un réglage de volume ou de luminosité atteint sa fin. macOS ne le joue que tant qu’un doigt repose sur un trackpad Force Touch : un geste qui se déclenche quand vous levez les doigts peut donc rester silencieux."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад відгукується, коли правило виконано; із «Правила та кроки» — також для кожного вікна під час перемикання вікон і коли ковзання гучності чи яскравості досягає кінця. macOS відтворює це, лише поки палець лежить на трекпаді Force Touch, тож жест, що спрацьовує під час відриву пальців, може лишитися без відгуку."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gładzik reaguje, gdy reguła została wykonana; z opcją „Reguły i kroki” także dla każdego okna podczas przełączania okien i gdy przesunięcie głośności lub jasności dojdzie do końca. macOS odtwarza to tylko wtedy, gdy palec spoczywa na gładziku Force Touch, więc gest uruchamiany przy podniesieniu palców może pozostać bez reakcji."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El trackpad responde cuando se ejecutó una regla; con «Reglas y pasos», también por cada ventana al cambiar de ventana y cuando un deslizamiento de volumen o brillo llega a su final. macOS solo lo reproduce mientras un dedo reposa en un trackpad Force Touch, así que un gesto que se activa al levantar los dedos puede quedar en silencio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад откликается, когда правило выполнено; при «Правила и шаги» — также на каждое окно при переключении окон и когда скольжение громкости или яркости доходит до конца. macOS воспроизводит отклик, только пока палец лежит на трекпаде Force Touch, поэтому жест, срабатывающий при отрыве пальцев, может остаться без отклика."
+          }
+        }
+      }
+    },
+    "This is a macOS setting, and Dexterity never changes it. While it is on, three fingers moving are a drag in macOS, and Dexterity does not keep clicks back." : {
+      "comment" : "Settings → Gestures: why the three-finger drag row is read-only and what it does to Dexterity.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist eine macOS-Einstellung, die Dexterity nie ändert. Solange sie aktiv ist, ziehen drei bewegte Finger in macOS ein Objekt, und Dexterity hält keine Klicks zurück."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est un réglage de macOS que Dexterity ne modifie jamais. Tant qu’il est activé, trois doigts qui bougent déplacent un élément dans macOS, et Dexterity ne retient aucun clic."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це налаштування macOS, яке Dexterity ніколи не змінює. Поки воно ввімкнене, три пальці в русі в macOS перетягують об’єкт, а Dexterity не затримує кліки."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To ustawienie macOS, którego Dexterity nigdy nie zmienia. Gdy jest włączone, trzy poruszające się palce przeciągają obiekt w macOS, a Dexterity nie wstrzymuje kliknięć."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es un ajuste de macOS que Dexterity nunca cambia. Mientras está activado, tres dedos en movimiento arrastran en macOS, y Dexterity no retiene los clics."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это настройка macOS, которую Dexterity никогда не меняет. Пока она включена, три движущихся пальца в macOS перетаскивают объект, а Dexterity не задерживает клики."
+          }
+        }
+      }
+    },
+    "Three-finger drag" : {
+      "comment" : "Settings → Gestures: the macOS setting of this name, shown read-only. Use the macOS name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehen mit drei Fingern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glissement à trois doigts"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетягування трьома пальцями"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeciąganie trzema palcami"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastre con tres dedos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетаскивание тремя пальцами"
+          }
+        }
+      }
+    },
+    "With two fingers the steps change only a little, because a two-finger scroll would be taken for it; with three to five fingers they go further." : {
+      "comment" : "Settings → Gestures → Sensitivity: under the rows for pinches and for rotations. Two-finger scrolling looks like a small pinch or rotation, so the recordings allow easier two-finger gestures only a little.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit zwei Fingern ändern die Stufen nur wenig, weil sonst ein Scrollen mit zwei Fingern dafür gehalten würde; mit drei bis fünf Fingern gehen sie weiter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec deux doigts, les niveaux ne changent que peu, car un défilement à deux doigts serait pris pour ce geste ; avec trois à cinq doigts, ils vont plus loin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З двома пальцями рівні змінюють лише трохи, бо прокручування двома пальцями сприймалося б за цей жест; із трьома–п’ятьма пальцями вони діють сильніше."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy dwóch palcach poziomy zmieniają tylko trochę, bo przewijanie dwoma palcami zostałoby wzięte za ten gest; przy trzech do pięciu palców działają mocniej."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con dos dedos los niveles cambian solo un poco, porque un desplazamiento con dos dedos se tomaría por este gesto; con tres a cinco dedos llegan más lejos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С двумя пальцами ступени меняют лишь немного, потому что прокрутка двумя пальцами принималась бы за этот жест; с тремя–пятью пальцами они действуют сильнее."
           }
         }
       }

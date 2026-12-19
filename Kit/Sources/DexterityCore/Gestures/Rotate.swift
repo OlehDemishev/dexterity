@@ -9,6 +9,9 @@ import Foundation
 public struct RotateSettings: Hashable, Sendable {
     /// Degrees the fingers must turn around their centre, from where they were when all had landed.
     public var minTurn: Double
+    /// Set only by `GestureSettings.effective`: the turn that 3-5 fingers need when its step differs from the one for two
+    /// fingers (ADR-0047). nil is `minTurn`.
+    public var minTurnManyFingers: Double?
     /// The turn must move the fingers around the centre at least this many times as far as the centre itself
     /// has moved (arc length at the fingers' mean radius ÷ the centre's travel, both in millimetres where the
     /// device reports its size). A rotation turns in place; a scroll whose fingers drift along an arc moves the
@@ -30,6 +33,11 @@ public struct RotateSettings: Hashable, Sendable {
     public var minRadiusMM: Double
     /// ... and as a fraction of the trackpad where it does not.
     public var minRadiusNormalized: Double
+
+    /// The turn a rotation or a turn of `fingers` fingers needs.
+    public func minTurn(fingers: Int) -> Double {
+        fingers >= 3 ? (minTurnManyFingers ?? minTurn) : minTurn
+    }
 
     public init(
         minTurn: Double = 25,
@@ -207,7 +215,7 @@ struct RotateMeasure {
         let travel = hypot(now.centre.x - startCentre.x, now.centre.y - startCentre.y)
         // The centre moved as far as a swipe needs, measured as the swipe measures it: never a rotation now,
         // so a rotation and a swipe are never recognized on the same frame.
-        if tracker.displacement(invertY: false).distance >= settings.swipeMinDistance {
+        if tracker.displacement(invertY: false).distance >= settings.giveWayDistance {
             return .centreMoved(turned: turnedDegrees, movedMM: inMillimetres ? travel : nil)
         }
         let change = startSpread > 1e-9 ? abs(now.spread / startSpread - 1) : 0
@@ -217,7 +225,7 @@ struct RotateMeasure {
         guard accumulate(frame, centre: now.centre, radius: radius, settings) else { return .lost }
         let degrees = turnedDegrees
         largestTurn = max(largestTurn, degrees)
-        guard degrees >= settings.rotate.minTurn else { return .waiting }
+        guard degrees >= settings.rotate.minTurn(fingers: fingers) else { return .waiting }
         let arc = abs(turn) * radius
         let ratio = fingers == 2 ? settings.rotate.minArcToTravelTwoFingers : settings.rotate.minArcToTravel
         guard arc >= ratio * travel else {
@@ -241,7 +249,7 @@ struct RotateMeasure {
         if let moving = turnedWhileMoving {
             return .rotateCentreMoved(turned: moving.degrees, movedMM: inMillimetres ? moving.travel : nil)
         }
-        return .rotateTooSmall(turned: largestTurn, needed: settings.rotate.minTurn)
+        return .rotateTooSmall(turned: largestTurn, needed: settings.rotate.minTurn(fingers: fingers))
     }
 }
 
@@ -321,6 +329,13 @@ public final class RotateRecognizer: GestureRecognizer {
                 fail(.otherDirection)
             }
         }
+    }
+
+
+    /// The touch was abandoned (a palm, ADR-0047): nothing of it may be read or go on. Its data is replaced by `begin` at the
+    /// next touch.
+    public func abandon() {
+        state = .failed
     }
 
     public func end(at timestamp: Double) {

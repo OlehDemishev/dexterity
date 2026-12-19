@@ -79,6 +79,13 @@ everywhere except some apps.
   The rule chooses how it ends: lifting picks at once, or only when the fingers rested for 0.3 s (otherwise
   it cancels). A finger landing, a pause or Escape cancels. It needs the Accessibility permission, not Screen
   Recording. The ready-made rule "Switch windows with a 5-finger slide left and right" is off until you add it.
+- Fine settings (Settings → Gestures): five steps per kind of gesture (taps, swipes, pinches, rotations, holds, slides that
+  follow your fingers, drawn shapes) from Less to More, with "Normal" as it always was; the longest pause of a double
+  tap; palm rejection (off at first): a contact much bigger than a fingertip is left out of gestures, and the Touch
+  Visualizer says so; haptic feedback (off at first): the trackpad taps back when a rule ran, and with "Rules and
+  steps" also for each window while switching windows and when a volume or brightness slide reaches its end (macOS
+  plays it only while a finger rests on a Force Touch trackpad). The raw numbers are under "Exact Values".
+  Three-finger drag is shown as macOS has it; Dexterity never changes it.
 - Keyboard shortcuts.
 
 Instead of picking a trigger from the list, you can press **Record** and just make the gesture or press the

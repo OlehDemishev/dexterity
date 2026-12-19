@@ -32225,6 +32225,88 @@
           }
         }
       }
+    },
+    "A contact that looks like a palm was left out; the fingers beside it count as if it were not there." : {
+      "comment" : "Touch Visualizer: with palm rejection on, a contact that was as large as a palm from the moment it landed was ignored, and the gesture was judged by the other fingers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Kontakt, der wie eine Handfläche aussieht, wurde ignoriert; die Finger daneben zählen, als wäre er nicht da."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un contact qui ressemble à une paume a été ignoré ; les doigts à côté comptent comme s’il n’existait pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контакт, схожий на долоню, було відкинуто; пальці поруч враховуються так, ніби його немає."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt wyglądający jak dłoń został pominięty; palce obok liczą się tak, jakby go nie było."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se dejó fuera un contacto que parece una palma; los dedos junto a él cuentan como si no estuviera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контакт, похожий на ладонь, был отброшен; пальцы рядом учитываются так, будто его нет."
+          }
+        }
+      }
+    },
+    "A finger became a palm, so the gesture was ended. Nothing fires until the other fingers lift; the palm then counts as not there." : {
+      "comment" : "Touch Visualizer: with palm rejection on, a contact that was a finger grew as large as a palm during the touch. Dexterity ended the touch's gestures, because changing the number of fingers in the middle of a gesture would invent one. Once the other fingers have lifted, the palm that stays down is ignored and new fingers beside it work.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Finger wurde zur Handfläche, deshalb wurde die Geste beendet. Es wird nichts ausgelöst, bis die anderen Finger abgehoben sind; die Handfläche zählt dann als nicht vorhanden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un doigt est devenu une paume : le geste a donc été interrompu. Rien ne se déclenche avant que les autres doigts soient levés ; la paume est alors ignorée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палець став долонею, тому жест було перервано. Нічого не спрацює, доки решту пальців не піднято; долоня тоді вважається відсутньою."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palec zmienił się w dłoń, więc gest został przerwany. Nic się nie uruchomi, dopóki pozostałe palce nie zostaną podniesione; dłoń liczy się wtedy jak nieobecna."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dedo pasó a ser una palma, así que el gesto se terminó. No se activa nada hasta que se levanten los demás dedos; entonces la palma cuenta como si no estuviera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палец стал ладонью, поэтому жест был прерван. Ничего не сработает, пока остальные пальцы не будут подняты; тогда ладонь считается отсутствующей."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

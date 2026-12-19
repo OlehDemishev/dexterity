@@ -70,6 +70,10 @@
 	<string>%@; містить завелике число, яке не буде збережено разом із файлом</string>
 	<key>A click with one finger can replace the normal click only in a corner of the trackpad. Choose a corner, more fingers, or keep the normal click.</key>
 	<string>Клацання одним пальцем може замінити звичайне клацання лише в куті трекпада. Виберіть кут, більше пальців або залиште звичайне клацання.</string>
+	<key>A contact that looks like a palm was left out; the fingers beside it count as if it were not there.</key>
+	<string>Контакт, схожий на долоню, було відкинуто; пальці поруч враховуються так, ніби його немає.</string>
+	<key>A finger became a palm, so the gesture was ended. Nothing fires until the other fingers lift; the palm then counts as not there.</key>
+	<string>Палець став долонею, тому жест було перервано. Нічого не спрацює, доки решту пальців не піднято; долоня тоді вважається відсутньою.</string>
 	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
 	<string>Палець зсунувся більш ніж на %.1f мм — надто далеко для дотику одним або двома пальцями.</string>
 	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>

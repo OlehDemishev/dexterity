@@ -139,6 +139,8 @@ public final class TouchDiagnostics {
         var slide: SlideReadout?
         /// The shape drawn in this touch and what came of it (ADR-0046).
         var shape: ShapeReadout?
+        /// What palm rejection did in this touch (ADR-0047). The flags stay to the end of the touch; the ids are the palms now.
+        var palm: PalmReadout?
     }
 
     private let check: TouchSessions
@@ -268,6 +270,7 @@ public final class TouchDiagnostics {
             }
         }
         if let shape = shapeReadout(device: frame.device) { session.shape = shape }
+        session.palm = Self.merged(session.palm, check.palmReadout(device: frame.device))
 
         if firedNow, let fired = session.fired, session.touching {
             publish(session, handled(fired, checked: session.checked))
@@ -297,7 +300,15 @@ public final class TouchDiagnostics {
         sessions[key] = session
         return TouchVisualizerUpdate(frame: frame, device: check.device(frame.device), session: session.number,
                                      touching: session.touching, fingers: session.fingers, latest: latest,
-                                     borderZones: borderZones, slide: session.slide, shape: session.shape)
+                                     borderZones: borderZones, slide: session.slide, shape: session.shape, palm: session.palm)
+    }
+
+    /// What palm rejection said so far in a touch: what was left out and what ended it stays to the end of the touch; the
+    /// palms are those of the newest frame.
+    static func merged(_ before: PalmReadout?, _ now: PalmReadout?) -> PalmReadout? {
+        guard before != nil || now != nil else { return nil }
+        return PalmReadout(ids: now?.ids ?? [], leftOut: (before?.leftOut ?? false) || (now?.leftOut ?? false),
+                           endedTheTouch: (before?.endedTheTouch ?? false) || (now?.endedTheTouch ?? false))
     }
 
     /// The drawing of the check's own shape recognizers on a device, once one has begun (ADR-0046): the path so far and
@@ -551,10 +562,14 @@ public struct TouchVisualizerUpdate: Hashable, Sendable {
     public var slide: SlideReadout?
     /// The shape drawn in this touch session, if one is being drawn or was: its path and what came of it (ADR-0046).
     public var shape: ShapeReadout?
+    /// What palm rejection did in this touch session, if it is on and saw a palm (ADR-0047): the contacts that are palms now
+    /// (the window draws them marked), whether one was left out, whether a finger became a palm and ended the gesture.
+    public var palm: PalmReadout?
 
     public init(frame: TouchFrame, device: TouchDevice?, session: Int, touching: Bool, fingers: Int, latest: SessionVerdict?,
-                borderZones: Bool = false, slide: SlideReadout? = nil, shape: ShapeReadout? = nil) {
+                borderZones: Bool = false, slide: SlideReadout? = nil, shape: ShapeReadout? = nil, palm: PalmReadout? = nil) {
         self.slide = slide
+        self.palm = palm
         self.shape = shape
         self.frame = frame
         self.device = device

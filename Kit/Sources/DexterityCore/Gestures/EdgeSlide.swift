@@ -177,6 +177,13 @@ public final class EdgeSlideRecognizer: ContinuousGestureRecognizer {
         }
     }
 
+
+    /// The touch was abandoned (a palm, ADR-0047): nothing of it may be read or go on. Its data is replaced by `begin` at the
+    /// next touch.
+    public func abandon() {
+        state = .failed
+    }
+
     public func end(at timestamp: Double) {
         // Lifted before the start; after a start the slide is simply over.
         if state == .possible { miss = .edgeLiftedEarly }
