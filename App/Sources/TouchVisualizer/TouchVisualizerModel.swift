@@ -12,6 +12,9 @@ final class TouchVisualizerModel: ObservableObject {
     @Published private(set) var trail = TouchTrail()
     /// The latest verdicts, newest first, one per touch session.
     @Published private(set) var history = TouchVerdictHistory()
+    /// The shapes Dexterity knows, to name a drawn shape (ADR-0046).
+    var shapes: ShapeLibrary { app.shapes }
+
     /// The name typed for the next touch recording.
     @Published var label = ""
     /// The recording this window saved last.
@@ -89,7 +92,7 @@ final class TouchVisualizerModel: ObservableObject {
     /// gesture's name, then the sentence, as the window shows them.
     private func announce(_ verdict: TouchVerdict) {
         guard NSWorkspace.shared.isVoiceOverEnabled, let window = NSApp.windows.first(where: { $0.isVisible && $0.isKeyWindow }) else { return }
-        let spoken = ([verdict.headline] + verdict.misses.flatMap { [$0.kind.title, $0.miss.message] }).joined(separator: "\n")
+        let spoken = ([verdict.headline(shapes: shapes)] + verdict.misses.flatMap { [$0.kind.title, $0.miss.message(shapes: shapes)] }).joined(separator: "\n")
         NSAccessibility.post(element: window, notification: .announcementRequested, userInfo: [
             .announcement: spoken,
             .priority: NSAccessibilityPriorityLevel.high.rawValue

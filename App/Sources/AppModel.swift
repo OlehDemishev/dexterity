@@ -15,12 +15,23 @@ final class AppModel: ObservableObject {
     @Published private(set) var waitingRules: [WaitingRule] = []
     @Published private(set) var modules: [ModuleInfo] = []
     @Published private(set) var gestures = GestureSettings()
+    /// Every shape Dexterity knows: the ready-made ones and the user's own (ADR-0046). Read again whenever the engine
+    /// says the shapes changed (`status.shapesRevision`).
+    @Published private(set) var shapes = ShapeLibrary.readyMade
+    /// How many shapes in shapes.json could not be read (kept as they are), and how many are kept but not used.
+    @Published private(set) var shapesUnreadable = 0
+    @Published private(set) var shapesUnused = 0
+    private var shapesRevisionSeen: Int?
     @Published var message: String?
 
     /// A trigger recording ended (`startTriggerRecording`). Set by the rule editor, the only user of
     /// recording. The outcome may hold a key combo: it goes to the editor's draft only, never to
     /// `message`, logs or status (ADR-0015).
     var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
+
+    /// What the engine saw while a drawing for a new shape is recorded (ADR-0046). Set by the New Shape sheet only. A
+    /// drawing goes to the sheet and nowhere else: not to `message`, logs or status (ADR-0015).
+    var onShapeRecording: ((ShapeRecordingEvent) -> Void)?
 
     /// The rule editor's state (#6). Lives as long as the app, so unsaved drafts survive closing the window.
     private(set) lazy var editor = RuleEditorModel(app: self)
@@ -63,6 +74,9 @@ final class AppModel: ObservableObject {
         }
         engine.onTriggerRecordingFinished = { [weak self] outcome in
             self?.onTriggerRecordingFinished?(outcome)
+        }
+        engine.onShapeRecording = { [weak self] event in
+            self?.onShapeRecording?(event)
         }
         // Only while the Touch Visualizer is open, at most once per screen refresh (#54).
         engine.onTouchVisualizer = { [weak self] update in
@@ -117,6 +131,14 @@ final class AppModel: ObservableObject {
             waitingRules = list
         }
         gestures = engine.settings.gestures
+        // Read when the engine says the shapes changed (a save, a delete, the file edited outside), never otherwise.
+        if status.shapesRevision != shapesRevisionSeen || shapesRevisionSeen == nil,
+           case .shapes(let list) = engine.execute(.listShapes, from: .ui) {
+            shapesRevisionSeen = status.shapesRevision
+            if list.library != shapes { shapes = list.library }
+            if list.unreadable != shapesUnreadable { shapesUnreadable = list.unreadable }
+            if list.unused != shapesUnused { shapesUnused = list.unused }
+        }
     }
 
     /// Which levels edge slides can change on this Mac (#65), read fresh.

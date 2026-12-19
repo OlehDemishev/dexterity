@@ -150,7 +150,7 @@ private struct LastTouchView: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(verbatim: entry.kind.title)
                                 .font(.caption.weight(.semibold))
-                            Text(verbatim: entry.miss.message)
+                            Text(verbatim: entry.miss.message(shapes: check.shapes))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)

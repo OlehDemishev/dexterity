@@ -13363,6 +13363,1020 @@
           }
         }
       }
+    },
+    "New Shape" : {
+      "comment" : "Title of the sheet where the user draws a shape of their own.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Form"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle forme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нова фігура"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy kształt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva forma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая фигура"
+          }
+        }
+      }
+    },
+    "Edit Shape" : {
+      "comment" : "Title of the sheet where the user changes a shape of their own.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form bearbeiten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la forme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити фігуру"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj kształt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar forma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить фигуру"
+          }
+        }
+      }
+    },
+    "New Shape…" : {
+      "comment" : "Button under the shape picker in the rule editor: draw a shape of your own on the trackpad.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Form …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle forme…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нова фігура…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy kształt…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva forma…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая фигура…"
+          }
+        }
+      }
+    },
+    "Edit…" : {
+      "comment" : "Button under the shape picker in the rule editor: change the chosen shape of your own.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить…"
+          }
+        }
+      }
+    },
+    "Delete Shape" : {
+      "comment" : "Button that deletes a shape of one's own, in a confirmation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form löschen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la forme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити фігуру"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń kształt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar forma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить фигуру"
+          }
+        }
+      }
+    },
+    "Draw Again" : {
+      "comment" : "New Shape sheet: button that starts listening to the trackpad again after it stopped (Pause, sleep).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut zeichnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redessiner"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малювати знову"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysuj ponownie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujar de nuevo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нарисовать снова"
+          }
+        }
+      }
+    },
+    "No drawing yet" : {
+      "comment" : "New Shape sheet: shown where the first drawing will appear.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Zeichnung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de tracé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнка ще немає"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak rysunku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay dibujo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисунка пока нет"
+          }
+        }
+      }
+    },
+    "Drawing %lld" : {
+      "comment" : "VoiceOver label of one of the drawings in the New Shape sheet. The value is 1, 2 or 3.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnung %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracé %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Малюнок %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rysunek %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujo %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисунок %lld"
+          }
+        }
+      }
+    },
+    "Remove drawing %lld" : {
+      "comment" : "VoiceOver label of the button that removes one drawing in the New Shape sheet. The value is 1, 2 or 3.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnung %lld entfernen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le tracé %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити малюнок %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń rysunek %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar el dibujo %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить рисунок %lld"
+          }
+        }
+      }
+    },
+    "Three drawings are enough. Remove one to draw another." : {
+      "comment" : "New Shape sheet: the user drew a fourth drawing; at most three are kept.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drei Zeichnungen genügen. Eine entfernen, um eine weitere zu zeichnen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois tracés suffisent. Supprimez-en un pour en dessiner un autre."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трьох малюнків достатньо. Вилучіть один, щоб намалювати ще."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trzy rysunki wystarczą. Usuń jeden, aby narysować kolejny."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres dibujos son suficientes. Eliminar uno para dibujar otro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трёх рисунков достаточно. Удалите один, чтобы нарисовать ещё."
+          }
+        }
+      }
+    },
+    "Draw the shape on the trackpad: with one finger, or with three, four or five fingers together. Lift to finish a drawing. Draw it two or three times the way you would normally draw it. No rule runs meanwhile." : {
+      "comment" : "New Shape sheet: what to do while Dexterity is watching the trackpad for a drawing.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Form auf dem Trackpad zeichnen: mit einem Finger oder mit drei, vier oder fünf Fingern zusammen. Zum Beenden einer Zeichnung die Finger anheben. Die Form zwei- oder dreimal so zeichnen, wie man sie normalerweise zeichnet. Währenddessen wird keine Regel ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessinez la forme sur le trackpad : avec un doigt, ou avec trois, quatre ou cinq doigts ensemble. Levez les doigts pour terminer un tracé. Dessinez-la deux ou trois fois comme vous le feriez normalement. Aucune règle ne s’exécute pendant ce temps."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намалюйте фігуру на трекпеді: одним пальцем або трьома, чотирма чи п’ятьма пальцями разом. Підніміть пальці, щоб завершити малюнок. Намалюйте її два чи три рази так, як ви зазвичай це робите. Доти жодне правило не спрацьовує."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narysuj kształt na gładziku: jednym palcem albo trzema, czterema lub pięcioma palcami razem. Unieś palce, aby zakończyć rysunek. Narysuj go dwa lub trzy razy tak, jak zwykle go rysujesz. W tym czasie żadna reguła się nie uruchamia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujar la forma en el trackpad: con un dedo, o con tres, cuatro o cinco dedos juntos. Levantar los dedos para terminar un dibujo. Dibujarla dos o tres veces como se haría normalmente. Mientras tanto, no se ejecuta ninguna regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нарисуйте фигуру на трекпаде: одним пальцем или тремя, четырьмя или пятью пальцами вместе. Поднимите пальцы, чтобы завершить рисунок. Нарисуйте её два или три раза так, как вы обычно её рисуете. Пока это идёт, ни одно правило не выполняется."
+          }
+        }
+      }
+    },
+    "The trackpad is not being watched now. Press Draw Again to draw on it." : {
+      "comment" : "New Shape sheet: shown after the recording stopped (Pause, sleep, or another reason).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Trackpad wird gerade nicht beobachtet. Auf „Erneut zeichnen“ klicken, um darauf zu zeichnen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trackpad n’est plus surveillé. Cliquez sur « Redessiner » pour dessiner dessus."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпед зараз не відстежується. Натисніть «Малювати знову», щоб малювати на ньому."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gładzik nie jest teraz obserwowany. Kliknij „Rysuj ponownie”, aby na nim rysować."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El trackpad no se está vigilando ahora. Hacer clic en «Dibujar de nuevo» para dibujar en él."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад сейчас не отслеживается. Нажмите «Нарисовать снова», чтобы рисовать на нём."
+          }
+        }
+      }
+    },
+    "Only in the direction I drew it" : {
+      "comment" : "New Shape sheet: a checkbox. On, the shape is recognized only when drawn the same way round and from the same place as in the drawings; off, either way round (and from anywhere on a closed shape) counts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur in der Richtung, in der ich sie gezeichnet habe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement dans le sens où je l’ai dessinée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише в тому напрямку, в якому її намальовано"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko w kierunku, w jakim została narysowana"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en la dirección en que se dibujó"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только в том направлении, в котором она нарисована"
+          }
+        }
+      }
+    },
+    "This looks like “%@” (%@). A drawing of either may be taken for the other. You can still save it." : {
+      "comment" : "New Shape sheet: the drawings look like a shape that is already known. The first value is that shape's name, the second how alike they are, e.g. “86%”. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sieht aus wie „%@“ (%@). Eine Zeichnung von beiden könnte für die andere gehalten werden. Sie lässt sich trotzdem sichern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela ressemble à « %@ » (%@). Un tracé de l’une peut être pris pour l’autre. Vous pouvez quand même l’enregistrer."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це схоже на «%@» (%@). Малюнок однієї з них можуть сприйняти за іншу. Усе одно можна зберегти."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To wygląda jak „%@” (%@). Rysunek jednego może zostać wzięty za drugi. Nadal możesz go zachować."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se parece a «%@» (%@). Un dibujo de una podría confundirse con la otra. Aun así, se puede guardar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это похоже на «%@» (%@). Рисунок одной фигуры могут принять за другую. Всё равно можно сохранить."
+          }
+        }
+      }
+    },
+    "No rule uses this shape. This cannot be undone." : {
+      "comment" : "Confirmation before a shape of one's own is deleted: no rule uses it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Regel verwendet diese Form. Das kann nicht rückgängig gemacht werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune règle n’utilise cette forme. Cette action est irréversible."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жодне правило не використовує цю фігуру. Це не можна скасувати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żadna reguła nie używa tego kształtu. Tej operacji nie można cofnąć."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna regla usa esta forma. Esta acción no se puede deshacer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни одно правило не использует эту фигуру. Это нельзя отменить."
+          }
+        }
+      }
+    },
+    "These rules use it: %@. They stay, but they do not run until you choose another shape for them. This cannot be undone." : {
+      "comment" : "Confirmation before a shape of one's own is deleted. The value is a list of rule names with quotation marks, e.g. “Hide”, “Quit”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Regeln verwenden sie: %@. Sie bleiben erhalten, werden aber nicht ausgeführt, bis eine andere Form dafür gewählt wird. Das kann nicht rückgängig gemacht werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces règles l’utilisent : %@. Elles sont conservées, mais ne s’exécutent pas tant que vous n’avez pas choisi une autre forme. Cette action est irréversible."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Її використовують такі правила: %@. Вони залишаться, але не спрацьовуватимуть, доки ви не виберете для них іншу фігуру. Це не можна скасувати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używają jej te reguły: %@. Zostaną zachowane, ale nie będą się uruchamiać, dopóki nie wybierzesz dla nich innego kształtu. Tej operacji nie można cofnąć."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas reglas la usan: %@. Se conservan, pero no se ejecutan hasta que se elija otra forma para ellas. Esta acción no se puede deshacer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Её используют эти правила: %@. Они останутся, но не будут выполняться, пока вы не выберете для них другую фигуру. Это нельзя отменить."
+          }
+        }
+      }
+    },
+    "%lld shapes in shapes.json cannot be read. They are kept as they are and not used." : {
+      "comment" : "Rule editor, under the shape picker: some shapes in the shapes file are damaged. The value is how many. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld shape in shapes.json cannot be read. It is kept as it is and not used."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld shapes in shapes.json cannot be read. They are kept as they are and not used."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Form in shapes.json kann nicht gelesen werden. Sie bleibt unverändert erhalten und wird nicht verwendet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Formen in shapes.json können nicht gelesen werden. Sie bleiben unverändert erhalten und werden nicht verwendet."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld forme de shapes.json est illisible. Elle est conservée telle quelle et n’est pas utilisée."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld formes de shapes.json sont illisibles. Elles sont conservées telles quelles et ne sont pas utilisées."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld formes de shapes.json sont illisibles. Elles sont conservées telles quelles et ne sont pas utilisées."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фігуру в shapes.json не вдається прочитати. Її збережено без змін, вона не використовується."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фігури в shapes.json не вдається прочитати. Їх збережено без змін, вони не використовуються."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фігур у shapes.json не вдається прочитати. Їх збережено без змін, вони не використовуються."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фігури в shapes.json не вдається прочитати. Їх збережено без змін, вони не використовуються."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie można odczytać %lld kształtu z shapes.json. Zostaje bez zmian i nie jest używany."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie można odczytać %lld kształtów z shapes.json. Zostają bez zmian i nie są używane."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie można odczytać %lld kształtów z shapes.json. Zostają bez zmian i nie są używane."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie można odczytać %lld kształtów z shapes.json. Zostają bez zmian i nie są używane."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se puede leer %lld forma de shapes.json. Se conserva tal cual y no se usa."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se pueden leer %lld formas de shapes.json. Se conservan tal cual y no se usan."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se pueden leer %lld formas de shapes.json. Se conservan tal cual y no se usan."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фигуру в shapes.json не удаётся прочитать. Она сохранена без изменений и не используется."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фигуры в shapes.json не удаётся прочитать. Они сохранены без изменений и не используются."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фигур в shapes.json не удаётся прочитать. Они сохранены без изменений и не используются."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фигуры в shapes.json не удаётся прочитать. Они сохранены без изменений и не используются."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more shapes are kept but not used. Delete some of the others to use them." : {
+      "comment" : "Rule editor, under the shape picker: more shapes of one's own are saved than Dexterity uses (24 at most). The value is how many are left out. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more shape is kept but not used. Delete another one to use it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more shapes are kept but not used. Delete some of the others to use them."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weitere Form wird aufbewahrt, aber nicht verwendet. Eine andere löschen, um sie zu verwenden."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weitere Formen werden aufbewahrt, aber nicht verwendet. Andere löschen, um sie zu verwenden."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld autre forme est conservée mais non utilisée. Supprimez-en une autre pour l’utiliser."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld autres formes sont conservées mais non utilisées. Supprimez-en d’autres pour les utiliser."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld autres formes sont conservées mais non utilisées. Supprimez-en d’autres pour les utiliser."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ще %lld фігуру збережено, але не використовується. Видаліть іншу, щоб її використати."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ще %lld фігури збережено, але не використовуються. Видаліть інші, щоб їх використати."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ще %lld фігур збережено, але не використовуються. Видаліть інші, щоб їх використати."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ще %lld фігури збережено, але не використовуються. Видаліть інші, щоб їх використати."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kolejny kształt jest zachowany, ale nieużywany. Usuń inny, aby go użyć."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kolejne kształty są zachowane, ale nieużywane. Usuń inne, aby ich użyć."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kolejnych kształtów jest zachowanych, ale nieużywanych. Usuń inne, aby ich użyć."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kolejnych kształtów jest zachowanych, ale nieużywanych. Usuń inne, aby ich użyć."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld forma más se conserva pero no se usa. Eliminar otra para usarla."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld formas más se conservan pero no se usan. Eliminar otras para usarlas."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld formas más se conservan pero no se usan. Eliminar otras para usarlas."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld фигура сохранена, но не используется. Удалите другую, чтобы использовать её."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld фигуры сохранены, но не используются. Удалите другие, чтобы использовать их."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld фигур сохранено, но не используются. Удалите другие, чтобы использовать их."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld фигуры сохранены, но не используются. Удалите другие, чтобы использовать их."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -153,6 +153,21 @@ final class OwnShapeEngineTests: XCTestCase {
         XCTAssertEqual(Set(list()?.library.own.map(\.name) ?? []), ["Outside", "Next"])
     }
 
+    /// The watcher picks up a shapes.json somebody else wrote (a text editor, an agent), the file being new to the folder.
+    func testAnOutsideEditOfTheFileIsPickedUpByTheWatcher() throws {
+        XCTAssertEqual(list()?.library, .readyMade)
+        let before = engine.status.shapesRevision
+        h.clock.advance(5)
+        try Data(try JSONEncoder().encode(ShapeFile(shapes: [shape("Written outside")]))).write(to: shapesURL, options: .atomic)
+        let deadline = Date().addingTimeInterval(5)
+        while engine.status.shapesRevision == before, Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        }
+        XCTAssertNotEqual(engine.status.shapesRevision, before, "the watcher reloaded")
+        XCTAssertEqual(list()?.library.own.map(\.name), ["Written outside"])
+        XCTAssertEqual(h.trackpad.shapeHistory.last?.own.map(\.name), ["Written outside"])
+    }
+
     func testAShapeThatCannotBeReadIsKeptWhenAnotherIsSaved() throws {
         let broken = #"{"id":"nope","name":"Odd","samples":[],"future":{"a":1}}"#
         let good = String(decoding: try JSONEncoder().encode(shape("Good")), as: UTF8.self)

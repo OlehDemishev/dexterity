@@ -101,12 +101,15 @@ public enum TouchVerdict: Hashable, Sendable {
     }
 
     /// One sentence: what was recognized and what came of it. Spoken by VoiceOver too.
-    public var headline: String {
+    public var headline: String { headline(shapes: .readyMade) }
+
+    /// The same, naming a shape of one's own by its name (ADR-0046).
+    public func headline(shapes: ShapeLibrary) -> String {
         switch self {
         case .handled(let trigger, let outcome):
-            return Self.headline(trigger.title, outcome)
+            return Self.headline(trigger.title(shapes: shapes), outcome)
         case .unarmed(let trigger, let reason):
-            let gesture = trigger.title
+            let gesture = trigger.title(shapes: shapes)
             switch reason ?? .noRule {
             case .noRule:
                 return Self.headline(gesture, .noRule)
@@ -118,11 +121,11 @@ public enum TouchVerdict: Hashable, Sendable {
                 return Loc.format("%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.", gesture, rule, comment: "Touch Visualizer: the gesture was recognized by the visualizer's check, but Dexterity itself did not take it (busy with another gesture, or the rules changed meanwhile). %2$@ is the rule's name.")
             }
         case .clickDragged(let trigger):
-            return Loc.format("%@: the fingers moved while the trackpad was pressed, so it was a drag and no rule ran.", trigger.title, comment: "Touch Visualizer: a click (e.g. “3-finger click”) has a rule, but the pointer moved while the trackpad was held down (selecting text, moving a window): a drag, not a click.")
+            return Loc.format("%@: the fingers moved while the trackpad was pressed, so it was a drag and no rule ran.", trigger.title(shapes: shapes), comment: "Touch Visualizer: a click (e.g. “3-finger click”) has a rule, but the pointer moved while the trackpad was held down (selecting text, moving a window): a drag, not a click.")
         case .clickFingersUnknown:
             return Loc.string("The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.", comment: "Touch Visualizer: a click whose fingers are not known (the trackpad's frames stopped for a moment, or two trackpads were pressed at once).")
         case .noSecondTap(let trigger):
-            return Loc.format("%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.", trigger.title, comment: "Touch Visualizer: a tap (e.g. “2-finger tap on the upper part”) waited for a second one because a double-tap rule uses it; no second tap came in time, and no rule uses the single tap, so nothing ran.")
+            return Loc.format("%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.", trigger.title(shapes: shapes), comment: "Touch Visualizer: a tap (e.g. “2-finger tap on the upper part”) waited for a second one because a double-tap rule uses it; no second tap came in time, and no rule uses the single tap, so nothing ran.")
         case .nothing(let fingers, let misses):
             if fingers == 1 {
                 // Shown only for a finger near or in an edge strip, or one that was no tap for a reason other
