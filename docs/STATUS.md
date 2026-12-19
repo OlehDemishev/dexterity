@@ -5,22 +5,30 @@
 **Updated:** 2026-12-19
 
 **Now:**
-- #94, #96: drawn shapes and shapes of one's own (ADR-0046, accepted): merged, not tried by hand
-- #62: sensitivity steps, palm rejection, haptic feedback (ADR-0047, accepted): merged, not tried by hand
+- #93: first round of the hand test done, the owner found no fault; own shapes, palm rejection and haptic feedback still untried
 - #90: step 4, macOS's app switcher (Command-Tab): the measurement is ready, not run yet
 
 **Next:**
-- #90 after its measurement, then the hand test of the whole section (#93)
+- #90 after its measurement, then the rest of the hand test (#93)
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
 - #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
-- #93: one hand test of the whole trackpad section when it is finished (Oleh's order of 2026-12-19; no tries per step)
+- #93: try palm rejection, haptic feedback and New Shape… (all three were off or unused in the first round)
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-19 — First round of the trackpad hand test (#93, branch `docs/hand-test-result`)
+
+Done: the owner went through 18 points with a separate set of 34 rules that mostly only show the gesture's name, then said "everything
+seems to work", without answers per point. Points asked and covered by that are ticked in #93; points that asked more were split.
+His own rules were switched back afterwards; `default.json` and `config.json` are byte for byte as before.
+Checked: no crash report and nothing unusual in the app's log during the test.
+Left: palm rejection and haptic feedback were never switched on (config.json did not change) and no own shape was saved (no shapes.json),
+so these three are still untried; so are sensitivity steps, pause and sleep in the middle of a gesture, and the German windows.
 
 ## 2026-12-19 — Sensitivity, palm rejection, haptic feedback (#62, branch `feat/fine-settings`)
 
