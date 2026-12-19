@@ -15812,6 +15812,47 @@
           }
         }
       }
+    },
+    "With two fingers the steps change only a little, because a two-finger scroll would be taken for it; with three to five fingers they go further." : {
+      "comment" : "Settings → Gestures → Sensitivity: under the rows for pinches and for rotations. Two-finger scrolling looks like a small pinch or rotation, so the recordings allow easier two-finger gestures only a little.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit zwei Fingern ändern die Stufen nur wenig, weil sonst ein Scrollen mit zwei Fingern dafür gehalten würde; mit drei bis fünf Fingern gehen sie weiter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec deux doigts, les niveaux ne changent que peu, car un défilement à deux doigts serait pris pour ce geste ; avec trois à cinq doigts, ils vont plus loin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З двома пальцями рівні змінюють лише трохи, бо прокручування двома пальцями сприймалося б за цей жест; із трьома–п’ятьма пальцями вони діють сильніше."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy dwóch palcach poziomy zmieniają tylko trochę, bo przewijanie dwoma palcami zostałoby wzięte za ten gest; przy trzech do pięciu palców działają mocniej."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con dos dedos los niveles cambian solo un poco, porque un desplazamiento con dos dedos se tomaría por este gesto; con tres a cinco dedos llegan más lejos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С двумя пальцами ступени меняют лишь немного, потому что прокрутка двумя пальцами принималась бы за этот жест; с тремя–пятью пальцами они действуют сильнее."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

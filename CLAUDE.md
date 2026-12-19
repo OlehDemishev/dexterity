@@ -307,10 +307,15 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
 - Fine settings (#62, ADR-0047): steps are applied once, by `GestureArbiter` through `GestureSettings.effective`
   (idempotent, middle step bit for bit as before); never read `sensitivity` anywhere else, and a new threshold goes in
   one kind's mapping. `SensitivityFixtureTests` keep every recording that fires nothing silent at every step; a factor
-  that breaks it gets smaller (recording named in `SensitivityFactors`), never an exemption. Palm rejection is only in
-  `TouchSessions` (raw frames reach the recorder and the click tracker); a finger that becomes a palm ends the touch
-  (`GestureArbiter.abandonTouch`). Haptics only through `Engine.playRuleHaptic` (after `runIfApproved`, never a click)
-  and `Slider.onStep`; tests use `FakeHaptics`, the default plays nothing.
+  that breaks it gets smaller (recording named in `SensitivityFactors`), never an exemption. A pinch, a spread, a rotation
+  and a turn give way at `giveWayDistance` (the swipe distance before any step), never at `swipeMinDistance`, which is the
+  swipes' stepped one; pinches and rotations have a second step for 3-5 fingers (`pinchChange(fingers:)`,
+  `rotate.minTurn(fingers:)`), because only two fingers also scroll. Neither extra number is ever written to config.json.
+  Palm rejection is only in `TouchSessions` (raw frames reach the recorder and the click tracker): a contact at palm size
+  on its first frame never reaches the arbiter; one that grows within 0.1 s, undecided, starts the touch over
+  (`GestureArbiter.restartTouch`); a later one ends it (`abandonTouch`, every recognizer `abandon()`s). Never feed the
+  arbiter a frame that makes a finger vanish without one of the two. Haptics only through `Engine.playRuleHaptic` (after
+  `runIfApproved`, never a click) and `Slider.onStep`; tests use `FakeHaptics`, the default plays nothing.
 - Shapes (ADR-0046) are decided only at the end of a drawing and never allocate per frame: the path buffer is reserved
   once and capped, the comparison runs once at the lift. Every number is in `ShapeSettings`. `ShapeTests` (closest
   pair, 32 armed shapes) and `ShapeFixtureTests` (every real touch fires what it did with every shape armed; with only

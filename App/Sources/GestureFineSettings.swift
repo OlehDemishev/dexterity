@@ -115,6 +115,11 @@ private struct SensitivityRow: View {
             explanation
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            if kind == .pinches || kind == .rotations {
+                Text("With two fingers the steps change only a little, because a two-finger scroll would be taken for it; with three to five fingers they go further.", comment: "Settings → Gestures → Sensitivity: under the rows for pinches and for rotations. Two-finger scrolling looks like a small pinch or rotation, so the recordings allow easier two-finger gestures only a little.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
