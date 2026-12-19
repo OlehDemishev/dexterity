@@ -1,6 +1,6 @@
 # 0046. Drawn shapes run a rule
 
-Status: Proposed, 2026-12-19 (#61)
+Status: Accepted, 2026-12-19 (#61; approved by Oleh)
 
 ## Context
 

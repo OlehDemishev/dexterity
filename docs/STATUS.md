@@ -5,9 +5,8 @@
 **Updated:** 2026-12-19
 
 **Now:**
-- #94: drawn shapes run a rule, step 1 of ADR-0046 (branch `feat/shapes`): built, reviewed, waits for the ADR's approval
-- #96: own shapes, step 2 of ADR-0046 (branch `feat/own-shapes`, on top of #94): built, reviewed, merged after it
-- #62: fine settings, ADR-0047 (branch `feat/fine-settings`, on top of #96): built, reviewed, waits for the ADR's approval
+- #94, #96: drawn shapes and shapes of one's own (ADR-0046, accepted): merged, not tried by hand
+- #62: fine settings, ADR-0047 (branch `feat/fine-settings`): built, reviewed, waits for the ADR's approval
 - #90: step 4, macOS's app switcher (Command-Tab): the measurement is ready, not run yet
 
 **Next:**
@@ -15,7 +14,7 @@
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- ADR-0046 (drawn shapes) and ADR-0047 (fine settings): approve; #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
+- ADR-0047 (fine settings): approve; #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
 - #93: one hand test of the whole trackpad section when it is finished (Oleh's order of 2026-12-19; no tries per step)
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
@@ -46,7 +45,7 @@ Left: not tried by hand, the sheet has not been seen in the running app (#93).
 
 ## 2026-12-19 — A drawn shape runs a rule (#94, branch `feat/shapes`)
 
-Done: step 1 of ADR-0046 (Proposed). Eight ready-made shapes (circle, triangle, square, check mark, caret, zigzag, L, S) run a rule, drawn with
+Done: step 1 of ADR-0046. Eight ready-made shapes (circle, triangle, square, check mark, caret, zigzag, L, S) run a rule, drawn with
 one finger while modifier keys are held, or with 3, 4 or 5 fingers; each rule chooses. A drawing is compared once, at its end, with every
 known shape, and only the best one can fire. With no shape rule nothing is read or decided otherwise. The editor shows the shape
 drawn; the Touch Visualizer shows the path and why it was or was not a shape.
