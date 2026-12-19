@@ -163,14 +163,31 @@ final class OwnShapeTests: XCTestCase {
         let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
         let id = try XCTUnwrap(object["id"] as? String)
         let json = #"{"shapes":[{"id":"\#(id)","name":"Big","samples":[\#(hugeSample)]}]}"#
+        // The shape's own reader stops at the limit: timed alone, since the file also keeps such a shape as it is.
+        let alone = Data(#"{"id":"\#(id)","name":"Big","samples":[\#(hugeSample)]}"#.utf8)
         let started = Date()
+        XCTAssertThrowsError(try JSONDecoder().decode(OwnShape.self, from: alone)) { XCTAssertEqual($0 as? OwnShapeProblem, .points) }
+        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
         let file = try JSONDecoder().decode(ShapeFile.self, from: Data(json.utf8))
         XCTAssertEqual(file.shapes, [])
         XCTAssertEqual(file.unreadable.first?.reason, OwnShapeProblem.points.rawValue)
-        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
+        XCTAssertNotNil(file.unreadable.first?.json, "kept as it was")
         let many = "[" + Array(repeating: "[[0,0],[1,1]]", count: 5000).joined(separator: ",") + "]"
         let manyFile = try JSONDecoder().decode(ShapeFile.self, from: Data(#"{"shapes":[{"id":"\#(id)","name":"X","samples":\#(many)}]}"#.utf8))
         XCTAssertEqual(manyFile.unreadable.first?.reason, OwnShapeProblem.samples.rawValue)
+    }
+
+    /// What cannot be read is kept exactly: every kind of JSON value comes back as the kind it was.
+    func testRawJSONKeepsEveryKindOfValue() throws {
+        let text = #"[null,true,false,0,1,-7,9007199254740993,9223372036854775807,18446744073709551615,0.5,-2.25,1e300,"","1","true",[],{},[[0.5,1]],{"a":{"b":[false]}}]"#
+        let value = try JSONDecoder().decode(RawJSON.self, from: Data(text.utf8))
+        let expected: [RawJSON] = [
+            .null, .bool(true), .bool(false), .int(0), .int(1), .int(-7), .int(9_007_199_254_740_993), .int(.max), .uint(.max),
+            .double(0.5), .double(-2.25), .double(1e300), .string(""), .string("1"), .string("true"), .array([]), .object([:]),
+            .array([.array([.double(0.5), .int(1)])]), .object(["a": .object(["b": .array([.bool(false)])])])
+        ]
+        XCTAssertEqual(value, .array(expected))
+        XCTAssertEqual(try JSONDecoder().decode(RawJSON.self, from: try JSONEncoder().encode(value)), value)
     }
 
     /// A readable shape whose template cannot be built is unreadable, not invisible: trimming a loop's overshoot may leave
