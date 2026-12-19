@@ -152,6 +152,8 @@ Kit/                        Swift package
                             the same Slider also runs "Switch windows" (#88, ADR-0044): steps counted on the input
                             thread (WindowSwitchSelection), the list built on its own queue, the panel state
                             published newest-only, a lift commits on main, every other end cancels.
+                            `style: apps` (#90) drives macOS's own switcher instead: `AppSwitcherKeys`
+                            (Input/AppSwitcherKeys.swift) holds a synthetic Command key, see Pitfalls.
                             WindowList: WindowListing protocol (fake in tests, NoWindowList by default),
                             WindowListBuilder (CGWindowList order + AX titles matched by frame, per-app timeout),
                             LiveWindowList (AXRaise + activate, off main)
@@ -187,6 +189,11 @@ thread) → `WindowSwitchPanelState` published (newest only) → `Engine.onWindo
 (non-activating panel, draws only). A lift decides under the lock, main commits if it is still the newest slide and
 nothing ended it, the AX raise runs on `raiseQueue`. Escape while the panel is open is swallowed in `Engine.fire`
 (the existing key tap; nothing stored or logged).
+Switch apps (#90, ADR-0044): `Slider.begin(target: .apps)` → `AppSwitcherKeys.begin` (its own serial queue: Command down,
+Tab) → each frame `keys.frame(position)` → steps posted as coalesced Tab / Shift-Tab; the end → `keys.finish(pick:)`:
+Command up for a pick, Escape then Command up for every other end. The keys' own watchdog (own queue, own timer) and the
+marker file in `state/` cover a stuck queue and a crash. A key typed while Command is held: `Engine.fire` asks
+`slider.swallowTypedKey()` first of all (cancels, swallows).
 Clicks (ADR-0040): MouseEventTap (input thread) → TrackpadModule: ClickTouchTracker reading → `clickDown`
 (`Engine.clickDown`, decided once: swallowed and run via `runIfApproved` at the down, or let through and
 fired via `Engine.fire` at the up unless it was a drag) → ClickPresses keeps the down/up pair.
@@ -264,6 +271,16 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   slide can stop (a module, a pause, a reload, sleep, quit) must call `slider.endAll()` and get a test in
   `SliderEngineTests` (edge) and `SlideEngineTests` (3-5 fingers). Tests use `FakePointer`/`FakeLevels`; the default `EngineDependencies` never
   holds the pointer or writes a level, and no test or probe may change the Mac's real volume or brightness.
+- **A stuck Command key (#90, ADR-0044) is one of the worst bugs this app can have**, as bad as a held pointer or a
+  swallowed click: after a crash it stays down until someone presses it. Press it only through `AppSwitcherKeys`
+  (behind `SwitcherKeyBackend`; the default `EngineDependencies` posts nothing, only `.live` is real, and no test or
+  probe may post a real key), only from `Slider`, only on its posting queue (never main or the input thread), always
+  through `KeySender` with the synthetic marker. Exactly one release per slide (Escape then Command up, or only up for
+  a pick), Command up last, and the watchdog posts it from its own queue even if the posting queue is stuck. **Every new
+  way a slide can stop needs a case in `SwitchAppsEngineTests`** (the list of ends there), and every new way the keys
+  can be posted needs the same. The marker is written before Command goes down and removed after it is up; unwritable
+  means nothing is pressed. A typed key while Command is held cancels and is swallowed before any rule, recording or
+  Pause check (`Slider.swallowTypedKey`); nothing about it is kept.
 - Switch windows (#88): a window's title is private. It lives in `WindowSwitchEntry` and the panel only: never
   `dexLog`, never a recording, a problem report or the Visualizer (a test scans the log lines). Titles come from AX,
   never from Screen Recording. AX calls to other apps never run on main or the input thread; a hung app costs one

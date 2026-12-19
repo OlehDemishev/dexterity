@@ -162,7 +162,15 @@ private struct ActionParameterInline: View {
             .fixedSize()
 
         case .windowPick:
-            // How it ends, in plain words (ADR-0044).
+            // What it switches between, then how it ends, in plain words (ADR-0044, #90).
+            Picker("What it switches", selection: Binding(
+                get: { action.windowStyle ?? .windows },
+                set: { action = action.withWindowStyle($0) }
+            )) {
+                ForEach(WindowSwitchStyle.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
             Picker("How it ends", selection: Binding(
                 get: { action.windowPick ?? .lift },
                 set: { action = action.withWindowPick($0) }
@@ -206,6 +214,14 @@ private struct ActionParameterBlock: View {
                 .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 5))
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))
                 .accessibilityLabel(action.kind == .runShell ? Text("Shell command") : Text(verbatim: "AppleScript"))
+        case .windowPick:
+            // Said honestly under the choice: apps, not windows, and what a forced stop can leave behind (#90).
+            if let note = action.windowStyle?.note {
+                Label(note, systemImage: "info.circle")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         case .keyCombo:
             let target = RuleEditorSession.RecordingTarget.keys(ruleID: ruleID, actionID: actionID)
             if editor.isRecording(target) {

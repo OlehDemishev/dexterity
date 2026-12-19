@@ -206,6 +206,8 @@ pointer (ADR-0036), so:
 - **Never begun** while the user holds a modifier, or with Secure Input on: nothing is pressed, the panel says why.
 - **The user's own keys.** While Command is held, a key the user types would be a shortcut (Command-Q). The keyboard
   tap lets go of Command before it passes such a key on; nothing about the key is stored or logged (ADR-0015).
+  *(Changed 2026-12-19 by #90, for the owner to accept: the key is cancelled and swallowed, not passed on. See
+  "Switching apps: as built".)*
 - **It ships only if measured safe** on a Mac: whether macOS's switcher answers synthetic keys, and what it does with
   Command after the process is killed. If it does not work, this style is left out and the owner is told why.
 
@@ -247,6 +249,48 @@ does per frame what it does today: arithmetic under the slider's lock.
   `slideNotStarted` reads "another gesture that follows the fingers was under way". Its armed-with-everything check
   arms a held form only for finger counts that have such a rule, as for rotations (ADR-0042): armed, it would take
   touches the real session gives to a swipe or a pinch.
+
+### Switching apps: as built (#90, 2026-12-19, for the owner to accept)
+
+**Measured** on a Mac mini (macOS 27.3) with synthetic keys at the HID tap: Command down + Tab opens the switcher and Command
+up switches; Shift-Tab goes back; Escape closes it with Command still down; after `kill -9` of the process that holds
+Command, Command stays down (the session's flags still say so) and the front app does not change; another process that
+posts Escape and then Command up clears it. So the style ships with the protections above, and these decisions:
+
+- **One owner**: `AppSwitcherKeys` (behind `SwitcherKeyBackend`: `SystemSwitcherKeys` live, a fake in tests, `NoSwitcherKeys`
+  in the default `EngineDependencies`). Only `Slider` uses it. Everything it posts goes through `KeySender` with the
+  synthetic marker, on its own serial queue, never the input thread or main: Command down, about 50 ms, Tab; one Tab
+  or Shift-Tab per step, coalesced to the net result, in order; the opening Tab selects the next app, so the fingers'
+  position 0 (the app you were in) is one Shift-Tab back from it. Positions below 0 clamp; there is no upper clamp
+  (macOS wraps).
+- **One release per slide**: a lift that selected another app (and, for `pick: rest`, rested) is Command up, after the
+  switcher was caught up with the fingers (at most 32 Tabs). Every other end (pause, reload, rule change, a module
+  stopped, sleep, display sleep, a user switch, quit, a device gone, a finger landed, the watchdog, a newer slide, a
+  typed key) and a lift on the app you were in or without the rest is Escape, about 50 ms, Command up. Command up is
+  always last, and nothing is posted for a hold after it.
+- **A watchdog of its own** in `AppSwitcherKeys`, on a queue that is neither main, nor the input thread, nor the posting
+  queue: no frame for 0.5 s, 60 s in all, or Secure Input coming on during the hold. It posts the release itself, from
+  its own queue, and asks the slider to end the slide. A forced release (the watchdog, Quit after 0.5 s) ignores what
+  the state says. A Command down that was stuck in the backend and goes out after a forced release is let go of again by
+  the poster that made it. Quit waits for the release, 0.5 s at most, and nothing begins after `close()`.
+- **The marker** `state/command-key-held.json` is written before Command goes down and removed after it is up; if it
+  cannot be written, nothing is pressed. At start, a marker with Command still reading as down posts Escape and Command
+  up; with Command up it is only removed (a stray Escape must not reach the user's app); a marker whose release could
+  not be posted stays.
+- **Never begun** (nothing is pressed; the panel says why in one plain sentence): the user holds Shift, Control, Option
+  or Command; Secure Input is on; Accessibility is missing; the keyboard module's key tap is not running (it is what
+  protects the user next); the marker cannot be written. Otherwise Dexterity draws no panel: macOS shows its own.
+- **The user's own keys — a change to the text above, for the owner to accept.** The tap does not let go of Command
+  and pass the key on. A key typed while Command is held already carries the Command flag, and the open switcher acts
+  on some keys itself (Q quits the app, H hides it), so passing it on could quit an app. The slide is cancelled and that
+  key is swallowed, before any rule is looked at, recorded or checked against Pause; its auto-repeats are swallowed by
+  the tap. Escape is one such key. Nothing about the key is stored or logged. Not covered: an auto-repeat of a key that
+  was already held down when the gesture began (it arrives with no first press for the tap to swallow).
+- **Not an approval**: like every continuous action, the rule needs none; its fingerprint carries the style, so
+  an edited file is a different rule for the approval store anyway.
+- **Unproven**: the Shift-Tab from the opening Tab onto the app you were in (macOS may wrap to the last app instead);
+  that a synthetic Command up posted as a flags change is accepted exactly like the measured one on other macOS versions;
+  a Mac with a keyboard that is held down by the user's own finger at the same time.
 
 ## Considered and not chosen
 

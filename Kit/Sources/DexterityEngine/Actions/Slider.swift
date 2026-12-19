@@ -37,6 +37,12 @@ final class Slider {
         var watchdogInterval: TimeInterval = 0.1
         /// A list of windows that is ready later than this after the lift is too late: nothing is picked.
         var listDeadline: TimeInterval = WindowSwitchSelection.lateAfterLift
+        /// Between Command down and the first Tab, and between Escape and Command up (`AppSwitcherKeys`, #90).
+        var keyDelay: TimeInterval = 0.05
+        /// Between the Tabs of one catch-up.
+        var keyStepSpacing: TimeInterval = 0.01
+        /// How long Quit waits for the Command key to be let go.
+        var keyQuitTimeout: TimeInterval = 0.5
     }
 
     /// What a slide follows (ADR-0044).
@@ -44,6 +50,16 @@ final class Slider {
         case level(SystemLevel)
         /// `axis`: along which the panel lies.
         case windows(pick: WindowSwitchPick, axis: SlideAxis)
+        /// The app switcher of macOS, driven by a held Command key (#90). `axis`: only for the message of a refusal.
+        case apps(pick: WindowSwitchPick, axis: SlideAxis)
+
+        /// A slide with a selection that a lift can pick.
+        var switches: Bool {
+            switch self {
+            case .level: return false
+            case .windows, .apps: return true
+            }
+        }
     }
 
     private struct Session {
@@ -90,6 +106,10 @@ final class Slider {
     private let windows: WindowListing
     private let isAccessibilityTrusted: () -> Bool
     private let now: () -> TimeInterval
+    /// The one owner of the Command key of the app switcher (#90). Nothing else of the app presses it.
+    let keys: AppSwitcherKeys
+    /// Whether the key tap runs: it is what ends a switch of apps when the user types. Asked on the input thread.
+    private let keyTapRunning: () -> Bool
 
     private let lock = NSLock()
     /// The slide under way. Lock.
@@ -138,13 +158,22 @@ final class Slider {
 
     init(pointer: PointerHolding, levels: SystemLevelAccess, windows: WindowListing = NoWindowList(),
          isAccessibilityTrusted: @escaping () -> Bool = { false }, timing: Timing = Timing(),
-         now: @escaping () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }) {
+         now: @escaping () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 },
+         keys: AppSwitcherKeys? = nil, keyTapRunning: @escaping () -> Bool = { true }) {
+        // The default presses nothing and writes its marker in a folder of its own that nobody else reads.
+        self.keys = keys ?? AppSwitcherKeys(
+            backend: NoSwitcherKeys(),
+            markerURL: FileManager.default.temporaryDirectory.appendingPathComponent("dexterity-\(UUID().uuidString)-command-key-held.json"),
+            isAccessibilityTrusted: isAccessibilityTrusted, timing: timing, now: now)
+        self.keyTapRunning = keyTapRunning
         self.pointer = pointer
         self.levels = levels
         self.windows = windows
         self.isAccessibilityTrusted = isAccessibilityTrusted
         self.timing = timing
         self.now = now
+        self.keys.onStopped = { [weak self] token in self?.keysStopped(token) }
+        self.keys.onRefused = { [weak self] token, reason in self?.keysRefused(token, reason) }
     }
 
     // MARK: - From the input thread
@@ -178,6 +207,17 @@ final class Slider {
         // Queued under the lock, so the pointer queue sees starts and releases in the order they happened.
         pointerQueue.async { self.startWatching(id, holdsPointer: holdsPointer) }
         switch target {
+        case .apps(let pick, let axis):
+            // No list: macOS has its own. Only the selection is kept, to know where the fingers are and what a lift
+            // means (unbounded above: the switcher wraps).
+            var selection = WindowSwitchSelection(pick: pick, began: time)
+            selection.listReady(count: Int.max)
+            switching = Switching(id: id, axis: axis, selection: selection)
+            if keyTapRunning() {
+                keys.begin(token: id)
+            } else {
+                setPanelLocked(.cannotSwitchApps(.keyTapOff, axis: axis))
+            }
         case .level(let level):
             levelsQueue.async { self.startFollowing(id, level) }
         case .windows(let pick, let axis):
@@ -198,12 +238,15 @@ final class Slider {
         defer { lock.unlock() }
         guard var current = session, current.device == device else { return false }
         let time = now()
-        if case .windows = current.target {
+        if current.target.switches {
             // Steps are counted here, under the lock, with no allocation; the panel hears of a change only.
             var moved = false
             if switching?.selection.move(to: progress, at: time) == true {
-                showSelectionLocked()
+                if case .windows = current.target { showSelectionLocked() }
                 moved = true
+            }
+            if case .apps = current.target, let selection = switching?.selection {
+                keys.frame(token: current.id, position: selection.selected)
             }
             current.progress = progress
             current.lastFrame = time
@@ -259,14 +302,48 @@ final class Slider {
         return true
     }
 
+    /// The user typed a key (the key tap, input thread): while Dexterity holds Command for the app switcher the key
+    /// already carries it, and the open switcher acts on some keys itself (Q quits, H hides), so the switch is cancelled
+    /// and the key is swallowed, before any rule is looked at. Auto-repeats are swallowed by the tap. True if the key
+    /// is to be swallowed. Nothing about the key is looked at, kept or logged: only whether Command is held.
+    func swallowTypedKey() -> Bool {
+        guard keys.isHolding else { return false }
+        lock.lock()
+        defer { lock.unlock() }
+        if let current = session, case .apps = current.target { finishLocked() }
+        return true
+    }
+
+    /// The keys' watchdog ended the hold of slide `token`: the slide ends with it.
+    private func keysStopped(_ token: UInt64) {
+        lock.lock()
+        defer { lock.unlock() }
+        if session?.id == token { finishLocked() }
+    }
+
+    /// Nothing was pressed for slide `token`: the panel says why.
+    private func keysRefused(_ token: UInt64, _ reason: AppSwitchRefusal) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard session?.id == token, let current = switching, current.id == token else { return }
+        setPanelLocked(.cannotSwitchApps(reason, axis: current.axis))
+    }
+
     /// Quit: ends the slide under way and refuses new ones, so none can begin on the input thread after
     /// the pointer was released for the last time.
     func close() {
         lock.lock()
-        defer { lock.unlock() }
         accepting = false
         if session != nil { finishLocked() }
         cancelWindowSwitchLocked()
+        lock.unlock()
+        keys.close()
+    }
+
+    /// Quit: waits, for `keyQuitTimeout` at most, for the Command key to be let go; a posting queue that is stuck is
+    /// bypassed and the release is posted from here. Main only, after `close`.
+    func waitForKeys() {
+        keys.settleForQuit(timeout: timing.keyQuitTimeout)
     }
 
     var isSliding: Bool {
@@ -290,7 +367,11 @@ final class Slider {
         let ended = session
         session = nil
         pointerQueue.async { self.releasePointer() }
-        guard let ended, case .windows = ended.target else { return }
+        guard let ended, ended.target.switches else { return }
+        if case .apps = ended.target {
+            finishAppsLocked(ended, reason)
+            return
+        }
         guard reason == .lifted, var current = switching, current.id == ended.id else {
             cancelWindowSwitchLocked()
             return
@@ -306,6 +387,19 @@ final class Slider {
             return
         }
         decideLocked(current, liftedAt: now())
+    }
+
+    /// A switch of apps is over: a lift that selected another app picks it (Command up), anything else cancels (Escape,
+    /// then Command up). The release is queued once, here, whatever the way out. Lock.
+    private func finishAppsLocked(_ ended: Session, _ reason: GestureEndReason) {
+        var pick = false
+        if reason == .lifted, let current = switching, current.id == ended.id,
+           case .pick = current.selection.outcome(liftedAt: now()) {
+            pick = true
+        }
+        switching = nil
+        keys.finish(token: ended.id, pick: pick)
+        setPanelLocked(.closed)
     }
 
     /// What the lift means once the list is there: pick a window (main raises it) or nothing. Lock.

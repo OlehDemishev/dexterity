@@ -45,6 +45,9 @@ struct EngineDependencies {
     /// The windows a window switch lists and raises (#88). The default has none and raises nothing, so a test never
     /// sees or moves this Mac's real windows; `live` uses the window server and Accessibility.
     var windows: WindowListing = NoWindowList()
+    /// The keys of the app switcher (#90): Command held for a whole gesture. The default presses nothing and sees nothing,
+    /// so a test never posts a real key; `live` posts them for real.
+    var switcherKeys: SwitcherKeyBackend = NoSwitcherKeys()
     /// The slider's timeouts and clock (seconds, monotonic). Tests shorten or drive them.
     var sliderTiming = Slider.Timing()
     var monotonicNow: () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
@@ -76,6 +79,7 @@ struct EngineDependencies {
         levels: LiveSystemLevels(),
         pointer: WarpPointerHold(),
         windows: LiveWindowList.make(),
+        switcherKeys: SystemSwitcherKeys(),
         ownUI: OwnUIMonitor(),
         haptics: TrackpadHaptics()
     )

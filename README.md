@@ -79,6 +79,13 @@ everywhere except some apps.
   The rule chooses how it ends: lifting picks at once, or only when the fingers rested for 0.3 s (otherwise
   it cancels). A finger landing, a pause or Escape cancels. It needs the Accessibility permission, not Screen
   Recording. The ready-made rule "Switch windows with a 5-finger slide left and right" is off until you add it.
+  In the rule you can choose "Apps, with the macOS app switcher" instead of Dexterity's list: the gesture then
+  drives macOS's own Command-Tab switcher (apps, not windows), one app per eighth of the range, and lifting
+  picks. For that Dexterity holds the Command key for as long as the gesture lasts and lets go of it at every
+  end; it needs the Keyboard module on and the Accessibility permission, and does not begin while you hold a
+  modifier or Secure Input is on (a small panel says why). A key you type meanwhile cancels the switch and is
+  swallowed. If Dexterity is killed by force in the middle of the gesture, Command can stay pressed until you press
+  it or start Dexterity again (the next start lets go of it).
 - Fine settings (Settings → Gestures): five steps per kind of gesture (taps, swipes, pinches, rotations, holds, slides that
   follow your fingers, drawn shapes) from Less to More, with "Normal" as it always was; the longest pause of a double
   tap; palm rejection (off at first): a contact much bigger than a fingertip is left out of gestures, and the Touch

@@ -33,6 +33,31 @@ public struct WindowSwitchEntry: Hashable, Sendable, CustomStringConvertible, Cu
     public var debugDescription: String { description }
 }
 
+/// Why switching apps did not begin (#90): nothing was pressed, and the panel says why in one plain sentence. Every one
+/// of them is a case where the Command key could not be held or could not be made sure to be let go.
+public enum AppSwitchRefusal: String, Equatable, Sendable, CaseIterable {
+    /// The user holds Shift, Control, Option or Command.
+    case modifierHeld
+    /// Secure Input is on: macOS hides the keys from Dexterity, so a typed key could not cancel the switch.
+    case secureInput
+    /// Dexterity may not press keys.
+    case accessibility
+    /// The keyboard module is off: its key tap is what cancels the switch when the user types.
+    case keyTapOff
+    /// The marker that lets Dexterity let go of Command after a crash could not be written.
+    case cannotProtect
+
+    public var message: String {
+        switch self {
+        case .modifierHeld: return Loc.string("Let go of Shift, Control, Option and Command to switch apps.", comment: "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because a modifier key is held. Use the macOS names of the keys.")
+        case .secureInput: return Loc.string("Switching apps is off while Secure Input is on, for example in a password field.", comment: "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because macOS has Secure Input on, which hides typed keys from other apps. Secure Input is the macOS term.")
+        case .accessibility: return Loc.string("Dexterity needs the Accessibility permission to switch apps.", comment: "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because Dexterity may not press keys. Accessibility is the name of the permission in System Settings → Privacy & Security.")
+        case .keyTapOff: return Loc.string("Switching apps needs the Keyboard module to be on.", comment: "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because the Keyboard module (Settings → Modules) is off.")
+        case .cannotProtect: return Loc.string("Dexterity cannot make sure the Command key is let go again, so it does not switch apps.", comment: "Shown in a small panel when a gesture that switches apps cannot begin because Dexterity could not write the small file that lets it release the Command key (⌘) after a crash. Use the macOS name of the Command key.")
+        }
+    }
+}
+
 /// What the panel shows (#88). The engine publishes the newest state to main; the app draws it. `closed` is the
 /// state of every end.
 public enum WindowSwitchPanelState: Equatable, Sendable {
@@ -41,6 +66,9 @@ public enum WindowSwitchPanelState: Equatable, Sendable {
     case open(windows: [WindowSwitchEntry], selected: Int, axis: SlideAxis)
     /// Dexterity may not use Accessibility: it says so and nothing is picked.
     case needsAccessibility(axis: SlideAxis)
+    /// Switching apps with the macOS switcher (#90) did not begin; nothing was pressed. Otherwise Dexterity draws no
+    /// panel for it: macOS shows its own.
+    case cannotSwitchApps(AppSwitchRefusal, axis: SlideAxis)
 
     public var isOpen: Bool { self != .closed }
 
@@ -54,6 +82,7 @@ public enum WindowSwitchPanelState: Equatable, Sendable {
         switch self {
         case .closed: return ""
         case .needsAccessibility: return Self.accessibilityMessage
+        case .cannotSwitchApps(let refusal, _): return refusal.message
         case .open(let windows, let selected, _):
             guard windows.indices.contains(selected) else {
                 return Loc.string("No windows to switch to", comment: "Shown in the window switcher's panel when there is no other window to switch to, and read by VoiceOver.")

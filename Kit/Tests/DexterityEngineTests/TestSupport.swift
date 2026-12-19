@@ -265,7 +265,9 @@ final class EngineHarness {
         sliderTiming: Slider.Timing = Slider.Timing(),
         monotonicNow: (() -> TimeInterval)? = nil,
         /// Haptic feedback (#62): never the real actuator.
-        haptics: HapticPlaying = NoHaptics()
+        haptics: HapticPlaying = NoHaptics(),
+        /// The app switcher's Command key (#90): never a real key.
+        switcherKeys: SwitcherKeyBackend = NoSwitcherKeys()
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -291,6 +293,7 @@ final class EngineHarness {
             levels: levels,
             pointer: pointer,
             windows: windowList,
+            switcherKeys: switcherKeys,
             sliderTiming: sliderTiming,
             monotonicNow: monotonicNow ?? { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 },
             haptics: haptics

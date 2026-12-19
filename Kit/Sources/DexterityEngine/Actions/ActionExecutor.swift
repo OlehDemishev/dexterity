@@ -186,6 +186,21 @@ enum KeySender {
         return event.flags.intersection([.maskSecondaryFn, .maskNumericPad])
     }
 
+    /// A modifier key goes down or up alone, marked as Dexterity's own (#90): Command held for the app switcher.
+    /// `flags` are the flags the event carries (with the modifier itself down, without it up). Only
+    /// `AppSwitcherKeys` calls this, and it is the one that makes sure the key comes up. False if the event could not
+    /// be made (nothing was posted).
+    static func post(modifier code: UInt16, down: Bool, flags: CGEventFlags) -> Bool {
+        let source = CGEventSource(stateID: .hidSystemState)
+        guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: down) else { return false }
+        // What a keyboard sends for a modifier: a change of the flags, not a key press.
+        event.type = .flagsChanged
+        event.flags = flags
+        event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
+        event.post(tap: .cghidEventTap)
+        return true
+    }
+
     /// One key down and up, marked as Dexterity's own so the key tap lets it through. False if an event
     /// could not be made.
     @discardableResult

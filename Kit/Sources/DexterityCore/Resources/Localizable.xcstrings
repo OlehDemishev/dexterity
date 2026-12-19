@@ -14819,6 +14819,47 @@
         }
       }
     },
+    "Apps, with the macOS app switcher" : {
+      "comment" : "Choice for what switching windows switches between: the apps, with the app switcher of macOS (the one Command-Tab opens). Use the macOS name of the app switcher.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps, mit dem App-Umschalter von macOS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps, avec le sélecteur d’apps de macOS"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програми, через перемикач програм macOS"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacje, z przełącznikiem aplikacji macOS"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps, con el selector de apps de macOS"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложения, через переключатель приложений macOS"
+          }
+        }
+      }
+    },
     "Beta" : {
       "comment" : "Update channel: test versions before release.",
       "localizations" : {
@@ -15638,6 +15679,47 @@
         }
       }
     },
+    "Dexterity cannot make sure the Command key is let go again, so it does not switch apps." : {
+      "comment" : "Shown in a small panel when a gesture that switches apps cannot begin because Dexterity could not write the small file that lets it release the Command key (⌘) after a crash. Use the macOS name of the Command key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity kann nicht sicherstellen, dass die Befehlstaste wieder losgelassen wird, und wechselt deshalb keine Apps."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ne peut pas garantir que la touche Commande sera relâchée, donc il ne change pas d’app."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity не може гарантувати, що клавішу Command буде відпущено, тому програми не перемикаються."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity nie może zapewnić, że klawisz Command zostanie puszczony, więc nie przełącza aplikacji."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity no puede asegurar que la tecla Comando se suelte de nuevo, así que no cambia de app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity не может гарантировать, что клавиша Command будет отпущена, поэтому приложения не переключаются."
+          }
+        }
+      }
+    },
     "Dexterity is paused: touches are shown and recognized, but no rule runs." : {
       "comment" : "Touch Visualizer: Pause is on in the menu.",
       "localizations" : {
@@ -15716,6 +15798,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dexterity потрібен дозвіл «Доступність», щоб натискати клавіші яскравості."
+          }
+        }
+      }
+    },
+    "Dexterity needs the Accessibility permission to switch apps." : {
+      "comment" : "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because Dexterity may not press keys. Accessibility is the name of the permission in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity braucht die Berechtigung „Bedienungshilfen“, um Apps zu wechseln."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity a besoin de l’autorisation « Accessibilité » pour changer d’app."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity потрібен дозвіл «Доступність», щоб перемикати програми."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity potrzebuje uprawnienia Dostępność, aby przełączać aplikacje."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity necesita el permiso de Accesibilidad para cambiar de app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity нужно разрешение «Универсальный доступ», чтобы переключать приложения."
           }
         }
       }
@@ -16893,6 +17016,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ліва половина"
+          }
+        }
+      }
+    },
+    "Let go of Shift, Control, Option and Command to switch apps." : {
+      "comment" : "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because a modifier key is held. Use the macOS names of the keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lassen Sie Umschalt-, Control-, Wahl- und Befehlstaste los, um Apps zu wechseln."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relâchez Maj, Contrôle, Option et Commande pour changer d’app."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відпустіть Shift, Control, Option і Command, щоб перемикати програми."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puść klawisze Shift, Control, Option i Command, aby przełączać aplikacje."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suelta Mayúsculas, Control, Opción y Comando para cambiar de app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отпустите Shift, Control, Option и Command, чтобы переключать приложения."
           }
         }
       }
@@ -21012,6 +21176,47 @@
         }
       }
     },
+    "Switch apps" : {
+      "comment" : "Action: the app switcher of macOS (the one Command-Tab opens) follows the fingers and the app chosen comes to the front. Also the action's title in rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps wechseln"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer d’app"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемкнути програму"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz aplikację"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключить приложение"
+          }
+        }
+      }
+    },
     "Switch windows" : {
       "comment" : "Action: a list of the open windows follows the fingers and the one chosen comes to the front. Use the macOS word for windows. Also the action's title in rules.",
       "localizations" : {
@@ -21090,6 +21295,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переключить окно скольжением 5 пальцев влево и вправо"
+          }
+        }
+      }
+    },
+    "Switches apps, not windows, with the app switcher of macOS. Dexterity holds the Command key for the whole gesture. If Dexterity is stopped by force in the middle of it, Command can stay pressed until you press it or start Dexterity again." : {
+      "comment" : "Explains the choice to switch apps with the macOS app switcher, under the choice in the rule editor. Dexterity presses the Command key (⌘) down for as long as the gesture lasts; if the app is killed in that moment, the key can stay pressed. Use the macOS name of the Command key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wechselt zwischen Apps, nicht zwischen Fenstern, mit dem App-Umschalter von macOS. Dexterity hält die Befehlstaste während der gesamten Geste gedrückt. Wird Dexterity mittendrin zwangsweise beendet, kann die Befehlstaste gedrückt bleiben, bis Sie sie betätigen oder Dexterity erneut starten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change d’app, pas de fenêtre, avec le sélecteur d’apps de macOS. Dexterity maintient la touche Commande enfoncée pendant tout le geste. Si Dexterity est arrêté de force en plein milieu, la touche Commande peut rester enfoncée jusqu’à ce que vous appuyiez dessus ou que vous relanciez Dexterity."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемикає програми, а не вікна, за допомогою перемикача програм macOS. Dexterity утримує клавішу Command протягом усього жесту. Якщо Dexterity примусово зупинити посеред жесту, Command може залишитися натиснутою, доки ви не натиснете її або не запустите Dexterity знову."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącza aplikacje, a nie okna, za pomocą przełącznika aplikacji macOS. Dexterity przytrzymuje klawisz Command przez cały gest. Jeśli Dexterity zostanie siłą zatrzymany w trakcie gestu, Command może pozostać wciśnięty, dopóki go nie naciśniesz lub nie uruchomisz ponownie Dexterity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia entre apps, no entre ventanas, con el selector de apps de macOS. Dexterity mantiene pulsada la tecla Comando durante todo el gesto. Si Dexterity se detiene a la fuerza a mitad del gesto, Comando puede quedarse pulsada hasta que la pulses o vuelvas a abrir Dexterity."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключает приложения, а не окна, с помощью переключателя приложений macOS. Dexterity удерживает клавишу Command на протяжении всего жеста. Если Dexterity принудительно остановить посреди жеста, Command может остаться нажатой, пока вы не нажмёте её или не запустите Dexterity снова."
+          }
+        }
+      }
+    },
+    "Switching apps is off while Secure Input is on, for example in a password field." : {
+      "comment" : "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because macOS has Secure Input on, which hides typed keys from other apps. Secure Input is the macOS term.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der App-Wechsel ist ausgeschaltet, solange „Sichere Eingabe“ aktiv ist, zum Beispiel in einem Passwortfeld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le changement d’app est désactivé tant que la saisie sécurisée est active, par exemple dans un champ de mot de passe."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемикання програм вимкнено, поки ввімкнено захищений ввід, наприклад у полі пароля."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełączanie aplikacji jest wyłączone, gdy włączone jest bezpieczne wprowadzanie, na przykład w polu hasła."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cambio de app está desactivado mientras la entrada segura está activada, por ejemplo en un campo de contraseña."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключение приложений отключено, пока включён защищённый ввод, например в поле пароля."
+          }
+        }
+      }
+    },
+    "Switching apps needs the Keyboard module to be on." : {
+      "comment" : "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because the Keyboard module (Settings → Modules) is off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für den App-Wechsel muss das Modul „Tastatur“ eingeschaltet sein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour changer d’app, le module « Clavier » doit être activé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для перемикання програм має бути ввімкнено модуль «Клавіатура»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełączanie aplikacji wymaga włączonego modułu Klawiatura."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para cambiar de app hay que activar el módulo Teclado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для переключения приложений должен быть включён модуль «Клавиатура»."
           }
         }
       }
@@ -25657,6 +25985,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вікна"
+          }
+        }
+      }
+    },
+    "Windows, in Dexterity's list" : {
+      "comment" : "Choice for what switching windows switches between: the open windows, shown in a list that Dexterity draws. Use the macOS word for windows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster, in der Liste von Dexterity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtres, dans la liste de Dexterity"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вікна, зі списком Dexterity"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okna, z listą Dexterity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventanas, en la lista de Dexterity"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окна, в списке Dexterity"
           }
         }
       }

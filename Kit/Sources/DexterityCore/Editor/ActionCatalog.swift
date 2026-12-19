@@ -336,6 +336,17 @@ extension Action {
         return nil
     }
 
+    /// What a window switch switches between; nil for any other action.
+    public var windowStyle: WindowSwitchStyle? {
+        if case .switchWindows(let style, _) = self { return style }
+        return nil
+    }
+
+    public func withWindowStyle(_ style: WindowSwitchStyle) -> Action {
+        if case .switchWindows(_, let pick) = self { return .switchWindows(style: style, pick: pick) }
+        return self
+    }
+
     public func withWindowPick(_ pick: WindowSwitchPick) -> Action {
         if case .switchWindows(let style, _) = self { return .switchWindows(style: style, pick: pick) }
         return self
