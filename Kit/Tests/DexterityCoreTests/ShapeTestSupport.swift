@@ -65,11 +65,14 @@ struct DrawnShape {
             while k < polyline.count - 2, cumulative[k + 1] < d { k += 1 }
             let len = cumulative[k + 1] - cumulative[k]
             let t = len > 0 ? (d - cumulative[k]) / len : 0
-            raw.append((polyline[k].x + t * (polyline[k + 1].x - polyline[k].x),
-                        polyline[k].y + t * (polyline[k + 1].y - polyline[k].y)))
+            let a = polyline[k], b = polyline[k + 1]
+            let x: Double = a.x + t * (b.x - a.x)
+            let y: Double = a.y + t * (b.y - a.y)
+            raw.append((x, y))
         }
         // Centre, scale, tilt.
-        let side = max(raw.map(\.0).max()! - raw.map(\.0).min()!, raw.map(\.1).max()! - raw.map(\.1).min()!)
+        let xs: [Double] = raw.map { $0.0 }, ys: [Double] = raw.map { $0.1 }
+        let side: Double = max(xs.max()! - xs.min()!, ys.max()! - ys.min()!)
         let angle = tilt * Double.pi / 180
         let phases = (0..<4).map { _ in (rng.between(0, 6.28), rng.between(0, 6.28)) }
         var out: [(x: Double, y: Double)] = []
@@ -77,11 +80,17 @@ struct DrawnShape {
             let u = Double(i) / Double(count - 1)
             var x = (point.0 - 0.5) * size / side, y = (point.1 - 0.5) * size / side
             // A slow wobble (two frequencies) and a quick jitter.
-            x += size * wobble * (sin(2 * Double.pi * 1.3 * u + phases[0].0) + 0.5 * sin(2 * Double.pi * 3.1 * u + phases[1].0))
-            y += size * wobble * (sin(2 * Double.pi * 1.7 * u + phases[0].1) + 0.5 * sin(2 * Double.pi * 2.9 * u + phases[1].1))
+            let turn: Double = 2 * Double.pi * u
+            let slowX: Double = sin(turn * 1.3 + phases[0].0), fastX: Double = sin(turn * 3.1 + phases[1].0)
+            let slowY: Double = sin(turn * 1.7 + phases[0].1), fastY: Double = sin(turn * 2.9 + phases[1].1)
+            x += size * wobble * (slowX + 0.5 * fastX)
+            y += size * wobble * (slowY + 0.5 * fastY)
             x += size * jitter * rng.between(-1, 1)
             y += size * jitter * rng.between(-1, 1)
-            out.append((x: x * cos(angle) - y * sin(angle), y: x * sin(angle) + y * cos(angle)))
+            let c: Double = cos(angle), s: Double = sin(angle)
+            let turnedX: Double = x * c - y * s
+            let turnedY: Double = x * s + y * c
+            out.append((x: turnedX, y: turnedY))
         }
         return out
     }
@@ -98,8 +107,12 @@ struct DrawnShape {
         }
         let width = device.width ?? 160, height = device.height ?? 115
         // Fingers spread over about 40 mm.
-        let offsets: [(Double, Double)] = (0..<fingers).map { i in
-            fingers == 1 ? (0, 0) : (Double(i - fingers / 2) * 14, Double(i % 2) * 6)
+        // In small typed steps: CI's compiler gives up on it as one expression.
+        var offsets: [(x: Double, y: Double)] = []
+        for i in 0..<fingers {
+            let across: Double = fingers == 1 ? 0 : Double(i - fingers / 2) * 14
+            let along: Double = fingers == 1 ? 0 : Double(i % 2) * 6
+            offsets.append((x: across, y: along))
         }
         let duration = points.last?.t ?? 0
         var frames: [TouchFrame] = []
@@ -108,8 +121,11 @@ struct DrawnShape {
         while t <= duration {
             while index < points.count - 1, points[index + 1].t <= t { index += 1 }
             let p = points[index]
-            let touches = offsets.enumerated().map { n, offset in
-                TouchPoint(id: n + 1, x: (80 + p.x + offset.0) / width, y: (57 + p.y + offset.1) / height)
+            var touches: [TouchPoint] = []
+            for (n, offset) in offsets.enumerated() {
+                let x: Double = 80 + p.x + offset.x
+                let y: Double = 57 + p.y + offset.y
+                touches.append(TouchPoint(id: n + 1, x: x / width, y: y / height))
             }
             frames.append(TouchFrame(timestamp: startTime + t, touches: touches, device: device.id, pressed: false, keys: keys))
             t += 1 / frameRate
