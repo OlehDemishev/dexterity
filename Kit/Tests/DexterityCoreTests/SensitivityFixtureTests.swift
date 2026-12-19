@@ -247,25 +247,32 @@ final class SensitivityFixtureTests: XCTestCase {
             }
             return true
         }
-        func settings(_ kind: SensitivityKind, _ step: Int, _ factor: Double) -> GestureSettings {
+        func neutral(_ kind: SensitivityKind) -> Double { kind == .shapes ? 0 : 1 }
+        func settings(_ kind: SensitivityKind, _ step: Int, _ factor: Double, many: Bool) -> GestureSettings {
             var s = GestureSettings()
             s.sensitivity[kind] = step
-            return s.applying { k, _ in k == kind ? factor : (k == .shapes ? 0 : 1) }.withNormalSensitivity
+            let own: (SensitivityKind, Int) -> Double = { k, _ in k == kind ? factor : neutral(k) }
+            let none: (SensitivityKind, Int) -> Double = { k, _ in neutral(k) }
+            return s.applying(many ? none : own, many: many ? own : none).withNormalSensitivity
         }
-        let kinds = (ProcessInfo.processInfo.environment["DEX_SCAN"] ?? "").split(separator: ",").compactMap { SensitivityKind(rawValue: String($0)) }
-        for kind in kinds {
-                        for step in [1, 2, -1, -2] {
-                let target = SensitivityFactors.value(kind, step)
-                let neutral = kind == .shapes ? 0.0 : 1.0
-                var near = neutral    // clean
-                var far = target      // maybe
-                if clean(settings(kind, step, far)) { near = far } else {
+        // "pinchesMany": the factor for three to five fingers, "pinches": for two (and for every other kind).
+        let names = (ProcessInfo.processInfo.environment["DEX_SCAN"] ?? "").split(separator: ",").map(String.init)
+        for name in names {
+            let many = name.hasSuffix("Many")
+            guard let kind = SensitivityKind(rawValue: many ? String(name.dropLast(4)) : name) else { continue }
+            for step in [1, 2, -1, -2] {
+                let target = SensitivityFactors.value(kind, step, manyFingers: many)
+                let aim = ProcessInfo.processInfo.environment["DEX_AIM"].flatMap(Double.init)
+                let goal = (step > 0 ? aim : nil) ?? target
+                var near = neutral(kind)    // clean
+                var far = goal      // maybe
+                if clean(settings(kind, step, far, many: many)) { near = far } else {
                     for _ in 0..<7 {
                         let mid = (near + far) / 2
-                        if clean(settings(kind, step, mid)) { near = mid } else { far = mid }
+                        if clean(settings(kind, step, mid, many: many)) { near = mid } else { far = mid }
                     }
                 }
-                print("SCAN \(kind.rawValue) \(step) target \(target) clean \(near)")
+                print("SCAN \(name) \(step) target \(goal) clean \(near)")
             }
         }
     }

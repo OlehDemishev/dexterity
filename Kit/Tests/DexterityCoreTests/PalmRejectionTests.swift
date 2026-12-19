@@ -241,7 +241,7 @@ final class PalmRejectionTests: XCTestCase {
         for frame in swipeBesideAPalm() {
             let result = filter.filter(frame, decided: false)
             XCTAssertEqual(result.frame, frame)
-            XCTAssertFalse(result.turned)
+            XCTAssertEqual(result.action, .none)
         }
         XCTAssertNil(filter.readout)
     }
@@ -251,7 +251,7 @@ final class PalmRejectionTests: XCTestCase {
         for frame in frames((0..<3).map { finger($0 + 1, x: 0.3 + 0.06 * Double($0), dy: 0.9, size: 2.6, up: 0.3) }) {
             let result = filter.filter(frame, decided: false)
             XCTAssertEqual(result.frame, frame)
-            XCTAssertFalse(result.turned)
+            XCTAssertEqual(result.action, .none)
         }
         XCTAssertNil(filter.readout)
     }
@@ -285,6 +285,283 @@ final class PalmRejectionTests: XCTestCase {
         changed.haptics = .rules
         let round = try decode(String(decoding: try JSONEncoder().encode(changed), as: UTF8.self))
         XCTAssertEqual(round, changed)
+    }
+
+    // MARK: - A palm that lands small and grows (ADR-0047)
+
+    /// A contact that is `small` until `until` and `big` after.
+    private func growing(_ id: Int, x: Double = 0.8, y: Double = 0.2, until: Double, down: Double = 0, up: Double,
+                         small: Double = 1.0, big: Double = 5.0) -> Contact {
+        var contact = finger(id, x: x, y: y, down: down, up: up)
+        contact.size = { t in t < until ? small : big }
+        return contact
+    }
+
+    private func spoken(_ list: [GestureEvent]) -> [GestureEvent] {
+        list.filter { if case .changed = $0 { return false }; return true }
+    }
+
+    func testALoneGrowingPalmFiresNothingWhateverIsArmed() {
+        let armed: Set<Trigger> = [.trackpadTap(fingers: 1), .trackpadDoubleTap(fingers: 1), .trackpadTipTap(resting: 1, side: .left),
+                                   .trackpadTipTap(resting: 1, side: .right), .trackpadHold(fingers: 2)]
+        for growsAt in [0.04, 0.3] {
+            let session = sessions(armed, .normal)
+            let list = events(session, frames([growing(9, until: growsAt, up: 0.8)]))
+            XCTAssertEqual(list, [], "grown at \(growsAt)")
+            XCTAssertEqual(session.expireWaitingTaps().count, 0)
+            XCTAssertEqual(session.palmReadout(device: 1)?.ids ?? [], [], "lifted: nothing is remembered")
+        }
+        let off = 0
+        _ = off
+        let finger1 = events(sessions(armed, .normal), frames([finger(9, x: 0.8, y: 0.2, up: 0.08)]))
+        XCTAssertFalse(finger1.isEmpty, "a finger that stays small is a tap that waits: the test is not empty")
+    }
+
+    func testAGrowingPalmBesideTappingFingersGivesTheirTapAndNoOther() {
+        for count in 1...3 {
+            let tap = Trigger.trackpadTap(fingers: count)
+            var contacts = (0..<count).map { finger($0 + 1, x: 0.3 + 0.06 * Double($0), up: 0.12) }
+            contacts.append(growing(9, until: 0.04, up: 0.3))
+            let session = sessions([tap, .trackpadTap(fingers: count + 1)], .normal)
+            let list = frames(contacts)
+            let all = events(session, list)
+            XCTAssertEqual(fired(all), [tap], "\(count) fingers: their tap, not the tap of \(count + 1)")
+            // Nothing came with the frame on which the palm grew.
+            let growth = list.firstIndex { $0.touches.contains { $0.id == 9 && ($0.size ?? 0) >= 4 } }!
+            XCTAssertEqual(events(sessions([tap], .normal), Array(list[...growth])), [], "nothing on the frame of the growth")
+        }
+    }
+
+    func testAGrowingPalmBesideSwipingFingersStartsTheSwipeOver() {
+        for count in 2...3 {
+            let swipe = Trigger.trackpadSwipe(fingers: count, direction: .up)
+            var contacts = (0..<count).map { finger($0 + 1, x: 0.3 + 0.06 * Double($0), dy: 0.9, up: 0.3) }
+            contacts.append(growing(9, until: 0.04, up: 0.3))
+            let all = events(sessions([swipe, .trackpadSwipe(fingers: count + 1, direction: .up)], .normal), frames(contacts))
+            XCTAssertEqual(fired(all), [swipe], "\(count) fingers")
+        }
+    }
+
+    func testAGrowingPalmBesideRestingFingersLeavesTheirHold() {
+        for count in 1...3 {
+            let hold = Trigger.trackpadHold(fingers: count)
+            var contacts = (0..<count).map { finger($0 + 1, x: 0.3 + 0.06 * Double($0), up: 1.3) }
+            contacts.append(growing(9, until: 0.04, up: 1.3))
+            let all = events(sessions([hold, .trackpadHold(fingers: count + 1)], .normal), frames(contacts, step: 0.05))
+            XCTAssertEqual(fired(all), count == 1 ? [] : [hold], "\(count) fingers rest; one finger is no hold")
+        }
+    }
+
+    func testAGrowingPalmDoesNotTouchTheWaitingTapOfAnEarlierTouch() {
+        let tap = Trigger.trackpadTap(fingers: 2), double = Trigger.trackpadDoubleTap(fingers: 2)
+        let first = (0..<2).map { finger($0 + 1, x: 0.3 + 0.06 * Double($0), up: 0.08) }
+        // The second touch: a palm lands first, small, and grows; then two fingers land and lift: it is the second tap.
+        let session = sessions([tap, double], .normal)
+        var second = (0..<2).map { finger($0 + 1, x: 0.3 + 0.06 * Double($0), down: 0.24, up: 0.3) }
+        second.append(growing(9, until: 0.22, down: 0.18, up: 0.5))
+        let all = events(session, frames(first)) + events(session, frames(second))
+        XCTAssertEqual(fired(all), [double], "the double tap, not the single tap first")
+        XCTAssertFalse(all.contains { if case .resolved = $0 { return true }; return false })
+        // A second touch that is only a growing palm: the wait of the first runs out as it always does.
+        let other = sessions([tap, double], .normal)
+        let afterFirst = events(other, frames(first))
+        XCTAssertTrue(afterFirst.contains { if case .waiting = $0 { return true }; return false })
+        XCTAssertEqual(events(other, frames([growing(9, until: 0.22, down: 0.18, up: 0.5)])), [], "the palm alone fires nothing and resolves nothing")
+        XCTAssertEqual(other.expireWaitingTaps().map(\.1), [.resolved(tap)], "the timer still fires the single tap")
+    }
+
+    // MARK: - A palm at palm size on its first frame
+
+    func testAContactThatIsAPalmFromItsFirstFrameNeverReachesASlideThatGoesOn() {
+        let slide = Trigger.trackpadSlide(fingers: 3, axis: .vertical)
+        var contacts = (0..<3).map { finger($0 + 1, x: 0.3 + 0.06 * Double($0), dy: 0.5, up: 0.4) }
+        contacts.append(finger(9, x: 0.8, y: 0.2, size: 5, down: 0.15, up: 0.6))
+        let all = events(sessions([slide], .normal), frames(contacts))
+        let kinds = all.map { event -> String in
+            switch event {
+            case .began: return "began"
+            case .changed: return "changed"
+            case .ended(_, let reason): return reason == .lifted ? "lifted" : "interrupted"
+            default: return "other"
+            }
+        }
+        XCTAssertEqual(kinds.first, "began")
+        XCTAssertEqual(kinds.filter { $0 == "began" }.count, 1)
+        XCTAssertEqual(kinds.filter { $0 == "lifted" }.count, 1, "ended by the lift of the fingers")
+        XCTAssertFalse(kinds.contains("interrupted"), "the palm that landed was never a finger")
+        XCTAssertEqual(kinds.last, "lifted")
+        XCTAssertGreaterThan(kinds.filter { $0 == "changed" }.count, 5, "it went on after the palm landed")
+        // At the filter: never an action, decided or not.
+        let filter = PalmFilter(mode: .normal)
+        _ = filter.filter(TouchFrame(timestamp: 0, touches: [TouchPoint(id: 1, x: 0.5, y: 0.5, size: 1, phase: .touching)]), decided: false)
+        let landed = TouchFrame(timestamp: 0.2, touches: [TouchPoint(id: 1, x: 0.5, y: 0.5, size: 1, phase: .touching),
+                                                          TouchPoint(id: 9, x: 0.8, y: 0.2, size: 5, phase: .touching)])
+        let result = filter.filter(landed, decided: true)
+        XCTAssertEqual(result.action, .none)
+        XCTAssertEqual(result.frame.touches.map(\.id), [1])
+    }
+
+    // MARK: - A finger that became a palm later
+
+    func testAfterAFingerBecameAPalmTheOthersLiftThenNewFingersWorkBesideIt() {
+        let swipe3 = Trigger.trackpadSwipe(fingers: 3, direction: .up), swipe2 = Trigger.trackpadSwipe(fingers: 2, direction: .up)
+        var first = (0..<3).map { finger($0 + 1, x: 0.3 + 0.06 * Double($0), dy: 0.5, up: 0.6) }
+        first[2] = growing(3, x: 0.42, y: 0.5, until: 0.2, up: 1.6)
+        first[2].y = { t in 0.5 + 0.5 * t }
+        // New fingers land beside the palm after the first two lifted.
+        let second = (0..<3).map { finger($0 + 4, x: 0.2 + 0.06 * Double($0), dy: 0.9, down: 0.8, up: 1.1) }
+        let session = sessions([swipe3, swipe2], .normal)
+        let list = frames(first + second)
+        let all = events(session, list)
+        XCTAssertEqual(fired(all), [swipe3], "nothing from the abandoned touch; the new fingers beside the palm swipe")
+        // Nothing before the new fingers landed.
+        let before = events(sessions([swipe3, swipe2], .normal), list.filter { $0.timestamp < 0.8 })
+        XCTAssertEqual(fired(before), [])
+    }
+
+    func testAPalmThatWasTheOnlyFingerLetsNewFingersBesideItWork() {
+        let swipe3 = Trigger.trackpadSwipe(fingers: 3, direction: .up)
+        let palm = growing(1, x: 0.8, y: 0.2, until: 0.3, up: 1.6)
+        let fingers = (0..<3).map { finger($0 + 4, x: 0.2 + 0.06 * Double($0), dy: 0.9, down: 0.7, up: 1.0) }
+        let session = sessions([swipe3, .trackpadTap(fingers: 1)], .normal)
+        let list = frames([palm] + fingers)
+        XCTAssertEqual(fired(events(session, list.filter { $0.timestamp < 0.7 })), [], "grew late, alone: no tap, nothing")
+        XCTAssertEqual(fired(events(sessions([swipe3, .trackpadTap(fingers: 1)], .normal), list)), [swipe3])
+    }
+
+    func testTheFlagOfAPalmThatEndedATouchIsClearedWhenTheOthersHaveLifted() {
+        let filter = PalmFilter(mode: .normal)
+        func frame(_ t: Double, _ touches: [(Int, Double)]) -> TouchFrame {
+            TouchFrame(timestamp: t, touches: touches.map { TouchPoint(id: $0.0, x: 0.1 * Double($0.0), y: 0.5, size: $0.1, phase: .touching) })
+        }
+        XCTAssertEqual(filter.filter(frame(0, [(1, 1), (2, 1)]), decided: false).action, .none)
+        XCTAssertEqual(filter.filter(frame(0.3, [(1, 1), (2, 5)]), decided: false).action, .abandon)
+        XCTAssertEqual(filter.readout, PalmReadout(ids: [2], leftOut: false, endedTheTouch: true))
+        _ = filter.filter(frame(0.32, [(1, 1), (2, 5)]), decided: false)
+        XCTAssertEqual(filter.readout?.endedTheTouch, true, "while the finger beside it is down")
+        // The finger lifts first; the palm rests alone.
+        let alone = filter.filter(frame(0.34, [(2, 5)]), decided: false)
+        XCTAssertTrue(alone.frame.touches.isEmpty)
+        XCTAssertEqual(filter.readout, PalmReadout(ids: [2], leftOut: false, endedTheTouch: true), "said once, on that frame")
+        _ = filter.filter(frame(0.36, [(2, 5)]), decided: false)
+        XCTAssertEqual(filter.readout, PalmReadout(ids: [2], leftOut: false, endedTheTouch: false), "the palm counts as not there")
+        // A new finger beside the resting palm is a finger.
+        let result = filter.filter(frame(0.4, [(2, 5), (3, 1)]), decided: false)
+        XCTAssertEqual(result.frame.touches.map(\.id), [3])
+        XCTAssertEqual(result.action, .none)
+    }
+
+    func testTheOnlyFingerThatBecameAPalmFiresNothingAndTheNextTouchIsFresh() {
+        // Filter only: the palm that was the only finger.
+        let filter = PalmFilter(mode: .normal)
+        let one = TouchFrame(timestamp: 0, touches: [TouchPoint(id: 1, x: 0.5, y: 0.5, size: 1, phase: .touching)])
+        XCTAssertEqual(filter.filter(one, decided: false).action, .none)
+        let grown = TouchFrame(timestamp: 0.4, touches: [TouchPoint(id: 1, x: 0.5, y: 0.5, size: 5, phase: .touching)])
+        let result = filter.filter(grown, decided: false)
+        XCTAssertEqual(result.action, .abandon)
+        XCTAssertTrue(result.frame.touches.isEmpty)
+    }
+
+    // MARK: - The arbiter forgets the touch
+
+    func testAnAbandonedTouchLeavesNoRecognizerThatReadsOrContinuesIt() {
+        let arbiter = GestureArbiter(settings: GestureSettings())
+        arbiter.configure(activeTriggers: [.trackpadHold(fingers: 2), .trackpadTap(fingers: 2), swipe3, .trackpadTipTap(resting: 2, side: .left)],
+                          settings: GestureSettings())
+        let resting = (0..<2).map { finger($0 + 1, x: 0.3 + 0.06 * Double($0), up: 1) }
+        var token: Int?
+        for frame in frames(resting).prefix(6) {
+            for case .holding(_, let issued, _) in arbiter.processEvents(frame) { token = issued }
+        }
+        let held = try! XCTUnwrap(token, "the rest asked for its timer")
+        XCTAssertEqual(arbiter.abandonTouch(), [])
+        XCTAssertTrue(arbiter.recognizers.allSatisfy { $0.state == .failed }, "every recognizer forgot the touch")
+        XCTAssertEqual(arbiter.holdTimeUp(token: held), [], "its timer finds nothing")
+        // The fingers go on resting and lift: nothing, and then a next touch is judged afresh.
+        for frame in frames(resting).dropFirst(6) { XCTAssertEqual(arbiter.processEvents(frame), []) }
+        let next = frames((0..<3).map { finger($0 + 1, x: 0.3 + 0.06 * Double($0), dy: 0.9, down: 3, up: 3.3) })
+        XCTAssertEqual(next.flatMap { arbiter.processEvents($0) }.compactMap(\.firedTrigger), [swipe3])
+    }
+
+    func testARestartLeavesNothingOfTheOldTouchAndNothingFires() {
+        let arbiter = GestureArbiter(settings: GestureSettings())
+        arbiter.configure(activeTriggers: [.trackpadTap(fingers: 1), .trackpadTap(fingers: 2)], settings: GestureSettings())
+        let two = TouchFrame(timestamp: 0, touches: [TouchPoint(id: 1, x: 0.3, y: 0.5, phase: .touching),
+                                                     TouchPoint(id: 2, x: 0.4, y: 0.5, phase: .touching)], pressed: false)
+        XCTAssertEqual(arbiter.processEvents(two), [])
+        XCTAssertTrue(arbiter.restartTouch().isEmpty)
+        XCTAssertTrue(arbiter.recognizers.allSatisfy { $0.state == .failed })
+        // Only the finger that is left, as if it had landed now; it lifts: one finger tapped.
+        let left = TouchFrame(timestamp: 0.02, touches: [TouchPoint(id: 1, x: 0.3, y: 0.5, phase: .touching)], pressed: false)
+        XCTAssertEqual(arbiter.processEvents(left), [])
+        XCTAssertEqual(arbiter.processEvents(TouchFrame(timestamp: 0.04, touches: left.touches, pressed: false)), [])
+        XCTAssertEqual(arbiter.processEvents(TouchFrame(timestamp: 0.06, touches: [])).compactMap(\.firedTrigger), [.trackpadTap(fingers: 1)])
+        // With no finger left nothing begins: the lift of nothing fires nothing.
+        XCTAssertEqual(arbiter.processEvents(two), [])
+        XCTAssertTrue(arbiter.restartTouch().isEmpty)
+        XCTAssertEqual(arbiter.processEvents(TouchFrame(timestamp: 0.2, touches: [])), [])
+    }
+
+    // MARK: - A lift that was missed, ids that come back, a reload
+
+    func testTimeGoingBackOrAGapForgetsEveryPalm() {
+        func contact(_ id: Int, _ size: Double, _ t: Double) -> TouchFrame {
+            TouchFrame(timestamp: t, touches: [TouchPoint(id: id, x: 0.5, y: 0.5, size: size, phase: .touching),
+                                               TouchPoint(id: 7, x: 0.2, y: 0.5, size: 1, phase: .touching)])
+        }
+        for (name, later) in [("a gap", 10.0), ("time going back", -5.0)] {
+            let filter = PalmFilter(mode: .normal)
+            _ = filter.filter(contact(3, 5, 1), decided: false)
+            XCTAssertEqual(filter.palms, [3])
+            // Id 3 comes back small, after the lift that was never seen.
+            let result = filter.filter(contact(3, 1, later), decided: false)
+            XCTAssertEqual(result.frame.touches.map(\.id), [3, 7], name)
+            XCTAssertEqual(filter.palms, [], name)
+        }
+        // Without a gap the palm stays one, however small it shrinks.
+        let filter = PalmFilter(mode: .normal)
+        _ = filter.filter(contact(3, 5, 1), decided: false)
+        XCTAssertEqual(filter.filter(contact(3, 1, 1.5), decided: false).frame.touches.map(\.id), [7])
+    }
+
+    func testAnIdThatWasLiftedAndComesBackIsANewContact() {
+        let filter = PalmFilter(mode: .normal)
+        func frame(_ t: Double, _ touches: [(Int, Double)]) -> TouchFrame {
+            TouchFrame(timestamp: t, touches: touches.map { TouchPoint(id: $0.0, x: 0.1 * Double($0.0), y: 0.5, size: $0.1, phase: .touching) })
+        }
+        _ = filter.filter(frame(0, [(1, 1), (3, 5)]), decided: false)
+        XCTAssertEqual(filter.palms, [3])
+        // Id 3 is not in the next frame (its lift came with a frame that still had id 1), then it is back as a finger.
+        _ = filter.filter(frame(0.02, [(1, 1)]), decided: false)
+        XCTAssertEqual(filter.palms, [])
+        let back = filter.filter(frame(0.04, [(1, 1), (3, 1)]), decided: false)
+        XCTAssertEqual(back.frame.touches.map(\.id), [1, 3])
+        // The same id as a finger that was seen long ago is judged by its own landing time, not the old one.
+        _ = filter.filter(frame(0.5, [(1, 1)]), decided: false)
+        let late = filter.filter(frame(0.52, [(1, 1), (3, 5)]), decided: true)
+        XCTAssertEqual(late.action, .none, "a palm from its first frame, also while decided")
+        XCTAssertEqual(late.frame.touches.map(\.id), [1])
+    }
+
+    func testTheSameModeAgainKeepsThePalmsButAnotherModeForgetsThem() {
+        let filter = PalmFilter(mode: .normal)
+        let frame = TouchFrame(timestamp: 0, touches: [TouchPoint(id: 1, x: 0.5, y: 0.5, size: 5, phase: .touching),
+                                                       TouchPoint(id: 2, x: 0.2, y: 0.5, size: 1, phase: .touching)])
+        _ = filter.filter(frame, decided: false)
+        filter.configure(.normal)
+        XCTAssertEqual(filter.palms, [1])
+        filter.configure(.strong)
+        XCTAssertEqual(filter.palms, [])
+        // Through the sessions: the rules change while a palm rests, the palm stays one.
+        var settings = GestureSettings()
+        settings.palmRejection = .normal
+        let session = TouchSessions(settings: settings)
+        session.configure(activeTriggers: [swipe3], settings: settings)
+        session.setDevices([PalmRejectionTests.device])
+        for f in swipeBesideAPalm().prefix(5) { _ = session.processEvents(f, shouldBegin: { _ in true }) }
+        XCTAssertEqual(session.palmReadout(device: 1)?.ids, [9])
+        session.configure(activeTriggers: [swipe3, swipe4], settings: settings)
+        XCTAssertEqual(session.palmReadout(device: 1)?.ids, [9], "a change of rules is no reason to forget a palm")
     }
 
     // MARK: - Real recordings

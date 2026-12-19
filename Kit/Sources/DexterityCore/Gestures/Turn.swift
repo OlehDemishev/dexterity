@@ -100,6 +100,13 @@ public final class TurnRecognizer: ContinuousGestureRecognizer {
         }
     }
 
+
+    /// The touch was abandoned (a palm, ADR-0047): nothing of it may be read or go on. Its data is replaced by `begin` at the
+    /// next touch.
+    public func abandon() {
+        state = .failed
+    }
+
     public func end(at timestamp: Double) {
         // Lifted before the start; after a start the turn is simply over.
         if state == .possible {

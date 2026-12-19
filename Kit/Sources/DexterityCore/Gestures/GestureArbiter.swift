@@ -332,15 +332,31 @@ public final class GestureArbiter {
     /// as `.interrupted`, never `.lifted`, so a window switch cancels and a level stays where it was; a tap that waited
     /// for a second one fires as the single tap it was (this touch can no longer be the second); nothing else of the
     /// touch fires, and the frames that follow are ignored until all fingers lift, as after a reconfiguration (rule 4).
-    /// Changing the finger count in the middle of a gesture would invent one.
+    /// Every recognizer forgets the touch (`abandon`), so nothing reads it or goes on. Changing the finger count in the
+    /// middle of a gesture would invent one.
     public func abandonTouch() -> [GestureEvent] {
         guard sessionActive, !waitingForLift else { return [] }
         let events = endContinuing() + resolveContested()
+        recognizers.forEach { $0.abandon() }
         sessionActive = false
         sessionDecided = false
         onlyFrame = nil
         waitingForLift = true
         return events
+    }
+
+    /// A finger the touch had was a palm from its first frames after all (ADR-0047): the touch starts over with the fingers
+    /// that are left, as if they had landed on the next frame. Nothing fires; a tap waiting from an earlier touch is not
+    /// touched (the new touch judges it again when it begins, as every first frame does); with no finger left nothing begins,
+    /// so nothing can come of it. Only before the touch was decided: after that a palm ends it (`abandonTouch`).
+    public func restartTouch() -> [GestureEvent] {
+        guard sessionActive, !waitingForLift else { return [] }
+        if sessionDecided || continuing != nil { return abandonTouch() }
+        recognizers.forEach { $0.abandon() }
+        sessionActive = false
+        onlyFrame = nil
+        waiting?.contested = false
+        return []
     }
 
     /// The fingers of the touch under way clicked the trackpad (#56): no tap recognizer may take it as a tap,

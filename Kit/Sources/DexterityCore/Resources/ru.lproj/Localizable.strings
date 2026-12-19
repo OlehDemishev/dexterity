@@ -72,8 +72,8 @@
 	<string>Нажатие одним пальцем может заменить обычное нажатие только в углу трекпада. Выберите угол, больше пальцев или оставьте обычное нажатие.</string>
 	<key>A contact that looks like a palm was left out; the fingers beside it count as if it were not there.</key>
 	<string>Контакт, похожий на ладонь, был отброшен; пальцы рядом учитываются так, будто его нет.</string>
-	<key>A finger became a palm, so the gesture was ended. Nothing fires until all fingers lift.</key>
-	<string>Палец стал ладонью, поэтому жест был прерван. Ничего не сработает, пока все пальцы не будут подняты.</string>
+	<key>A finger became a palm, so the gesture was ended. Nothing fires until the other fingers lift; the palm then counts as not there.</key>
+	<string>Палец стал ладонью, поэтому жест был прерван. Ничего не сработает, пока остальные пальцы не будут подняты; тогда ладонь считается отсутствующей.</string>
 	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
 	<string>Палец сместился больше чем на %.1f мм — слишком далеко для касания одним или двумя пальцами.</string>
 	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>

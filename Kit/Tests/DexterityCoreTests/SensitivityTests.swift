@@ -254,6 +254,94 @@ final class SensitivityTests: XCTestCase {
         XCTAssertEqual(odd.effective.tapMaxDuration, 0.9)
     }
 
+    // MARK: - Uncoupled from the swipes, per finger count, clamped
+
+    func testAStepOfSwipesLeavesWhereAPinchAndARotationGiveWay() {
+        let raw = GestureSettings()
+        XCTAssertEqual(raw.giveWayDistance, raw.swipeMinDistance)
+        XCTAssertNil(raw.effective.swipeGiveWayDistance, "the middle step is as it was, bit for bit")
+        for step in [-2, -1, 1, 2] {
+            let e = settings(.swipes, step).effective
+            XCTAssertEqual(e.giveWayDistance, raw.swipeMinDistance, "step \(step)")
+            XCTAssertNotEqual(e.swipeMinDistance, raw.swipeMinDistance)
+            XCTAssertEqual(e.effective, e, "applying twice changes nothing")
+        }
+        // A hand-edited swipe distance is the raw one too.
+        var odd = GestureSettings(swipeMinDistance: 0.3)
+        odd.sensitivity.swipes = -2
+        XCTAssertEqual(odd.effective.giveWayDistance, 0.3)
+        // The give-way value is no setting: it is never written.
+        let text = String(decoding: try! JSONEncoder().encode(settings(.swipes, 2).effective), as: UTF8.self)
+        XCTAssertFalse(text.lowercased().contains("giveway"), text)
+    }
+
+    func testEveryStepOfSwipesChangesTheDistanceByAtLeastFivePercent() {
+        let raw = GestureSettings().swipeMinDistance
+        for step in [-2, -1, 1, 2] {
+            XCTAssertGreaterThanOrEqual(abs(settings(.swipes, step).effective.swipeMinDistance / raw - 1), 0.05, "step \(step)")
+        }
+    }
+
+    /// Two fingers: the pinch's centre has moved the raw swipe distance, so it is no pinch, whatever the swipes' step.
+    func testAPinchGivesWayAtTheRawDistanceWhateverTheSwipesStep() {
+        let pinch = Trigger.trackpadPinch(fingers: 2, direction: .outward)
+        func run(_ s: GestureSettings, travel: Double) -> [Trigger] {
+            let arbiter = GestureArbiter(settings: s)
+            arbiter.configure(activeTriggers: [pinch, .trackpadSwipe(fingers: 2, direction: .up)], settings: s)
+            var fired: [Trigger] = []
+            var t = 0.0
+            func frame(_ y: Double, _ half: Double) -> TouchFrame {
+                t += 0.015
+                return TouchFrame(timestamp: t, touches: [TouchPoint(id: 1, x: 0.5 - half, y: y), TouchPoint(id: 2, x: 0.5 + half, y: y)])
+            }
+            // The centre goes up, then the fingers draw apart.
+            for i in 0...10 { fired += arbiter.process(frame(0.4 + travel * Double(i) / 10, 0.1)) }
+            for i in 1...10 { fired += arbiter.process(frame(0.4 + travel, 0.1 + 0.08 * Double(i))) }
+            fired += arbiter.process(TouchFrame(timestamp: t + 0.015, touches: []))
+            return fired
+        }
+        let normal = GestureSettings()
+        XCTAssertEqual(run(normal, travel: 0.13), [.trackpadSwipe(fingers: 2, direction: .up)], "past 0.12: a swipe, no pinch")
+        XCTAssertEqual(run(settings(.swipes, -2), travel: 0.13), [], "no swipe at 0.168 yet, and the pinch gave way at 0.12: nothing")
+        XCTAssertEqual(run(normal, travel: 0.05), [pinch])
+        XCTAssertEqual(run(settings(.swipes, -2), travel: 0.05), [pinch])
+    }
+
+    func testPinchesAndRotationsHaveAnotherStepForThreeToFiveFingers() {
+        let raw = GestureSettings()
+        let p = settings(.pinches, 2).effective
+        XCTAssertEqual(p.pinchChange(fingers: 2), raw.pinchMinRatioChange * SensitivityFactors.value(.pinches, 2), accuracy: 1e-12)
+        XCTAssertEqual(p.pinchChange(fingers: 4), raw.pinchMinRatioChange * SensitivityFactors.value(.pinches, 2, manyFingers: true),
+                       accuracy: 1e-12)
+        XCTAssertLessThan(p.pinchChange(fingers: 4), p.pinchChange(fingers: 2), "more fingers: more room")
+        let r = settings(.rotations, 2).effective
+        XCTAssertLessThan(r.rotate.minTurn(fingers: 3), r.rotate.minTurn(fingers: 2))
+        XCTAssertEqual(r.rotate.minTurn(fingers: 2), raw.rotate.minTurn * SensitivityFactors.value(.rotations, 2), accuracy: 1e-12)
+        // The middle step: the same number for every count, as it was.
+        XCTAssertEqual(raw.effective.pinchChange(fingers: 5), raw.pinchMinRatioChange)
+        XCTAssertEqual(raw.effective.rotate.minTurn(fingers: 5), raw.rotate.minTurn)
+        // Harder steps are the same for every count.
+        let hard = settings(.pinches, -2).effective
+        XCTAssertEqual(hard.pinchChange(fingers: 5), hard.pinchChange(fingers: 2), accuracy: 1e-12)
+        // Neither number is written to config.json.
+        let text = String(decoding: try! JSONEncoder().encode(p), as: UTF8.self)
+        XCTAssertFalse(text.contains("ManyFingers"), text)
+    }
+
+    func testAFactorOfEveryManyFingersRowIsOrderedAndClamped() {
+        for kind in [SensitivityKind.pinches, .rotations] {
+            let values = [-2, -1, 0, 1, 2].map { SensitivityFactors.value(kind, $0, manyFingers: true) }
+            XCTAssertEqual(values, values.sorted(by: >), "\(kind)")
+            XCTAssertEqual(Set(values).count, 5)
+        }
+        // A step beyond the range counts as the nearest one, in every kind.
+        for kind in SensitivityKind.allCases {
+            XCTAssertEqual(SensitivityFactors.value(kind, 7), SensitivityFactors.value(kind, 2))
+            XCTAssertEqual(SensitivityFactors.value(kind, -9), SensitivityFactors.value(kind, -2))
+        }
+        XCTAssertEqual(SensitivityFactors.value(.pinches, 5, manyFingers: true), SensitivityFactors.value(.pinches, 2, manyFingers: true))
+    }
+
     // MARK: - The gesture check
 
     func testTheGestureCheckListsTheStepsAndTheNumbersInForce() {

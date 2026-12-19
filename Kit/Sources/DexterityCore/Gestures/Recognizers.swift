@@ -27,6 +27,8 @@ public protocol GestureRecognizer: AnyObject {
     func update(with frame: TouchFrame)
     /// All fingers lifted. Discrete gestures that wait for the lift (tap) decide here.
     func end(at timestamp: Double)
+    /// The touch was abandoned (a palm became of a finger, ADR-0047): nothing of it is read or goes on; `begin` starts afresh.
+    func abandon()
     /// The gesture it watches for, for the touch visualizer (#54). nil: not shown there.
     var kind: GestureKind? { get }
     /// Why it failed in this session, said when it failed (#54); nil while it may still recognize, after it
@@ -35,6 +37,7 @@ public protocol GestureRecognizer: AnyObject {
 }
 
 public extension GestureRecognizer {
+    func abandon() {}
     var kind: GestureKind? { nil }
     var miss: GestureMiss? { nil }
 }
@@ -291,6 +294,13 @@ public final class TapRecognizer: GestureRecognizer {
         }
     }
 
+
+    /// The touch was abandoned (a palm, ADR-0047): nothing of it may be read or go on. Its data is replaced by `begin` at the
+    /// next touch.
+    public func abandon() {
+        state = .failed
+    }
+
     public func end(at timestamp: Double) {
         guard state == .possible else { return }
         if tracker.maxFingers == fingers,
@@ -347,7 +357,7 @@ enum SwipeMeasure {
         let d = tracker.displacement(invertY: settings.invertY)
         guard d.distance >= settings.swipeMinDistance else { return .waiting }
         // A pinch also moves the centroid a little; a real swipe keeps the fingers' spread.
-        if abs(tracker.spreadRatio - 1) >= settings.pinchMinRatioChange { return .spreadChanged }
+        if abs(tracker.spreadRatio - 1) >= settings.pinchChange(fingers: fingers) { return .spreadChanged }
         if diagonalArmed {
             let scale = device?.millimetreScale ?? (x: 1, y: 1)
             switch settings.swipes.sector(dx: d.dx * scale.x, dy: d.dy * scale.y) {
@@ -420,6 +430,13 @@ public final class SwipeRecognizer: GestureRecognizer {
         }
     }
 
+
+    /// The touch was abandoned (a palm, ADR-0047): nothing of it may be read or go on. Its data is replaced by `begin` at the
+    /// next touch.
+    public func abandon() {
+        state = .failed
+    }
+
     public func end(at timestamp: Double) {
         guard state == .possible else { return }
         fail(tracker.maxFingers < fingers
@@ -453,9 +470,9 @@ enum PinchMeasure {
     static func measure(_ tracker: SessionTracker, fingers: Int, settings: GestureSettings) -> Result {
         if tracker.maxFingers > fingers { return .tooManyFingers(touched: tracker.maxFingers) }
         guard tracker.maxFingers == fingers, fingers >= 2 else { return .waiting }
-        if tracker.displacement(invertY: false).distance >= settings.swipeMinDistance { return .moved }
+        if tracker.displacement(invertY: false).distance >= settings.giveWayDistance { return .moved }
         let ratio = tracker.spreadRatio
-        guard abs(ratio - 1) >= settings.pinchMinRatioChange else { return .waiting }
+        guard abs(ratio - 1) >= settings.pinchChange(fingers: fingers) else { return .waiting }
         return .changed(ratio: ratio)
     }
 }
@@ -504,11 +521,18 @@ public final class PinchRecognizer: GestureRecognizer {
         }
     }
 
+
+    /// The touch was abandoned (a palm, ADR-0047): nothing of it may be read or go on. Its data is replaced by `begin` at the
+    /// next touch.
+    public func abandon() {
+        state = .failed
+    }
+
     public func end(at timestamp: Double) {
         guard state == .possible else { return }
         fail(tracker.maxFingers < fingers
             ? .tooFewFingers(touched: tracker.maxFingers)
-            : .pinchTooSmall(change: abs(tracker.spreadRatio - 1), needed: settings.pinchMinRatioChange))
+            : .pinchTooSmall(change: abs(tracker.spreadRatio - 1), needed: settings.pinchChange(fingers: fingers)))
     }
 
     private func fail(_ reason: GestureMiss) {

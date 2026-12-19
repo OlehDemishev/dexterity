@@ -72,8 +72,8 @@
 	<string>Un clic con un dedo solo puede sustituir al clic normal en una esquina del trackpad. Elige una esquina, más dedos o mantén el clic normal.</string>
 	<key>A contact that looks like a palm was left out; the fingers beside it count as if it were not there.</key>
 	<string>Se dejó fuera un contacto que parece una palma; los dedos junto a él cuentan como si no estuviera.</string>
-	<key>A finger became a palm, so the gesture was ended. Nothing fires until all fingers lift.</key>
-	<string>Un dedo pasó a ser una palma, así que el gesto se terminó. No se activa nada hasta que se levanten todos los dedos.</string>
+	<key>A finger became a palm, so the gesture was ended. Nothing fires until the other fingers lift; the palm then counts as not there.</key>
+	<string>Un dedo pasó a ser una palma, así que el gesto se terminó. No se activa nada hasta que se levanten los demás dedos; entonces la palma cuenta como si no estuviera.</string>
 	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
 	<string>Un dedo se movió más de %.1f mm, demasiado para un toque con uno o dos dedos.</string>
 	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>

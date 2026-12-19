@@ -224,6 +224,14 @@ public final class HoldRecognizer: GestureRecognizer {
         fail(.holdClicked)
     }
 
+    /// The touch was abandoned (a palm, ADR-0047): nothing of it may be read or go on. Its data is replaced by `begin` at the
+    /// next touch.
+    public func abandon() {
+        state = .failed
+        token = nil
+        timerWanted = false
+    }
+
     /// The fingers lifted before the hold fired. A lift is never a hold, even when the fingers rested long
     /// enough: the timer fires while they are down (a lift after a gap in the frames could follow a stale one).
     public func end(at timestamp: Double) {
@@ -498,6 +506,12 @@ public final class TipTapRecognizer: GestureRecognizer {
     public func clicked() {
         guard state == .possible else { return }
         fail(.tapClicked)
+    }
+
+    /// The touch was abandoned (a palm, ADR-0047): nothing of it may be read or go on. Its data is replaced by `begin` at the
+    /// next touch.
+    public func abandon() {
+        state = .failed
     }
 
     /// All fingers lifted: with a tapping finger down, the resting ones lifted with it.

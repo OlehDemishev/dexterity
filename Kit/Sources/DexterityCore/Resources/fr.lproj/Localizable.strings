@@ -72,8 +72,8 @@
 	<string>Un clic avec un doigt ne peut remplacer le clic normal que dans un coin du trackpad. Choisissez un coin, plus de doigts, ou gardez le clic normal.</string>
 	<key>A contact that looks like a palm was left out; the fingers beside it count as if it were not there.</key>
 	<string>Un contact qui ressemble à une paume a été ignoré ; les doigts à côté comptent comme s’il n’existait pas.</string>
-	<key>A finger became a palm, so the gesture was ended. Nothing fires until all fingers lift.</key>
-	<string>Un doigt est devenu une paume : le geste a donc été interrompu. Rien ne se déclenche avant que tous les doigts soient levés.</string>
+	<key>A finger became a palm, so the gesture was ended. Nothing fires until the other fingers lift; the palm then counts as not there.</key>
+	<string>Un doigt est devenu une paume : le geste a donc été interrompu. Rien ne se déclenche avant que les autres doigts soient levés ; la paume est alors ignorée.</string>
 	<key>A finger moved more than %.1f mm, too far for a tap with one or two fingers.</key>
 	<string>Un doigt a bougé de plus de %.1f mm, trop pour un toucher avec un ou deux doigts.</string>
 	<key>A finger moved more than %@ of the trackpad, too far for a tap with one or two fingers.</key>

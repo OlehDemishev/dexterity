@@ -113,10 +113,10 @@ public enum SensitivityFactors {
     public static let table: [SensitivityKind: [Double]] = [
         // Easier: noise-touch-02 (a still touch) is a tap beyond 1.32.
         .taps: [0.6, 0.8, 1.2, 1.31],
-        // Easier: real 3- and 5-finger rotations (rotate5-ccw-02, rotate3-ccw-02, rotate5-cw-01/02) are swipes beyond 0.85.
-        // Harder: scroll-from-edge-03/05, a two-finger scroll, is a pinch out beyond 1.0125, because the pinch has
-        // that much more room before the centre has moved a swipe's distance (ADR-0047 couples them on purpose).
-        .swipes: [1.01, 1.005, 0.92, 0.85],
+        // Easier: rotate5-ccw-02 (a real 5-finger rotation) is a swipe below 0.778; the step before is half way. Harder:
+        // nothing found to 1.4: a pinch and a rotation give way at the raw distance (`GestureSettings.giveWayDistance`),
+        // so a harder swipe gives two-finger scrolls no room to become pinches.
+        .swipes: [1.4, 1.2, 0.89, 0.78],
         // Easier: rest2-point-04, scroll-from-edge-03/04/05 and noise-scroll-03 are pinches beyond 0.95.
         .pinches: [1.4, 1.2, 0.975, 0.95],
         // Easier: rotate2-small-01...05 (small twists that are not rotations) are rotations beyond 0.869.
@@ -127,10 +127,22 @@ public enum SensitivityFactors {
         .shapes: [0.08, 0.04, -0.04, -0.08]
     ]
 
-    /// The factor of `kind` at `step`; 1 (0 for shapes) at step 0.
-    public static func value(_ kind: SensitivityKind, _ step: Int) -> Double {
+    /// What the steps of pinches and rotations multiply for three to five fingers (ADR-0047). Two fingers also scroll, so the
+    /// recordings allow them only a little (`table`); with more fingers the easier steps go much further. The harder steps
+    /// are the same.
+    public static let manyFingers: [SensitivityKind: [Double]] = [
+        // Easier: clean as far as 0.6 (the largest asked for); nothing of 3-5 fingers limits it. Harder as for two.
+        .pinches: [1.4, 1.2, 0.8, 0.6],
+        // Harder: as for two fingers (real rotations of 5 fingers, rotate5-ccw-02, become pinches beyond 1.197).
+        .rotations: [1.19, 1.1, 0.8, 0.6]
+    ]
+
+    /// The factor of `kind` at `step`; 1 (0 for shapes) at step 0. A step beyond the range counts as the nearest one.
+    /// `manyFingers`: the factor for three to five fingers, where it differs from the one for two (pinches and rotations).
+    public static func value(_ kind: SensitivityKind, _ step: Int, manyFingers many: Bool = false) -> Double {
+        let step = max(GestureSensitivity.range.lowerBound, min(GestureSensitivity.range.upperBound, step))
         if step == 0 { return kind == .shapes ? 0 : 1 }
-        let row = table[kind] ?? []
+        let row = (many ? manyFingers[kind] : nil) ?? table[kind] ?? []
         let index = step < 0 ? step + 2 : step + 1
         guard row.indices.contains(index) else { return kind == .shapes ? 0 : 1 }
         return row[index]
@@ -146,11 +158,12 @@ extension GestureSettings {
     /// `sensitivity`, so applying it again changes nothing: a step can never be applied twice, whoever asks. The values
     /// are bounded to what the sliders allow (a value a hand-edited file holds beyond them stays as it is).
     public var effective: GestureSettings {
-        applying { SensitivityFactors.value($0, $1) }
+        applying({ SensitivityFactors.value($0, $1) }, many: { SensitivityFactors.value($0, $1, manyFingers: true) })
     }
 
-    /// `effective` with the factors of another table: the scan that sets `SensitivityFactors.table` against the recordings.
-    func applying(_ factor: (SensitivityKind, Int) -> Double) -> GestureSettings {
+    /// `effective` with the factors of another table: the scan that sets `SensitivityFactors` against the recordings.
+    /// `factor` is for two fingers (and every other kind), `many` for three to five fingers of pinches and rotations.
+    func applying(_ factor: (SensitivityKind, Int) -> Double, many: (SensitivityKind, Int) -> Double) -> GestureSettings {
         guard !sensitivity.isNormal else { return self }
         var s = self
         s.sensitivity = GestureSensitivity()
@@ -171,17 +184,22 @@ extension GestureSettings {
         let swipesStep = sensitivity.swipes
         if swipesStep != 0 {
             s.swipeMinDistance = Self.bounded(swipeMinDistance * factor(.swipes, swipesStep), Self.swipeDistanceRange, swipeMinDistance)
+            // A pinch and a rotation give way at the distance as it was, whatever the step (ADR-0047).
+            s.swipeGiveWayDistance = swipeMinDistance
         }
 
         let pinchesStep = sensitivity.pinches
         if pinchesStep != 0 {
             s.pinchMinRatioChange = Self.bounded(pinchMinRatioChange * factor(.pinches, pinchesStep), Self.pinchChangeRange,
                                                  pinchMinRatioChange)
+            s.pinchMinRatioChangeManyFingers = Self.bounded(pinchMinRatioChange * many(.pinches, pinchesStep),
+                                                            Self.pinchChangeRange, pinchMinRatioChange)
         }
 
         let rotationsStep = sensitivity.rotations
         if rotationsStep != 0 {
             s.rotate.minTurn = rotate.minTurn * factor(.rotations, rotationsStep)
+            s.rotate.minTurnManyFingers = rotate.minTurn * many(.rotations, rotationsStep)
         }
 
         let holdsStep = sensitivity.holds

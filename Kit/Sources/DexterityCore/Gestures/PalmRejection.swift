@@ -31,7 +31,7 @@ public struct PalmReadout: Hashable, Sendable {
     public var ids: [Int]
     /// At least one contact was left out from its first frames: the fingers beside it counted as if it were not there.
     public var leftOut: Bool
-    /// A finger became a palm later: the touch's gestures ended there, and nothing fires until all fingers lift.
+    /// A finger became a palm later: the touch's gestures ended there, and nothing fires until the other fingers lift.
     public var endedTheTouch: Bool
 
     public init(ids: [Int] = [], leftOut: Bool = false, endedTheTouch: Bool = false) {
@@ -45,7 +45,7 @@ public struct PalmReadout: Hashable, Sendable {
     /// What to tell, in words, in the app's language.
     public var sentence: String? {
         if endedTheTouch {
-            return Loc.string("A finger became a palm, so the gesture was ended. Nothing fires until all fingers lift.", comment: "Touch Visualizer: with palm rejection on, a contact that was a finger grew as large as a palm during the touch. Dexterity ended the touch's gestures, because changing the number of fingers in the middle of a gesture would invent one.")
+            return Loc.string("A finger became a palm, so the gesture was ended. Nothing fires until the other fingers lift; the palm then counts as not there.", comment: "Touch Visualizer: with palm rejection on, a contact that was a finger grew as large as a palm during the touch. Dexterity ended the touch's gestures, because changing the number of fingers in the middle of a gesture would invent one. Once the other fingers have lifted, the palm that stays down is ignored and new fingers beside it work.")
         }
         if leftOut {
             return Loc.string("A contact that looks like a palm was left out; the fingers beside it count as if it were not there.", comment: "Touch Visualizer: with palm rejection on, a contact that was as large as a palm from the moment it landed was ignored, and the gesture was judged by the other fingers.")

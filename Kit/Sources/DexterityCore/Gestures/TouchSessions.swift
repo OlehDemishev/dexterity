@@ -117,9 +117,13 @@ public final class TouchSessions {
                       shouldBegin: (Trigger) -> Bool, mayWait: (Trigger) -> Bool) -> [GestureEvent] {
         guard filter.isOn else { return arbiter.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait) }
         let result = filter.filter(frame, decided: arbiter.touchIsDecided)
-        guard result.turned else { return arbiter.processEvents(result.frame, shouldBegin: shouldBegin, mayWait: mayWait) }
-        let ended = arbiter.abandonTouch()
-        return ended + arbiter.processEvents(result.frame, shouldBegin: shouldBegin, mayWait: mayWait)
+        var events: [GestureEvent] = []
+        switch result.action {
+        case .none: break
+        case .restart: events = arbiter.restartTouch()
+        case .abandon: events = arbiter.abandonTouch()
+        }
+        return events + arbiter.processEvents(result.frame, shouldBegin: shouldBegin, mayWait: mayWait)
     }
 
     /// What palm rejection did to the touch under way on a device: its palms, a contact left out, a finger that became one

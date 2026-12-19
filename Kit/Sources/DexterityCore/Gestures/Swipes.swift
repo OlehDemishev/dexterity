@@ -251,6 +251,13 @@ public final class EdgeSwipeRecognizer: GestureRecognizer {
         return .edgeSwipeOutsideStrip(distanceMM: nearest?.distance, stripMM: nearest?.strip)
     }
 
+
+    /// The touch was abandoned (a palm, ADR-0047): nothing of it may be read or go on. Its data is replaced by `begin` at the
+    /// next touch.
+    public func abandon() {
+        state = .failed
+    }
+
     public func end(at timestamp: Double) {
         guard state == .possible else { return }
         fail(tracker.maxFingers < Self.fingers
