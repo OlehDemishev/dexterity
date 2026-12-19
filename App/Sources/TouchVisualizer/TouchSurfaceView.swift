@@ -80,12 +80,19 @@ struct TouchSurfaceView: View {
 
             // Fingers, with their contact size.
             if let touches = update?.frame.touches {
+                let palms = update?.palm?.ids ?? []
                 for touch in touches {
                     let center = viewPoint(surface.position(of: touch), in: fitted)
                     let radius = surface.radius(of: touch) * fitted.width
                     let circle = Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
-                    context.fill(circle, with: .color(Color.accentColor.opacity(0.75)))
-                    context.stroke(circle, with: .color(Color.accentColor), lineWidth: 1.5)
+                    if palms.contains(touch.id) {
+                        // A palm (ADR-0047): left out of the gestures, so drawn apart: orange, hollow, dashed.
+                        context.fill(circle, with: .color(Color.orange.opacity(0.18)))
+                        context.stroke(circle, with: .color(.orange), style: StrokeStyle(lineWidth: 2, dash: [5, 3]))
+                    } else {
+                        context.fill(circle, with: .color(Color.accentColor.opacity(0.75)))
+                        context.stroke(circle, with: .color(Color.accentColor), lineWidth: 1.5)
+                    }
                 }
             }
             if update == nil {

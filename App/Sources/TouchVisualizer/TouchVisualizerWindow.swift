@@ -32,7 +32,7 @@ struct TouchVisualizerWindow: View {
                 TouchSurfaceView(surface: visualizer.surface(for: visualizer.update), update: visualizer.update,
                                  trail: visualizer.trail)
                     .frame(minWidth: 320, maxWidth: .infinity, minHeight: 240, maxHeight: .infinity)
-                SideColumn(check: visualizer.gestureCheck, history: visualizer.history.entries, slide: visualizer.update?.slide, shape: visualizer.update?.shape, shapes: visualizer.shapes)
+                SideColumn(check: visualizer.gestureCheck, history: visualizer.history.entries, slide: visualizer.update?.slide, shape: visualizer.update?.shape, palm: visualizer.update?.palm, shapes: visualizer.shapes)
             }
             Text("Dashed lines: the upper and lower part and the quarters that taps can use. Shaded: the strips along the edges where an edge slide starts.", comment: "Touch Visualizer: legend under the drawn trackpad.")
                 .font(.caption)
@@ -81,6 +81,8 @@ private struct SideColumn: View {
     var slide: SlideReadout?
     /// A shape just drawn (ADR-0046): what it was, or why it was none, in words from the Kit.
     var shape: ShapeReadout?
+    /// What palm rejection did in this touch (ADR-0047), in words from the Kit.
+    var palm: PalmReadout?
     var shapes = ShapeLibrary.readyMade
 
     var body: some View {
@@ -90,7 +92,7 @@ private struct SideColumn: View {
                 if check.run != nil {
                     GestureCheckPanel(check: check)
                 } else {
-                    VerdictPanel(history: history, slide: slide, shape: shape, shapes: shapes)
+                    VerdictPanel(history: history, slide: slide, shape: shape, palm: palm, shapes: shapes)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -132,6 +134,7 @@ private struct VerdictPanel: View {
     let history: [SessionVerdict]
     let slide: SlideReadout?
     let shape: ShapeReadout?
+    let palm: PalmReadout?
     let shapes: ShapeLibrary
 
     var body: some View {
@@ -143,6 +146,16 @@ private struct VerdictPanel: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if let sentence = palm?.sentence {
+                Label {
+                    Text(verbatim: sentence)
+                } icon: {
+                    Image(systemName: "hand.raised").accessibilityHidden(true)
+                }
+                .font(.callout)
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
             }
             if let sentence = shape?.sentence(shapes: shapes) {
                 Text(verbatim: sentence)

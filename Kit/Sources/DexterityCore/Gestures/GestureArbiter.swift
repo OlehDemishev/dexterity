@@ -325,6 +325,24 @@ public final class GestureArbiter {
     /// A continuous gesture is under way.
     public var isContinuing: Bool { continuing != nil }
 
+    /// The touch under way has been decided: a gesture fired or began. The palm filter reads it (ADR-0047).
+    public var touchIsDecided: Bool { sessionActive && (sessionDecided || continuing != nil) }
+
+    /// A finger of the touch under way became a palm (ADR-0047): its gestures end here. A continuous gesture under way ends
+    /// as `.interrupted`, never `.lifted`, so a window switch cancels and a level stays where it was; a tap that waited
+    /// for a second one fires as the single tap it was (this touch can no longer be the second); nothing else of the
+    /// touch fires, and the frames that follow are ignored until all fingers lift, as after a reconfiguration (rule 4).
+    /// Changing the finger count in the middle of a gesture would invent one.
+    public func abandonTouch() -> [GestureEvent] {
+        guard sessionActive, !waitingForLift else { return [] }
+        let events = endContinuing() + resolveContested()
+        sessionActive = false
+        sessionDecided = false
+        onlyFrame = nil
+        waitingForLift = true
+        return events
+    }
+
     /// The fingers of the touch under way clicked the trackpad (#56): no tap recognizer may take it as a tap,
     /// whichever came first, the click or the frame that shows the button down; nor as a swipe in from an
     /// edge (#58): that is a click and a drag; nor as a rotation (#59); nor as a hold or a tap beside resting

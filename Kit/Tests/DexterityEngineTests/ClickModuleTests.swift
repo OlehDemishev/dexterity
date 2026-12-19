@@ -245,6 +245,34 @@ final class ClickModuleTests: XCTestCase {
         XCTAssertEqual(held, 0)
     }
 
+    /// Palm rejection (ADR-0047) is for gestures: a click sees every contact, the palm too, as before.
+    func testAClickStillSeesTheUnfilteredFingersWithPalmRejectionOn() {
+        backend.present = [.init(key: 10)]
+        var gestures = GestureSettings()
+        gestures.palmRejection = .strong
+        module.rulesDidChange(RuleIndex(rules: [.trackpadClick(fingers: 3), .trackpadClick(fingers: 4)].map {
+            Rule(name: "r", trigger: $0, actions: [.hideFrontApp])
+        }, excludedApps: []), settings: AppSettings(gestures: gestures))
+        settle()
+        XCTAssertTrue(module.start(context: context))
+        settle()
+        func palmFrame() {
+            guard let pointer = backend.outstanding.first(where: { $0.value == 10 }).map({ UnsafeMutableRawPointer(bitPattern: $0.key)! }),
+                  let route = router.route(for: pointer) else { return XCTFail("no route") }
+            var touches = (0..<3).map { TouchPoint(id: $0 + 1, x: 0.4 + Double($0) * 0.05, y: 0.5, size: 0.8, phase: .touching) }
+            touches.append(TouchPoint(id: 9, x: 0.8, y: 0.2, size: 5, phase: .touching))
+            route.sink(TouchFrame(timestamp: clock.value, touches: touches, device: route.device))
+            settle()
+        }
+        palmFrame()
+        clock.set(clock.value + 0.03)
+        palmFrame()
+        XCTAssertTrue(event(.down))
+        XCTAssertEqual(asked.value, [.trackpadClick(fingers: 4)], "four contacts pressed: the palm counts for a click")
+        event(.up)
+        lift()
+    }
+
     func testStaleFramesLetTheClickThroughWithoutAsking() {
         start([.trackpadClick(fingers: 3)])
         press(3)
