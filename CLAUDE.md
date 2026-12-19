@@ -71,7 +71,11 @@ Kit/                        Swift package
     Editor/                 rule editor logic (ADR-0017): RuleDraft, validation, warnings, search,
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording),
                             UnreadableRuleDisplay (JSON cap, selection that never jumps)
-    Gestures/               TouchFrame (+ TouchDevice, finger size and phase), recognizers, GestureArbiter,
+    Gestures/               Sensitivity (#62, ADR-0047): GestureSensitivity (five steps per kind, lenient keys),
+                            SensitivityFactors, GestureSettings.effective (the one place steps are applied: GestureArbiter
+                            init/configure); PalmRejection/PalmFilter (per device in TouchSessions, before the arbiter),
+                            PalmReadout, HapticFeedbackMode;
+                            TouchFrame (+ TouchDevice, finger size and phase), recognizers, GestureArbiter,
                             TouchSessions (one arbiter per device), TouchRecording (ADR-0005, 0007, 0035);
                             EdgeSlide: settings in mm + the one continuous recognizer (began/changed/ended,
                             asked once at the start, ADR-0036); Slide: the 3-5 finger slide (ADR-0044),
@@ -300,6 +304,13 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   or not a number adds nothing. How a begun slide, turn or spread ends by its fingers is one helper,
   `FollowedFingers.end`: a finger that was not there at the start is a landing (`.interrupted`) even when the count
   went down, because a lift picks in window switching.
+- Fine settings (#62, ADR-0047): steps are applied once, by `GestureArbiter` through `GestureSettings.effective`
+  (idempotent, middle step bit for bit as before); never read `sensitivity` anywhere else, and a new threshold goes in
+  one kind's mapping. `SensitivityFixtureTests` keep every recording that fires nothing silent at every step; a factor
+  that breaks it gets smaller (recording named in `SensitivityFactors`), never an exemption. Palm rejection is only in
+  `TouchSessions` (raw frames reach the recorder and the click tracker); a finger that becomes a palm ends the touch
+  (`GestureArbiter.abandonTouch`). Haptics only through `Engine.playRuleHaptic` (after `runIfApproved`, never a click)
+  and `Slider.onStep`; tests use `FakeHaptics`, the default plays nothing.
 - Shapes (ADR-0046) are decided only at the end of a drawing and never allocate per frame: the path buffer is reserved
   once and capped, the comparison runs once at the lift. Every number is in `ShapeSettings`. `ShapeTests` (closest
   pair, 32 armed shapes) and `ShapeFixtureTests` (every real touch fires what it did with every shape armed; with only
