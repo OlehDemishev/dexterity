@@ -39,19 +39,22 @@ public struct ShapeReadout: Hashable, Sendable {
     }
 
     /// One sentence, in the app's language: the shape and its score, or why it is none.
-    public var sentence: String? {
+    public var sentence: String? { sentence(shapes: .readyMade) }
+
+    /// The sentence, with the names of `shapes` (own shapes are named by their owner).
+    public func sentence(shapes: ShapeLibrary) -> String? {
         switch outcome {
         case nil:
             return nil
         case .missed(let miss)?:
-            return miss.message
+            return miss.message(shapes: shapes)
         case .matched(let best, let next)?:
-            let name = ShapeLibrary.title(for: best.id) ?? best.id
+            let name = shapes.displayName(for: best.id)
             let score = Loc.percent(Int((best.score * 100).rounded()))
             guard let next else {
                 return Loc.format("Drawn: %1$@, %2$@.", name, score, comment: "Touch Visualizer: a drawing was recognized as this shape. %1$@ is the shape's name, e.g. “Circle”; %2$@ is how well the drawing fits it, a percentage, e.g. “92%”.")
             }
-            let otherName = ShapeLibrary.title(for: next.id) ?? next.id
+            let otherName = shapes.displayName(for: next.id)
             let otherScore = Loc.percent(Int((next.score * 100).rounded()))
             return Loc.format("Drawn: %1$@, %2$@ (next: %3$@, %4$@).", name, score, otherName, otherScore, comment: "Touch Visualizer: a drawing was recognized as this shape. %1$@ is the shape's name, e.g. “Circle”; %2$@ is how well the drawing fits it, a percentage, e.g. “92%”; %3$@ and %4$@ are the next best armed shape and its percentage.")
         }
@@ -88,9 +91,14 @@ public final class ShapeRecognizer: GestureRecognizer {
     /// After the tap (30): decided at the end, when everything else has had its chance.
     public var priority: Int { 40 }
 
-    /// Every known shape: a drawing is compared with all of them, so a sloppy square never runs a circle rule just
-    /// because no square rule exists. Only `shapeIDs` can fire.
+    /// Every known shape (ready-made and own): a drawing is compared with all of them, so a sloppy square never runs a
+    /// circle rule just because no square rule exists. Only `shapeIDs` can fire.
     private let templates: [ShapeTemplate]
+    /// Recording a new shape (ADR-0046) instead of recognizing one: the drawing is checked the same way and, if it passes,
+    /// kept (`captured`) instead of compared. Any keys may be held with one finger.
+    private let capturing: Bool
+    /// The drawing of a capturing recognizer once it passed every check, as a sample (`OwnShape.sample`).
+    public private(set) var captured: [ShapePoint]?
     private let scale: (x: Double, y: Double)
     /// The device reports its size: the path is in millimetres and the limits are too. One value for every check.
     private let inMillimetres: Bool
@@ -103,12 +111,15 @@ public final class ShapeRecognizer: GestureRecognizer {
 
     /// - Parameters:
     ///   - shapes: the shape ids armed for this way; an id that names no shape is left out.
-    public init(way: ShapeWay, shapes: Set<String>, device: TouchDevice? = nil, settings: GestureSettings) {
+    ///   - library: the known shapes; a drawing is compared with every one of them.
+    public init(way: ShapeWay, shapes: Set<String>, library: ShapeLibrary = .readyMade, device: TouchDevice? = nil,
+                settings: GestureSettings) {
         self.way = way
         self.device = device
         self.settings = settings
-        let known = shapes.sorted().compactMap { ShapeLibrary.template(for: $0) }
-        templates = ShapeLibrary.allTemplates
+        capturing = false
+        let known = shapes.sorted().compactMap { library.template(for: $0) }
+        templates = library.allTemplates
         shapeIDs = known.map(\.id)
         let reportsSize = (device?.width ?? 0) > 1 && (device?.height ?? 0) > 1
         inMillimetres = reportsSize
@@ -118,7 +129,25 @@ public final class ShapeRecognizer: GestureRecognizer {
         ids.reserveCapacity(5)
     }
 
+    /// A recognizer that records a drawing for a new shape (ADR-0046): `fingers` is 1 (any keys, or none) or 3-5, and it
+    /// compares nothing.
+    public init(capturingWith fingers: Int, device: TouchDevice? = nil, settings: GestureSettings) {
+        way = ShapeWay(fingers: fingers)
+        self.device = device
+        self.settings = settings
+        capturing = true
+        templates = []
+        shapeIDs = []
+        let reportsSize = (device?.width ?? 0) > 1 && (device?.height ?? 0) > 1
+        inMillimetres = reportsSize
+        scale = reportsSize ? (device?.millimetreScale ?? (x: 1, y: 1)) : (x: 1, y: 1)
+        let shape = settings.shapes
+        path = ShapePath(capacity: shape.maxPoints, minStep: reportsSize ? shape.minStepMM : shape.minStepNormalized)
+        ids.reserveCapacity(5)
+    }
+
     public func begin(at frame: TouchFrame) {
+        captured = nil
         state = .possible
         miss = nil
         outcome = nil
@@ -159,7 +188,7 @@ public final class ShapeRecognizer: GestureRecognizer {
         }
         guard count == 1 else { return }
         let held = frame.keys ?? []
-        let matches = held == way.keys
+        let matches = capturing || held == way.keys
         if !drawing {
             guard matches else { return }
             drawing = true
@@ -234,7 +263,7 @@ public final class ShapeRecognizer: GestureRecognizer {
         if drawing {
             decide(at: timestamp)
         } else if way.fingers == 1 {
-            fail(.shapeKeysNotHeld(keys: way.keys.symbols))
+            if !capturing { fail(.shapeKeysNotHeld(keys: way.keys.symbols)) }
         } else {
             fail(.tooFewFingers(touched: maxFingers))
         }
@@ -284,6 +313,15 @@ public final class ShapeRecognizer: GestureRecognizer {
         }
         if path.isStraight(deviation: shape.straightDeviation) {
             fail(.shapeStraightLine)
+            return
+        }
+        if capturing {
+            // Recording a shape: the drawing passed every check; it is kept as a sample, not compared.
+            if let sample = OwnShape.sample(from: path.points) {
+                captured = sample
+            } else {
+                fail(.shapeTooSmall(size: path.extent, needed: minExtent, inMillimetres: inMillimetres))
+            }
             return
         }
         guard let scores = ShapeMatcher.scores(of: path, against: templates, settings: shape), let best = scores.first else {

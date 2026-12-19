@@ -17,6 +17,7 @@ final class SecurityAuditTests: XCTestCase {
         case cancelTriggerRecording, getProblemReport, markCrashReportShown, listUnreadableRules
         case deleteUnreadableRule, listWaitingRules, approveRules, listSystemLevels, setTouchVisualizer
         case setGestureCheck, saveGestureCheck
+        case listShapes, startShapeRecording, cancelShapeRecording, saveShape, deleteShape
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -49,6 +50,11 @@ final class SecurityAuditTests: XCTestCase {
         case .setTouchVisualizer: return .setTouchVisualizer
         case .setGestureCheck: return .setGestureCheck
         case .saveGestureCheck: return .saveGestureCheck
+        case .listShapes: return .listShapes
+        case .startShapeRecording: return .startShapeRecording
+        case .cancelShapeRecording: return .cancelShapeRecording
+        case .saveShape: return .saveShape
+        case .deleteShape: return .deleteShape
         }
     }
 
@@ -84,7 +90,10 @@ final class SecurityAuditTests: XCTestCase {
             .startTouchRecording(label: "hold3", checkRun: "2026-12-18-143205"),
             .setGestureCheck(arm: [.trackpadHold(fingers: 3)], holdRules: true), .setGestureCheck(arm: [], holdRules: false),
             .saveGestureCheck(run: "2026-12-18-143205", results: GestureCheckResults(
-                run: "2026-12-18-143205", started: Date(), saved: Date(), ending: .finished, app: nil, steps: []))
+                run: "2026-12-18-143205", started: Date(), saved: Date(), ending: .finished, app: nil, steps: [])),
+            .listShapes, .startShapeRecording, .cancelShapeRecording,
+            .saveShape(shape: OwnShape(name: "Heart", onlyAsDrawn: false, samples: [])),
+            .deleteShape(id: UUID().uuidString)
         ]
     }
 
@@ -96,7 +105,9 @@ final class SecurityAuditTests: XCTestCase {
     /// Only the user in the Rules window approves rules (ADR-0034): denied everywhere else, never "confirm".
     /// Live finger positions go to the Touch Visualizer window only (ADR-0037).
     /// The gesture check lives in the Touch Visualizer window (ADR-0045).
-    private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck]
+    /// Own shapes are the user's names and drawings, read from the trackpad like the visualizer's fingers (ADR-0046).
+    private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck,
+                                         .listShapes, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).

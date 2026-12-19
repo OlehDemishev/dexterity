@@ -34,6 +34,11 @@ public protocol DexterityModule: AnyObject {
     /// The rule index changed. Arm exactly the triggers that have rules (ADR-0005).
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings)
 
+    /// The known drawn shapes changed, or are known for the first time (ADR-0046): the ready-made ones and the user's own.
+    /// Called on the main thread before the module's first `rulesDidChange`, and again on every change; a module that has
+    /// no use for shapes ignores it. A module that runs rebuilds what it armed, so a drawing under way is dropped.
+    func shapesDidChange(_ shapes: ShapeLibrary)
+
     /// Actions this module knows how to perform.
     var actionHandlers: [ActionHandler] { get }
 }
@@ -41,6 +46,7 @@ public protocol DexterityModule: AnyObject {
 public extension DexterityModule {
     var actionHandlers: [ActionHandler] { [] }
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {}
+    func shapesDidChange(_ shapes: ShapeLibrary) {}
 
     var missingPermissions: [Permission] {
         requiredPermissions.filter { !$0.isGranted }
@@ -59,6 +65,7 @@ public final class ModuleContext {
     private let explainedHandler: ExplainedHandler?
     private let doubleTapWaitHandler: (Trigger) -> Bool
     private let clickHandler: ClickHandler
+    private let shapeHandler: (ShapeCaptureResult) -> Void
 
     /// What the engine does with a continuous gesture (ADR-0036). Input thread.
     struct ContinuousHandler {
@@ -108,8 +115,10 @@ public final class ModuleContext {
         explained: ExplainedHandler? = nil,
         mayWaitForDoubleTap: @escaping (Trigger) -> Bool = { _ in true },
         clicks: ClickHandler = .none,
+        shapeRecorded: @escaping (ShapeCaptureResult) -> Void = { _ in },
         statusChanged: @escaping () -> Void
     ) {
+        self.shapeHandler = shapeRecorded
         self.clickHandler = clicks
         self.explainedHandler = explained
         self.doubleTapWaitHandler = mayWaitForDoubleTap
@@ -170,6 +179,12 @@ public final class ModuleContext {
     /// `windows` are the windows the down names (0: unknown). Input thread; returns fast.
     func clickDown(_ trigger: Trigger, windows: ClickWindows, explain: Bool) -> ClickDecision {
         clickHandler.down(trigger, windows, explain)
+    }
+
+    /// A touch ended while a new shape is being recorded (ADR-0046): the drawing, or why it is none. Input thread; the
+    /// engine hands it to main. Never stored or logged.
+    func shapeRecorded(_ result: ShapeCaptureResult) {
+        shapeHandler(result)
     }
 
     /// Ask the engine to republish status (device count changed etc.).

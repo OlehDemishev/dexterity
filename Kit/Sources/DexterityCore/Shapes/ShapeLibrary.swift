@@ -1,7 +1,8 @@
 import Foundation
 
 /// A shape to compare a drawing with (ADR-0046): its 64 points, centred and scaled as drawings are, and every way a
-/// drawing of it may come out: both directions (unless it is only as drawn) and, for a closed shape, every start.
+/// drawing of it may come out: both directions (unless it is only as drawn) and, for a closed shape, every start. An
+/// own shape has one template for all its samples: its score is its best sample's, because the best variant decides.
 public struct ShapeTemplate: Sendable {
     public let id: String
     /// A closed shape (circle, triangle, square): a drawing may start anywhere on it.
@@ -15,14 +16,69 @@ public struct ShapeTemplate: Sendable {
 
     /// A template of the points of a polyline (`closed`: the last point joins the first), as the ready-made shapes are.
     init?(id: String, polyline: [ShapePoint], closed: Bool, onlyAsDrawn: Bool = false, settings: ShapeSettings = ShapeSettings()) {
-        let n = settings.pointCount
-        var path = polyline
-        if closed, let first = polyline.first { path.append(first) }
-        let source = ShapeTemplate.resampleLoop(path.map(\.x), path.map(\.y), count: n)
-        guard let source else { return nil }
+        guard let built = ShapeTemplate.build(polyline: polyline, closed: closed, onlyAsDrawn: onlyAsDrawn,
+                                              count: settings.pointCount, starts: settings.closedStarts) else { return nil }
         self.id = id
         self.closed = closed
         self.onlyAsDrawn = onlyAsDrawn
+        preview = built.preview
+        variants = built.variants
+    }
+
+    /// The template of an own shape: every sample is compared, whichever is nearest counts. A sample whose ends meet is a
+    /// closed shape (a drawing may start anywhere on it, unless `onlyAsDrawn`). nil if no sample can be compared.
+    init?(id: String, samples: [[ShapePoint]], onlyAsDrawn: Bool) {
+        var all: [[Double]] = []
+        var firstPreview: [ShapePoint]?
+        var anyClosed = false
+        for sample in samples {
+            let closed = ShapeTemplate.endsMeet(sample)
+            guard let built = ShapeTemplate.build(polyline: closed ? ShapeTemplate.withoutOvershoot(sample) : sample, closed: closed, onlyAsDrawn: onlyAsDrawn,
+                                                  count: ShapeSettings().pointCount, starts: ShapeSettings.ownClosedStarts) else { return nil }
+            if firstPreview == nil { firstPreview = built.preview }
+            anyClosed = anyClosed || closed
+            all += built.variants
+        }
+        guard let firstPreview, !all.isEmpty else { return nil }
+        self.id = id
+        self.closed = anyClosed
+        self.onlyAsDrawn = onlyAsDrawn
+        preview = firstPreview
+        variants = all
+    }
+
+    /// Whether the path's ends are near each other (a drawn circle, triangle or square), by `ShapeSettings.ownClosedGap`.
+    static func endsMeet(_ path: [ShapePoint]) -> Bool {
+        guard path.count > 2, let first = path.first, let last = path.last else { return false }
+        var length = 0.0
+        for i in 1..<path.count { length += hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y) }
+        guard length > 0, length.isFinite else { return false }
+        return hypot(last.x - first.x, last.y - first.y) <= ShapeSettings.ownClosedGap * length
+    }
+
+    /// A drawn loop usually goes a little past where it began. The part past the point nearest the start is cut off, so the
+    /// shape is one loop and not a loop with a stub: only among the last fifth of the points, and only if that point is
+    /// nearer the start than the last one is.
+    static func withoutOvershoot(_ sample: [ShapePoint]) -> [ShapePoint] {
+        guard sample.count >= 8, let first = sample.first else { return sample }
+        let from = sample.count - max(2, sample.count / 5)
+        var nearest = sample.count - 1
+        var nearestDistance = hypot(sample[nearest].x - first.x, sample[nearest].y - first.y)
+        for index in from..<(sample.count - 1) {
+            let distance = hypot(sample[index].x - first.x, sample[index].y - first.y)
+            if distance < nearestDistance {
+                nearest = index
+                nearestDistance = distance
+            }
+        }
+        return Array(sample.prefix(nearest + 1))
+    }
+
+    private static func build(polyline: [ShapePoint], closed: Bool, onlyAsDrawn: Bool, count n: Int, starts closedStarts: Int)
+        -> (preview: [ShapePoint], variants: [[Double]])? {
+        var path = polyline
+        if closed, let first = polyline.first { path.append(first) }
+        guard let source = ShapeNormalizer.resample(xs: path.map(\.x), ys: path.map(\.y), count: n) else { return nil }
         // The preview: the shape in the unit box, y up.
         var minX = Double.infinity, maxX = -Double.infinity, minY = Double.infinity, maxY = -Double.infinity
         for i in 0..<n {
@@ -30,10 +86,10 @@ public struct ShapeTemplate: Sendable {
             minY = min(minY, source[2 * i + 1]); maxY = max(maxY, source[2 * i + 1])
         }
         let side = max(maxX - minX, maxY - minY, 1e-12)
-        preview = (0..<n).map { ShapePoint(x: (source[2 * $0] - minX) / side, y: (source[2 * $0 + 1] - minY) / side) }
+        let preview = (0..<n).map { ShapePoint(x: (source[2 * $0] - minX) / side, y: (source[2 * $0 + 1] - minY) / side) }
 
         var all: [[Double]] = []
-        let starts = closed ? max(1, settings.closedStarts) : 1
+        let starts = closed && !onlyAsDrawn ? max(1, closedStarts) : 1
         for directionIsForward in (onlyAsDrawn ? [true] : [true, false]) {
             for k in 0..<starts {
                 var points = closed
@@ -43,12 +99,7 @@ public struct ShapeTemplate: Sendable {
             }
         }
         guard !all.isEmpty else { return nil }
-        variants = all
-    }
-
-    /// Resamples the polyline to `count` points at equal distances along it.
-    private static func resampleLoop(_ xs: [Double], _ ys: [Double], count: Int) -> [Double]? {
-        ShapeNormalizer.resample(xs: xs, ys: ys, count: count)
+        return (preview, all)
     }
 
     private static func reversed(_ points: [Double]) -> [Double] {
@@ -154,38 +205,137 @@ public enum ReadyMadeShape: String, CaseIterable, Sendable {
     }
 }
 
-/// Every shape a rule may name (ADR-0046). In this step the ready-made ones; own shapes come with `shapes.json`.
-public enum ShapeLibrary {
-    /// The template of a shape id, built once: nil for an id that is no known shape.
-    public static func template(for id: String) -> ShapeTemplate? {
-        cache[id]
+/// Every shape a rule may name (ADR-0046): the ready-made ones and the user's own (`shapes.json`), as one value. The
+/// engine builds it on the main thread whenever the file changes and hands it to the touch sessions with the triggers;
+/// nothing here is global state. Equal libraries are the same shapes, so a reload that changed nothing changes nothing.
+public struct ShapeLibrary: Sendable, Hashable, Codable {
+    /// The most own shapes that are used; more in the file are kept but not used (the editor says so). With the
+    /// ready-made ones that is `ShapeSettings.maxArmedShapes` known shapes.
+    public static let maxOwnShapes = 24
+
+    /// The own shapes in use, in the order of the file.
+    public let own: [OwnShape]
+    /// Own shapes beyond `maxOwnShapes`, kept in the file and not used.
+    public let unusedOwn: Int
+    private let templates: [ShapeTemplate]
+    private let positions: [String: Int]
+
+    /// The ready-made shapes alone.
+    public static let readyMade = ShapeLibrary(own: [])
+
+    /// The ready-made templates, built once: they never change.
+    private static let readyMadeTemplates: [ShapeTemplate] = ReadyMadeShape.allCases.compactMap { shape in
+        ShapeTemplate(id: shape.rawValue, polyline: shape.polyline, closed: shape.isClosed)
     }
 
-    /// Every known shape's template, in the order of the list: what a drawing is compared with, whichever are armed.
-    static var allTemplates: [ShapeTemplate] { ordered }
+    /// - Parameter own: the own shapes the file holds that can be read, in order; the first `maxOwnShapes` are used. A
+    ///   shape whose id is a ready-made word or repeats an earlier one's, or that cannot be compared, is left out.
+    public init(own shapes: [OwnShape]) {
+        var made = Self.readyMadeTemplates
+        var used: [OwnShape] = []
+        var ids = Set(made.map(\.id))
+        var unused = 0
+        for shape in shapes {
+            guard !ids.contains(shape.id) else { continue }
+            guard used.count < Self.maxOwnShapes else {
+                unused += 1
+                continue
+            }
+            guard let template = ShapeTemplate(id: shape.id, samples: shape.samples, onlyAsDrawn: shape.onlyAsDrawn) else { continue }
+            ids.insert(shape.id)
+            used.append(shape)
+            made.append(template)
+        }
+        own = used
+        unusedOwn = unused
+        templates = made
+        var map: [String: Int] = [:]
+        for (index, template) in made.enumerated() { map[template.id] = index }
+        positions = map
+    }
 
-    private static let ordered: [ShapeTemplate] = ReadyMadeShape.allCases.compactMap { cache[$0.rawValue] }
+    private enum CodingKeys: String, CodingKey { case own, unusedOwn }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(own: try c.decodeIfPresent([OwnShape].self, forKey: .own) ?? [])
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(own, forKey: .own)
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(own)
+        hasher.combine(unusedOwn)
+    }
+
+    public static func == (a: ShapeLibrary, b: ShapeLibrary) -> Bool {
+        a.own == b.own && a.unusedOwn == b.unusedOwn
+    }
+
+    /// The template of a shape id: nil for an id that is no known shape.
+    public func template(for id: String) -> ShapeTemplate? {
+        positions[id].map { templates[$0] }
+    }
+
+    /// Every known shape's template, ready-made first: what a drawing is compared with, whichever are armed.
+    var allTemplates: [ShapeTemplate] { templates }
 
     /// Whether `id` names a shape.
-    public static func exists(_ id: String) -> Bool {
-        cache[id] != nil
+    public func exists(_ id: String) -> Bool {
+        positions[id] != nil
     }
 
     /// The ids of the ready-made shapes, in the order of the list.
     public static var readyMadeIDs: [String] { ReadyMadeShape.allCases.map(\.rawValue) }
 
-    /// The name of a shape in the app's language; nil for an id that is no known shape.
-    public static func title(for id: String) -> String? {
-        ReadyMadeShape(rawValue: id)?.title
+    /// The ids of every known shape, ready-made first.
+    public var ids: [String] { templates.map(\.id) }
+
+    /// Whether `id` is an own shape in use.
+    public func isOwn(_ id: String) -> Bool {
+        positions[id].map { $0 >= Self.readyMadeTemplates.count } ?? false
     }
 
-    private static let cache: [String: ShapeTemplate] = {
-        var made: [String: ShapeTemplate] = [:]
-        for shape in ReadyMadeShape.allCases {
-            if let template = ShapeTemplate(id: shape.rawValue, polyline: shape.polyline, closed: shape.isClosed) {
-                made[shape.rawValue] = template
-            }
+    /// The own shape with this id, if it is in use.
+    public func ownShape(_ id: String) -> OwnShape? {
+        own.first { $0.id == id }
+    }
+
+    /// The name of a shape in the app's language (an own shape's, as its owner wrote it); nil for an id that is no
+    /// known shape.
+    public func title(for id: String) -> String? {
+        if let ready = ReadyMadeShape(rawValue: id) { return ready.title }
+        return ownShape(id)?.name
+    }
+
+    /// What to call a shape id in a sentence: its name, or for an id no shape has, a word for a shape that is gone
+    /// (an own shape the user deleted) or the id as the file has it (a ready-made word that is no shape).
+    public func displayName(for id: String) -> String {
+        if let title = title(for: id) { return title }
+        if OwnShape.isID(id) {
+            return Loc.string("Deleted shape", comment: "Name of a drawn shape that no longer exists: it was one of the user's own and was deleted, but a rule still names it. Stands where the shape's name stands, e.g. after “Drawing:”.")
         }
-        return made
-    }()
+        return id
+    }
+
+    /// How alike two known shapes look, 0…1: the better of each one's points scored as a drawing against the other. nil
+    /// if either is unknown.
+    public func similarity(_ a: String, _ b: String) -> Double? {
+        guard let x = template(for: a), let y = template(for: b) else { return nil }
+        return max(ShapeMatcher.similarity(x, y), ShapeMatcher.similarity(y, x))
+    }
+
+    /// The known shape a drawing looks most like, and its score, if that is `ShapeSettings.minScore` or more: the
+    /// editor warns before saving a drawing that is already a shape. `excluding` is a shape being edited (its own old
+    /// samples are not a rival). nil if the drawing cannot be compared or looks like none.
+    public func lookAlike(_ drawing: [ShapePoint], excluding: String? = nil, settings: ShapeSettings = ShapeSettings()) -> ShapeScore? {
+        guard let prepared = ShapeMatcher.prepare(xs: drawing.map(\.x), ys: drawing.map(\.y), settings: settings) else { return nil }
+        let rivals = templates.filter { $0.id != excluding }
+        let best = ShapeMatcher.scores(ofPrepared: prepared, against: rivals, settings: settings).first
+        guard let best, best.score >= settings.minScore else { return nil }
+        return best
+    }
 }

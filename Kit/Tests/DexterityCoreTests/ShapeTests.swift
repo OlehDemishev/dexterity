@@ -43,18 +43,18 @@ final class ShapeTests: XCTestCase {
     func testTheEightReadyMadeShapesExist() {
         XCTAssertEqual(Set(ShapeLibrary.readyMadeIDs), ["circle", "triangle", "square", "check", "caret", "zigzag", "l", "s"])
         for id in ShapeLibrary.readyMadeIDs {
-            XCTAssertTrue(ShapeLibrary.exists(id), id)
-            XCTAssertNotNil(ShapeLibrary.template(for: id), id)
-            XCTAssertEqual(ShapeLibrary.title(for: id)?.isEmpty, false, id)
+            XCTAssertTrue(ShapeLibrary.readyMade.exists(id), id)
+            XCTAssertNotNil(ShapeLibrary.readyMade.template(for: id), id)
+            XCTAssertEqual(ShapeLibrary.readyMade.title(for: id)?.isEmpty, false, id)
         }
-        XCTAssertFalse(ShapeLibrary.exists("heart"))
-        XCTAssertNil(ShapeLibrary.template(for: "heart"))
-        XCTAssertEqual(ShapeLibrary.template(for: "circle")?.closed, true)
-        XCTAssertEqual(ShapeLibrary.template(for: "check")?.closed, false)
+        XCTAssertFalse(ShapeLibrary.readyMade.exists("heart"))
+        XCTAssertNil(ShapeLibrary.readyMade.template(for: "heart"))
+        XCTAssertEqual(ShapeLibrary.readyMade.template(for: "circle")?.closed, true)
+        XCTAssertEqual(ShapeLibrary.readyMade.template(for: "check")?.closed, false)
     }
 
     func testEveryShapeIsItsOwnBestMatch() throws {
-        let templates = ReadyMadeShape.allCases.compactMap { ShapeLibrary.template(for: $0.rawValue) }
+        let templates = ReadyMadeShape.allCases.compactMap { ShapeLibrary.readyMade.template(for: $0.rawValue) }
         for a in templates {
             XCTAssertEqual(ShapeMatcher.similarity(a, a, settings: ShapeSettings()), 1, accuracy: 0.001, a.id)
         }
@@ -62,7 +62,7 @@ final class ShapeTests: XCTestCase {
 
     /// The closest pair among the eight, printed so a change to a template shows. They are far enough apart.
     func testTheClosestPairOfReadyMadeShapesIsFarApart() {
-        let templates = ReadyMadeShape.allCases.compactMap { ShapeLibrary.template(for: $0.rawValue) }
+        let templates = ReadyMadeShape.allCases.compactMap { ShapeLibrary.readyMade.template(for: $0.rawValue) }
         var closest = (a: "", b: "", score: 0.0)
         for a in templates {
             for b in templates where a.id != b.id {
@@ -156,7 +156,7 @@ final class ShapeTests: XCTestCase {
     /// circle rule), and the room is kept for 32 (the most that may be armed, own shapes included). A debug build on a
     /// slow CI machine is far slower than a real Mac, so the bounds are generous; the real numbers are printed.
     func testEveryKnownShapeAndThirtyTwoAreComparedQuickly() throws {
-        let known = ShapeLibrary.allTemplates
+        let known = ShapeLibrary.readyMade.allTemplates
         XCTAssertEqual(known.count, 8, "all eight known shapes are always compared")
         let base = ReadyMadeShape.allCases
         var thirtyTwo: [ShapeTemplate] = []

@@ -69,6 +69,41 @@ final class ShapeFixtureTests: XCTestCase {
         XCTAssertGreaterThan(filled, 100, "the old recordings are the reason for this test")
     }
 
+    /// With shapes of one's own armed too (ADR-0046, step 2), every real touch still decides the same and is no shape: own
+    /// shapes are compared the same way and need the same drawing, so a scroll, a rest or a swipe is none of them.
+    func testTouchesKnownNotToBePressedAreNoShapeWithOwnShapesArmedToo() throws {
+        let library = OwnTestShapes.library
+        XCTAssertEqual(library.own.count, 4)
+        let own = Set(library.own.flatMap { shape in (3...5).map { Trigger.shape(shape.id, way: ShapeWay(fingers: $0)) } })
+        let every = Self.everyShapeWithFingers.union(own)
+        var checked = 0
+        for (name, recording) in try fixtures() {
+            let usual = TouchRecordingTests.broadTriggers(zonePrecision: .none, own: recording.header.expected)
+            for device in Self.devices where device == nil || !TouchRecordingTests.onlyOnItsOwnDevice.contains(name) {
+                let replay = sayingNotPressed(tagged(recording, as: device))
+                let label = "\(name) \(device.map { "\($0.kind)" } ?? "as recorded")"
+                let before = replay.replay(activeTriggers: usual, settings: settings)
+                XCTAssertEqual(replay.replay(activeTriggers: usual.union(every), settings: settings, shapes: library), before,
+                               "\(label): beside the usual triggers")
+                XCTAssertEqual(replay.replay(activeTriggers: every, settings: settings, shapes: library), [], "\(label): only the shapes")
+                checked += 1
+            }
+        }
+        XCTAssertGreaterThan(checked, 500)
+    }
+
+    /// One finger with the drawing keys held, own shapes armed beside the ready-made ones: still no shape.
+    func testRealOneFingerTouchesWithTheKeysHeldAreNoOwnShapeEither() throws {
+        let keys: ModifierKeys = [.ctrl, .opt]
+        let way = ShapeWay(fingers: 1, keys: keys)
+        let library = OwnTestShapes.library
+        let armed = Set(library.ids.map { Trigger.shape($0, way: way) })
+        for (name, recording) in try fixtures() {
+            let replay = sayingNotPressed(recording, keys: keys)
+            XCTAssertEqual(replay.replay(activeTriggers: armed, settings: settings, shapes: library), [], name)
+        }
+    }
+
     /// Pointing, tapping and clicking with one finger while the drawing keys happen to be held is no shape.
     func testRealOneFingerTouchesWithTheKeysHeldAreNoShape() throws {
         let keys: ModifierKeys = [.ctrl, .opt]

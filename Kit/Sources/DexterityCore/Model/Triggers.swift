@@ -152,7 +152,10 @@ public enum Trigger: Codable, Hashable, Sendable {
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
-    public var title: String {
+    public var title: String { title(shapes: .readyMade) }
+
+    /// The title with the names of `shapes`: a drawn shape may be one of the user's own.
+    public func title(shapes: ShapeLibrary) -> String {
         switch self {
         case .trackpadTap(let fingers, let zone):
             return Self.tapTitle(fingers, zone)
@@ -209,7 +212,7 @@ public enum Trigger: Codable, Hashable, Sendable {
         case .trackpadSpread(let fingers):
             return Loc.format("%lld-finger spread", fingers, comment: "Trigger: this many fingers move apart or together on the trackpad, like a pinch, and something (the volume, the brightness) follows the spread while they move: apart is more. A noun phrase: it also stands first in the rule sentence. “Pinch” is the macOS trackpad gesture of zooming; this is a different gesture, so do not use that name.")
         case .trackpadShape(let shape, let fingers, let modifiers):
-            let name = ShapeLibrary.title(for: shape) ?? shape
+            let name = shapes.displayName(for: shape)
             // A way that no rule can use (a hand-edited file) is not described as if it worked.
             guard ShapeWay(fingers: fingers, keys: modifiers ?? []).isValid else {
                 return Loc.format("Drawing: %@", name, comment: "Trigger: a shape drawn on the trackpad, in a way that no rule can use (a hand-edited file). %@ is the shape's name, e.g. “Circle”. A noun phrase.")

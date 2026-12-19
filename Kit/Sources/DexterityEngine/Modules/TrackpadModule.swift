@@ -109,6 +109,12 @@ final class TrackpadModule: TouchSourceModule {
     private var holdTimers: [Int?: CFRunLoopTimer] = [:]
     // What to arm. Main thread only; the sessions get a copy on the input thread.
     private var ruleTriggers = Set<Trigger>()
+    /// The known drawn shapes (ADR-0046); the sessions get a copy on the input thread.
+    private var shapes = ShapeLibrary.readyMade
+    /// A new shape is being recorded (ADR-0046). Main thread; nothing is armed for rules meanwhile.
+    private var recordingShape = false
+    /// Looks at every touch while a shape is recorded. Input thread only; nil when not recording.
+    private var capture: ShapeCapture?
     private var gestureSettings = GestureSettings()
     private var recordingTriggers = false
     /// What a step of the gesture check arms in the visualizer's check, on top of the rules (#79, ADR-0045). Main
@@ -116,7 +122,8 @@ final class TrackpadModule: TouchSourceModule {
     private var checkTriggers = Set<Trigger>()
     /// Only triggers that have rules (ADR-0005), or while recording a trigger every recordable one.
     private var armedTriggers: Set<Trigger> {
-        recordingTriggers ? TriggerRecording.recordableTrackpadTriggers : ruleTriggers
+        if recordingShape { return [] }
+        return recordingTriggers ? TriggerRecording.recordableTrackpadTriggers : ruleTriggers
     }
 
     // Clicks (#56, ADR-0040). Input thread only, except `clickArming`, which main sets and copies over.
@@ -201,6 +208,8 @@ final class TrackpadModule: TouchSourceModule {
             // A gone device's slide ends here (ADR-0036).
             input.perform {
                 self?.deliver(sessions.setDevices(devices))
+                // A device that is gone takes a drawing it had under way (ADR-0046).
+                self?.capture?.setDevices(devices)
                 // A gone device's fingers can no longer press a click (#56).
                 self?.clickTouches.keepDevices(Set(devices.map(\.id)))
                 // A gone device's waiting tap went with its session (#55); so does its timer.
@@ -214,16 +223,19 @@ final class TrackpadModule: TouchSourceModule {
         }
         let triggers = armedTriggers
         let settings = gestureSettings
-        var clicks = clickArming
+        let library = shapes
+        let recordingShape = self.recordingShape
+        var clicks = recordingShape ? ClickArming() : clickArming
         clicks.wanted = !clicks.precision.isEmpty
         input.perform { [weak self] in
             // The lift that ended the last session may have been lost while the module was stopped.
             self?.cancelWaits()
             self?.deliver(sessions.reset())
-            self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
+            self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings, shapes: library))
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
-            self?.shapeKeysArmed = Self.armsShapeKeys(triggers)
-            self?.shapesArmed = Self.armsShapes(triggers)
+            self?.shapeKeysArmed = Self.armsShapeKeys(triggers, shapes: library)
+            self?.shapesArmed = Self.armsShapes(triggers, shapes: library)
+            self?.setCapture(recordingShape, settings: settings)
             self?.clickTouches.reset()
             self?.inputSettings = settings
             self?.presses.settings = settings.clicks
@@ -249,6 +261,7 @@ final class TrackpadModule: TouchSourceModule {
                 // A tap waiting for a second one dies with the module (#55).
                 self?.cancelWaits()
                 self?.deliver(sessions.reset())
+                self?.capture?.reset()
                 self?.dropWatcher()
                 // No new click is looked at; a swallowed press keeps the tap until its up (#56, ADR-0040).
                 self?.clickTouches.reset()
@@ -286,6 +299,33 @@ final class TrackpadModule: TouchSourceModule {
         applyConfiguration()
     }
 
+    /// The shapes changed (ADR-0046): the recognizers are rebuilt like for a change of rules, so a drawing under way is
+    /// dropped, and so is a tap that waits. Nothing is rebuilt if the shapes are the same.
+    func shapesDidChange(_ library: ShapeLibrary) {
+        guard library != shapes else { return }
+        shapes = library
+        applyConfiguration()
+    }
+
+    /// A new shape is recorded while on (ADR-0046): no rule is armed, no click is kept back, every touch is looked at. The
+    /// way back arms the rules again. Main thread.
+    func setShapeRecording(_ active: Bool) {
+        guard active != recordingShape else { return }
+        recordingShape = active
+        applyConfiguration()
+    }
+
+    /// Input thread. Starts or ends looking at touches for a new shape; a drawing half done is gone.
+    private func setCapture(_ on: Bool, settings: GestureSettings) {
+        guard on else {
+            capture = nil
+            return
+        }
+        let looking = ShapeCapture(settings: settings)
+        looking.setDevices(sessions.devices.values.sorted { $0.id < $1.id })
+        capture = looking
+    }
+
     func setTriggerRecording(_ active: Bool) {
         guard active != recordingTriggers else { return }
         recordingTriggers = active
@@ -298,18 +338,22 @@ final class TrackpadModule: TouchSourceModule {
         let triggers = armedTriggers
         let check = checkTriggers
         let settings = gestureSettings
+        let library = shapes
+        let recordingShape = self.recordingShape
         let sessions = self.sessions
-        var clicks = clickArming
+        // A new shape being recorded keeps every click: nothing is held back for a drawing.
+        var clicks = recordingShape ? ClickArming() : clickArming
         clicks.wanted = isRunning && !clicks.precision.isEmpty
         syncPressureTap()
         context?.inputThread.perform { [weak self] in
             // Rules changed mid-slide: the slide ends (ADR-0036). A waiting tap is dropped (#55).
             self?.cancelWaits()
-            self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings))
+            self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings, shapes: library))
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
-            self?.shapeKeysArmed = Self.armsShapeKeys(triggers)
-            self?.shapesArmed = Self.armsShapes(triggers)
-            self?.watcher?.diagnostics.configure(realTriggers: triggers, checkTriggers: check, settings: settings)
+            self?.shapeKeysArmed = Self.armsShapeKeys(triggers, shapes: library)
+            self?.shapesArmed = Self.armsShapes(triggers, shapes: library)
+            self?.setCapture(recordingShape, settings: settings)
+            self?.watcher?.diagnostics.configure(realTriggers: triggers, checkTriggers: check, settings: settings, shapes: library)
             // A press under way keeps what was decided at its down (#56): only new clicks see the new rules.
             self?.inputSettings = settings
             self?.presses.settings = settings.clicks
@@ -330,18 +374,18 @@ final class TrackpadModule: TouchSourceModule {
     }
 
     /// A drawn shape that can run is among the triggers, in whatever way.
-    private static func armsShapes(_ triggers: Set<Trigger>) -> Bool {
+    private static func armsShapes(_ triggers: Set<Trigger>, shapes: ShapeLibrary) -> Bool {
         triggers.contains { trigger in
             guard let (shape, way) = trigger.shapeAndWay else { return false }
-            return way.isValid && ShapeLibrary.exists(shape)
+            return way.isValid && shapes.exists(shape)
         }
     }
 
     /// A drawn shape that begins with keys held is among the triggers (ADR-0046): only then are the modifier keys read.
-    private static func armsShapeKeys(_ triggers: Set<Trigger>) -> Bool {
+    private static func armsShapeKeys(_ triggers: Set<Trigger>, shapes: ShapeLibrary) -> Bool {
         triggers.contains { trigger in
             guard let (shape, way) = trigger.shapeAndWay else { return false }
-            return way.isValid && way.fingers == 1 && ShapeLibrary.exists(shape)
+            return way.isValid && way.fingers == 1 && shapes.exists(shape)
         }
     }
 
@@ -636,6 +680,7 @@ final class TrackpadModule: TouchSourceModule {
         let triggers = armedTriggers
         let check = checkTriggers
         let settings = gestureSettings
+        let library = shapes
         let sessions = self.sessions
         input.perform { [weak self] in
             guard let self else { return }
@@ -646,7 +691,7 @@ final class TrackpadModule: TouchSourceModule {
             if self.watcher?.feed === feed { return }
             self.dropWatcher()
             let diagnostics = TouchDiagnostics(settings: settings, sessionsBefore: self.sessionsSeen)
-            diagnostics.configure(realTriggers: triggers, checkTriggers: check, settings: settings)
+            diagnostics.configure(realTriggers: triggers, checkTriggers: check, settings: settings, shapes: library)
             diagnostics.setDevices(sessions.devices.values.sorted { $0.id < $1.id })
             self.watcher = (diagnostics, feed)
         }
@@ -661,8 +706,9 @@ final class TrackpadModule: TouchSourceModule {
         guard isRunning, let input = context?.inputThread else { return }
         let real = armedTriggers
         let settings = gestureSettings
+        let library = shapes
         input.perform { [weak self] in
-            self?.watcher?.diagnostics.configure(realTriggers: real, checkTriggers: triggers, settings: settings)
+            self?.watcher?.diagnostics.configure(realTriggers: real, checkTriggers: triggers, settings: settings, shapes: library)
         }
     }
 
@@ -698,7 +744,7 @@ final class TrackpadModule: TouchSourceModule {
         guard let device = sessions.device(incoming.device) else { return }
         var frame = incoming
         // A click while the fingers press is no tap (#55): read the buttons only when something uses them.
-        if !frame.touches.isEmpty, smallTapsArmed || shapesArmed || armedClicks.wanted || recorder != nil || watcher != nil {
+        if !frame.touches.isEmpty, smallTapsArmed || shapesArmed || armedClicks.wanted || recorder != nil || watcher != nil || capture != nil {
             frame.pressed = buttons.anyButtonDown()
         }
         // The modifier keys, for a shape drawn with keys held (ADR-0046): only the four flags, only while such a rule is
@@ -709,6 +755,10 @@ final class TrackpadModule: TouchSourceModule {
         // Which fingers press, for a button that goes down (#56). Only while clicks are armed.
         if armedClicks.wanted { clickTouches.observe(frame, device: device, at: now()) }
         recorder?.append(frame, device: device)
+        // A new shape is being recorded (ADR-0046): the drawing of each touch goes to the sheet, and only there.
+        if let capture, let result = capture.process(frame) {
+            context?.shapeRecorded(result)
+        }
         if let watcher {
             handleWatched(frame, watcher: watcher)
             return

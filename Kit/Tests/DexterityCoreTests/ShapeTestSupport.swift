@@ -22,6 +22,8 @@ struct SeededRandom: RandomNumberGenerator {
 /// How a person might draw a shape: its size, tilt, direction, start, hand tremor and speed.
 struct DrawnShape {
     var shape: ReadyMadeShape
+    /// A shape of one's own instead of `shape`: its polyline (y up, any box) and whether its ends meet.
+    var custom: (polyline: [ShapePoint], closed: Bool)?
     /// The longer side of the shape, millimetres.
     var size = 50.0
     /// Degrees, counterclockwise.
@@ -40,8 +42,9 @@ struct DrawnShape {
     /// The path in millimetres, one point every `step`.
     func path() -> [(x: Double, y: Double)] {
         var rng = SeededRandom(seed: seed)
-        var polyline = shape.polyline
-        if shape.isClosed, let first = polyline.first { polyline.append(first) }
+        var polyline = custom?.polyline ?? shape.polyline
+        let isClosed = custom?.closed ?? shape.isClosed
+        if isClosed, let first = polyline.first { polyline.append(first) }
         // Cumulative length.
         var cumulative = [0.0]
         for i in 1..<polyline.count {
@@ -49,14 +52,14 @@ struct DrawnShape {
         }
         let total = cumulative[cumulative.count - 1]
         // Walk the shape (a closed one from `start`, a little over the whole way round).
-        let overlap = shape.isClosed ? 0.04 : 0
+        let overlap = isClosed ? 0.04 : 0
         let count = 400
         var raw: [(Double, Double)] = []
         for i in 0..<count {
             var along = Double(i) / Double(count - 1)
             if reversed { along = 1 - along }
-            var fraction = shape.isClosed ? start + along * (1 + overlap) : along
-            if shape.isClosed { fraction -= fraction.rounded(.down) }
+            var fraction = isClosed ? start + along * (1 + overlap) : along
+            if isClosed { fraction -= fraction.rounded(.down) }
             let d = fraction * total
             var k = 0
             while k < polyline.count - 2, cumulative[k + 1] < d { k += 1 }
@@ -113,5 +116,39 @@ struct DrawnShape {
         }
         frames.append(TouchFrame(timestamp: startTime + t + 0.01, touches: [], device: device.id, pressed: false, keys: keys == nil ? nil : []))
         return frames
+    }
+}
+
+/// Shapes of one's own for tests (ADR-0046): a few open and closed polylines no ready-made shape is, and a way to draw a
+/// shape of them from noisy drawings, as a person records one.
+enum OwnTestShapes {
+    static let u = [ShapePoint(x: 0, y: 1), ShapePoint(x: 0, y: 0), ShapePoint(x: 1, y: 0), ShapePoint(x: 1, y: 1)]
+    static let z = [ShapePoint(x: 0, y: 1), ShapePoint(x: 1, y: 1), ShapePoint(x: 0, y: 0), ShapePoint(x: 1, y: 0)]
+    static let n = [ShapePoint(x: 0, y: 0), ShapePoint(x: 0, y: 1), ShapePoint(x: 1, y: 0), ShapePoint(x: 1, y: 1)]
+    /// A tall ellipse, twice as tall as wide, from the top, clockwise.
+    static let tallEllipse: [ShapePoint] = (0..<120).map { i in
+        let angle = Double.pi / 2 - 2 * Double.pi * Double(i) / 120
+        return ShapePoint(x: 0.5 + 0.5 * cos(angle), y: 0.5 + 1.0 * sin(angle))
+    }
+
+    /// A shape of one's own, from `samples` noisy drawings of `polyline`.
+    static func make(_ name: String, _ polyline: [ShapePoint], closed: Bool = false, onlyAsDrawn: Bool = false,
+                     samples: Int = 2) -> OwnShape {
+        var made: [[ShapePoint]] = []
+        for seed in 0..<samples {
+            var drawing = DrawnShape(shape: .circle)
+            drawing.custom = (polyline, closed)
+            drawing.size = 50
+            drawing.wobble = 0.012
+            drawing.jitter = 0.003
+            drawing.seed = UInt64(100 + seed)
+            made.append(OwnShape.sample(from: drawing.path().map { ShapePoint(x: $0.x, y: $0.y) }) ?? [])
+        }
+        return OwnShape(name: name, onlyAsDrawn: onlyAsDrawn, samples: made)
+    }
+
+    /// Four shapes of one's own, none of them a ready-made shape.
+    static var library: ShapeLibrary {
+        ShapeLibrary(own: [make("U", u), make("Z", z), make("N", n), make("Tall", tallEllipse, closed: true)])
     }
 }

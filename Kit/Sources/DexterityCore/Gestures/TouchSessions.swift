@@ -19,6 +19,7 @@ public final class TouchSessions {
     private var arbiters: [Int: GestureArbiter] = [:]
     private let unnamed: GestureArbiter
     private var activeTriggers: Set<Trigger> = []
+    private var shapes = ShapeLibrary.readyMade
     private var settings: GestureSettings
 
     public init(settings: GestureSettings) {
@@ -29,14 +30,19 @@ public final class TouchSessions {
     /// An event of one device's session; `device` nil for the session of frames without a device.
     public typealias DeviceEvent = (device: Int?, event: GestureEvent)
 
-    /// Arms every session, those of devices that appear later too, for exactly these triggers (ADR-0005).
+    /// Arms every session, those of devices that appear later too, for exactly these triggers (ADR-0005). `shapes` are the
+    /// known drawn shapes (ADR-0046): a change of them rebuilds the recognizers like a change of rules, and a drawing under
+    /// way is dropped.
     @discardableResult
-    public func configure(activeTriggers: Set<Trigger>, settings: GestureSettings) -> [DeviceEvent] {
+    public func configure(activeTriggers: Set<Trigger>, settings: GestureSettings,
+                          shapes: ShapeLibrary = .readyMade) -> [DeviceEvent] {
         self.activeTriggers = activeTriggers
         self.settings = settings
-        var events = unnamed.configure(activeTriggers: activeTriggers, settings: settings).map { (Int?.none, $0) }
+        self.shapes = shapes
+        var events = unnamed.configure(activeTriggers: activeTriggers, settings: settings, shapes: shapes).map { (Int?.none, $0) }
         for id in arbiters.keys.sorted() {
-            events += (arbiters[id]?.configure(activeTriggers: activeTriggers, settings: settings) ?? []).map { (Int?(id), $0) }
+            let more = arbiters[id]?.configure(activeTriggers: activeTriggers, settings: settings, shapes: shapes) ?? []
+            events += more.map { (Int?(id), $0) }
         }
         return events
     }
@@ -64,7 +70,7 @@ public final class TouchSessions {
         }
         for id in present.keys where arbiters[id] == nil {
             let arbiter = GestureArbiter(settings: settings, device: present[id])
-            arbiter.configure(activeTriggers: activeTriggers, settings: settings)
+            arbiter.configure(activeTriggers: activeTriggers, settings: settings, shapes: shapes)
             arbiters[id] = arbiter
         }
         devices = present

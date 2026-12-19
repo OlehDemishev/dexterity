@@ -61,4 +61,11 @@ public struct ShapeSettings: Hashable, Sendable {
 
     /// The most shapes armed at once (ADR-0046): what the comparison is timed for.
     public static let maxArmedShapes = 32
+
+    /// Own shapes (ADR-0046): a drawing whose ends are within this part of its length of each other is a closed shape,
+    /// which a later drawing may start anywhere on (unless the shape is only as drawn).
+    public static let ownClosedGap = 0.15
+    /// How many places around a closed own shape are compared. Fewer than a ready-made shape's: an own shape has up to
+    /// three samples, and the comparison with all 32 known shapes is timed.
+    public static let ownClosedStarts = 64
 }
