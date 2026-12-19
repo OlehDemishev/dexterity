@@ -907,6 +907,7 @@ final class KeyboardModule: KeyTapModule {
     func start(context: ModuleContext) -> Bool {
         self.context = context
         guard permissionsGranted?() ?? missingPermissions.isEmpty else { return false }
+        tap.swallowsKey = { [weak self] in self?.context?.swallowsTypedKey() ?? false }
         tap.onKey = { [weak self] combo in
             // Unmatched keys are never reported or logged: Dexterity is not a key logger (ADR-0015).
             self?.context?.fire(.keyboardShortcut(combo: combo), reportUnmatched: false) ?? false
@@ -931,7 +932,10 @@ final class KeyboardModule: KeyTapModule {
     func stop() {
         if let input = context?.inputThread {
             let tap = self.tap
-            input.performSync { tap.stop() }
+            input.performSync {
+                tap.stop()
+                tap.swallowsKey = nil
+            }
         }
         if appliedRemaps {
             // Does not wait; Quit waits for it in `Engine.stop` (security audit F6).

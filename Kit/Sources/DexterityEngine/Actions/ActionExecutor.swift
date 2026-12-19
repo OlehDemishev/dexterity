@@ -193,8 +193,6 @@ enum KeySender {
     static func post(modifier code: UInt16, down: Bool, flags: CGEventFlags) -> Bool {
         let source = CGEventSource(stateID: .hidSystemState)
         guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: down) else { return false }
-        // What a keyboard sends for a modifier: a change of the flags, not a key press.
-        event.type = .flagsChanged
         event.flags = flags
         event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
         event.post(tap: .cghidEventTap)

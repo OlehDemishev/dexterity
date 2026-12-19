@@ -12,6 +12,10 @@ let syntheticEventMarker: Int64 = 0x4445_5854 // "DEXT"
 /// What `KeyboardModule` needs from a key tap. Tests pass a fake.
 protocol KeyTapping: AnyObject {
     var onKey: ((KeyCombo) -> Bool)? { get set }
+    /// Asked first of all for every key the user types, auto-repeats too, before anything else looks at it (#90): true
+    /// swallows the key. It is how a key typed while Dexterity holds Command for the app switcher is stopped, so a key
+    /// already held down when the gesture began cannot become Command-Q either. Called on the input thread; be fast.
+    var swallowsKey: (() -> Bool)? { get set }
     var isRunning: Bool { get }
     /// Call on the thread that owns `runLoop`.
     func start(on runLoop: CFRunLoop) -> Bool
@@ -21,6 +25,7 @@ protocol KeyTapping: AnyObject {
 final class KeyEventTap: KeyTapping {
     /// Return true if the combo was handled and must be swallowed. Called on the input thread; be fast.
     var onKey: ((KeyCombo) -> Bool)?
+    var swallowsKey: (() -> Bool)?
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
@@ -66,7 +71,7 @@ final class KeyEventTap: KeyTapping {
         runLoop = nil
     }
 
-    fileprivate func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+    func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         // macOS disables a tap whose callback is too slow; switch it back on.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
@@ -77,6 +82,11 @@ final class KeyEventTap: KeyTapping {
             return Unmanaged.passUnretained(event)
         }
 
+        // Nothing about the key is looked at: only whether it is to be swallowed (ADR-0015).
+        if swallowsKey?() == true {
+            swallowedCombo = nil
+            return nil
+        }
         let code = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
         let combo = KeyCombo(keyCode: code, flags: event.flags)
 

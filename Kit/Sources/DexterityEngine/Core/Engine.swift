@@ -67,6 +67,8 @@ public final class Engine {
     let slider: Slider
     /// The Command key of the app switcher (#90). Only the slider presses it; the engine starts and settles it.
     let appKeys: AppSwitcherKeys
+    /// The keyboard module is being stopped: no switch of apps may begin (#90). Read on the input thread.
+    private let keyTapStopping = Atomic(false)
     private var sleepObservers: [NSObjectProtocol] = []
 
     // Touch visualizer (#54, ADR-0037). Main thread, except the feed, which the input thread posts to.
@@ -152,13 +154,14 @@ public final class Engine {
         // The key tap is what ends a switch of apps when the user types: no tap, no switch. Read on the input thread,
         // where the tap is started and stopped.
         let tapModules = modules.compactMap { $0 as? KeyTapModule }
+        let stopping = keyTapStopping
         self.slider = Slider(pointer: dependencies.pointer, levels: dependencies.levels,
                                   windows: dependencies.windows,
                                   isAccessibilityTrusted: dependencies.isAccessibilityTrusted,
                                   timing: dependencies.sliderTiming,
                                   now: dependencies.monotonicNow,
                                   keys: appKeys,
-                                  keyTapRunning: { tapModules.contains { $0.tapActive } })
+                                  keyTapRunning: { tapModules.contains { $0.tapActive } && !stopping.value })
         touchFeed = TouchVisualizerFeed(now: dependencies.monotonicNow)
         shapeLiveFeed = ShapeLiveFeed(now: dependencies.monotonicNow)
         slider.onIndicator = { [weak self] indicator in self?.onLevelIndicator?(indicator) }
@@ -407,8 +410,7 @@ public final class Engine {
                 startModule(module)
                 module.rulesDidChange(index.value, settings: self.settings)
             } else if !enabled && module.isRunning {
-                if module is TouchSourceModule || module is KeyTapModule { slider.endAll() }
-                module.stop()
+                stopModule(module)
             }
             updateTouchVisualizer()
             cancelTriggerRecordingIfNothingListens()
@@ -1064,8 +1066,7 @@ public final class Engine {
             let enabled = moduleSettings[module.id]?.enabled ?? true
             if enabled && !module.isRunning { startModule(module) }
             if !enabled && module.isRunning {
-                if module is TouchSourceModule || module is KeyTapModule { slider.endAll() }
-                module.stop()
+                stopModule(module)
             }
         }
         rebuildIndex()
@@ -1376,9 +1377,25 @@ public final class Engine {
                 DispatchQueue.main.async { self?.refreshStatus() }
             }
         )
+        context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         if !module.start(context: context) {
             dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
         }
+    }
+
+    /// Stops a running module. One that follows a slide ends it first. The keyboard module's key tap is what stops a typed
+    /// key while Command is held for the app switcher (#90), so it goes last: first no switch of apps may begin, then the
+    /// slide ends, then the Command key is waited for (bounded), then the tap stops. Main thread; waits for no lock.
+    private func stopModule(_ module: DexterityModule) {
+        if module is KeyTapModule {
+            keyTapStopping.set(true)
+            slider.endAll()
+            slider.waitForKeys()
+        } else if module is TouchSourceModule {
+            slider.endAll()
+        }
+        module.stop()
+        if module is KeyTapModule { keyTapStopping.set(false) }
     }
 
     private func updateActionHandlers() {

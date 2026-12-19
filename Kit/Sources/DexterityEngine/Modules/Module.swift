@@ -60,6 +60,9 @@ public final class ModuleContext {
     /// Applies and clears hidutil remaps without blocking; covers a crash (security audit D5).
     let hidRemaps: HIDRemapController
     private let fireHandler: (Trigger, Bool) -> Bool
+    /// Whether a key the user types now is swallowed, because Dexterity holds Command for the app switcher (#90). Input
+    /// thread. The engine sets it; without one nothing is swallowed.
+    var swallowsTypedKey: () -> Bool = { false }
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

@@ -43,6 +43,8 @@ final class Slider {
         var keyStepSpacing: TimeInterval = 0.01
         /// How long Quit waits for the Command key to be let go.
         var keyQuitTimeout: TimeInterval = 0.5
+        /// How long a forced release waits, in all, for a poster that is stuck inside the backend (`AppSwitcherKeys`).
+        var keyGateWait: TimeInterval = 0.2
     }
 
     /// What a slide follows (ADR-0044).
@@ -80,6 +82,8 @@ final class Slider {
         var selection: WindowSwitchSelection
         var windows: [WindowSwitchEntry] = []
         var accessibilityMissing = false
+        /// A switch of apps that did not begin (#90): nothing is selected, nothing is felt.
+        var refused = false
         var liftedAt: TimeInterval?
     }
 
@@ -216,6 +220,7 @@ final class Slider {
             if keyTapRunning() {
                 keys.begin(token: id)
             } else {
+                switching?.refused = true
                 setPanelLocked(.cannotSwitchApps(.keyTapOff, axis: axis))
             }
         case .level(let level):
@@ -241,11 +246,11 @@ final class Slider {
         if current.target.switches {
             // Steps are counted here, under the lock, with no allocation; the panel hears of a change only.
             var moved = false
-            if switching?.selection.move(to: progress, at: time) == true {
+            if switching?.refused != true, switching?.selection.move(to: progress, at: time) == true {
                 if case .windows = current.target { showSelectionLocked() }
                 moved = true
             }
-            if case .apps = current.target, let selection = switching?.selection {
+            if case .apps = current.target, let selection = switching?.selection, switching?.refused != true {
                 keys.frame(token: current.id, position: selection.selected)
             }
             current.progress = progress
@@ -326,6 +331,7 @@ final class Slider {
         lock.lock()
         defer { lock.unlock() }
         guard session?.id == token, let current = switching, current.id == token else { return }
+        switching?.refused = true
         setPanelLocked(.cannotSwitchApps(reason, axis: current.axis))
     }
 

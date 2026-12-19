@@ -257,39 +257,57 @@ up switches; Shift-Tab goes back; Escape closes it with Command still down; afte
 Command, Command stays down (the session's flags still say so) and the front app does not change; another process that
 posts Escape and then Command up clears it. So the style ships with the protections above, and these decisions:
 
-- **One owner**: `AppSwitcherKeys` (behind `SwitcherKeyBackend`: `SystemSwitcherKeys` live, a fake in tests, `NoSwitcherKeys`
-  in the default `EngineDependencies`). Only `Slider` uses it. Everything it posts goes through `KeySender` with the
-  synthetic marker, on its own serial queue, never the input thread or main: Command down, about 50 ms, Tab; one Tab
-  or Shift-Tab per step, coalesced to the net result, in order; the opening Tab selects the next app, so the fingers'
-  position 0 (the app you were in) is one Shift-Tab back from it. Positions below 0 clamp; there is no upper clamp
-  (macOS wraps).
-- **One release per slide**: a lift that selected another app (and, for `pick: rest`, rested) is Command up, after the
-  switcher was caught up with the fingers (at most 32 Tabs). Every other end (pause, reload, rule change, a module
-  stopped, sleep, display sleep, a user switch, quit, a device gone, a finger landed, the watchdog, a newer slide, a
-  typed key) and a lift on the app you were in or without the rest is Escape, about 50 ms, Command up. Command up is
-  always last, and nothing is posted for a hold after it.
-- **A watchdog of its own** in `AppSwitcherKeys`, on a queue that is neither main, nor the input thread, nor the posting
-  queue: no frame for 0.5 s, 60 s in all, or Secure Input coming on during the hold. It posts the release itself, from
-  its own queue, and asks the slider to end the slide. A forced release (the watchdog, Quit after 0.5 s) ignores what
-  the state says. A Command down that was stuck in the backend and goes out after a forced release is let go of again by
-  the poster that made it. Quit waits for the release, 0.5 s at most, and nothing begins after `close()`.
+- **One owner, one machine**: `AppSwitcherKeys` (behind `SwitcherKeyBackend`: `SystemSwitcherKeys` live, a fake in tests,
+  `NoSwitcherKeys` in the default `EngineDependencies`). Only `Slider` uses it. Everything it posts goes through `KeySender`
+  with the synthetic marker (Command as a flags-change event, exactly as measured: down carries the Command flag, up none),
+  never on the input thread or main. One state under one lock: idle, pressing, held, releasing; at most one hold. A begin
+  that comes while the state is not idle waits its turn and is dropped if it ended meanwhile; it never starts during a
+  release, whoever runs it. Every transition that posts (look at the state, post, update it) is one critical section under
+  `gate`; a release (Escape if the switcher was opened, about 50 ms, Command up, marker removed, idle) is one too.
+- **Steps**: Command down, about 50 ms, the opening Tab, which selects the next app, so the fingers' position 0 (the app
+  you were in) is one Shift-Tab back from it; then one Tab or Shift-Tab per step, coalesced to the net result, in order.
+  A position advances only when its post succeeded; an opening Tab that fails cancels. Positions below 0 clamp; there is
+  no upper clamp (macOS wraps).
+- **One release per hold, claimed once** (held to releasing, under the lock; whoever does not get the claim posts nothing).
+  A lift that selected another app (and, for `pick: rest`, rested) is Command up, after the switcher was caught up with the
+  fingers: one catch-up budget of 16 steps per hold, well inside the watchdog's 0.5 s; a quick flick that lifts before the
+  first Tab still posts it, catches up and picks. Not caught up means cancel, never a wrong app. Every other end (pause,
+  reload, rule change, a module stopped, sleep, display sleep, a user switch, quit, a device gone, a finger landed, the
+  watchdog, a newer slide, a typed key) and a lift on the app you were in or without the rest is Escape, about 50 ms,
+  Command up; **Escape only if a Tab was posted**, so a cancel before the first Tab is Command up alone (a stray Command-Escape
+  would reach the user's app). Nothing is ever posted after Command up.
+- **A watchdog of its own** on a queue that is neither main, nor the input thread, nor the posting queue: no frame for
+  0.5 s, 60 s in all, or Secure Input coming on during the hold (looked at on every tick). It releases itself and asks
+  the slider to end the slide. **A stuck poster is the one exception to "one critical section"**: if `gate` is not free
+  within one bounded wait (0.2 s in all) a forced release (the watchdog, Quit) posts Command up alone and raises an
+  epoch; a poster that comes back from the backend after the epoch changed and had posted Command down posts Command up
+  again (no Escape) and finishes the hold. The marker stays until it is through.
+- **`isHolding`** is true from just before Command goes down until Command up was posted successfully, a release
+  included. A failed Command up keeps the state `releasing`, the marker and `isHolding`; the watchdog retries on every
+  tick; the marker goes only after a successful up. A failed Command down posts no up, removes the marker and shows the
+  refusal. Quit (and a keyboard module that stops) waits for the state to be idle, whichever queue releases: 0.5 s, then
+  a forced release, 0.2 s more at most.
 - **The marker** `state/command-key-held.json` is written before Command goes down and removed after it is up; if it
   cannot be written, nothing is pressed. At start, a marker with Command still reading as down posts Escape and Command
-  up; with Command up it is only removed (a stray Escape must not reach the user's app); a marker whose release could
-  not be posted stays.
+  up; with Command up it is only removed (a stray Escape must not reach the user's app); without Accessibility, or when
+  the release could not be posted, the marker stays for the next start.
 - **Never begun** (nothing is pressed; the panel says why in one plain sentence): the user holds Shift, Control, Option
   or Command; Secure Input is on; Accessibility is missing; the keyboard module's key tap is not running (it is what
-  protects the user next); the marker cannot be written. Otherwise Dexterity draws no panel: macOS shows its own.
+  protects the user next); the marker cannot be written. A refused slide moves no selection and feels no step.
+  Otherwise Dexterity draws no panel: macOS shows its own.
 - **The user's own keys — a change to the text above, for the owner to accept.** The tap does not let go of Command
   and pass the key on. A key typed while Command is held already carries the Command flag, and the open switcher acts
   on some keys itself (Q quits the app, H hides it), so passing it on could quit an app. The slide is cancelled and that
-  key is swallowed, before any rule is looked at, recorded or checked against Pause; its auto-repeats are swallowed by
-  the tap. Escape is one such key. Nothing about the key is stored or logged. Not covered: an auto-repeat of a key that
-  was already held down when the gesture began (it arrives with no first press for the tap to swallow).
+  key is swallowed **in the key tap itself**, for every non-synthetic key-down, auto-repeats included, before the
+  auto-repeat branch, one cheap read of the machine's state; so a key already held down when the gesture began cannot
+  become Command-Q either. Escape is one such key. Nothing about the key is stored or logged. Key-ups of swallowed keys
+  are not stopped. The keyboard module switched off, or a reload, first lets no new switch begin, then ends the slide,
+  then waits (bounded) for the release, and only then stops the tap.
 - **Not an approval**: like every continuous action, the rule needs none; its fingerprint carries the style, so
   an edited file is a different rule for the approval store anyway.
-- **Unproven**: the Shift-Tab from the opening Tab onto the app you were in (macOS may wrap to the last app instead);
-  that a synthetic Command up posted as a flags change is accepted exactly like the measured one on other macOS versions;
+- **Not tried**: Shift-Tab from the opening Tab onto the app you were in (macOS wraps only past the first app, so one
+  Shift-Tab from the opening Tab should be the app you were in, but it was not tried); that Command up posted as a flags
+  change is accepted exactly like the measured one on other macOS versions; Accessibility revoked in the middle of a hold;
   a Mac with a keyboard that is held down by the user's own finger at the same time.
 
 ## Considered and not chosen

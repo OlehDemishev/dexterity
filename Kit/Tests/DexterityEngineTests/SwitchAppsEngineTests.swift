@@ -13,6 +13,8 @@ final class FakeSwitcherKeys: SwitcherKeyBackend, @unchecked Sendable {
         var queue: String
         /// Whether the marker file was there when the event was posted.
         var markerExisted: Bool
+        /// The post was held back for a while inside the backend (a poster that is stuck).
+        var stalled = false
     }
 
     /// A one-shot hold on the next post of an event: `entered` is signalled when the post arrives, and it goes on
@@ -32,6 +34,13 @@ final class FakeSwitcherKeys: SwitcherKeyBackend, @unchecked Sendable {
     /// Command reads as down before anything was posted: what a crashed run leaves.
     var commandDownAtStart = false
     var failing: Set<SwitcherKeyEvent> = []
+    /// For a model test: how long each post takes inside the backend and whether it fails. Called with no lock held.
+    var behavior: ((SwitcherKeyEvent) -> (delay: TimeInterval, fails: Bool))?
+    /// Called with no lock held right after an event was recorded: `down` is Command's state then.
+    var probe: ((SwitcherKeyEvent, _ down: Bool) -> Void)?
+    private var stallsInFlight = 0
+    /// Posts that are held back inside the backend now.
+    var inFlightStalls: Int { lock.lock(); defer { lock.unlock() }; return stallsInFlight }
 
     var log: [Entry] { lock.lock(); defer { lock.unlock() }; return entries }
     var events: [SwitcherKeyEvent] { log.map(\.event) }
@@ -52,14 +61,27 @@ final class FakeSwitcherKeys: SwitcherKeyBackend, @unchecked Sendable {
             held.entered.signal()
             held.release.wait()
         }
+        let planned = behavior?(event)
+        var stalled = false
+        if let planned, planned.delay > 0 {
+            stalled = planned.delay >= 0.015
+            if stalled { lock.lock(); stallsInFlight += 1; lock.unlock() }
+            Thread.sleep(forTimeInterval: planned.delay)
+        }
         lock.lock()
-        defer { lock.unlock() }
         let queue = String(cString: __dispatch_queue_get_label(nil))
         let marker = markerURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
-        guard !failing.contains(event) else { return false }
-        entries.append(Entry(event: event, onMain: Thread.isMainThread, queue: queue, markerExisted: marker))
+        if stalled { stallsInFlight -= 1 }
+        guard !failing.contains(event), planned?.fails != true else {
+            lock.unlock()
+            return false
+        }
+        entries.append(Entry(event: event, onMain: Thread.isMainThread, queue: queue, markerExisted: marker, stalled: stalled))
         if event == .commandDown { commandDown = true }
         if event == .commandUp { commandDown = false }
+        let down = commandDown
+        lock.unlock()
+        probe?(event, down)
         return true
     }
 
@@ -312,14 +334,47 @@ final class SwitchAppsEngineTests: XCTestCase {
         assertValid()
     }
 
-    func testALiftBeforeTheFirstTabWasPostedPostsNone() {
+    func testACancelBeforeTheFirstTabIsCommandUpAloneNoEscapeReachesTheApp() {
         let stuck = keys.block(.commandDown)
         XCTAssertTrue(context.beginContinuous(lifting, device: 1))
         XCTAssertEqual(stuck.entered.wait(timeout: .now() + 10), .success)
+        context.continuousEnded(device: 1, reason: .lifted)   // on the app you were in: a cancel
+        stuck.release.signal()
+        settle()
+        XCTAssertEqual(keys.events, [.commandDown, .commandUp], "the switcher was never opened: no Tab, and no Escape (⌘⎋) for the app")
+        assertValid()
+    }
+
+    func testAQuickFlickThatPicksBeforeTheFirstTabStillOpensCatchesUpAndPicks() {
+        let stuck = keys.block(.commandDown)
+        XCTAssertTrue(context.beginContinuous(lifting, device: 1))
+        XCTAssertEqual(stuck.entered.wait(timeout: .now() + 10), .success)
+        context.continuousChanged(device: 1, progress: 0.25)
         context.continuousEnded(device: 1, reason: .lifted)
         stuck.release.signal()
         settle()
-        XCTAssertEqual(keys.events, [.commandDown, .escape, .commandUp], "no Tab after the lift; one release, up last")
+        XCTAssertEqual(keys.events, [.commandDown, .tab, .tab, .commandUp], "opened, caught up to the second app, picked")
+        assertValid()
+    }
+
+    func testAPickThatCannotCatchUpCancelsInsteadOfPickingAWrongApp() {
+        let stuck = keys.block(.tab)
+        XCTAssertTrue(context.beginContinuous(lifting, device: 1))
+        XCTAssertEqual(stuck.entered.wait(timeout: .now() + 10), .success)
+        context.continuousChanged(device: 1, progress: 4)   // far more than one catch-up budget
+        context.continuousEnded(device: 1, reason: .lifted)
+        stuck.release.signal()
+        settle()
+        XCTAssertEqual(keys.events.suffix(2), [.escape, .commandUp], "not caught up: nothing is picked")
+        XCTAssertLessThanOrEqual(keys.events.filter { $0 == .tab }.count, 1 + AppSwitcherKeys.maxCatchUp)
+        assertValid()
+    }
+
+    func testATabThatFailsMovesNoPositionAndAnOpeningTabThatFailsCancels() {
+        keys.failing = [.tab]
+        XCTAssertTrue(begin(lifting))
+        XCTAssertEqual(keys.events, [.commandDown, .commandUp], "the switcher did not open: cancelled, no Escape")
+        XCTAssertFalse(engine.slider.isSliding)
         assertValid()
     }
 
@@ -563,6 +618,13 @@ final class SwitchAppsEngineTests: XCTestCase {
                 }
                 self.engine.slider.pointerQueue.sync { self.engine.slider.checkWatchdog() }
             }),
+            ("keys watchdog, too long", {
+                for _ in 0..<160 {
+                    self.clock.advance(0.4)
+                    self.context.continuousChanged(device: 1, progress: 0.25)
+                }
+                self.engine.slider.keys.watchdogQueue.sync { self.engine.slider.keys.checkWatchdog() }
+            }),
             ("a key typed", { XCTAssertTrue(self.typeCommandQ()) }),
             ("Escape typed", { XCTAssertTrue(self.context.fire(.keyboardShortcut(combo: KeyCombo(key: "escape", modifiers: [])), reportUnmatched: false)) })
         ]
@@ -631,11 +693,14 @@ final class SwitchAppsEngineTests: XCTestCase {
         engine.stop()
         XCTAssertLessThan(Date().timeIntervalSince(before), 3, "Quit gave up on the stuck queue")
         XCTAssertFalse(keys.isDown, "Command was let go from Quit's own thread")
-        XCTAssertEqual(keys.events.suffix(2), [.escape, .commandUp])
+        XCTAssertEqual(keys.events, [.commandDown, .commandUp], "Command up alone: the poster that is stuck holds the gate")
+        XCTAssertTrue(engine.slider.keys.markerExists, "the marker stays until the stuck poster is through")
         stuck.release.signal()
         engine.slider.keys.queue.sync {}
         XCTAssertEqual(keys.events.filter { $0 == .commandDown }.count, 1)
         XCTAssertFalse(keys.isDown)
+        XCTAssertFalse(engine.slider.keys.markerExists)
+        XCTAssertFalse(engine.slider.keys.isHolding)
     }
 
     // MARK: - The watchdog
@@ -655,6 +720,7 @@ final class SwitchAppsEngineTests: XCTestCase {
         while fake.events.last != .commandUp, Date() < deadline { Thread.sleep(forTimeInterval: 0.01) }
         XCTAssertEqual(fake.events.suffix(2), [.escape, .commandUp], "no frame: released by the timer")
         XCTAssertFalse(fake.isDown)
+        while stopped.value == nil, Date() < deadline { Thread.sleep(forTimeInterval: 0.005) }
         XCTAssertEqual(stopped.value, 7, "the slider is told")
         XCTAssertTrue(fake.log.allSatisfy { !$0.onMain })
         XCTAssertFalse(fake.log.contains { $0.queue == "app.dexterity.switcherkeys" && $0.event == .escape },
@@ -676,12 +742,15 @@ final class SwitchAppsEngineTests: XCTestCase {
         XCTAssertEqual(stuck.entered.wait(timeout: .now() + 10), .success)
         clock.advance(0.6)
         owner.watchdogQueue.sync { owner.checkWatchdog() }
-        XCTAssertEqual(fake.events, [.commandDown, .escape, .commandUp], "released from the watchdog while a Tab hangs")
+        XCTAssertEqual(fake.events, [.commandDown, .commandUp], "Command up alone from the watchdog while a Tab hangs")
         XCTAssertFalse(fake.isDown)
+        XCTAssertTrue(owner.isHolding, "until the stuck poster is through")
+        XCTAssertTrue(owner.markerExists)
         stuck.release.signal()
         XCTAssertTrue(owner.waitUntilIdle())
         XCTAssertEqual(fake.events.filter { $0 == .commandDown }.count, 1)
         XCTAssertEqual(fake.events.last, .tab, "only the Tab that was already out")
+        XCTAssertFalse(fake.events.contains(.escape), "no Escape with Command up")
         XCTAssertFalse(fake.isDown)
         XCTAssertFalse(owner.isHolding)
         XCTAssertFalse(owner.markerExists)
@@ -701,9 +770,11 @@ final class SwitchAppsEngineTests: XCTestCase {
         owner.watchdogQueue.sync { owner.checkWatchdog() }
         stuck.release.signal()
         XCTAssertTrue(owner.waitUntilIdle())
-        XCTAssertFalse(fake.isDown, "the down that came out late was let go of: \(fake.events)")
-        XCTAssertEqual(fake.events.last, .commandUp)
-        XCTAssertFalse(fake.events.contains(.tab))
+        XCTAssertEqual(fake.events, [.commandUp, .commandDown, .commandUp],
+                       "the bypassing up, the down that came out late, and its own up: never an Escape, never a Tab")
+        XCTAssertFalse(fake.isDown)
+        XCTAssertFalse(owner.isHolding)
+        XCTAssertFalse(owner.markerExists)
     }
 
     func testSecureInputComingOnDuringTheHoldReleasesIt() {
@@ -790,11 +861,11 @@ final class SwitchAppsEngineTests: XCTestCase {
         keys.failing = [.commandDown]
         XCTAssertTrue(begin(lifting))
         XCTAssertEqual(states.last, .cannotSwitchApps(.cannotProtect, axis: .horizontal))
-        XCTAssertFalse(keys.isDown)
+        XCTAssertTrue(keys.events.isEmpty, "nothing went down, so no Command up either: \(keys.events)")
         XCTAssertFalse(engine.slider.keys.isHolding)
         XCTAssertFalse(engine.slider.keys.markerExists)
         lift()
-        XCTAssertFalse(keys.events.contains(.tab), "no Tab without Command")
+        XCTAssertTrue(keys.events.isEmpty, "no Tab without Command")
     }
 
     // MARK: - The rest of the gesture's machinery
