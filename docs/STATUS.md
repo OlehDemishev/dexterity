@@ -6,10 +6,11 @@
 
 **Now:**
 - #94: drawn shapes run a rule, step 1 of ADR-0046 (branch `feat/shapes`): built, reviewed, waits for the ADR's approval
+- #96: own shapes, step 2 of ADR-0046 (branch `feat/own-shapes`, on top of #94): built, reviewed, merged after it
 - #90: step 4, macOS's app switcher (Command-Tab): the measurement is ready, not run yet
 
 **Next:**
-- #61 own shapes, #62 fine settings, then the hand test of the whole section (#93)
+- #62 fine settings, then the hand test of the whole section (#93)
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
@@ -20,6 +21,16 @@
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-19 — Shapes of one's own (#96, branch `feat/own-shapes`)
+
+Done: step 2 of ADR-0046. "New Shape…" in the rule editor records up to three drawings, live on the sheet, with a name and "Only in
+the direction I drew it"; own shapes are chosen, changed and deleted beside the ready-made ones. They live in `shapes.json`, read shape
+by shape: one that cannot be read is kept and never used; at most 24 are used. A shape that looks like a known one is warned about before
+saving, and so are two rules whose shapes look alike. While the sheet is open no rule runs; every way it ends gives the rules back.
+Checked: check.sh; the real touches stay no shape with own shapes armed; 184 loaded runs of the engine tests; Gemini's review and own review
+(no blockers; all points fixed: the main one, pointing at Save with one finger was recorded as a drawing).
+Left: not tried by hand, the sheet has not been seen in the running app (#93).
 
 ## 2026-12-19 — A drawn shape runs a rule (#94, branch `feat/shapes`)
 
