@@ -7,20 +7,32 @@
 **Now:**
 - #94: drawn shapes run a rule, step 1 of ADR-0046 (branch `feat/shapes`): built, reviewed, waits for the ADR's approval
 - #96: own shapes, step 2 of ADR-0046 (branch `feat/own-shapes`, on top of #94): built, reviewed, merged after it
+- #62: fine settings, ADR-0047 (branch `feat/fine-settings`, on top of #96): built, reviewed, waits for the ADR's approval
 - #90: step 4, macOS's app switcher (Command-Tab): the measurement is ready, not run yet
 
 **Next:**
-- #62 fine settings, then the hand test of the whole section (#93)
+- #90 after its measurement, then the hand test of the whole section (#93)
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- ADR-0046 (drawn shapes): approve; #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
+- ADR-0046 (drawn shapes) and ADR-0047 (fine settings): approve; #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
 - #93: one hand test of the whole trackpad section when it is finished (Oleh's order of 2026-12-19; no tries per step)
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-19 — Sensitivity, palm rejection, haptic feedback (#62, branch `feat/fine-settings`)
+
+Done: ADR-0047 (Proposed). Seven kinds of gesture have five steps each, the middle one is exactly today; the pause of a double tap has a
+slider. Palm rejection (off at first) leaves out contacts larger than any recorded finger; one that lands small and grows starts the touch
+over, a finger that becomes a palm later ends the gesture. Haptic feedback (off at first) when a trackpad rule ran, and at each step of a
+slide. Three-finger drag is shown as macOS has it, with a button to its settings. The raw numbers moved under "Exact Values".
+Checked: check.sh; at every step of every kind no recorded touch that fires nothing today fires anything; palm rejection changes none of
+the recordings; 40 loaded runs of the engine tests; Gemini's review (three serious points about growing palms, all fixed) and own review.
+Left: no real palm is recorded, its limits are guesses; whether macOS plays haptics for an app in the background is not known; nothing tried
+by hand, the settings not seen yet (#93). Two-finger pinches and rotations can be made easier only a little, or scrolling would fire them.
 
 ## 2026-12-19 — Shapes of one's own (#96, branch `feat/own-shapes`)
 

@@ -249,6 +249,7 @@ private final class EagerRecognizer: GestureRecognizer {
     private(set) var begins = 0
     var id: String { "eager" }
     var priority: Int { 0 }
+    func abandon() { state = .failed }
     func begin(at frame: TouchFrame) {
         begins += 1
         state = .possible

@@ -37,7 +37,6 @@ public protocol GestureRecognizer: AnyObject {
 }
 
 public extension GestureRecognizer {
-    func abandon() {}
     var kind: GestureKind? { nil }
     var miss: GestureMiss? { nil }
 }
