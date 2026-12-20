@@ -1,10 +1,28 @@
 import Foundation
 
-/// How a rule switches windows (ADR-0044, #88). `windows`: Dexterity's own list of the open windows. The app switcher
-/// of macOS (`apps`, Command-Tab) is a later step: a file that names it is an unreadable rule until then, kept and
-/// never run (ADR-0030).
+/// How a rule switches windows (ADR-0044, #88, #90). `windows`: Dexterity's own list of the open windows. `apps`: the
+/// app switcher of macOS (Command-Tab), driven by a synthetic Command key that is held for the whole gesture. An older
+/// build does not know `apps`: it keeps such a rule as an unreadable one and never runs it (ADR-0030), so this needs no
+/// schema bump.
 public enum WindowSwitchStyle: String, Codable, CaseIterable, Sendable {
     case windows
+    case apps
+
+    /// In the action's choice, in plain words.
+    public var title: String {
+        switch self {
+        case .windows: return Loc.string("Windows, in Dexterity's list", comment: "Choice for what switching windows switches between: the open windows, shown in a list that Dexterity draws. Use the macOS word for windows.")
+        case .apps: return Loc.string("Apps, with the macOS app switcher", comment: "Choice for what switching windows switches between: the apps, with the app switcher of macOS (the one Command-Tab opens). Use the macOS name of the app switcher.")
+        }
+    }
+
+    /// What the choice means, said honestly; nil where there is nothing to add.
+    public var note: String? {
+        switch self {
+        case .windows: return nil
+        case .apps: return Loc.string("Switches apps, not windows, with the app switcher of macOS. Dexterity holds the Command key for the whole gesture. If Dexterity is stopped by force in the middle of it, Command can stay pressed until you press it or start Dexterity again.", comment: "Explains the choice to switch apps with the macOS app switcher, under the choice in the rule editor. Dexterity presses the Command key (⌘) down for as long as the gesture lasts; if the app is killed in that moment, the key can stay pressed. Use the macOS name of the Command key.")
+        }
+    }
 }
 
 /// How a window switch ends (ADR-0044, #88).

@@ -72,6 +72,7 @@ enum WindowSwitcher {
         switch state {
         case .closed: return "closed"
         case .needsAccessibility(let axis): return "needs-\(axis.rawValue)"
+        case .cannotSwitchApps(let refusal, let axis): return "apps-\(refusal.rawValue)-\(axis.rawValue)"
         case .open(let windows, _, let axis): return "open-\(axis.rawValue)-\(windows.count)-\(windows.map(\.windowNumber))"
         }
     }
@@ -151,6 +152,8 @@ struct WindowSwitchView: View {
             EmptyView()
         case .needsAccessibility:
             message(WindowSwitchPanelState.accessibilityMessage, symbol: "lock.shield")
+        case .cannotSwitchApps(let refusal, _):
+            message(refusal.message, symbol: refusal == .accessibility ? "lock.shield" : "exclamationmark.triangle")
         case .open(let windows, let selected, let axis):
             if windows.isEmpty {
                 message(state.accessibilityLabel, symbol: "macwindow")

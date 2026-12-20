@@ -12052,6 +12052,47 @@
         }
       }
     },
+    "What it switches" : {
+      "comment" : "Accessibility label of the choice, in the Switch windows action of a rule, of what it switches between: windows or apps. The two choices are written in full next to it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was gewechselt wird"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est changé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Що перемикається"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co jest przełączane"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué se cambia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что переключается"
+          }
+        }
+      }
+    },
     "When" : {
       "comment" : "Section heading in the rule editor: the trigger. Part of “When … In … Do …”.",
       "localizations" : {

@@ -152,6 +152,8 @@ Kit/                        Swift package
                             the same Slider also runs "Switch windows" (#88, ADR-0044): steps counted on the input
                             thread (WindowSwitchSelection), the list built on its own queue, the panel state
                             published newest-only, a lift commits on main, every other end cancels.
+                            `style: apps` (#90) drives macOS's own switcher instead: `AppSwitcherKeys`
+                            (Input/AppSwitcherKeys.swift) holds a synthetic Command key, see Pitfalls.
                             WindowList: WindowListing protocol (fake in tests, NoWindowList by default),
                             WindowListBuilder (CGWindowList order + AX titles matched by frame, per-app timeout),
                             LiveWindowList (AXRaise + activate, off main)
@@ -187,6 +189,15 @@ thread) → `WindowSwitchPanelState` published (newest only) → `Engine.onWindo
 (non-activating panel, draws only). A lift decides under the lock, main commits if it is still the newest slide and
 nothing ended it, the AX raise runs on `raiseQueue`. Escape while the panel is open is swallowed in `Engine.fire`
 (the existing key tap; nothing stored or logged).
+Switch apps (#90, ADR-0044): `Slider.begin(target: .apps)` → `AppSwitcherKeys.begin` writes a request under one `NSCondition`
+and signals; ONE worker (a block on its own serial queue that runs while there is work) alone posts, sleeps and touches the
+marker. Each frame `keys.frame(position)` (desired position), the end `keys.finish(pick:)` (first writer wins). The worker's
+own wait is the watchdog: no frame, too long, Secure Input or closed ends it as a cancel and `onStopped` tells the slider.
+Cancel after a Tab: Escape, Command up; a pick: catch up (at most 16 steps), Command up. A key typed while Command is held is
+stopped in the key tap itself (`KeyEventTap.swallowsKey`, before the auto-repeat branch, wired by `KeyboardModule` from
+`ModuleContext.swallowsTypedKey`), but never for more than 1.5 s after the end was asked for; `Engine.fire` asks
+`slider.swallowTypedKey()` too. The keyboard module is stopped through `Engine.stopModule`: no new switch, `endAll`, a bounded
+wait for idle, then the tap stops.
 Clicks (ADR-0040): MouseEventTap (input thread) → TrackpadModule: ClickTouchTracker reading → `clickDown`
 (`Engine.clickDown`, decided once: swallowed and run via `runIfApproved` at the down, or let through and
 fired via `Engine.fire` at the up unless it was a drag) → ClickPresses keeps the down/up pair.
@@ -264,6 +275,22 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   slide can stop (a module, a pause, a reload, sleep, quit) must call `slider.endAll()` and get a test in
   `SliderEngineTests` (edge) and `SlideEngineTests` (3-5 fingers). Tests use `FakePointer`/`FakeLevels`; the default `EngineDependencies` never
   holds the pointer or writes a level, and no test or probe may change the Mac's real volume or brightness.
+- **A stuck Command key (#90, ADR-0044) is one of the worst bugs this app can have**, as bad as a held pointer or a
+  swallowed click: after a crash it stays down until someone presses it. Press it only through `AppSwitcherKeys`
+  (behind `SwitcherKeyBackend`; the default `EngineDependencies` posts nothing, only `.live` is real, and no test or
+  probe may post a real key), only from `Slider`, always through `KeySender` with the synthetic marker. **One worker owns
+  the key**: nobody else posts, sleeps or touches the marker; everybody else writes a request under the condition. Do not
+  add a second poster, a gate, a second watchdog thread or a "forced release" from another thread: the first two versions
+  had them and each race was a stuck key or a stray Tab. The only exception is Quit (and a module that stops), through
+  `cancelAndSettle`: if the wait (1.75 s from the end being asked for) runs out it marks the hold abandoned and posts ONE
+  Command up from the caller if Command is held. An abandoned worker posts no more Tab or Escape but STILL ends with Command up
+  (once Command down was posted no path leaves `work` without it).
+  A hung `CGEvent.post` means a hung window server and is not defended against. Escape only if a Tab was posted; Command up
+  that fails is retried every tick until 1.0 s after the end was asked for, the marker goes only after a success; typed keys are
+  swallowed until 1.5 s, Quit waits 1.75 s (`AppSwitcherAbandonTests` fixes that order), so a bug here cannot take the keyboard away. **Every new way a slide can stop needs a case in
+  `SwitchAppsEngineTests`**, and `AppSwitcherModelTests` (random, real queue, logged seed, `MODEL_SEED`) must stay green.
+  The marker is written before Command goes down; unwritable means nothing is pressed. Switching the keyboard module off or
+  reloading goes through `Engine.stopModule`.
 - Switch windows (#88): a window's title is private. It lives in `WindowSwitchEntry` and the panel only: never
   `dexLog`, never a recording, a problem report or the Visualizer (a test scans the log lines). Titles come from AX,
   never from Screen Recording. AX calls to other apps never run on main or the input thread; a hung app costs one

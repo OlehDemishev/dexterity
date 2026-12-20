@@ -65,8 +65,13 @@ public enum Action: Hashable, Sendable {
     public var title: String {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .runShell, .runAppleScript, .middleClick, .switchWindows:
+             .runShell, .runAppleScript, .middleClick:
             return kind.title
+        case .switchWindows(let style, _):
+            switch style {
+            case .windows: return kind.title
+            case .apps: return Loc.string("Switch apps", comment: "Action: the app switcher of macOS (the one Command-Tab opens) follows the fingers and the app chosen comes to the front. Also the action's title in rules.")
+            }
         case .sendShortcut(let combo):
             return Loc.format("Press %@", combo.title, comment: "Action title: press these keys, e.g. “Press ⌘C”. %@ is the key combo in symbols.")
         case .openApp(let bundleID):

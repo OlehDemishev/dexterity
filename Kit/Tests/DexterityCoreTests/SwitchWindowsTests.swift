@@ -31,8 +31,8 @@ final class SwitchWindowsTests: XCTestCase {
     }
 
     func testAnUnknownStyleOrPickDoesNotRead() {
-        // "apps" is step 4 (macOS's app switcher): until then the rule is unreadable, whatever it says.
-        for text in [#"{"switchWindows":{"style":"apps"}}"#, #"{"switchWindows":{"style":"apps","pick":"lift"}}"#,
+        // A style this build does not know ("apps" is known since #90): the rule is unreadable, whatever it says.
+        for text in [#"{"switchWindows":{"style":"tabs"}}"#, #"{"switchWindows":{"style":"tabs","pick":"lift"}}"#,
                      #"{"switchWindows":{"pick":"hold"}}"#, #"{"switchWindows":{"pick":3}}"#, #"{"switchWindows":{"style":""}}"#,
                      #"{"switchWindows":5}"#,
                      // An explicit null is not a missing key.
@@ -44,7 +44,7 @@ final class SwitchWindowsTests: XCTestCase {
 
     /// An unreadable rule is kept byte for byte and never run (ADR-0030).
     func testARuleWithAnUnknownValueIsKeptUnreadableAndNeverRuns() throws {
-        let apps = #"{"id": "00000000-0000-0000-0000-0000000000A1", "name": "Apps", "trigger": {"trackpadSlide": {"fingers": 5, "axis": "horizontal"}}, "actions": [{"switchWindows": {"style": "apps", "pick": "lift"}}]}"#
+        let apps = #"{"id": "00000000-0000-0000-0000-0000000000A1", "name": "Apps", "trigger": {"trackpadSlide": {"fingers": 5, "axis": "horizontal"}}, "actions": [{"switchWindows": {"style": "tabs", "pick": "lift"}}]}"#
         let good = #"{"id": "00000000-0000-0000-0000-0000000000A2", "name": "Good", "trigger": {"trackpadSlide": {"fingers": 5, "axis": "horizontal"}}, "actions": [{"switchWindows": {}}]}"#
         let text = #"{"schemaVersion": 1, "profile": "default", "rules": [\#(apps), \#(good)]}"#
         let file = try JSONDecoder().decode(RuleFile.self, from: Data(text.utf8))

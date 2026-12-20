@@ -2,24 +2,34 @@
 
 <!-- summary:start -->
 **Stage:** Step 2 — Trackpad, complete: started; third public beta is out (v0.1.0-beta.30)
-**Updated:** 2026-12-19
+**Updated:** 2026-12-20
 
 **Now:**
 - #93: first round of the hand test done, the owner found no fault; own shapes, palm rejection and haptic feedback still untried
-- #90: step 4, macOS's app switcher (Command-Tab): the measurement is ready, not run yet
+- #90: macOS's app switcher (Command-Tab) with a gesture (ADR-0044, changes accepted): merged, not tried by hand
 
 **Next:**
-- #90 after its measurement, then the rest of the hand test (#93)
+- #90 tried by hand, then the rest of the hand test (#93); #60 closes after it
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #90: say when the Command-Tab measurement may run (half a minute, apps switch by themselves)
-- #93: try palm rejection, haptic feedback and New Shape… (all three were off or unused in the first round)
+- #93: try switching apps (#90), palm rejection, haptic feedback and New Shape…
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-20 — Switch apps with macOS's own switcher (#90, branch `feat/switch-apps`)
+
+Done: step 4 of ADR-0044. "Switch windows" has a choice: windows in Dexterity's list (the default, unchanged) or apps with macOS's app
+switcher. For the second one Dexterity holds a synthetic Command key during the gesture. One worker alone presses and lets go of it; its own wait
+is the watchdog; a marker file lets the next start let go of it after a crash. A key typed during the gesture cancels it and is swallowed.
+Checked: measured on this Mac first (the switcher answers; after `kill -9` Command stays down). check.sh; 12 loaded runs of the switching tests,
+95 tests each, without a failure; a randomized model test. Four rounds and four reviews by Gemini: the first two designs could leave Command down and were
+replaced; the last review found nothing serious, its two minor points are fixed with tests.
+Left: not tried by hand, German texts not seen; a Dexterity killed in the middle of the gesture leaves Command down until Dexterity starts again
+(probably one press of Command is enough, not tried).
 
 ## 2026-12-19 — First round of the trackpad hand test (#93, branch `docs/hand-test-result`)
 

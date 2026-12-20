@@ -124,6 +124,8 @@
 	<string>Apps (Launchpad)</string>
 	<key>Apps (Launchpad) opens</key>
 	<string>Apps (Launchpad) s’ouvre</string>
+	<key>Apps, with the macOS app switcher</key>
+	<string>Apps, avec le sélecteur d’apps de macOS</string>
 	<key>Beta</key>
 	<string>Bêta</string>
 	<key>Bottom half</key>
@@ -176,12 +178,16 @@
 	<string>Impossible d’enregistrer le fichier des formes : la forme n’a pas été enregistrée.</string>
 	<key>Deleted shape</key>
 	<string>Forme supprimée</string>
+	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
+	<string>Dexterity ne peut pas garantir que la touche Commande sera relâchée, donc il ne change pas d’app.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity n’a pas pu savoir si le trackpad était enfoncé : ce n’est donc pas pris pour un dessin.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity est en pause : les contacts sont affichés et reconnus, mais aucune règle ne s’exécute.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
 	<string>Dexterity a besoin de l’autorisation « Accessibilité » pour appuyer sur les touches de luminosité.</string>
+	<key>Dexterity needs the Accessibility permission to switch apps.</key>
+	<string>Dexterity a besoin de l’autorisation « Accessibilité » pour changer d’app.</string>
 	<key>Dexterity needs the Accessibility permission to switch windows.</key>
 	<string>Dexterity a besoin de l’autorisation « Accessibilité » pour changer de fenêtre.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
@@ -240,6 +246,8 @@
 	<string>Posez les deux doigts tout au bord, puis balayez vers l’intérieur du trackpad.</string>
 	<key>Left half</key>
 	<string>Moitié gauche</string>
+	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
+	<string>Relâchez Maj, Contrôle, Option et Commande pour changer d’app.</string>
 	<key>Letter L</key>
 	<string>Lettre L</string>
 	<key>Letter S</key>
@@ -416,10 +424,18 @@
 	<string>Balayez vers ce coin du trackpad.</string>
 	<key>Swipes</key>
 	<string>Balayages</string>
+	<key>Switch apps</key>
+	<string>Changer d’app</string>
 	<key>Switch windows</key>
 	<string>Changer de fenêtre</string>
 	<key>Switch windows with a 5-finger slide left and right</key>
 	<string>Changer de fenêtre en glissant vers la gauche ou la droite avec 5 doigts</string>
+	<key>Switches apps, not windows, with the app switcher of macOS. Dexterity holds the Command key for the whole gesture. If Dexterity is stopped by force in the middle of it, Command can stay pressed until you press it or start Dexterity again.</key>
+	<string>Change d’app, pas de fenêtre, avec le sélecteur d’apps de macOS. Dexterity maintient la touche Commande enfoncée pendant tout le geste. Si Dexterity est arrêté de force en plein milieu, la touche Commande peut rester enfoncée jusqu’à ce que vous appuyiez dessus ou que vous relanciez Dexterity.</string>
+	<key>Switching apps is off while Secure Input is on, for example in a password field.</key>
+	<string>Le changement d’app est désactivé tant que la saisie sécurisée est active, par exemple dans un champ de mot de passe.</string>
+	<key>Switching apps needs the Keyboard module to be on.</key>
+	<string>Pour changer d’app, le module « Clavier » doit être activé.</string>
 	<key>System</key>
 	<string>Système</string>
 	<key>System command</key>
@@ -664,6 +680,8 @@
 	<string>Fenêtre dans le quart supérieur droit</string>
 	<key>Windows</key>
 	<string>Fenêtres</string>
+	<key>Windows, in Dexterity's list</key>
+	<string>Fenêtres, dans la liste de Dexterity</string>
 	<key>With another app in front, click Dexterity's menu bar icon with three fingers, then click in the Rules window with three fingers. Do both react as to an ordinary click?</key>
 	<string>Avec une autre app au premier plan, cliquez avec trois doigts sur l’icône de Dexterity dans la barre des menus, puis avec trois doigts dans la fenêtre Règles. Réagissent-elles comme à un clic ordinaire ?</string>
 	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>

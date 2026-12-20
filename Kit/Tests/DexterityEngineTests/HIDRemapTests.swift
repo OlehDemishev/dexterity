@@ -55,6 +55,7 @@ final class FakeHIDUtil: HIDUtilRunning {
 /// A key tap that installs nothing.
 final class FakeKeyTap: KeyTapping {
     var onKey: ((KeyCombo) -> Bool)?
+    var swallowsKey: (() -> Bool)?
     private(set) var isRunning = false
     func start(on runLoop: CFRunLoop) -> Bool {
         isRunning = true
