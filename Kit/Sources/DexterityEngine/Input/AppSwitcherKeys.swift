@@ -179,7 +179,8 @@ final class AppSwitcherKeys {
         guard let request = request(token), request.end == nil else { return }
         request.end = pick ? .pick : .cancel
         quiet = false
-        if request === active, releaseAskedAt == nil { releaseAskedAt = Date() }
+        // Before Command goes down there is nothing to let go of: `work` starts the clock together with `holding`.
+        if request === active, holding, releaseAskedAt == nil { releaseAskedAt = Date() }
         cond.broadcast()
     }
 
@@ -222,7 +223,7 @@ final class AppSwitcherKeys {
         if let active, active.end != .cancel {
             active.end = .cancel
         }
-        if active != nil, releaseAskedAt == nil { releaseAskedAt = Date() }
+        if active != nil, holding, releaseAskedAt == nil { releaseAskedAt = Date() }
         quiet = false
         cond.broadcast()
         let deadline = (releaseAskedAt ?? Date()).addingTimeInterval(timeout)
@@ -535,6 +536,8 @@ final class AppSwitcherKeys {
 
     private func writeMarker() -> Bool {
         do {
+            // The folder is made at start; made again if somebody deleted it meanwhile.
+            try FileManager.default.createDirectory(at: markerURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(Marker()).write(to: markerURL, options: .atomic)
             return true
         } catch {

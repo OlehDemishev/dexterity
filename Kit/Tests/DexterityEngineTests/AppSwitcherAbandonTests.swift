@@ -177,4 +177,48 @@ final class AppSwitcherAbandonTests: XCTestCase {
         if tries.value.count == 3 { XCTAssertGreaterThanOrEqual(tries.value[2].timeIntervalSince(tries.value[0]), 0.039, "20 ms apart") }
         XCTAssertEqual(fake.events, [.commandDown, .tab, .shiftTab, .commandUp])
     }
+
+    // MARK: - The clock of the release (fourth review)
+
+    /// A lift while the worker is still slow in its checks must not use up the time keys are swallowed: the clock starts
+    /// when Command may be down.
+    func testALiftBeforeCommandGoesDownDoesNotStartTheClockOfTheSwallowedKeys() {
+        let fake = FakeSwitcherKeys()
+        let root = makeTempRoot()
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        let asked = DispatchSemaphore(value: 0), goOn = DispatchSemaphore(value: 0)
+        let owner = AppSwitcherKeys(backend: fake, markerURL: root.appendingPathComponent("m.json"), isAccessibilityTrusted: {
+            asked.signal()
+            goOn.wait()
+            return true
+        }, timing: Self.fast)
+        let tab = fake.block(.tab)
+        XCTAssertTrue(owner.begin(token: 1))
+        XCTAssertEqual(asked.wait(timeout: .now() + 10), .success)
+        owner.frame(token: 1, position: 1)
+        owner.finish(token: 1, pick: true)
+        XCTAssertFalse(owner.isHolding)
+        Thread.sleep(forTimeInterval: AppSwitcherKeys.holdingBound + 0.1)
+        goOn.signal()
+        XCTAssertEqual(tab.entered.wait(timeout: .now() + 10), .success)
+        XCTAssertTrue(fake.isDown)
+        XCTAssertTrue(owner.isHolding, "Command is down, so a typed key is swallowed")
+        tab.release.signal()
+        assertLetGo(owner, fake, "a late pick")
+        XCTAssertEqual(fake.events, [.commandDown, .tab, .commandUp])
+    }
+
+    func testAMarkerFolderThatWasDeletedIsMadeAgain() {
+        let fake = FakeSwitcherKeys()
+        let root = makeTempRoot()
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        let marker = root.appendingPathComponent("state", isDirectory: true).appendingPathComponent("m.json")
+        fake.markerURL = marker
+        let owner = AppSwitcherKeys(backend: fake, markerURL: marker, isAccessibilityTrusted: { true }, timing: Self.fast)
+        XCTAssertTrue(owner.begin(token: 1))
+        XCTAssertTrue(owner.waitUntilQuiet())
+        XCTAssertEqual(fake.log.first?.markerExisted, true)
+        owner.finish(token: 1, pick: false)
+        assertLetGo(owner, fake, "deleted folder")
+    }
 }
