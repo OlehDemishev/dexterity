@@ -206,7 +206,7 @@ pointer (ADR-0036), so:
 - **Never begun** while the user holds a modifier, or with Secure Input on: nothing is pressed, the panel says why.
 - **The user's own keys.** While Command is held, a key the user types would be a shortcut (Command-Q). The keyboard
   tap lets go of Command before it passes such a key on; nothing about the key is stored or logged (ADR-0015).
-  *(Changed 2026-12-19 by #90, for the owner to accept: the key is cancelled and swallowed, not passed on. See
+  *(Changed 2026-12-19 by #90, accepted by Oleh 2026-12-20: the key is cancelled and swallowed, not passed on. See
   "Switching apps: as built".)*
 - **It ships only if measured safe** on a Mac: whether macOS's switcher answers synthetic keys, and what it does with
   Command after the process is killed. If it does not work, this style is left out and the owner is told why.
@@ -250,7 +250,7 @@ does per frame what it does today: arithmetic under the slider's lock.
   arms a held form only for finger counts that have such a rule, as for rotations (ADR-0042): armed, it would take
   touches the real session gives to a swipe or a pinch.
 
-### Switching apps: as built (#90, 2026-12-19, for the owner to accept)
+### Switching apps: as built (#90; accepted by Oleh 2026-12-20)
 
 **Measured** on a Mac mini (macOS 27.3) with synthetic keys at the HID tap: Command down + Tab opens the switcher and Command
 up switches; Shift-Tab goes back; Escape closes it with Command still down; after `kill -9` of the process that holds
@@ -304,7 +304,7 @@ posts Escape and then Command up clears it. So the style ships with the protecti
   or Command; Secure Input is on; Accessibility is missing; the keyboard module's key tap is not running (it is what
   protects the user next); the marker cannot be written. A refused slide moves no selection and feels no step.
   Otherwise Dexterity draws no panel: macOS shows its own.
-- **The user's own keys — a change to the text above, for the owner to accept.** The tap does not let go of Command
+- **The user's own keys — a change to the text above, accepted by Oleh 2026-12-20.** The tap does not let go of Command
   and pass the key on. A key typed while Command is held already carries the Command flag, and the open switcher acts
   on some keys itself (Q quits the app, H hides it), so passing it on could quit an app. The slide is cancelled and that
   key is swallowed **in the key tap itself**, for every non-synthetic key-down, auto-repeats included, before the

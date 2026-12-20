@@ -6,15 +6,14 @@
 
 **Now:**
 - #93: first round of the hand test done, the owner found no fault; own shapes, palm rejection and haptic feedback still untried
-- #90: macOS's app switcher (Command-Tab) with a gesture: built and reviewed, waits for Oleh's approval (branch `feat/switch-apps`)
+- #90: macOS's app switcher (Command-Tab) with a gesture (ADR-0044, changes accepted): merged, not tried by hand
 
 **Next:**
 - #90 tried by hand, then the rest of the hand test (#93); #60 closes after it
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #90: accept the two changes to ADR-0044 (a key typed during the gesture is lost; the keyboard module must be on)
-- #93: try palm rejection, haptic feedback and New Shape… (all three were off or unused in the first round)
+- #93: try switching apps (#90), palm rejection, haptic feedback and New Shape…
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
