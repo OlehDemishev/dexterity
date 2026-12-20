@@ -42,7 +42,7 @@ final class Slider {
         /// Between the Tabs of one catch-up.
         var keyStepSpacing: TimeInterval = 0.01
         /// How long Quit waits for the Command key to be let go.
-        var keyQuitTimeout: TimeInterval = 1
+        var keyQuitTimeout: TimeInterval = 1.75
     }
 
     /// What a slide follows (ADR-0044).
@@ -347,7 +347,7 @@ final class Slider {
     /// Quit: waits, for `keyQuitTimeout` at most, for the Command key to be let go; a posting queue that is stuck is
     /// bypassed and the release is posted from here. Main only, after `close`.
     func waitForKeys() {
-        keys.settleForQuit(timeout: timing.keyQuitTimeout)
+        keys.cancelAndSettle(timeout: timing.keyQuitTimeout)
     }
 
     var isSliding: Bool {

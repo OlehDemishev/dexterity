@@ -88,10 +88,11 @@ final class SystemSwitcherKeys: SwitcherKeyBackend {
 final class AppSwitcherKeys {
     /// The most steps a pick catches up with after the fingers lifted.
     static let maxCatchUp = 16
-    /// How long typed keys stay swallowed after the end was asked for, whatever happens.
-    static let holdingBound: TimeInterval = 2
-    /// How long a Command up that fails is tried again.
-    static let releaseBound: TimeInterval = 2
+    /// Every time below is counted from `releaseAskedAt`, set once per hold by whoever ends it first. A Command up that
+    /// fails is tried again until `releaseBound` (one attempt is always made, however late); typed keys are swallowed
+    /// until `holdingBound`; Quit and a stopping module wait `Slider.Timing.keyQuitTimeout` (1.75 s).
+    static let releaseBound: TimeInterval = 1.0
+    static let holdingBound: TimeInterval = 1.5
 
     enum End { case pick, cancel }
 
@@ -101,6 +102,9 @@ final class AppSwitcherKeys {
         var lastFrame: TimeInterval
         var desired = 0
         var end: End?
+        /// The caller gave up waiting for the worker and posted Command up itself: no more Tab, Shift-Tab or Escape. The
+        /// worker still ends the hold with Command up.
+        var abandoned = false
         init(token: UInt64, time: TimeInterval) {
             self.token = token
             began = time
@@ -130,8 +134,6 @@ final class AppSwitcherKeys {
     private var workerRunning = false
     /// The worker waits in its loop with nothing to do (tests: everything asked so far was done).
     private var quiet = false
-    /// Quit gave up on a stuck worker and posted Command up itself: the worker posts nothing more when it comes back.
-    private var abandoned = false
 
     init(backend: SwitcherKeyBackend, markerURL: URL, isAccessibilityTrusted: @escaping () -> Bool,
          timing: Slider.Timing = Slider.Timing(),
@@ -177,7 +179,7 @@ final class AppSwitcherKeys {
         guard let request = request(token), request.end == nil else { return }
         request.end = pick ? .pick : .cancel
         quiet = false
-        if request === active { releaseAskedAt = Date() }
+        if request === active, releaseAskedAt == nil { releaseAskedAt = Date() }
         cond.broadcast()
     }
 
@@ -209,17 +211,34 @@ final class AppSwitcherKeys {
         cond.unlock()
     }
 
-    /// Waits until nothing is active, pending or held (the worker is done), `timeout` at most. Only if that fails, posts
-    /// one Command up from here and leaves the marker. True if it was idle by itself.
+    /// Quit and a stopping keyboard module: nothing pending starts, the active hold (a pick too) becomes a cancel, and we
+    /// wait for the worker, until `timeout` after the end was asked for. If that runs out the active hold is abandoned
+    /// (the worker posts no more Tab or Escape but still ends with Command up) and, only if Command is held, ONE Command up
+    /// is posted from here. The marker stays until the worker has done its own. True if it was idle by itself.
     @discardableResult
-    func settleForQuit(timeout: TimeInterval) -> Bool {
-        if waitUntilIdle(timeout: timeout) { return true }
-        dexLog("Dexterity: the app switcher keys did not finish in time; posting Command up")
+    func cancelAndSettle(timeout: TimeInterval) -> Bool {
         cond.lock()
-        abandoned = true
+        pending = nil
+        if let active, active.end != .cancel {
+            active.end = .cancel
+        }
+        if active != nil, releaseAskedAt == nil { releaseAskedAt = Date() }
+        quiet = false
+        cond.broadcast()
+        let deadline = (releaseAskedAt ?? Date()).addingTimeInterval(timeout)
+        while workerRunning {
+            if !cond.wait(until: deadline) { break }
+        }
+        if !workerRunning {
+            cond.unlock()
+            return true
+        }
+        active?.abandoned = true
+        let held = holding
         cond.broadcast()
         cond.unlock()
-        _ = backend.post(.commandUp)
+        dexLog("Dexterity: the app switcher keys did not finish in time")
+        if held { _ = backend.post(.commandUp) }
         return false
     }
 
@@ -330,15 +349,35 @@ final class AppSwitcherKeys {
         return request.end
     }
 
-    /// One hold, top to bottom. True if the worker ended it (the slider must end the slide).
+    /// `closed` or Secure Input turns anything that is not a cancel into one, a pick as well; `byUs` only if the slide had
+    /// not ended by itself. The frame timeout and the longest duration only end a slide that goes on. Returns `byUs`.
+    private func applyEnvironment(_ request: Request, secure: Bool) -> Bool {
+        cond.lock()
+        defer { cond.unlock() }
+        var byUs = false
+        if request.end != .cancel, closed || secure {
+            byUs = request.end == nil
+            request.end = .cancel
+        } else if request.end == nil {
+            let time = now()
+            if time - request.lastFrame > timing.frameTimeout || time - request.began > timing.maxDuration {
+                request.end = .cancel
+                byUs = true
+            }
+        }
+        if request.end == .cancel, releaseAskedAt == nil { releaseAskedAt = Date() }
+        return byUs
+    }
+
+    /// One hold, top to bottom. True if the worker ended it (the slider must end the slide). Once Command down was
+    /// posted, every way out goes through Command up.
     private func work(_ request: Request) -> Bool {
         func refuse(_ reason: AppSwitchRefusal) -> Bool {
             onRefused?(request.token, reason)
             return false
         }
         cond.lock()
-        abandoned = false
-        let skip = closed || request.end == .cancel
+        let skip = closed || request.end == .cancel || request.abandoned
         cond.unlock()
         if skip { return false }
         if backend.userHoldsModifier() { return refuse(.modifierHeld) }
@@ -346,10 +385,10 @@ final class AppSwitcherKeys {
         if !isAccessibilityTrusted() { return refuse(.accessibility) }
         guard writeMarker() else { return refuse(.cannotProtect) }
         cond.lock()
-        let skipNow = closed || request.end == .cancel
+        let skipNow = closed || request.end == .cancel || request.abandoned
         if !skipNow {
             holding = true
-            if request.end != nil { releaseAskedAt = Date() }
+            if request.end != nil, releaseAskedAt == nil { releaseAskedAt = Date() }
         }
         cond.unlock()
         if skipNow {
@@ -367,42 +406,38 @@ final class AppSwitcherKeys {
         var opened = false
         var position = 0
         var catchUp = 0
-        func cancel(byUs: Bool) {
+        /// No Tab, Shift-Tab or Escape once the caller gave up on us.
+        func mayPress() -> Bool {
+            cond.lock()
+            defer { cond.unlock() }
+            return !request.abandoned
+        }
+        func cancel() {
             cond.lock()
             if request.end != .cancel {
                 request.end = .cancel
-                releaseAskedAt = Date()
+                if releaseAskedAt == nil { releaseAskedAt = Date() }
             }
             cond.unlock()
-            if byUs { stopped = true }
+            stopped = true
         }
         Thread.sleep(forTimeInterval: timing.keyDelay)
-        if endOf(request) != .cancel {
+        if applyEnvironment(request, secure: backend.secureInputIsOn()) { stopped = true }
+        if endOf(request) != .cancel, mayPress() {
             if backend.post(.tab) {
                 opened = true
                 position = 1
                 Thread.sleep(forTimeInterval: timing.keyStepSpacing)
             } else {
-                cancel(byUs: true)
+                cancel()
             }
         }
         while true {
-            let secure = backend.secureInputIsOn()
+            if applyEnvironment(request, secure: backend.secureInputIsOn()) { stopped = true }
             cond.lock()
-            if abandoned {
-                cond.unlock()
-                return stopped
-            }
-            let time = now()
-            if request.end == nil, closed || secure || time - request.lastFrame > timing.frameTimeout
-                || time - request.began > timing.maxDuration {
-                request.end = .cancel
-                releaseAskedAt = Date()
-                stopped = true
-            }
             let end = request.end
             let desired = request.desired
-            if end == .cancel {
+            if end == .cancel || request.abandoned {
                 cond.unlock()
                 break
             }
@@ -414,11 +449,12 @@ final class AppSwitcherKeys {
                 }
                 cond.unlock()
                 if end == .pick { catchUp += 1 }
+                guard mayPress() else { continue }
                 if backend.post(desired > position ? .tab : .shiftTab) {
                     position += desired > position ? 1 : -1
                     Thread.sleep(forTimeInterval: timing.keyStepSpacing)
                 } else {
-                    cancel(byUs: true)
+                    cancel()
                 }
                 continue
             }
@@ -432,19 +468,15 @@ final class AppSwitcherKeys {
             quiet = false
             cond.unlock()
         }
-        cond.lock()
-        let gone = abandoned
-        cond.unlock()
-        if gone { return stopped }
-        let cancelled = endOf(request) == .cancel
-        if cancelled, opened {
-            _ = backend.post(.escape)
+        if endOf(request) == .cancel, opened {
+            // An Escape that could not be posted is tried three times, 20 ms apart.
+            for attempt in 0..<3 {
+                guard mayPress() else { break }
+                if backend.post(.escape) { break }
+                if attempt < 2 { Thread.sleep(forTimeInterval: 0.02) }
+            }
             Thread.sleep(forTimeInterval: timing.keyDelay)
         }
-        cond.lock()
-        let goneNow = abandoned
-        cond.unlock()
-        if goneNow { return stopped }
         let released = postUpUntilItWorks()
         if released { waitUntilCommandReadsUp() }
         if released {
@@ -455,9 +487,12 @@ final class AppSwitcherKeys {
         return stopped
     }
 
-    /// Command up, again every tick (at most 0.05 s apart) for `releaseBound`.
+    /// Command up, again every tick (at most 0.05 s apart) until `releaseBound` after the end was asked for. One attempt
+    /// is always made, however late.
     private func postUpUntilItWorks() -> Bool {
-        let deadline = Date().addingTimeInterval(Self.releaseBound)
+        cond.lock()
+        let deadline = (releaseAskedAt ?? Date()).addingTimeInterval(Self.releaseBound)
+        cond.unlock()
         while true {
             if backend.post(.commandUp) { return true }
             guard Date() < deadline else { return false }

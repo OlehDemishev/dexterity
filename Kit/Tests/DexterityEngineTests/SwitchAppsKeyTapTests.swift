@@ -130,6 +130,29 @@ final class SwitchAppsKeyTapTests: XCTestCase {
         settle()
     }
 
+    func testAPendingPickBehindASlowReleaseNeverPressesAfterTheTapIsOff() {
+        start()
+        XCTAssertTrue(context.beginContinuous(lifting, device: 1))
+        settle()
+        keys.behavior = { event in (event == .escape ? 0.4 : 0, false) }   // a slow release
+        context.continuousEnded(device: 1, reason: .lifted)               // slide 1 ends: a cancel, the Escape is slow
+        XCTAssertTrue(context.beginContinuous(lifting, device: 1))        // slide 2 waits behind it
+        context.continuousChanged(device: 1, progress: 0.25)
+        context.continuousEnded(device: 1, reason: .lifted)               // and it is a pick
+        XCTAssertEqual(h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false), from: .ui), .ok)
+        XCTAssertEqual(tap.stopCount, 1)
+        XCTAssertEqual(tap.commandWasDownAtStop, false)
+        XCTAssertEqual(keys.events.filter { $0 == .commandDown }.count, 1, "no Command down for the pick that waited")
+        XCTAssertFalse(keys.isDown)
+        // Afterwards nothing begins: the tap is off.
+        XCTAssertTrue(context.beginContinuous(lifting, device: 1))
+        settle()
+        context.continuousEnded(device: 1, reason: .lifted)
+        settle()
+        XCTAssertEqual(keys.events.filter { $0 == .commandDown }.count, 1)
+        XCTAssertFalse(h.engine.slider.keys.isHolding)
+    }
+
     func testNothingAboutASwallowedKeyIsShownOrLogged() throws {
         start()
         XCTAssertTrue(context.beginContinuous(lifting, device: 1))
@@ -225,7 +248,7 @@ final class SwitchAppsKeyTapTests: XCTestCase {
         XCTAssertEqual(inEscape.entered.wait(timeout: .now() + 10), .success)
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.1) { inEscape.release.signal() }
         owner.close()
-        XCTAssertTrue(owner.settleForQuit(timeout: 2))
+        XCTAssertTrue(owner.cancelAndSettle(timeout: 2))
         XCTAssertFalse(fake.isDown, "Quit did not return while Command was still down")
         XCTAssertFalse(owner.isHolding)
         XCTAssertFalse(owner.markerExists)

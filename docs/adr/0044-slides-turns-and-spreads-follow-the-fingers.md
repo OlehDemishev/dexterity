@@ -282,14 +282,20 @@ posts Escape and then Command up clears it. So the style ships with the protecti
   rule change, a module stopped, sleep, display sleep, a user switch, quit, a device gone, a finger landed, the watchdog,
   a newer slide, a typed key) and a lift on the app you were in or without the rest is a cancel: **Escape only if a Tab was
   posted** (a stray Command-Escape would reach the user's app), about 50 ms, Command up.
-- **Command up** that fails is tried again every tick for 2 s; then the worker gives up and keeps the marker. After a
-  successful up the worker waits (50 ms at most) until the backend no longer reads Command as down, so a key typed right
-  now cannot become Command-Q. The marker is removed only after a successful up; `holding` is cleared last.
-- **Typed keys**: `isHolding` is `holding`, but never longer than 2 s after the end was asked for: whatever goes wrong here
-  must not take the user's keyboard away.
-- **Quit and a keyboard module that stops** ask for the end and wait for idle, 1 s at most. Only if that fails, one Command
-  up is posted from the caller (the single exception to "one worker"), the marker stays, and the worker posts nothing when
-  it comes back. Quit closes first, so nothing begins later.
+- **Times**, all counted from `releaseAskedAt`, which is set once per hold by whoever ends it first: a Command up that fails
+  is tried again every tick until 1.0 s (one attempt is always made, however late); typed keys are swallowed until 1.5 s,
+  whatever happens, so a bug here cannot take the keyboard away; Quit and a stopping keyboard module wait 1.75 s. After a
+  successful up the worker waits (50 ms at most) until the backend no longer reads Command as down, so a key typed right now
+  cannot become Command-Q. The marker is removed only after a successful up; `holding` is cleared last. An Escape that cannot be
+  posted is tried 3 times, 20 ms apart, then Command up. `closed` or Secure Input turns anything that is not a cancel into one,
+  a pick as well, in every turn of the loop and before the opening Tab; the slider is told (`onStopped`) only if the slide had
+  not ended by itself.
+- **Quit and a keyboard module that stops** call one `cancelAndSettle`: nothing pending starts, the active hold (a pick too)
+  becomes a cancel, and the caller waits for idle. A begin that comes later is stopped by the slider (`close()`, or the
+  keyboard module's `keyTapStopping` flag and then a tap that is not active; tested). If the wait runs out, the active
+  request is marked **abandoned** and, only if Command is held, ONE Command up is posted from the caller (the single exception
+  to "one worker"). An abandoned worker posts no more Tab, Shift-Tab or Escape, but **it still ends with Command up**: once
+  Command down was posted there is no way out of the worker that does not go through it; the marker is removed after that.
 - **The marker** `state/command-key-held.json` is written before Command goes down and removed after it is up. At start
   `clearLeftovers` is the worker's first job: a marker with Command still reading as down posts Escape and Command up; with
   Command up it is only removed (a stray Escape must not reach the user's app); without Accessibility, or when the release

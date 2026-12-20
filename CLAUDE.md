@@ -195,7 +195,7 @@ marker. Each frame `keys.frame(position)` (desired position), the end `keys.fini
 own wait is the watchdog: no frame, too long, Secure Input or closed ends it as a cancel and `onStopped` tells the slider.
 Cancel after a Tab: Escape, Command up; a pick: catch up (at most 16 steps), Command up. A key typed while Command is held is
 stopped in the key tap itself (`KeyEventTap.swallowsKey`, before the auto-repeat branch, wired by `KeyboardModule` from
-`ModuleContext.swallowsTypedKey`), but never for more than 2 s after the end was asked for; `Engine.fire` asks
+`ModuleContext.swallowsTypedKey`), but never for more than 1.5 s after the end was asked for; `Engine.fire` asks
 `slider.swallowTypedKey()` too. The keyboard module is stopped through `Engine.stopModule`: no new switch, `endAll`, a bounded
 wait for idle, then the tap stops.
 Clicks (ADR-0040): MouseEventTap (input thread) → TrackpadModule: ClickTouchTracker reading → `clickDown`
@@ -281,11 +281,13 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   probe may post a real key), only from `Slider`, always through `KeySender` with the synthetic marker. **One worker owns
   the key**: nobody else posts, sleeps or touches the marker; everybody else writes a request under the condition. Do not
   add a second poster, a gate, a second watchdog thread or a "forced release" from another thread: the first two versions
-  had them and each race was a stuck key or a stray Tab. The only exception is Quit (and a module that stops): after the
-  bounded wait failed it posts ONE Command up from the caller and leaves the marker, and the worker then posts nothing.
+  had them and each race was a stuck key or a stray Tab. The only exception is Quit (and a module that stops), through
+  `cancelAndSettle`: if the wait (1.75 s from the end being asked for) runs out it marks the hold abandoned and posts ONE
+  Command up from the caller if Command is held. An abandoned worker posts no more Tab or Escape but STILL ends with Command up
+  (once Command down was posted no path leaves `work` without it).
   A hung `CGEvent.post` means a hung window server and is not defended against. Escape only if a Tab was posted; Command up
-  that fails is retried every tick for 2 s, the marker goes only after a success; `isHolding` never lasts more than 2 s after
-  the end was asked for, so a bug here cannot take the keyboard away. **Every new way a slide can stop needs a case in
+  that fails is retried every tick until 1.0 s after the end was asked for, the marker goes only after a success; typed keys are
+  swallowed until 1.5 s, Quit waits 1.75 s (`AppSwitcherAbandonTests` fixes that order), so a bug here cannot take the keyboard away. **Every new way a slide can stop needs a case in
   `SwitchAppsEngineTests`**, and `AppSwitcherModelTests` (random, real queue, logged seed, `MODEL_SEED`) must stay green.
   The marker is written before Command goes down; unwritable means nothing is pressed. Switching the keyboard module off or
   reloading goes through `Engine.stopModule`.

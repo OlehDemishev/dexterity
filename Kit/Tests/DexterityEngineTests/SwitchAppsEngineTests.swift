@@ -686,7 +686,7 @@ final class SwitchAppsEngineTests: XCTestCase {
         XCTAssertEqual(keys.events.suffix(2), [.escape, .commandUp])
     }
 
-    func testQuitWithAStuckBackendPostsOneUpFromItsOwnThreadAndLeavesTheMarker() {
+    func testQuitWithAStuckBackendPostsOneUpFromItsOwnThreadAndTheWorkerEndsWithItsOwn() {
         let stuck = keys.block(.tab)
         XCTAssertTrue(context.beginContinuous(lifting, device: 1))
         XCTAssertEqual(stuck.entered.wait(timeout: .now() + 10), .success)
@@ -695,10 +695,12 @@ final class SwitchAppsEngineTests: XCTestCase {
         XCTAssertLessThan(Date().timeIntervalSince(before), 3, "Quit gave up on the stuck worker")
         XCTAssertFalse(keys.isDown, "Command was let go from Quit's own thread")
         XCTAssertEqual(keys.events, [.commandDown, .commandUp])
-        XCTAssertTrue(engine.slider.keys.markerExists, "the marker stays: the next start checks")
+        XCTAssertTrue(engine.slider.keys.markerExists, "the marker stays until the worker has let go itself")
         stuck.release.signal()
         _ = engine.slider.keys.waitUntilIdle()
-        XCTAssertEqual(keys.events, [.commandDown, .commandUp, .tab], "only the Tab that was already out: the worker posts nothing more when it comes back")
+        XCTAssertEqual(keys.events, [.commandDown, .commandUp, .tab, .commandUp],
+                       "the Tab that was already out, then the worker's own Command up and no Escape")
+        XCTAssertFalse(engine.slider.keys.markerExists, "the worker's Command up worked, so the marker is gone")
     }
 
     // MARK: - The watchdog
