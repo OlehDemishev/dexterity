@@ -26,7 +26,9 @@ final class KeyEngineEngineTests: XCTestCase {
         let armedSet = self.armedSet
         module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: poster,
                                 secureInputIsOn: { secure.value }, now: K.now, watchInterval: watch,
+                                modifierFlags: { [keyboard = tap.keyboard] in keyboard.flags },
                                 recognizers: { _ in armedSet.value })
+        poster.keyboard = tap.keyboard
         h = EngineHarness(keyboardModule: module)
         h.engine.start()
         h.engine.frontApp.bundleID.set("test.front")

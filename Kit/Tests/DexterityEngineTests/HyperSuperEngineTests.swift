@@ -33,7 +33,9 @@ final class HyperSuperEngineTests: XCTestCase {
         let secure = self.secure
         let boot = self.boot
         module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: poster,
-                                secureInputIsOn: { secure.value }, now: KeyTest.now, watchInterval: 0.02)
+                                secureInputIsOn: { secure.value }, now: KeyTest.now, watchInterval: 0.02,
+                                modifierFlags: { [keyboard = tap.keyboard] in keyboard.flags })
+        poster.keyboard = tap.keyboard
         h = EngineHarness(hidutil: hidutil, bootSession: { boot }, keyboardModule: module)
         hidutil.markerURL = h.store.hidRemapMarkerURL
         h.engine.start()

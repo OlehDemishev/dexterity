@@ -99,6 +99,16 @@ public struct HyperSettings: Codable, Hashable, Sendable {
 }
 
 public struct SuperSettings: Codable, Hashable, Sendable {
+    /// The keys a tap may type in the picker: the ones that are used for this, not the whole keyboard.
+    public static let tapKeys: [String] = ["escape", "return", "tab", "space", "delete", "forwarddelete", "left", "right", "up", "down",
+                                           "home", "end", "pageup", "pagedown"]
+        + (1...12).map { "f\($0)" } + "abcdefghijklmnopqrstuvwxyz".map(String.init) + (0...9).map(String.init)
+
+    /// The picker's keys, and a valid key the file already has that is not among them (else it would show nothing selected).
+    public static func tapKeyChoices(including current: String) -> [String] {
+        tapKeys.contains(current) || KeyCodes.byName[current] == nil ? tapKeys : tapKeys + [current]
+    }
+
     public var enabled: Bool
     public var key: HyperKeyChoice
     /// The ready combination the key acts as while it is held. At least one.
@@ -359,7 +369,7 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
         for (index, event) in window.enumerated().dropFirst() {
             switch event.isDown {
             case true?:
-                return .matched(activate(window, at: event.time, held: held))
+                return .matched(activate(window, upTo: index, deciding: event, held: held))
             case false?:
                 if event.code == code {
                     // The key itself: it cannot be anything else now, so it goes on as typed, in its place among the others.
@@ -377,7 +387,14 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
 
     public func timedOut(_ window: [KeyEvent], held: KeyFlags) -> KeyMatch? {
         guard let first = window.first, first.code == code, first.isDown == true else { return nil }
-        return activate(window, at: first.time + holdTime, held: held)
+        // Everything that came before the time is up and is not a key going down is taken with it, in its order.
+        let time = first.time + holdTime
+        var taken = 1
+        for event in window.dropFirst() {
+            guard event.isDown != true, event.time <= time + 1e-9 else { break }
+            taken += 1
+        }
+        return activate(window, upTo: taken, deciding: nil, at: time, held: held)
     }
 
     private static let order: [(key: ModifierKeys, code: UInt16, flag: KeyFlags)] = [
@@ -418,9 +435,16 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
         return flags
     }
 
-    private func activate(_ window: [KeyEvent], at time: TimeInterval, held: KeyFlags) -> KeyMatch {
-        let events = Self.modifierEvents(modifiers, base: Self.real(window, at: time).union(held), time: time)
-        return KeyMatch(consumed: 1, output: events.downs, release: events.ups, carries: carried)
+    /// The modifiers go down after everything that came before the deciding key, in its order (a user's modifier let go meanwhile
+    /// is decided first, never after what Dexterity put down). `upTo`: how many waiting events are taken, the first included.
+    /// A user's modifier going down that is the deciding event goes on first, as it is, and the rest go down after it.
+    private func activate(_ window: [KeyEvent], upTo count: Int, deciding: KeyEvent?, at time: TimeInterval? = nil, held: KeyFlags) -> KeyMatch {
+        let at = time ?? deciding?.time ?? window[0].time
+        let events = Self.modifierEvents(modifiers, base: Self.real(window, at: at).union(held), time: at)
+        if let deciding, deciding.kind == .flagsChanged, deciding.isDown == true {
+            return KeyMatch(consumed: count + 1, output: [deciding] + events.downs, release: events.ups, carries: carried)
+        }
+        return KeyMatch(consumed: count, output: events.downs, release: events.ups, carries: carried)
     }
 
     private func tapped(upIndex: Int, window: [KeyEvent], held: KeyFlags) -> KeyMatch {

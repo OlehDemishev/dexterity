@@ -90,7 +90,7 @@ public struct KeyArbiter {
     }
 
     private enum Evaluation {
-        case matched(KeyMatch)
+        case matched(KeyMatch, index: Int, late: Bool)
         case waiting(until: TimeInterval)
         case no
     }
@@ -104,11 +104,17 @@ public struct KeyArbiter {
     private var nextExpiry: TimeInterval = 0
     /// Complete matches by recognizer index, kept while the front of the queue they consumed is unchanged (the queue only grows at
     /// its end; anything removed from the front clears them). A later key does not take a complete match away.
-    private var remembered: [Int: KeyMatch] = [:]
+    private var remembered: [Int: (match: KeyMatch, late: Bool)] = [:]
     /// Keys the recognizers' output holds down, oldest first, with how they went down.
     private var held: [(code: UInt16, kind: KeyEvent.Kind, carried: Bool)] = []
     /// The matches that hold modifiers for the user, by the code of the key that is held down, with the modifiers they stand for.
     private var holds: [(code: UInt16, flags: KeyFlags)] = []
+    /// More downs of a holder's key while it holds (another keyboard sends the same key): swallowed and counted, so the LAST of
+    /// their ups lets go. A key code has one hold and one fate whatever the keyboards do.
+    private var extraDowns: [UInt16: Int] = [:]
+    /// The modifier keys the user holds, from the real modifier changes seen (never from the system's state, which also has what
+    /// Dexterity posted). Forgotten by every end: the tap may have been blind.
+    private var userDown: Set<UInt16> = []
     /// The modifier flags of the last real event seen, so the ups we post do not clear a modifier that is held.
     private var lastFlags: KeyFlags = []
     private var lastTime: TimeInterval = 0
@@ -184,6 +190,9 @@ public struct KeyArbiter {
         // only at the moment it goes on (`carrying`), after everything that waited before it was decided.
         lastTime = event.time
         defer { lastFlags = event.flags }
+        if event.kind == .flagsChanged, KeyFlags.deviceBit(forModifierCode: event.code) != nil, let down = event.isDown {
+            if down { userDown.insert(event.code) } else { userDown.remove(event.code) }
+        }
         var out = drain(now: event.time, canWait: canWait)
         if event.isRepeat, event.kind == .down {
             let waiting = queue.contains { $0.code == event.code && $0.isDown == true }
@@ -224,6 +233,9 @@ public struct KeyArbiter {
         queue = []
         queueOrdinary = []
         remembered = [:]
+        let userHolds = userDown
+        userDown = []
+        extraDowns = [:]
         let real = current ?? lastFlags
         var flags = real.union(pressedFlags)
         for event in waiting {
@@ -231,7 +243,7 @@ public struct KeyArbiter {
             case true?: fates[event.code] = .swallowed
             case false?:
                 // Each release keeps the modifiers still down and drops the ones let go just before it in this end.
-                let posts = decideUp(event, flags: real)
+                let posts = decideUp(event, flags: real, userHolds: userHolds)
                 for post in posts where post.kind == .flagsChanged && post.isDown == false {
                     flags = flags.releasing(modifierCode: post.code)
                 }
@@ -243,7 +255,7 @@ public struct KeyArbiter {
         for key in held.reversed() {
             if key.kind == .flagsChanged {
                 // A modifier the user holds himself is his: it is not let go here.
-                if key.carried, Self.isDown(key.code, in: real) { continue }
+                if key.carried, userHolds.contains(key.code) { continue }
                 flags = flags.releasing(modifierCode: key.code)
                 out.append(KeyEvent(code: key.code, kind: .flagsChanged, flags: flags, time: lastTime))
             } else {
@@ -255,11 +267,6 @@ public struct KeyArbiter {
         fates = [:]
         nextExpiry = 0
         return out
-    }
-
-    private static func isDown(_ code: UInt16, in flags: KeyFlags) -> Bool {
-        guard let bit = KeyFlags.deviceBit(forModifierCode: code) else { return false }
-        return flags.rawValue & bit != 0
     }
 
     // MARK: - Deciding
@@ -297,20 +304,20 @@ public struct KeyArbiter {
                 if alive {
                     maybes.append((index, expiry))
                 } else if let late = recognizer.timedOut(queue, held: heldNow) {
-                    remembered[index] = late
+                    remembered[index] = (late, true)
                 }
             case .matched(let match):
                 // A recognizer that never waits (time 0) may match on the down itself.
                 // A recognizer that never waits matches on the down itself, also when that down waited behind another key, but
                 // only for that one key (`consumed == 1`): it never takes keys that came later.
                 let instant = recognizer.maxWait <= 0 && (now <= head.time + Self.slack || match.consumed == 1)
-                if alive || instant { remembered[index] = match }
+                if alive || instant { remembered[index] = (match, false) }
             }
         }
-        if let winner = remembered.keys.min(), let match = remembered[winner] {
+        if let winner = remembered.keys.min(), let kept = remembered[winner] {
             if !maybes.contains(where: { $0.index < winner }) {
                 remembered = [:]
-                return .matched(match)
+                return .matched(kept.match, index: winner, late: kept.late)
             }
         }
         if let soonest = maybes.map(\.expiry).min() { return .waiting(until: soonest) }
@@ -327,13 +334,20 @@ public struct KeyArbiter {
                 if head.isDown == false { out += decideUp(head) } else { out.append(head) }
                 continue
             }
+            // Another keyboard's press of a key that holds already: counted, never a second hold or a second fate.
+            if head.kind == .down, !head.isRepeat, holds.contains(where: { $0.code == head.code }) {
+                dropWaiting()
+                remembered = [:]
+                extraDowns[head.code, default: 0] += 1
+                continue
+            }
             if queue.count > Self.maxQueued {
                 typed(head, out: &out)
                 continue
             }
             switch evaluate(now: now, canWait: canWait) {
-            case .matched(let match):
-                if apply(match, out: &out) { continue }
+            case .matched(let match, let index, let late):
+                if apply(match, from: index, late: late, out: &out) { continue }
                 typed(head, out: &out)
             case .waiting(let until):
                 nextExpiry = until
@@ -354,7 +368,12 @@ public struct KeyArbiter {
     }
 
     /// An up goes the way its down went; an up with no known down (the key was down before the engine looked) goes on.
-    private mutating func decideUp(_ event: KeyEvent, flags current: KeyFlags? = nil) -> [KeyEvent] {
+    private mutating func decideUp(_ event: KeyEvent, flags current: KeyFlags? = nil, userHolds: Set<UInt16>? = nil) -> [KeyEvent] {
+        // The up of another keyboard's press of a holder's key: only the last one lets go.
+        if event.kind == .up, let extra = extraDowns[event.code], extra > 0, holds.contains(where: { $0.code == event.code }) {
+            extraDowns[event.code] = extra == 1 ? nil : extra - 1
+            return []
+        }
         let fate = fates.removeValue(forKey: event.code)
         switch fate {
         case nil, .passed?:
@@ -363,7 +382,7 @@ public struct KeyArbiter {
             return []
         case .replaced(let release)?:
             if let index = holds.firstIndex(where: { $0.code == event.code }) {
-                return releaseHold(at: index, by: event, flags: current)
+                return releaseHold(at: index, by: event, flags: current, userHolds: userHolds ?? userDown)
             }
             // The release as it is now: this up's time, and its modifiers minus the one let go (a Shift pressed meanwhile stays).
             var flags = (current ?? event.flags).union(pressedFlags)
@@ -382,7 +401,7 @@ public struct KeyArbiter {
 
     /// The key of a holder comes up: its modifiers go, except the ones another holder still holds and the ones the user holds himself
     /// (he put them down, he lets them go). The last one put down goes first.
-    private mutating func releaseHold(at index: Int, by event: KeyEvent, flags current: KeyFlags?) -> [KeyEvent] {
+    private mutating func releaseHold(at index: Int, by event: KeyEvent, flags current: KeyFlags?, userHolds: Set<UInt16>) -> [KeyEvent] {
         let real = current ?? event.flags
         var flags = real.union(pressedFlags)
         holds.remove(at: index)
@@ -391,18 +410,21 @@ public struct KeyArbiter {
         for key in held.reversed() where key.carried && key.kind == .flagsChanged {
             guard let wanted = KeyFlags.flags(forModifierCode: key.code), !stillHeld.contains(wanted) else { continue }
             held.removeAll { $0.code == key.code }
-            if Self.isDown(key.code, in: real) { continue }
+            if userHolds.contains(key.code) { continue }
             flags = flags.releasing(modifierCode: key.code)
             posts.append(KeyEvent(code: key.code, kind: .flagsChanged, flags: flags, time: event.time))
         }
         return posts
     }
 
-    /// Takes a match. False (nothing changed) if it makes no sense: fail open.
-    private mutating func apply(_ match: KeyMatch, out: inout [KeyEvent]) -> Bool {
-        guard match.consumed >= 1, match.consumed <= queue.count else { return false }
-        let consumed = Array(queue.prefix(match.consumed))
-        dropWaiting(match.consumed)
+    /// Takes a match. False (nothing changed) if it makes no sense: fail open. The consumed events that are ups (or modifier changes
+    /// the engine does not know) are decided first, in the order they came; then the recognizer is asked again with the keyboard as
+    /// it is after them (the modifiers a holder let go with them are no longer held), and what it answers is what goes out.
+    private mutating func apply(_ first: KeyMatch, from index: Int, late: Bool, out: inout [KeyEvent]) -> Bool {
+        guard first.consumed >= 1, first.consumed <= queue.count else { return false }
+        let window = queue
+        let consumed = Array(queue.prefix(first.consumed))
+        dropWaiting(first.consumed)
         remembered = [:]
         // The keys of the consumed events that are still down: their ups are swallowed, the first also posts `release`.
         // An up of a key whose down was NOT consumed follows that down, whatever the recognizer says: it must not be lost.
@@ -421,14 +443,30 @@ public struct KeyArbiter {
             case nil: before.append(event)  // an unknown modifier change is never dropped
             }
         }
-        for (index, code) in open.enumerated() {
-            let replaces = index == 0 && (!match.release.isEmpty || match.carriesHeldModifiers)
+        var match = first
+        let settled: KeyMatch?
+        if late {
+            settled = recognizers[index].timedOut(window, held: heldModifierFlags)
+        } else if case .matched(let again) = recognizers[index].evaluate(window, held: heldModifierFlags) {
+            settled = again
+        } else {
+            settled = nil
+        }
+        if let settled, settled.consumed == first.consumed { match = settled }
+        // A consumed down the recognizer posts again as it is (the user's own modifier that decided a Hyper) goes on as typed.
+        let reposted = consumed.filter { $0.isDown == true && match.output.contains($0) }
+        for event in reposted {
+            open.removeAll { $0 == event.code }
+            fates[event.code] = .passed
+        }
+        for (position, code) in open.enumerated() {
+            let replaces = position == 0 && (!match.release.isEmpty || match.carriesHeldModifiers)
             fates[code] = replaces ? .replaced(release: match.release) : .swallowed
         }
         if match.carriesHeldModifiers, let holder = open.first { holds.append((holder, match.carries)) }
         out += before
         out += match.output
-        noteHeld(match.output, carried: match.carriesHeldModifiers)
+        noteHeld(match.output.filter { !reposted.contains($0) }, carried: match.carriesHeldModifiers)
         return true
     }
 

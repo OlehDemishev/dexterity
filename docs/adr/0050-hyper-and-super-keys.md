@@ -40,6 +40,11 @@ engine (ADR-0048) that hold keys down which the user never pressed. Four things 
    share a modifier (Super under Hyper) share it: a holder's key coming up lets go only of the modifiers it put down that no other
    holder still holds and the user does not hold himself; nothing stays down.
 
+7. **Who holds what.** The arbiter knows what the user holds only from the real modifier changes it saw, never from the system's
+   modifier state (which also shows what Dexterity posted). A key code has one hold; another keyboard's press of it is counted and
+   the last up lets go. A match is settled in order: the consumed ups are decided first, then the recognizer answers again with the
+   modifiers as they are then.
+
 ## Consequences
 
 - `KeyDecision` has a fourth case; every consumer of it handles it (the tap, `KeyEngine.handle`'s ends, the tests' worlds).

@@ -148,7 +148,7 @@ private struct HyperSuperForm: View {
                 get: { KeyCodes.byName[typed.key] != nil ? typed.key : "escape" },
                 set: { name in model.change { $0.super.tap = KeyCombo(key: name, modifiers: typed.modifiers) } }
             )) {
-                ForEach(Self.tapKeys, id: \.self) { name in Text(KeyCodes.displayName(for: name)).tag(name) }
+                ForEach(SuperSettings.tapKeyChoices(including: typed.key), id: \.self) { name in Text(KeyCodes.displayName(for: name)).tag(name) }
             } label: {
                 Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
             }
@@ -176,11 +176,6 @@ private struct HyperSuperForm: View {
             }
         }
     }
-
-    /// The keys a tap may type: the ones that are used for this, not the whole keyboard.
-    private static let tapKeys: [String] = ["escape", "return", "tab", "space", "delete", "forwarddelete", "left", "right", "up", "down",
-                                            "home", "end", "pageup", "pagedown"]
-        + (1...12).map { "f\($0)" } + "abcdefghijklmnopqrstuvwxyz".map(String.init) + (0...9).map(String.init)
 
     @ViewBuilder private var appsRows: some View {
         Text("Stays an ordinary key in these apps", comment: "Settings → Keyboard → Super: heading over the list of apps where the Super key is not used.")

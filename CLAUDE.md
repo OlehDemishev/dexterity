@@ -349,7 +349,12 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   never a modifier key (the system knows a modifier's state and would put it on every key). A mouse click while Hyper is held
   does not carry the modifiers (only keys do). Two holders that share a modifier (Super under Hyper) share it: a holder's up lets go only of what it put
   down and no other holder or the user holds; nothing stays down. Recognizers read the flags of the moment (`evaluate(_:held:)`),
-  never the first key's. A key that stays ordinary is `handle(ordinaryDown:)`, never `canWait: false` (that flushes the queue). The Hyper recognizer needs no clock of its own:
+  never the first key's. A key that stays ordinary is `handle(ordinaryDown:)`, never `canWait: false` (that flushes the queue).
+  Whether the user holds a modifier is known only from the real modifier changes the arbiter saw (`userDown`, cleared by every
+  end): never from `Environment.modifierFlags`, which also shows what Dexterity posted (a carried modifier would look like the
+  user's and stay down). A key code has one hold: another keyboard's press of a holder's key is counted (`extraDowns`) and the LAST
+  up lets go. When a match is taken, the consumed ups are decided first and the recognizer is asked again with the modifiers as
+  they are then, so a tap or a press goes out with what is really down; a user's modifier that decides a Hyper goes on first. The Hyper recognizer needs no clock of its own:
   it decides on the next key or the key's up, and the arbiter's `timedOut` hook asks it at its `holdTime`. Keep `timedOut`
   returning nil for every recognizer that has no use for it. Model test: `KeyModelTests` arms Hyper and Super (random sets).
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after

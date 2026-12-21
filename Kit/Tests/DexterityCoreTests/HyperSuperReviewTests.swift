@@ -101,18 +101,18 @@ final class HyperSuperReviewTests: XCTestCase {
         XCTAssertLessThan(upIndex, fiveIndex)
     }
 
-    func testSuperKeepsItsModifiersWhenHyperIsLetGoFirst() {
+    func testSuperTakesHoldAfterHyperWasLetGoBehindItInTheOrderItCame() {
         var rig = Rig([K.hyper(tap: .nothing), K.superKey(tap: .nothing)])
         rig.give(.down(hyper, at: 1.0))
         rig.give(.down(4, at: 1.02))
         rig.give(.up(4, at: 1.03))
         rig.give(.down(superKey, at: 1.1))           // waits
         rig.give(.up(hyper, at: 1.12))               // queued behind it
-        rig.give(.down(5, at: 1.15))                 // Super takes hold, Hyper is let go
+        rig.give(.down(5, at: 1.15))                 // Hyper's up is decided first, then Super takes hold
         let five = rig.sent.last { $0.code == 5 && $0.kind == .down }!
-        XCTAssertTrue(five.flags.contains([.control, .command]), "Super's modifiers are still held")
-        XCTAssertFalse(five.flags.contains(.shift) || five.flags.contains(.option), "Hyper's are not")
-        XCTAssertEqual(tokens(rig.sent.filter { $0.kind == .flagsChanged && $0.isDown == false }), ["56u", "58u"], "only the ones nobody holds go up")
+        XCTAssertTrue(five.flags.contains([.control, .command]), "Super's modifiers are held")
+        XCTAssertFalse(five.flags.contains(.shift) || five.flags.contains(.option), "Hyper's are not: it was let go before")
+        XCTAssertEqual(rig.world.down, [5, 59, 55], "exactly Super's modifiers are down now")
         rig.give(.up(5, at: 1.2))
         rig.give(.up(superKey, at: 1.25))
         XCTAssertEqual(rig.world.down, [])
@@ -154,6 +154,13 @@ final class HyperSuperReviewTests: XCTestCase {
         XCTAssertEqual(tokens(rig.sent.filter { $0.time >= 1.1 }), ["59d", "58d", "56d", "55d", "4d"], "Shift is not the user's any more: Hyper puts it down")
         XCTAssertTrue(rig.first(4, .down)!.flags.contains(allFour), "and the key carries it")
         XCTAssertTrue(rig.arbiter.heldModifierFlags.contains(.shift))
+        // The user's Shift up came first, in its time; what Dexterity put down after it stays down.
+        XCTAssertEqual(rig.world.down, [4, 55, 56, 58, 59])
+        XCTAssertLessThan(rig.sent.firstIndex { $0.code == 56 && $0.isDown == false }!, rig.sent.firstIndex { $0.code == 59 && $0.isDown == true }!)
+        rig.give(.up(4, at: 1.2))
+        rig.give(.up(hyper, at: 1.3))
+        XCTAssertEqual(rig.world.down, [])
+        XCTAssertEqual(rig.sent.filter { $0.code == 56 && $0.isDown == false }.count, 2, "the user's, and Hyper's own: no more")
     }
 
     func testAHoldThatTimesOutReadsTheFlagsAtItsTime() {
@@ -164,6 +171,7 @@ final class HyperSuperReviewTests: XCTestCase {
         rig.receive(rig.arbiter.timeUp(now: 1.3))
         XCTAssertTrue(rig.sent.contains { $0.code == 56 && $0.time == 1.3 && $0.isDown == true }, "Shift was let go at 1.1: Hyper puts it down")
         XCTAssertTrue(rig.arbiter.heldModifierFlags.contains(.shift))
+        XCTAssertEqual(rig.world.down, [55, 56, 58, 59], "the Shift let go at 1.1 came first, Hyper's down after it")
     }
 
     func testAnEscapeTapAfterShiftWasLetGoHasNoShift() {
@@ -227,5 +235,122 @@ final class HyperSuperReviewTests: XCTestCase {
         rig.give(KeyEvent(code: 56, kind: .flagsChanged, flags: leftShift, time: 1.1))
         let posts = rig.arbiter.endAll(flags: leftShift)
         XCTAssertEqual(tokens(posts), ["55u", "58u", "59u"])
+    }
+
+    // MARK: - Round 3
+
+    func testEveryEndLetsGoWhenTheSystemShowsWhatDexterityPostedToo() {
+        // The live system state has the modifiers Dexterity itself posted: they are no proof that the user holds them.
+        var rig = Rig([K.hyper(tap: .nothing)])
+        rig.give(.down(hyper, at: 1.0))
+        rig.give(.down(4, at: 1.02))
+        rig.receive(rig.arbiter.endAll(flags: allFour))
+        XCTAssertEqual(rig.world.down, [4], "all four were let go; only the typed key is down (it is the user's)")
+        var plain = Rig([K.hyper(tap: .nothing)])
+        plain.give(.down(hyper, at: 1.0))
+        plain.give(.down(4, at: 1.02))
+        plain.give(.up(4, at: 1.1, flags: allFour))
+        plain.give(.up(hyper, at: 1.2, flags: allFour))
+        XCTAssertEqual(plain.world.down, [], "a plain up of Hyper's key lets go though the events' flags show them")
+    }
+
+    func testAModifierTheUserHoldsIsNeverLetGoByHyperButOnlyFromWhatTheyReallyDid() {
+        var rig = Rig([K.hyper(tap: .nothing)])
+        rig.give(.down(hyper, at: 1.0))
+        rig.give(.down(4, at: 1.02))
+        rig.give(KeyEvent(code: 56, kind: .flagsChanged, flags: leftShift.union(allFour), time: 1.1))   // the user's own Shift
+        rig.give(.up(hyper, at: 1.2, flags: leftShift.union(allFour)))
+        XCTAssertFalse(rig.sent.contains { $0.code == 56 && $0.isDown == false }, "his Shift stays")
+        rig.receive(rig.arbiter.endAll(flags: allFour))
+        rig.give(KeyEvent(code: 56, kind: .flagsChanged, flags: [], time: 1.4))
+        XCTAssertEqual(rig.world.down, [4])
+    }
+
+    func testASecondKeyboardPressingTheHoldersKeyOrphansNothing() {
+        // Second press activates too (a key follows it).
+        var rig = Rig([K.hyper(tap: .nothing)])
+        rig.give(.down(hyper, at: 1.0))
+        rig.give(.down(4, at: 1.02))
+        rig.give(.down(hyper, at: 1.1))              // the other keyboard
+        rig.give(.down(5, at: 1.12))
+        rig.give(.up(hyper, at: 1.2))                // first keyboard
+        XCTAssertEqual(rig.world.down.intersection([55, 56, 58, 59]), [55, 56, 58, 59], "the second one still holds it")
+        rig.give(.up(hyper, at: 1.3))                // second keyboard
+        rig.give(.up(4, at: 1.31))
+        rig.give(.up(5, at: 1.32))
+        XCTAssertEqual(rig.world.down, [], "the last up lets go")
+        XCTAssertEqual(rig.arbiter.heldModifierFlags, [])
+        XCTAssertTrue(rig.arbiter.isIdle)
+    }
+
+    func testASecondKeyboardTappingTheHoldersKeyAsItselfOrphansNothing() {
+        var rig = Rig([K.hyper(tap: .itself)])
+        rig.give(.down(hyper, at: 1.0))
+        rig.give(.down(4, at: 1.02))
+        rig.give(.down(hyper, at: 1.1))
+        rig.give(.up(hyper, at: 1.15))               // a tap on the other keyboard
+        XCTAssertTrue(rig.world.down.isSuperset(of: [55, 56, 58, 59]), "the first press still holds it")
+        rig.give(.up(hyper, at: 1.3))
+        rig.give(.up(4, at: 1.31))
+        XCTAssertEqual(rig.world.down, [])
+        XCTAssertTrue(rig.arbiter.isIdle)
+    }
+
+    func testASecondPressWhileTheFirstStillWaitsOrphansNothing() {
+        var rig = Rig([K.hyper(tap: .nothing)])
+        rig.give(.down(hyper, at: 1.0))
+        rig.give(.down(hyper, at: 1.02))             // the other keyboard, before any key
+        rig.give(.down(4, at: 1.05))
+        rig.give(.up(hyper, at: 1.1))
+        rig.give(.up(hyper, at: 1.2))
+        rig.give(.up(4, at: 1.21))
+        XCTAssertEqual(rig.world.down, [])
+        XCTAssertTrue(rig.arbiter.isIdle)
+    }
+
+    func testASuperTapAfterHyperWasLetGoBehindItGoesOutWithWhatIsDownThen() {
+        var rig = Rig([K.hyper(tap: .nothing),
+                       HeldModifiersRecognizer(code: superKey, modifiers: [.ctrl, .cmd], tap: .key(KeyCombo(key: "space", modifiers: [.opt])))])
+        rig.give(.down(hyper, at: 1.0))
+        rig.give(.down(superKey, at: 1.02))          // Hyper takes hold, Super waits
+        rig.give(.up(hyper, at: 1.05))               // queued behind it
+        rig.give(.up(superKey, at: 1.08))            // the tap
+        let space = rig.first(49, .down)
+        XCTAssertNotNil(space)
+        XCTAssertEqual(space?.flags.intersection(allFour), [.option], "Hyper's modifiers were let go before it; its own Option is down")
+        let order = rig.sent.map { "\($0.code)\($0.isDown == true ? "d" : "u")" }
+        XCTAssertEqual(order.suffix(4), ["58d", "49d", "49u", "58u"], "Option goes down around the key, after Hyper's ups")
+        XCTAssertEqual(rig.world.down, [])
+        XCTAssertTrue(rig.arbiter.isIdle)
+    }
+
+    func testAUserModifierThatDecidesHyperGoesOnFirstWithItsOwnFlags() {
+        var rig = Rig([K.hyper(tap: .nothing)])
+        rig.give(.down(hyper, at: 1.0))
+        rig.give(KeyEvent(code: 56, kind: .flagsChanged, flags: leftShift, time: 1.05))
+        XCTAssertEqual(tokens(rig.sent), ["56d", "59d", "58d", "55d"], "the user's Shift first, Hyper's others after it")
+        XCTAssertEqual(rig.sent[0].flags, leftShift)
+        XCTAssertTrue(rig.sent[1].flags.contains(.shift), "the Shift is down when they go down")
+        XCTAssertEqual(rig.world.kindViolations, [])
+        rig.give(KeyEvent(code: 56, kind: .flagsChanged, flags: [], time: 1.2))
+        rig.give(.up(hyper, at: 1.3))
+        XCTAssertEqual(rig.world.down, [])
+        XCTAssertTrue(rig.arbiter.isIdle)
+    }
+
+    func testThePickerOffersAValidKeyFromTheFileThatIsNotInTheList() {
+        XCTAssertFalse(SuperSettings.tapKeys.contains("minus"))
+        XCTAssertNotNil(KeyCodes.byName["minus"])
+        XCTAssertTrue(SuperSettings.tapKeyChoices(including: "minus").contains("minus"))
+        XCTAssertEqual(SuperSettings.tapKeyChoices(including: "space"), SuperSettings.tapKeys, "a listed key adds nothing")
+        XCTAssertEqual(SuperSettings.tapKeyChoices(including: "no-such-key"), SuperSettings.tapKeys, "an invalid one is not offered")
+    }
+
+    func testTheUkrainianProblemTextsUseTheStandardWordForRemaps() {
+        for role in [HyperSuperRole.hyper, .super] {
+            let text = Loc.$override.withValue("uk") { HyperSuperProblem(role: role, reason: .keyRemapped).message }
+            XCTAssertTrue(text.contains("перепризначень"), text)
+            XCTAssertFalse(text.contains("переназначень"), text)
+        }
     }
 }
