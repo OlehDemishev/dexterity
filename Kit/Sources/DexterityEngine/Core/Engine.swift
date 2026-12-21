@@ -510,6 +510,12 @@ public final class Engine {
         case .saveKeyRemaps(let remaps):
             return saveKeyRemaps(remaps)
 
+        case .getHyperSuper:
+            return .hyperSuper(hyperSuperState())
+
+        case .saveHyperSuper(let settings):
+            return saveHyperSuper(settings)
+
         case .startShapeRecording:
             return startShapeRecording()
 
@@ -1051,6 +1057,45 @@ public final class Engine {
         return .ok
     }
 
+    // MARK: - Hyper and Super (#105)
+
+    private func hyperSuperState() -> HyperSuperState {
+        let settings = HyperSuperSettings(settings: moduleSettings[Self.keyboardModuleID] ?? ModuleSettings())
+        return HyperSuperState(settings: settings, problems: settings.problems(remaps: keyRemapList().active),
+                               moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false)
+    }
+
+    /// Writes Hyper and Super into the keyboard module's settings and applies them by starting the module again: stopping it lets
+    /// go of every key it holds and clears Dexterity's hidutil entries, starting it makes the new ones. A setting with a problem is
+    /// saved as it is (and shown); it simply stays off.
+    private func saveHyperSuper(_ asked: HyperSuperSettings) -> CommandResult {
+        let requested = asked.normalized
+        guard let module = modules.first(where: { $0.id == Self.keyboardModuleID }) else {
+            return .failed(message: Loc.format("No module “%@”", Self.keyboardModuleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving key remaps."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings()
+        requested.write(into: &settings)
+        guard HyperSuperSettings(settings: settings) == requested else {
+            return .failed(message: Loc.string("Could not save the Hyper and Super settings.", comment: "Error when saving the Hyper and Super key settings."))
+        }
+        moduleSettings[module.id] = settings
+        store.save(settings, id: module.id)
+        keyRemapsRevision += 1
+        if module.isRunning {
+            stopModule(module)
+            startModule(module)
+            module.rulesDidChange(index.value, settings: self.settings)
+            updateActionHandlers()
+        }
+        refreshStatus()
+        return .ok
+    }
+
     private func saveShape(_ shape: OwnShape) -> CommandResult {
         var shape = shape
         shape.name = OwnShape.clean(name: shape.name)
@@ -1471,6 +1516,7 @@ public final class Engine {
         )
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
+        context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
         if !module.start(context: context) {
             dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
         }

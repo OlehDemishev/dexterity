@@ -40,6 +40,9 @@ final class KeyEngine {
         /// The modifiers really down now (an end lets go with these, after a blind interval the last event is stale). nil: not
         /// known. The default reads nothing, so a test never reads the real keyboard; `live` reads the session's state.
         var modifierFlags: () -> KeyFlags? = { nil }
+        /// A key that stays an ordinary key for this event (Super's key in an app where it is not used, #105): nothing waits for it,
+        /// and what waits goes on as typed. Called for key-downs only, on the input thread; snapshots only. The default says no.
+        var staysOrdinary: (KeyEvent) -> Bool = { _ in false }
     }
 
     private var arbiter = KeyArbiter()
@@ -89,7 +92,9 @@ final class KeyEngine {
             ended = arbiter.endAll(flags: environment.modifierFlags())
             if !ended.isEmpty { endsWithWork += 1 }
         }
-        let decision = arbiter.handle(event, canWait: mayWait)
+        // A key that stays ordinary here is decided with nothing waiting (fail open); the held keys stay as they are.
+        let ordinary = mayWait && event.kind == .down && !event.isRepeat && environment.staysOrdinary(event)
+        let decision = arbiter.handle(event, canWait: mayWait && !ordinary)
         reschedule()
         guard !ended.isEmpty else { return decision }
         // The event no longer carries the modifiers the ends just let go.
@@ -107,6 +112,7 @@ final class KeyEngine {
         case .pass: return .replace(ended + [stripped(event)])
         case .swallow: return .replace(ended)
         case .replace(let events): return .replace(ended + events.map(stripped))
+        case .passAfter(let events, let flags): return .passAfter(ended + events.map(stripped), flags: flags)
         }
     }
 

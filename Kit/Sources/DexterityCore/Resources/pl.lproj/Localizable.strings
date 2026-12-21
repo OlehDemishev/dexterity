@@ -148,6 +148,8 @@
 	<string>Jasność</string>
 	<key>Built-in trackpad</key>
 	<string>Wbudowany gładzik</string>
+	<key>Caps Lock</key>
+	<string>Caps Lock</string>
 	<key>Caps Lock becomes Control</key>
 	<string>Caps Lock staje się klawiszem Control</string>
 	<key>Caps Lock becomes Escape</key>
@@ -178,6 +180,8 @@
 	<string>Nie udało się zmienić opcji „Otwieraj podczas logowania”: %@</string>
 	<key>Could not save %1$@: %2$@</key>
 	<string>Nie udało się zachować %1$@: %2$@</string>
+	<key>Could not save the Hyper and Super settings.</key>
+	<string>Nie udało się zapisać ustawień Hyper i Super.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Nie udało się zapisać przypisań klawiszy.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
@@ -252,6 +256,8 @@
 	<string>Przytrzymania i stuknięcia obok nieruchomych palców</string>
 	<key>Holds with your rules</key>
 	<string>Przytrzymania z Twoimi regułami</string>
+	<key>Hyper is off: one of your key remaps already changes its key.</key>
+	<string>Hyper jest wyłączony: jedno z twoich przypisań klawiszy już zmienia jego klawisz.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
 	<string>W oknie Reguły dodaj gotową regułę „%@” i włącz ją. Kliknij link w przeglądarce trzema palcami: czy otwiera się w nowej karcie, a zwykłe kliknięcia działają jak dotąd?</string>
 	<key>It went in a direction no rule uses.</key>
@@ -446,6 +452,14 @@
 	<string>Kwadrat</string>
 	<key>Stable</key>
 	<string>Stabilny</string>
+	<key>Super is off: choose at least one modifier for it.</key>
+	<string>Super jest wyłączony: wybierz dla niego co najmniej jeden modyfikator.</string>
+	<key>Super is off: it uses the same key as Hyper.</key>
+	<string>Super jest wyłączony: używa tego samego klawisza co Hyper.</string>
+	<key>Super is off: one of your key remaps already changes its key.</key>
+	<string>Super jest wyłączony: jedno z twoich przypisań klawiszy już zmienia jego klawisz.</string>
+	<key>Super is off: the key it types when tapped is not one Dexterity knows.</key>
+	<string>Super jest wyłączony: klawisz, który wpisuje po krótkim naciśnięciu, nie jest znany Dexterity.</string>
 	<key>Swap Caps Lock and Control</key>
 	<string>Zamień miejscami Caps Lock i Control</string>
 	<key>Swap Command and Option (for a PC keyboard)</key>

@@ -16427,6 +16427,826 @@
           }
         }
       }
+    },
+    "Control" : {
+      "comment" : "The Control modifier key, as macOS names it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        }
+      }
+    },
+    "Option" : {
+      "comment" : "The Option modifier key, as macOS names it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wahl"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opción"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        }
+      }
+    },
+    "Shift" : {
+      "comment" : "The Shift modifier key, as macOS names it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umschalt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majuscule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayúsculas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        }
+      }
+    },
+    "Escape" : {
+      "comment" : "Settings → Keyboard → Hyper: pressed alone, the key gives Escape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esc"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "échap"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esc"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape"
+          }
+        }
+      }
+    },
+    "Nothing" : {
+      "comment" : "Settings → Keyboard: pressed alone, the key does nothing.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего"
+          }
+        }
+      }
+    },
+    "Key" : {
+      "comment" : "Settings → Keyboard: picker for which key is the Hyper key or the Super key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша"
+          }
+        }
+      }
+    },
+    "Hyper" : {
+      "comment" : "Settings → Keyboard: heading of the Hyper key section.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper"
+          }
+        }
+      }
+    },
+    "Hyper key" : {
+      "comment" : "Settings → Keyboard: switch for the Hyper key, a key that held acts as Control, Option, Shift and Command together.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper-Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche Hyper"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша Hyper"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz Hyper"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla Hyper"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша Hyper"
+          }
+        }
+      }
+    },
+    "Super" : {
+      "comment" : "Settings → Keyboard: heading of the Super key section.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super"
+          }
+        }
+      }
+    },
+    "Super key" : {
+      "comment" : "Settings → Keyboard: switch for the Super key, a key that held acts as a combination of modifiers the user chose.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super-Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche Super"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша Super"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz Super"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla Super"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша Super"
+          }
+        }
+      }
+    },
+    "Pressed alone" : {
+      "comment" : "Settings → Keyboard: picker for what the Hyper key or the Super key does when it is pressed and let go with no other key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allein gedrückt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyée seule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натиснута окремо"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnięty osobno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsada sola"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажата отдельно"
+          }
+        }
+      }
+    },
+    "The key itself" : {
+      "comment" : "Settings → Keyboard → Hyper: pressed alone, the key is typed as it is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Taste selbst"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La touche elle-même"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сама клавіша"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sam klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La propia tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сама клавиша"
+          }
+        }
+      }
+    },
+    "Types a key" : {
+      "comment" : "Settings → Keyboard → Super: pressed alone, the key types a key the user picks.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippt eine Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisit une touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вводить клавішу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisuje klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вводит клавишу"
+          }
+        }
+      }
+    },
+    "With" : {
+      "comment" : "Settings → Keyboard → Super: label of the four modifier checkboxes of the key it types when pressed alone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С"
+          }
+        }
+      }
+    },
+    "Held, it acts as" : {
+      "comment" : "Settings → Keyboard → Super: label of the four modifier checkboxes the held key acts as.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehalten wirkt sie als"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenue, elle agit comme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримувана, діє як"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymany działa jak"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenida, actúa como"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживаемая, действует как"
+          }
+        }
+      }
+    },
+    "Stays an ordinary key in these apps" : {
+      "comment" : "Settings → Keyboard → Super: heading over the list of apps where the Super key is not used.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleibt in diesen Apps eine normale Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste une touche ordinaire dans ces apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишається звичайною клавішею в цих програмах"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostaje zwykłym klawiszem w tych aplikacjach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue siendo una tecla normal en estas apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаётся обычной клавишей в этих приложениях"
+          }
+        }
+      }
+    },
+    "Dexterity changes Caps Lock to a key nothing else uses while Hyper is on, and gives it back when Hyper is off or Dexterity quits." : {
+      "comment" : "Settings → Keyboard → Hyper: what happens to Caps Lock.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange Hyper eingeschaltet ist, ändert Dexterity die Feststelltaste in eine Taste, die sonst nichts verwendet, und stellt sie zurück, wenn Hyper ausgeschaltet oder Dexterity beendet wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que Hyper est activée, Dexterity change Verrouillage majuscules en une touche que rien d’autre n’utilise, et la rend quand Hyper est désactivée ou que Dexterity quitte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки Hyper увімкнено, Dexterity перетворює Caps Lock на клавішу, яку більше ніщо не використовує, і повертає її, коли Hyper вимкнено або Dexterity завершує роботу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy Hyper jest włączony, Dexterity zmienia Caps Lock na klawisz, którego nic innego nie używa, i oddaje go z powrotem, gdy Hyper jest wyłączony lub Dexterity się zamyka."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras Hyper está activada, Dexterity cambia Bloq Mayús por una tecla que nada más usa, y la devuelve cuando Hyper se desactiva o Dexterity se cierra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока Hyper включена, Dexterity заменяет Caps Lock клавишей, которую больше ничто не использует, и возвращает его, когда Hyper выключена или Dexterity завершает работу."
+          }
+        }
+      }
+    },
+    "Dexterity changes Caps Lock to a key nothing else uses while Super is on, and gives it back when Super is off or Dexterity quits. In the apps listed below that key does nothing." : {
+      "comment" : "Settings → Keyboard → Super: what happens to Caps Lock.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange Super eingeschaltet ist, ändert Dexterity die Feststelltaste in eine Taste, die sonst nichts verwendet, und stellt sie zurück, wenn Super ausgeschaltet oder Dexterity beendet wird. In den unten aufgeführten Apps tut diese Taste nichts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que Super est activée, Dexterity change Verrouillage majuscules en une touche que rien d’autre n’utilise, et la rend quand Super est désactivée ou que Dexterity quitte. Dans les apps listées ci-dessous, cette touche ne fait rien."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки Super увімкнено, Dexterity перетворює Caps Lock на клавішу, яку більше ніщо не використовує, і повертає її, коли Super вимкнено або Dexterity завершує роботу. У програмах зі списку нижче ця клавіша нічого не робить."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy Super jest włączony, Dexterity zmienia Caps Lock na klawisz, którego nic innego nie używa, i oddaje go z powrotem, gdy Super jest wyłączony lub Dexterity się zamyka. W aplikacjach z listy poniżej ten klawisz nic nie robi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras Super está activada, Dexterity cambia Bloq Mayús por una tecla que nada más usa, y la devuelve cuando Super se desactiva o Dexterity se cierra. En las apps de la lista de abajo, esa tecla no hace nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока Super включена, Dexterity заменяет Caps Lock клавишей, которую больше ничто не использует, и возвращает его, когда Super выключена или Dexterity завершает работу. В приложениях из списка ниже эта клавиша ничего не делает."
+          }
+        }
+      }
+    },
+    "Held with another key, it acts as ⌃⌥⇧⌘ together. Use it in shortcut rules as a modifier of its own." : {
+      "comment" : "Settings → Keyboard → Hyper: what the Hyper key does. The symbols are Control, Option, Shift and Command.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einer anderen Taste gehalten, wirkt sie wie ⌃⌥⇧⌘ zusammen. Verwende sie in Kurzbefehl-Regeln als eigenen Modifikator."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenue avec une autre touche, elle agit comme ⌃⌥⇧⌘ ensemble. Utilisez-la dans les règles de raccourci comme modificateur à part entière."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримувана з іншою клавішею, діє як ⌃⌥⇧⌘ разом. Використовуйте її в правилах скорочень як окремий модифікатор."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymany z innym klawiszem działa jak ⌃⌥⇧⌘ razem. Używaj go w regułach skrótów jako osobnego modyfikatora."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenida con otra tecla, actúa como ⌃⌥⇧⌘ a la vez. Úsala en reglas de atajo como un modificador propio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживаемая вместе с другой клавишей, действует как ⌃⌥⇧⌘ одновременно. Используйте её в правилах сочетаний как отдельный модификатор."
+          }
+        }
+      }
+    },
+    "Held with another key, it acts as the modifiers you choose. Pressed alone, it can type a key of its own." : {
+      "comment" : "Settings → Keyboard → Super: what the Super key does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einer anderen Taste gehalten, wirkt sie wie die Modifikatoren, die du wählst. Allein gedrückt kann sie eine eigene Taste auslösen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenue avec une autre touche, elle agit comme les modificateurs que vous choisissez. Appuyée seule, elle peut saisir une touche qui lui est propre."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримувана з іншою клавішею, діє як модифікатори, які ви виберете. Натиснута окремо, може вводити власну клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymany z innym klawiszem działa jak wybrane modyfikatory. Naciśnięty osobno, może wpisać własny klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenida con otra tecla, actúa como los modificadores que elijas. Pulsada sola, puede escribir una tecla propia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживаемая вместе с другой клавишей, действует как выбранные вами модификаторы. Нажатая отдельно, может вводить собственную клавишу."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

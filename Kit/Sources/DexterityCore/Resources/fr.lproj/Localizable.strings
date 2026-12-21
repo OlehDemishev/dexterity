@@ -148,6 +148,8 @@
 	<string>Luminosité</string>
 	<key>Built-in trackpad</key>
 	<string>Trackpad intégré</string>
+	<key>Caps Lock</key>
+	<string>Verrouillage majuscules</string>
 	<key>Caps Lock becomes Control</key>
 	<string>Verrouillage majuscules devient Contrôle</string>
 	<key>Caps Lock becomes Escape</key>
@@ -178,6 +180,8 @@
 	<string>Impossible de modifier « Ouvrir avec la session » : %@</string>
 	<key>Could not save %1$@: %2$@</key>
 	<string>Impossible d’enregistrer %1$@ : %2$@</string>
+	<key>Could not save the Hyper and Super settings.</key>
+	<string>Impossible d’enregistrer les réglages de Hyper et Super.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Impossible d’enregistrer les réaffectations de touches.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
@@ -252,6 +256,8 @@
 	<string>Maintiens et touchers à côté de doigts posés</string>
 	<key>Holds with your rules</key>
 	<string>Maintiens avec vos règles</string>
+	<key>Hyper is off: one of your key remaps already changes its key.</key>
+	<string>Hyper est désactivée : l’une de vos réaffectations de touches modifie déjà sa touche.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
 	<string>Dans la fenêtre Règles, ajoutez la règle prête à l’emploi « %@ » et activez-la. Cliquez sur un lien dans votre navigateur avec trois doigts : s’ouvre-t-il dans un nouvel onglet, les clics ordinaires restant inchangés ?</string>
 	<key>It went in a direction no rule uses.</key>
@@ -446,6 +452,14 @@
 	<string>Carré</string>
 	<key>Stable</key>
 	<string>Stable</string>
+	<key>Super is off: choose at least one modifier for it.</key>
+	<string>Super est désactivée : choisissez au moins un modificateur.</string>
+	<key>Super is off: it uses the same key as Hyper.</key>
+	<string>Super est désactivée : elle utilise la même touche que Hyper.</string>
+	<key>Super is off: one of your key remaps already changes its key.</key>
+	<string>Super est désactivée : l’une de vos réaffectations de touches modifie déjà sa touche.</string>
+	<key>Super is off: the key it types when tapped is not one Dexterity knows.</key>
+	<string>Super est désactivée : la touche qu’elle saisit quand on l’appuie seule n’est pas connue de Dexterity.</string>
 	<key>Swap Caps Lock and Control</key>
 	<string>Échanger Verrouillage majuscules et Contrôle</string>
 	<key>Swap Command and Option (for a PC keyboard)</key>

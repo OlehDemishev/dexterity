@@ -51,3 +51,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0046. Drawn shapes run a rule](0046-drawn-shapes.md)
 - [0047. Sensitivity per gesture kind, palm rejection, haptic feedback](0047-fine-settings.md)
 - [0048. The key engine: one decision per key, nothing left down](0048-the-key-engine.md)
+- [0049. Hyper and Super keys: modifiers held for the user](0049-hyper-and-super-keys.md) (proposed)

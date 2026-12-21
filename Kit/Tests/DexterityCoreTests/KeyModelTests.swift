@@ -24,8 +24,9 @@ final class KeyModelTests: XCTestCase {
         mutating func chance(_ percent: Int) -> Bool { int(100) < percent }
     }
 
-    // Shift (56) is a modifier: it only changes through `flagsChanged`, in its own branch below.
-    private static let keys: [UInt16] = [KeyTest.tapKey, KeyTest.doubleKey, 102, 4, 5, 6, 7, 8]
+    // The right Shift (60) is a modifier: it only changes through `flagsChanged`, in its own branch below. The left ones (59, 58, 56, 55)
+    // are the ones Hyper and Super put down, so the user's differs from them.
+    private static let keys: [UInt16] = [KeyTest.tapKey, KeyTest.doubleKey, 102, 4, 5, 6, 7, 8, KeyTest.hyperKey, KeyTest.superKey]
 
     func testRandomStreamsKeepEveryInvariant() {
         let environment = ProcessInfo.processInfo.environment
@@ -43,7 +44,10 @@ final class KeyModelTests: XCTestCase {
     private func armedSets() -> [[any KeyRecognizer]] {
         [[KeyTest.TapOrHold(), KeyTest.DoublePress()], [KeyTest.TapOrHold()], [KeyTest.DoublePress(), KeyTest.Patient()],
          // Two recognizers on one key, with their own times (the short one must not cut the long one short).
-         [KeyTest.ShortChord(), KeyTest.TapOrHold(), KeyTest.DoublePress()], [KeyTest.TapOrHold(), KeyTest.ShortChord()], []]
+         [KeyTest.ShortChord(), KeyTest.TapOrHold(), KeyTest.DoublePress()], [KeyTest.TapOrHold(), KeyTest.ShortChord()], [],
+         // Hyper and Super (#105): modifiers held for the user, a wait that ends by itself.
+         [KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: []))), KeyTest.superKey(tap: .nothing)],
+         [KeyTest.hyper(tap: .itself), KeyTest.TapOrHold(), KeyTest.superKey(tap: .key(KeyCombo(key: "space", modifiers: [.opt])), holdTime: 0.1)]]
     }
 
     private func run(seed: UInt64) -> [String] {
@@ -61,6 +65,8 @@ final class KeyModelTests: XCTestCase {
         var typedEvents: Set<String> = []
         var worstWait: TimeInterval = 0
         var armedLimit = Self.longestTime(firstSet)
+        /// How many of the armed recognizers put modifiers down for the user (Hyper, Super).
+        var holders = firstSet.filter { $0 is HeldModifiersRecognizer }.count
         var limitOf: [String: TimeInterval] = [:]
         var lastTypedTime: TimeInterval = -1
         let cap = KeyArbiter.maxWaitCap
@@ -80,6 +86,17 @@ final class KeyModelTests: XCTestCase {
                     // What reaches the world was typed in the order it was typed.
                     if event.time < lastTypedTime { failures.append("typed events reached the world out of order") }
                     lastTypedTime = max(lastTypedTime, event.time)
+                }
+            }
+            // A key that reaches the world while Hyper's or Super's modifiers are down in it carries them (the left Control, Option and
+            // Shift; Command is also the test recognizer's, which adds nothing to the keys; the user's own Shift is the right one).
+            // Only the user's own keys, and only while one recognizer holds modifiers: two that hold some at once (Super under Hyper)
+            // share them, and the one let go first takes them from the other until it too is let go (never stuck, shown in the docs).
+            for event in posted where event.kind != .flagsChanged && arrival.contains(Self.identity(event)) && holders <= 1 {
+                for code: UInt16 in [59, 58, 56] where world.down.contains(code) {
+                    if !event.flags.contains(KeyFlags.flags(forModifierCode: code)!) {
+                        failures.append("key \(event.code) went on without the modifier \(code) that was down")
+                    }
                 }
             }
             world.receive(posted)
@@ -103,6 +120,10 @@ final class KeyModelTests: XCTestCase {
             case .pass: receive([event], isTimer: false)
             case .swallow: break
             case .replace(let events): receive(events, isTimer: false)
+            case .passAfter(let events, let flags):
+                var carried = event
+                carried.flags.formUnion(flags)
+                receive(events + [carried], isTimer: false)
             }
         }
 
@@ -125,9 +146,9 @@ final class KeyModelTests: XCTestCase {
                 if physical.contains(key) { give(.down(key, at: nextTime(&cursor), isRepeat: true)) }
             case 75..<80:
                 // A modifier change of a key: down or up by the bit (the user's Shift goes down, then up).
-                let down = !physical.contains(56)
-                give(KeyEvent(code: 56, kind: .flagsChanged, flags: down ? [.shift, KeyFlags(rawValue: 0x2)] : [], time: nextTime(&cursor)))
-                if down { physical.insert(56) } else { physical.remove(56) }
+                let down = !physical.contains(60)
+                give(KeyEvent(code: 60, kind: .flagsChanged, flags: down ? [.shift, KeyFlags(rawValue: 0x4)] : [], time: nextTime(&cursor)))
+                if down { physical.insert(60) } else { physical.remove(60) }
             case 80..<88:
                 // The timer at the deadline.
                 if let deadline = arbiter.deadline {
@@ -145,6 +166,7 @@ final class KeyModelTests: XCTestCase {
                 let sets = armedSets()
                 let chosen = sets[random.int(sets.count)]
                 armedLimit = Self.longestTime(chosen)
+                holders = chosen.filter { $0 is HeldModifiersRecognizer }.count
                 let posts = arbiter.configure(chosen)
                 receive(posts, isTimer: false)
             }
@@ -152,7 +174,7 @@ final class KeyModelTests: XCTestCase {
         // The user lets go of everything, with the timer called as it would be.
         for key in physical.sorted() {
             cursor += 0.01
-            let event: KeyEvent = key == 56 ? KeyEvent(code: 56, kind: .flagsChanged, flags: [], time: nextTime(&cursor)) : .up(key, at: nextTime(&cursor))
+            let event: KeyEvent = key == 60 ? KeyEvent(code: 60, kind: .flagsChanged, flags: [], time: nextTime(&cursor)) : .up(key, at: nextTime(&cursor))
             give(event)
         }
         while let deadline = arbiter.deadline {
@@ -161,6 +183,7 @@ final class KeyModelTests: XCTestCase {
         }
         if arbiter.waitingCount != 0 { failures.append("a key still waits after everything was let go and time passed") }
         if !arbiter.heldCodes.isEmpty { failures.append("a synthetic key is held at the end: \(arbiter.heldCodes)") }
+        if !arbiter.heldModifierFlags.isEmpty { failures.append("modifiers are still added to keys at the end") }
         if !world.kindViolations.isEmpty { failures.append("a modifier came out as a key or the other way: \(world.kindViolations)") }
         if !world.down.isEmpty { failures.append("keys left down in the world: \(world.down.sorted())") }
         if worstWait > cap + 1e-6 { failures.append("a key waited \(worstWait) s, over the \(cap) s cap") }

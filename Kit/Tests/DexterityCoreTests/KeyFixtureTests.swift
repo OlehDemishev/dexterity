@@ -8,6 +8,10 @@ final class KeyFixtureTests: XCTestCase {
             switch name {
             case "tap-or-hold": return KeyTest.TapOrHold()
             case "double-press": return KeyTest.DoublePress()
+            case "hyper": return KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: [])))
+            case "hyper-nothing": return KeyTest.hyper(tap: .nothing)
+            case "hyper-itself": return KeyTest.hyper(tap: .itself)
+            case "super": return KeyTest.superKey(tap: .key(KeyCombo(key: "space", modifiers: [])))
             default: throw NSError(domain: "KeyFixtureTests", code: 1, userInfo: [NSLocalizedDescriptionKey: "unknown recognizer \(name)"])
             }
         }
@@ -15,6 +19,12 @@ final class KeyFixtureTests: XCTestCase {
 
     private func tokens(_ events: [KeyEvent]) -> String {
         events.map { "\($0.code)\($0.isDown == true ? "d" : "u")" }.joined(separator: " ")
+    }
+
+    /// "ctrl opt shift cmd": the general modifier flags, as the fixtures write them.
+    private func words(_ flags: KeyFlags) -> String {
+        [(KeyFlags.control, "ctrl"), (.option, "opt"), (.shift, "shift"), (.command, "cmd")]
+            .filter { flags.contains($0.0) }.map(\.1).joined(separator: " ")
     }
 
     private func fixtureFiles() throws -> [URL] {
@@ -60,6 +70,9 @@ final class KeyFixtureTests: XCTestCase {
                 case .pass: XCTAssertEqual(expect, "pass", place)
                 case .swallow: XCTAssertEqual(expect, "swallow", place)
                 case .replace(let events): XCTAssertEqual("replace \(tokens(events))", expect, place)
+                case .passAfter(let events, let flags):
+                    XCTAssertEqual("passAfter \(tokens(events))".trimmingCharacters(in: .whitespaces), expect, place)
+                    XCTAssertEqual(words(flags), row["flags"] as? String, "\(place): the flags the event goes on with")
                 }
             }
             XCTAssertTrue(arbiter.isIdle, "\(name): nothing waits or is held at the end")
@@ -73,7 +86,7 @@ final class KeyFixtureTests: XCTestCase {
         for file in try fixtureFiles() {
             for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n") {
                 let row = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])
-                XCTAssertTrue(Set(row.keys).isSubset(of: ["recognizers", "t", "e", "k", "expect"]), file.lastPathComponent)
+                XCTAssertTrue(Set(row.keys).isSubset(of: ["recognizers", "t", "e", "k", "expect", "flags"]), file.lastPathComponent)
             }
         }
     }

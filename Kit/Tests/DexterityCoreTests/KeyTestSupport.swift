@@ -98,6 +98,16 @@ enum KeyTest {
         func evaluate(_ window: [KeyEvent]) -> KeyVerdict { verdict(window) }
     }
 
+    /// Hyper on a made-up key (79 is F18 in real life, but nothing here is a real key press) and a Super on 105.
+    static let hyperKey: UInt16 = 79
+    static let superKey: UInt16 = 105
+    static func hyper(tap: HeldModifiersRecognizer.Tap, holdTime: TimeInterval = 0.5) -> HeldModifiersRecognizer {
+        HeldModifiersRecognizer(code: hyperKey, modifiers: [.ctrl, .opt, .shift, .cmd], tap: tap, holdTime: holdTime)
+    }
+    static func superKey(tap: HeldModifiersRecognizer.Tap, holdTime: TimeInterval = 0.5) -> HeldModifiersRecognizer {
+        HeldModifiersRecognizer(code: superKey, modifiers: [.ctrl, .cmd], tap: tap, holdTime: holdTime)
+    }
+
     static func arbiter() -> KeyArbiter {
         KeyArbiter(recognizers: [TapOrHold(), DoublePress()])
     }
@@ -129,6 +139,11 @@ struct KeyWorld {
         case .pass: receive([event])
         case .swallow: break
         case .replace(let events): receive(events)
+        case .passAfter(let events, let flags):
+            receive(events)
+            var carried = event
+            carried.flags.formUnion(flags)
+            receive([carried])
         }
     }
 }
