@@ -1003,6 +1003,8 @@ public final class Engine {
     /// Writes the remaps into the keyboard module's settings and applies them by starting the module again. The entries in
     /// the file that cannot be read are written back as they were.
     private func saveKeyRemaps(_ remaps: [KeyRemap]) -> CommandResult {
+        // Every id once, so a row is changed or deleted alone whatever the sender made.
+        let remaps = KeyRemapList.withUniqueIDs(remaps)
         if let problem = KeyRemapList.firstProblem(in: remaps) {
             return .failed(message: problem.message)
         }

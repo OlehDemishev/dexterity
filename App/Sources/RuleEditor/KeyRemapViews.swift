@@ -25,6 +25,9 @@ struct KeyRemapSheet: View {
             if let problem = app.status.keyRemapProblem {
                 Notice(text: problem, systemImage: "exclamationmark.triangle.fill", tint: .orange)
             }
+            if let problem = model.listProblem {
+                Notice(text: problem.message, systemImage: "exclamationmark.octagon.fill", tint: .red)
+            }
             if let text = model.notice {
                 Notice(text: text, systemImage: "exclamationmark.octagon.fill", tint: .red)
             }
@@ -56,6 +59,7 @@ struct KeyRemapSheet: View {
                 Button { model.add() } label: {
                     Label(String(localized: "Add Remap", comment: "Button in the Key Remaps sheet: adds a remap to the list."), systemImage: "plus")
                 }
+                .disabled(model.limitReached)
                 Menu {
                     ForEach(KeyRemapCatalog.ReadyMade.allCases, id: \.self) { choice in
                         Button(choice.title) { model.add(choice) }

@@ -24,8 +24,9 @@ final class KeyRemapModel: ObservableObject {
         // The engine says when the remaps or the keyboards changed (a save, a refresh, the file edited outside).
         app.$status
             .sink { [weak self] status in
-                guard let self, status.keyRemapsRevision != self.revisionSeen else { return }
-                self.load(revision: status.keyRemapsRevision)
+                // Every status: whether the keyboard module runs changes with it too (switched off, Accessibility granted),
+                // not only with the remaps.
+                self?.load(revision: status.keyRemapsRevision)
             }
             .store(in: &cancellables)
     }
@@ -33,7 +34,7 @@ final class KeyRemapModel: ObservableObject {
     /// The sheet opened: read what is there and ask which keyboards are connected.
     func open() {
         notice = nil
-        load(revision: app.status.keyRemapsRevision)
+        load(revision: app.status.keyRemapsRevision, reopened: true)
         _ = app.run(.refreshKeyboards)
     }
 
@@ -41,32 +42,43 @@ final class KeyRemapModel: ObservableObject {
         _ = app.run(.refreshKeyboards)
     }
 
-    private func load(revision: Int? = nil) {
+    private func load(revision: Int? = nil, reopened: Bool = false) {
         guard case .keyRemaps(let state) = app.engine.execute(.listKeyRemaps, from: .ui) else { return }
-        revisionSeen = revision ?? app.status.keyRemapsRevision
-        // A list the user is still making (it cannot be saved yet) is not replaced by the saved one.
-        if KeyRemapList.firstProblem(in: remaps) == nil || remaps.isEmpty { remaps = state.remaps }
-        unreadable = state.unreadable
-        keyboards = state.keyboards
-        moduleRunning = state.moduleRunning
+        let revision = revision ?? app.status.keyRemapsRevision
+        // The remaps are read again only when they changed (or the sheet was opened); the rest follows every status.
+        if reopened || revision != revisionSeen {
+            revisionSeen = revision
+            let shown = KeyRemapList.shown(draft: remaps, saved: state.remaps, reopened: reopened)
+            if shown != remaps { remaps = shown }
+        }
+        if state.unreadable != unreadable { unreadable = state.unreadable }
+        if state.keyboards != keyboards { keyboards = state.keyboards }
+        if state.moduleRunning != moduleRunning { moduleRunning = state.moduleRunning }
     }
+
+    /// The list is as long as Dexterity uses: nothing more can be added.
+    var limitReached: Bool { remaps.count >= KeyRemap.maxCount }
+    /// Said on the sheet when the list is longer than Dexterity uses (a file made by hand): nothing is saved until it is shorter.
+    var listProblem: KeyRemapProblem? { remaps.count > KeyRemap.maxCount ? .tooMany : nil }
 
     var problems: [UUID: KeyRemapProblem] { KeyRemapList.problems(in: remaps) }
 
     // MARK: - Changes
 
     func add() {
+        guard !limitReached else { return }
         // The most used one to start from: the key that is least used and most often moved.
         change(remaps + [KeyRemap(fromUsage: HIDKeyRemap.capsLock, toUsage: HIDKeyRemap.escape)])
     }
 
     func add(_ choice: KeyRemapCatalog.ReadyMade, keyboards target: KeyboardTarget = .all) {
-        // A key that already has a switched-on remap on this keyboard is left alone, so the choice never makes a clash.
-        var list = remaps
-        for remap in choice.remaps(for: target) where KeyRemapList.firstProblem(in: list + [remap]) == nil {
-            list.append(remap)
+        // As a whole or not at all: a swap with only one of its two remaps would be wrong.
+        switch choice.adding(to: remaps, keyboards: target) {
+        case .success(let list):
+            change(list)
+        case .failure(let problem):
+            notice = problem.message
         }
-        change(list)
     }
 
     func delete(_ id: UUID) {
@@ -100,12 +112,15 @@ final class KeyRemapModel: ObservableObject {
     /// the list names that is not connected now (so a remap never shows a keyboard it is not for).
     func choices(including current: KeyboardTarget) -> [(target: KeyboardTarget, title: String)] {
         var list: [(KeyboardTarget, String)] = [(.all, KeyRemapCatalog.title(of: .all))]
+        func add(_ target: KeyboardTarget, _ title: String) {
+            if !list.contains(where: { $0.0 == target }) { list.append((target, title)) }
+        }
         let connected = keyboards ?? []
         if connected.contains(where: { $0.kind == .builtIn }) {
-            list.append((.builtIn, KeyRemapCatalog.title(of: .builtIn)))
+            add(.builtIn, KeyRemapCatalog.title(of: .builtIn))
         }
         for keyboard in connected where keyboard.kind != .builtIn {
-            list.append((keyboard.target, keyboard.title))
+            add(keyboard.target, keyboard.title)
         }
         if !list.contains(where: { $0.0 == current }) {
             let title = KeyRemapCatalog.title(of: current)

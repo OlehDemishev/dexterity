@@ -84,13 +84,13 @@ final class HIDRemapController {
         self.currentBoot = currentBoot
     }
 
-    /// The remaps in the keyboard module's option "hidRemaps" (a JSON array of HIDKeyRemap); empty if there
-    /// are none or the option cannot be read.
     /// The remaps that are switched on (#103), with the keyboards each is for: the option `keyRemaps`, else the older `hidRemaps`.
     static func configuredKeyRemaps(_ settings: ModuleSettings) -> [(remap: HIDKeyRemap, keyboards: KeyboardTarget)] {
         KeyRemapList(settings: settings).active.map { ($0.remap, $0.keyboards) }
     }
 
+    /// The remaps in the keyboard module's option "hidRemaps" (a JSON array of HIDKeyRemap); empty if there
+    /// are none or the option cannot be read.
     static func configuredRemaps(_ settings: ModuleSettings) -> [HIDKeyRemap] {
         guard let json = settings.options["hidRemaps"],
               let remaps = try? JSONDecoder().decode([HIDKeyRemap].self, from: Data(json.utf8))
@@ -224,12 +224,12 @@ final class HIDRemapController {
                 completion(nil)
                 return
             }
+            // One choice per what a target can select: the built-in keyboard, or a vendor and product (whatever the transport:
+            // the same keyboard on USB and over Bluetooth is selected together). The kind is named only if all are of one.
             var choices: [KeyboardChoice] = []
             for service in services {
                 guard let device = devices.first(where: { $0.registryID == service.registryID }) else { continue }
                 let builtIn = device.isBuiltIn == true
-                let vendor = UInt32(clamping: device.vendorID ?? 0)
-                let product = UInt32(clamping: device.productID ?? 0)
                 let kind: KeyboardChoice.Kind
                 if builtIn {
                     kind = .builtIn
@@ -240,10 +240,13 @@ final class HIDRemapController {
                 } else {
                     kind = .other
                 }
-                // Virtual keyboards (no vendor and product) cannot be told from each other: not offered.
-                guard builtIn || vendor != 0 || product != 0 else { continue }
-                if let index = choices.firstIndex(where: { $0.kind == kind && $0.vendor == vendor && $0.product == product }) {
+                // A device that lacks its vendor or its product (virtual keyboards) cannot be selected: not offered.
+                guard builtIn || (device.vendorID != nil && device.productID != nil && (device.vendorID != 0 || device.productID != 0)) else { continue }
+                let vendor = UInt32(clamping: device.vendorID ?? 0)
+                let product = UInt32(clamping: device.productID ?? 0)
+                if let index = choices.firstIndex(where: { builtIn ? $0.kind == .builtIn : ($0.kind != .builtIn && $0.vendor == vendor && $0.product == product) }) {
                     choices[index].count += 1
+                    if choices[index].kind != kind { choices[index].kind = .other }
                 } else {
                     choices.append(KeyboardChoice(kind: kind, vendor: vendor, product: product))
                 }

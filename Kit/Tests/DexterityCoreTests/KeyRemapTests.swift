@@ -118,11 +118,11 @@ final class KeyRemapTests: XCTestCase {
         XCTAssertEqual(KeyRemapList.firstProblem(in: many), .tooMany)
     }
 
-    func testTheSameIDTwiceIsRefused() {
+    func testTheSameIDTwiceIsMadeRightNotRefused() {
         let a = KeyRemap(fromUsage: 4, toUsage: 5)
         var b = KeyRemap(fromUsage: 6, toUsage: 7)
         b.id = a.id
-        XCTAssertNotNil(KeyRemapList.firstProblem(in: [a, b]))
+        XCTAssertNil(KeyRemapList.firstProblem(in: [a, b]), "the ids are made unique first; nothing is wrong with the remaps")
     }
 
     // MARK: - Ready-made choices
@@ -185,5 +185,95 @@ final class KeyRemapTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(CommandResult.self, from: data), .keyRemaps(state))
         let command = Command.saveKeyRemaps(remaps: state.remaps)
         XCTAssertEqual(try JSONDecoder().decode(Command.self, from: JSONEncoder().encode(command)), command)
+    }
+
+    // MARK: - Ids (round 2)
+
+    func testTheSamePairTwiceInTheOlderOptionAppliesTheFirstAndFlagsTheSecond() {
+        let list = KeyRemapList(settings: settings("hidRemaps", #"[{"fromUsage":57,"toUsage":41},{"fromUsage":57,"toUsage":41}]"#))
+        XCTAssertEqual(list.remaps.count, 2)
+        XCTAssertEqual(Set(list.remaps.map(\.id)).count, 2, "every id once")
+        XCTAssertEqual(KeyRemapList.problems(in: list.remaps), [list.remaps[1].id: .sameKeyTwice])
+        XCTAssertEqual(list.active, [list.remaps[0]], "never both dropped")
+    }
+
+    func testTheSameRemapForTwoKeyboardsWithoutIDsGetsTwoIDsAndNoProblem() {
+        let json = #"[{"fromUsage":57,"toUsage":41,"keyboards":"device","vendor":1,"product":1},{"fromUsage":57,"toUsage":41,"keyboards":"device","vendor":1,"product":2}]"#
+        let list = KeyRemapList(settings: settings("keyRemaps", json))
+        XCTAssertEqual(Set(list.remaps.map(\.id)).count, 2)
+        XCTAssertEqual(KeyRemapList.problems(in: list.remaps), [:])
+        XCTAssertNil(KeyRemapList.firstProblem(in: list.remaps))
+        XCTAssertEqual(list.active.count, 2)
+    }
+
+    func testTwoEqualValidIDsInAHandEditedFileBecomeTwo() {
+        let id = "6F9619FF-8B86-D011-B42D-00C04FC964FF"
+        let json = #"[{"id":"\#(id)","fromUsage":4,"toUsage":5},{"id":"\#(id)","fromUsage":6,"toUsage":7}]"#
+        let list = KeyRemapList(settings: settings("keyRemaps", json))
+        XCTAssertEqual(list.remaps[0].id.uuidString, id, "the first keeps its id")
+        XCTAssertNotEqual(list.remaps[1].id, list.remaps[0].id)
+        XCTAssertEqual(list, KeyRemapList(settings: settings("keyRemaps", json)), "read twice, the same list")
+    }
+
+    func testListsWithRepeatedIDsAreMadeRightBeforeTheyAreChecked() {
+        let a = KeyRemap(fromUsage: 4, toUsage: 5)
+        var b = KeyRemap(fromUsage: 6, toUsage: 7)
+        b.id = a.id
+        XCTAssertEqual(Set(KeyRemapList.withUniqueIDs([a, b]).map(\.id)).count, 2)
+        XCTAssertNil(KeyRemapList.firstProblem(in: [a, b]))
+    }
+
+    func testEveryProblemFirstProblemReturnsIsOneTheSheetShows() {
+        let lists: [[KeyRemap]] = [
+            [KeyRemap(fromUsage: 4, toUsage: 4)],
+            [KeyRemap(fromUsage: 4, toUsage: 5), KeyRemap(fromUsage: 4, toUsage: 6)],
+            [KeyRemap(fromUsage: 4, toUsage: 5), KeyRemap(fromUsage: 4, toUsage: 6, keyboards: .builtIn)],
+            (0..<65).map { KeyRemap(fromUsage: 4, toUsage: 5, keyboards: .device(vendor: UInt32($0), product: 0)) },
+        ]
+        for list in lists {
+            guard let first = KeyRemapList.firstProblem(in: list) else { continue }
+            if first == .tooMany {
+                XCTAssertGreaterThan(list.count, KeyRemap.maxCount, "shown as the sheet's own message")
+            } else {
+                XCTAssertFalse(KeyRemapList.problems(in: list).isEmpty, "\(first) is shown on a row")
+            }
+        }
+    }
+
+    // MARK: - Ready-made choices at the limit
+
+    func testAReadyMadeSwapThatDoesNotFitAddsNothing() {
+        let full = (0..<62).map { KeyRemap(fromUsage: 4, toUsage: 5, keyboards: .device(vendor: UInt32($0), product: 0), enabled: false) }
+        guard case .failure(.tooMany) = KeyRemapCatalog.ReadyMade.swapCommandAndOption.adding(to: full, keyboards: .all) else {
+            return XCTFail("four remaps do not fit in two places")
+        }
+        guard case .success(let more) = KeyRemapCatalog.ReadyMade.swapCommandAndOption.adding(to: Array(full.prefix(60)), keyboards: .all) else {
+            return XCTFail("it fits exactly")
+        }
+        XCTAssertEqual(more.count, 64)
+    }
+
+    func testAReadyMadeChoiceThatClashesAddsNothing() {
+        let own = [KeyRemap(fromUsage: 0xE3, toUsage: 0xE0)]
+        guard case .failure(.sameKeyTwice) = KeyRemapCatalog.ReadyMade.swapCommandAndOption.adding(to: own, keyboards: .all) else {
+            return XCTFail("never one side of a swap")
+        }
+    }
+
+    // MARK: - The sheet after it was left with a draft
+
+    func testReopeningTheSheetDropsADraftThatCannotBeSaved() {
+        let saved = [KeyRemap(fromUsage: 0x39, toUsage: 0x29)]
+        let draft = saved + [KeyRemap(fromUsage: 0x39, toUsage: 0x29)]
+        XCTAssertEqual(KeyRemapList.shown(draft: draft, saved: saved, reopened: true), saved)
+        XCTAssertEqual(KeyRemapList.shown(draft: draft, saved: saved, reopened: false), draft, "while it is open the draft stays")
+        let fine = saved + [KeyRemap(fromUsage: 4, toUsage: 5)]
+        XCTAssertEqual(KeyRemapList.shown(draft: fine, saved: saved, reopened: false), saved)
+    }
+
+    func testAKeyboardOfTwoKindsIsNamedWithoutAKind() {
+        Loc.$override.withValue("en") {
+            XCTAssertEqual(KeyboardChoice(kind: .other, vendor: 0x46D, product: 0xC33C, count: 2).title, "Keyboard 046D:C33C (2 connected)")
+        }
     }
 }

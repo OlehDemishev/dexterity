@@ -45,7 +45,7 @@ public struct KeyRemap: Codable, Hashable, Sendable, Identifiable {
     public var remap: HIDKeyRemap { HIDKeyRemap(fromUsage: fromUsage, toUsage: toUsage) }
 
     /// The id an entry of the older option gets: the same every time it is read, so a list read twice is the same list.
-    static func legacyID(from: UInt32, to: UInt32) -> UUID {
+    public static func legacyID(from: UInt32, to: UInt32) -> UUID {
         func byte(_ value: UInt32, _ shift: UInt32) -> UInt8 { UInt8((value >> shift) & 0xFF) }
         return UUID(uuid: (0xDE, 0x7E, 0x00, 0x01, 0, 0, 0x40, 0, 0x80, 0,
                            byte(from, 8), byte(from, 0), byte(to, 24), byte(to, 16), byte(to, 8), byte(to, 0)))
@@ -97,7 +97,7 @@ public struct KeyRemap: Codable, Hashable, Sendable, Identifiable {
 }
 
 /// Why a list of remaps cannot be saved or used as it is.
-public enum KeyRemapProblem: Hashable, Sendable {
+public enum KeyRemapProblem: Hashable, Sendable, Error {
     /// The key becomes itself.
     case sameKey
     /// Another switched-on remap of the same key can select the same keyboard: only one may say what it becomes.
@@ -146,6 +146,29 @@ public struct KeyRemapList: Hashable, Sendable {
                 unreadable.append(json)
             }
         }
+        remaps = Self.withUniqueIDs(remaps)
+    }
+
+    /// The list with every id once (as `RuleIDs` does for rules): a later entry that repeats an id (the same pair twice in the
+    /// older option, a hand-edited file) gets another, made from the first one and its place, so a list read twice is the same
+    /// list. A row is then changed or deleted alone.
+    public static func withUniqueIDs(_ remaps: [KeyRemap]) -> [KeyRemap] {
+        var seen = Set<UUID>()
+        var result = remaps
+        for index in result.indices {
+            var id = result[index].id
+            var round: UInt8 = 0
+            while !seen.insert(id).inserted {
+                var bytes = id.uuid
+                bytes.14 = UInt8(truncatingIfNeeded: index &+ 1)
+                bytes.13 = UInt8(truncatingIfNeeded: (index &+ 1) >> 8)
+                bytes.12 = bytes.12 &+ round
+                id = UUID(uuid: bytes)
+                round &+= 1
+            }
+            result[index].id = id
+        }
+        return result
     }
 
     private struct Slot: Decodable {
@@ -193,10 +216,20 @@ public struct KeyRemapList: Hashable, Sendable {
         return result
     }
 
-    /// The first thing wrong with a list that is to be saved, or nil.
+    /// The first thing wrong with a list that is to be saved, or nil. Every problem it can return is one the sheet shows:
+    /// `problems(in:)` on the rows, and `.tooMany` as a message of the sheet (the list is longer than `KeyRemap.maxCount`).
+    /// Ids must be unique (`withUniqueIDs`); a list with a repeated id is not a problem to show but is made right first.
     public static func firstProblem(in remaps: [KeyRemap]) -> KeyRemapProblem? {
         if remaps.count > KeyRemap.maxCount { return .tooMany }
-        return Set(remaps.map(\.id)).count != remaps.count ? .sameKeyTwice : problems(in: remaps).values.first
+        return problems(in: withUniqueIDs(remaps)).values.first
+    }
+
+    /// What the Key Remaps sheet shows after it read the saved list. A list the user is still making (it cannot be saved yet:
+    /// a problem) stays while the sheet is open and the saved one changes under it; a sheet that is opened again starts from
+    /// what is saved, so a draft that was left behind never hides the file.
+    public static func shown(draft: [KeyRemap], saved: [KeyRemap], reopened: Bool) -> [KeyRemap] {
+        if reopened || draft.isEmpty || firstProblem(in: draft) == nil { return saved }
+        return draft
     }
 
     /// What is applied: the switched-on remaps without a problem, at most `maxCount`.
@@ -325,6 +358,15 @@ public enum KeyRemapCatalog {
 
         public func remaps(for keyboards: KeyboardTarget) -> [KeyRemap] {
             pairs.map { KeyRemap(fromUsage: $0.0, toUsage: $0.1, keyboards: keyboards) }
+        }
+
+        /// `list` with this choice added as a whole, or why it does not fit (the list is unchanged then): a swap made of two
+        /// remaps never goes in with only one of them.
+        public func adding(to list: [KeyRemap], keyboards: KeyboardTarget) -> Result<[KeyRemap], KeyRemapProblem> {
+            let added = list + remaps(for: keyboards)
+            if added.count > KeyRemap.maxCount { return .failure(.tooMany) }
+            if let problem = KeyRemapList.firstProblem(in: added) { return .failure(problem) }
+            return .success(added)
         }
     }
 }

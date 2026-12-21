@@ -252,15 +252,17 @@ enum HIDDeviceList {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
         var transportStart: Int?
         var transportEnd: Int?
-        var builtInStart: Int?
+        // Built-In is the last column of the header: its value is then the last word of a row (the columns before it
+        // can be wider than their header, and a product name can hold spaces and non-ASCII characters).
+        var builtInIsLast = false
         if let header = lines.first(where: { $0.hasPrefix("VendorID") }),
            let transport = header.range(of: "Transport"),
            let end = header.range(of: "Class", range: transport.upperBound..<header.endIndex) {
             transportStart = header.distance(from: header.startIndex, to: transport.lowerBound)
             transportEnd = header.distance(from: header.startIndex, to: end.lowerBound)
         }
-        if let header = lines.first(where: { $0.hasPrefix("VendorID") }), let builtIn = header.range(of: "Built-In") {
-            builtInStart = header.distance(from: header.startIndex, to: builtIn.lowerBound)
+        if let header = lines.first(where: { $0.hasPrefix("VendorID") }) {
+            builtInIsLast = header.trimmingCharacters(in: .whitespaces).hasSuffix("Built-In")
         }
         return lines.compactMap { line in
             let columns = line.split(separator: " ", omittingEmptySubsequences: true)
@@ -271,14 +273,12 @@ enum HIDDeviceList {
             return HIDListedDevice(registryID: String(id, radix: 16), vendorID: vendor, productID: product,
                                    locationID: location, transport: transport(of: line, idEnd: columns[5].endIndex,
                                                                                     start: transportStart, end: transportEnd),
-                                   isBuiltIn: builtIn(of: line, start: builtInStart))
+                                   isBuiltIn: builtInIsLast ? builtIn(columns.last) : nil)
         }
     }
 
-    /// The Built-In column is the last one: "1" or "0" at the header's offset; anything else is unknown.
-    private static func builtIn(of line: String, start: Int?) -> Bool? {
-        guard let start, line.count > start else { return nil }
-        let value = line[line.index(line.startIndex, offsetBy: start)...].trimmingCharacters(in: .whitespaces)
+    /// The Built-In column's value: "1" or "0"; anything else is unknown.
+    private static func builtIn(_ value: Substring?) -> Bool? {
         switch value {
         case "1": return true
         case "0": return false

@@ -149,8 +149,11 @@ final class KeyRemapEngineTests: XCTestCase {
             KeyboardChoice(kind: .bluetooth, vendor: 0x46d, product: 0xb35b),
         ])
         let encoded = String(decoding: try JSONEncoder().encode(choices), as: UTF8.self)
-        for word in ["Some Product", "SomeClass", "Bluetooth Low", "0xffff", "1234"] where word != "1234" {
-            XCTAssertFalse(encoded.contains(word), encoded)
+        // Nothing that must never be kept, as text, hexadecimal or decimal: the Bluetooth location, a name, a class.
+        let location: UInt64 = 0xffff_ffff_0000_1234
+        for word in ["Some Product", "SomeClass", "Bluetooth Low", "0xffff", "ffff", String(location), String(0x0100_0000), "16777216",
+                     String(0x5452_3564), String(0x4299_6721), "300000a0", String(0x300000a04, radix: 10)] {
+            XCTAssertFalse(encoded.contains(word), "\(word) in \(encoded)")
         }
         XCTAssertEqual(hidutil.runs.count, 0, "listing sets nothing")
     }
@@ -177,6 +180,122 @@ final class KeyRemapEngineTests: XCTestCase {
         hidutil.services = [builtIn]
         let parsed = HIDDeviceList.parse(hidutil.list(timeout: 1) ?? "")
         XCTAssertEqual(parsed.first { $0.registryID == "300000a01" }?.isBuiltIn, true)
+    }
+
+    private func realListLayout(_ rows: [String]) -> String {
+        "Services:\nVendorID ProductID LocationID         UsagePage Usage RegistryID       Transport            Class                                Product                              UserClass               Built-In \n"
+            + rows.joined(separator: "\n") + "\n"
+    }
+
+    func testTheBuiltInColumnIsTheLastWordWhateverTheColumnsBeforeAreLike() {
+        let text = realListLayout([
+            // The columns before it are wider than their header, and the product holds spaces and a curly apostrophe.
+            "0x5ac    0x342     0x0                1         6     0x300000a01      FIFO                 AppleUserHIDEventServiceWithAVeryLongNameIndeed Oleh’s Internal Keyboard / Trackpad extra words here AppleUserHIDEventDriver-and-more 1",
+            "0x46d    0xc33c    0x1000000          1         6     0x300000a02      USB                  AppleUserHIDEventService             Keyboard                             AppleUserHIDEventDriver 0        ",
+            "0x46d    0xb35b    0x0                1         6     0x300000a04      Bluetooth Low Energy AppleUserHIDEventService             (null)                               (null)                  0",
+        ])
+        XCTAssertEqual(HIDDeviceList.parse(text).map(\.isBuiltIn), [true, false, false])
+    }
+
+    func testWithoutABuiltInColumnAtTheEndItIsUnknown() {
+        let text = "Services:\nVendorID ProductID LocationID UsagePage Usage RegistryID Transport Class Product\n0x1 0x2 0x3 1 6 0x9 USB SomeClass Some Product 1\n"
+        XCTAssertEqual(HIDDeviceList.parse(text).map(\.isBuiltIn), [nil])
+    }
+
+    func testTheBuiltInKeyboardIsListedAsBuiltInWhenItsRowOverflows() throws {
+        hidutil.services = [builtIn]
+        hidutil.listOutput = realListLayout([
+            "0x5ac    0x342     0x0                1         6     0x300000a01      FIFO                 AppleUserHIDEventService             Apple Internal Keyboard / Trackpad with a name that overflows its column AppleUserHIDEventDriver 1"])
+        XCTAssertEqual(try XCTUnwrap(listed()), [KeyboardChoice(kind: .builtIn, vendor: 0x5ac, product: 0x342)])
+        applied(controller(), [(capsToEscape, .builtIn)])
+        XCTAssertEqual(hidutil.mapping(of: builtIn.registryID), [caps])
+    }
+
+    func testOneKeyboardOnTwoTransportsIsOneChoiceWithoutAKind() throws {
+        hidutil.services = [usbA, Service(registryID: "300000a09", vendorID: 0x46d, productID: 0xc33c, locationID: 0xffff_ffff_0000_1, transport: "Bluetooth Low Energy")]
+        let choices = try XCTUnwrap(listed())
+        XCTAssertEqual(choices, [KeyboardChoice(kind: .other, vendor: 0x46d, product: 0xc33c, count: 2)])
+        XCTAssertEqual(Set(choices.map(\.target)).count, choices.count, "picker ids are unique")
+        applied(controller(), [(capsToEscape, choices[0].target)])
+        XCTAssertEqual(hidutil.mapping(of: "300000a09"), [caps], "as the one choice says: both")
+        XCTAssertEqual(hidutil.mapping(of: usbA.registryID), [caps])
+    }
+
+    func testADeviceWithoutItsVendorOrProductIsNotOffered() throws {
+        hidutil.services = [usbA, Service(registryID: "300000b05", vendorID: 0, productID: 0x7, transport: "USB")]
+        hidutil.listOutput = realListLayout([
+            "0x46d    0xc33c    0x1000000          1         6     0x300000a02      USB                  AppleUserHIDEventService             Keyboard                             AppleUserHIDEventDriver 0",
+            "(null)   0x7       0x1                1         6     0x300000b05      USB                  AppleUserHIDEventService             Keyboard                             AppleUserHIDEventDriver 0",
+            "0x9      (null)    0x2                1         6     0x300000b06      USB                  AppleUserHIDEventService             Keyboard                             AppleUserHIDEventDriver 0"])
+        XCTAssertEqual(try XCTUnwrap(listed()), [KeyboardChoice(kind: .usb, vendor: 0x46d, product: 0xc33c)])
+    }
+
+    // MARK: - After a crash, and clearing by saving
+
+    func testANewControllerClearsTargetedRemapsAMarkerLeftBehind() {
+        let first = controller()
+        applied(first, [(capsToEscape, .builtIn), (HIDKeyRemap(fromUsage: 0xE3, toUsage: 0xE0), .device(vendor: 0x1234, product: 0x1))])
+        XCTAssertTrue(fm.fileExists(atPath: marker.path))
+        // A crash: the first controller never clears. The next start finds the marker.
+        let second = controller()
+        second.clearLeftovers()
+        XCTAssertTrue(second.waitUntilIdle(timeout: 5))
+        for service in [builtIn, usbA, usbB, ble] { XCTAssertEqual(hidutil.mapping(of: service.registryID), [], service.registryID) }
+        XCTAssertFalse(fm.fileExists(atPath: marker.path))
+    }
+
+    func testSavingNothingOrSwitchingTheRemapOffClearsTheMappingAndTheMarker() throws {
+        let h = harness()
+        defer { h.tearDown() }
+        h.engine.start()
+        var remap = KeyRemap(fromUsage: 0x39, toUsage: 0x29, keyboards: .builtIn)
+        XCTAssertEqual(h.engine.execute(.saveKeyRemaps(remaps: [remap]), from: .ui), .ok)
+        XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
+        XCTAssertEqual(hidutil.mapping(of: builtIn.registryID), [caps])
+        XCTAssertTrue(fm.fileExists(atPath: h.store.hidRemapMarkerURL.path))
+
+        remap.enabled = false
+        XCTAssertEqual(h.engine.execute(.saveKeyRemaps(remaps: [remap]), from: .ui), .ok)
+        XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
+        XCTAssertEqual(hidutil.mapping(of: builtIn.registryID), [], "switched off")
+        XCTAssertFalse(fm.fileExists(atPath: h.store.hidRemapMarkerURL.path))
+
+        remap.enabled = true
+        XCTAssertEqual(h.engine.execute(.saveKeyRemaps(remaps: [remap]), from: .ui), .ok)
+        XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
+        XCTAssertEqual(hidutil.mapping(of: builtIn.registryID), [caps])
+        XCTAssertEqual(h.engine.execute(.saveKeyRemaps(remaps: []), from: .ui), .ok)
+        XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
+        XCTAssertEqual(hidutil.mapping(of: builtIn.registryID), [], "saved empty")
+        XCTAssertFalse(fm.fileExists(atPath: h.store.hidRemapMarkerURL.path))
+        h.engine.stop()
+    }
+
+    func testRepeatedIDsInASaveBecomeUniqueAndEachRowIsItsOwn() throws {
+        let h = harness()
+        defer { h.tearDown() }
+        h.engine.start()
+        let a = KeyRemap(fromUsage: 4, toUsage: 5)
+        var b = KeyRemap(fromUsage: 6, toUsage: 7)
+        b.id = a.id
+        XCTAssertEqual(h.engine.execute(.saveKeyRemaps(remaps: [a, b]), from: .ui), .ok)
+        let shown = try state(h).remaps
+        XCTAssertEqual(shown.count, 2)
+        XCTAssertEqual(Set(shown.map(\.id)).count, 2)
+        h.engine.stop()
+    }
+
+    func testTheEngineSaysWhenTheKeyboardModuleStopsAndStarts() throws {
+        let h = harness()
+        defer { h.tearDown() }
+        h.engine.start()
+        var statuses = 0
+        h.engine.onStatusChange = { _ in statuses += 1 }
+        XCTAssertTrue(try state(h).moduleRunning)
+        XCTAssertEqual(h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false), from: .ui), .ok)
+        XCTAssertGreaterThan(statuses, 0, "the sheet follows the status, so the status must be sent")
+        XCTAssertFalse(try state(h).moduleRunning)
+        h.engine.stop()
     }
 
     // MARK: - The engine
