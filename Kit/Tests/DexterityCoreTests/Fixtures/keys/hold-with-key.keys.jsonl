@@ -1,0 +1,8 @@
+{"recognizers":["tap-or-hold","double-press"]}
+{"t":1.00,"e":"down","k":100,"expect":"swallow"}
+{"t":1.05,"e":"repeat","k":100,"expect":"swallow"}
+{"t":1.08,"e":"down","k":4,"expect":"replace 55d 4d"}
+{"t":1.12,"e":"repeat","k":4,"expect":"pass"}
+{"t":1.20,"e":"up","k":4,"expect":"pass"}
+{"t":1.30,"e":"repeat","k":100,"expect":"swallow"}
+{"t":1.40,"e":"up","k":100,"expect":"replace 55u"}

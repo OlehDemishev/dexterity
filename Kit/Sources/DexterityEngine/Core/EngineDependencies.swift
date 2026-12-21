@@ -58,7 +58,13 @@ struct EngineDependencies {
     var haptics: HapticPlaying = NoHaptics()
 
     static let live = EngineDependencies(
-        makeModules: { [TrackpadModule(modifiers: SystemModifierFlags(), mouseTap: MouseEventTap(), pressureTap: PressureEventTap()), KeyboardModule(), WindowsModule()] },
+        makeModules: { [
+            TrackpadModule(modifiers: SystemModifierFlags(), mouseTap: MouseEventTap(), pressureTap: PressureEventTap()),
+            // The key engine posts real keys and reads Secure Input only here (ADR-0048); every other KeyboardModule posts nothing.
+            KeyboardModule(keyPosting: SystemKeyPosting(), secureInputIsOn: { SecureInput.isOn },
+                         modifierFlags: { SessionModifierFlags.read() }),
+            WindowsModule()
+        ] },
         makeActionHandlers: { showHUD in
             [
                 AppActionHandler(),
@@ -127,6 +133,14 @@ extension TouchSourceModule {
 /// A module with a keyboard event tap whose state the engine shows in its status.
 protocol KeyTapModule: DexterityModule {
     var tapActive: Bool { get }
+    /// The key engine lets go of every key it holds and forgets every key that waits (ADR-0048): Pause, sleep. Main thread;
+    /// the work runs on the input thread, after the flag that stops new waits. Stopping the module and a changed armed set
+    /// end it by themselves.
+    func endKeys()
+}
+
+extension KeyTapModule {
+    func endKeys() {}
 }
 
 /// Never runs hidutil; every run fails. The default outside `EngineDependencies.live`.

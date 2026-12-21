@@ -7,6 +7,8 @@ import DexterityCore
 final class RecordingKeyTap: KeyTapping {
     var onKey: ((KeyCombo) -> Bool)?
     var swallowsKey: (() -> Bool)?
+    var onKeyEvent: ((KeyEvent) -> KeyDecision)?
+    var onDisabled: (() -> Void)?
     private(set) var isRunning = false
     private(set) var stopCount = 0
     var commandDownAtStop: (() -> Bool)?

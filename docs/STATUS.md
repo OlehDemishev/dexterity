@@ -5,10 +5,10 @@
 **Updated:** 2026-12-21
 
 **Now:**
-- #67: other apps' hidutil remaps are kept (branch `fix/hidutil-coexist`)
+- #103: remaps in the Rules window, per keyboard (branch `feat/remap-editor`)
 
 **Next:**
-- #104 the key engine (new ADR) and #103 remaps in the editor; then #105-#114 in the order of `docs/plan/step-3.md`
+- #105-#114 in the order of `docs/plan/step-3.md` (Hyper/Super and tap-hold first, on the key engine)
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
@@ -17,6 +17,20 @@
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-21 — The key engine, and remaps beside other apps' (branches `feat/key-engine`, `fix/hidutil-coexist`)
+
+Done: #67 (PR #117): Dexterity's hidutil remaps live beside other apps' (BetterDisplay's): per-keyboard groups in the marker,
+only our entries cleared, a key another app maps is not taken and the menu says so. #104 (PR #118, ADR-0048): `KeyArbiter` +
+`KeyEngine` on the input thread, armed only by rules (none yet: #105/#106 add recognizers); unarmed, the tap is the old
+key-down-only path. Every end (stop, Pause, sleep, reload, Secure Input, tap disabled, keys that may not wait, Quit) lets go of
+what it holds, in order through the tap proxy, with the modifiers really down.
+Checked: `./scripts/check.sh` green on both; Gemini review rounds 3 (#67) and 4 (#104), the last ones with no blocker or serious
+finding (owner approved one pass past the loop brake on each); each fix of #104 has a test that fails without it; the random key
+model test 10+ seeds; the real hidutil mapping of this Mac read-only before and after, unchanged.
+Left: a failed clear of our remaps is only logged (no menu text until the next start); a recognizer has no clock, so a tap-hold
+that must decide "held long enough" with no further key needs `now` (#106); no hand check of either yet (nothing user-visible
+in #104).
 
 ## 2026-12-21 — Step 3 planned, v0.1.0-beta.195 released (branch `docs/step-3-plan`)
 
