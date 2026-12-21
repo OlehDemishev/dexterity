@@ -257,7 +257,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   non-keyboard. The marker lists per group the matching, the entries added and the registry ids (same boot only); clear removes
   only those entries, only from those services, only if unchanged; a key another app maps on a keyboard is never replaced
   (status `keyRemapProblem`); unreadable mappings change nothing; a marker without a list (older versions) is only removed.
-  A keyboard connected after the apply gets no remaps (#103). Tests use `FakeHIDUtil` (it holds the mapping); the default
+  A LocationID is named only for a service whose Transport is exactly `USB`: a Bluetooth one comes from the address and never
+  reaches a matching, the marker or a log. An apply first clears what the marker (or this run) lists; if that fails nothing
+  new is applied and the marker stays. A keyboard connected after the apply gets no remaps (#103). Tests use `FakeHIDUtil` (it holds the mapping); the default
   `EngineDependencies.hidutil` never runs it.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).

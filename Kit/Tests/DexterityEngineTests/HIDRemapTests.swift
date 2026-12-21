@@ -20,6 +20,7 @@ final class FakeHIDUtil: HIDUtilRunning {
         var locationID: UInt64 = 0
         var usagePage = 1
         var usage = 6
+        var transport = "USB"
         var mapping: [HIDMappingEntry] = []
         var isKeyboard: Bool { usagePage == 1 && usage == 6 }
     }
@@ -37,6 +38,8 @@ final class FakeHIDUtil: HIDUtilRunning {
     private var _listSucceeds = true
     private var _changesEvenWhenFailing = false
     private var _gets = 0
+    private var getMatchingStorage: [String?] = []
+    private var _failSet: ((String?) -> Bool)?
     private var _lists = 0
 
     /// A Mac with one keyboard and two services that are not keyboards.
@@ -97,6 +100,13 @@ final class FakeHIDUtil: HIDUtilRunning {
         get { locked { _changesEvenWhenFailing } }
         set { locked { _changesEvenWhenFailing = newValue } }
     }
+    /// A set with this `--matching` fails (and changes nothing) while this says so.
+    var failSet: ((String?) -> Bool)? {
+        get { locked { _failSet } }
+        set { locked { _failSet = newValue } }
+    }
+    /// The `--matching` of every get, in order.
+    var getMatchings: [String?] { locked { getMatchingStorage } }
     var gets: Int { locked { _gets } }
     var lists: Int { locked { _lists } }
 
@@ -111,6 +121,7 @@ final class FakeHIDUtil: HIDUtilRunning {
         return locked {
             storage.append(Run(json: json, markerExisted: existed))
             matchings.append(matching)
+            if _failSet?(matching) == true { return false }
             if _succeeds || _changesEvenWhenFailing {
                 let entries = Self.entries(inSetJSON: json)
                 for i in _services.indices where Self.matches(_services[i], matching) { _services[i].mapping = entries }
@@ -122,6 +133,7 @@ final class FakeHIDUtil: HIDUtilRunning {
     func get(matching: String?, timeout: TimeInterval) -> String? {
         locked {
             _gets += 1
+            getMatchingStorage.append(matching)
             guard _getSucceeds else { return nil }
             if let output = _getOutput { return output }
             let rows = _services.filter { Self.matches($0, matching) }
@@ -134,12 +146,21 @@ final class FakeHIDUtil: HIDUtilRunning {
         locked {
             _lists += 1
             guard _listSucceeds else { return nil }
-            var text = "Services:\nVendorID ProductID LocationID         UsagePage Usage RegistryID       Transport            Class                                Product                              UserClass               Built-In \n"
+            // Columns at the header's offsets, as the real tool aligns them.
+            let header = "VendorID ProductID LocationID         UsagePage Usage RegistryID       Transport            Class                                Product                              UserClass               Built-In "
+            func row(_ vendor: String, _ product: String, _ location: String, _ page: Int, _ usage: Int, _ id: String,
+                     _ transport: String) -> String {
+                func pad(_ text: String, _ width: Int) -> String { text + String(repeating: " ", count: max(1, width - text.count)) }
+                return pad(vendor, 9) + pad(product, 10) + pad(location, 19) + pad("\(page)", 10) + pad("\(usage)", 6)
+                    + pad("0x" + id, 17) + pad(transport, 21) + pad("SomeClass", 37) + pad("Some Product", 37) + pad("(null)", 24) + "0"
+            }
+            func hex(_ n: UInt64) -> String { "0x" + String(n, radix: 16) }
+            var text = "Services:\n" + header + "\n"
             for s in _services {
-                text += "0x\(String(s.vendorID, radix: 16))      0x\(String(s.productID, radix: 16))      0x\(String(s.locationID, radix: 16))        \(s.usagePage)     \(s.usage)     0x\(s.registryID)      USB                  SomeClass                            Some Product                         (null)                  0        \n"
+                text += row(hex(s.vendorID), hex(s.productID), hex(s.locationID), s.usagePage, s.usage, s.registryID, s.transport) + "\n"
                 // A keyboard also has a device row (another registry id) that no matching ever selects.
                 if s.isKeyboard {
-                    text += "0x\(String(s.vendorID, radix: 16))      0x\(String(s.productID, radix: 16))      0x\(String(s.locationID, radix: 16)) \(s.usagePage)         \(s.usage)     0x\(s.registryID)0 USB                  SomeDevice                           Some Product                         (null)                    0        \n"
+                    text += row(hex(s.vendorID), hex(s.productID), hex(s.locationID & 0xffff_ffff), s.usagePage, s.usage, s.registryID + "0", s.transport) + "\n"
                 }
             }
             return text + "\nDevices:\nVendorID ProductID LocationID UsagePage Usage Transport Class Product\n"

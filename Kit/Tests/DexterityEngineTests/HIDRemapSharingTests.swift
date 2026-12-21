@@ -28,8 +28,8 @@ final class HIDRemapSharingTests: XCTestCase {
     private let smc = Service(registryID: "200000001", locationID: 0x5452_3564, usagePage: 65280, usage: 5)
     private let buttons = Service(registryID: "200000002", usagePage: 12, usage: 1)
     private var usb: Service { Service(registryID: "200000a11", vendorID: 0x1111, productID: 0x1, locationID: 0x200_0000, mapping: [brightness, volume, vendorKey]) }
-    private var ble: Service { Service(registryID: "200000a12", vendorID: 0x2222, productID: 0x2, locationID: 0xffff_ffff_0000_1234, mapping: [brightness, volume, vendorKey]) }
-    private var virtual: Service { Service(registryID: "200000a13", mapping: []) }
+    private var ble: Service { Service(registryID: "200000a12", vendorID: 0x2222, productID: 0x2, locationID: 0xffff_ffff_0000_1234, transport: "Bluetooth Low Energy", mapping: [brightness, volume, vendorKey]) }
+    private var virtual: Service { Service(registryID: "200000a13", transport: "Virtual", mapping: []) }
     /// The same kind as `usb`, another place, another mapping.
     private var usb2: Service { Service(registryID: "200000a14", vendorID: 0x1111, productID: 0x1, locationID: 0x200_0001, mapping: [swapped]) }
     private var headset: Service { Service(registryID: "200000b01", vendorID: 0x3333, productID: 0x3, locationID: 0x1, usagePage: 12, usage: 1, mapping: [brightness]) }
@@ -125,22 +125,39 @@ final class HIDRemapSharingTests: XCTestCase {
                      "one bad row makes the whole table unreadable")
     }
 
-    func testTheDeviceListIsRead() {
+    func testTheDeviceListIsReadWithItsTransports() {
         let text = """
             Services:
             VendorID ProductID LocationID         UsagePage Usage RegistryID       Transport            Class                                Product                              UserClass               Built-In
             0x0      0x0       0x54523564         65280     5     0x200000001      (null)               SomeSMC                              Some sensor                          (null)                  1
             0x46d    0xb35b    0xffffffffcc5eb163 1         6     0x200000a12      Bluetooth Low Energy SomeService                  Some keyboard                        SomeDriver              0
             0x303a   0x1001    0x3140000          1         6     0x200000a11      USB                  SomeService                          Some keyboard                        SomeDriver              0
+            (null)   (null)    (null)             1         6     0x200000a13      Virtual              SomeService                          (null)                               SomeDriver              0
+            0x5ac    0x324     0x1                1         6     0x200000a14      USB Extra            SomeService                          Some keyboard                        SomeDriver              0
 
             Devices:
             VendorID ProductID LocationID UsagePage Usage Transport Class Product
             """
-        XCTAssertEqual(HIDDeviceList.parse(text), [
-            HIDListedDevice(registryID: "200000001", vendorID: 0, productID: 0, locationID: 0x54523564),
-            HIDListedDevice(registryID: "200000a12", vendorID: 0x46d, productID: 0xb35b, locationID: 0xffffffffcc5eb163),
-            HIDListedDevice(registryID: "200000a11", vendorID: 0x303a, productID: 0x1001, locationID: 0x3140000),
-        ])
+        let devices = HIDDeviceList.parse(text)
+        XCTAssertEqual(devices.map(\.registryID), ["200000001", "200000a12", "200000a11", "200000a13", "200000a14"],
+                       "a (null) number does not drop the row")
+        XCTAssertEqual(devices.map(\.transport), [nil, "Bluetooth Low Energy", "USB", "Virtual", "USB Extra"])
+        XCTAssertEqual(devices[2], HIDListedDevice(registryID: "200000a11", vendorID: 0x303a, productID: 0x1001,
+                                                    locationID: 0x3140000, transport: "USB"))
+        XCTAssertNil(devices[3].vendorID)
+        XCTAssertNil(devices[3].locationID)
+        XCTAssertEqual(devices[2].allowedLocation, 0x3140000)
+        XCTAssertNil(devices[1].allowedLocation, "a Bluetooth location comes from the address")
+        XCTAssertNil(devices[4].allowedLocation, "only exactly USB")
+        XCTAssertNil(HIDListedDevice(registryID: "1", locationID: 5).allowedLocation, "no transport, no location")
+        XCTAssertNil(HIDListedDevice(registryID: "1", locationID: 5, transport: "Bluetooth").allowedLocation)
+        // Without a header the transport cannot be told, so it is unknown.
+        XCTAssertEqual(HIDDeviceList.parse("0x1 0x2 0x3 1 6 0x9 USB SomeClass").map(\.transport), [nil])
+    }
+
+    func testAMatchingLeavesOutWhatIsNull() {
+        let virtual = HIDListedDevice(registryID: "1", transport: "Virtual")
+        XCTAssertEqual(HIDMatching.json(for: [virtual], withLocation: true), "[{\"PrimaryUsagePage\":1,\"PrimaryUsage\":6}]")
     }
 
     // MARK: - Apply and clear
@@ -274,7 +291,7 @@ final class HIDRemapSharingTests: XCTestCase {
         // Same vendor and product as `usb`, a location no matching can use, another mapping: no matching
         // selects it alone, so it gets nothing; `usb` can still be told apart by its location.
         let lookAlike = Service(registryID: "200000a15", vendorID: 0x1111, productID: 0x1,
-                                locationID: 0xffff_ffff_0000_aaaa, mapping: [swapped])
+                                locationID: 0xffff_ffff_0000_aaaa, transport: "Bluetooth Low Energy", mapping: [swapped])
         hidutil.services = [smc, usb, lookAlike]
         let c = controller()
         c.apply([capsToEscape])
@@ -285,8 +302,8 @@ final class HIDRemapSharingTests: XCTestCase {
     }
 
     func testNothingIsSetWhenNoKeyboardCanBeSelected() throws {
-        let a = Service(registryID: "200000a21", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0001, mapping: [swapped])
-        let b = Service(registryID: "200000a22", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0002, mapping: [])
+        let a = Service(registryID: "200000a21", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0001, transport: "Bluetooth Low Energy", mapping: [swapped])
+        let b = Service(registryID: "200000a22", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0002, transport: "Bluetooth Low Energy", mapping: [])
         hidutil.services = [a, b]
         let c = controller()
         c.apply([capsToEscape])
@@ -297,8 +314,8 @@ final class HIDRemapSharingTests: XCTestCase {
     }
 
     func testTwoKeyboardsOfTheSameKindAndMappingAreSetTogether() throws {
-        let a = Service(registryID: "200000a21", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0001, mapping: [brightness])
-        let b = Service(registryID: "200000a22", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0002, mapping: [brightness])
+        let a = Service(registryID: "200000a21", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0001, transport: "Bluetooth Low Energy", mapping: [brightness])
+        let b = Service(registryID: "200000a22", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0002, transport: "Bluetooth Low Energy", mapping: [brightness])
         hidutil.services = [a, b]
         let c = controller()
         c.apply([capsToEscape])
@@ -519,11 +536,185 @@ final class HIDRemapSharingTests: XCTestCase {
     }
 
     func testTheMatchingNamesNothingButNumbers() {
-        let devices = [HIDListedDevice(registryID: "1", vendorID: 0x46d, productID: 0xb35b, locationID: 0x1000),
-                       HIDListedDevice(registryID: "2", vendorID: 0x46d, productID: 0xb35b, locationID: 0x2000)]
+        let devices = [HIDListedDevice(registryID: "1", vendorID: 0x46d, productID: 0xb35b, locationID: 0x1000, transport: "USB"),
+                       HIDListedDevice(registryID: "2", vendorID: 0x46d, productID: 0xb35b, locationID: 0x2000, transport: "Bluetooth Low Energy")]
         XCTAssertEqual(HIDMatching.json(for: devices, withLocation: false),
                        "[{\"VendorID\":1133,\"ProductID\":45915,\"PrimaryUsagePage\":1,\"PrimaryUsage\":6}]")
-        XCTAssertEqual(HIDMatching.json(for: devices, withLocation: true).components(separatedBy: "LocationID").count, 3)
-        XCTAssertFalse(HIDMatching.canUseLocation(HIDListedDevice(registryID: "3", vendorID: 0, productID: 0, locationID: 0xffff_ffff_cc5e_b163)))
+        // Per device: the USB keyboard's location is named, the Bluetooth one's never is.
+        XCTAssertEqual(HIDMatching.json(for: devices, withLocation: true),
+                       "[{\"VendorID\":1133,\"ProductID\":45915,\"LocationID\":4096,\"PrimaryUsagePage\":1,\"PrimaryUsage\":6},"
+                       + "{\"VendorID\":1133,\"ProductID\":45915,\"PrimaryUsagePage\":1,\"PrimaryUsage\":6}]")
+    }
+
+    // MARK: - Round 3
+
+    func testAnApplyOverAMarkerOfAnEarlierRunClearsItFirst() throws {
+        // A run applied and crashed; its leftovers were not cleared (no clearLeftovers, or it failed).
+        let before = hidutil.services
+        let crashed = controller()
+        crashed.apply([capsToEscape])
+        idle(crashed)
+        let next = controller()
+        next.apply([capsToEscape])
+        idle(next)
+        XCTAssertEqual(problems.last, .some(nil), "our own leftovers are not another app's conflict")
+        XCTAssertEqual(mapping("200000a11"), [brightness, volume, vendorKey, caps])
+        XCTAssertEqual(try markerGroups()?.flatMap(\.entries).count, 2)
+        next.clear()
+        idle(next)
+        XCTAssertEqual(hidutil.services, before, "nothing orphaned")
+    }
+
+    func testAnApplyThatCannotClearTheMarkersGroupsAppliesNothingAndKeepsTheMarker() throws {
+        let crashed = controller()
+        crashed.apply([capsToEscape])
+        idle(crashed)
+        let marked = try markerGroups()
+        let applied = hidutil.services
+        hidutil.getSucceeds = false
+        let next = controller()
+        next.apply([leftCmdToCtrl])
+        idle(next)
+        XCTAssertEqual(problems.last, .some(.notApplied))
+        XCTAssertEqual(try markerGroups(), marked, "no group still on is dropped")
+        XCTAssertEqual(hidutil.services, applied)
+    }
+
+    func testAMarkerFromAnotherBootOrWithoutAListDoesNotStopAnApply() throws {
+        try writeMarker(boot: "6478DCB3-0000-4000-8000-000000000002", groups: [HIDMarkerGroup(matching: "keyboard", entries: [caps], services: nil)])
+        var c = controller()
+        c.apply([capsToEscape])
+        idle(c)
+        XCTAssertEqual(mapping("200000a13"), [caps])
+        try writeMarker(boot: thisBoot, groups: nil)
+        c = controller()
+        c.apply([capsToEscape])
+        idle(c)
+        XCTAssertEqual(problems.last, .some(.conflicts([HIDKeyRemap.capsLock])), "an old marker's remaps are not guessed at")
+    }
+
+    func testAGroupIsSplitIntoSingleKeyboardsWhenNoMatchingSelectsItAsAWhole() throws {
+        // a (USB) and b (Bluetooth) have the same mapping and kind; c, also Bluetooth, has another mapping. No matching
+        // selects exactly a and b; a can be selected alone by its location, b cannot be told from c: only b is skipped.
+        let a = Service(registryID: "200000a31", vendorID: 0x1111, productID: 0x1, locationID: 0x200_0031, mapping: [brightness])
+        let b = Service(registryID: "200000a32", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0032, transport: "Bluetooth Low Energy", mapping: [brightness])
+        let c = Service(registryID: "200000a33", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0033, transport: "Bluetooth Low Energy", mapping: [swapped])
+        hidutil.services = [a, b, c]
+        let ctl = controller()
+        ctl.apply([capsToEscape])
+        idle(ctl)
+        XCTAssertEqual(mapping("200000a31"), [brightness, caps])
+        XCTAssertEqual(mapping("200000a32"), [brightness])
+        XCTAssertEqual(mapping("200000a33"), [swapped])
+        XCTAssertEqual(problems.last, .some(.someKeyboardsSkipped))
+        ctl.clear()
+        idle(ctl)
+        XCTAssertEqual(mapping("200000a31"), [brightness])
+        XCTAssertFalse(fm.fileExists(atPath: marker.path))
+    }
+
+    func testAMixedMatchingNamesTheLocationOnlyWhereItMay() throws {
+        // a (USB) and b (USB) with the same mapping, c (USB) of the same kind with another one: the whole group is
+        // selected by a matching that names each one's location, never a Bluetooth one's.
+        let a = Service(registryID: "200000a41", vendorID: 0x1111, productID: 0x1, locationID: 0x200_0041, mapping: [brightness])
+        let b = Service(registryID: "200000a42", vendorID: 0x1111, productID: 0x1, locationID: 0x200_0042, mapping: [brightness])
+        let c = Service(registryID: "200000a43", vendorID: 0x1111, productID: 0x1, locationID: 0x200_0043, mapping: [swapped])
+        hidutil.services = [a, b, c]
+        let ctl = controller()
+        ctl.apply([capsToEscape])
+        idle(ctl)
+        XCTAssertEqual(mapping("200000a41"), [brightness, caps])
+        XCTAssertEqual(mapping("200000a42"), [brightness, caps])
+        XCTAssertEqual(mapping("200000a43"), [swapped, caps])
+        XCTAssertEqual(problems.last, .some(nil))
+    }
+
+    func testABluetoothKeyboardsLocationNeverReachesTheMarkerOrAMatching() throws {
+        // Its LocationID is made from the Bluetooth address, even where it fits in 32 bits.
+        let location: UInt64 = 0xcc5e_b163
+        let a = Service(registryID: "200000a51", vendorID: 0x46d, productID: 0xb35b, locationID: location,
+                        transport: "Bluetooth Low Energy", mapping: [brightness])
+        let b = Service(registryID: "200000a52", vendorID: 0x46d, productID: 0xb35b, locationID: 0xffff_ffff_0000_0052,
+                        transport: "Bluetooth Low Energy", mapping: [swapped])
+        hidutil.services = [a, b]
+        let c = controller()
+        c.apply([capsToEscape])
+        idle(c)
+        c.clear()
+        idle(c)
+        let forbidden = [String(location), String(location, radix: 16), String(0xffff_ffff_0000_0052 as UInt64), "LocationID"]
+        let seen = (hidutil.getMatchings + hidutil.setMatchings).compactMap { $0 }
+        for text in seen + [(try? String(contentsOf: marker, encoding: .utf8)) ?? ""] {
+            for word in forbidden { XCTAssertFalse(text.contains(word), "\(word) in \(text)") }
+        }
+        // And a marker written during the apply:
+        let again = controller()
+        again.apply([capsToEscape])
+        idle(again)
+        let text = (try? String(contentsOf: marker, encoding: .utf8)) ?? ""
+        for word in forbidden { XCTAssertFalse(text.contains(word), word) }
+    }
+
+    func testAFailedGroupStaysInTheMarkerAndOnlyItIsRetried() throws {
+        let c = controller()
+        c.apply([capsToEscape])  // group 1: usb and ble (the same mapping); group 2: the virtual keyboard
+        idle(c)
+        XCTAssertEqual(try markerGroups()?.count, 2)
+        // Clearing the group that holds the virtual keyboard fails.
+        hidutil.failSet = { matching in (matching ?? "").contains("\"VendorID\":0,") }
+        c.clear()
+        idle(c)
+        XCTAssertEqual(mapping("200000a11"), [brightness, volume, vendorKey], "the group that cleared is gone")
+        XCTAssertEqual(mapping("200000a13"), [caps])
+        let left = try XCTUnwrap(markerGroups())
+        XCTAssertEqual(left.count, 1)
+        XCTAssertEqual(left.first?.services, ["200000a13"])
+        // Meanwhile another app maps Caps Lock on the keyboard that was cleared: a retry must not touch it.
+        var services = hidutil.services
+        services[services.firstIndex { $0.registryID == "200000a11" }!].mapping.append(caps)
+        hidutil.services = services
+        hidutil.failSet = nil
+        c.clear()
+        idle(c)
+        XCTAssertEqual(mapping("200000a11"), [brightness, volume, vendorKey, caps])
+        XCTAssertEqual(mapping("200000a13"), [])
+        XCTAssertFalse(fm.fileExists(atPath: marker.path))
+    }
+
+    func testClearReportsNothingLeftForAnOldMarkerAndApplyOfNothingStaysQuiet() throws {
+        let c = controller()
+        c.apply([capsToEscape])
+        idle(c)
+        hidutil.getSucceeds = false
+        // Another run's problem is on the menu; an old marker with no list is only removed and the message goes.
+        let fresh = controller()
+        fresh.apply([capsToEscape])  // fails: unreadable (and the marker of `c` is still there, so it is "not applied")
+        idle(fresh)
+        XCTAssertNotNil(problems.last.flatMap { $0 })
+        try writeMarker(boot: thisBoot, groups: nil)
+        let old = controller()
+        old.clear()
+        idle(old)
+        XCTAssertEqual(problems.last, .some(nil), "an old marker is only removed, and nothing of ours is left on")
+        XCTAssertFalse(fm.fileExists(atPath: marker.path))
+
+        let none = controller()
+        try? fm.removeItem(at: marker)
+        none.apply([])
+        idle(none)
+        XCTAssertEqual(problems.last, .some(nil), "nothing to apply: nothing to say, even when the mappings cannot be read")
+    }
+
+    func testTheRunnerReadsOutputAbove64KBAndNonUTF8() throws {
+        func script(_ body: String) throws -> URL {
+            let url = root.appendingPathComponent("fake-hidutil-\(UUID().uuidString).sh")
+            try writeText("#!/bin/sh\n" + body + "\n", to: url)
+            try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+            return url
+        }
+        let big = try XCTUnwrap(SystemHIDUtil(executableURL: try script("head -c 300000 /dev/zero | tr '\\0' 'a'")).list(timeout: 10))
+        XCTAssertEqual(big.count, 300_000)
+        let odd = try XCTUnwrap(SystemHIDUtil(executableURL: try script("printf 'a\\377b'")).list(timeout: 5))
+        XCTAssertTrue(odd.hasPrefix("a") && odd.hasSuffix("b"), "a byte that is not UTF-8 does not make the output unreadable")
     }
 }

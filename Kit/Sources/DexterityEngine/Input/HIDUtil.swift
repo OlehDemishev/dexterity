@@ -41,9 +41,8 @@ final class SystemHIDUtil: HIDUtilRunning {
         ["property"] + (matching.map { ["--matching", $0] } ?? [])
     }
 
-    /// The output (text) if hidutil exited with status 0 within `timeout`. The output is a few lines to a few
-    /// hundred, read after hidutil ended: one that fills the pipe (64 KB) stops hidutil, the wait times out and
-    /// nothing is read, so the caller changes nothing.
+    /// The output (text) if hidutil exited with status 0 within `timeout`. The output is read while hidutil runs,
+    /// on another queue, so one that passes the pipe's 64 KB (`hidutil list` with docks) cannot block hidutil.
     private func run(_ arguments: [String], timeout: TimeInterval) -> String? {
         let process = Process()
         process.executableURL = executableURL
@@ -56,6 +55,15 @@ final class SystemHIDUtil: HIDUtilRunning {
         } catch {
             dexLog("Dexterity: hidutil failed: \(error)")
             return nil
+        }
+        // The parent's copy of the write end must go, or the reader never sees the end of the output.
+        try? pipe.fileHandleForWriting.close()
+        let collected = LockedBuffer()
+        let readerDone = DispatchSemaphore(value: 0)
+        let reading = pipe.fileHandleForReading
+        DispatchQueue.global(qos: .userInitiated).async {
+            collected.set(reading.readDataToEndOfFile())
+            readerDone.signal()
         }
         // DispatchTime is monotonic: a clock change cannot cut the wait short or stretch it.
         guard Self.waitForExit(process, upTo: timeout) else {
@@ -73,7 +81,16 @@ final class SystemHIDUtil: HIDUtilRunning {
             dexLog("Dexterity: hidutil exited with status \(process.terminationStatus)")
             return nil
         }
-        return String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)
+        guard readerDone.wait(timeout: .now() + Self.killGrace) == .success else { return nil }
+        // Lossy: a product name that is not UTF-8 elsewhere in the output must not make it all unreadable.
+        return String(decoding: collected.data, as: UTF8.self)
+    }
+
+    private final class LockedBuffer: @unchecked Sendable {
+        private let lock = NSLock()
+        private var stored = Data()
+        func set(_ data: Data) { lock.lock(); stored = data; lock.unlock() }
+        var data: Data { lock.lock(); defer { lock.unlock() }; return stored }
     }
 
     private static func waitForExit(_ process: Process, upTo seconds: TimeInterval) -> Bool {
@@ -113,12 +130,31 @@ struct HIDService: Equatable {
 }
 
 /// A service as `hidutil list` shows it: what a `--matching` can say about it. Never a name, a serial number or an
-/// address (ADR-0035).
+/// address (ADR-0035). A number that is "(null)" is nil: the matching leaves that key out.
 struct HIDListedDevice: Equatable {
     var registryID: String
-    var vendorID: UInt64
-    var productID: UInt64
-    var locationID: UInt64
+    var vendorID: UInt64?
+    var productID: UInt64?
+    var locationID: UInt64?
+    /// The Transport column ("USB", "Bluetooth Low Energy", "Virtual"…); nil if it cannot be read.
+    var transport: String?
+
+    init(registryID: String, vendorID: UInt64? = nil, productID: UInt64? = nil, locationID: UInt64? = nil,
+         transport: String? = nil) {
+        self.registryID = registryID
+        self.vendorID = vendorID
+        self.productID = productID
+        self.locationID = locationID
+        self.transport = transport
+    }
+
+    /// A USB keyboard's LocationID is a place on the bus. A Bluetooth keyboard's is made from its Bluetooth address:
+    /// it is never put in a matching, the marker or a log, whatever the transport is called (ADR-0035). So only
+    /// a transport that is exactly "USB" allows it, and one that cannot be read does not.
+    var allowedLocation: UInt64? {
+        guard transport == "USB", let locationID, locationID <= UInt64(UInt32.max) else { return nil }
+        return locationID
+    }
 }
 
 enum HIDMapping {
@@ -206,18 +242,45 @@ enum HIDMapping {
 
 enum HIDDeviceList {
     /// The services `hidutil list` printed. A line is one when its first six columns are VendorID, ProductID and
-    /// LocationID (hexadecimal), UsagePage and Usage (decimal) and RegistryID (hexadecimal); the rest (the
-    /// transport, the product name) is never read.
+    /// LocationID (hexadecimal or "(null)"), UsagePage and Usage (decimal) and RegistryID (hexadecimal). The
+    /// Transport is read from the header's column offsets (it can contain spaces); if the row does not line up
+    /// with them it is unknown. The product name and the rest are never read.
     static func parse(_ text: String) -> [HIDListedDevice] {
-        text.split(separator: "\n").compactMap { line in
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
+        var transportStart: Int?
+        var transportEnd: Int?
+        if let header = lines.first(where: { $0.hasPrefix("VendorID") }),
+           let transport = header.range(of: "Transport"),
+           let end = header.range(of: "Class", range: transport.upperBound..<header.endIndex) {
+            transportStart = header.distance(from: header.startIndex, to: transport.lowerBound)
+            transportEnd = header.distance(from: header.startIndex, to: end.lowerBound)
+        }
+        return lines.compactMap { line in
             let columns = line.split(separator: " ", omittingEmptySubsequences: true)
-            guard columns.count >= 6,
-                  let vendor = hex(columns[0]), let product = hex(columns[1]), let location = hex(columns[2]),
-                  UInt64(columns[3]) != nil, UInt64(columns[4]) != nil, let id = hex(columns[5])
+            guard columns.count >= 6, UInt64(columns[3]) != nil, UInt64(columns[4]) != nil,
+                  let id = hex(columns[5]), let vendor = optionalHex(columns[0]),
+                  let product = optionalHex(columns[1]), let location = optionalHex(columns[2])
             else { return nil }
             return HIDListedDevice(registryID: String(id, radix: 16), vendorID: vendor, productID: product,
-                                   locationID: location)
+                                   locationID: location, transport: transport(of: line, id: columns[5],
+                                                                                    start: transportStart, end: transportEnd))
         }
+    }
+
+    private static func transport(of line: String, id: Substring, start: Int?, end: Int?) -> String? {
+        guard let start, let end, let idRange = line.range(of: id),
+              line.distance(from: line.startIndex, to: idRange.upperBound) <= start,
+              line.count >= end else { return nil }
+        let from = line.index(line.startIndex, offsetBy: start)
+        let to = line.index(line.startIndex, offsetBy: end)
+        let value = line[from..<to].trimmingCharacters(in: .whitespaces)
+        return value.isEmpty || value == "(null)" ? nil : value
+    }
+
+    /// nil: the column is neither a hex number nor "(null)", so the row is not a service. `.some(nil)`: "(null)".
+    private static func optionalHex(_ text: Substring) -> UInt64?? {
+        if text == "(null)" { return .some(nil) }
+        return hex(text).map { .some($0) }
     }
 
     private static func hex(_ text: Substring) -> UInt64? {
@@ -227,23 +290,25 @@ enum HIDDeviceList {
 }
 
 enum HIDMatching {
-    /// A `--matching` for these keyboard services: any of one dictionary per distinct vendor, product (and
-    /// location, when asked) with the keyboard usage (page 1, usage 6), decimal numbers. It may select more
-    /// than these: the caller reads back what it selects (`--matching … --get`) before it sets anything. A
-    /// location above 32 bits (Bluetooth Low Energy prints a sign-extended one) never matches, so it is left out.
+    /// A `--matching` for these keyboard services: any of one dictionary per device with its vendor and product (a
+    /// "(null)" one is left out) and the keyboard usage (page 1, usage 6), decimal numbers, plus the location of a
+    /// device whose location may be used (`allowedLocation`) when `withLocation`. It may select more than these:
+    /// the caller reads back what it selects (`--matching … --get`) before it sets anything.
     static func json(for devices: [HIDListedDevice], withLocation: Bool) -> String {
         var seen = Set<String>()
         var items: [String] = []
         for device in devices {
-            var item = "\"VendorID\":\(device.vendorID),\"ProductID\":\(device.productID)"
-            if withLocation { item += ",\"LocationID\":\(device.locationID)" }
-            item += ",\"PrimaryUsagePage\":1,\"PrimaryUsage\":6"
-            if seen.insert(item).inserted { items.append("{" + item + "}") }
+            var parts: [String] = []
+            if let vendor = device.vendorID { parts.append("\"VendorID\":\(vendor)") }
+            if let product = device.productID { parts.append("\"ProductID\":\(product)") }
+            if withLocation, let location = device.allowedLocation { parts.append("\"LocationID\":\(location)") }
+            parts.append("\"PrimaryUsagePage\":1")
+            parts.append("\"PrimaryUsage\":6")
+            let item = "{" + parts.joined(separator: ",") + "}"
+            if seen.insert(item).inserted { items.append(item) }
         }
         return "[" + items.joined(separator: ",") + "]"
     }
-
-    static func canUseLocation(_ device: HIDListedDevice) -> Bool { device.locationID <= UInt64(UInt32.max) }
 }
 
 /// Why Dexterity's key remaps are not all on, for the menu (never a pop-up).

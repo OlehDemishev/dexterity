@@ -99,8 +99,15 @@ final class HIDRemapController {
     /// added is cleared first, so applying twice is the same as once.
     func apply(_ remaps: [HIDKeyRemap]) {
         queue.async { [self] in
-            if applied && !clearGroups(ours) {
+            // What an earlier apply of this run added, or what a marker on disk says an earlier run left on, goes
+            // first: its entries are not another app's, and a marker must never be written over groups still on.
+            // If that does not fully succeed nothing new is applied and the marker stays.
+            guard clearOurs() else {
                 onProblem?(.notApplied)
+                return
+            }
+            if remaps.isEmpty {
+                onProblem?(nil)
                 return
             }
             guard let services = readKeyboards(matching: HIDMapping.keyboards) else {
@@ -142,10 +149,11 @@ final class HIDRemapController {
             var groups: [(group: HIDMarkerGroup, mapping: [HIDMappingEntry])] = []
             var skipped = false
             for plan in plans {
-                if let matching = exactMatching(for: plan.ids, devices: devices, hint: nil) {
-                    groups.append((HIDMarkerGroup(matching: matching, entries: plan.added, services: plan.ids.sorted()), plan.mapping + plan.added))
-                } else {
-                    skipped = true
+                let selection = selectors(for: plan.ids, devices: devices, hint: nil)
+                if selection.skipped { skipped = true }
+                for piece in selection.pieces {
+                    groups.append((HIDMarkerGroup(matching: piece.matching, entries: plan.added, services: piece.ids.sorted()),
+                                   plan.mapping + plan.added))
                 }
             }
             if groups.isEmpty {
@@ -174,11 +182,7 @@ final class HIDRemapController {
     /// otherwise the remaps that are on are someone else's. The marker goes only once the entries are gone.
     func clear() {
         queue.async { [self] in
-            if applied {
-                _ = clearGroups(ours)
-            } else if FileManager.default.fileExists(atPath: markerURL.path) {
-                clearFromMarker()
-            } else {
+            if clearOurs() {
                 onProblem?(nil)  // nothing of ours is on; a conflict or failure reported earlier is over
             }
         }
@@ -189,13 +193,7 @@ final class HIDRemapController {
     func clearLeftovers() {
         queue.async { [self] in
             guard FileManager.default.fileExists(atPath: markerURL.path) else { return }
-            if let marked = readMarker().boot, let now = currentBoot(), marked != now {
-                // A restart ended those remaps.
-                removeMarker()
-                return
-            }
-            // This boot (also after a logout), or it cannot be told: removing is harmless if they are gone.
-            clearFromMarker()
+            _ = clearMarkerOnDisk()
         }
     }
 
@@ -209,26 +207,44 @@ final class HIDRemapController {
 
     // MARK: - On the queue
 
-    /// The marker's list. No list: see the class comment, only the marker goes.
-    private func clearFromMarker() {
-        guard let groups = readMarker().groups else {
-            dexLog("Dexterity: the key remap marker lists no entries; removing it without running hidutil")
-            removeMarker()
-            return
-        }
-        _ = clearGroups(groups)
+    /// Removes what this run added, or what the marker on disk lists. True if nothing of ours is left on (also when
+    /// there never was any).
+    private func clearOurs() -> Bool {
+        if applied { return clearGroups(ours) }
+        if FileManager.default.fileExists(atPath: markerURL.path) { return clearMarkerOnDisk() }
+        return true
     }
 
-    /// Removes each group's entries from the keyboards its matching selects now, each only where still there
-    /// unchanged. True once none is left; then `applied` and the marker go too. On a failure the marker stays
-    /// and the next start tries again.
+    /// The marker on disk. From another boot, or with no list: see the class comment, only the marker goes.
+    private func clearMarkerOnDisk() -> Bool {
+        let marker = readMarker()
+        if let marked = marker.boot, let now = currentBoot(), marked != now {
+            // A restart ended those remaps.
+            removeMarker()
+            onProblem?(nil)
+            return true
+        }
+        guard let groups = marker.groups else {
+            dexLog("Dexterity: the key remap marker lists no entries; removing it without running hidutil")
+            removeMarker()
+            onProblem?(nil)
+            return true
+        }
+        // This boot (also after a logout), or it cannot be told: removing is harmless if they are gone.
+        return clearGroups(groups)
+    }
+
+    /// Removes each group's entries from the keyboards it was applied to, each only where still there unchanged.
+    /// True once none is left: then `applied` and the marker go too. Otherwise the groups that failed stay in
+    /// `ours` and the marker, and only those: a retry never touches a keyboard that was cleared meanwhile.
     private func clearGroups(_ groups: [HIDMarkerGroup]) -> Bool {
         var devices: [HIDListedDevice]?
-        var ok = true
+        var failed: [HIDMarkerGroup] = []
         for group in groups {
+            var ok = true
             guard let selected = readKeyboards(matching: group.matching) else {
                 dexLog("Dexterity: could not read the key mappings to clear the key remaps; trying again at the next start")
-                ok = false
+                failed.append(group)
                 continue
             }
             // The keyboards it was applied to (and are still there) that still have one of ours, by what they have now.
@@ -244,32 +260,38 @@ final class HIDRemapController {
                 }
             }
             for change in changes {
-                let matching: String?
+                var targets: [(matching: String, ids: Set<String>)]
                 if change.ids.count == selected.count {
-                    matching = group.matching  // it selects exactly the keyboards just read
+                    targets = [(group.matching, change.ids)]  // it selects exactly the keyboards just read
                 } else {
                     if devices == nil { devices = readDevices() }
-                    matching = devices.flatMap { exactMatching(for: change.ids, devices: $0, hint: group.matching) }
-                }
-                guard let matching else {
-                    dexLog("Dexterity: no way to select one keyboard to clear its key remaps; trying again at the next start")
-                    ok = false
-                    continue
+                    guard let devices else { ok = false; continue }
+                    let selection = selectors(for: change.ids, devices: devices, hint: group.matching)
+                    targets = selection.pieces
+                    if selection.skipped {
+                        dexLog("Dexterity: no way to select one keyboard to clear its key remaps; trying again at the next start")
+                        ok = false
+                    }
                 }
                 let rest = Self.removing(group.entries, from: change.old)
-                if !hidutil.set(HIDMapping.json(rest), matching: matching, timeout: Self.runTimeout) {
+                for target in targets where !hidutil.set(HIDMapping.json(rest), matching: target.matching, timeout: Self.runTimeout) {
                     dexLog("Dexterity: could not clear the key remaps; trying again at the next start")
                     ok = false
                 }
             }
+            if !ok { failed.append(group) }
         }
-        if ok {
+        if failed.isEmpty {
             applied = false
             ours = []
             removeMarker()
             onProblem?(nil)
+            return true
         }
-        return ok
+        applied = true
+        ours = failed
+        _ = writeMarker(failed)
+        return false
     }
 
     /// The keyboards `matching` selects, with their mappings; nil if hidutil failed or what it printed cannot
@@ -284,16 +306,35 @@ final class HIDRemapController {
         return HIDDeviceList.parse(text)
     }
 
-    /// A `--matching` that selects exactly the services `ids`: `hint` if it does, else one built from their
-    /// vendor and product (and location). Each is read back first. nil if there is none (two keyboards of the
-    /// same kind with different mappings): then nothing is set for them.
-    private func exactMatching(for ids: Set<String>, devices: [HIDListedDevice], hint: String?) -> String? {
+    /// `--matching`s that select exactly the services `ids`, as a whole if one does (`hint` first, then one built
+    /// from their vendor and product, then one that also names the location of each USB keyboard), else one
+    /// keyboard at a time. Each is read back before it is used. `skipped`: some keyboard cannot be selected alone
+    /// (two of the same kind, nothing tells them apart): nothing is set for it.
+    private func selectors(for ids: Set<String>, devices: [HIDListedDevice], hint: String?)
+        -> (pieces: [(matching: String, ids: Set<String>)], skipped: Bool) {
+        if let whole = verifiedMatching(for: ids, devices: devices, hint: hint) { return ([(whole, ids)], false) }
+        guard ids.count > 1 else { return ([], true) }
+        var pieces: [(matching: String, ids: Set<String>)] = []
+        var skipped = false
+        for id in ids.sorted() {
+            if let one = verifiedMatching(for: [id], devices: devices, hint: nil) {
+                pieces.append((one, [id]))
+            } else {
+                skipped = true
+            }
+        }
+        return (pieces, skipped)
+    }
+
+    private func verifiedMatching(for ids: Set<String>, devices: [HIDListedDevice], hint: String?) -> String? {
         let wanted = devices.filter { ids.contains($0.registryID) }
         guard Set(wanted.map(\.registryID)) == ids else { return nil }
         var candidates: [String] = []
         if let hint { candidates.append(hint) }
         candidates.append(HIDMatching.json(for: wanted, withLocation: false))
-        if wanted.allSatisfy(HIDMatching.canUseLocation) { candidates.append(HIDMatching.json(for: wanted, withLocation: true)) }
+        if wanted.contains(where: { $0.allowedLocation != nil }) {
+            candidates.append(HIDMatching.json(for: wanted, withLocation: true))
+        }
         for candidate in candidates {
             if let selected = readKeyboards(matching: candidate), Set(selected.map(\.registryID)) == ids,
                selected.count == ids.count {
