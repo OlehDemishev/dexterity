@@ -6,7 +6,6 @@
 
 **Now:**
 - #105: Hyper key and Super key, on the key engine
-- keyboard product names in the Key Remaps sheet (ADR-0049, approved)
 
 **Next:**
 - #106-#114 in the order of `docs/plan/step-3.md` (tap-hold next, on the key engine)
@@ -18,6 +17,16 @@
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-21 — Keyboard product names in the Key Remaps sheet (branch `feat/keyboard-names`)
+
+Done: ADR-0049 (PR #120, approved by Oleh) and PR #122: a USB keyboard is listed by its product name ("MX Keys (USB)"), read from
+the IORegistry (`kIOHIDProductKey`) only while listing, kept in memory only. Bluetooth, built-in and other keyboards keep their
+numbers: over Bluetooth `Product` is the device's Bluetooth name (seen on this Mac read-only: it holds the owner's first name), noted
+in the ADR. Also #121: the key watch timing test had no room for a slow CI runner (main was red).
+Checked: `./scripts/check.sh` green; Gemini review round 1 (its blocker confirmed with `hidutil list`, fixed); the leak tests run
+the sheet's commands and the problem report through the engine and scan every file of the config folder.
+Left: the IORegistry read of a real USB keyboard's name not checked by hand (this Mac has none plugged in).
 
 ## 2026-12-21 — Key remaps in the Rules window, per keyboard (branch `feat/remap-editor`)
 

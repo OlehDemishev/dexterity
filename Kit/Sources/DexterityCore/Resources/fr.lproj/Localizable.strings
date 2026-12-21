@@ -46,6 +46,8 @@
 	<string>%1$@ : la sélection dans la liste des fenêtres suit le doigt, %2$lld %% de la plage complète pour l’instant.</string>
 	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
 	<string>%1$@ : la sélection dans la liste des fenêtres suit les doigts, %2$lld %% de la plage complète pour l’instant.</string>
+	<key>%@ (USB)</key>
+	<string>%@ (USB)</string>
 	<key>%@ copy</key>
 	<string>%@ copie</string>
 	<key>%@ instead of the normal click</key>

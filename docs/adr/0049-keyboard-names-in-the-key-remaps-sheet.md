@@ -32,3 +32,5 @@ owner asked for names.
 The owner sees "MX Keys (Bluetooth)" instead of "Bluetooth keyboard 046D:B35B". A test scans every file, log line,
 summary and report the sheet's commands produce for the fake product name. Translations: no new text (the name is the
 maker's own); the label pattern "%@ (%@)" if one is needed goes through the catalogs in all six languages.
+
+2026-12-21, found while building it: over Bluetooth, macOS gives the device's Bluetooth name as `Product` (user-set, often with the owner's first name), so names are read for USB keyboards only; Bluetooth keyboards keep their numbers.

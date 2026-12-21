@@ -267,7 +267,9 @@ final class EngineHarness {
         /// Haptic feedback (#62): never the real actuator.
         haptics: HapticPlaying = NoHaptics(),
         /// The app switcher's Command key (#90): never a real key.
-        switcherKeys: SwitcherKeyBackend = NoSwitcherKeys()
+        switcherKeys: SwitcherKeyBackend = NoSwitcherKeys(),
+        /// Keyboard product names for the Key Remaps sheet (ADR-0049): never this Mac's IORegistry.
+        keyboardProductNames: KeyboardProductReading = NoKeyboardProductNames()
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -288,6 +290,7 @@ final class EngineHarness {
             triggerRecordingTimeout: triggerRecordingTimeout,
             systemPreferences: systemPreferences,
             hidutil: hidutil,
+            keyboardProductNames: keyboardProductNames,
             bootSession: bootSession,
             ruleApprovals: ruleApprovals,
             levels: levels,

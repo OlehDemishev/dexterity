@@ -46,6 +46,8 @@
 	<string>%1$@: вибір у списку вікон іде за пальцем, поки що %2$lld %% повного діапазону.</string>
 	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
 	<string>%1$@: вибір у списку вікон іде за пальцями, поки що %2$lld %% повного діапазону.</string>
+	<key>%@ (USB)</key>
+	<string>%@ (USB)</string>
 	<key>%@ copy</key>
 	<string>%@ копія</string>
 	<key>%@ instead of the normal click</key>

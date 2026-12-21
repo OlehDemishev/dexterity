@@ -46,6 +46,8 @@
 	<string>%1$@: zaznaczenie na liście okien podąża za palcem, dotąd %2$lld %% pełnego zakresu.</string>
 	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
 	<string>%1$@: zaznaczenie na liście okien podąża za palcami, dotąd %2$lld %% pełnego zakresu.</string>
+	<key>%@ (USB)</key>
+	<string>%@ (USB)</string>
 	<key>%@ copy</key>
 	<string>%@ kopia</string>
 	<key>%@ instead of the normal click</key>

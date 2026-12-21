@@ -337,8 +337,10 @@ If Dexterity still shows up in **System Settings → General → Login Items**, 
 
 **Key Remaps…** in the Rules window's toolbar makes one key act as another (Caps Lock becomes Escape), with ready-made
 choices such as swapping Command and Option on a PC keyboard. A remap can be for every keyboard, the built-in one, or one
-external keyboard; keyboards are told apart only by their kind and their vendor and product numbers (no name, serial number
-or Bluetooth address is read or kept). Remaps go through `hidutil`, so they work in password fields too, and they never
+external keyboard; the list shows a USB keyboard's own product name ("MX Keys (USB)"), read only to draw the list and never kept,
+logged or saved. Bluetooth and built-in keyboards show their kind and numbers only, because over Bluetooth macOS gives the
+device's Bluetooth name, which you set and which often holds your first name (no such name, serial number or Bluetooth
+address is read; a remap saves only vendor and product numbers). Remaps go through `hidutil`, so they work in password fields too, and they never
 replace a key another app (BetterDisplay, for example) already maps: the menu says which key was left alone. They are
 saved in the keyboard module's settings (`modules/keyboard.json`, option `keyRemaps`); the older option `hidRemaps` still
 reads, as remaps for every keyboard.
