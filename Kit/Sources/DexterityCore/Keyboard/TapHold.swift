@@ -82,9 +82,10 @@ public struct TapHoldRecognizer: KeyRecognizer {
                     // A modifier of the user going down while the key is held: the user means a combination. Keys pressed before it
                     // (and not let go yet) wait behind the modifiers and go on in their order; none is taken.
                     if let start = pressed.first {
-                        // The user's modifier comes after those keys, as it is: the one it stands for is not put down twice.
-                        return .matched(holder.activate(window, upTo: start.index, deciding: window[start.index], held: held,
-                                                        alsoDown: event.flags))
+                        // The modifiers go down in front of the first of those keys, with what is down at that moment. The user's
+                        // own modifier comes after them, as it is: if it is the same one, it goes down twice for the world, which
+                        // is a no-op, and nothing is left down (a future modifier never seeds the flags of earlier events).
+                        return .matched(holder.activate(window, upTo: start.index, deciding: window[start.index], held: held))
                     }
                     return .matched(holder.activate(window, upTo: index, deciding: event, held: held))
                 }

@@ -17944,6 +17944,47 @@
           }
         }
       }
+    },
+    "Unknown key “%@”" : {
+      "comment" : "Settings → Keyboard → Tap-hold keys: the picker's entry for a key the settings file names that Dexterity does not know. %@ is the name as the file has it. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannte Taste „%@“"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche inconnue « %@ »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невідома клавіша «%@»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieznany klawisz „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla desconocida «%@»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестная клавиша «%@»"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

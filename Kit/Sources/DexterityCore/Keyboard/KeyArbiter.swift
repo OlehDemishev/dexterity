@@ -148,8 +148,9 @@ public struct KeyArbiter {
         defer { fired = [] }
         return fired
     }
-    /// Whether anything is waiting or held down by Dexterity.
-    public var isIdle: Bool { queue.isEmpty && held.isEmpty }
+    /// Whether anything is waiting, held down by Dexterity, or carried onto keys for the user (a hold that posted nothing because the
+    /// modifier was already down still has to end).
+    public var isIdle: Bool { queue.isEmpty && held.isEmpty && holds.isEmpty }
     public var waitingCount: Int { queue.count }
     /// Codes of the keys Dexterity holds down now (never shown anywhere).
     public var heldCodes: [UInt16] { held.map(\.code) }

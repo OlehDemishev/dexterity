@@ -72,6 +72,7 @@ final class KeyEngine {
     init(poster: KeyPosting, environment: Environment) {
         self.poster = poster
         self.environment = environment
+        arbiter.canFire = Self.noRuleCanRun
     }
 
     var isArmed: Bool { arbiter.isArmed }
@@ -110,6 +111,8 @@ final class KeyEngine {
         let ordinary = mayWait && event.kind == .down && !event.isRepeat && environment.staysOrdinary(event)
         let session = environment.triggerSession()
         arbiter.canFire = session.canFire
+        // No session is kept past its call: the snapshot it holds is let go as soon as the event is decided.
+        defer { arbiter.canFire = Self.noRuleCanRun }
         let decision = arbiter.handle(event, canWait: mayWait, ordinaryDown: ordinary)
         runTriggers(session)
         reschedule()
@@ -148,6 +151,7 @@ final class KeyEngine {
         }
         let session = environment.triggerSession()
         arbiter.canFire = session.canFire
+        defer { arbiter.canFire = Self.noRuleCanRun }
         poster.post(arbiter.timeUp(now: now))
         runTriggers(session)
         reschedule()
@@ -156,6 +160,7 @@ final class KeyEngine {
     /// Every way out ends here: lets every held key go (one up each, once) and forgets every waiting key. Safe to call at any
     /// time and any number of times.
     func endAll() {
+        arbiter.canFire = Self.noRuleCanRun
         let posts = arbiter.endAll(flags: environment.modifierFlags())
         if !posts.isEmpty { endsWithWork += 1 }
         poster.post(posts)
@@ -164,8 +169,12 @@ final class KeyEngine {
 
     /// Nothing is scheduled any more. The tap has stopped; call `endAll` first.
     func close() {
+        arbiter.canFire = Self.noRuleCanRun
         cancelTimer()
     }
+
+    /// What the arbiter's `canFire` is between calls: no rule can run, and nothing of a session is kept.
+    private static let noRuleCanRun: (Trigger) -> Bool = { _ in false }
 
     /// The rules the matches and watchers asked to run (#106): once each, in order, on this thread.
     private func runTriggers(_ session: KeyTriggerSession) {

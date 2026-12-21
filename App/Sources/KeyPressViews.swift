@@ -103,7 +103,7 @@ private struct TapHoldRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
                 Picker(selection: Binding(
-                    get: { KeyPressSettings.tapHoldKeyChoices(including: entry.key).contains(entry.key) ? entry.key : "a" },
+                    get: { entry.key },
                     set: { name in
                         // A key that already has an entry is not taken twice (compared by code, so an alias counts).
                         let code = KeyCodes.code(for: name)
@@ -112,7 +112,11 @@ private struct TapHoldRow: View {
                     }
                 )) {
                     ForEach(KeyPressSettings.tapHoldKeyChoices(including: entry.key), id: \.self) { name in
-                        Text(KeyCodes.displayName(for: name)).tag(name)
+                        if KeyPressSettings.isKnownKey(name) {
+                            Text(KeyCodes.displayName(for: name)).tag(name)
+                        } else {
+                            Text("Unknown key “\(name)”", comment: "Settings → Keyboard → Tap-hold keys: the picker's entry for a key the settings file names that Dexterity does not know. %@ is the name as the file has it. Use the quotation marks of your language.").tag(name)
+                        }
                     }
                 } label: {
                     Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")

@@ -56,10 +56,14 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
         return keys
     }()
 
-    /// The picker's keys, and a valid key the file already has that is not among them (else it would show nothing selected).
+    /// The picker's keys, and the key the file already has when it is not among them, valid or not (an unknown one is shown as such,
+    /// tagged with the file's own value, so the row never pretends to be another key; choosing a real key replaces it).
     public static func tapHoldKeyChoices(including current: String) -> [String] {
-        tapHoldKeys.contains(current) || KeyCodes.byName[current] == nil ? tapHoldKeys : tapHoldKeys + [current]
+        current.isEmpty || tapHoldKeys.contains(current) ? tapHoldKeys : tapHoldKeys + [current]
     }
+
+    /// Whether Dexterity knows the key a file names (an unknown one has a row of its own in the picker).
+    public static func isKnownKey(_ name: String) -> Bool { KeyCodes.code(for: name) != nil }
 
     /// The key a new entry gets: the first of the home row that is free, else the first free key of the whole list. Keys are
     /// compared by their code, so an alias counts as used. nil: every key is used.

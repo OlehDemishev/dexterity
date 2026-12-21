@@ -447,10 +447,9 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
     /// The modifiers go down after everything that came before the deciding key, in its order (a user's modifier let go meanwhile
     /// is decided first, never after what Dexterity put down). `upTo`: how many waiting events are taken, the first included.
     /// A user's modifier going down that is the deciding event goes on first, as it is, and the rest go down after it.
-    func activate(_ window: [KeyEvent], upTo count: Int, deciding: KeyEvent?, at time: TimeInterval? = nil, held: KeyFlags,
-                  alsoDown: KeyFlags = []) -> KeyMatch {
+    func activate(_ window: [KeyEvent], upTo count: Int, deciding: KeyEvent?, at time: TimeInterval? = nil, held: KeyFlags) -> KeyMatch {
         let at = time ?? deciding?.time ?? window[0].time
-        let events = Self.modifierEvents(modifiers, base: Self.real(window, at: at).union(held).union(alsoDown), time: at)
+        let events = Self.modifierEvents(modifiers, base: Self.real(window, at: at).union(held), time: at)
         if let deciding, deciding.kind == .flagsChanged, deciding.isDown == true {
             return KeyMatch(consumed: count + 1, output: [deciding] + events.downs, release: events.ups, carries: carried)
         }

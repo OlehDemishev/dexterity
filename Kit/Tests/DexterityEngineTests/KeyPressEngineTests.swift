@@ -499,6 +499,57 @@ final class KeyPressEngineTests: XCTestCase {
         }
     }
 
+    func testNoSnapshotOutlivesTheCallThatTookIt() {
+        // The arbiter's canFire holds the snapshot of the event (the rules, the app in front, the approvals); it is let go as soon as
+        // the event is decided, and every end lets go too.
+        final class Snapshot {}
+        weak var seen: Snapshot?
+        let input = InputThread()
+        input.startAndWait()
+        defer { input.cancel() }
+        var environment = KeyEngine.Environment(mayWait: { true }, secureInputIsOn: { false }, now: KeyTest.now)
+        environment.triggerSession = {
+            let snapshot = Snapshot()
+            seen = snapshot
+            return KeyEngine.KeyTriggerSession(canFire: { _ in _ = snapshot; return true }, fire: { _ in })
+        }
+        let engine = KeyEngine(poster: poster, environment: environment)
+        input.performSync {
+            engine.configure([ChordRecognizer(first: self.j, second: self.k, window: 0.05, trigger: .chord("j", "k"))])
+            _ = engine.handle(.down(self.j, at: KeyTest.now()))
+        }
+        XCTAssertNil(seen, "the snapshot of the event is gone when the event is decided")
+        input.performSync {
+            _ = engine.handle(.up(self.j, at: KeyTest.now()))
+            engine.endAll()
+            engine.close()
+        }
+        XCTAssertNil(seen)
+    }
+
+    func testPauseEndsAHoldThatPostedNothing() {
+        // The user's Shift is already down: the tap-hold Shift puts nothing down, yet it carries ⇧ until F comes up. Keys may not wait
+        // any more (Pause): it ends at once, and the next key goes on as typed, without the carried flags.
+        let mayWait = Atomic(true)
+        let input = InputThread()
+        input.startAndWait()
+        defer { input.cancel() }
+        let shift = KeyFlags.flags(forModifierCode: 56)!
+        let engine = KeyEngine(poster: poster, environment: KeyEngine.Environment(mayWait: { mayWait.value }, secureInputIsOn: { false }, now: KeyTest.now))
+        input.performSync {
+            engine.configure([TapHoldRecognizer(code: 3, modifiers: [.shift], holdTime: 0.2, decision: .onRelease)])
+            let t = KeyTest.now()
+            _ = engine.handle(.down(3, at: t, flags: shift))
+            _ = engine.handle(.down(self.a, at: t + 0.01, flags: shift))
+            _ = engine.handle(.up(self.a, at: t + 0.02, flags: shift))
+        }
+        XCTAssertFalse(input.performSync { engine.isIdle }, "it carries")
+        mayWait.set(false)
+        let decision = input.performSync { engine.handle(.down(self.s, at: KeyTest.now(), flags: shift)) }
+        if case .passAfter = decision { XCTFail("still carrying after Pause: \(decision)") }
+        XCTAssertTrue(input.performSync { engine.isIdle })
+    }
+
     // MARK: - Privacy (ADR-0015)
 
     func testNothingOfItLogsOrPrintsAnything() throws {

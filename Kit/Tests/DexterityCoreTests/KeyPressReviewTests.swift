@@ -233,20 +233,80 @@ final class KeyPressReviewTests: XCTestCase {
         XCTAssertEqual(problems.map(\.reason), [.keyRemapped])
     }
 
-    func testTheUsersModifierThatFollowsTheDecidingKeyIsNotPutDownTwice() {
-        // 4 = ⇧ (decided on release); 5 is pressed, then the user's own Left Shift goes down.
+    func testAModifierTheUserPressesLaterNeverSeedsTheFlagsOfEarlierEvents() {
+        // Scenario A: F = ⌘ (on release). F, J, then the user's Shift. ⌘ goes down without Shift, J carries ⌘ only, then Shift.
         let shift = KeyFlags.flags(forModifierCode: 56)!
-        var rig = Rig([tapHold(4, [.shift])])
-        rig.down(4, 1.00)
-        rig.down(5, 1.05)
-        rig.modifier(56, down: true, 1.08, flags: shift)
-        rig.up(5, 1.12, flags: shift)
-        rig.modifier(56, down: false, 1.16, flags: [])
-        rig.up(4, 1.20)
+        var rig = Rig([tapHold(3, [.cmd])])
+        rig.down(3, 1.00)
+        rig.down(j, 1.05)
+        rig.modifier(56, down: true, 1.10, flags: shift)
+        rig.up(j, 1.14, flags: shift)
+        rig.modifier(56, down: false, 1.18, flags: [])
+        rig.up(3, 1.22)
         rig.settle(upTo: 2)
-        XCTAssertEqual(rig.world.log.filter { $0.code == 56 && $0.isDown == true }.count, 1, "one Shift down: \(rig.typed)")
-        XCTAssertTrue(rig.typed.contains("5d") && rig.typed.contains("5u"), "5 is not lost: \(rig.typed)")
+        XCTAssertEqual(Array(rig.typed.prefix(3)), ["55d", "38d", "56d"], "⌘, then J, then the user's Shift: \(rig.typed)")
+        let log = rig.world.log
+        XCTAssertFalse(log[0].flags.contains(.shift), "⌘ went down when no Shift was down")
+        XCTAssertTrue(log[1].flags.contains(.command))
+        XCTAssertFalse(log[1].flags.contains(.shift), "J carries ⌘ only: the Shift was not down yet")
         XCTAssertEqual(rig.world.down, [])
+        XCTAssertTrue(rig.arbiter.isIdle)
+    }
+
+    func testTheSameModifierPressedLaterIsPostedForTheHoldAndNothingSticks() {
+        // Scenario B, decided: F = ⇧ (on release). F, J, then the user's own Shift. The hold puts ⇧ down before J, so J carries ⇧ only
+        // because a ⇧ really is down when it goes out. The user's own Shift down is then a no-op for the world, and the world is
+        // clean whichever of Shift and F is let go first.
+        let shift = KeyFlags.flags(forModifierCode: 56)!
+        for shiftFirst in [true, false] {
+            var rig = Rig([tapHold(3, [.shift])])
+            rig.down(3, 1.00)
+            rig.down(j, 1.05)
+            rig.modifier(56, down: true, 1.10, flags: shift)
+            rig.up(j, 1.14, flags: shift)
+            if shiftFirst {
+                rig.modifier(56, down: false, 1.18, flags: [])
+                rig.up(3, 1.22)
+            } else {
+                rig.up(3, 1.18, flags: shift)
+                rig.modifier(56, down: false, 1.22, flags: [])
+            }
+            rig.settle(upTo: 2)
+            XCTAssertEqual(Array(rig.typed.prefix(2)), ["56d", "38d"], "⇧ is down before J: \(rig.typed)")
+            XCTAssertTrue(rig.world.log[1].flags.contains(.shift))
+            XCTAssertEqual(rig.world.down, [], "nothing is left down (shift first: \(shiftFirst)): \(rig.typed)")
+            XCTAssertTrue(rig.arbiter.isIdle)
+            XCTAssertEqual(rig.world.kindViolations, [])
+        }
+    }
+
+    func testAHoldThatPostedNothingIsNotIdle() {
+        // The user's Shift is already down: the hold has nothing to put down, but it still carries ⇧ onto every key until F comes up.
+        let shift = KeyFlags.flags(forModifierCode: 56)!
+        var rig = Rig([tapHold(3, [.shift])])
+        rig.modifier(56, down: true, 0.90, flags: shift)
+        rig.down(3, 1.00, flags: shift)
+        rig.down(j, 1.05, flags: shift)
+        rig.up(j, 1.10, flags: shift)
+        XCTAssertFalse(rig.arbiter.heldModifierFlags.isEmpty, "the hold carries")
+        XCTAssertFalse(rig.arbiter.isIdle, "so it is not idle: an end must reach it")
+        _ = rig.arbiter.endAll(flags: shift)
+        XCTAssertTrue(rig.arbiter.heldModifierFlags.isEmpty)
+        XCTAssertTrue(rig.arbiter.isIdle)
+    }
+
+    func testAnUnknownKeyOfTheFileHasARowOfItsOwnInThePicker() {
+        let known = KeyPressSettings.tapHoldKeys
+        XCTAssertEqual(KeyPressSettings.tapHoldKeyChoices(including: "a"), known, "a listed key adds nothing")
+        XCTAssertEqual(KeyPressSettings.tapHoldKeyChoices(including: ""), known)
+        XCTAssertEqual(KeyPressSettings.tapHoldKeyChoices(including: "bogus"), known + ["bogus"], "tagged with the file's value")
+        XCTAssertEqual(KeyPressSettings.tapHoldKeyChoices(including: "command"), known + ["command"])
+        XCTAssertFalse(KeyPressSettings.isKnownKey("bogus"))
+        XCTAssertFalse(KeyPressSettings.isKnownKey("command"))
+        XCTAssertTrue(KeyPressSettings.isKnownKey("keycode:53"))
+        XCTAssertTrue(KeyPressSettings.isKnownKey("a"))
+        // A known key that is not in the list (a navigation key) also stays in it.
+        XCTAssertEqual(KeyPressSettings.tapHoldKeyChoices(including: "left"), known + ["left"])
     }
 
     func testTheSameTriggerInAnotherSpellingArmsOnce() {
