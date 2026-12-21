@@ -283,6 +283,36 @@ final class HyperSuperEngineTests: XCTestCase {
         XCTAssertEqual(module.heldKeyCount, 0)
     }
 
+    private func modifierChange(_ code: UInt16, down: Bool, others: KeyFlags = []) -> KeyEvent {
+        KeyEvent(code: code, kind: .flagsChanged, flags: down ? (KeyFlags.flags(forModifierCode: code) ?? []).union(others) : others, time: now())
+    }
+
+    func testModifiersLetGoWhileTheTapWasBlindDoNotPoisonALaterHyper() {
+        start()
+        save(hyperOn)
+        // Ctrl+Cmd+Q: the tap sees the downs; the lock screen hides the ups; no end runs (the engine is idle).
+        _ = tap.deliver(modifierChange(59, down: true))
+        _ = tap.deliver(modifierChange(55, down: true, others: [.control]))
+        tap.keyboard.userEvent(modifierChange(55, down: false))    // the system's state after the blind ups
+        tap.keyboard.userEvent(modifierChange(59, down: false))
+        holdHyper()
+        _ = tap.deliver(.up(4, at: now()))
+        _ = tap.deliver(.up(f18, at: now()))
+        XCTAssertEqual(tap.keyboard.flags, [], "everything Hyper put down is let go, including Control and Command")
+        XCTAssertEqual(module.heldKeyCount, 0)
+    }
+
+    func testABlindEndLetsGoOfEverythingEvenAShiftTheUserSeemedToHold() {
+        start()
+        save(hyperOn)
+        holdHyper()
+        _ = tap.deliver(modifierChange(56, down: true))
+        tap.disable()                                              // the tap was blind: the user's Shift up and Hyper's up are lost
+        tap.keyboard.userEvent(modifierChange(56, down: false))
+        XCTAssertTrue(poster.codes.contains("56u"), "Hyper's Shift is let go too")
+        XCTAssertEqual(tap.keyboard.flags, [], "nothing is left down")
+    }
+
     func testSuperWithTheSameKeyAsHyperIsOffAndSaidSo() throws {
         start()
         var settings = HyperSuperSettings(hyper: HyperSettings(enabled: true, key: .f13), super: SuperSettings(enabled: true, key: .f13))

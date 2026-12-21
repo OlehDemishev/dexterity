@@ -190,6 +190,9 @@ public struct KeyArbiter {
         // only at the moment it goes on (`carrying`), after everything that waited before it was decided.
         lastTime = event.time
         defer { lastFlags = event.flags }
+        // The keyboard says what is up: a modifier whose bit is missing from a real event's flags is not held (a blind interval may
+        // have hidden its up), whatever was recorded before.
+        for code in userDown where !Self.showsDown(code, in: event.flags) { userDown.remove(code) }
         if event.kind == .flagsChanged, KeyFlags.deviceBit(forModifierCode: event.code) != nil, let down = event.isDown {
             if down { userDown.insert(event.code) } else { userDown.remove(event.code) }
         }
@@ -233,7 +236,6 @@ public struct KeyArbiter {
         queue = []
         queueOrdinary = []
         remembered = [:]
-        let userHolds = userDown
         userDown = []
         extraDowns = [:]
         let real = current ?? lastFlags
@@ -243,7 +245,7 @@ public struct KeyArbiter {
             case true?: fates[event.code] = .swallowed
             case false?:
                 // Each release keeps the modifiers still down and drops the ones let go just before it in this end.
-                let posts = decideUp(event, flags: real, userHolds: userHolds)
+                let posts = decideUp(event, flags: real)
                 for post in posts where post.kind == .flagsChanged && post.isDown == false {
                     flags = flags.releasing(modifierCode: post.code)
                 }
@@ -255,7 +257,6 @@ public struct KeyArbiter {
         for key in held.reversed() {
             if key.kind == .flagsChanged {
                 // A modifier the user holds himself is his: it is not let go here.
-                if key.carried, userHolds.contains(key.code) { continue }
                 flags = flags.releasing(modifierCode: key.code)
                 out.append(KeyEvent(code: key.code, kind: .flagsChanged, flags: flags, time: lastTime))
             } else {
@@ -267,6 +268,11 @@ public struct KeyArbiter {
         fates = [:]
         nextExpiry = 0
         return out
+    }
+
+    private static func showsDown(_ code: UInt16, in flags: KeyFlags) -> Bool {
+        guard let bit = KeyFlags.deviceBit(forModifierCode: code) else { return false }
+        return flags.rawValue & bit != 0
     }
 
     // MARK: - Deciding
@@ -368,7 +374,7 @@ public struct KeyArbiter {
     }
 
     /// An up goes the way its down went; an up with no known down (the key was down before the engine looked) goes on.
-    private mutating func decideUp(_ event: KeyEvent, flags current: KeyFlags? = nil, userHolds: Set<UInt16>? = nil) -> [KeyEvent] {
+    private mutating func decideUp(_ event: KeyEvent, flags current: KeyFlags? = nil) -> [KeyEvent] {
         // The up of another keyboard's press of a holder's key: only the last one lets go.
         if event.kind == .up, let extra = extraDowns[event.code], extra > 0, holds.contains(where: { $0.code == event.code }) {
             extraDowns[event.code] = extra == 1 ? nil : extra - 1
@@ -382,7 +388,7 @@ public struct KeyArbiter {
             return []
         case .replaced(let release)?:
             if let index = holds.firstIndex(where: { $0.code == event.code }) {
-                return releaseHold(at: index, by: event, flags: current, userHolds: userHolds ?? userDown)
+                return releaseHold(at: index, by: event, flags: current, userHolds: userDown)
             }
             // The release as it is now: this up's time, and its modifiers minus the one let go (a Shift pressed meanwhile stays).
             var flags = (current ?? event.flags).union(pressedFlags)
@@ -410,7 +416,8 @@ public struct KeyArbiter {
         for key in held.reversed() where key.carried && key.kind == .flagsChanged {
             guard let wanted = KeyFlags.flags(forModifierCode: key.code), !stillHeld.contains(wanted) else { continue }
             held.removeAll { $0.code == key.code }
-            if userHolds.contains(key.code) { continue }
+            // Kept down only if the user is known to hold it AND this up's own flags show it; unsure means let go.
+            if userHolds.contains(key.code), Self.showsDown(key.code, in: real) { continue }
             flags = flags.releasing(modifierCode: key.code)
             posts.append(KeyEvent(code: key.code, kind: .flagsChanged, flags: flags, time: event.time))
         }
@@ -474,7 +481,10 @@ public struct KeyArbiter {
     private mutating func noteHeld(_ events: [KeyEvent], carried: Bool = false) {
         for event in events {
             switch event.isDown {
-            case true?: if !held.contains(where: { $0.code == event.code }) { held.append((event.code, event.kind, carried)) }
+            case true?:
+                if !held.contains(where: { $0.code == event.code }) { held.append((event.code, event.kind, carried)) }
+                // It was put down because it was not down: any record of the user holding it is stale.
+                if carried { userDown.remove(event.code) }
             case false?: held.removeAll { $0.code == event.code }
             case nil: break
             }

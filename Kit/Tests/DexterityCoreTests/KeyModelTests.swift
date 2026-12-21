@@ -124,7 +124,9 @@ final class KeyModelTests: XCTestCase {
                     if event.kind != .flagsChanged, !event.isRepeat, event.code == 49 || (event.code == 53 && !hasTapOrHold) {
                         for item in Self.allFourFlags where !(item.code == 55 && commandTainted) {
                             let twin: [UInt16: UInt16] = [59: 62, 58: 61, 56: 60, 55: 54]
+                            // An end lets go of what Dexterity put down even if the user holds the same key: his own flags still show it.
                             let isDown = world.down.contains(item.code) || (twin[item.code].map { world.down.contains($0) } ?? false)
+                                || physical.contains(item.code) || (twin[item.code].map { physical.contains($0) } ?? false)
                             if isDown != event.flags.contains(item.flag), !(event.flags.contains(item.flag) && heldWindow.contains(item.flag)) {
                                 failures.append("a tap output \(event.code) had flags that do not match what was down (\(item.code))")
                             }
@@ -202,6 +204,37 @@ final class KeyModelTests: XCTestCase {
             cursor += Double(random.int(40)) / 100
             fireDueTimers(upTo: cursor)
             let key = Self.keys[random.int(Self.keys.count)]
+            if random.chance(8) {
+                // A blind gap (lock screen, Secure Input, a disabled tap): the user presses and lets go of keys and modifiers that
+                // reach the system and the world but never the arbiter; then events resume, with an end or without one.
+                // The engine's watch ends everything that waits, is held or has a pending up when the tap goes blind; only an idle
+                // arbiter has nothing to end, and that is where a missed up could be left behind in its records.
+                if !arbiter.isIdle || arbiter.hasPendingUps {
+                    trace.append("endAll at the start of the blind gap")
+                    receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
+                }
+                trace.append("blind gap")
+                for _ in 0..<(1 + random.int(4)) {
+                    let blindModifier = random.chance(60)
+                    // Letting go of a modifier the arbiter saw go down is the case that matters (Ctrl+Cmd+Q, then the unlock).
+                    let heldModifiers = userModifiers.filter { physical.contains($0) }
+                    let code = blindModifier
+                        ? (!heldModifiers.isEmpty && random.chance(70) ? heldModifiers[random.int(heldModifiers.count)] : userModifiers[random.int(userModifiers.count)])
+                        : [4, 5, 6, 7, 8][random.int(5)]
+                    let wasDown = physical.contains(code)
+                    if wasDown { physical.remove(code) } else { physical.insert(code) }
+                    let time = nextTime(&cursor)
+                    let event: KeyEvent = blindModifier
+                        ? KeyEvent(code: code, kind: .flagsChanged, flags: physicalFlags(), time: time)
+                        : (wasDown ? .up(code, at: time, flags: physicalFlags()) : .down(code, at: time, flags: physicalFlags()))
+                    world.receive([event])
+                }
+                if random.chance(50) {
+                    trace.append("endAll after the gap")
+                    receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
+                }
+                continue
+            }
             switch random.int(100) {
             case 0..<35:
                 if !physical.contains(key) {

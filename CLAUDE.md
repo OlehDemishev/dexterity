@@ -351,7 +351,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   down and no other holder or the user holds; nothing stays down. Recognizers read the flags of the moment (`evaluate(_:held:)`),
   never the first key's. A key that stays ordinary is `handle(ordinaryDown:)`, never `canWait: false` (that flushes the queue).
   Whether the user holds a modifier is known only from the real modifier changes the arbiter saw (`userDown`, cleared by every
-  end): never from `Environment.modifierFlags`, which also shows what Dexterity posted (a carried modifier would look like the
+  end, pruned by every real event whose flags show the key up and by Dexterity putting that modifier down itself, and trusted at a
+  holder's up only if that up's own flags show it too; an idle blind interval can hide an up. Every end lets go of everything
+  Dexterity put down): never from `Environment.modifierFlags`, which also shows what Dexterity posted (a carried modifier would look like the
   user's and stay down). A key code has one hold: another keyboard's press of a holder's key is counted (`extraDowns`) and the LAST
   up lets go. When a match is taken, the consumed ups are decided first and the recognizer is asked again with the modifiers as
   they are then, so a tap or a press goes out with what is really down; a user's modifier that decides a Hyper goes on first. The Hyper recognizer needs no clock of its own:

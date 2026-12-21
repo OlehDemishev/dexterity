@@ -228,13 +228,13 @@ final class HyperSuperReviewTests: XCTestCase {
         XCTAssertEqual(rig.world.down, [4, 56])
     }
 
-    func testEndingAllDoesNotLetGoOfAShiftTheUserHolds() {
+    func testEndingAllLetsGoOfEverythingDexterityPutDownEvenWhatTheUserSeemsToHold() {
         var rig = Rig([K.hyper(tap: .nothing)])
         rig.give(.down(hyper, at: 1.0))
         rig.give(.down(4, at: 1.02))
         rig.give(KeyEvent(code: 56, kind: .flagsChanged, flags: leftShift, time: 1.1))
         let posts = rig.arbiter.endAll(flags: leftShift)
-        XCTAssertEqual(tokens(posts), ["55u", "58u", "59u"])
+        XCTAssertEqual(tokens(posts), ["55u", "56u", "58u", "59u"], "an end may follow a blind interval: nothing is kept down")
     }
 
     // MARK: - Round 3
@@ -352,5 +352,36 @@ final class HyperSuperReviewTests: XCTestCase {
             XCTAssertTrue(text.contains("перепризначень"), text)
             XCTAssertFalse(text.contains("переназначень"), text)
         }
+    }
+
+    // MARK: - Round 4
+
+    private func control(_ code: UInt16, down: Bool, others: KeyFlags = [], at time: TimeInterval) -> KeyEvent {
+        KeyEvent(code: code, kind: .flagsChanged, flags: down ? (KeyFlags.flags(forModifierCode: code) ?? []).union(others) : others, time: time)
+    }
+
+    func testControlAndCommandLetGoWhileBlindDoNotPoisonALaterHyper() {
+        // Ctrl+Cmd+Q locks the screen: the ups are never seen. The arbiter is idle, no end runs.
+        var rig = Rig([K.hyper(tap: .nothing)])
+        rig.give(control(59, down: true, at: 0.9))
+        rig.give(control(55, down: true, others: [.control, KeyFlags(rawValue: 0x1)], at: 0.95))
+        rig.world.receive([control(55, down: false, at: 1.0), control(59, down: false, at: 1.01)])   // the system saw them, the tap did not
+        rig.give(.down(hyper, at: 5.0))
+        rig.give(.down(4, at: 5.02))
+        rig.give(.up(4, at: 5.1))
+        rig.give(.up(hyper, at: 5.2))
+        XCTAssertEqual(rig.world.down, [], "Control and Command Hyper put down are let go")
+        XCTAssertTrue(rig.arbiter.isIdle)
+    }
+
+    func testACommandLetGoWhileBlindDoesNotPoisonALaterHyper() {
+        var rig = Rig([K.hyper(tap: .nothing)])
+        rig.give(control(55, down: true, at: 0.9))
+        rig.world.receive([control(55, down: false, at: 1.0)])
+        rig.give(.down(hyper, at: 5.0))
+        rig.give(.down(4, at: 5.02))
+        rig.give(.up(hyper, at: 5.2, flags: []))
+        rig.give(.up(4, at: 5.21))
+        XCTAssertEqual(rig.world.down, [])
     }
 }
