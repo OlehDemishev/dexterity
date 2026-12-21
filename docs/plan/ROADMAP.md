@@ -21,7 +21,9 @@ Detailed issues: `step-2.md`.
 
 Global and per-app shortcuts, simple remaps via hidutil, complex rules, Hyper and Super keys, tap-hold,
 double-press, simultaneous keys, layers, leader sequences, snippets and text triggers, layout switching,
-per-device rules, ⌘Q/⌘W protection, key debounce, shortcut cheat sheet.
+per-device rules, function keys per app, ⌘Q/⌘W protection, key debounce, cleaning lock, turning off the built-in
+keyboard, shortcut cheat sheet, a list of all shortcuts with conflicts, mouse keys, macro recorder.
+Detailed issues: `step-3.md`.
 
 ## Step 4 — Windows and mouse
 

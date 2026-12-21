@@ -1,22 +1,30 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 2 — Trackpad, complete: started; third public beta is out (v0.1.0-beta.30)
+**Stage:** Step 3 — Keyboard: started; v0.1.0-beta.195 is out (the whole trackpad section)
 **Updated:** 2026-12-21
 
 **Now:**
-- #93: second round of the hand test done (switching apps, palm rejection, haptics, an own shape); the owner found no fault
+- #67: other apps' hidutil remaps are kept (branch `fix/hidutil-coexist`)
 
 **Next:**
-- the few points of #93 still open (pause, sleep and a forced quit in the middle of a gesture, German windows)
-- #39 Remaining hardening from the security audit
+- #104 the key engine (new ADR) and #103 remaps in the editor; then #105-#114 in the order of `docs/plan/step-3.md`
+- the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
 - #65: try brightness on the MacBook Air (its own display)
-- v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
+- v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-21 — Step 3 planned, v0.1.0-beta.195 released (branch `docs/step-3-plan`)
+
+Done: released v0.1.0-beta.195 with the owner's yes: everything of the trackpad section since beta.30. Wrote `docs/plan/step-3.md`
+from the specification's "Keyboard" table (every row of it, ADR-0009) and opened #103-#114 in milestone "Step 3 — Keyboard"; #67 moved
+there. The roadmap's step 3 lists the rows it had left out. The website (separate session) is postponed by the owner.
+Checked: release.sh ran every check (check.sh, signatures, notarization, the appcast verified with our key); the feed serves the new item.
+Left: Magic Mouse (#63) still waits for a real mouse; the open points of #93.
 
 ## 2026-12-21 — Second round of the trackpad hand test (#93, branch `docs/hand-test-2`)
 
