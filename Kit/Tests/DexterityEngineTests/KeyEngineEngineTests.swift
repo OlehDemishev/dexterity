@@ -208,7 +208,9 @@ final class KeyEngineEngineTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.05)
         }
         let at = released ?? 9
-        XCTAssertLessThanOrEqual(at, KeyEngine.defaultWatchInterval + 0.1, "near the original deadline, not 0.25 s after the last key")
+        // A watch pushed out by every key would fire only after the typing (more than 1 s): anything well under that is the
+        // original deadline. 0.6 s leaves room for a slow CI runner (one took 0.353 s), and still catches the bug.
+        XCTAssertLessThanOrEqual(at, KeyEngine.defaultWatchInterval + 0.35, "near the original deadline, not 0.25 s after the last key")
         XCTAssertEqual(poster.codes.filter { $0 == "55u" }.count, 1)
     }
 
