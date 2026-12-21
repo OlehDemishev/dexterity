@@ -1,6 +1,6 @@
 # 0049. A keyboard's product name in the Key Remaps sheet
 
-Status: Proposed, 2026-12-21 (#103)
+Status: Accepted, 2026-12-21 (#103; approved by Oleh)
 
 ## Context
 
