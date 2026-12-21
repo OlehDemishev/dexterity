@@ -33619,47 +33619,6 @@
           }
         }
       }
-    },
-    "%@ (Bluetooth)" : {
-      "comment" : "Key remaps: a Bluetooth keyboard in the list of keyboards. %@ is the product name the keyboard gives itself, such as “MX Keys”. Keep “Bluetooth” as it is.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (Bluetooth)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (Bluetooth)"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (Bluetooth)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (Bluetooth)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (Bluetooth)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (Bluetooth)"
-          }
-        }
-      }
     }
   },
   "version" : "1.0"

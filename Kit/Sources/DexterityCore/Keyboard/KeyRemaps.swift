@@ -241,7 +241,7 @@ public struct KeyRemapList: Hashable, Sendable {
 }
 
 /// A keyboard the user can pick, as the list of keyboards shows it: its kind and its vendor and product numbers, and the
-/// maker's product name when it could be read (ADR-0049, shown and never kept); never a name the user gave it, a serial
+/// maker's product name when it could be read, for USB keyboards only (ADR-0049, shown and never kept); never a name the user gave it, a serial
 /// number, an address or a location (ADR-0035). Two keyboards with the same numbers are one choice.
 public struct KeyboardChoice: Codable, Hashable, Sendable {
     public enum Kind: String, Codable, Sendable { case builtIn, usb, bluetooth, other }
@@ -348,14 +348,12 @@ public enum KeyRemapCatalog {
         case .device(let vendor, let product):
             let numbers = hex(vendor) + ":" + hex(product)
             var text: String
+            // An empty or blank name is no name.
+            let shown = name.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
             switch kind {
-            case _ where name != nil && kind != .builtIn:
-                let name = name ?? ""
-                switch kind {
-                case .usb?: text = Loc.format("%@ (USB)", name, comment: "Key remaps: a USB keyboard in the list of keyboards. %@ is the product name the keyboard gives itself, such as “MX Keys”. Keep “USB” as it is.")
-                case .bluetooth?: text = Loc.format("%@ (Bluetooth)", name, comment: "Key remaps: a Bluetooth keyboard in the list of keyboards. %@ is the product name the keyboard gives itself, such as “MX Keys”. Keep “Bluetooth” as it is.")
-                default: text = name
-                }
+            case .usb? where shown != nil:
+                // A name is only ever shown for a USB keyboard (ADR-0049): over Bluetooth it is the device's Bluetooth name.
+                text = Loc.format("%@ (USB)", shown ?? "", comment: "Key remaps: a USB keyboard in the list of keyboards. %@ is the product name the keyboard gives itself, such as “MX Keys”. Keep “USB” as it is.")
             case .usb?: text = Loc.format("USB keyboard %@", numbers, comment: "Key remaps: a keyboard of a kind (USB) in the list of keyboards. %@ is its vendor and product numbers in hexadecimal, such as “046D:C33C”.")
             case .bluetooth?: text = Loc.format("Bluetooth keyboard %@", numbers, comment: "Key remaps: a Bluetooth keyboard in the list of keyboards. %@ is its vendor and product numbers in hexadecimal, such as “046D:B35B”.")
             default: text = Loc.format("Keyboard %@", numbers, comment: "Key remaps: a keyboard in the list of keyboards. %@ is its vendor and product numbers in hexadecimal, such as “046D:C33C”.")

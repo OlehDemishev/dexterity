@@ -46,8 +46,6 @@
 	<string>%1$@: Die Auswahl in der Fensterliste folgt dem Finger, bisher %2$lld %% des vollen Bereichs.</string>
 	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
 	<string>%1$@: Die Auswahl in der Fensterliste folgt den Fingern, bisher %2$lld %% des vollen Bereichs.</string>
-	<key>%@ (Bluetooth)</key>
-	<string>%@ (Bluetooth)</string>
 	<key>%@ (USB)</key>
 	<string>%@ (USB)</string>
 	<key>%@ copy</key>

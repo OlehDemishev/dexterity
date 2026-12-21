@@ -249,12 +249,14 @@ final class HIDRemapController {
                 guard builtIn || (device.vendorID != nil && device.productID != nil && (device.vendorID != 0 || device.productID != 0)) else { continue }
                 let vendor = UInt32(clamping: device.vendorID ?? 0)
                 let product = UInt32(clamping: device.productID ?? 0)
-                let name = KeyboardName.clean(productNames.productName(registryID: service.registryID))
+                // Only a USB keyboard's name is read (ADR-0049): over Bluetooth, `Product` is the device's Bluetooth name, which a
+                // user sets and which often holds the owner's first name. The built-in and other keyboards are not asked either.
+                let name = kind == .usb ? KeyboardName.clean(productNames.productName(registryID: service.registryID)) : nil
                 if let index = choices.firstIndex(where: { builtIn ? $0.kind == .builtIn : ($0.kind != .builtIn && $0.vendor == vendor && $0.product == product) }) {
                     choices[index].count += 1
                     // The same numbers say the same name; if they do not, none is shown.
                     if choices[index].name != name { choices[index].name = nil }
-                    if choices[index].kind != kind { choices[index].kind = .other }
+                    if choices[index].kind != kind { choices[index].kind = .other; choices[index].name = nil }
                 } else {
                     choices.append(KeyboardChoice(kind: kind, vendor: vendor, product: product, name: name))
                 }

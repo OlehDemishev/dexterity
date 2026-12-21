@@ -115,7 +115,7 @@ Kit/                        Swift package
     Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap, ModifierKeys (the four modifier keys, canonical);
                             KeyRemaps (#103): KeyRemap (+ KeyboardTarget: all / built-in / vendor+product), KeyRemapList
                             (the keyboard module's option `keyRemaps`, the older `hidRemaps` still reads, unreadable
-                            entries kept, problems), KeyboardChoice (kind + numbers + the product name, ADR-0049), KeyboardName.clean, KeyRemapCatalog (keys,
+                            entries kept, problems), KeyboardChoice (kind + numbers + a USB keyboard's product name, ADR-0049), KeyboardName.clean, KeyRemapCatalog (keys,
                             ready-made choices)
                             the key engine (#104, ADR-0048): KeyEvent/KeyFlags/KeyDecision, KeyArbiter (pure: one
                             decision per key event, a wait with a limit capped at 1 s, ups that follow their downs,
@@ -280,7 +280,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   `hidutil list`, or a vendor + product pair); `apply(targeted:)` picks the services of each target and reads `hidutil list`
   only if one names keyboards. The Rules window sends only `saveKeyRemaps` / `refreshKeyboards` / `listKeyRemaps`
   (UI-only commands); saving restarts the keyboard module, which clears the old remaps and applies the new. Keyboards are
-  shown by kind and numbers, and (ADR-0049) the HID `Product` string (`kIOHIDProductKey` only, via `KeyboardProductReading` in
+  shown by kind and numbers, and (ADR-0049) for USB keyboards ONLY the HID `Product` string (over Bluetooth it is the device's
+  Bluetooth name, user-set, often with the owner's first name: never read, the reader is not even asked; `kIOHIDProductKey` only, via `KeyboardProductReading` in
   Input/KeyboardProductNames.swift, read on the hidutil queue by `listKeyboards`, cleaned by `KeyboardName.clean`: no control or
   bidi characters, 40 characters, else the numbers). That name lives only in `KeyboardChoice.name` in memory for the sheet: never in
   a file, `dexLog`, a summary, a report or the marker, and never the Bluetooth name a user gave, a serial, address or location.
