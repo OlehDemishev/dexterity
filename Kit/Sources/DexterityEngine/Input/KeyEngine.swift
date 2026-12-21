@@ -44,6 +44,9 @@ final class KeyEngine {
     private let environment: Environment
     private var timer: CFRunLoopTimer?
     private var timerLoop: CFRunLoop?
+    /// When the held keys are next looked at (Secure Input, may keys wait). Set when a key becomes held and not moved by events,
+    /// so typing cannot push it out; cleared when it ran or nothing is held.
+    private var nextWatch: TimeInterval?
     /// How many times an end found anything to let go of or to forget (tests read it; never shown).
     private(set) var endsWithWork = 0
 
@@ -58,11 +61,12 @@ final class KeyEngine {
     var waitingCount: Int { arbiter.waitingCount }
     var recognizerIDs: [String] { arbiter.recognizerIDs }
 
-    /// Arms exactly these recognizers. A different set ends everything first (a reload that changes the armed set). True if
+    /// Arms exactly these recognizers. A different list ends everything first (a reload that changes the armed set); the ids
+    /// are compared in order, because order is precedence, so a recognizer's id must change when its parameters change. True if
     /// the set changed.
     @discardableResult
     func configure(_ recognizers: [any KeyRecognizer]) -> Bool {
-        guard recognizers.map(\.id).sorted() != arbiter.recognizerIDs else { return false }
+        guard recognizers.map(\.id) != arbiter.recognizerIDs else { return false }
         let posts = arbiter.configure(recognizers)
         if !posts.isEmpty { endsWithWork += 1 }
         poster.post(posts)
@@ -80,12 +84,17 @@ final class KeyEngine {
     /// The timer. Secure Input on, or nothing may wait any more: an end. Otherwise what is due goes on as typed.
     func timerFired() {
         timer = nil
-        if arbiter.isIdle { return }
+        if arbiter.isIdle {
+            nextWatch = nil
+            return
+        }
+        let now = environment.now()
+        if let watch = nextWatch, now >= watch { nextWatch = nil }
         if environment.secureInputIsOn() || !environment.mayWait() {
             endAll()
             return
         }
-        poster.post(arbiter.timeUp(now: environment.now()))
+        poster.post(arbiter.timeUp(now: now))
         reschedule()
     }
 
@@ -108,9 +117,11 @@ final class KeyEngine {
     private func reschedule() {
         var next: TimeInterval?
         if let deadline = arbiter.deadline { next = deadline }
-        if !arbiter.heldCodes.isEmpty {
-            let watch = environment.now() + environment.watchInterval
-            next = min(next ?? watch, watch)
+        if arbiter.heldCodes.isEmpty {
+            nextWatch = nil
+        } else {
+            if nextWatch == nil { nextWatch = environment.now() + environment.watchInterval }
+            if let watch = nextWatch { next = min(next ?? watch, watch) }
         }
         guard let next else {
             cancelTimer()

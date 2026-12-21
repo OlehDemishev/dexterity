@@ -165,7 +165,7 @@ final class KeyArbiterTests: XCTestCase {
         _ = arbiter.handle(.down(K.tapKey, at: 1))
         _ = arbiter.handle(.down(4, at: 1.05))
         XCTAssertEqual(codes(arbiter.configure([])), ["55u"], "the set changed: Command is let go")
-        XCTAssertEqual(arbiter.handle(.up(K.tapKey, at: 1.2)), .swallow, "the hold was ended: its up is swallowed, no second Command up")
+        XCTAssertEqual(arbiter.handle(.up(K.tapKey, at: 1.2)), .pass, "after an end an up goes on as typed, and no second Command up is posted")
         XCTAssertEqual(arbiter.handle(.up(4, at: 1.3)), .pass)
     }
 
@@ -199,7 +199,7 @@ final class KeyArbiterTests: XCTestCase {
         XCTAssertNil(arbiter.deadline)
         XCTAssertEqual(codes(arbiter.timeUp(now: 5)), [], "a key that waited is never typed later")
         XCTAssertEqual(arbiter.endAll(), [], "a second end has nothing to do")
-        XCTAssertEqual(arbiter.handle(.up(K.doubleKey, at: 1.2)), .swallow, "the up of a key that was dropped is dropped")
+        XCTAssertEqual(arbiter.handle(.up(K.doubleKey, at: 1.2)), .pass, "after an end an up goes on: it is harmless, a swallowed real up would be a stuck key")
         XCTAssertEqual(arbiter.handle(.up(4, at: 1.3)), .pass)
     }
 
@@ -229,18 +229,19 @@ final class KeyArbiterTests: XCTestCase {
     }
 
     func testTooManyWaitingKeysGoOnAsTyped() {
-        var arbiter = KeyArbiter(recognizers: [K.TapOrHold()])
-        _ = arbiter.handle(.down(K.tapKey, at: 0))
-        var posted = 0
+        // A recognizer that keeps saying maybe for its key: everything typed after it piles up behind it.
+        var arbiter = KeyArbiter(recognizers: [K.Patient()])
+        XCTAssertEqual(arbiter.handle(.down(102, at: 0)), .swallow)
+        var mostWaiting = 0
+        var typedFirst: [String] = []
         for index in 1...60 {
-            let time = Double(index) * 0.001
-            switch arbiter.handle(.down(UInt16(200 + index), at: time)) {
-            case .replace(let events): posted += events.count
-            default: break
-            }
+            let decision = arbiter.handle(.down(UInt16(200 + index), at: Double(index) * 0.001))
+            mostWaiting = max(mostWaiting, arbiter.waitingCount)
+            XCTAssertLessThanOrEqual(arbiter.waitingCount, 32)
+            if typedFirst.isEmpty, case .replace(let events) = decision { typedFirst = codes(events) }
         }
-        XCTAssertLessThanOrEqual(arbiter.waitingCount, 33)
-        XCTAssertGreaterThan(posted + arbiter.waitingCount, 0)
+        XCTAssertEqual(mostWaiting, 32, "the queue really grew to the limit")
+        XCTAssertEqual(typedFirst.first, "102d", "the oldest went on as typed, long before its second was up")
     }
 
     func testTheKeysOfARecognizerReplayWithTheSameResultTwice() {
@@ -253,5 +254,84 @@ final class KeyArbiterTests: XCTestCase {
         }
         XCTAssertEqual(run(), run())
         XCTAssertEqual(run(), ["55d", "4d", "4u", "55u"])
+    }
+
+    // MARK: - Review fixes
+
+    func testAnEndForgetsEveryFateSoALaterRealUpIsNeverSwallowed() {
+        var arbiter = K.arbiter()
+        // A key waits, the end drops it, the key goes up and down again unseen (Secure Input, sleep, disarmed), the engine is armed
+        // again: the real up of that second press must go on, or the key stays down.
+        _ = arbiter.handle(.down(K.tapKey, at: 1))
+        XCTAssertEqual(arbiter.endAll(), [])
+        _ = arbiter.configure([])
+        _ = arbiter.configure([K.TapOrHold()])
+        XCTAssertEqual(arbiter.handle(.up(K.tapKey, at: 3)), .pass)
+        // A key whose hold was ended: its real up goes on too.
+        _ = arbiter.handle(.down(K.tapKey, at: 4))
+        _ = arbiter.handle(.down(4, at: 4.05))
+        XCTAssertEqual(codes(arbiter.endAll()), ["55u"])
+        XCTAssertEqual(arbiter.handle(.up(K.tapKey, at: 5)), .pass)
+        XCTAssertTrue(arbiter.isIdle)
+    }
+
+    func testTheUpsAnEndPostsKeepTheOtherModifiersThatAreHeld() {
+        var arbiter = K.arbiter()
+        let shiftDown = KeyEvent(code: 56, kind: .flagsChanged, flags: [.shift, KeyFlags(rawValue: 0x2)], time: 0.9)
+        XCTAssertEqual(arbiter.handle(shiftDown), .pass)
+        _ = arbiter.handle(KeyEvent(code: K.tapKey, kind: .down, flags: [.shift, KeyFlags(rawValue: 0x2)], time: 1))
+        _ = arbiter.handle(KeyEvent(code: 4, kind: .down, flags: [.shift, KeyFlags(rawValue: 0x2)], time: 1.05))
+        let ends = arbiter.endAll()
+        XCTAssertEqual(ends.count, 1)
+        XCTAssertEqual(ends[0].code, 55)
+        XCTAssertEqual(ends[0].kind, .flagsChanged, "a modifier is let go with a modifier change")
+        XCTAssertEqual(ends[0].isDown, false)
+        XCTAssertTrue(ends[0].flags.contains(.shift), "Shift is still held")
+        XCTAssertFalse(ends[0].flags.contains(.command))
+    }
+
+    func testReleasingAModifierKeepsItsTwinAndTheGeneralBit() {
+        let both: KeyFlags = [.shift, KeyFlags(rawValue: 0x2 | 0x4)]
+        XCTAssertTrue(both.releasing(modifierCode: 56).contains(.shift), "right Shift is still down")
+        XCTAssertFalse(both.releasing(modifierCode: 56).releasing(modifierCode: 60).contains(.shift))
+        XCTAssertEqual(KeyFlags.command.releasing(modifierCode: 4), .command, "not a modifier: unchanged")
+    }
+
+    func testARecognizerWithALongerTimeOutlivesAShorterOneOnTheSameKey() {
+        var arbiter = KeyArbiter(recognizers: [K.ShortChord(), K.TapOrHold()])
+        XCTAssertEqual(arbiter.handle(.down(K.tapKey, at: 1)), .swallow)
+        XCTAssertEqual(try XCTUnwrap(arbiter.deadline), 1.05, accuracy: 1e-9, "the earliest time one runs out")
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.05)), [], "the short one is out; the key waits for the 200 ms one")
+        XCTAssertEqual(try XCTUnwrap(arbiter.deadline), 1.2, accuracy: 1e-9)
+        XCTAssertEqual(replaced(arbiter.handle(.up(K.tapKey, at: 1.08))), ["53d", "53u"], "an 80 ms tap still matches")
+    }
+
+    func testTheKeyWaitsAsLongAsTheLongestRecognizerAndNoLonger() {
+        var arbiter = KeyArbiter(recognizers: [K.ShortChord(), K.TapOrHold()])
+        _ = arbiter.handle(.down(K.tapKey, at: 1))
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.19)), [])
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.2)), ["100d"])
+    }
+
+    func testACompleteMatchHeldBackByALongerMaybeWinsWhenTheLastOneRunsOut() {
+        let long = K.Scripted(id: "long", maxWait: 0.3) { $0.first?.code == 7 ? .maybe : .no }
+        let quick = K.Scripted(id: "quick", maxWait: 0.1) { window in
+            guard window.first?.code == 7 else { return .no }
+            if window.count >= 2 { return .matched(KeyMatch(consumed: 2, output: [.down(9, at: 0), .up(9, at: 0)])) }
+            return .maybe
+        }
+        var arbiter = KeyArbiter(recognizers: [long, quick])
+        _ = arbiter.handle(.down(7, at: 1))
+        XCTAssertEqual(arbiter.handle(.up(7, at: 1.05)), .swallow, "complete, but the first recognizer can still match")
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.2)), [])
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.3)), ["9d", "9u"])
+        XCTAssertTrue(arbiter.isIdle)
+    }
+
+    func testARecognizerOutOfTimeCannotCompleteAMatchWithALateKey() {
+        var arbiter = KeyArbiter(recognizers: [K.ShortChord(), K.TapOrHold()])
+        _ = arbiter.handle(.down(K.tapKey, at: 1))
+        // 120 ms later another key: the 200 ms hold matches, nothing of the 50 ms one is left.
+        XCTAssertEqual(replaced(arbiter.handle(.down(4, at: 1.12))), ["55d", "4d"])
     }
 }

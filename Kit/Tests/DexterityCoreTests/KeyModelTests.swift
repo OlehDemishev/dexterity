@@ -5,6 +5,8 @@ import XCTest
 /// modifier changes, time steps, timer calls, changes of the armed set and ends, against the test recognizers. The seed is
 /// logged and can be set with `MODEL_SEED`. After every stream (the user lets go of everything at the end) it must hold:
 /// - every down that reached the world has its up; no key is down in it, none Dexterity holds either;
+/// - no key waited longer than the longest own time of the armed recognizers (the 1 s cap included), and what reaches the world
+///   was typed in the order it was typed;
 /// - no key waited longer than its recognizer allows (the cap included) while the timer was called at the deadline;
 /// - every event was decided once: a typed event reached the world at most once, and none is waiting at the end;
 /// - after `endAll` nothing is held and nothing that waited is typed later.
@@ -38,13 +40,16 @@ final class KeyModelTests: XCTestCase {
     }
 
     private func armedSets() -> [[any KeyRecognizer]] {
-        [[KeyTest.TapOrHold(), KeyTest.DoublePress()], [KeyTest.TapOrHold()], [KeyTest.DoublePress(), KeyTest.Patient()], []]
+        [[KeyTest.TapOrHold(), KeyTest.DoublePress()], [KeyTest.TapOrHold()], [KeyTest.DoublePress(), KeyTest.Patient()],
+         // Two recognizers on one key, with their own times (the short one must not cut the long one short).
+         [KeyTest.ShortChord(), KeyTest.TapOrHold(), KeyTest.DoublePress()], [KeyTest.TapOrHold(), KeyTest.ShortChord()], []]
     }
 
     private func run(seed: UInt64) -> [String] {
         var random = Generator(state: seed)
         var failures: [String] = []
-        var arbiter = KeyArbiter(recognizers: armedSets()[0])
+        let firstSet = armedSets()[0]
+        var arbiter = KeyArbiter(recognizers: firstSet)
         var world = KeyWorld()
         /// Where the generator is; `now` is when the world sees what is decided (the timer at a deadline, or an event).
         var cursor: TimeInterval = 0
@@ -54,6 +59,9 @@ final class KeyModelTests: XCTestCase {
         var arrival: Set<String> = []  // the events given (time, key, kind), to see a typed event only once
         var typedEvents: Set<String> = []
         var worstWait: TimeInterval = 0
+        var armedLimit = Self.longestTime(firstSet)
+        var limitOf: [String: TimeInterval] = [:]
+        var lastTypedTime: TimeInterval = -1
         let cap = KeyArbiter.maxWaitCap
 
         func receive(_ posted: [KeyEvent], isTimer: Bool) {
@@ -63,7 +71,14 @@ final class KeyModelTests: XCTestCase {
                 let id = Self.identity(event)
                 if arrival.contains(id), event.isDown != nil {
                     if !typedEvents.insert(id).inserted { failures.append("an event of the user reached the world twice") }
-                    if event.kind == .down { worstWait = max(worstWait, now - event.time) }
+                    if event.kind == .down {
+                        worstWait = max(worstWait, now - event.time)
+                        let allowed = limitOf[id] ?? KeyArbiter.maxWaitCap
+                        if now - event.time > allowed + 1e-6 { failures.append("a key waited \(now - event.time) s, its recognizers allow \(allowed) s") }
+                    }
+                    // What reaches the world was typed in the order it was typed.
+                    if event.time < lastTypedTime { failures.append("typed events reached the world out of order") }
+                    lastTypedTime = max(lastTypedTime, event.time)
                 }
             }
             world.receive(posted)
@@ -79,6 +94,7 @@ final class KeyModelTests: XCTestCase {
         func give(_ event: KeyEvent) {
             trace.append("give \(event.code) \(event.kind) \(event.isDown as Any) rep=\(event.isRepeat) t=\(event.time)")
             arrival.insert(Self.identity(event))
+            limitOf[Self.identity(event)] = armedLimit
             fireDueTimers(upTo: event.time)
             now = event.time
             let decision = arbiter.handle(event, canWait: !random.chance(5))
@@ -127,7 +143,9 @@ final class KeyModelTests: XCTestCase {
                 receive(arbiter.timeUp(now: cursor + 10), isTimer: true)
             default:
                 let sets = armedSets()
-                let posts = arbiter.configure(sets[random.int(sets.count)])
+                let chosen = sets[random.int(sets.count)]
+                armedLimit = Self.longestTime(chosen)
+                let posts = arbiter.configure(chosen)
                 receive(posts, isTimer: false)
             }
         }
@@ -147,6 +165,11 @@ final class KeyModelTests: XCTestCase {
         if worstWait > cap + 1e-6 { failures.append("a key waited \(worstWait) s, over the \(cap) s cap") }
         if !failures.isEmpty { failures.append(trace.joined(separator: "\n")) }
         return failures
+    }
+
+    /// The longest own time of a set, capped: how long a key may wait while it is armed. With none armed nothing waits.
+    private static func longestTime(_ set: [any KeyRecognizer]) -> TimeInterval {
+        min(set.map(\.maxWait).max() ?? 0, KeyArbiter.maxWaitCap)
     }
 
     private static func identity(_ event: KeyEvent) -> String { "\(event.time)/\(event.code)/\(event.kind)" }

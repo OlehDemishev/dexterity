@@ -821,9 +821,6 @@ public final class Engine {
         return Fired(accepted: true, outcome: .ran(rule: rule.name), switchesWindows: switchesWindows)
     }
 
-    /// Called by the trackpad module on the input thread when a tap would wait for a second one (#55,
-    /// GestureArbiter rule 9): only while nothing holds Dexterity back and a double-tap rule applies in the app
-    /// in front, so a rule limited to one app does not slow single taps in the others. Snapshots only.
     /// Called by the key engine's tap callback and timer on the input thread (ADR-0048): whether a typed key may wait. Fails
     /// open: not paused, not asleep, no trigger being recorded, Dexterity not in front (its own windows are typed in), the app
     /// switcher not holding Command (`swallowsKey` keeps priority there), the keyboard module not stopping. Snapshots only.
@@ -835,6 +832,9 @@ public final class Engine {
         return !appKeys.isHolding
     }
 
+    /// Called by the trackpad module on the input thread when a tap would wait for a second one (#55,
+    /// GestureArbiter rule 9): only while nothing holds Dexterity back and a double-tap rule applies in the app
+    /// in front, so a rule limited to one app does not slow single taps in the others. Snapshots only.
     private func mayWaitForDoubleTap(_ trigger: Trigger) -> Bool {
         if paused.value || asleep.value { return false }
         return index.value.match(trigger, frontBundleID: frontApp.bundleID.value) != nil

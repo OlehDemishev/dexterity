@@ -68,10 +68,16 @@ final class FakeKeyPoster: KeyPosting {
 final class ArmedFakeKeyTap: KeyTapping {
     var onKey: ((KeyCombo) -> Bool)?
     var swallowsKey: (() -> Bool)?
-    var onKeyEvent: ((KeyEvent) -> KeyDecision)?
+    /// Like the real tap, arming or disarming a running tap installs it again (`reinstalls`).
+    var onKeyEvent: ((KeyEvent) -> KeyDecision)? {
+        didSet {
+            if isRunning, (oldValue == nil) != (onKeyEvent == nil) { reinstalls += 1 }
+        }
+    }
     var onDisabled: (() -> Void)?
     private(set) var isRunning = false
     private(set) var stopCount = 0
+    private(set) var reinstalls = 0
     private var loop: CFRunLoop?
 
     func start(on runLoop: CFRunLoop) -> Bool {

@@ -80,6 +80,24 @@ enum KeyTest {
         }
     }
 
+    /// A recognizer that says `.maybe` for anything that starts with its key, and never matches: a "chord"-like one with a short
+    /// time that shares a key with a longer one.
+    struct ShortChord: KeyRecognizer {
+        var id: String { "test-short-chord" }
+        var maxWait: TimeInterval = 0.05
+        func evaluate(_ window: [KeyEvent]) -> KeyVerdict {
+            window.first?.code == KeyTest.tapKey ? .maybe : .no
+        }
+    }
+
+    /// Says whatever the closure says, with its own time.
+    struct Scripted: KeyRecognizer {
+        var id: String
+        var maxWait: TimeInterval
+        var verdict: ([KeyEvent]) -> KeyVerdict
+        func evaluate(_ window: [KeyEvent]) -> KeyVerdict { verdict(window) }
+    }
+
     static func arbiter() -> KeyArbiter {
         KeyArbiter(recognizers: [TapOrHold(), DoublePress()])
     }

@@ -962,6 +962,8 @@ final class KeyboardModule: KeyTapModule {
             engine.configure(armed)
             tap.onKeyEvent = engine.isArmed ? { [unowned engine] event in engine.handle(event) } : nil
         }
+        // Changing what the tap listens to installs it again; if that failed, the status shows it.
+        if !tap.isRunning { context?.statusChanged() }
     }
 
     func endKeys() {
@@ -977,9 +979,10 @@ final class KeyboardModule: KeyTapModule {
             input.performSync {
                 engine?.endAll()
                 engine?.close()
+                // Stopped first: clearing `onKeyEvent` on a running tap would install it again.
+                tap.stop()
                 tap.onKeyEvent = nil
                 tap.onDisabled = nil
-                tap.stop()
                 tap.swallowsKey = nil
             }
         }

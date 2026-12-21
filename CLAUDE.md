@@ -284,17 +284,22 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   through `KeyPosting` (tap proxy inside the callback, `KeySender` from the timer or an end): never post a held key from
   anywhere else, and no test or probe may post a real key (fakes only; the default `EngineDependencies` posts nothing).
   A key waits only while an armed recognizer can still match it, at most its `maxWait` (capped at 1 s): do not add a second
-  timer, a second waiting list or a "forced release" from another thread. A down's up follows its down per key code
-  (`fates`), even if the armed set changes or a recognizer consumes the up: the arbiter sends the up of a typed key on its way.
+  timer, a second waiting list or a "forced release" from another thread. Each recognizer has its own time: one that ran out is out for that key, the others go on waiting (so a short chord
+  recognizer never cuts a longer tap-hold short), and a complete match that an earlier recognizer's maybe held back wins when
+  the last one runs out. A down's up follows its down per key code (`fates`), even if the armed set changes or a recognizer
+  consumes the up: the arbiter sends the up of a typed key on its way. **An end forgets every fate**: afterwards an up goes on
+  as typed (the tap may have been blind: Secure Input, sleep, disarmed), because an orphan up is harmless and a swallowed real
+  up is a stuck key. The ups an end posts keep the modifiers that are still held, and a modifier is posted as a modifier change.
   **Every end calls `KeyEngine.endAll()`** (module stop through `Engine.stopModule`, Pause, sleep, a changed armed set,
-  Secure Input via the timer's watch while a key is held, macOS disabling the tap, Quit): it posts one up per held key, forgets
+  Secure Input and `keysMayWait` via the timer's watch while a key is held (a fixed time, typing cannot push it out), macOS disabling the tap, Quit): it posts one up per held key, forgets
   every waiting key (none is typed later) and is safe to call twice. A new way the engine can stop needs a case in
   `KeyEngineEngineTests`; `KeyModelTests` (random, seeded, `MODEL_SEED`) must stay green. Fail open: `keysMayWait` false
   (paused, asleep, recording a trigger, Dexterity or an unknown app in front, the app switcher holding Command) means keys go on
   as typed; `swallowsKey` keeps priority over the engine. Nothing the arbiter sees is logged, shown, recorded or reported (no
   `dexLog` in these files, a test scans); fixtures are hand-written timelines (`Fixtures/keys`), never real typing. Known
   limit of the foundation: a key that waited and is then typed is posted marked as Dexterity's own, so no shortcut rule runs
-  for it, and a key the rules swallow while the engine is armed has its up passed.
+  for it, and a key the rules swallow while the engine is armed has its up passed. A recognizer's `id` must change when its parameters
+  change (the armed lists are compared in order, order is precedence).
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
   0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
   A held pointer is the worst bug this app can have: hold and release only through

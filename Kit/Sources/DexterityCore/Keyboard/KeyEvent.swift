@@ -30,6 +30,32 @@ public struct KeyFlags: OptionSet, Hashable, Sendable {
         default: return nil
         }
     }
+
+    /// The flags a keyboard shows with the modifier key `code` let go, from the flags it showed with it down: its own device bit
+    /// goes, and the general bit (Shift, Command, …) goes unless the key's twin on the other side is still down. Not a modifier:
+    /// unchanged.
+    public func releasing(modifierCode code: UInt16) -> KeyFlags {
+        guard let device = Self.deviceBit(forModifierCode: code) else { return self }
+        var bits = rawValue & ~device
+        let twin: UInt16? = [59: 62, 62: 59, 56: 60, 60: 56, 58: 61, 61: 58, 55: 54, 54: 55][code]
+        if let general = Self.generalBit(forModifierCode: code) {
+            let twinDown = twin.flatMap { Self.deviceBit(forModifierCode: $0) }.map { bits & $0 != 0 } ?? false
+            if !twinDown { bits &= ~general }
+        }
+        return KeyFlags(rawValue: bits)
+    }
+
+    private static func generalBit(forModifierCode code: UInt16) -> UInt64? {
+        switch code {
+        case 59, 62: return control.rawValue
+        case 56, 60: return shift.rawValue
+        case 58, 61: return option.rawValue
+        case 55, 54: return command.rawValue
+        case 57: return capsLock.rawValue
+        case 63: return function.rawValue
+        default: return nil
+        }
+    }
 }
 
 /// One key event as the key engine sees it (ADR-0048). A value: no CoreGraphics, nothing kept after the decision. Never

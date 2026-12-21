@@ -59,7 +59,7 @@ final class KeyEngineEngineTests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.25)
         XCTAssertEqual(poster.codes, before, "\(what): nothing is typed or posted later", file: file, line: line)
         XCTAssertEqual(poster.threadNames, ["app.dexterity.input"], "\(what): posted only on the input thread", file: file, line: line)
-        XCTAssertEqual(tap.deliver(.up(K.doubleKey, at: now())), tap.isArmed ? .swallow : nil, "\(what): the up of the key that was dropped", file: file, line: line)
+        XCTAssertEqual(tap.deliver(.up(K.doubleKey, at: now())), tap.isArmed ? .pass : nil, "\(what): the up of the key that was dropped goes on (no fate outlives an end)", file: file, line: line)
     }
 
     // MARK: - The unarmed path is today's
@@ -152,6 +152,63 @@ final class KeyEngineEngineTests: XCTestCase {
         XCTAssertEqual(read.flags.rawValue & KeyFlags.command.rawValue, KeyFlags.command.rawValue)
         let made = KeyEvent.down(4, at: 0, flags: [.shift]).makeCGEvent()
         XCTAssertEqual(made?.getIntegerValueField(.eventSourceUserData), syntheticEventMarker, "marked as Dexterity's own")
+    }
+
+    func testAModifierChangeIsPostedAsAModifierChange() {
+        for (name, event) in [("down", KeyEvent(code: 56, kind: .flagsChanged, flags: [.shift, KeyFlags(rawValue: 0x2)], time: 0)),
+                              ("up", KeyEvent(code: 56, kind: .flagsChanged, flags: [], time: 0)),
+                              ("unknown", KeyEvent(code: 9999, kind: .flagsChanged, flags: [.shift], time: 0))] {
+            let made = event.makeCGEvent()
+            XCTAssertNotNil(made, "\(name): never dropped")
+            XCTAssertEqual(made?.type, .flagsChanged, "\(name): a modifier change, not a key down or up")
+            XCTAssertEqual(made?.flags.rawValue, event.flags.rawValue, name)
+            XCTAssertEqual(made?.getIntegerValueField(.eventSourceUserData), syntheticEventMarker, name)
+        }
+        XCTAssertEqual(KeyEvent.down(4, at: 0).makeCGEvent()?.type, .keyDown)
+        XCTAssertEqual(KeyEvent.up(4, at: 0).makeCGEvent()?.type, .keyUp)
+    }
+
+    func testStoppingTheModuleDoesNotInstallTheArmedTapAgain() {
+        start()
+        let before = tap.reinstalls
+        XCTAssertGreaterThan(before, 0, "arming installed it again once")
+        XCTAssertEqual(h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false), from: .ui), .ok)
+        XCTAssertEqual(tap.reinstalls, before, "stopped first, then disarmed: no stop and start in between")
+        XCTAssertFalse(tap.isRunning)
+    }
+
+    func testTheArmedSetIsComparedInOrder() {
+        let engine = KeyEngine(poster: poster, environment: KeyEngine.Environment(mayWait: { true }, secureInputIsOn: { false }, now: K.now))
+        XCTAssertTrue(engine.configure([K.TapOrHold(), K.DoublePress()]))
+        XCTAssertFalse(engine.configure([K.TapOrHold(), K.DoublePress()]))
+        XCTAssertTrue(engine.configure([K.DoublePress(), K.TapOrHold()]), "order is precedence")
+        XCTAssertTrue(engine.configure([K.DoublePress()]))
+    }
+
+    func testTypingCannotPushTheWatchOutWhileAKeyIsHeld() {
+        let mayWait = Atomic(true)
+        let input = InputThread()
+        input.startAndWait()
+        defer { input.cancel() }
+        let engine = KeyEngine(poster: poster, environment: KeyEngine.Environment(
+            mayWait: { mayWait.value }, secureInputIsOn: { false }, now: K.now))
+        input.performSync {
+            engine.configure([K.TapOrHold(maxWait: 1)])
+            _ = engine.handle(.down(K.tapKey, at: K.now()))
+            _ = engine.handle(.down(4, at: K.now()))   // Command is held now
+        }
+        XCTAssertEqual(engine.heldCount, 1)
+        mayWait.set(false)                              // Dexterity came to front, say
+        let start = K.now()
+        var released: TimeInterval?
+        while K.now() - start < 1.0 {
+            input.performSync { _ = engine.handle(.down(5, at: K.now())) }   // typing every 50 ms
+            if released == nil, poster.codes.contains("55u") { released = K.now() - start }
+            Thread.sleep(forTimeInterval: 0.05)
+        }
+        let at = try? XCTUnwrap(released, "Command was never let go while typing went on")
+        XCTAssertLessThanOrEqual(at ?? 9, KeyEngine.defaultWatchInterval + 0.1)
+        XCTAssertEqual(poster.codes.filter { $0 == "55u" }.count, 1)
     }
 
     // MARK: - Fail open
@@ -309,7 +366,8 @@ final class KeyEngineEngineTests: XCTestCase {
         }
         // The tap logs one thing: that it could not be created. No key.
         let tapSource = try String(contentsOf: kit.appendingPathComponent("Sources/DexterityEngine/Input/KeyEventTap.swift"), encoding: .utf8)
-        XCTAssertEqual(tapSource.components(separatedBy: "dexLog(").count - 1, 1)
+        XCTAssertEqual(tapSource.components(separatedBy: "dexLog(").count - 1, 2, "could not create the tap; could not install it again")
+        XCTAssertFalse(tapSource.contains("dexLog(\"\\("), "no interpolation: nothing typed can get into a log line")
     }
 }
 

@@ -28,9 +28,11 @@ public struct KeyMatch: Equatable, Sendable {
 /// A trigger that is more than one press: tap-hold, a double press, keys together, a sequence (#105, #106). Pure: it
 /// looks at the waiting keys and says what they are.
 public protocol KeyRecognizer {
-    /// Names the recognizer in the armed set: two sets with the same ids are the same set. Never a key name.
+    /// Names the recognizer in the armed set: two lists with the same ids in the same order are the same set, so an id MUST change
+    /// when the recognizer's parameters change. Order is precedence. Never a key name.
     var id: String { get }
-    /// The longest a key may wait for this recognizer. The arbiter caps it at 1 s.
+    /// The longest a key may wait for this recognizer, from the key's down. Each recognizer has its own time: when it is up the
+    /// recognizer is out for that key, the others go on waiting. The arbiter caps it at 1 s.
     var maxWait: TimeInterval { get }
     /// `window`: the waiting events, oldest first; the first is always a key going down. Called for a down with nothing
     /// waiting too (a window of one event): `.no` there means the key is not this recognizer's and never waits for it.
@@ -39,10 +41,12 @@ public protocol KeyRecognizer {
 
 /// The one decision for every key event (ADR-0048). Pure and replayed in tests, like `GestureArbiter`.
 ///
-/// - A key waits undecided only while an armed recognizer can still match it, and at most that recognizer's time (capped
-///   at `maxWaitCap`). Keys typed meanwhile wait behind it, in order. `timeUp(now:)` decides what is overdue: it goes on
-///   as typed. `deadline` says when to call it.
+/// - A key waits undecided only while an armed recognizer whose own time is not up can still match it, so at most the longest
+///   own time among them (capped at `maxWaitCap`). Keys typed meanwhile wait behind it, in order. `timeUp(now:)` decides what is
+///   overdue: it goes on as typed. `deadline` says when to call it (the earliest time one of the recognizers still waiting runs
+///   out). A complete match that an earlier recognizer's `.maybe` held back wins when the last of them runs out.
 /// - A down's up follows its down: the fate of each key code is kept until its up, whatever the armed set does meanwhile.
+///   `endAll()` forgets every fate (see there).
 /// - Repeats of a waiting key are swallowed; after the decision they follow it.
 /// - Keys the recognizers' output left down are tracked; `endAll()` lets them go and forgets every waiting key.
 /// - Anything unexpected fails open: the key goes on.
@@ -61,12 +65,24 @@ public struct KeyArbiter {
         case replaced(release: [KeyEvent])
     }
 
+    private enum Evaluation {
+        case matched(KeyMatch)
+        case waiting(until: TimeInterval)
+        case no
+    }
+
     private var recognizers: [any KeyRecognizer] = []
     private var fates: [UInt16: Fate] = [:]
     private var queue: [KeyEvent] = []
-    private var limit: TimeInterval = 0
-    /// Codes of keys the recognizers' output holds down, oldest first.
-    private var held: [UInt16] = []
+    /// When the first waiting key's next recognizer runs out of time.
+    private var nextExpiry: TimeInterval = 0
+    /// A complete match that an earlier recognizer's `.maybe` holds back, for the window as it is now.
+    private var withheld: KeyMatch?
+    /// Keys the recognizers' output holds down, oldest first, with how they went down.
+    private var held: [(code: UInt16, kind: KeyEvent.Kind)] = []
+    /// The modifier flags of the last real event seen, so the ups we post do not clear a modifier that is held.
+    private var lastFlags: KeyFlags = []
+    private var lastTime: TimeInterval = 0
 
     public init(recognizers: [any KeyRecognizer] = []) {
         self.recognizers = recognizers
@@ -77,14 +93,14 @@ public struct KeyArbiter {
     public var isIdle: Bool { queue.isEmpty && held.isEmpty }
     public var waitingCount: Int { queue.count }
     /// Codes of the keys Dexterity holds down now (never shown anywhere).
-    public var heldCodes: [UInt16] { held }
-    public var recognizerIDs: [String] { recognizers.map(\.id).sorted() }
+    public var heldCodes: [UInt16] { held.map(\.code) }
+    /// The armed ids, in order (order is precedence).
+    public var recognizerIDs: [String] { recognizers.map(\.id) }
 
-    /// When `timeUp(now:)` has work: the first waiting key's time. nil: nothing waits.
-    public var deadline: TimeInterval? { queue.first.map { $0.time + limit } }
+    /// When `timeUp(now:)` has work: the earliest time a recognizer still waiting runs out of time. nil: nothing waits.
+    public var deadline: TimeInterval? { queue.isEmpty ? nil : nextExpiry }
 
-    /// Replaces the armed set. Ends everything first (`endAll`): what to post is returned. Fates of keys that are down
-    /// stay, so their ups still follow them.
+    /// Replaces the armed set. Ends everything first (`endAll`): what to post is returned.
     public mutating func configure(_ recognizers: [any KeyRecognizer]) -> [KeyEvent] {
         let posts = endAll()
         self.recognizers = recognizers
@@ -94,6 +110,8 @@ public struct KeyArbiter {
     /// The one decision for `event`. `canWait` false (paused, asleep, Dexterity in front, …): nothing waits; what waited goes on
     /// as typed and this key too (fail open), but ups still follow their downs.
     public mutating func handle(_ event: KeyEvent, canWait: Bool = true) -> KeyDecision {
+        lastFlags = event.flags
+        lastTime = event.time
         var out = drain(now: event.time, canWait: canWait)
         if event.isRepeat, event.kind == .down {
             let waiting = queue.contains { $0.code == event.code && $0.isDown == true }
@@ -109,6 +127,7 @@ public struct KeyArbiter {
             return Self.decision(out, current: event, passes: !swallow)
         }
         queue.append(event)
+        withheld = nil
         out += drain(now: event.time, canWait: canWait)
         // What is left in the queue ends with this event: it waits.
         if !queue.isEmpty { return Self.decision(out, current: event, passes: false) }
@@ -117,15 +136,19 @@ public struct KeyArbiter {
 
     /// Decides every waiting key whose time is up (as typed, or a match that was complete). What to post, in order.
     public mutating func timeUp(now: TimeInterval) -> [KeyEvent] {
-        drain(now: now, canWait: true)
+        lastTime = max(lastTime, now)
+        return drain(now: now, canWait: true)
     }
 
-    /// Lets every key Dexterity holds go (an up for each, once), and forgets every waiting key: none is typed later. The ups
-    /// of keys that were typed meanwhile are still decided by their downs. Never fails.
+    /// Lets every key Dexterity holds go (an up for each, once, keeping the modifiers still held), forgets every waiting key
+    /// (none is typed later) and **forgets every fate**: after an end the keys that come up later go on as typed. The ups of
+    /// keys typed before the wait are posted here first, so none stays down. An orphan up is harmless; a swallowed real up
+    /// would be a stuck key, because the tap may have been blind meanwhile (Secure Input, sleep, disarmed). Never fails.
     public mutating func endAll() -> [KeyEvent] {
         var out: [KeyEvent] = []
         let waiting = queue
         queue = []
+        withheld = nil
         for event in waiting {
             switch event.isDown {
             case true?: fates[event.code] = .swallowed
@@ -133,12 +156,18 @@ public struct KeyArbiter {
             case nil: break
             }
         }
-        let time = waiting.last?.time ?? 0
-        for code in held { out.append(.up(code, at: time)) }
-        held = []
-        for (code, fate) in fates {
-            if case .replaced = fate { fates[code] = .swallowed }
+        var flags = lastFlags
+        for key in held {
+            if key.kind == .flagsChanged {
+                flags = flags.releasing(modifierCode: key.code)
+                out.append(KeyEvent(code: key.code, kind: .flagsChanged, flags: flags, time: lastTime))
+            } else {
+                out.append(KeyEvent(code: key.code, kind: .up, flags: flags, time: lastTime))
+            }
         }
+        held = []
+        fates = [:]
+        nextExpiry = 0
         return out
     }
 
@@ -156,25 +185,39 @@ public struct KeyArbiter {
         return .replace(passes ? out + [current] : out)
     }
 
-    private func evaluate(expired: Bool, canWait: Bool) -> (verdict: KeyVerdict, limit: TimeInterval) {
-        guard canWait, queue.first?.isDown == true else { return (.no, 0) }
-        var wait: TimeInterval?
-        var firstMatch: KeyMatch?
+    /// What the waiting window is. A recognizer whose own time is up is out (its `.maybe` and its match count for nothing), the
+    /// others go on. An earlier recognizer that can still match holds a later one's complete match back.
+    private mutating func evaluate(now: TimeInterval, canWait: Bool) -> Evaluation {
+        guard canWait, let head = queue.first, head.isDown == true else { return .no }
+        var expiries: [TimeInterval] = []
+        var candidate: KeyMatch?
+        var heldBack = false
         for recognizer in recognizers {
+            let expiry = head.time + min(max(recognizer.maxWait, 0), Self.maxWaitCap)
+            let alive = now < expiry - Self.slack
             switch recognizer.evaluate(queue) {
             case .no:
                 break
             case .maybe:
-                let own = min(max(recognizer.maxWait, 0), Self.maxWaitCap)
-                wait = min(wait ?? own, own)
+                if alive { expiries.append(expiry) }
             case .matched(let match):
-                // An earlier recognizer that can still match holds a match back, unless time is up.
-                if firstMatch == nil, wait == nil || expired { firstMatch = match }
+                if alive, candidate == nil {
+                    candidate = match
+                    heldBack = !expiries.isEmpty
+                }
             }
         }
-        if let firstMatch { return (.matched(firstMatch), 0) }
-        if let wait { return (.maybe, wait) }
-        return (.no, 0)
+        if let candidate, !heldBack {
+            withheld = nil
+            return .matched(candidate)
+        }
+        if let candidate { withheld = candidate }
+        if let soonest = expiries.min() { return .waiting(until: soonest) }
+        if let match = withheld {
+            withheld = nil
+            return .matched(match)
+        }
+        return .no
     }
 
     private mutating func drain(now: TimeInterval, canWait: Bool) -> [KeyEvent] {
@@ -183,34 +226,32 @@ public struct KeyArbiter {
             guard head.isDown == true else {
                 // An up (or a modifier change we do not know) never waits: it follows its down.
                 queue.removeFirst()
+                withheld = nil
                 if head.isDown == false { out += decideUp(head) } else { out.append(head) }
                 continue
             }
-            // Evaluated again every time: the window may have grown since the last one.
-            let result = evaluate(expired: false, canWait: canWait)
-            switch result.verdict {
+            if queue.count > Self.maxQueued {
+                typed(head, out: &out)
+                continue
+            }
+            switch evaluate(now: now, canWait: canWait) {
             case .matched(let match):
                 if apply(match, out: &out) { continue }
                 typed(head, out: &out)
-            case .maybe:
-                limit = result.limit
-                if now - head.time >= limit - Self.slack || queue.count > Self.maxQueued {
-                    let final = evaluate(expired: true, canWait: canWait)
-                    if case .matched(let match) = final.verdict, apply(match, out: &out) { continue }
-                    typed(head, out: &out)
-                } else {
-                    return out
-                }
+            case .waiting(let until):
+                nextExpiry = until
+                return out
             case .no:
                 typed(head, out: &out)
             }
         }
-        limit = 0
+        nextExpiry = 0
         return out
     }
 
     private mutating func typed(_ head: KeyEvent, out: inout [KeyEvent]) {
         queue.removeFirst()
+        withheld = nil
         fates[head.code] = .passed
         out.append(head)
     }
@@ -234,6 +275,7 @@ public struct KeyArbiter {
         guard match.consumed >= 1, match.consumed <= queue.count else { return false }
         let consumed = Array(queue.prefix(match.consumed))
         queue.removeFirst(match.consumed)
+        withheld = nil
         // The keys of the consumed events that are still down: their ups are swallowed, the first also posts `release`.
         // An up of a key whose down was NOT consumed follows that down, whatever the recognizer says: it must not be lost.
         var open: [UInt16] = []
@@ -264,8 +306,8 @@ public struct KeyArbiter {
     private mutating func noteHeld(_ events: [KeyEvent]) {
         for event in events {
             switch event.isDown {
-            case true?: if !held.contains(event.code) { held.append(event.code) }
-            case false?: held.removeAll { $0 == event.code }
+            case true?: if !held.contains(where: { $0.code == event.code }) { held.append((event.code, event.kind)) }
+            case false?: held.removeAll { $0.code == event.code }
             case nil: break
             }
         }

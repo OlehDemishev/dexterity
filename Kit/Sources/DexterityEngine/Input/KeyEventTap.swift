@@ -38,7 +38,10 @@ final class KeyEventTap: KeyTapping {
         didSet {
             guard (oldValue == nil) != (onKeyEvent == nil), let runLoop, tap != nil else { return }
             stop()
-            _ = start(on: runLoop)
+            if !start(on: runLoop) {
+                // The tap is gone, shortcuts included: say so (no key data); the module refreshes its status.
+                dexLog("Dexterity: could not install the key tap again after the armed set changed")
+            }
         }
     }
     /// The clock of the events' times, seconds (monotonic). Tests set their own.
@@ -188,10 +191,12 @@ extension KeyEvent {
                   flags: KeyFlags(rawValue: event.flags.rawValue), time: time)
     }
 
-    /// A keyboard event for this one, marked as Dexterity's own (ADR-0048, rule 8) so the tap lets it through. nil if it could
-    /// not be made (nothing is posted). A modifier change is made as the key going down or up with its flags.
+    /// A keyboard event for this one, marked as Dexterity's own (ADR-0048, rule 8) so the tap lets it through. nil only if it
+    /// could not be made (nothing is posted). A modifier change is a `flagsChanged` event with its flags, as the keyboard makes
+    /// it (a key-down of Shift would not release it); one the engine does not know the direction of is posted as it was.
     func makeCGEvent(source: CGEventSource? = CGEventSource(stateID: .hidSystemState)) -> CGEvent? {
-        guard let isDown, let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: isDown) else { return nil }
+        guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: isDown ?? true) else { return nil }
+        if kind == .flagsChanged { event.type = .flagsChanged }
         event.flags = CGEventFlags(rawValue: flags.rawValue)
         event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
         return event
