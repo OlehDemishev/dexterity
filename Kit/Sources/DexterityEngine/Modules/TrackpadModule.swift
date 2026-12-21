@@ -883,7 +883,8 @@ final class TrackpadModule: TouchSourceModule {
     }
 }
 
-/// Keyboard shortcuts and remaps (spec: "Keyboard"). Step 3 adds Hyper key, tap-hold, layers, snippets.
+/// Keyboard shortcuts and remaps (spec: "Keyboard"). Step 3 adds Hyper key, tap-hold, layers, snippets on the key engine
+/// (ADR-0048): `recognizers` turns the rules into what the engine arms; with none the tap stays on the key-down-only path.
 final class KeyboardModule: KeyTapModule {
     let id = "keyboard"
     var title: String { Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.") }
@@ -893,15 +894,31 @@ final class KeyboardModule: KeyTapModule {
     private let tap: KeyTapping
     /// nil: the real permissions (`missingPermissions`).
     private let permissionsGranted: (() -> Bool)?
+    private let keyPosting: KeyPosting
+    private let secureInputIsOn: () -> Bool
+    private let now: () -> TimeInterval
+    private let recognizers: (RuleIndex) -> [any KeyRecognizer]
+    private let watchInterval: TimeInterval
     private var context: ModuleContext?
     private var appliedRemaps = false
+    private var keyEngine: KeyEngine?
 
     var tapActive: Bool { tap.isRunning }
 
-    /// Tests pass a fake tap and permission, so they never install an event tap.
-    init(tap: KeyTapping = KeyEventTap(), permissionsGranted: (() -> Bool)? = nil) {
+    /// Tests pass a fake tap and permission, so they never install an event tap, and a fake `keyPosting`: the default posts
+    /// no key. `recognizers` is what the rules arm in the key engine (none yet: #105 and #106 add them).
+    init(tap: KeyTapping = KeyEventTap(), permissionsGranted: (() -> Bool)? = nil,
+         keyPosting: KeyPosting = NoKeyPosting(), secureInputIsOn: @escaping () -> Bool = { false },
+         now: @escaping () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 },
+         watchInterval: TimeInterval = KeyEngine.defaultWatchInterval,
+         recognizers: @escaping (RuleIndex) -> [any KeyRecognizer] = { _ in [] }) {
+        self.watchInterval = watchInterval
         self.tap = tap
         self.permissionsGranted = permissionsGranted
+        self.keyPosting = keyPosting
+        self.secureInputIsOn = secureInputIsOn
+        self.now = now
+        self.recognizers = recognizers
     }
 
     func start(context: ModuleContext) -> Bool {
@@ -912,6 +929,12 @@ final class KeyboardModule: KeyTapModule {
             // Unmatched keys are never reported or logged: Dexterity is not a key logger (ADR-0015).
             self?.context?.fire(.keyboardShortcut(combo: combo), reportUnmatched: false) ?? false
         }
+        let engine = KeyEngine(poster: keyPosting, environment: KeyEngine.Environment(
+            mayWait: { [weak context] in context?.keysMayWait() ?? false },
+            secureInputIsOn: secureInputIsOn, now: now, watchInterval: watchInterval))
+        keyEngine = engine
+        // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
+        tap.onDisabled = { [weak engine] in engine?.endAll() }
         let input = context.inputThread
         let tap = self.tap
         let started = input.performSync { tap.start(on: CFRunLoopGetCurrent()) }
@@ -929,14 +952,38 @@ final class KeyboardModule: KeyTapModule {
         return started
     }
 
+    /// The rules changed: arm what they ask of the key engine. A different set ends everything first; with none armed the
+    /// tap goes back to key-downs only.
+    func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
+        let armed = recognizers(index)
+        let tap = self.tap
+        input.performSync {
+            engine.configure(armed)
+            tap.onKeyEvent = engine.isArmed ? { [unowned engine] event in engine.handle(event) } : nil
+        }
+    }
+
+    func endKeys() {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
+        input.perform { engine.endAll() }
+    }
+
     func stop() {
         if let input = context?.inputThread {
             let tap = self.tap
+            let engine = keyEngine
+            // The engine lets go of what it holds before the tap goes (ADR-0048), on the thread that posts.
             input.performSync {
+                engine?.endAll()
+                engine?.close()
+                tap.onKeyEvent = nil
+                tap.onDisabled = nil
                 tap.stop()
                 tap.swallowsKey = nil
             }
         }
+        keyEngine = nil
         if appliedRemaps {
             // Does not wait; Quit waits for it in `Engine.stop` (security audit F6).
             context?.hidRemaps.clear()

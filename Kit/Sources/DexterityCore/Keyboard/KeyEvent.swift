@@ -1,0 +1,85 @@
+import Foundation
+
+/// The modifier flags of a key event, in the bit layout of macOS (`CGEventFlags`, with the device-dependent bits of the
+/// left and right keys), so the key tap copies them over and Core needs no CoreGraphics (ADR-0048).
+public struct KeyFlags: OptionSet, Hashable, Sendable {
+    public let rawValue: UInt64
+    public init(rawValue: UInt64) { self.rawValue = rawValue }
+
+    public static let capsLock = KeyFlags(rawValue: 0x1_0000)
+    public static let shift = KeyFlags(rawValue: 0x2_0000)
+    public static let control = KeyFlags(rawValue: 0x4_0000)
+    public static let option = KeyFlags(rawValue: 0x8_0000)
+    public static let command = KeyFlags(rawValue: 0x10_0000)
+    public static let function = KeyFlags(rawValue: 0x80_0000)
+
+    /// The bit that says a given modifier key (left or right, by key code) is down, or nil for a key that is no modifier.
+    /// A modifier change carries no "down" or "up": it is read from this bit.
+    public static func deviceBit(forModifierCode code: UInt16) -> UInt64? {
+        switch code {
+        case 59: return 0x1          // left control
+        case 56: return 0x2          // left shift
+        case 60: return 0x4          // right shift
+        case 55: return 0x8          // left command
+        case 54: return 0x10         // right command
+        case 58: return 0x20         // left option
+        case 61: return 0x40         // right option
+        case 62: return 0x2000       // right control
+        case 57: return capsLock.rawValue
+        case 63: return function.rawValue
+        default: return nil
+        }
+    }
+}
+
+/// One key event as the key engine sees it (ADR-0048). A value: no CoreGraphics, nothing kept after the decision. Never
+/// logged, shown, recorded or reported (ADR-0015).
+public struct KeyEvent: Equatable, Sendable {
+    public enum Kind: Sendable { case down, up, flagsChanged }
+
+    public var code: UInt16
+    public var kind: Kind
+    public var isRepeat: Bool
+    public var flags: KeyFlags
+    /// Seconds on a monotonic clock.
+    public var time: TimeInterval
+
+    public init(code: UInt16, kind: Kind, isRepeat: Bool = false, flags: KeyFlags = [], time: TimeInterval) {
+        self.code = code
+        self.kind = kind
+        self.isRepeat = isRepeat
+        self.flags = flags
+        self.time = time
+    }
+
+    /// Whether this event puts its key down (true) or lets it up (false). nil for a modifier change of a key the engine
+    /// does not know: it is never held back, paired or replaced.
+    public var isDown: Bool? {
+        switch kind {
+        case .down: return true
+        case .up: return false
+        case .flagsChanged:
+            guard let bit = KeyFlags.deviceBit(forModifierCode: code) else { return nil }
+            return flags.rawValue & bit != 0
+        }
+    }
+
+    public static func down(_ code: UInt16, at time: TimeInterval, flags: KeyFlags = [], isRepeat: Bool = false) -> KeyEvent {
+        KeyEvent(code: code, kind: .down, isRepeat: isRepeat, flags: flags, time: time)
+    }
+
+    public static func up(_ code: UInt16, at time: TimeInterval, flags: KeyFlags = []) -> KeyEvent {
+        KeyEvent(code: code, kind: .up, flags: flags, time: time)
+    }
+}
+
+/// What the key tap does with one event (ADR-0048): exactly one answer per event.
+public enum KeyDecision: Equatable, Sendable {
+    /// The event goes on as it is.
+    case pass
+    /// The event is stopped.
+    case swallow
+    /// The event is stopped and these go in its place, in this order. They may include earlier keys that waited and are
+    /// now decided: the order of the typing is kept.
+    case replace([KeyEvent])
+}

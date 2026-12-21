@@ -111,7 +111,10 @@ Kit/                        Swift package
     Levels/                 SystemLevels: LevelStep (clamped relative steps), LevelReading, LevelIndicator,
                             why a level is unavailable (ADR-0036); BrightnessWay: macOS, the brightness
                             keys for a known app (BetterDisplay) or nothing; KeyStepper: 16 presses (ADR-0038)
-    Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap, ModifierKeys (the four modifier keys, canonical)
+    Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap, ModifierKeys (the four modifier keys, canonical);
+                            the key engine (#104, ADR-0048): KeyEvent/KeyFlags/KeyDecision, KeyArbiter (pure: one
+                            decision per key event, a wait with a limit capped at 1 s, ups that follow their downs,
+                            `timeUp`, `deadline`, `endAll`) and the `KeyRecognizer` protocol that #105/#106 implement
     Shapes/                 drawn shapes (#61, ADR-0046): ShapeSettings (every number), ShapeGeometry (the path buffer,
                             resample + normalize), ShapeLibrary (eight ready-made shapes as generated polylines, templates
                             with both directions and every start of a closed one), ShapeMatcher (score 0...1, margin to
@@ -142,6 +145,9 @@ Kit/                        Swift package
                             and one for the resting fingers of a hold (ADR-0043);
                             PointerHold: keeps the pointer still by repeated warps (ADR-0036);
                             TouchVisualizerFeed: input thread → main, newest only, 60/s (ADR-0037);
+                            KeyEngine (#104, ADR-0048): the KeyArbiter, its one-shot timer on the input thread and every end;
+                            KeyPosting (default posts nothing, `SystemKeyPosting` is real, via KeySender.post(KeyEvent));
+                            KeyEventTap listens to key-ups and modifier changes only while armed (`onKeyEvent` set);
                             MouseEventTap: left/right clicks on the input thread, only while a click rule is
                             armed, CGEvent fields only; PressureEventTap: listen-only on main, Force Click
                             only; OwnUIMonitor: own windows/menus → Atomic snapshot; TrackpadModule pairs
@@ -166,6 +172,11 @@ Kit/                        Swift package
                             with the expected trigger and with every 3-5 finger trigger armed (ADR-0007)
   Tests/DexterityEngineTests/ engine + config store with fakes (EngineDependencies), temp folders only
 ```
+
+Key engine (ADR-0048): KeyEventTap (armed only while some recognizer is armed, else today's key-down-only path) →
+`KeyEngine.handle` on the input thread → `KeyArbiter` → pass / swallow / replace (a replacement is posted through the tap's
+proxy, in order with the typed keys). A key waits only while a recognizer can still match it; the engine's timer decides it
+(posted through `KeyPosting`, input thread). `KeyboardModule.rulesDidChange` arms `recognizers(index)` (none yet).
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter → Trigger →
@@ -268,6 +279,22 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   executor anywhere else, and never let a transport other than `ui` approve (`Command.isApproval`). On the
   input thread take the fingerprint from the index (`RuleIndex.fingerprint(of:)`), never `rule.fingerprint`.
   A waiting rule is read-only in the Rules window; saves send `basedOn` (`RuleEditorSession.madeFrom`).
+- **A key Dexterity holds down, or holds back, is as bad a bug as a stuck Command (#104, ADR-0048).** The key engine
+  (`KeyArbiter`/`KeyEngine`) runs on the input thread only; nothing else posts its keys. Keys the engine holds are posted only
+  through `KeyPosting` (tap proxy inside the callback, `KeySender` from the timer or an end): never post a held key from
+  anywhere else, and no test or probe may post a real key (fakes only; the default `EngineDependencies` posts nothing).
+  A key waits only while an armed recognizer can still match it, at most its `maxWait` (capped at 1 s): do not add a second
+  timer, a second waiting list or a "forced release" from another thread. A down's up follows its down per key code
+  (`fates`), even if the armed set changes or a recognizer consumes the up: the arbiter sends the up of a typed key on its way.
+  **Every end calls `KeyEngine.endAll()`** (module stop through `Engine.stopModule`, Pause, sleep, a changed armed set,
+  Secure Input via the timer's watch while a key is held, macOS disabling the tap, Quit): it posts one up per held key, forgets
+  every waiting key (none is typed later) and is safe to call twice. A new way the engine can stop needs a case in
+  `KeyEngineEngineTests`; `KeyModelTests` (random, seeded, `MODEL_SEED`) must stay green. Fail open: `keysMayWait` false
+  (paused, asleep, recording a trigger, Dexterity or an unknown app in front, the app switcher holding Command) means keys go on
+  as typed; `swallowsKey` keeps priority over the engine. Nothing the arbiter sees is logged, shown, recorded or reported (no
+  `dexLog` in these files, a test scans); fixtures are hand-written timelines (`Fixtures/keys`), never real typing. Known
+  limit of the foundation: a key that waited and is then typed is posted marked as Dexterity's own, so no shortcut rule runs
+  for it, and a key the rules swallow while the engine is armed has its up passed.
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
   0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
   A held pointer is the worst bug this app can have: hold and release only through

@@ -1,0 +1,6 @@
+{"recognizers":["tap-or-hold","double-press"]}
+{"t":0.90,"e":"down","k":4,"expect":"pass"}
+{"t":1.00,"e":"down","k":100,"expect":"swallow"}
+{"t":1.05,"e":"up","k":4,"expect":"swallow"}
+{"t":1.20,"e":"timeUp","expect":"post 100d 4u"}
+{"t":1.40,"e":"up","k":100,"expect":"pass"}

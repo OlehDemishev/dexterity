@@ -1,0 +1,5 @@
+{"recognizers":["tap-or-hold","double-press"]}
+{"t":2.00,"e":"down","k":101,"expect":"swallow"}
+{"t":2.05,"e":"up","k":101,"expect":"swallow"}
+{"t":2.10,"e":"down","k":101,"expect":"replace 6d 6u"}
+{"t":2.15,"e":"up","k":101,"expect":"swallow"}
