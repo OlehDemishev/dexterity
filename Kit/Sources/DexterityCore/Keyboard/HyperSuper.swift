@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Hyper key and the Super key (#105, ADR-0048, proposed ADR-0049): a key that, held, acts as a set of modifiers, and pressed
+/// The Hyper key and the Super key (#105, ADR-0048, proposed ADR-0050): a key that, held, acts as a set of modifiers, and pressed
 /// alone does something of its own. Both are settings of the keyboard module, not rules. Nothing here knows what the user types:
 /// the recognizer sees only its own key and, while it decides, the next key's coming (never which).
 

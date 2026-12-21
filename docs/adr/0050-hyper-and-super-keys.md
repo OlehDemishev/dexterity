@@ -1,4 +1,4 @@
-# 0049. Hyper and Super keys: modifiers held for the user
+# 0050. Hyper and Super keys: modifiers held for the user
 
 Status: Proposed, 2026-12-21 (#105; needs Oleh's approval)
 
