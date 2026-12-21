@@ -705,6 +705,108 @@ final class HIDRemapSharingTests: XCTestCase {
         XCTAssertEqual(problems.last, .some(nil), "nothing to apply: nothing to say, even when the mappings cannot be read")
     }
 
+    // MARK: - Round 4
+
+    func testAKeyboardThatWasClearedIsNeverTouchedByARetry() throws {
+        // A USB and a Bluetooth keyboard of one kind are set as one group. Then a second Bluetooth keyboard of the
+        // same kind appears: clearing can select the USB one alone, not the Bluetooth one.
+        let usbKeyboard = Service(registryID: "200000a61", vendorID: 0x1111, productID: 0x1, locationID: 0x200_0061, mapping: [brightness])
+        let bluetooth = Service(registryID: "200000a62", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0062,
+                                transport: "Bluetooth Low Energy", mapping: [brightness])
+        hidutil.services = [usbKeyboard, bluetooth]
+        let c = controller()
+        c.apply([capsToEscape])
+        idle(c)
+        XCTAssertEqual(try markerGroups()?.count, 1)
+        var services = hidutil.services
+        services.append(Service(registryID: "200000a63", vendorID: 0x1111, productID: 0x1, locationID: 0xffff_ffff_0000_0063,
+                                transport: "Bluetooth Low Energy", mapping: [brightness]))
+        hidutil.services = services
+        c.clear()
+        idle(c)
+        XCTAssertEqual(mapping("200000a61"), [brightness], "the USB one is cleared")
+        XCTAssertEqual(mapping("200000a62"), [brightness, caps], "the Bluetooth one cannot be selected alone")
+        let left = try XCTUnwrap(markerGroups())
+        XCTAssertEqual(left.flatMap { $0.services ?? [] }, ["200000a62"], "only the keyboard that is still on stays listed")
+        // Another app maps Caps Lock on the USB keyboard: a retry leaves it alone.
+        services = hidutil.services
+        services[services.firstIndex { $0.registryID == "200000a61" }!].mapping.append(caps)
+        hidutil.services = services
+        c.clear()
+        idle(c)
+        XCTAssertEqual(mapping("200000a61"), [brightness, caps])
+        XCTAssertEqual(mapping("200000a62"), [brightness, caps])
+    }
+
+    func testOnlyTheKeyboardWhoseSetFailedStaysListed() throws {
+        let u1 = Service(registryID: "200000a71", vendorID: 0x1111, productID: 0x1, locationID: 0x200_0071, mapping: [brightness])
+        let u2 = Service(registryID: "200000a72", vendorID: 0x1111, productID: 0x1, locationID: 0x200_0072, mapping: [brightness])
+        hidutil.services = [u1, u2]
+        let c = controller()
+        c.apply([capsToEscape])
+        idle(c)
+        // Another app added a key to the second one, so the two are cleared by separate sets.
+        var services = hidutil.services
+        services[1].mapping.append(swapped)
+        hidutil.services = services
+        hidutil.failSet = { ($0 ?? "").contains("\"LocationID\":\(0x200_0072)") }
+        c.clear()
+        idle(c)
+        XCTAssertEqual(mapping("200000a71"), [brightness], "cleared")
+        XCTAssertEqual(mapping("200000a72"), [brightness, caps, swapped], "its set failed")
+        XCTAssertEqual(try markerGroups()?.flatMap { $0.services ?? [] }, ["200000a72"])
+        services = hidutil.services
+        services[0].mapping.append(caps)  // another app, on the one that was cleared
+        hidutil.services = services
+        hidutil.failSet = nil
+        c.clear()
+        idle(c)
+        XCTAssertEqual(mapping("200000a71"), [brightness, caps], "the retry leaves it alone")
+        XCTAssertEqual(mapping("200000a72"), [brightness, swapped])
+        XCTAssertFalse(fm.fileExists(atPath: marker.path))
+    }
+
+    func testTheTransportIsReadAtTheRegistryIdColumnNotWhereTheSameTextFirstAppears() {
+        // The vendor column has the same text as the RegistryID, which runs past the Transport column's start:
+        // the row does not line up, so the transport is unknown.
+        let header = "VendorID ProductID LocationID         UsagePage Usage RegistryID       Transport            Class                                Product                              UserClass               Built-In "
+        let id = "0x1000000000000001"
+        let row = id + " 0x1 0x3140000          1         6     " + id + " USB                  SomeClass                            Some Product"
+        let devices = HIDDeviceList.parse(header + "\n" + row)
+        XCTAssertEqual(devices.count, 1)
+        XCTAssertNil(devices.first?.transport)
+        XCTAssertNil(devices.first?.allowedLocation)
+    }
+
+    func testAFailedClearDropsTheOldConflictText() throws {
+        let theirs = HIDMappingEntry(src: caps.src, dst: 0x7_0000_0004)
+        var services = hidutil.services
+        services[services.firstIndex { $0.registryID == "200000a11" }!].mapping.append(theirs)
+        hidutil.services = services
+        let c = controller()
+        c.apply([capsToEscape])
+        idle(c)
+        XCTAssertEqual(problems.last, .some(.conflicts([HIDKeyRemap.capsLock])))
+        hidutil.getSucceeds = false
+        c.clear()
+        idle(c)
+        XCTAssertEqual(problems.last, .some(nil), "the module stopped: no conflict text, and no text of its own for a failed clear")
+        XCTAssertNotNil(try markerGroups(), "the marker stays; the next start tries again")
+    }
+
+    func testApplyingNothingOverAMarkerThatCannotBeClearedSaysNothingAndKeepsIt() throws {
+        let crashed = controller()
+        crashed.apply([capsToEscape])
+        idle(crashed)
+        let marked = try markerGroups()
+        hidutil.getSucceeds = false
+        let next = controller()
+        next.apply([])
+        idle(next)
+        XCTAssertNil(problems.last, "no 'could not be applied' for an apply of nothing")
+        XCTAssertEqual(try markerGroups(), marked)
+    }
+
     func testTheRunnerReadsOutputAbove64KBAndNonUTF8() throws {
         func script(_ body: String) throws -> URL {
             let url = root.appendingPathComponent("fake-hidutil-\(UUID().uuidString).sh")

@@ -262,14 +262,15 @@ enum HIDDeviceList {
                   let product = optionalHex(columns[1]), let location = optionalHex(columns[2])
             else { return nil }
             return HIDListedDevice(registryID: String(id, radix: 16), vendorID: vendor, productID: product,
-                                   locationID: location, transport: transport(of: line, id: columns[5],
+                                   locationID: location, transport: transport(of: line, idEnd: columns[5].endIndex,
                                                                                     start: transportStart, end: transportEnd))
         }
     }
 
-    private static func transport(of line: String, id: Substring, start: Int?, end: Int?) -> String? {
-        guard let start, let end, let idRange = line.range(of: id),
-              line.distance(from: line.startIndex, to: idRange.upperBound) <= start,
+    /// `idEnd` is where the RegistryID column's text ends in `line` (its own position, not a search for the same text).
+    private static func transport(of line: String, idEnd: String.Index, start: Int?, end: Int?) -> String? {
+        guard let start, let end,
+              line.distance(from: line.startIndex, to: idEnd) <= start,
               line.count >= end else { return nil }
         let from = line.index(line.startIndex, offsetBy: start)
         let to = line.index(line.startIndex, offsetBy: end)

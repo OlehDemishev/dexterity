@@ -103,7 +103,8 @@ final class HIDRemapController {
             // first: its entries are not another app's, and a marker must never be written over groups still on.
             // If that does not fully succeed nothing new is applied and the marker stays.
             guard clearOurs() else {
-                onProblem?(.notApplied)
+                // Nothing wanted applied (`apply([])` from a reload): nothing to say about it, the marker stays.
+                if !remaps.isEmpty { onProblem?(.notApplied) }
                 return
             }
             if remaps.isEmpty {
@@ -182,9 +183,10 @@ final class HIDRemapController {
     /// otherwise the remaps that are on are someone else's. The marker goes only once the entries are gone.
     func clear() {
         queue.async { [self] in
-            if clearOurs() {
-                onProblem?(nil)  // nothing of ours is on; a conflict or failure reported earlier is over
-            }
+            // The module is stopping: what was reported while it ran (a key another app maps, a failure) is over.
+            // A clear that fails is logged and retried at the next start; the marker stays. No text of its own.
+            _ = clearOurs()
+            onProblem?(nil)
         }
     }
 
@@ -241,7 +243,6 @@ final class HIDRemapController {
         var devices: [HIDListedDevice]?
         var failed: [HIDMarkerGroup] = []
         for group in groups {
-            var ok = true
             guard let selected = readKeyboards(matching: group.matching) else {
                 dexLog("Dexterity: could not read the key mappings to clear the key remaps; trying again at the next start")
                 failed.append(group)
@@ -259,27 +260,33 @@ final class HIDRemapController {
                     changes.append((row.mapping, [row.registryID]))
                 }
             }
+            // The keyboards of this group that are still not cleared: only those stay in the marker, so a retry never
+            // touches one that was cleared (another app may have mapped the same key there since).
+            var notCleared = Set<String>()
             for change in changes {
                 var targets: [(matching: String, ids: Set<String>)]
                 if change.ids.count == selected.count {
                     targets = [(group.matching, change.ids)]  // it selects exactly the keyboards just read
                 } else {
                     if devices == nil { devices = readDevices() }
-                    guard let devices else { ok = false; continue }
+                    guard let devices else { notCleared.formUnion(change.ids); continue }
                     let selection = selectors(for: change.ids, devices: devices, hint: group.matching)
                     targets = selection.pieces
+                    let selectable = selection.pieces.reduce(into: Set<String>()) { $0.formUnion($1.ids) }
                     if selection.skipped {
                         dexLog("Dexterity: no way to select one keyboard to clear its key remaps; trying again at the next start")
-                        ok = false
+                        notCleared.formUnion(change.ids.subtracting(selectable))
                     }
                 }
                 let rest = Self.removing(group.entries, from: change.old)
                 for target in targets where !hidutil.set(HIDMapping.json(rest), matching: target.matching, timeout: Self.runTimeout) {
                     dexLog("Dexterity: could not clear the key remaps; trying again at the next start")
-                    ok = false
+                    notCleared.formUnion(target.ids)
                 }
             }
-            if !ok { failed.append(group) }
+            if !notCleared.isEmpty {
+                failed.append(HIDMarkerGroup(matching: group.matching, entries: group.entries, services: notCleared.sorted()))
+            }
         }
         if failed.isEmpty {
             applied = false
