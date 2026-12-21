@@ -100,9 +100,18 @@ public struct HyperSettings: Codable, Hashable, Sendable {
 
 public struct SuperSettings: Codable, Hashable, Sendable {
     /// The keys a tap may type in the picker: the ones that are used for this, not the whole keyboard.
-    public static let tapKeys: [String] = ["escape", "return", "tab", "space", "delete", "forwarddelete", "left", "right", "up", "down",
-                                           "home", "end", "pageup", "pagedown"]
-        + (1...12).map { "f\($0)" } + "abcdefghijklmnopqrstuvwxyz".map(String.init) + (0...9).map(String.init)
+    public static let tapKeys: [String] = {
+        // Built in steps: one long `+` chain is too slow for the type checker of older compilers (CI).
+        var keys: [String] = ["escape", "return", "tab", "space", "delete", "forwarddelete", "left", "right", "up", "down",
+                              "home", "end", "pageup", "pagedown"]
+        let functionKeys: [String] = (1...12).map { (n: Int) -> String in "f" + String(n) }
+        let letters: [String] = "abcdefghijklmnopqrstuvwxyz".map { (c: Character) -> String in String(c) }
+        let digits: [String] = (0...9).map { (n: Int) -> String in String(n) }
+        keys.append(contentsOf: functionKeys)
+        keys.append(contentsOf: letters)
+        keys.append(contentsOf: digits)
+        return keys
+    }()
 
     /// The picker's keys, and a valid key the file already has that is not among them (else it would show nothing selected).
     public static func tapKeyChoices(including current: String) -> [String] {
