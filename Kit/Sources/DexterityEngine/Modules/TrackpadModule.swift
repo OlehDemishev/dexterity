@@ -943,11 +943,11 @@ final class KeyboardModule: KeyTapModule {
         let tap = self.tap
         let started = input.performSync { tap.start(on: CFRunLoopGetCurrent()) }
 
-        // Simple 1:1 remaps through hidutil. Option "hidRemaps" = JSON array of HIDKeyRemap. Does not wait;
-        // a marker covers a crash before `stop` (HIDRemapController).
-        let remaps = HIDRemapController.configuredRemaps(context.settings)
+        // Simple 1:1 remaps through hidutil, made in the Rules window (#103): option "keyRemaps" = JSON array of KeyRemap
+        // (the older "hidRemaps" still reads). Does not wait; a marker covers a crash before `stop` (HIDRemapController).
+        let remaps = HIDRemapController.configuredKeyRemaps(context.settings)
         if !remaps.isEmpty {
-            context.hidRemaps.apply(remaps)
+            context.hidRemaps.apply(targeted: remaps)
             appliedRemaps = true
         }
 

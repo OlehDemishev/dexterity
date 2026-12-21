@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ (%2$lld connected)</key>
+	<string>%1$@ (podłączono: %2$lld)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (urządzenie %2$@)</string>
 	<key>%1$@ or %2$@</key>
@@ -82,6 +84,8 @@
 	<string>Palec tylko zbliżył się do gładzika i nigdy go nie dotknął.</string>
 	<key>A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows.</key>
 	<string>Gest podążający za palcami wymaga dokładnie jednej akcji: „Zmień poziom” lub „Przełącz okno”.</string>
+	<key>A key cannot become itself.</key>
+	<string>Klawisz nie może zmienić się w siebie samego.</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Nieruchomy palec uniósł się przed palcem, który stukał.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -112,6 +116,8 @@
 	<string>Inna aplikacja już zmienia przypisanie tych klawiszy, więc Dexterity ich nie ruszył: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Dotknął się kolejny palec podczas rysowania kształtu, więc rysowanie zostało anulowane.</string>
+	<key>Another remap already changes this key on the same keyboard.</key>
+	<string>Inne przypisanie już zmienia ten klawisz na tej samej klawiaturze.</string>
 	<key>Any app</key>
 	<string>Dowolna aplikacja</string>
 	<key>Any app except</key>
@@ -130,6 +136,8 @@
 	<string>Aplikacje, z przełącznikiem aplikacji macOS</string>
 	<key>Beta</key>
 	<string>Beta</string>
+	<key>Bluetooth keyboard %@</key>
+	<string>Klawiatura Bluetooth %@</string>
 	<key>Bottom half</key>
 	<string>Dolna połowa</string>
 	<key>Bottom left quarter</key>
@@ -140,6 +148,10 @@
 	<string>Jasność</string>
 	<key>Built-in trackpad</key>
 	<string>Wbudowany gładzik</string>
+	<key>Caps Lock becomes Control</key>
+	<string>Caps Lock staje się klawiszem Control</string>
+	<key>Caps Lock becomes Escape</key>
+	<string>Caps Lock staje się klawiszem Escape</string>
 	<key>Caret</key>
 	<string>Daszek (^)</string>
 	<key>Center</key>
@@ -166,6 +178,8 @@
 	<string>Nie udało się zmienić opcji „Otwieraj podczas logowania”: %@</string>
 	<key>Could not save %1$@: %2$@</key>
 	<string>Nie udało się zachować %1$@: %2$@</string>
+	<key>Could not save the key remaps.</key>
+	<string>Nie udało się zapisać przypisań klawiszy.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Nie udało się zachować pliku reguł, więc nic nie usunięto.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -192,6 +206,8 @@
 	<string>Dexterity potrzebuje uprawnienia Dostępność, aby przełączać aplikacje.</string>
 	<key>Dexterity needs the Accessibility permission to switch windows.</key>
 	<string>Dexterity potrzebuje uprawnienia Dostępność, aby przełączać okna.</string>
+	<key>Dexterity uses at most %lld remaps.</key>
+	<string>Dexterity używa najwyżej %lld przypisań.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
 	<string>Dexterity używa najwyżej %lld własnych kształtów. Najpierw usuń jeden.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
@@ -222,6 +238,8 @@
 	<string>Wpisz AppleScript</string>
 	<key>Enter the text to show</key>
 	<string>Wpisz tekst do pokazania</string>
+	<key>Every keyboard</key>
+	<string>Każda klawiatura</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>„Mocne kliknięcie i reakcja haptyczna” jest wyłączone w ustawieniach gładzika, więc ta reguła nie może zadziałać.</string>
 	<key>Force quit app</key>
@@ -250,6 +268,8 @@
 	<string>Nie udało się zastosować zmian przypisania klawiszy.</string>
 	<key>Keyboard</key>
 	<string>Klawiatura</string>
+	<key>Keyboard %@</key>
+	<string>Klawiatura %@</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Postaw wszystkie palce jednocześnie, trzymaj je nieruchomo przez około sekundę, a potem unieś.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
@@ -426,6 +446,10 @@
 	<string>Kwadrat</string>
 	<key>Stable</key>
 	<string>Stabilny</string>
+	<key>Swap Caps Lock and Control</key>
+	<string>Zamień miejscami Caps Lock i Control</string>
+	<key>Swap Command and Option (for a PC keyboard)</key>
+	<string>Zamień miejscami Command i Option (dla klawiatury PC)</string>
 	<key>Swipe</key>
 	<string>Przesunięcie</string>
 	<key>Swipe between full-screen apps</key>
@@ -468,6 +492,8 @@
 	<string>Moduł „Gładzik i Magic Mouse” nie działa, więc dotknięcia nie są odczytywane.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Ustawienia → Moduły.</string>
+	<key>The built-in keyboard</key>
+	<string>Wbudowana klawiatura</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>Dotyk był większy niż palec, jak dłoń, więc to nie było przytrzymanie.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -546,6 +572,8 @@
 	<string>Palce obróciły się o %1$.0f°; obracanie wymaga %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Palce były zbyt blisko siebie, by zmierzyć odległość między nimi, więc nie było to rozsuwanie.</string>
+	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
+	<string>Plik ustawień klawiatury zmienił się na dysku, więc nic nie zapisano. Lista pokazuje teraz plik w obecnej postaci. Sprawdź go i spróbuj ponownie.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
 	<string>Klawisze %@ nie były przytrzymane, więc palec tylko przesuwał wskaźnik.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
@@ -632,6 +660,8 @@
 	<string>Przesunięcie dwoma palcami od prawej krawędzi</string>
 	<key>Two-finger swipe in from the top edge</key>
 	<string>Przesunięcie dwoma palcami od górnej krawędzi</string>
+	<key>USB keyboard %@</key>
+	<string>Klawiatura USB %@</string>
 	<key>Untitled</key>
 	<string>Bez nazwy</string>
 	<key>Updates are not set up in this build yet.</key>

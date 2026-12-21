@@ -37,6 +37,8 @@ final class AppModel: ObservableObject {
     private(set) lazy var editor = RuleEditorModel(app: self)
     /// The "Report a Problem" window's state (#10).
     private(set) lazy var problemReport = ProblemReportModel(app: self)
+    /// The Key Remaps sheet's state (#103).
+    private(set) lazy var keyRemaps = KeyRemapModel(app: self)
     /// The Touch Visualizer window's state (#54).
     private(set) lazy var touchVisualizer = TouchVisualizerModel(app: self)
 

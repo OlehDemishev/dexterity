@@ -21,6 +21,7 @@ final class FakeHIDUtil: HIDUtilRunning {
         var usagePage = 1
         var usage = 6
         var transport = "USB"
+        var builtIn = false
         var mapping: [HIDMappingEntry] = []
         var isKeyboard: Bool { usagePage == 1 && usage == 6 }
     }
@@ -41,6 +42,7 @@ final class FakeHIDUtil: HIDUtilRunning {
     private var getMatchingStorage: [String?] = []
     private var _failSet: ((String?) -> Bool)?
     private var _lists = 0
+    private var _listOutput: String?
 
     /// A Mac with one keyboard and two services that are not keyboards.
     static let defaultServices: [Service] = [
@@ -107,6 +109,11 @@ final class FakeHIDUtil: HIDUtilRunning {
     }
     /// The `--matching` of every get, in order.
     var getMatchings: [String?] { locked { getMatchingStorage } }
+    /// What every `list` prints instead of the table, if set (a layout the tests make by hand).
+    var listOutput: String? {
+        get { locked { _listOutput } }
+        set { locked { _listOutput = newValue } }
+    }
     var gets: Int { locked { _gets } }
     var lists: Int { locked { _lists } }
 
@@ -146,18 +153,19 @@ final class FakeHIDUtil: HIDUtilRunning {
         locked {
             _lists += 1
             guard _listSucceeds else { return nil }
+            if let output = _listOutput { return output }
             // Columns at the header's offsets, as the real tool aligns them.
             let header = "VendorID ProductID LocationID         UsagePage Usage RegistryID       Transport            Class                                Product                              UserClass               Built-In "
             func row(_ vendor: String, _ product: String, _ location: String, _ page: Int, _ usage: Int, _ id: String,
-                     _ transport: String) -> String {
+                     _ transport: String, builtIn: Bool = false) -> String {
                 func pad(_ text: String, _ width: Int) -> String { text + String(repeating: " ", count: max(1, width - text.count)) }
                 return pad(vendor, 9) + pad(product, 10) + pad(location, 19) + pad("\(page)", 10) + pad("\(usage)", 6)
-                    + pad("0x" + id, 17) + pad(transport, 21) + pad("SomeClass", 37) + pad("Some Product", 37) + pad("(null)", 24) + "0"
+                    + pad("0x" + id, 17) + pad(transport, 21) + pad("SomeClass", 37) + pad("Some Product", 37) + pad("(null)", 24) + (builtIn ? "1" : "0")
             }
             func hex(_ n: UInt64) -> String { "0x" + String(n, radix: 16) }
             var text = "Services:\n" + header + "\n"
             for s in _services {
-                text += row(hex(s.vendorID), hex(s.productID), hex(s.locationID), s.usagePage, s.usage, s.registryID, s.transport) + "\n"
+                text += row(hex(s.vendorID), hex(s.productID), hex(s.locationID), s.usagePage, s.usage, s.registryID, s.transport, builtIn: s.builtIn) + "\n"
                 // A keyboard also has a device row (another registry id) that no matching ever selects.
                 if s.isKeyboard {
                     text += row(hex(s.vendorID), hex(s.productID), hex(s.locationID & 0xffff_ffff), s.usagePage, s.usage, s.registryID + "0", s.transport) + "\n"

@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ (%2$lld connected)</key>
+	<string>%1$@ (%2$lld angeschlossen)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (Gerät %2$@)</string>
 	<key>%1$@ or %2$@</key>
@@ -82,6 +84,8 @@
 	<string>Ein Finger kam dem Trackpad nur nahe und lag nie darauf auf.</string>
 	<key>A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows.</key>
 	<string>Eine Geste, die den Fingern folgt, braucht genau eine Aktion: „Stufe ändern“ oder „Fenster wechseln“.</string>
+	<key>A key cannot become itself.</key>
+	<string>Eine Taste kann nicht zu sich selbst werden.</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Ein ruhender Finger wurde vor dem tippenden Finger angehoben.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -112,6 +116,8 @@
 	<string>Eine andere App belegt diese Tasten bereits um, deshalb hat Dexterity sie unverändert gelassen: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Ein weiterer Finger hat berührt, während die Form gezeichnet wurde; die Zeichnung wurde abgebrochen.</string>
+	<key>Another remap already changes this key on the same keyboard.</key>
+	<string>Eine andere Neuzuordnung ändert diese Taste auf derselben Tastatur bereits.</string>
 	<key>Any app</key>
 	<string>Jede App</string>
 	<key>Any app except</key>
@@ -130,6 +136,8 @@
 	<string>Apps, mit dem App-Umschalter von macOS</string>
 	<key>Beta</key>
 	<string>Beta</string>
+	<key>Bluetooth keyboard %@</key>
+	<string>Bluetooth-Tastatur %@</string>
 	<key>Bottom half</key>
 	<string>Untere Hälfte</string>
 	<key>Bottom left quarter</key>
@@ -140,6 +148,10 @@
 	<string>Helligkeit</string>
 	<key>Built-in trackpad</key>
 	<string>Integriertes Trackpad</string>
+	<key>Caps Lock becomes Control</key>
+	<string>Feststelltaste wird zu Control</string>
+	<key>Caps Lock becomes Escape</key>
+	<string>Feststelltaste wird zu esc</string>
 	<key>Caret</key>
 	<string>Winkel nach oben (^)</string>
 	<key>Center</key>
@@ -166,6 +178,8 @@
 	<string>„Bei der Anmeldung öffnen“ konnte nicht geändert werden: %@</string>
 	<key>Could not save %1$@: %2$@</key>
 	<string>%1$@ konnte nicht gesichert werden: %2$@</string>
+	<key>Could not save the key remaps.</key>
+	<string>Die Neuzuordnungen konnten nicht gesichert werden.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde nichts gelöscht.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -192,6 +206,8 @@
 	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um Apps zu wechseln.</string>
 	<key>Dexterity needs the Accessibility permission to switch windows.</key>
 	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um Fenster zu wechseln.</string>
+	<key>Dexterity uses at most %lld remaps.</key>
+	<string>Dexterity verwendet höchstens %lld Neuzuordnungen.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
 	<string>Dexterity verwendet höchstens %lld eigene Formen. Zuerst eine löschen.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
@@ -222,6 +238,8 @@
 	<string>AppleScript eingeben</string>
 	<key>Enter the text to show</key>
 	<string>Anzuzeigenden Text eingeben</string>
+	<key>Every keyboard</key>
+	<string>Jede Tastatur</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>„Kräftiger Klick und haptisches Feedback“ ist in den Trackpad-Einstellungen deaktiviert, deshalb kann diese Regel nicht ausgeführt werden.</string>
 	<key>Force quit app</key>
@@ -250,6 +268,8 @@
 	<string>Tastenumbelegungen konnten nicht angewendet werden.</string>
 	<key>Keyboard</key>
 	<string>Tastatur</string>
+	<key>Keyboard %@</key>
+	<string>Tastatur %@</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Setze alle Finger gleichzeitig auf, halte sie etwa eine Sekunde still und hebe sie dann ab.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
@@ -426,6 +446,10 @@
 	<string>Quadrat</string>
 	<key>Stable</key>
 	<string>Stabil</string>
+	<key>Swap Caps Lock and Control</key>
+	<string>Feststelltaste und Control vertauschen</string>
+	<key>Swap Command and Option (for a PC keyboard)</key>
+	<string>Befehlstaste und Wahltaste vertauschen (für eine PC-Tastatur)</string>
 	<key>Swipe</key>
 	<string>Streichen</string>
 	<key>Swipe between full-screen apps</key>
@@ -468,6 +492,8 @@
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ läuft nicht, daher werden keine Berührungen gelesen.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten.</string>
+	<key>The built-in keyboard</key>
+	<string>Die integrierte Tastatur</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>Die Berührung war größer als ein Finger, etwa eine Handfläche, daher war es kein Halten.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -546,6 +572,8 @@
 	<string>Die Finger haben sich um %1$.0f° gedreht; Drehen braucht %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Die Finger waren zu nah beieinander, um ihren Abstand zu messen, daher war es kein Spreizen.</string>
+	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
+	<string>Die Datei mit den Tastatureinstellungen wurde auf dem Datenträger geändert, deshalb wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen Sie sie und versuchen Sie es erneut.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
 	<string>Die Tasten %@ wurden nicht gehalten, der Finger hat also nur den Zeiger bewegt.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
@@ -632,6 +660,8 @@
 	<string>Streichen mit zwei Fingern vom rechten Rand nach innen</string>
 	<key>Two-finger swipe in from the top edge</key>
 	<string>Streichen mit zwei Fingern vom oberen Rand nach innen</string>
+	<key>USB keyboard %@</key>
+	<string>USB-Tastatur %@</string>
 	<key>Untitled</key>
 	<string>Ohne Titel</string>
 	<key>Updates are not set up in this build yet.</key>

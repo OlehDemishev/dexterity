@@ -54,6 +54,18 @@ public enum Command: Codable, Hashable, Sendable {
     /// Deletes the own shape with this id. The rules that name it stay and never run. The app's windows only.
     case deleteShape(id: String)
 
+    // Key remaps (#103, ADR-0008)
+    /// The user's remaps (and the keyboards read last), as `CommandResult.keyRemaps`. The app's windows only: which key
+    /// becomes which is the user's own setup, and a transport that could change it could take a key away.
+    case listKeyRemaps
+    /// Reads the keyboards connected now with `hidutil list` (nothing is set); the answer arrives later: the status's
+    /// `keyRemapsRevision` counts up and `listKeyRemaps` has them. The app's windows only.
+    case refreshKeyboards
+    /// Replaces the user's remaps (the keyboard module's option `keyRemaps`) and applies them. Refused, changing nothing, for
+    /// a list with a problem (`KeyRemapList.firstProblem`). Entries in the file that cannot be read are kept. The app's
+    /// windows only.
+    case saveKeyRemaps(remaps: [KeyRemap])
+
     // Problem reports (#10, ADR-0015)
     /// The report "Report a Problem…" shows: this Mac, the modules that are on and the crash from the
     /// previous run if it was not shown yet. Answered with `CommandResult.problemReport`.
@@ -98,7 +110,7 @@ public enum Command: Codable, Hashable, Sendable {
     public var risk: RiskLevel {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
-             .listWaitingRules, .listSystemLevels, .listShapes:
+             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards:
             return .read
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
@@ -118,7 +130,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings,
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
-             .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape:
+             .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
+             .saveKeyRemaps:
             return .modify
         }
     }
@@ -155,6 +168,9 @@ public enum Command: Codable, Hashable, Sendable {
         case .cancelShapeRecording: return "Stop recording a drawing"
         case .saveShape: return "Save a drawn shape"
         case .deleteShape: return "Delete a drawn shape"
+        case .listKeyRemaps: return "Read your key remaps"
+        case .refreshKeyboards: return "Read which keyboards are connected"
+        case .saveKeyRemaps(let remaps): return "Save \(remaps.count) key remap(s)"
         case .getProblemReport:
             return "Read the problem report: Dexterity and macOS versions, Mac model, modules on, "
                 + "the last crash (time, exception, stack) and the newest touch recording's file name"
@@ -218,9 +234,18 @@ public enum Command: Codable, Hashable, Sendable {
         }
     }
 
+    /// Key remaps are the user's own setup (#103): a key that becomes another is kept off every other transport, which
+    /// could otherwise take a key away.
+    public var isKeyRemapCommand: Bool {
+        switch self {
+        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps: return true
+        default: return false
+        }
+    }
+
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
-    /// gesture check (ADR-0045), and own shapes (ADR-0046).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand }
+    /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand }
 
     /// Problem reports are for the user to read before anything leaves the Mac (ADR-0015).
     public var isProblemReport: Bool {
@@ -364,6 +389,9 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     /// Why Dexterity's key remaps are not all on (#67): another app already maps a key, or the key mapping that is on
     /// could not be read. A translated sentence for the menu; nil when there is nothing to say.
     public var keyRemapProblem: String?
+    /// Counts up whenever the remaps or the keyboards read last change (#103): the Rules window reads them again then.
+    /// Never the remaps themselves. nil while not known (an older engine).
+    public var keyRemapsRevision: Int?
 
     public init(
         paused: Bool = false,
@@ -383,7 +411,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         clicksWithoutTheButton: [ButtonlessClickSetting]? = nil,
         rulesHeldByGestureCheck: Bool? = nil,
         shapesRevision: Int? = nil,
-        keyRemapProblem: String? = nil
+        keyRemapProblem: String? = nil,
+        keyRemapsRevision: Int? = nil
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -403,6 +432,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.rulesHeldByGestureCheck = rulesHeldByGestureCheck
         self.shapesRevision = shapesRevision
         self.keyRemapProblem = keyRemapProblem
+        self.keyRemapsRevision = keyRemapsRevision
     }
 }
 
@@ -456,6 +486,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case waitingRules([WaitingRule])
     /// `listShapes`: the user's own shapes (ADR-0046).
     case shapes(ShapeList)
+    /// `listKeyRemaps`: the user's key remaps (#103).
+    case keyRemaps(KeyRemapState)
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)
     case denied(reason: String)
