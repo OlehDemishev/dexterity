@@ -8,6 +8,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <sparkle:bundleIdentifier>app.dexterity</sparkle:bundleIdentifier>
         <item>
             <title>0.1.0</title>
+            <pubDate>Mon, 21 Dec 2026 15:39:16 +0100</pubDate>
+            <link>https://github.com/OlehDemishev/dexterity</link>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>195</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/OlehDemishev/dexterity/releases/download/v0.1.0-beta.195/Dexterity-v0.1.0-beta.195.zip" length="4631658" type="application/octet-stream" sparkle:edSignature="95aPKnET0stpypwNYcKzdbMJZPoZPIP6jzOon5cp/JnTgjF8koDo2Oq3Qp0Z81+iQBa2mKMN5XDHesQzeVYUDA=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Thu, 17 Dec 2026 12:12:36 +0100</pubDate>
             <link>https://github.com/OlehDemishev/dexterity</link>
             <sparkle:channel>beta</sparkle:channel>
@@ -39,6 +49,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: fpAZniE7aln/Ucn2CEvhnsfo94rZtYzWS7VN6ZQlOXr8/xr3O4TyHjgfkj7n7ieKW6q0BoZCpaDFeEdarheTCw==
-length: 2740
+edSignature: Xzb/gTKX+gvykP+w+Tr0MyH2UsssPW3wXHVhFnazLl7099fxgzztRmmTplpAD4pWoMKplTeN+h4k9W1QE97uCg==
+length: 3487
 -->
