@@ -33906,6 +33906,662 @@
           }
         }
       }
+    },
+    "Double press of the Command key" : {
+      "comment" : "Trigger: the Command key (either one) pressed twice in a row. A noun phrase: it also stands first in the rule sentence. Use the macOS name of the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltes Drücken der Befehlstaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double appui sur la touche Commande"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне натискання клавіші Команда"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podwójne naciśnięcie klawisza Polecenie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble pulsación de la tecla Comando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойное нажатие клавиши Команда"
+          }
+        }
+      }
+    },
+    "Double press of the Shift key" : {
+      "comment" : "Trigger: the Shift key (either one) pressed twice in a row. A noun phrase: it also stands first in the rule sentence. Use the macOS name of the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltes Drücken der Umschalttaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double appui sur la touche Majuscule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне натискання клавіші Shift"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podwójne naciśnięcie klawisza Shift"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble pulsación de la tecla Mayúsculas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойное нажатие клавиши Shift"
+          }
+        }
+      }
+    },
+    "Double press of the Option key" : {
+      "comment" : "Trigger: the Option key (either one) pressed twice in a row. A noun phrase: it also stands first in the rule sentence. Use the macOS name of the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltes Drücken der Wahltaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double appui sur la touche Option"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне натискання клавіші Option"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podwójne naciśnięcie klawisza Option"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble pulsación de la tecla Opción"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойное нажатие клавиши Option"
+          }
+        }
+      }
+    },
+    "Double press of the Control key" : {
+      "comment" : "Trigger: the Control key (either one) pressed twice in a row. A noun phrase: it also stands first in the rule sentence. Use the macOS name of the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltes Drücken der Control-Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double appui sur la touche Contrôle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне натискання клавіші Control"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podwójne naciśnięcie klawisza Control"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble pulsación de la tecla Control"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойное нажатие клавиши Control"
+          }
+        }
+      }
+    },
+    "Double press of %@" : {
+      "comment" : "Trigger: a key pressed twice in a row. %@ is the key as a menu shows it (a letter, ⎋, Space). A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltes Drücken von %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double appui sur %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне натискання %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podwójne naciśnięcie %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble pulsación de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойное нажатие %@"
+          }
+        }
+      }
+    },
+    "Double press of a key" : {
+      "comment" : "Trigger: a key pressed twice in a row, in a way that no rule can use (a hand-edited file). A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltes Drücken einer Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double appui sur une touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне натискання клавіші"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podwójne naciśnięcie klawisza"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble pulsación de una tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойное нажатие клавиши"
+          }
+        }
+      }
+    },
+    "Keys pressed together" : {
+      "comment" : "Trigger: two keys pressed together, in a way that no rule can use (a hand-edited file). A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleichzeitig gedrückte Tasten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touches pressées ensemble"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіші, натиснуті разом"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisze naciśnięte razem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclas pulsadas a la vez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиши, нажатые вместе"
+          }
+        }
+      }
+    },
+    "%1$@ and %2$@ pressed together" : {
+      "comment" : "Trigger: two keys pressed at the same time. %1$@ and %2$@ are the keys as a menu shows them (letters, ⎋, Space). A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ und %2$@ gleichzeitig gedrückt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ et %2$@ pressées ensemble"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ і %2$@, натиснуті разом"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ i %2$@ naciśnięte razem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ y %2$@ pulsadas a la vez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ и %2$@, нажатые вместе"
+          }
+        }
+      }
+    },
+    "key double twice press modifier command shift option control" : {
+      "comment" : "Search words for a key pressed twice in a row (two Commands, two Shifts, any key), separated by spaces. Not shown. Use the macOS names of the modifier keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste doppelt zweimal drücken Umschalt Befehl Wahl Control"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "touche double deux fois appui Majuscule Commande Option Contrôle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "клавіша подвійне двічі натискання модифікатор Command Команда Shift Option Control"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "klawisz podwójne dwa razy naciśnięcie modyfikator Polecenie Shift Option Control"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tecla doble dos veces pulsación modificador Comando Mayúsculas Opción Control"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "клавиша двойное дважды нажатие модификатор Команда Command Shift Option Control"
+          }
+        }
+      }
+    },
+    "keys together chord same time simultaneous" : {
+      "comment" : "Search words for two keys pressed together, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasten zusammen gleichzeitig Akkord"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "touches ensemble en même temps simultané accord"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "клавіші разом одночасно акорд"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "klawisze razem jednocześnie akord"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "teclas juntas a la vez simultáneo acorde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "клавиши вместе одновременно аккорд"
+          }
+        }
+      }
+    },
+    "Tap-hold on “%@” is off: Dexterity does not know this key." : {
+      "comment" : "Tap-hold keys: shown when the key chosen is none Dexterity knows. %@ is the key as it was written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen-und-Halten für „%@“ ist aus: Dexterity kennt diese Taste nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui court/long sur « %@ » est désactivé : Dexterity ne connaît pas cette touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотик/утримання для «%@» вимкнено: Dexterity не знає цієї клавіші."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknięcie/przytrzymanie dla „%@” jest wyłączone: Dexterity nie zna tego klawisza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque/mantener en «%@» está desactivado: Dexterity no conoce esta tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие/удержание для «%@» выключено: Dexterity не знает этой клавиши."
+          }
+        }
+      }
+    },
+    "Tap-hold on “%@” is off: it is a modifier key." : {
+      "comment" : "Tap-hold keys: shown when the key chosen is a modifier key, Caps Lock or Fn, which cannot be tapped and held this way. %@ is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen-und-Halten für „%@“ ist aus: Das ist eine Sondertaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui court/long sur « %@ » est désactivé : c’est une touche de modification."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотик/утримання для «%@» вимкнено: це клавіша-модифікатор."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknięcie/przytrzymanie dla „%@” jest wyłączone: to klawisz modyfikujący."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque/mantener en «%@» está desactivado: es una tecla modificadora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие/удержание для «%@» выключено: это клавиша-модификатор."
+          }
+        }
+      }
+    },
+    "Tap-hold on “%@” is off: choose at least one modifier for it." : {
+      "comment" : "Tap-hold keys: shown when no modifier is chosen for a key. %@ is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen-und-Halten für „%@“ ist aus: Wähle mindestens eine Sondertaste dafür."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui court/long sur « %@ » est désactivé : choisissez au moins une touche de modification."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотик/утримання для «%@» вимкнено: виберіть для неї принаймні один модифікатор."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknięcie/przytrzymanie dla „%@” jest wyłączone: wybierz dla niego co najmniej jeden modyfikator."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque/mantener en «%@» está desactivado: elige al menos un modificador para ella."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие/удержание для «%@» выключено: выберите для неё хотя бы один модификатор."
+          }
+        }
+      }
+    },
+    "Tap-hold on “%@” is off: one of your key remaps already changes this key." : {
+      "comment" : "Tap-hold keys: shown when a key remap of the user's changes the key. %@ is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen-und-Halten für „%@“ ist aus: Eine deiner Tastenumbelegungen ändert diese Taste bereits."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui court/long sur « %@ » est désactivé : une de vos réaffectations de touches modifie déjà cette touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотик/утримання для «%@» вимкнено: одне з ваших переназначень клавіш уже змінює цю клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknięcie/przytrzymanie dla „%@” jest wyłączone: jedno z Twoich przemapowań klawiszy już zmienia ten klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque/mantener en «%@» está desactivado: una de tus reasignaciones de teclas ya cambia esta tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие/удержание для «%@» выключено: одно из ваших переназначений клавиш уже меняет эту клавишу."
+          }
+        }
+      }
+    },
+    "Tap-hold on “%@” is off: Hyper or Super uses this key." : {
+      "comment" : "Tap-hold keys: shown when the Hyper key or the Super key is the same key. %@ is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen-und-Halten für „%@“ ist aus: Hyper oder Super verwendet diese Taste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui court/long sur « %@ » est désactivé : Hyper ou Super utilise cette touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотик/утримання для «%@» вимкнено: цю клавішу використовує Hyper або Super."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknięcie/przytrzymanie dla „%@” jest wyłączone: ten klawisz jest używany przez Hyper lub Super."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque/mantener en «%@» está desactivado: Hyper o Super usa esta tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие/удержание для «%@» выключено: эту клавишу использует Hyper или Super."
+          }
+        }
+      }
+    },
+    "Could not save the tap-hold key settings." : {
+      "comment" : "Error when saving the tap-hold key settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen für Tippen-und-Halten konnten nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages des touches à appui court/long."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти налаштування клавіш із дотиком і утриманням."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać ustawień klawiszy stuknięcia i przytrzymania."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar los ajustes de las teclas de toque y mantener."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки клавиш с нажатием и удержанием."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

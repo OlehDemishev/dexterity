@@ -43,6 +43,13 @@ final class KeyEngine {
         /// A key that stays an ordinary key for this event (Super's key in an app where it is not used, #105): nothing waits for it,
         /// and what waits goes on as typed. Called for key-downs only, on the input thread; snapshots only. The default says no.
         var staysOrdinary: (KeyEvent) -> Bool = { _ in false }
+        /// Whether a rule can run this trigger now (a double press, keys together; #106): not paused, a rule that applies in the
+        /// app in front. A recognizer for a trigger no rule can run takes no part. Snapshots only. The default says no, so a
+        /// test or a probe never takes a key for a rule that is not there.
+        var canFire: (Trigger) -> Bool = { _ in false }
+        /// Runs a trigger a match or a watcher asked for (the rule's actions are queued, never run here). Input thread. The default
+        /// runs nothing.
+        var fire: (Trigger) -> Void = { _ in }
     }
 
     private var arbiter = KeyArbiter()
@@ -58,6 +65,7 @@ final class KeyEngine {
     init(poster: KeyPosting, environment: Environment) {
         self.poster = poster
         self.environment = environment
+        arbiter.canFire = environment.canFire
     }
 
     var isArmed: Bool { arbiter.isArmed }
@@ -70,9 +78,9 @@ final class KeyEngine {
     /// are compared in order, because order is precedence, so a recognizer's id must change when its parameters change. True if
     /// the set changed.
     @discardableResult
-    func configure(_ recognizers: [any KeyRecognizer]) -> Bool {
-        guard recognizers.map(\.id) != arbiter.recognizerIDs else { return false }
-        let posts = arbiter.configure(recognizers, flags: environment.modifierFlags())
+    func configure(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = []) -> Bool {
+        guard recognizers.map(\.id) + watchers.map(\.id) != arbiter.recognizerIDs else { return false }
+        let posts = arbiter.configure(recognizers, watchers: watchers, flags: environment.modifierFlags())
         if !posts.isEmpty { endsWithWork += 1 }
         poster.post(posts)
         reschedule()
@@ -95,6 +103,7 @@ final class KeyEngine {
         // A key that stays ordinary here is not a candidate for the recognizers; what waits before it keeps its own fate.
         let ordinary = mayWait && event.kind == .down && !event.isRepeat && environment.staysOrdinary(event)
         let decision = arbiter.handle(event, canWait: mayWait, ordinaryDown: ordinary)
+        runTriggers()
         reschedule()
         guard !ended.isEmpty else { return decision }
         // The event no longer carries the modifiers the ends just let go.
@@ -130,6 +139,7 @@ final class KeyEngine {
             return
         }
         poster.post(arbiter.timeUp(now: now))
+        runTriggers()
         reschedule()
     }
 
@@ -145,6 +155,11 @@ final class KeyEngine {
     /// Nothing is scheduled any more. The tap has stopped; call `endAll` first.
     func close() {
         cancelTimer()
+    }
+
+    /// The rules the matches and watchers asked to run (#106): once each, in order, on this thread.
+    private func runTriggers() {
+        for trigger in arbiter.takeTriggers() { environment.fire(trigger) }
     }
 
     // MARK: - Timer

@@ -41,6 +41,8 @@ final class AppModel: ObservableObject {
     private(set) lazy var keyRemaps = KeyRemapModel(app: self)
     /// Settings → Keyboard: Hyper and Super (#105).
     private(set) lazy var hyperSuper = HyperSuperModel(app: self)
+    /// Settings → Keyboard: tap-hold keys and the times of double presses and keys together (#106).
+    private(set) lazy var keyPresses = KeyPressModel(app: self)
     /// The Touch Visualizer window's state (#54).
     private(set) lazy var touchVisualizer = TouchVisualizerModel(app: self)
 

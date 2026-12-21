@@ -6,6 +6,8 @@
 	<string>%1$@ (підключено: %2$lld)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (пристрій %2$@)</string>
+	<key>%1$@ and %2$@ pressed together</key>
+	<string>%1$@ і %2$@, натиснуті разом</string>
 	<key>%1$@ or %2$@</key>
 	<string>%1$@ або %2$@</string>
 	<key>%1$@, %2$@</key>
@@ -198,6 +200,8 @@
 	<string>Не вдалося зберегти файл фігур, тож нічого не видалено.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
 	<string>Не вдалося зберегти файл фігур, тож фігуру не збережено.</string>
+	<key>Could not save the tap-hold key settings.</key>
+	<string>Не вдалося зберегти налаштування клавіш із дотиком і утриманням.</string>
 	<key>Deleted shape</key>
 	<string>Видалена фігура</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -220,6 +224,18 @@
 	<string>Dexterity було призупинено або Mac перейшов у режим сну, поки пальці лежали.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
 	<string>Dexterity було призупинено або Mac перейшов у режим сну, поки малювалася фігура.</string>
+	<key>Double press of %@</key>
+	<string>Подвійне натискання %@</string>
+	<key>Double press of a key</key>
+	<string>Подвійне натискання клавіші</string>
+	<key>Double press of the Command key</key>
+	<string>Подвійне натискання клавіші Команда</string>
+	<key>Double press of the Control key</key>
+	<string>Подвійне натискання клавіші Control</string>
+	<key>Double press of the Option key</key>
+	<string>Подвійне натискання клавіші Option</string>
+	<key>Double press of the Shift key</key>
+	<string>Подвійне натискання клавіші Shift</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Малювання: %1$@ (утримуючи %2$@)</string>
 	<key>Drawing: %@</key>
@@ -278,6 +294,8 @@
 	<string>Клавіатура</string>
 	<key>Keyboard %@</key>
 	<string>Клавіатура %@</string>
+	<key>Keys pressed together</key>
+	<string>Клавіші, натиснуті разом</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Поставте всі пальці разом, тримайте їх нерухомо приблизно секунду, потім підніміть.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
@@ -498,6 +516,16 @@
 	<string>Дотик</string>
 	<key>Tap to click</key>
 	<string>Клацання дотиком</string>
+	<key>Tap-hold on “%@” is off: Dexterity does not know this key.</key>
+	<string>Дотик/утримання для «%@» вимкнено: Dexterity не знає цієї клавіші.</string>
+	<key>Tap-hold on “%@” is off: Hyper or Super uses this key.</key>
+	<string>Дотик/утримання для «%@» вимкнено: цю клавішу використовує Hyper або Super.</string>
+	<key>Tap-hold on “%@” is off: choose at least one modifier for it.</key>
+	<string>Дотик/утримання для «%@» вимкнено: виберіть для неї принаймні один модифікатор.</string>
+	<key>Tap-hold on “%@” is off: it is a modifier key.</key>
+	<string>Дотик/утримання для «%@» вимкнено: це клавіша-модифікатор.</string>
+	<key>Tap-hold on “%@” is off: one of your key remaps already changes this key.</key>
+	<string>Дотик/утримання для «%@» вимкнено: одне з ваших переназначень клавіш уже змінює цю клавішу.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Дотики одним і двома пальцями</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
@@ -796,8 +824,12 @@
 	<string>активне dock згорнути мінімізувати</string>
 	<key>hud message notify</key>
 	<string>hud повідомлення сповіщення</string>
+	<key>key double twice press modifier command shift option control</key>
+	<string>клавіша подвійне двічі натискання модифікатор Command Команда Shift Option Control</string>
 	<key>key shortcut combo</key>
 	<string>клавіша скорочення комбінація</string>
+	<key>keys together chord same time simultaneous</key>
+	<string>клавіші разом одночасно акорд</string>
 	<key>kill terminate front</key>
 	<string>вбити примусово завершити активна</string>
 	<key>launch start application</key>

@@ -517,6 +517,12 @@ public final class Engine {
         case .saveHyperSuper(let settings):
             return saveHyperSuper(settings)
 
+        case .getKeyPresses:
+            return .keyPresses(keyPressState())
+
+        case .saveKeyPresses(let settings):
+            return saveKeyPresses(settings)
+
         case .startShapeRecording:
             return startShapeRecording()
 
@@ -861,6 +867,13 @@ public final class Engine {
         return !appKeys.isHolding
     }
 
+    /// Called by the key engine on the input thread (#106): whether a rule would run this trigger right now, so that a key waits
+    /// for a double press or a chord, and is taken for it, only then. Snapshots only.
+    private func canFireKeyTrigger(_ trigger: Trigger) -> Bool {
+        if paused.value || asleep.value { return false }
+        return index.value.match(trigger, frontBundleID: frontApp.bundleID.value) != nil
+    }
+
     /// Called by the trackpad module on the input thread when a tap would wait for a second one (#55,
     /// GestureArbiter rule 9): only while nothing holds Dexterity back and a double-tap rule applies in the app
     /// in front, so a rule limited to one app does not slow single taps in the others. Snapshots only.
@@ -1083,6 +1096,54 @@ public final class Engine {
         requested.write(into: &settings)
         guard HyperSuperSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the Hyper and Super settings.", comment: "Error when saving the Hyper and Super key settings."))
+        }
+        moduleSettings[module.id] = settings
+        store.save(settings, id: module.id)
+        keyRemapsRevision += 1
+        if module.isRunning {
+            stopModule(module)
+            startModule(module)
+            module.rulesDidChange(index.value, settings: self.settings)
+            updateActionHandlers()
+        }
+        refreshStatus()
+        return .ok
+    }
+
+    // MARK: - Tap-hold keys and key timing (#106)
+
+    private func keyPressState() -> KeyPressState {
+        let module = moduleSettings[Self.keyboardModuleID] ?? ModuleSettings()
+        let settings = KeyPressSettings(settings: module)
+        return KeyPressState(settings: settings, problems: settings.problems(remaps: keyRemapList().active, holders: hyperSuperHolders(module)),
+                             moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false)
+    }
+
+    /// The key codes Hyper and Super use now (the ones that are on and work).
+    private func hyperSuperHolders(_ module: ModuleSettings) -> [UInt16] {
+        let effective = HyperSuperSettings(settings: module).effective(remaps: keyRemapList().active)
+        var codes: [UInt16] = []
+        if effective.hyper.enabled { codes.append(effective.hyper.key.eventCode) }
+        if effective.super.enabled { codes.append(effective.super.key.eventCode) }
+        return codes
+    }
+
+    /// Writes the tap-hold keys and times into the keyboard module's settings and applies them by starting the module again:
+    /// stopping it lets go of every key it holds (as for Hyper and Super).
+    private func saveKeyPresses(_ asked: KeyPressSettings) -> CommandResult {
+        let requested = asked.normalized
+        guard let module = modules.first(where: { $0.id == Self.keyboardModuleID }) else {
+            return .failed(message: Loc.format("No module “%@”", Self.keyboardModuleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving key remaps."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings()
+        requested.write(into: &settings)
+        guard KeyPressSettings(settings: settings) == requested else {
+            return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
         }
         moduleSettings[module.id] = settings
         store.save(settings, id: module.id)
@@ -1518,6 +1579,7 @@ public final class Engine {
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
+        context.canFireKeyTrigger = { [weak self] in self?.canFireKeyTrigger($0) ?? false }
         if !module.start(context: context) {
             dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
         }

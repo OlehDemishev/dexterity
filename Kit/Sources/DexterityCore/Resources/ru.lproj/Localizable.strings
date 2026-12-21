@@ -6,6 +6,8 @@
 	<string>%1$@ (подключено: %2$lld)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (устройство %2$@)</string>
+	<key>%1$@ and %2$@ pressed together</key>
+	<string>%1$@ и %2$@, нажатые вместе</string>
 	<key>%1$@ or %2$@</key>
 	<string>%1$@ или %2$@</string>
 	<key>%1$@, %2$@</key>
@@ -198,6 +200,8 @@
 	<string>Не удалось сохранить файл фигур, поэтому ничего не удалено.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
 	<string>Не удалось сохранить файл фигур, поэтому фигура не сохранена.</string>
+	<key>Could not save the tap-hold key settings.</key>
+	<string>Не удалось сохранить настройки клавиш с нажатием и удержанием.</string>
 	<key>Deleted shape</key>
 	<string>Удалённая фигура</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -220,6 +224,18 @@
 	<string>Dexterity был приостановлен или Mac перешёл в режим сна, пока пальцы лежали.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
 	<string>Dexterity был приостановлен или Mac перешёл в режим сна, пока рисовалась фигура.</string>
+	<key>Double press of %@</key>
+	<string>Двойное нажатие %@</string>
+	<key>Double press of a key</key>
+	<string>Двойное нажатие клавиши</string>
+	<key>Double press of the Command key</key>
+	<string>Двойное нажатие клавиши Команда</string>
+	<key>Double press of the Control key</key>
+	<string>Двойное нажатие клавиши Control</string>
+	<key>Double press of the Option key</key>
+	<string>Двойное нажатие клавиши Option</string>
+	<key>Double press of the Shift key</key>
+	<string>Двойное нажатие клавиши Shift</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Рисование: %1$@ (удерживая %2$@)</string>
 	<key>Drawing: %@</key>
@@ -278,6 +294,8 @@
 	<string>Клавиатура</string>
 	<key>Keyboard %@</key>
 	<string>Клавиатура %@</string>
+	<key>Keys pressed together</key>
+	<string>Клавиши, нажатые вместе</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Поставьте все пальцы одновременно, держите их неподвижно около секунды, затем поднимите.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
@@ -498,6 +516,16 @@
 	<string>Касание</string>
 	<key>Tap to click</key>
 	<string>Имитация нажатия касанием</string>
+	<key>Tap-hold on “%@” is off: Dexterity does not know this key.</key>
+	<string>Нажатие/удержание для «%@» выключено: Dexterity не знает этой клавиши.</string>
+	<key>Tap-hold on “%@” is off: Hyper or Super uses this key.</key>
+	<string>Нажатие/удержание для «%@» выключено: эту клавишу использует Hyper или Super.</string>
+	<key>Tap-hold on “%@” is off: choose at least one modifier for it.</key>
+	<string>Нажатие/удержание для «%@» выключено: выберите для неё хотя бы один модификатор.</string>
+	<key>Tap-hold on “%@” is off: it is a modifier key.</key>
+	<string>Нажатие/удержание для «%@» выключено: это клавиша-модификатор.</string>
+	<key>Tap-hold on “%@” is off: one of your key remaps already changes this key.</key>
+	<string>Нажатие/удержание для «%@» выключено: одно из ваших переназначений клавиш уже меняет эту клавишу.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Касания одним и двумя пальцами</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
@@ -796,8 +824,12 @@
 	<string>активное dock свернуть минимизировать</string>
 	<key>hud message notify</key>
 	<string>hud сообщение уведомление</string>
+	<key>key double twice press modifier command shift option control</key>
+	<string>клавиша двойное дважды нажатие модификатор Команда Command Shift Option Control</string>
 	<key>key shortcut combo</key>
 	<string>клавиша сочетание комбинация</string>
+	<key>keys together chord same time simultaneous</key>
+	<string>клавиши вместе одновременно аккорд</string>
 	<key>kill terminate front</key>
 	<string>убить принудительно завершить активное</string>
 	<key>launch start application</key>

@@ -165,6 +165,13 @@ private struct CanonicalWriter {
             atom("trackpadTurn"); number(fingers)
         case .trackpadSpread(let fingers):
             atom("trackpadSpread"); number(fingers)
+        case .keyDoublePress, .keyChord:
+            // The canonical spelling, so the order and case of a file change nothing (#106).
+            switch trigger.canonical {
+            case .keyDoublePress(let key): atom("keyDoublePress"); atom(key)
+            case .keyChord(let keys): atom("keyChord"); number(keys.count); for key in keys { atom(key) }
+            default: break
+            }
         case .trackpadShape(let shape, let fingers, let modifiers):
             // The points of a shape are not in it, as a tap zone's size is not (ADR-0046): what the rule does is what is
             // approved. The keys are a set, written sorted, so the order of a file changes nothing.

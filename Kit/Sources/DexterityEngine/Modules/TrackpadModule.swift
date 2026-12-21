@@ -905,6 +905,8 @@ final class KeyboardModule: KeyTapModule {
     private var keyEngine: KeyEngine?
     /// Hyper and Super as they are used (#105): switched on and without a problem. Read at start (a save restarts the module).
     private var hyperSuper = HyperSuperSettings()
+    /// Tap-hold keys and the times of double presses and chords (#106), as used: keys without a problem. Read at start too.
+    private var keyPresses = KeyPressSettings()
 
     var tapActive: Bool { tap.isRunning }
 
@@ -931,6 +933,10 @@ final class KeyboardModule: KeyTapModule {
         guard permissionsGranted?() ?? missingPermissions.isEmpty else { return false }
         let userRemaps = KeyRemapList(settings: context.settings).active
         hyperSuper = HyperSuperSettings(settings: context.settings).effective(remaps: userRemaps)
+        var holders: [UInt16] = []
+        if hyperSuper.hyper.enabled { holders.append(hyperSuper.hyper.key.eventCode) }
+        if hyperSuper.super.enabled { holders.append(hyperSuper.super.key.eventCode) }
+        keyPresses = KeyPressSettings(settings: context.settings).effective(remaps: userRemaps, holders: holders)
         tap.swallowsKey = { [weak self] in self?.context?.swallowsTypedKey() ?? false }
         tap.onKey = { [weak self] combo in
             // Unmatched keys are never reported or logged: Dexterity is not a key logger (ADR-0015).
@@ -940,6 +946,9 @@ final class KeyboardModule: KeyTapModule {
             mayWait: { [weak context] in context?.keysMayWait() ?? false },
             secureInputIsOn: secureInputIsOn, now: now, watchInterval: watchInterval,
             modifierFlags: modifierFlags)
+        // A double press or keys together take part only while a rule can run them (#106); the rule runs from the input thread.
+        environment.canFire = { [weak context] in context?.canFireKeyTrigger($0) ?? false }
+        environment.fire = { [weak context] trigger in context?.fire(trigger, reportUnmatched: false) }
         // Super stays an ordinary key in the apps the user listed: decided at the key-down, from the front app's snapshot.
         let superSettings = hyperSuper.super
         if superSettings.enabled, !superSettings.ordinaryApps.isEmpty {
@@ -975,10 +984,13 @@ final class KeyboardModule: KeyTapModule {
     /// tap goes back to key-downs only.
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {
         guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
-        let armed = hyperSuper.recognizers() + recognizers(index)
+        // Order is precedence (ADR-0051): Hyper, Super, keys together, double presses, tap-hold keys, then what a caller adds.
+        let triggers = index.activeTriggers
+        let armed = hyperSuper.recognizers() + keyPresses.recognizers(triggers: triggers) + recognizers(index)
+        let watchers = keyPresses.watchers(triggers: triggers)
         let tap = self.tap
         input.performSync {
-            engine.configure(armed)
+            engine.configure(armed, watchers: watchers)
             tap.onKeyEvent = engine.isArmed ? { [weak engine] event in engine?.handle(event) ?? .pass } : nil
         }
         // Changing what the tap listens to installs it again; if that failed, the status shows it.

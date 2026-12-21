@@ -82,6 +82,11 @@ struct TriggerField: View {
                 ShapeOptions(trigger: $trigger, shape: shape, way: way)
             }
 
+            // A key pressed twice, or two keys pressed together (#106, ADR-0051): which keys. Picked from the list, never recorded.
+            if let keys = trigger, keys.isKeyPress {
+                KeyPressOptions(trigger: $trigger, keys: keys)
+            }
+
             if editor.isRecording(target) {
                 RecordingStatus(prompt: String(localized: "Do a gesture on the trackpad or press a key combo.", comment: "While recording a rule's trigger."))
             } else if let notice = editor.notice(for: target) {
@@ -211,6 +216,60 @@ private struct ShapeOptions: View {
         )) { label }
         // The last key stays on: one finger with no keys is only pointing.
         .disabled(way.keys == key)
+    }
+}
+
+/// The keys of a double press, or of two keys pressed together (#106). A key that has such a rule waits a moment before it is
+/// typed, which the note under it says.
+private struct KeyPressOptions: View {
+    @Binding var trigger: Trigger?
+    let keys: Trigger
+
+    private func keyName(_ name: String) -> String {
+        switch PressedKey.modifier(named: name) {
+        case .cmd?: return String(localized: "Command", comment: "The Command modifier key, as macOS names it.")
+        case .shift?: return String(localized: "Shift", comment: "The Shift modifier key, as macOS names it.")
+        case .opt?: return String(localized: "Option", comment: "The Option modifier key, as macOS names it.")
+        case .ctrl?: return String(localized: "Control", comment: "The Control modifier key, as macOS names it.")
+        case nil: return KeyCodes.displayName(for: name)
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            switch keys.canonical {
+            case .keyDoublePress(let key):
+                Picker(selection: Binding(get: { key }, set: { trigger = keys.withDoublePressKey($0) })) {
+                    ForEach(Trigger.doublePressChoices(including: key), id: \.self) { name in
+                        Text(keyName(name)).tag(name)
+                    }
+                } label: {
+                    Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
+                }
+                if PressedKey.modifier(named: key) == nil {
+                    Text("The key waits a moment before it is typed, to see if a second press follows. A modifier key never waits.", comment: "Rule editor: note under a double press of an ordinary key.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            case .keyChord(let chord) where chord.count == 2:
+                HStack(spacing: 12) {
+                    ForEach(0..<2, id: \.self) { index in
+                        Picker(selection: Binding(get: { chord[index] }, set: { trigger = keys.withChordKey(at: index, $0) })) {
+                            ForEach(Trigger.chordChoices(including: chord[index]), id: \.self) { name in
+                                Text(keyName(name)).tag(name)
+                            }
+                        } label: {
+                            index == 0
+                                ? Text("First key", comment: "Rule editor: picker for the first of the two keys that are pressed together.")
+                                : Text("Second key", comment: "Rule editor: picker for the second of the two keys that are pressed together.")
+                        }
+                    }
+                }
+                Text("Both keys go down within a moment of each other. Typed one after the other, they stay letters. Each key waits a moment before it is typed.", comment: "Rule editor: note under a trigger of two keys pressed together.")
+                    .font(.caption).foregroundStyle(.secondary)
+            default:
+                EmptyView()
+            }
+        }
     }
 }
 

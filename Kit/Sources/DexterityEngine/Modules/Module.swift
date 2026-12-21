@@ -69,6 +69,9 @@ public final class ModuleContext {
     var keysMayWait: () -> Bool = { false }
     /// The bundle ID of the app in front, as the engine's snapshot has it (nil: unknown). Input thread; snapshots only.
     var frontBundleID: () -> String? = { nil }
+    /// Whether a rule can run this trigger now: not paused or asleep, and a rule of the index applies in the app in front (#106).
+    /// Input thread; snapshots only. The engine sets it; without one nothing can fire (fail open).
+    var canFireKeyTrigger: (Trigger) -> Bool = { _ in false }
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

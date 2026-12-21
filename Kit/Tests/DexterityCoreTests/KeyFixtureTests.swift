@@ -8,6 +8,10 @@ final class KeyFixtureTests: XCTestCase {
             switch name {
             case "tap-or-hold": return KeyTest.TapOrHold()
             case "double-press": return KeyTest.DoublePress()
+            case "tap-hold": return TapHoldRecognizer(code: 4, modifiers: [.cmd], holdTime: 0.2, decision: .onRelease)
+            case "tap-hold-press": return TapHoldRecognizer(code: 4, modifiers: [.cmd], holdTime: 0.2, decision: .onPress)
+            case "chord": return ChordRecognizer(first: 6, second: 7, window: 0.05, trigger: .chord("j", "k"))
+            case "double-press-key": return DoublePressRecognizer(code: 8, window: 0.3, trigger: .doublePress("escape"))
             case "hyper": return KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: [])))
             case "hyper-nothing": return KeyTest.hyper(tap: .nothing)
             case "hyper-itself": return KeyTest.hyper(tap: .itself)

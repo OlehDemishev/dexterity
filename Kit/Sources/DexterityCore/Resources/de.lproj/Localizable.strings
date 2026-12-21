@@ -6,6 +6,8 @@
 	<string>%1$@ (%2$lld angeschlossen)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (Gerät %2$@)</string>
+	<key>%1$@ and %2$@ pressed together</key>
+	<string>%1$@ und %2$@ gleichzeitig gedrückt</string>
 	<key>%1$@ or %2$@</key>
 	<string>%1$@ oder %2$@</string>
 	<key>%1$@, %2$@</key>
@@ -198,6 +200,8 @@
 	<string>Die Formen-Datei konnte nicht gesichert werden, daher wurde nichts gelöscht.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
 	<string>Die Formen-Datei konnte nicht gesichert werden, daher wurde die Form nicht gesichert.</string>
+	<key>Could not save the tap-hold key settings.</key>
+	<string>Die Einstellungen für Tippen-und-Halten konnten nicht gesichert werden.</string>
 	<key>Deleted shape</key>
 	<string>Gelöschte Form</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -220,6 +224,18 @@
 	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Finger ruhten.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
 	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Form gezeichnet wurde.</string>
+	<key>Double press of %@</key>
+	<string>Doppeltes Drücken von %@</string>
+	<key>Double press of a key</key>
+	<string>Doppeltes Drücken einer Taste</string>
+	<key>Double press of the Command key</key>
+	<string>Doppeltes Drücken der Befehlstaste</string>
+	<key>Double press of the Control key</key>
+	<string>Doppeltes Drücken der Control-Taste</string>
+	<key>Double press of the Option key</key>
+	<string>Doppeltes Drücken der Wahltaste</string>
+	<key>Double press of the Shift key</key>
+	<string>Doppeltes Drücken der Umschalttaste</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Zeichnen: %1$@ (%2$@ gehalten)</string>
 	<key>Drawing: %@</key>
@@ -278,6 +294,8 @@
 	<string>Tastatur</string>
 	<key>Keyboard %@</key>
 	<string>Tastatur %@</string>
+	<key>Keys pressed together</key>
+	<string>Gleichzeitig gedrückte Tasten</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Setze alle Finger gleichzeitig auf, halte sie etwa eine Sekunde still und hebe sie dann ab.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
@@ -498,6 +516,16 @@
 	<string>Tippen</string>
 	<key>Tap to click</key>
 	<string>Klicken durch Tippen</string>
+	<key>Tap-hold on “%@” is off: Dexterity does not know this key.</key>
+	<string>Tippen-und-Halten für „%@“ ist aus: Dexterity kennt diese Taste nicht.</string>
+	<key>Tap-hold on “%@” is off: Hyper or Super uses this key.</key>
+	<string>Tippen-und-Halten für „%@“ ist aus: Hyper oder Super verwendet diese Taste.</string>
+	<key>Tap-hold on “%@” is off: choose at least one modifier for it.</key>
+	<string>Tippen-und-Halten für „%@“ ist aus: Wähle mindestens eine Sondertaste dafür.</string>
+	<key>Tap-hold on “%@” is off: it is a modifier key.</key>
+	<string>Tippen-und-Halten für „%@“ ist aus: Das ist eine Sondertaste.</string>
+	<key>Tap-hold on “%@” is off: one of your key remaps already changes this key.</key>
+	<string>Tippen-und-Halten für „%@“ ist aus: Eine deiner Tastenumbelegungen ändert diese Taste bereits.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Tippen mit einem und zwei Fingern</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
@@ -796,8 +824,12 @@
 	<string>vorne aktiv dock minimieren</string>
 	<key>hud message notify</key>
 	<string>hud nachricht meldung hinweis</string>
+	<key>key double twice press modifier command shift option control</key>
+	<string>Taste doppelt zweimal drücken Umschalt Befehl Wahl Control</string>
 	<key>key shortcut combo</key>
 	<string>taste kurzbefehl tastenkombination</string>
+	<key>keys together chord same time simultaneous</key>
+	<string>Tasten zusammen gleichzeitig Akkord</string>
 	<key>kill terminate front</key>
 	<string>abbrechen erzwingen beenden vorne aktiv</string>
 	<key>launch start application</key>

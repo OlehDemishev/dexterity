@@ -74,6 +74,15 @@ public enum Command: Codable, Hashable, Sendable {
     /// are not refused: they are shown). The app's windows only: a transport that could change it could take a key away.
     case saveHyperSuper(settings: HyperSuperSettings)
 
+    // Tap-hold keys and key timing (#106)
+    /// The tap-hold keys and the times of double presses and keys together, with what is wrong with them, as
+    /// `CommandResult.keyPresses`. The app's windows only.
+    case getKeyPresses
+    /// Replaces them (the keyboard module's option `keyPresses`) and applies them by starting the module again: a key that
+    /// acts as modifiers when held could take a key away, so only the app's windows may send it. A key with a problem is not
+    /// refused: it is shown, and stays off.
+    case saveKeyPresses(settings: KeyPressSettings)
+
     // Problem reports (#10, ADR-0015)
     /// The report "Report a Problem…" shows: this Mac, the modules that are on and the crash from the
     /// previous run if it was not shown yet. Answered with `CommandResult.problemReport`.
@@ -118,7 +127,7 @@ public enum Command: Codable, Hashable, Sendable {
     public var risk: RiskLevel {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
-             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper:
+             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses:
             return .read
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
@@ -139,7 +148,7 @@ public enum Command: Codable, Hashable, Sendable {
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
-             .saveKeyRemaps, .saveHyperSuper:
+             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses:
             return .modify
         }
     }
@@ -181,6 +190,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .saveKeyRemaps(let remaps): return "Save \(remaps.count) key remap(s)"
         case .getHyperSuper: return "Read the Hyper and Super key settings"
         case .saveHyperSuper: return "Save the Hyper and Super key settings"
+        case .getKeyPresses: return "Read the tap-hold key settings"
+        case .saveKeyPresses: return "Save the tap-hold key settings"
         case .getProblemReport:
             return "Read the problem report: Dexterity and macOS versions, Mac model, modules on, "
                 + "the last crash (time, exception, stack) and the newest touch recording's file name"
@@ -248,7 +259,7 @@ public enum Command: Codable, Hashable, Sendable {
     /// could otherwise take a key away.
     public var isKeyRemapCommand: Bool {
         switch self {
-        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper: return true
+        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper, .getKeyPresses, .saveKeyPresses: return true
         default: return false
         }
     }
@@ -500,6 +511,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case keyRemaps(KeyRemapState)
     /// `getHyperSuper`: the settings and why one that is on does not work (#105).
     case hyperSuper(HyperSuperState)
+    /// `getKeyPresses`: the tap-hold keys, the times, and why a key that is on does not work (#106).
+    case keyPresses(KeyPressState)
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)
     case denied(reason: String)

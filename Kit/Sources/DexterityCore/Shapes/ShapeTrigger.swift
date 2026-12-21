@@ -22,12 +22,14 @@ extension Trigger {
     /// The trigger with one spelling: a shape's `modifiers` of none are nil, whichever way the file wrote them. A rule
     /// index and the recognizers compare triggers, so every trigger that comes from a file goes through this.
     public var canonical: Trigger {
+        if let keys = keyPressCanonical { return keys }
         guard case .trackpadShape(let shape, let fingers, let modifiers?) = self, modifiers.isEmpty else { return self }
         return .trackpadShape(shape: shape, fingers: fingers, modifiers: nil)
     }
 
     /// Whether a drawn shape's way can be used (`ShapeWay.isValid`); true for every other trigger.
     public var hasUsableWay: Bool {
+        guard hasUsableKeys else { return false }
         guard let (_, way) = shapeAndWay else { return true }
         return way.isValid
     }

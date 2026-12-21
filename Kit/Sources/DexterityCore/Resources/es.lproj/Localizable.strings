@@ -6,6 +6,8 @@
 	<string>%1$@ (%2$lld conectados)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (dispositivo %2$@)</string>
+	<key>%1$@ and %2$@ pressed together</key>
+	<string>%1$@ y %2$@ pulsadas a la vez</string>
 	<key>%1$@ or %2$@</key>
 	<string>%1$@ o %2$@</string>
 	<key>%1$@, %2$@</key>
@@ -198,6 +200,8 @@
 	<string>No se pudo guardar el archivo de formas, así que no se eliminó nada.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
 	<string>No se pudo guardar el archivo de formas, así que la forma no se guardó.</string>
+	<key>Could not save the tap-hold key settings.</key>
+	<string>No se pudieron guardar los ajustes de las teclas de toque y mantener.</string>
 	<key>Deleted shape</key>
 	<string>Forma eliminada</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -220,6 +224,18 @@
 	<string>Dexterity se puso en pausa, o el Mac entró en reposo, mientras los dedos estaban apoyados.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
 	<string>Dexterity se puso en pausa, o el Mac entró en reposo, mientras se dibujaba la forma.</string>
+	<key>Double press of %@</key>
+	<string>Doble pulsación de %@</string>
+	<key>Double press of a key</key>
+	<string>Doble pulsación de una tecla</string>
+	<key>Double press of the Command key</key>
+	<string>Doble pulsación de la tecla Comando</string>
+	<key>Double press of the Control key</key>
+	<string>Doble pulsación de la tecla Control</string>
+	<key>Double press of the Option key</key>
+	<string>Doble pulsación de la tecla Opción</string>
+	<key>Double press of the Shift key</key>
+	<string>Doble pulsación de la tecla Mayúsculas</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Dibujo: %1$@ (manteniendo %2$@)</string>
 	<key>Drawing: %@</key>
@@ -278,6 +294,8 @@
 	<string>Teclado</string>
 	<key>Keyboard %@</key>
 	<string>Teclado %@</string>
+	<key>Keys pressed together</key>
+	<string>Teclas pulsadas a la vez</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Apoya todos los dedos a la vez, mantenlos quietos más o menos un segundo y luego levántalos.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
@@ -498,6 +516,16 @@
 	<string>Tocar</string>
 	<key>Tap to click</key>
 	<string>Tocar para hacer clic</string>
+	<key>Tap-hold on “%@” is off: Dexterity does not know this key.</key>
+	<string>Toque/mantener en «%@» está desactivado: Dexterity no conoce esta tecla.</string>
+	<key>Tap-hold on “%@” is off: Hyper or Super uses this key.</key>
+	<string>Toque/mantener en «%@» está desactivado: Hyper o Super usa esta tecla.</string>
+	<key>Tap-hold on “%@” is off: choose at least one modifier for it.</key>
+	<string>Toque/mantener en «%@» está desactivado: elige al menos un modificador para ella.</string>
+	<key>Tap-hold on “%@” is off: it is a modifier key.</key>
+	<string>Toque/mantener en «%@» está desactivado: es una tecla modificadora.</string>
+	<key>Tap-hold on “%@” is off: one of your key remaps already changes this key.</key>
+	<string>Toque/mantener en «%@» está desactivado: una de tus reasignaciones de teclas ya cambia esta tecla.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Toques con uno y dos dedos</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
@@ -796,8 +824,12 @@
 	<string>activa dock minimizar</string>
 	<key>hud message notify</key>
 	<string>hud mensaje aviso notificación</string>
+	<key>key double twice press modifier command shift option control</key>
+	<string>tecla doble dos veces pulsación modificador Comando Mayúsculas Opción Control</string>
 	<key>key shortcut combo</key>
 	<string>tecla atajo combinación</string>
+	<key>keys together chord same time simultaneous</key>
+	<string>teclas juntas a la vez simultáneo acorde</string>
 	<key>kill terminate front</key>
 	<string>matar terminar forzar activa</string>
 	<key>launch start application</key>

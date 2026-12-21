@@ -31,7 +31,31 @@ final class KeyModelTests: XCTestCase {
     private static let allFourFlags: [(code: UInt16, flag: KeyFlags)] = [
         (59, .control), (58, .option), (56, .shift), (55, .command)
     ]
-    private static let keys: [UInt16] = [KeyTest.tapKey, KeyTest.doubleKey, 102, 4, 5, 6, 7, 8, KeyTest.hyperKey, KeyTest.superKey]
+    private static let keys: [UInt16] = [KeyTest.tapKey, KeyTest.doubleKey, 102, 4, 5, 6, 7, 8, 9, 10, KeyTest.hyperKey, KeyTest.superKey]
+    /// The keys of the real recognizers of #106 (ADR-0051): tap-hold on 4 and 5, keys together on 6 and 7, a double press on 8.
+    /// 9 and 10 belong to none of them: whatever the armed set, every press of them is typed, once, in order.
+    private static let tapHoldKeys: [UInt16] = [4, 5]
+    private static let plainKeys: Set<UInt16> = [9, 10]
+    nonisolated(unsafe) static var plainTyped = 0
+    nonisolated(unsafe) static var holdsSeen = 0
+
+    /// An armed set: recognizers and watchers (a double press of Shift).
+    private struct ArmedSet {
+        var recognizers: [any KeyRecognizer]
+        var watchers: [ModifierDoublePressWatcher] = []
+        init(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = []) {
+            self.recognizers = recognizers
+            self.watchers = watchers
+        }
+    }
+
+    private static func realKeyPresses(decision: TapHoldDecision = .onRelease) -> [any KeyRecognizer] {
+        [ChordRecognizer(first: 6, second: 7, window: 0.05, trigger: .chord("j", "k")),
+         DoublePressRecognizer(code: 8, window: 0.3, trigger: .doublePress("escape")),
+         TapHoldRecognizer(code: 4, modifiers: [.shift, .opt], holdTime: 0.2, decision: decision),
+         TapHoldRecognizer(code: 5, modifiers: [.ctrl, .cmd], holdTime: 0.15, decision: decision)]
+    }
+    private static let shiftWatcher = ModifierDoublePressWatcher(modifier: .shift, window: 0.3, trigger: .doublePress("shift"))
 
     func testRandomStreamsKeepEveryInvariant() {
         let environment = ProcessInfo.processInfo.environment
@@ -43,16 +67,23 @@ final class KeyModelTests: XCTestCase {
             failures += run(seed: seed &+ UInt64(round)).map { "seed \(seed) round \(round): \($0)" }
             if failures.count >= 5 { break }
         }
+        print("plain keys typed: \(Self.plainTyped), events with a hold on: \(Self.holdsSeen)")
         XCTAssertEqual(failures, [], "re-run with MODEL_SEED=\(seed)")
     }
 
-    private func armedSets() -> [[any KeyRecognizer]] {
-        [[KeyTest.TapOrHold(), KeyTest.DoublePress()], [KeyTest.TapOrHold()], [KeyTest.DoublePress(), KeyTest.Patient()],
+    private func armedSets() -> [ArmedSet] {
+        [ArmedSet([KeyTest.TapOrHold(), KeyTest.DoublePress()]), ArmedSet([KeyTest.TapOrHold()]),
+         ArmedSet([KeyTest.DoublePress(), KeyTest.Patient()]),
          // Two recognizers on one key, with their own times (the short one must not cut the long one short).
-         [KeyTest.ShortChord(), KeyTest.TapOrHold(), KeyTest.DoublePress()], [KeyTest.TapOrHold(), KeyTest.ShortChord()], [],
+         ArmedSet([KeyTest.ShortChord(), KeyTest.TapOrHold(), KeyTest.DoublePress()]), ArmedSet([KeyTest.TapOrHold(), KeyTest.ShortChord()]), ArmedSet([]),
          // Hyper and Super (#105): modifiers held for the user, a wait that ends by itself.
-         [KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: []))), KeyTest.superKey(tap: .nothing)],
-         [KeyTest.hyper(tap: .itself), KeyTest.TapOrHold(), KeyTest.superKey(tap: .key(KeyCombo(key: "space", modifiers: [.opt])), holdTime: 0.1)]]
+         ArmedSet([KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: []))), KeyTest.superKey(tap: .nothing)]),
+         ArmedSet([KeyTest.hyper(tap: .itself), KeyTest.TapOrHold(), KeyTest.superKey(tap: .key(KeyCombo(key: "space", modifiers: [.opt])), holdTime: 0.1)]),
+         // Tap-hold, keys together and a double press (#106), the way the module orders them (ADR-0051), with and without Hyper.
+         ArmedSet(Self.realKeyPresses()), ArmedSet(Self.realKeyPresses(decision: .onPress), watchers: [Self.shiftWatcher]),
+         ArmedSet([], watchers: [Self.shiftWatcher]),
+         ArmedSet([KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: [])))] + Self.realKeyPresses(), watchers: [Self.shiftWatcher]),
+         ArmedSet([KeyTest.superKey(tap: .nothing, holdTime: 0.1)] + Self.realKeyPresses(decision: .onPress))]
     }
 
     private func run(seed: UInt64) -> [String] {
@@ -60,11 +91,11 @@ final class KeyModelTests: XCTestCase {
         var failures: [String] = []
         // The user's own left Command and the test recognizer's Command (a made-up hold) would be one key in the model: a run has one.
         let allowCommand = random.chance(50)
-        let sets = armedSets().filter { !allowCommand || !$0.contains { $0 is KeyTest.TapOrHold } }
+        let sets = armedSets().filter { !allowCommand || !$0.recognizers.contains { $0 is KeyTest.TapOrHold } }
         let userModifiers = Self.userModifiers.filter { allowCommand || $0 != 55 }
         let firstSet = sets[0]
-        let firstSetHasTapOrHold = firstSet.contains { $0 is KeyTest.TapOrHold }
-        var arbiter = KeyArbiter(recognizers: firstSet)
+        let firstSetHasTapOrHold = firstSet.recognizers.contains { $0 is KeyTest.TapOrHold }
+        var arbiter = KeyArbiter(recognizers: firstSet.recognizers, watchers: firstSet.watchers)
         var world = KeyWorld()
         /// Where the generator is; `now` is when the world sees what is decided (the timer at a deadline, or an event).
         var cursor: TimeInterval = 0
@@ -86,7 +117,10 @@ final class KeyModelTests: XCTestCase {
         /// Command is also the test recognizer's, which holds it for nobody: it is not checked once that one has been armed.
         var commandTainted = !allowCommand
         var worstWait: TimeInterval = 0
-        var armedLimit = Self.longestTime(firstSet)
+        var armedLimit = Self.longestTime(firstSet.recognizers)
+        /// Presses of the plain keys (9, 10) that arrived and are not typed yet: all of them must be, unless an end came first.
+        var plainPending: Set<String> = []
+        var plainOrder: [String] = []
         /// How many of the armed recognizers put modifiers down for the user (Hyper, Super).
         var limitOf: [String: TimeInterval] = [:]
         var lastTypedTime: TimeInterval = -1
@@ -95,6 +129,10 @@ final class KeyModelTests: XCTestCase {
         func receive(_ posted: [KeyEvent], isTimer: Bool) {
             trace.append("  post \(posted.map { "\($0.code)\($0.isDown == true ? "d" : "u")@\($0.time)" }) now=\(now)")
             for event in posted where event.isRepeat == false {
+                if event.kind == .down, Self.plainKeys.contains(event.code), arrival.contains(Self.identity(event)) {
+                    // A plain key reaches the world once, after the plain keys typed before it.
+                    if plainPending.remove(Self.identity(event)) != nil { plainOrder.append(Self.identity(event)); Self.plainTyped += 1 }
+                }
                 // A typed event (one that was given to the arbiter) reaches the world once.
                 let id = Self.identity(event)
                 if arrival.contains(id), event.isDown != nil {
@@ -180,7 +218,10 @@ final class KeyModelTests: XCTestCase {
             trace.append("give \(event.code) \(event.kind) \(event.isDown as Any) rep=\(event.isRepeat) t=\(event.time)")
             arrival.insert(Self.identity(event))
             arrivalFlags[Self.identity(event)] = event.flags
-            if physical.contains(KeyTest.hyperKey) || physical.contains(KeyTest.superKey) { holderDownAtArrival.insert(Self.identity(event)) }
+            if physical.contains(KeyTest.hyperKey) || physical.contains(KeyTest.superKey) || Self.tapHoldKeys.contains(where: { physical.contains($0) }) {
+                holderDownAtArrival.insert(Self.identity(event))
+            }
+            if event.kind == .down, !event.isRepeat, Self.plainKeys.contains(event.code) { plainPending.insert(Self.identity(event)) }
             if event.kind == .flagsChanged { modifierWasDown[Self.identity(event)] = event.isDown }
             limitOf[Self.identity(event)] = armedLimit
             fireDueTimers(upTo: event.time)
@@ -188,6 +229,7 @@ final class KeyModelTests: XCTestCase {
             let canWait = !random.chance(5)
             trace.append("  canWait \(canWait) armed \(arbiter.recognizerIDs) waiting \(arbiter.waitingCount) held \(arbiter.heldCodes) wanted \(arbiter.heldModifierFlags.rawValue)")
             let decision = call { arbiter.handle(event, canWait: canWait) }
+            if !arbiter.heldModifierFlags.isEmpty, arbiter.recognizerIDs.contains(where: { $0.hasPrefix("tap-hold") }) { Self.holdsSeen += 1 }
             switch decision {
             case .pass: receive([event], isTimer: false)
             case .swallow: break
@@ -198,12 +240,21 @@ final class KeyModelTests: XCTestCase {
                 carried.flags.formUnion(flags)
                 receive(events + [carried], isTimer: false)
             }
+            // A press of a plain key that is not typed yet is waiting in the arbiter, nowhere else: none is taken for a recognizer.
+            if plainPending.count > arbiter.waitingCount { failures.append("a key of no recognizer disappeared: \(plainPending.count) press(es) pending, \(arbiter.waitingCount) waiting") }
         }
 
         for _ in 0..<(20 + random.int(60)) {
-            cursor += Double(random.int(40)) / 100
+            // Half of the steps are fast, so that presses land inside the windows of chords, double presses and tap-hold (#106).
+            cursor += Double(random.chance(50) ? random.int(5) : random.int(40)) / 100
             fireDueTimers(upTo: cursor)
-            let key = Self.keys[random.int(Self.keys.count)]
+            var key = Self.keys[random.int(Self.keys.count)]
+            // While a tap-hold key is down the next presses are mostly other keys: that is what decides it.
+            if Self.tapHoldKeys.contains(where: { physical.contains($0) }), random.chance(50) {
+                key = [9, 10, 6, 7, 8][random.int(5)]
+                // A plain key that is down is let go soon: a whole press and release inside the hold is the case that decides it.
+                if let down = [UInt16(9), 10].first(where: { physical.contains($0) }), random.chance(60) { key = down }
+            }
             if random.chance(8) {
                 // A blind gap (lock screen, Secure Input, a disabled tap): the user presses and lets go of keys and modifiers that
                 // reach the system and the world but never the arbiter; then events resume, with an end or without one.
@@ -211,6 +262,7 @@ final class KeyModelTests: XCTestCase {
                 // arbiter has nothing to end, and that is where a missed up could be left behind in its records.
                 if !arbiter.isIdle || arbiter.hasPendingUps {
                     trace.append("endAll at the start of the blind gap")
+                    plainPending = []
                     receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                 }
                 trace.append("blind gap")
@@ -231,6 +283,7 @@ final class KeyModelTests: XCTestCase {
                 }
                 if random.chance(50) {
                     trace.append("endAll after the gap")
+                    plainPending = []
                     receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                 }
                 continue
@@ -267,6 +320,7 @@ final class KeyModelTests: XCTestCase {
                 }
             case 88..<93:
                 trace.append("endAll")
+                plainPending = []
                 let before = world.down
                 let waitingBefore = arbiter.waitingCount
                 receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
@@ -275,10 +329,11 @@ final class KeyModelTests: XCTestCase {
                 receive(call { arbiter.timeUp(now: cursor + 10) }, isTimer: true)
             default:
                 let chosen = sets[random.int(sets.count)]
-                armedLimit = Self.longestTime(chosen)
-                trace.append("configure \(chosen.map(\.id))")
-                hasTapOrHold = chosen.contains { $0 is KeyTest.TapOrHold }
-                let posts = call { arbiter.configure(chosen, flags: systemFlags()) }
+                armedLimit = Self.longestTime(chosen.recognizers)
+                trace.append("configure \(chosen.recognizers.map(\.id)) \(chosen.watchers.map(\.id))")
+                hasTapOrHold = chosen.recognizers.contains { $0 is KeyTest.TapOrHold }
+                plainPending = []
+                let posts = call { arbiter.configure(chosen.recognizers, watchers: chosen.watchers, flags: systemFlags()) }
                 receive(posts, isTimer: false)
             }
         }
@@ -296,6 +351,7 @@ final class KeyModelTests: XCTestCase {
             now = max(now, deadline)
             receive(call { arbiter.timeUp(now: now) }, isTimer: true)
         }
+        if !plainPending.isEmpty { failures.append("a key of no recognizer was lost: \(plainPending.count) press(es) never reached the world") }
         if arbiter.waitingCount != 0 { failures.append("a key still waits after everything was let go and time passed") }
         if !arbiter.heldCodes.isEmpty { failures.append("a synthetic key is held at the end: \(arbiter.heldCodes)") }
         if !arbiter.heldModifierFlags.isEmpty { failures.append("modifiers are still added to keys at the end") }

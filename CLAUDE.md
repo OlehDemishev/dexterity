@@ -124,7 +124,12 @@ Kit/                        Swift package
                             HyperSuper (#105, ADR-0050): HyperKeyChoice (Caps Lock → F18, F13/F16/F17/F20),
                             HyperSettings/SuperSettings/HyperSuperSettings (the keyboard module's options `hyper` and
                             `super`, lenient, no schema change), problems (shown, never fixed silently), and
-                            `HeldModifiersRecognizer` (one recognizer for both: waits for the next key or the up)
+                            `HeldModifiersRecognizer` (one recognizer for both: waits for the next key or the up);
+                            #106 (ADR-0051, proposed): KeyPressTriggers (`Trigger.keyDoublePress`/`keyChord`, canonical
+                            keys, `PressedKey`), KeyPresses (`ChordRecognizer`, `DoublePressRecognizer`, and
+                            `ModifierDoublePressWatcher`: an observer, holds nothing back), TapHold (`TapHoldRecognizer` on
+                            `HeldModifiersRecognizer`), KeyPressSettings (option `keyPresses`: tap-hold keys, hold time,
+                            decision, the two windows; problems; `recognizers(triggers:)`, `watchers(triggers:)`)
     Shapes/                 drawn shapes (#61, ADR-0046): ShapeSettings (every number), ShapeGeometry (the path buffer,
                             resample + normalize), ShapeLibrary (eight ready-made shapes as generated polylines, templates
                             with both directions and every start of a closed one), ShapeMatcher (score 0...1, margin to
@@ -195,6 +200,11 @@ mapping is never replaced); the held key waits for the next key (modifiers go do
 every key that goes on while they are down gets their flags (`KeyDecision.passAfter`: the tap posts what goes first, ORs the
 flags into the event and goes on, so shortcut rules see ⌃⌥⇧⌘W); Super's apps are decided at the key-down
 (`KeyEngine.Environment.staysOrdinary`, `ModuleContext.frontBundleID`). Commands `getHyperSuper` / `saveHyperSuper` (app only).
+Tap-hold, double press, keys together (#106, ADR-0051): `KeyboardModule.rulesDidChange` arms Hyper, Super, then
+`keyPresses.recognizers(triggers: index.activeTriggers)` and the watchers; a rule's recognizer works only while
+`Engine.canFireKeyTrigger` says the rule could run now (`KeyArbiter.canFire`); a match's `triggers` are run by
+`KeyEngine.runTriggers` through `Environment.fire` (= `Engine.fire`, so approvals apply). Commands `getKeyPresses` /
+`saveKeyPresses` (app only).
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter → Trigger →
@@ -364,6 +374,15 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   they are then, so a tap or a press goes out with what is really down; a user's modifier that decides a Hyper goes on first. The Hyper recognizer needs no clock of its own:
   it decides on the next key or the key's up, and the arbiter's `timedOut` hook asks it at its `holdTime`. Keep `timedOut`
   returning nil for every recognizer that has no use for it. Model test: `KeyModelTests` arms Hyper and Super (random sets).
+- **Tap-hold, double press, keys together (#106, ADR-0051).** Same rules, plus: a modifier is never held back, so a double press
+  of a modifier is a `ModifierDoublePressWatcher` in the arbiter's `watchers` (sees every real event while keys may wait, returns
+  no decision, is reset by every end and while `canWait` is false); never make it a recognizer that waits. A recognizer whose
+  `trigger` cannot run now (`canFire`) is skipped, so a key never waits for a rule that would not run. Triggers are run by the
+  engine after the decision (`takeTriggers`), never from the arbiter. Tap-hold: a key pressed before the user's modifier is typed
+  first (`testAKeyPressedBeforeTheUsersModifierIsNotLost`); never decide on a rolled key's press alone in the safe mode; one hold per
+  key code, so two tap-hold keys on one code are refused (`problems`). Precedence = armed order (see ADR-0051 point 6); a recognizer's
+  id holds every parameter. Every new way these can end needs a case in `KeyPressEngineTests`; `KeyModelTests` arms them (random).
+  Fixtures: `tap-hold-*`, `chord-*`, `double-press-key*`. The files do not log (`KeyPressEngineTests` scans them).
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
   0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
   A held pointer is the worst bug this app can have: hold and release only through

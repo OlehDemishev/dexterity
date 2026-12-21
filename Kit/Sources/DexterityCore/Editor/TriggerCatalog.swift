@@ -56,6 +56,13 @@ public enum TriggerCatalog {
         .union(turnTriggers)
         .union(spreadTriggers)
         .union(shapeTriggers)
+        .union(keyPressTriggers)
+
+    /// A double press of each modifier key, and one of an ordinary key and one of two keys together to start from (#106, ADR-0051):
+    /// which key is chosen beside the trigger in the editor. Listed but never recorded: a double press is not a key combo, and
+    /// the keys of a recording are the user's own.
+    public static let keyPressTriggers: Set<Trigger> = Set(KeyModifier.allCases.map { Trigger.doublePress(PressedKey.name(of: $0)) })
+        .union([Trigger.doublePress("escape"), Trigger.chord("j", "k")])
 
     /// Slides with 3-5 fingers, both axes (#84, ADR-0044). Listed but never recorded: armed while recording they
     /// would take every swipe of 3-5 fingers (priority 19, before the swipe's 20), so they are picked from the
@@ -148,6 +155,10 @@ public enum TriggerCatalog {
                 : Loc.string("zoom in spread", comment: "Search words for a pinch out, separated by spaces. Not shown."))
         case .keyboardShortcut:
             keywords = [Loc.string("key shortcut combo", comment: "Search words for a key combo trigger, separated by spaces. Not shown.")]
+        case .keyDoublePress:
+            keywords = [Loc.string("key double twice press modifier command shift option control", comment: "Search words for a key pressed twice in a row (two Commands, two Shifts, any key), separated by spaces. Not shown. Use the macOS names of the modifier keys.")]
+        case .keyChord:
+            keywords = [Loc.string("keys together chord same time simultaneous", comment: "Search words for two keys pressed together, separated by spaces. Not shown.")]
         case .trackpadSlide(_, let axis):
             keywords.append(Loc.string("slide slider follow brightness volume sound display", comment: "Search words for slides with 3-5 fingers (the level of the volume or the brightness follows the fingers), separated by spaces. Not shown."))
             keywords += axis.directions.map(directionWord)
@@ -187,7 +198,7 @@ public enum TriggerCatalog {
         case .trackpadHold: return .hold
         case .trackpadEdgeSlide: return .edge
         case .trackpadShape: return .shape
-        case .keyboardShortcut: return .keyboard
+        case .keyboardShortcut, .keyDoublePress, .keyChord: return .keyboard
         }
     }
 
@@ -241,6 +252,8 @@ public enum TriggerCatalog {
             }
         case .trackpadTipTap(_, let side): return side == .left ? "hand.point.left" : "hand.point.right"
         case .keyboardShortcut: return "keyboard"
+        case .keyDoublePress: return "keyboard.badge.ellipsis"
+        case .keyChord: return "keyboard.chevron.compact.down"
         case .trackpadEdgeSlide(let edge):
             return edge == .left ? "rectangle.lefthalf.inset.filled" : "rectangle.righthalf.inset.filled"
         }
