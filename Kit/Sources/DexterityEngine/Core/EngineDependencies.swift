@@ -31,6 +31,9 @@ struct EngineDependencies {
     /// Runs hidutil for key remaps (ADR-0008). The default never runs it and reports failure, so a test
     /// cannot change the Mac's key mapping by accident; `live` runs the real one.
     var hidutil: HIDUtilRunning = NoHIDUtil()
+    /// Reads a listed keyboard's product name for the Key Remaps sheet (ADR-0049). The default reads nothing, so a test never
+    /// reads this Mac's IORegistry; `live` reads the real one.
+    var keyboardProductNames: KeyboardProductReading = NoKeyboardProductNames()
     /// This boot of the Mac, to tell whether a remap marker is from an earlier one (security audit D5).
     var bootSession: () -> String? = BootSession.current
     /// Approved fingerprints of rules that run code or press keys (ADR-0034). The default keeps them in memory,
@@ -81,6 +84,7 @@ struct EngineDependencies {
         crashLogs: DiagnosticReportsReader(),
         systemInfo: { SystemInfo.current() },
         hidutil: SystemHIDUtil(),
+        keyboardProductNames: IORegistryKeyboardProductNames(),
         ruleApprovals: KeychainRuleApprovalStore(),
         levels: LiveSystemLevels(),
         pointer: WarpPointerHold(),

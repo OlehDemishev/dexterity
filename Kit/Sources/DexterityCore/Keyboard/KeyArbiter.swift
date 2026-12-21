@@ -245,7 +245,7 @@ public struct KeyArbiter {
             case true?: fates[event.code] = .swallowed
             case false?:
                 // Each release keeps the modifiers still down and drops the ones let go just before it in this end.
-                let posts = decideUp(event, flags: real)
+                let posts = decideUp(event, flags: flags)
                 for post in posts where post.kind == .flagsChanged && post.isDown == false {
                     flags = flags.releasing(modifierCode: post.code)
                 }
@@ -256,7 +256,7 @@ public struct KeyArbiter {
         // The last one put down is the first let go, as a keyboard's modifiers are.
         for key in held.reversed() {
             if key.kind == .flagsChanged {
-                // A modifier the user holds himself is his: it is not let go here.
+                // Every end lets go of all Dexterity put down, even a modifier the user seemed to hold (the tap may have been blind).
                 flags = flags.releasing(modifierCode: key.code)
                 out.append(KeyEvent(code: key.code, kind: .flagsChanged, flags: flags, time: lastTime))
             } else {

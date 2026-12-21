@@ -33865,6 +33865,47 @@
           }
         }
       }
+    },
+    "%@ (USB)" : {
+      "comment" : "Key remaps: a USB keyboard in the list of keyboards. %@ is the product name the keyboard gives itself, such as “MX Keys”. Keep “USB” as it is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (USB)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (USB)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (USB)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (USB)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (USB)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (USB)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

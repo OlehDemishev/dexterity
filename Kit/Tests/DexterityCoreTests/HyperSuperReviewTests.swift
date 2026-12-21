@@ -237,6 +237,24 @@ final class HyperSuperReviewTests: XCTestCase {
         XCTAssertEqual(tokens(posts), ["55u", "56u", "58u", "59u"], "an end may follow a blind interval: nothing is kept down")
     }
 
+    func testAnEndLetsGoOfTwoHoldersWithoutTheModifiersTheFirstOneLetGo() {
+        // Hyper and Super both hold, another recognizer's key waits, both are let go behind it, then an end with the live flags.
+        var rig = Rig([K.hyper(tap: .nothing), K.superKey(tap: .nothing), K.TapOrHold()])
+        rig.give(.down(hyper, at: 1.0))
+        rig.give(.down(4, at: 1.02))
+        rig.give(.up(4, at: 1.03))
+        rig.give(.down(superKey, at: 1.05))
+        rig.give(.down(5, at: 1.07))
+        rig.give(.up(5, at: 1.08))
+        rig.give(.down(K.tapKey, at: 1.1))           // waits
+        rig.give(.up(hyper, at: 1.12))               // queued behind it
+        rig.give(.up(superKey, at: 1.14))            // queued behind it
+        let posts = rig.arbiter.endAll(flags: allFour)
+        rig.receive(posts)
+        XCTAssertEqual(rig.world.down, [], "nothing is left down")
+        XCTAssertEqual(posts.last.map { $0.flags.intersection(allFour) }, [], "the last up shows none of the modifiers let go before it")
+    }
+
     // MARK: - Round 3
 
     func testEveryEndLetsGoWhenTheSystemShowsWhatDexterityPostedToo() {
