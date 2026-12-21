@@ -156,14 +156,20 @@ public struct KeyArbiter {
         let waiting = queue
         queue = []
         remembered = [:]
+        var flags = current ?? lastFlags
         for event in waiting {
             switch event.isDown {
             case true?: fates[event.code] = .swallowed
-            case false?: out += decideUp(event, flags: current)
+            case false?:
+                // Each release keeps the modifiers still down and drops the ones let go just before it in this end.
+                let posts = decideUp(event, flags: flags)
+                for post in posts where post.kind == .flagsChanged && post.isDown == false {
+                    flags = flags.releasing(modifierCode: post.code)
+                }
+                out += posts
             case nil: out.append(event)
             }
         }
-        var flags = current ?? lastFlags
         for key in held {
             if key.kind == .flagsChanged {
                 flags = flags.releasing(modifierCode: key.code)
@@ -206,7 +212,10 @@ public struct KeyArbiter {
             case .maybe: if alive { maybes.append((index, expiry)) }
             case .matched(let match):
                 // A recognizer that never waits (time 0) may match on the down itself.
-                if alive || (recognizer.maxWait <= 0 && now <= head.time + Self.slack) { remembered[index] = match }
+                // A recognizer that never waits matches on the down itself, also when that down waited behind another key, but
+                // only for that one key (`consumed == 1`): it never takes keys that came later.
+                let instant = recognizer.maxWait <= 0 && (now <= head.time + Self.slack || match.consumed == 1)
+                if alive || instant { remembered[index] = match }
             }
         }
         if let winner = remembered.keys.min(), let match = remembered[winner] {

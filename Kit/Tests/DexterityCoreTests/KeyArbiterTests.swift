@@ -290,6 +290,49 @@ final class KeyArbiterTests: XCTestCase {
         XCTAssertFalse(ends[0].flags.contains(.command))
     }
 
+    func testAnEndLetsGoOfEachModifierWithTheOnesItLetGoBeforeAlreadyUp() {
+        let command: KeyFlags = K.commandDown
+        let option: KeyFlags = [.option, KeyFlags(rawValue: 0x20)]
+        let holdCommand = K.Scripted(id: "hold-command", maxWait: 1) { window in
+            guard let first = window.first, first.code == 7, first.isDown == true else { return .no }
+            return .matched(KeyMatch(consumed: 1,
+                                     output: [KeyEvent(code: 55, kind: .flagsChanged, flags: command, time: first.time)],
+                                     release: [KeyEvent(code: 55, kind: .flagsChanged, flags: [], time: first.time)]))
+        }
+        let holdOption = K.Scripted(id: "hold-option", maxWait: 1) { window in
+            guard let first = window.first, first.code == 8, first.isDown == true else { return .no }
+            return .matched(KeyMatch(consumed: 1,
+                                     output: [KeyEvent(code: 58, kind: .flagsChanged, flags: option, time: first.time)],
+                                     release: [KeyEvent(code: 58, kind: .flagsChanged, flags: [], time: first.time)]))
+        }
+        let waits = K.Scripted(id: "waits", maxWait: 1) { $0.first?.code == 9 ? .maybe : .no }
+        var arbiter = KeyArbiter(recognizers: [holdCommand, holdOption, waits])
+        _ = arbiter.handle(.down(7, at: 1.0))                                      // Command held
+        _ = arbiter.handle(KeyEvent(code: 8, kind: .down, flags: command, time: 1.01))  // Option held
+        XCTAssertEqual(arbiter.handle(KeyEvent(code: 9, kind: .down, flags: command.union(option), time: 1.02)), .swallow)
+        XCTAssertEqual(arbiter.handle(KeyEvent(code: 7, kind: .up, flags: command.union(option), time: 1.03)), .swallow,
+                       "queued behind the waiting key")
+        let ends = arbiter.endAll(flags: command.union(option))
+        XCTAssertEqual(ends.map(\.code), [55, 58])
+        XCTAssertFalse(ends[0].flags.contains(.command))
+        XCTAssertTrue(ends[0].flags.contains(.option), "Option is still held when Command goes")
+        XCTAssertFalse(ends[1].flags.contains(.command), "Command was let go just before: never set again")
+        XCTAssertFalse(ends[1].flags.contains(.option))
+    }
+
+    func testARecognizerThatNeverWaitsMatchesItsKeyAfterItWaitedBehindAnother() {
+        let instant = K.Scripted(id: "instant", maxWait: 0) { window in
+            guard let first = window.first, first.code == 104, first.isDown == true else { return .no }
+            return .matched(KeyMatch(consumed: 1, output: [.down(K.zed, at: first.time), .up(K.zed, at: first.time)]))
+        }
+        var arbiter = KeyArbiter(recognizers: [K.Patient(maxWait: 0.2), instant])
+        XCTAssertEqual(arbiter.handle(.down(102, at: 1.0)), .swallow)
+        XCTAssertEqual(arbiter.handle(.down(104, at: 1.05)), .swallow, "behind the waiting key")
+        let posts = arbiter.timeUp(now: 1.2)
+        XCTAssertEqual(posts.map(\.code), [102, K.zed, K.zed], "102 typed, then 104 is still the instant match")
+        XCTAssertTrue(arbiter.isIdle || arbiter.waitingCount == 0)
+    }
+
     func testReleasingAModifierKeepsItsTwinAndTheGeneralBit() {
         let both: KeyFlags = [.shift, KeyFlags(rawValue: 0x2 | 0x4)]
         XCTAssertTrue(both.releasing(modifierCode: 56).contains(.shift), "right Shift is still down")

@@ -289,6 +289,25 @@ final class KeyEngineEngineTests: XCTestCase {
         }
     }
 
+    func testPressingTheModifierTheEndLetsGoKeepsThatPress() {
+        let mayWait = Atomic(true)
+        runningEngine(mayWait: mayWait, watch: 5) { engine, input in
+            input.performSync {
+                engine.configure([K.TapOrHold(maxWait: 1)])
+                _ = engine.handle(.down(K.tapKey, at: K.now()))
+                _ = engine.handle(.down(4, at: K.now()))   // Command is held by the engine
+            }
+            mayWait.set(false)
+            let press = KeyEvent(code: K.command, kind: .flagsChanged, flags: K.commandDown, time: K.now())
+            let decision = input.performSync { engine.handle(press) }
+            guard case .replace(let events) = decision else { return XCTFail("one replacement: \(decision)") }
+            XCTAssertEqual(events.map(\.code), [55, 55])
+            XCTAssertEqual(events[0].isDown, false, "the engine's Command goes first")
+            XCTAssertEqual(events[1].isDown, true, "the user's own Command press stays a press")
+            XCTAssertTrue(events[1].flags.contains(.command))
+        }
+    }
+
     func testAQueuedUpIsPostedBeforeTheKeyThatEndedTheWait() {
         let mayWait = Atomic(true)
         runningEngine(mayWait: mayWait, watch: 5) { engine, input in

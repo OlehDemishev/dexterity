@@ -96,7 +96,11 @@ final class KeyEngine {
         let released = ended.filter { $0.kind == .flagsChanged && $0.isDown == false }.map(\.code)
         func stripped(_ event: KeyEvent) -> KeyEvent {
             var event = event
-            for code in released { event.flags = event.flags.releasing(modifierCode: code) }
+            for code in released {
+                // The user pressing that very modifier again: it goes down with its own bits.
+                if event.kind == .flagsChanged, event.code == code, event.isDown == true { continue }
+                event.flags = event.flags.releasing(modifierCode: code)
+            }
             return event
         }
         switch decision {
