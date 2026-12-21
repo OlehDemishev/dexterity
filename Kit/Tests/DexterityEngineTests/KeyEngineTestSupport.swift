@@ -54,6 +54,16 @@ enum KeyTest {
     static func now() -> TimeInterval { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
 }
 
+extension KeyTest {
+    /// Says whatever the closure says, with its own time.
+    struct Scripted: KeyRecognizer {
+        var id: String
+        var maxWait: TimeInterval
+        var verdict: @Sendable ([KeyEvent]) -> KeyVerdict
+        func evaluate(_ window: [KeyEvent]) -> KeyVerdict { verdict(window) }
+    }
+}
+
 /// Collects what the key engine posts, and on which thread.
 final class FakeKeyPoster: KeyPosting {
     private let lock = NSLock()

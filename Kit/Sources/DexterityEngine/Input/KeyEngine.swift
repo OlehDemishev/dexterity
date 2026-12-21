@@ -80,11 +80,30 @@ final class KeyEngine {
     func handle(_ event: KeyEvent) -> KeyDecision {
         let mayWait = environment.mayWait()
         // Keys may not wait any more: what waits is forgotten, never typed (it could be a Command-Q into the app switcher), and
-        // what is held is let go, as the timer does.
-        if !mayWait, !arbiter.isIdle { endAll() }
+        // what is held is let go, as the timer does. The ups are NOT posted here: they would go out at the HID tap, ahead of
+        // this event's own way through the session tap. They are returned with the decision, so the tap proxy posts them and
+        // the event in strict order. (A key-down re-posted this way no longer reaches the shortcut rules; acceptable, as keys
+        // may not wait only while paused, asleep, recording a trigger, Dexterity in front or the app switcher holds Command.)
+        var ended: [KeyEvent] = []
+        if !mayWait, !arbiter.isIdle {
+            ended = arbiter.endAll(flags: environment.modifierFlags())
+            if !ended.isEmpty { endsWithWork += 1 }
+        }
         let decision = arbiter.handle(event, canWait: mayWait)
         reschedule()
-        return decision
+        guard !ended.isEmpty else { return decision }
+        // The event no longer carries the modifiers the ends just let go.
+        let released = ended.filter { $0.kind == .flagsChanged && $0.isDown == false }.map(\.code)
+        func stripped(_ event: KeyEvent) -> KeyEvent {
+            var event = event
+            for code in released { event.flags = event.flags.releasing(modifierCode: code) }
+            return event
+        }
+        switch decision {
+        case .pass: return .replace(ended + [stripped(event)])
+        case .swallow: return .replace(ended)
+        case .replace(let events): return .replace(ended + events.map(stripped))
+        }
     }
 
     /// The timer. Secure Input on, or nothing may wait any more: an end. Otherwise what is due goes on as typed.

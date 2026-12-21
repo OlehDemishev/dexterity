@@ -159,7 +159,7 @@ public struct KeyArbiter {
         for event in waiting {
             switch event.isDown {
             case true?: fates[event.code] = .swallowed
-            case false?: out += decideUp(event)
+            case false?: out += decideUp(event, flags: current)
             case nil: out.append(event)
             }
         }
@@ -204,7 +204,9 @@ public struct KeyArbiter {
             switch recognizer.evaluate(queue) {
             case .no: break
             case .maybe: if alive { maybes.append((index, expiry)) }
-            case .matched(let match): if alive { remembered[index] = match }
+            case .matched(let match):
+                // A recognizer that never waits (time 0) may match on the down itself.
+                if alive || (recognizer.maxWait <= 0 && now <= head.time + Self.slack) { remembered[index] = match }
             }
         }
         if let winner = remembered.keys.min(), let match = remembered[winner] {
@@ -254,7 +256,7 @@ public struct KeyArbiter {
     }
 
     /// An up goes the way its down went; an up with no known down (the key was down before the engine looked) goes on.
-    private mutating func decideUp(_ event: KeyEvent) -> [KeyEvent] {
+    private mutating func decideUp(_ event: KeyEvent, flags current: KeyFlags? = nil) -> [KeyEvent] {
         let fate = fates.removeValue(forKey: event.code)
         switch fate {
         case nil, .passed?:
@@ -263,7 +265,7 @@ public struct KeyArbiter {
             return []
         case .replaced(let release)?:
             // The release as it is now: this up's time, and its modifiers minus the one let go (a Shift pressed meanwhile stays).
-            var flags = event.flags
+            var flags = current ?? event.flags
             let posts: [KeyEvent] = release.map { planned in
                 guard planned.isDown == false else { return planned }
                 var post = planned

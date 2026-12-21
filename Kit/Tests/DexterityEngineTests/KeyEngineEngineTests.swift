@@ -186,19 +186,20 @@ final class KeyEngineEngineTests: XCTestCase {
     }
 
     func testTypingCannotPushTheWatchOutWhileAKeyIsHeld() {
-        let mayWait = Atomic(true)
+        let secure = Atomic(false)
         let input = InputThread()
         input.startAndWait()
         defer { input.cancel() }
         let engine = KeyEngine(poster: poster, environment: KeyEngine.Environment(
-            mayWait: { mayWait.value }, secureInputIsOn: { false }, now: K.now))
+            mayWait: { true }, secureInputIsOn: { secure.value }, now: K.now))
         input.performSync {
             engine.configure([K.TapOrHold(maxWait: 1)])
             _ = engine.handle(.down(K.tapKey, at: K.now()))
             _ = engine.handle(.down(4, at: K.now()))   // Command is held now
         }
         XCTAssertEqual(input.performSync { engine.heldCount }, 1)
-        mayWait.set(false)                              // Dexterity came to front, say
+        // Secure Input comes on: `handle` never looks at it, only the watch does, 0.25 s after the key became held.
+        secure.set(true)
         let start = K.now()
         var released: TimeInterval?
         while K.now() - start < 1.0 {
@@ -206,8 +207,8 @@ final class KeyEngineEngineTests: XCTestCase {
             if released == nil, poster.codes.contains("55u") { released = K.now() - start }
             Thread.sleep(forTimeInterval: 0.05)
         }
-        let at = try? XCTUnwrap(released, "Command was never let go while typing went on")
-        XCTAssertLessThanOrEqual(at ?? 9, KeyEngine.defaultWatchInterval + 0.1)
+        let at = released ?? 9
+        XCTAssertLessThanOrEqual(at, KeyEngine.defaultWatchInterval + 0.1, "near the original deadline, not 0.25 s after the last key")
         XCTAssertEqual(poster.codes.filter { $0 == "55u" }.count, 1)
     }
 
@@ -266,6 +267,70 @@ final class KeyEngineEngineTests: XCTestCase {
         }
         XCTAssertEqual(poster.codes, ["55u"])
         XCTAssertFalse(poster.events[0].flags.contains(.shift), "Shift went up unseen: the release must not put it back")
+    }
+
+    func testKeysThatMayNotWaitEndTheEngineInOrderWithTheEvent() {
+        let mayWait = Atomic(true)
+        let command = KeyFlags.command.union(KeyFlags(rawValue: 0x8))
+        runningEngine(mayWait: mayWait, watch: 5) { engine, input in
+            input.performSync {
+                engine.configure([K.TapOrHold(maxWait: 1)])
+                _ = engine.handle(.down(K.tapKey, at: K.now()))
+                _ = engine.handle(.down(4, at: K.now()))   // Command is held
+            }
+            mayWait.set(false)
+            let q = KeyEvent(code: 12, kind: .down, flags: command, time: K.now())
+            let decision = input.performSync { engine.handle(q) }
+            guard case .replace(let events) = decision else { return XCTFail("one replacement: \(decision)") }
+            XCTAssertEqual(events.map(\.code), [55, 12], "Command is let go BEFORE Q, in one list")
+            XCTAssertEqual(events[0].isDown, false)
+            XCTAssertFalse(events[1].flags.contains(.command), "Q no longer carries Command")
+            XCTAssertEqual(poster.codes, [], "nothing goes out at the HID tap: it would pass the event")
+        }
+    }
+
+    func testAQueuedUpIsPostedBeforeTheKeyThatEndedTheWait() {
+        let mayWait = Atomic(true)
+        runningEngine(mayWait: mayWait, watch: 5) { engine, input in
+            input.performSync {
+                engine.configure([K.TapOrHold(maxWait: 1)])
+                XCTAssertEqual(engine.handle(.down(4, at: K.now())), .pass)
+                XCTAssertEqual(engine.handle(.down(K.tapKey, at: K.now())), .swallow)
+                XCTAssertEqual(engine.handle(.up(4, at: K.now())), .swallow, "behind the waiting key")
+            }
+            mayWait.set(false)
+            let decision = input.performSync { engine.handle(.down(4, at: K.now())) }
+            guard case .replace(let events) = decision else { return XCTFail("\(decision)") }
+            XCTAssertEqual(events.map { "\($0.code)\($0.isDown == true ? "d" : "u")" }, ["4u", "4d"], "the old up before the new down")
+            XCTAssertEqual(poster.codes, [])
+        }
+    }
+
+    func testARecognizerThatNeverWaitsMatchesOnTheDownItself() {
+        runningEngine { engine, input in
+            input.performSync { engine.configure([K.Instant(maxWait: 0)]) }
+            guard case .replace(let events) = input.performSync({ engine.handle(.down(104, at: K.now())) }) else {
+                return XCTFail("matched on the down")
+            }
+            XCTAssertEqual(events.map(\.code), [6, 6])
+        }
+    }
+
+    func testAQueuedReleaseAtAnEndUsesTheModifiersReallyDown() {
+        let shift: KeyFlags = [.shift, KeyFlags(rawValue: 0x2)]
+        runningEngine(flags: { [] }) { engine, input in
+            let waits = K.Scripted(id: "waits", maxWait: 1) { $0.first?.code == 7 ? .maybe : .no }
+            input.performSync {
+                engine.configure([waits, K.TapOrHold(maxWait: 1)])
+                _ = engine.handle(KeyEvent(code: K.tapKey, kind: .down, flags: shift, time: K.now()))
+                _ = engine.handle(KeyEvent(code: 4, kind: .down, flags: shift, time: K.now()))   // Command held
+                _ = engine.handle(KeyEvent(code: 7, kind: .down, flags: shift.union(K.commandDown), time: K.now()))   // waits
+                _ = engine.handle(KeyEvent(code: K.tapKey, kind: .up, flags: shift.union(K.commandDown), time: K.now()))  // queued
+                engine.endAll()
+            }
+        }
+        XCTAssertEqual(poster.codes, ["55u"])
+        XCTAssertFalse(poster.events[0].flags.contains(.shift), "Shift went up unseen")
     }
 
     // MARK: - Fail open
@@ -421,10 +486,19 @@ final class KeyEngineEngineTests: XCTestCase {
                 XCTAssertNil(source.range(of: word), "\(file) must not use \(word): keys are never logged")
             }
         }
-        // The tap logs one thing: that it could not be created. No key.
+        // The tap logs only that it could not be (re)created: no key, no interpolation, no other sink.
         let tapSource = try String(contentsOf: kit.appendingPathComponent("Sources/DexterityEngine/Input/KeyEventTap.swift"), encoding: .utf8)
+        for word in ["print(", "NSLog", "os_log", "Logger(", "debugPrint", "dump("] {
+            XCTAssertNil(tapSource.range(of: word), "KeyEventTap.swift must not use \(word)")
+        }
+        for file in files + ["Sources/DexterityEngine/Input/KeyEventTap.swift"] {
+            let source = try String(contentsOf: kit.appendingPathComponent(file), encoding: .utf8)
+            for line in source.components(separatedBy: "\n") {
+                guard let range = line.range(of: "dexLog(") else { continue }
+                XCTAssertFalse(line[range.upperBound...].contains("\\("), "no interpolation in a log line: \(line)")
+            }
+        }
         XCTAssertEqual(tapSource.components(separatedBy: "dexLog(").count - 1, 2, "could not create the tap; could not install it again")
-        XCTAssertFalse(tapSource.contains("dexLog(\"\\("), "no interpolation: nothing typed can get into a log line")
     }
 }
 
