@@ -1,7 +1,7 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: started; v0.1.0-beta.195 is out (the whole trackpad section)
+**Stage:** Step 3 — Keyboard: A-D done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
 **Updated:** 2026-12-21
 
 **Now:**
@@ -16,8 +16,16 @@
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
-- a hand check of Hyper/Super on a real keyboard (PR #123 list); a beta with remaps, names and Hyper/Super (needs a yes)
+- v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-21 — v0.1.0-beta.237 (branch `chore/status-beta-237`)
+
+Done: `./scripts/release.sh beta` from main at b855fa1 (Oleh said yes): signed, notarized (Accepted, stapled), Sparkle-signed,
+GitHub release https://github.com/OlehDemishev/dexterity/releases/tag/v0.1.0-beta.237 (pre-release), appcast updated. In it:
+#67 remaps beside other apps', #103 Key Remaps sheet, #104 key engine, USB keyboard names (ADR-0049), #105 Hyper and Super.
+Checked: the release and its zip on GitHub; the served appcast lists beta.237.
+Left: hand checks on a real keyboard (Needs Oleh).
 
 ## 2026-12-21 — Hyper key and Super key (branch `feat/hyper-super`)
 
