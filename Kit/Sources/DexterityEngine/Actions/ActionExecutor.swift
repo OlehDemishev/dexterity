@@ -199,6 +199,15 @@ enum KeySender {
         return true
     }
 
+    /// One event of the key engine (ADR-0048), marked as Dexterity's own. Only `SystemKeyPosting` calls this, on the input
+    /// thread (inside the tap's callback the tap's own proxy posts instead). False if the event could not be made.
+    @discardableResult
+    static func post(_ event: KeyEvent) -> Bool {
+        guard let cg = event.makeCGEvent() else { return false }
+        cg.post(tap: .cghidEventTap)
+        return true
+    }
+
     /// One key down and up, marked as Dexterity's own so the key tap lets it through. False if an event
     /// could not be made.
     @discardableResult

@@ -1,0 +1,80 @@
+import XCTest
+@testable import DexterityCore
+
+/// Hand-written key timelines (Fixtures/keys, ADR-0048): every one replays against the arbiter with the answer it says.
+final class KeyFixtureTests: XCTestCase {
+    private func recognizers(_ names: [String]) throws -> [any KeyRecognizer] {
+        try names.map { name in
+            switch name {
+            case "tap-or-hold": return KeyTest.TapOrHold()
+            case "double-press": return KeyTest.DoublePress()
+            default: throw NSError(domain: "KeyFixtureTests", code: 1, userInfo: [NSLocalizedDescriptionKey: "unknown recognizer \(name)"])
+            }
+        }
+    }
+
+    private func tokens(_ events: [KeyEvent]) -> String {
+        events.map { "\($0.code)\($0.isDown == true ? "d" : "u")" }.joined(separator: " ")
+    }
+
+    private func fixtureFiles() throws -> [URL] {
+        let root = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures", withExtension: nil), "no Fixtures folder")
+        let folder = root.appendingPathComponent("keys")
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasSuffix(".keys.jsonl") }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        XCTAssertFalse(files.isEmpty, "no key timelines: the test would pass without checking anything")
+        return files
+    }
+
+    func testEveryTimelineIsAnsweredAsItSays() throws {
+        for file in try fixtureFiles() {
+            let name = file.lastPathComponent
+            let lines = try String(contentsOf: file, encoding: .utf8).split(separator: "\n").map(String.init)
+            let header = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(try XCTUnwrap(lines.first).utf8)) as? [String: Any])
+            var arbiter = KeyArbiter(recognizers: try recognizers(try XCTUnwrap(header["recognizers"] as? [String])))
+            var world = KeyWorld()
+            for (index, line) in lines.dropFirst().enumerated() {
+                let row = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any], "\(name) line \(index + 2)")
+                let time = try XCTUnwrap(row["t"] as? Double)
+                let expect = try XCTUnwrap(row["expect"] as? String)
+                let kind = try XCTUnwrap(row["e"] as? String)
+                let place = "\(name) line \(index + 2)"
+                if kind == "timeUp" {
+                    let posted = arbiter.timeUp(now: time)
+                    world.receive(posted)
+                    XCTAssertEqual("post \(tokens(posted))".trimmingCharacters(in: .whitespaces), expect, place)
+                    continue
+                }
+                let code = UInt16(try XCTUnwrap(row["k"] as? Int))
+                let event: KeyEvent
+                switch kind {
+                case "down": event = .down(code, at: time)
+                case "repeat": event = .down(code, at: time, isRepeat: true)
+                case "up": event = .up(code, at: time)
+                default: return XCTFail("\(place): unknown event \(kind)")
+                }
+                let decision = arbiter.handle(event)
+                world.apply(decision, to: event)
+                switch decision {
+                case .pass: XCTAssertEqual(expect, "pass", place)
+                case .swallow: XCTAssertEqual(expect, "swallow", place)
+                case .replace(let events): XCTAssertEqual("replace \(tokens(events))", expect, place)
+                }
+            }
+            XCTAssertTrue(arbiter.isIdle, "\(name): nothing waits or is held at the end")
+            XCTAssertEqual(world.down, [], "\(name): no key is left down")
+            XCTAssertEqual(world.kindViolations, [], "\(name): a modifier is never a plain key")
+        }
+    }
+
+    func testNoTimelineNamesARealKeyOrText() throws {
+        // Timelines are made of test codes only (ADR-0015): a number and a few words, never a character typed.
+        for file in try fixtureFiles() {
+            for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n") {
+                let row = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])
+                XCTAssertTrue(Set(row.keys).isSubset(of: ["recognizers", "t", "e", "k", "expect"]), file.lastPathComponent)
+            }
+        }
+    }
+}

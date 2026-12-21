@@ -16,6 +16,12 @@ protocol KeyTapping: AnyObject {
     /// swallows the key. It is how a key typed while Dexterity holds Command for the app switcher is stopped, so a key
     /// already held down when the gesture began cannot become Command-Q either. Called on the input thread; be fast.
     var swallowsKey: (() -> Bool)? { get set }
+    /// The key engine's door (ADR-0048). nil (the default): the tap looks at key-downs only and decides at once, as it always
+    /// did. Set: it also sees key-ups and modifier changes, and every event gets the one decision. Input thread only; setting
+    /// it on a running tap changes what the tap listens to.
+    var onKeyEvent: ((KeyEvent) -> KeyDecision)? { get set }
+    /// macOS disabled the tap (too slow, or by user input): the key engine ends everything. Input thread.
+    var onDisabled: (() -> Void)? { get set }
     var isRunning: Bool { get }
     /// Call on the thread that owns `runLoop`.
     func start(on runLoop: CFRunLoop) -> Bool
@@ -26,6 +32,39 @@ final class KeyEventTap: KeyTapping {
     /// Return true if the combo was handled and must be swallowed. Called on the input thread; be fast.
     var onKey: ((KeyCombo) -> Bool)?
     var swallowsKey: (() -> Bool)?
+    var onDisabled: (() -> Void)?
+    /// Armed (ADR-0048) while set. Changing it on a running tap installs the tap again with the other mask.
+    var onKeyEvent: ((KeyEvent) -> KeyDecision)? {
+        didSet {
+            guard (oldValue == nil) != (onKeyEvent == nil), let runLoop, tap != nil else { return }
+            stop()
+            if !start(on: runLoop) {
+                // The tap is gone, shortcuts included: say so (no key data); the module refreshes its status.
+                dexLog("Dexterity: could not install the key tap again after the armed set changed")
+            }
+        }
+    }
+    /// The clock of the events' times, seconds (monotonic). Tests set their own.
+    var clock: () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
+    /// Posts events in place of the one the callback swallows, through the tap's proxy so they stay in order with the typed
+    /// keys. Tests replace it; the default needs a real proxy.
+    var replacementPoster: (CGEventTapProxy?, [KeyEvent]) -> Void = { proxy, events in
+        guard let proxy else { return }
+        for event in events {
+            guard let cg = event.makeCGEvent() else { continue }
+            cg.tapPostEvent(proxy)
+        }
+    }
+
+    /// What the tap listens to: key-downs only, or with key-ups and modifier changes while armed.
+    static func eventMask(armed: Bool) -> CGEventMask {
+        var mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
+        if armed {
+            mask |= CGEventMask(1 << CGEventType.keyUp.rawValue)
+            mask |= CGEventMask(1 << CGEventType.flagsChanged.rawValue)
+        }
+        return mask
+    }
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
@@ -37,7 +76,7 @@ final class KeyEventTap: KeyTapping {
     /// Call on the thread that owns `runLoop`.
     func start(on runLoop: CFRunLoop) -> Bool {
         if tap != nil { return true }
-        let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
+        let mask = Self.eventMask(armed: onKeyEvent != nil)
         let userInfo = Unmanaged.passUnretained(self).toOpaque()
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
@@ -71,21 +110,28 @@ final class KeyEventTap: KeyTapping {
         runLoop = nil
     }
 
-    func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
-        // macOS disables a tap whose callback is too slow; switch it back on.
+    func handle(type: CGEventType, event: CGEvent, proxy: CGEventTapProxy? = nil) -> Unmanaged<CGEvent>? {
+        // macOS disables a tap whose callback is too slow; switch it back on. What the key engine held is let go first:
+        // keys were missed meanwhile.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            onDisabled?()
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return Unmanaged.passUnretained(event)
         }
-        guard type == .keyDown else { return Unmanaged.passUnretained(event) }
+        guard type == .keyDown || (onKeyEvent != nil && (type == .keyUp || type == .flagsChanged)) else {
+            return Unmanaged.passUnretained(event)
+        }
         if event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker {
             return Unmanaged.passUnretained(event)
         }
 
         // Nothing about the key is looked at: only whether it is to be swallowed (ADR-0015).
-        if swallowsKey?() == true {
+        if type == .keyDown, swallowsKey?() == true {
             swallowedCombo = nil
             return nil
+        }
+        if let onKeyEvent {
+            return handleArmed(type: type, event: event, proxy: proxy, onKeyEvent: onKeyEvent)
         }
         let code = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
         let combo = KeyCombo(keyCode: code, flags: event.flags)
@@ -101,6 +147,60 @@ final class KeyEventTap: KeyTapping {
         swallowedCombo = nil
         return Unmanaged.passUnretained(event)
     }
+
+    /// The armed path (ADR-0048): the key engine decides first. A key it lets pass goes on to the rules as before (downs
+    /// only), so a shortcut still works for a key the engine had no use for.
+    private func handleArmed(type: CGEventType, event: CGEvent, proxy: CGEventTapProxy?,
+                             onKeyEvent: (KeyEvent) -> KeyDecision) -> Unmanaged<CGEvent>? {
+        let keyEvent = KeyEvent(type: type, event: event, time: clock())
+        switch onKeyEvent(keyEvent) {
+        case .swallow:
+            swallowedCombo = nil
+            return nil
+        case .replace(let events):
+            swallowedCombo = nil
+            replacementPoster(proxy, events)
+            return nil
+        case .pass:
+            guard type == .keyDown else { return Unmanaged.passUnretained(event) }
+            let combo = KeyCombo(keyCode: keyEvent.code, flags: event.flags)
+            if keyEvent.isRepeat {
+                return combo == swallowedCombo ? nil : Unmanaged.passUnretained(event)
+            }
+            if onKey?(combo) == true {
+                swallowedCombo = combo
+                return nil
+            }
+            swallowedCombo = nil
+            return Unmanaged.passUnretained(event)
+        }
+    }
+}
+
+extension KeyEvent {
+    /// Reads a tap's event. Nothing but the code, the kind, the repeat flag, the modifier flags and the time (ADR-0015).
+    init(type: CGEventType, event: CGEvent, time: TimeInterval) {
+        let kind: Kind
+        switch type {
+        case .keyUp: kind = .up
+        case .flagsChanged: kind = .flagsChanged
+        default: kind = .down
+        }
+        self.init(code: UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode)), kind: kind,
+                  isRepeat: type == .keyDown && event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
+                  flags: KeyFlags(rawValue: event.flags.rawValue), time: time)
+    }
+
+    /// A keyboard event for this one, marked as Dexterity's own (ADR-0048, rule 8) so the tap lets it through. nil only if it
+    /// could not be made (nothing is posted). A modifier change is a `flagsChanged` event with its flags, as the keyboard makes
+    /// it (a key-down of Shift would not release it); one the engine does not know the direction of is posted as it was.
+    func makeCGEvent(source: CGEventSource? = CGEventSource(stateID: .hidSystemState)) -> CGEvent? {
+        guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: isDown ?? true) else { return nil }
+        if kind == .flagsChanged { event.type = .flagsChanged }
+        event.flags = CGEventFlags(rawValue: flags.rawValue)
+        event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
+        return event
+    }
 }
 
 private func keyTapCallback(
@@ -111,7 +211,7 @@ private func keyTapCallback(
 ) -> Unmanaged<CGEvent>? {
     guard let userInfo else { return Unmanaged.passUnretained(event) }
     let tap = Unmanaged<KeyEventTap>.fromOpaque(userInfo).takeUnretainedValue()
-    return tap.handle(type: type, event: event)
+    return tap.handle(type: type, event: event, proxy: proxy)
 }
 
 extension KeyCombo {

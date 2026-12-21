@@ -63,6 +63,10 @@ public final class ModuleContext {
     /// Whether a key the user types now is swallowed, because Dexterity holds Command for the app switcher (#90). Input
     /// thread. The engine sets it; without one nothing is swallowed.
     var swallowsTypedKey: () -> Bool = { false }
+    /// Whether a typed key may wait for the key engine to decide it (ADR-0048): not paused, not asleep, no trigger being
+    /// recorded, Dexterity not in front, the app switcher not holding Command. Input thread; snapshots only. The engine sets
+    /// it; without one nothing ever waits (fail open).
+    var keysMayWait: () -> Bool = { false }
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?
