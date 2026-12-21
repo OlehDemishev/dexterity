@@ -131,5 +131,7 @@ protocol KeyTapModule: DexterityModule {
 
 /// Never runs hidutil; every run fails. The default outside `EngineDependencies.live`.
 final class NoHIDUtil: HIDUtilRunning {
-    func set(_ json: String, timeout: TimeInterval) -> Bool { false }
+    func set(_ json: String, matching: String?, timeout: TimeInterval) -> Bool { false }
+    func get(matching: String?, timeout: TimeInterval) -> String? { nil }
+    func list(timeout: TimeInterval) -> String? { nil }
 }

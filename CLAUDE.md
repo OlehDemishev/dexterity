@@ -250,7 +250,16 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   Never write the user's system settings.
 - Secure Input hides keys from event taps; simple remaps use hidutil, which still works. hidutil remaps
   outlive the app: apply and clear them only through `context.hidRemaps` (`HIDRemapController`), never
-  with `Process` directly, or a crash leaves them on until the Mac restarts. Tests use `FakeHIDUtil`; the default
+  with `Process` directly, or a crash leaves them on until the Mac restarts. hidutil keeps one mapping PER keyboard service and `--set` replaces it, shared with other apps (#67,
+  BetterDisplay): apply reads every keyboard (`--matching keyboard --get`, a table), keeps every entry that is not ours
+  (other pages too), and sets each group of keyboards with the same mapping through a `--matching` built from `hidutil list`
+  and read back to select exactly them (else they get nothing and the menu says so); never a set without `--matching`, never a
+  non-keyboard. The marker lists per group the matching, the entries added and the registry ids (same boot only); clear removes
+  only those entries, only from those services, only if unchanged; a key another app maps on a keyboard is never replaced
+  (status `keyRemapProblem`); unreadable mappings change nothing; a marker without a list (older versions) is only removed.
+  A LocationID is named only for a service whose Transport is exactly `USB`: a Bluetooth one comes from the address and never
+  reaches a matching, the marker or a log. An apply first clears what the marker (or this run) lists; if that fails nothing
+  new is applied and the marker stays. A keyboard connected after the apply gets no remaps (#103). Tests use `FakeHIDUtil` (it holds the mapping); the default
   `EngineDependencies.hidutil` never runs it.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).

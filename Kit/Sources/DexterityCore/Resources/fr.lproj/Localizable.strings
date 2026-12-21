@@ -108,6 +108,8 @@
 	<string>Régler le volume</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Régler le volume en tournant avec 3 doigts</string>
+	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
+	<string>Une autre app remappe déjà ces touches, Dexterity les a donc laissées telles quelles : %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Un autre doigt a touché pendant le dessin de la forme ; le dessin a été annulé.</string>
 	<key>Any app</key>
@@ -238,12 +240,22 @@
 	<string>Le geste est allé dans une direction qu’aucune règle n’utilise.</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
 	<string>Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis touchez comme d’habitude.</string>
+	<key>Key 0x%@</key>
+	<string>Touche 0x%@</string>
+	<key>Key remaps are off on some keyboards: Dexterity cannot tell them from other keyboards that have different remaps.</key>
+	<string>Les remappages de touches sont désactivés sur certains claviers : Dexterity ne peut pas les distinguer d’autres claviers qui ont des remappages différents.</string>
+	<key>Key remaps are off: Dexterity could not read the keys other apps have remapped, and will not replace them.</key>
+	<string>Les remappages de touches sont désactivés : Dexterity n’a pas pu lire les touches remappées par d’autres apps et ne les remplacera pas.</string>
+	<key>Key remaps could not be applied.</key>
+	<string>Les remappages de touches n’ont pas pu être appliqués.</string>
 	<key>Keyboard</key>
 	<string>Clavier</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Posez tous les doigts ensemble, gardez-les immobiles environ une seconde, puis levez-les.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Posez les deux doigts tout au bord, puis balayez vers l’intérieur du trackpad.</string>
+	<key>Left %@</key>
+	<string>%@ gauche</string>
 	<key>Left half</key>
 	<string>Moitié gauche</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -362,6 +374,8 @@
 	<string>Posez la paume et les doigts sur le trackpad quelques secondes, puis levez-les.</string>
 	<key>Resting on a window picks it</key>
 	<string>S’arrêter un instant sur une fenêtre la choisit</string>
+	<key>Right %@</key>
+	<string>%@ droite</string>
 	<key>Right half</key>
 	<string>Moitié droite</string>
 	<key>Rotate</key>

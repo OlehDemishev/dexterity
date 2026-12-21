@@ -361,6 +361,9 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     /// Counts up whenever the known drawn shapes change (ADR-0046): the app lists them again then. Never the shapes
     /// themselves (ADR-0015). nil while not known (an older engine).
     public var shapesRevision: Int?
+    /// Why Dexterity's key remaps are not all on (#67): another app already maps a key, or the key mapping that is on
+    /// could not be read. A translated sentence for the menu; nil when there is nothing to say.
+    public var keyRemapProblem: String?
 
     public init(
         paused: Bool = false,
@@ -379,7 +382,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         forceClick: ForceClickAvailability? = nil,
         clicksWithoutTheButton: [ButtonlessClickSetting]? = nil,
         rulesHeldByGestureCheck: Bool? = nil,
-        shapesRevision: Int? = nil
+        shapesRevision: Int? = nil,
+        keyRemapProblem: String? = nil
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -398,6 +402,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.clicksWithoutTheButton = clicksWithoutTheButton
         self.rulesHeldByGestureCheck = rulesHeldByGestureCheck
         self.shapesRevision = shapesRevision
+        self.keyRemapProblem = keyRemapProblem
     }
 }
 

@@ -37,6 +37,12 @@ struct MenuView: View {
             } icon: {
                 Image(systemName: "keyboard")
             }
+            if let problem = model.status.keyRemapProblem {
+                // Key remaps that another app already maps, or a mapping that cannot be read (#67).
+                Text(problem)
+                    .font(.caption).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if !model.status.accessibilityGranted {
                 Button("Grant Accessibility…") { Permissions.requestAccessibility() }
             }
