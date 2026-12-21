@@ -520,6 +520,8 @@
 	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: Dexterity nie zna tego klawisza.</string>
 	<key>Tap-hold on “%@” is off: Hyper or Super uses this key.</key>
 	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: ten klawisz jest używany przez Hyper lub Super.</string>
+	<key>Tap-hold on “%@” is off: another entry is already for this key.</key>
+	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: inny wpis dotyczy już tego klawisza.</string>
 	<key>Tap-hold on “%@” is off: choose at least one modifier for it.</key>
 	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: wybierz dla niego co najmniej jeden modyfikator.</string>
 	<key>Tap-hold on “%@” is off: it is a modifier key.</key>
@@ -658,6 +660,8 @@
 	<string>Nie ma kształtu „%@”, więc ta reguła nigdy się nie uruchamia.</string>
 	<key>There is no sound output.</key>
 	<string>Brak wyjścia dźwięku.</string>
+	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
+	<string>Tych klawiszy nie można tu użyć (klawisz modyfikujący, Caps Lock, Fn lub nieznany klawisz), więc reguła nigdy się nie uruchomi. Wybierz inne klawisze.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Ten Mac nie ma wyświetlacza, którego jasność macOS może zmienić.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>

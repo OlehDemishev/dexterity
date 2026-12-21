@@ -21,12 +21,12 @@ struct KeyPressSections: View {
                 TapHoldRow(model: model, entry: entry)
             }
             Button {
-                let key = model.nextFreeKey()
+                guard let key = settings.nextFreeTapHoldKey() else { return }
                 model.change { $0.tapHold.append(TapHoldKey(key: key, modifiers: [.ctrl])) }
             } label: {
                 Text("Add Tap-Hold Key", comment: "Settings → Keyboard → Tap-hold keys: button that adds a key that types itself when tapped and acts as modifiers when held.")
             }
-            .disabled(settings.tapHold.count >= KeyPressSettings.maxKeys)
+            .disabled(settings.tapHold.count >= KeyPressSettings.maxKeys || settings.nextFreeTapHoldKey() == nil)
             if !settings.tapHold.isEmpty {
                 LabeledContent {
                     Slider(value: Binding(get: { settings.holdTime }, set: { value in model.change { $0.holdTime = value } }),
@@ -103,14 +103,15 @@ private struct TapHoldRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
                 Picker(selection: Binding(
-                    get: { KeyCodes.byName[entry.key] != nil ? entry.key : (SuperSettings.tapKeyChoices(including: entry.key).contains(entry.key) ? entry.key : "a") },
+                    get: { KeyPressSettings.tapHoldKeyChoices(including: entry.key).contains(entry.key) ? entry.key : "a" },
                     set: { name in
-                        // A key that already has an entry is not taken twice.
-                        guard !model.settings.tapHold.contains(where: { $0.key == name && $0.key != entry.key }) else { return }
+                        // A key that already has an entry is not taken twice (compared by code, so an alias counts).
+                        let code = KeyCodes.code(for: name)
+                        guard !model.settings.tapHold.contains(where: { $0.key != entry.key && KeyCodes.code(for: $0.key) == code }) else { return }
                         update { $0.key = name }
                     }
                 )) {
-                    ForEach(SuperSettings.tapKeyChoices(including: entry.key), id: \.self) { name in
+                    ForEach(KeyPressSettings.tapHoldKeyChoices(including: entry.key), id: \.self) { name in
                         Text(KeyCodes.displayName(for: name)).tag(name)
                     }
                 } label: {
@@ -145,8 +146,12 @@ private struct TapHoldRow: View {
                 Button {
                     model.change { $0.tapHold.removeAll { $0.key == entry.key } }
                 } label: {
-                    Label("Remove \(KeyCodes.displayName(for: entry.key))", systemImage: "minus.circle")
-                        .labelStyle(.iconOnly)
+                    Label {
+                        Text("Remove \(KeyCodes.displayName(for: entry.key))", comment: "VoiceOver label of a minus button. The value is an action or app name.")
+                    } icon: {
+                        Image(systemName: "minus.circle")
+                    }
+                    .labelStyle(.iconOnly)
                 }
                 .buttonStyle(.borderless)
                 .help("Remove")

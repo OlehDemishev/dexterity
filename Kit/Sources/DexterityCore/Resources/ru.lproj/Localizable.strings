@@ -520,6 +520,8 @@
 	<string>Нажатие/удержание для «%@» выключено: Dexterity не знает этой клавиши.</string>
 	<key>Tap-hold on “%@” is off: Hyper or Super uses this key.</key>
 	<string>Нажатие/удержание для «%@» выключено: эту клавишу использует Hyper или Super.</string>
+	<key>Tap-hold on “%@” is off: another entry is already for this key.</key>
+	<string>Нажатие/удержание для «%@» выключено: другая запись уже относится к этой клавише.</string>
 	<key>Tap-hold on “%@” is off: choose at least one modifier for it.</key>
 	<string>Нажатие/удержание для «%@» выключено: выберите для неё хотя бы один модификатор.</string>
 	<key>Tap-hold on “%@” is off: it is a modifier key.</key>
@@ -658,6 +660,8 @@
 	<string>Фигуры «%@» не существует, поэтому это правило никогда не выполняется.</string>
 	<key>There is no sound output.</key>
 	<string>Нет устройства вывода звука.</string>
+	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
+	<string>Эти клавиши здесь нельзя использовать (клавиша-модификатор, Caps Lock, Fn или неизвестная клавиша), поэтому правило никогда не сработает. Выберите другие клавиши.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>У этого Mac нет дисплея, яркость которого может менять macOS.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>

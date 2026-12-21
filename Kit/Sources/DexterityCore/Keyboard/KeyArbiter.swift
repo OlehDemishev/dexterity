@@ -222,10 +222,14 @@ public struct KeyArbiter {
             if down { userDown.insert(event.code) } else { userDown.remove(event.code) }
         }
         // Watchers see what the keyboard really did, never what was decided; and only while keys may wait (not paused, not asleep…).
-        if canWait {
-            for index in watchers.indices { fired += watchers[index].see(event) }
-        } else {
-            for index in watchers.indices { watchers[index].reset() }
+        // A watcher whose rule cannot run now (another app in front, the rule off) sees nothing and starts over: a press made where
+        // the rule does not work never counts towards a double press where it does.
+        for index in watchers.indices {
+            if canWait, canFire(watchers[index].trigger) {
+                fired += watchers[index].see(event)
+            } else {
+                watchers[index].reset()
+            }
         }
         var out = drain(now: event.time, canWait: canWait)
         if event.isRepeat, event.kind == .down {
@@ -354,6 +358,9 @@ public struct KeyArbiter {
                 if alive || instant { remembered[index] = (match, false) }
             }
         }
+        // A match remembered while a smaller recognizer still waited is committed in a later call: it runs a rule only if the rule can
+        // run now, in this call (the engine runs it from this call's snapshot), else it is forgotten and the keys go on as typed.
+        for (index, kept) in remembered where kept.match.triggers.contains(where: { !canFire($0) }) { remembered[index] = nil }
         if let winner = remembered.keys.min(), let kept = remembered[winner] {
             if !maybes.contains(where: { $0.index < winner }) {
                 remembered = [:]

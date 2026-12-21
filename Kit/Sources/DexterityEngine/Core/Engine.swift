@@ -867,11 +867,32 @@ public final class Engine {
         return !appKeys.isHolding
     }
 
-    /// Called by the key engine on the input thread (#106): whether a rule would run this trigger right now, so that a key waits
-    /// for a double press or a chord, and is taken for it, only then. Snapshots only.
-    private func canFireKeyTrigger(_ trigger: Trigger) -> Bool {
-        if paused.value || asleep.value { return false }
-        return index.value.match(trigger, frontBundleID: frontApp.bundleID.value) != nil
+    /// Called by the key engine on the input thread once for each event or timer tick (#106, ADR-0051): one snapshot of pause,
+    /// sleep, recording, the rules, the app in front and the approvals. `canFire` says whether a rule would run a trigger under
+    /// it; `fire` runs that same rule from the same snapshot, so a key is taken for a rule only if the rule then runs. What
+    /// is left is the operating system's own lag between the focus moving and the notification reaching the snapshot.
+    private func keyTriggerSession() -> KeyEngine.KeyTriggerSession {
+        let blocked = paused.value || asleep.value || triggerRecording.state != .idle
+        let index = self.index.value
+        let front = frontApp.bundleID.value
+        let gate = self.gate.value
+        func resolved(_ trigger: Trigger) -> Rule? {
+            guard !blocked, let rule = index.match(trigger, frontBundleID: front),
+                  gate.allows(rule, fingerprint: index.fingerprint(of: rule)) else { return nil }
+            return rule
+        }
+        return KeyEngine.KeyTriggerSession(
+            canFire: { resolved($0) != nil },
+            fire: { [weak self] trigger in
+                guard let self, let rule = resolved(trigger),
+                      self.runIfApproved(rule, fingerprint: index.fingerprint(of: rule), gate: gate) else { return }
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+                    self.publish()
+                    if self.settings.showHUD { self.onRuleFired?(rule) }
+                }
+            })
     }
 
     /// Called by the trackpad module on the input thread when a tap would wait for a second one (#55,
@@ -1349,8 +1370,8 @@ public final class Engine {
     /// `fingerprint`: from the index on the input thread, worked out on main; never hashed here.
     /// A continuous rule (ADR-0036) starts following the slide on `slideOn` (a device, or nil for frames
     /// without one) instead of the action queue; without a slide (`slideOn` .none) it does nothing.
-    private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?, slideOn: Int?? = .none) -> Bool {
-        guard gate.value.allows(rule, fingerprint: fingerprint) else { return false }
+    private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?, slideOn: Int?? = .none, gate snapshot: ApprovalGate? = nil) -> Bool {
+        guard (snapshot ?? gate.value).allows(rule, fingerprint: fingerprint) else { return false }
         if rule.trigger.isContinuous {
             guard case .some(let device) = slideOn, let followed = rule.followedTarget else { return false }
             let target: Slider.Target
@@ -1579,7 +1600,7 @@ public final class Engine {
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
-        context.canFireKeyTrigger = { [weak self] in self?.canFireKeyTrigger($0) ?? false }
+        context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         if !module.start(context: context) {
             dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
         }

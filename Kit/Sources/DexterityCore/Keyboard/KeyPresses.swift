@@ -30,14 +30,19 @@ public struct DoublePressRecognizer: KeyRecognizer {
     public var id: String { "double-press-\(code)-\(Int((window * 1000).rounded()))" }
     public var maxWait: TimeInterval { window }
 
-    public func evaluate(_ window: [KeyEvent]) -> KeyVerdict {
+    public func evaluate(_ window: [KeyEvent]) -> KeyVerdict { evaluate(window, held: []) }
+
+    /// `held`: the modifiers Dexterity holds down for the user (Hyper, Super, a tap-hold key). A key typed with them, or with
+    /// the user's own, is a shortcut: never the start of a double press, and a second press with them does not complete one.
+    public func evaluate(_ window: [KeyEvent], held: KeyFlags) -> KeyVerdict {
         guard let first = window.first, first.code == code, first.kind == .down, !first.isRepeat,
-              !KeyPressGuard.hasAnyModifier(first.flags) else { return .no }
+              !KeyPressGuard.hasAnyModifier(first.flags.union(held)) else { return .no }
         var released = false
         for (index, event) in window.enumerated().dropFirst() {
             switch event.isDown {
             case true?:
                 guard event.kind == .down, event.code == code, released, !event.isRepeat,
+                      !KeyPressGuard.hasAnyModifier(event.flags.union(held)),
                       event.time - first.time <= self.window + 1e-9 else { return .no }
                 return .matched(KeyMatch(consumed: index + 1, output: [], triggers: trigger.map { [$0] } ?? []))
             case false?:
@@ -70,14 +75,17 @@ public struct ChordRecognizer: KeyRecognizer {
     public var id: String { "chord-\(first)-\(second)-\(Int((window * 1000).rounded()))" }
     public var maxWait: TimeInterval { window }
 
-    public func evaluate(_ window: [KeyEvent]) -> KeyVerdict {
+    public func evaluate(_ window: [KeyEvent]) -> KeyVerdict { evaluate(window, held: []) }
+
+    /// `held`: the modifiers Dexterity holds down for the user (Hyper, Super, a tap-hold key): a key typed with them is a shortcut.
+    public func evaluate(_ window: [KeyEvent], held: KeyFlags) -> KeyVerdict {
         guard let head = window.first, head.kind == .down, !head.isRepeat, head.code == first || head.code == second,
-              !KeyPressGuard.isShortcut(head.flags) else { return .no }
+              !KeyPressGuard.isShortcut(head.flags.union(held)) else { return .no }
         let other = head.code == first ? second : first
         for (index, event) in window.enumerated().dropFirst() {
             switch event.isDown {
             case true?:
-                guard event.kind == .down, event.code == other, !event.isRepeat, !KeyPressGuard.isShortcut(event.flags),
+                guard event.kind == .down, event.code == other, !event.isRepeat, !KeyPressGuard.isShortcut(event.flags.union(held)),
                       event.time - head.time <= self.window + 1e-9 else { return .no }
                 return .matched(KeyMatch(consumed: index + 1, output: [], triggers: trigger.map { [$0] } ?? []))
             case false?:

@@ -335,10 +335,20 @@ final class KeyPressEngineTests: XCTestCase {
         cmdHeld()
         let rule = addRule(.chord("j", "k"))
         holdA()
-        XCTAssertEqual(tap.deliver(.down(j, at: now())), .swallow, "j waits for k")
+        guard case .passAfter(let events, _)? = tap.deliver(.down(j, at: now())) else { return XCTFail("⌘J is a shortcut: no chord waits for it") }
+        XCTAssertEqual(events, [], "j goes on at once with ⌘")
         XCTAssertEqual(h.engine.execute(.deleteRule(id: rule.id), from: .ui), .ok)
         assertLetGo("the armed set changed")
         XCTAssertEqual(tap.deliver(.up(j, at: now())), .pass, "no fate outlives an end: j never reaches the world later")
+    }
+
+    func testAChordKeyThatWaitsIsForgottenWhenTheRuleIsDeleted() {
+        start()
+        let rule = addRule(.chord("j", "k"))
+        XCTAssertEqual(tap.deliver(.down(j, at: now())), .swallow, "j waits for k")
+        XCTAssertEqual(h.engine.execute(.deleteRule(id: rule.id), from: .ui), .ok)
+        Thread.sleep(forTimeInterval: 0.2)
+        XCTAssertEqual(poster.codes, [], "never typed later")
     }
 
     func testPauseEnds() {
@@ -436,6 +446,57 @@ final class KeyPressEngineTests: XCTestCase {
         tap.disable()
         h.engine.stop()
         XCTAssertEqual(poster.codes, ["55u"])
+    }
+
+    // MARK: - One snapshot decides and runs (ADR-0051 point 2)
+
+    func testTheQuestionAndTheRunAreAnsweredFromOneSnapshotPerEvent() {
+        // Each event (and each timer tick) takes one snapshot; the arbiter's "can a rule run this?" and the engine's running of the
+        // trigger both come from it, never from a second look at the world.
+        final class Log {
+            var made = 0
+            var asked: [Int] = []
+            var fired: [(session: Int, trigger: Trigger)] = []
+        }
+        let log = Log()
+        let input = InputThread()
+        input.startAndWait()
+        defer { input.cancel() }
+        var environment = KeyEngine.Environment(mayWait: { true }, secureInputIsOn: { false }, now: KeyTest.now)
+        environment.triggerSession = {
+            log.made += 1
+            let id = log.made
+            return KeyEngine.KeyTriggerSession(canFire: { _ in log.asked.append(id); return true },
+                                               fire: { log.fired.append((id, $0)) })
+        }
+        let engine = KeyEngine(poster: poster, environment: environment)
+        let chord = Trigger.chord("j", "k")
+        input.performSync {
+            engine.configure([ChordRecognizer(first: self.j, second: self.k, window: 0.05, trigger: chord)])
+            let t = KeyTest.now()
+            _ = engine.handle(.down(self.j, at: t))
+            _ = engine.handle(.down(self.k, at: t + 0.01))
+        }
+        XCTAssertEqual(log.made, 2, "one snapshot for each event")
+        XCTAssertEqual(log.fired.count, 1)
+        XCTAssertEqual(log.fired.first?.session, 2, "run from the snapshot of the event that matched")
+        XCTAssertEqual(log.fired.first?.trigger, chord)
+        XCTAssertTrue(log.asked.contains(2), "and that snapshot was the one asked")
+        XCTAssertEqual(poster.codes, [])
+    }
+
+    func testAKeyIsNotTakenForARuleThatCannotRunUnderTheSnapshot() {
+        let input = InputThread()
+        input.startAndWait()
+        defer { input.cancel() }
+        var environment = KeyEngine.Environment(mayWait: { true }, secureInputIsOn: { false }, now: KeyTest.now)
+        environment.triggerSession = { KeyEngine.KeyTriggerSession(canFire: { _ in false }, fire: { _ in XCTFail("ran a rule that could not run") }) }
+        let engine = KeyEngine(poster: poster, environment: environment)
+        input.performSync {
+            engine.configure([ChordRecognizer(first: self.j, second: self.k, window: 0.05, trigger: .chord("j", "k"))])
+            XCTAssertEqual(engine.handle(.down(self.j, at: KeyTest.now())), .pass, "goes on as typed, at once")
+            XCTAssertEqual(engine.handle(.down(self.k, at: KeyTest.now())), .pass)
+        }
     }
 
     // MARK: - Privacy (ADR-0015)

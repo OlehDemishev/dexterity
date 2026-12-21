@@ -44,6 +44,31 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
         return keys.filter { !$0.key.isEmpty && seen.insert($0.id).inserted }
     }
 
+    /// The keys the tap-hold picker offers: letters, digits, punctuation, Space, Return, Tab, Delete, Escape and the function keys.
+    /// Every one has a HID usage (`HIDKeyRemap.usage(forKeyName:)`), so a key remap of it is always found.
+    public static let tapHoldKeys: [String] = {
+        // Built in steps: one long `+` chain is too slow for the type checker of older compilers (CI).
+        var keys: [String] = "abcdefghijklmnopqrstuvwxyz".map { (c: Character) -> String in String(c) }
+        keys.append(contentsOf: (0...9).map { (n: Int) -> String in String(n) })
+        keys.append(contentsOf: ["semicolon", "comma", "period", "slash", "quote", "minus", "equal", "leftbracket", "rightbracket",
+                                 "backslash", "grave", "space", "return", "tab", "delete", "escape"])
+        keys.append(contentsOf: (1...12).map { (n: Int) -> String in "f" + String(n) })
+        return keys
+    }()
+
+    /// The picker's keys, and a valid key the file already has that is not among them (else it would show nothing selected).
+    public static func tapHoldKeyChoices(including current: String) -> [String] {
+        tapHoldKeys.contains(current) || KeyCodes.byName[current] == nil ? tapHoldKeys : tapHoldKeys + [current]
+    }
+
+    /// The key a new entry gets: the first of the home row that is free, else the first free key of the whole list. Keys are
+    /// compared by their code, so an alias counts as used. nil: every key is used.
+    public func nextFreeTapHoldKey() -> String? {
+        let used = Set(tapHold.compactMap { KeyCodes.code(for: $0.key) })
+        let home = ["a", "s", "d", "f", "j", "k", "l", "semicolon"]
+        return (home + Self.tapHoldKeys).first { name in KeyCodes.code(for: name).map { !used.contains($0) } ?? false }
+    }
+
     /// The hold time of one key: its own, or the default.
     public func holdTime(of key: TapHoldKey) -> Double { key.holdTime ?? holdTime }
 
@@ -103,6 +128,8 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
             case keyRemapped
             /// Hyper or Super already uses this key.
             case usedByHyperOrSuper
+            /// An earlier entry is for the same key (another spelling of it): only the first is used.
+            case duplicateKey
         }
 
         /// The key as the user wrote it (a `KeyCodes` name, never typed text).
@@ -125,6 +152,8 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
                 return Loc.format("Tap-hold on “%@” is off: choose at least one modifier for it.", name, comment: "Tap-hold keys: shown when no modifier is chosen for a key. %@ is the key.")
             case .keyRemapped:
                 return Loc.format("Tap-hold on “%@” is off: one of your key remaps already changes this key.", name, comment: "Tap-hold keys: shown when a key remap of the user's changes the key. %@ is the key.")
+            case .duplicateKey:
+                return Loc.format("Tap-hold on “%@” is off: another entry is already for this key.", name, comment: "Tap-hold keys: shown when two entries are for the same key (spelled differently in the file). Only the first is used. %@ is the key.")
             case .usedByHyperOrSuper:
                 return Loc.format("Tap-hold on “%@” is off: Hyper or Super uses this key.", name, comment: "Tap-hold keys: shown when the Hyper key or the Super key is the same key. %@ is the key.")
             }
@@ -135,6 +164,7 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
     /// use (the ones that are on).
     public func problems(remaps: [KeyRemap], holders: [UInt16]) -> [Problem] {
         var result: [Problem] = []
+        var seenCodes = Set<UInt16>()
         for entry in tapHold {
             if PressedKey.modifier(named: entry.key) != nil {
                 result.append(Problem(key: entry.key, reason: .notOrdinaryKey))
@@ -144,8 +174,10 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
                 result.append(Problem(key: entry.key, reason: .unknownKey))
                 continue
             }
-            if !PressedKey.usableCode(code) || code == HyperKeyChoice.f18Code || KeyCodes.byCode[code] == "capslock" {
+            if !PressedKey.usableCode(code) || code == HyperKeyChoice.f18Code {
                 result.append(Problem(key: entry.key, reason: .notOrdinaryKey))
+            } else if !seenCodes.insert(code).inserted {
+                result.append(Problem(key: entry.key, reason: .duplicateKey))
             } else if entry.modifiers.isEmpty {
                 result.append(Problem(key: entry.key, reason: .noModifiers))
             } else if let usage = HIDKeyRemap.usage(forKeyName: KeyCodes.name(for: code)), remaps.contains(where: { $0.fromUsage == usage }) {
@@ -175,6 +207,7 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
     /// Only for rules that exist: `triggers` are the triggers of the enabled rules of the index (`RuleIndex.activeTriggers`).
     public func recognizers(triggers: Set<Trigger>) -> [any KeyRecognizer] {
         var list: [any KeyRecognizer] = []
+        let triggers = Set(triggers.map(\.canonical))
         let chords = triggers.compactMap { trigger -> (UInt16, UInt16, Trigger)? in
             guard case .keyChord = trigger, let (a, b) = trigger.chordCodes else { return nil }
             return (a, b, trigger.canonical)
@@ -198,11 +231,14 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
 
     /// The watchers for the double presses of modifier keys, one per modifier that has a rule.
     public func watchers(triggers: Set<Trigger>) -> [ModifierDoublePressWatcher] {
+        let triggers = Set(triggers.map(\.canonical))
         let found: [(KeyModifier, Trigger)] = triggers.compactMap { trigger in
             guard case .keyDoublePress = trigger, case .modifier(let modifier)? = trigger.doublePressKey else { return nil }
             return (modifier, trigger.canonical)
         }
-        return found.sorted { $0.0 < $1.0 }.map { ModifierDoublePressWatcher(modifier: $0.0, window: doublePressWindow, trigger: $0.1) }
+        var seen = Set<KeyModifier>()
+        return found.sorted { $0.0 < $1.0 }.filter { seen.insert($0.0).inserted }
+            .map { ModifierDoublePressWatcher(modifier: $0.0, window: doublePressWindow, trigger: $0.1) }
     }
 }
 
@@ -220,8 +256,9 @@ public struct KeyPressState: Codable, Hashable, Sendable {
 }
 
 extension HIDKeyRemap {
-    /// The usage on the keyboard page (7) of the key a `KeyCodes` name stands for, for the keys a person puts tap-hold on:
-    /// letters, digits, Space, Return, Tab, Escape, Delete. nil for a key this does not know (then no remap conflict is found).
+    /// The usage on the keyboard page (7) of the key a `KeyCodes` name stands for: letters, digits, punctuation, Space, Return,
+    /// Tab, Delete, Escape, the function keys and the navigation keys: every key the pickers offer. nil for a key this does not
+    /// know (then no remap conflict is found).
     public static func usage(forKeyName name: String) -> UInt32? {
         let lower = name.lowercased()
         if lower.count == 1, let scalar = lower.unicodeScalars.first {
@@ -232,13 +269,13 @@ extension HIDKeyRemap {
             default: break
             }
         }
-        switch lower {
-        case "return": return 0x28
-        case "escape": return 0x29
-        case "delete": return 0x2A
-        case "tab": return 0x2B
-        case "space": return 0x2C
-        default: return nil
-        }
+        if lower.hasPrefix("f"), let number = UInt32(lower.dropFirst()), (1...12).contains(number) { return 0x3A + number - 1 }
+        let table: [String: UInt32] = [
+            "return": 0x28, "escape": 0x29, "delete": 0x2A, "tab": 0x2B, "space": 0x2C, "minus": 0x2D, "equal": 0x2E,
+            "leftbracket": 0x2F, "rightbracket": 0x30, "backslash": 0x31, "semicolon": 0x33, "quote": 0x34, "grave": 0x35,
+            "comma": 0x36, "period": 0x37, "slash": 0x38, "home": 0x4A, "pageup": 0x4B, "forwarddelete": 0x4C, "end": 0x4D,
+            "pagedown": 0x4E, "right": 0x4F, "left": 0x50, "down": 0x51, "up": 0x52
+        ]
+        return table[lower]
     }
 }

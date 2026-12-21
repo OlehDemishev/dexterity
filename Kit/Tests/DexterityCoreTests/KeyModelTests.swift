@@ -38,6 +38,7 @@ final class KeyModelTests: XCTestCase {
     private static let plainKeys: Set<UInt16> = [9, 10]
     nonisolated(unsafe) static var plainTyped = 0
     nonisolated(unsafe) static var holdsSeen = 0
+    nonisolated(unsafe) static var triggersSeen = 0
 
     /// An armed set: recognizers and watchers (a double press of Shift).
     private struct ArmedSet {
@@ -67,7 +68,7 @@ final class KeyModelTests: XCTestCase {
             failures += run(seed: seed &+ UInt64(round)).map { "seed \(seed) round \(round): \($0)" }
             if failures.count >= 5 { break }
         }
-        print("plain keys typed: \(Self.plainTyped), events with a hold on: \(Self.holdsSeen)")
+        print("plain keys typed: \(Self.plainTyped), events with a hold on: \(Self.holdsSeen), rules asked to run: \(Self.triggersSeen)")
         XCTAssertEqual(failures, [], "re-run with MODEL_SEED=\(seed)")
     }
 
@@ -96,6 +97,10 @@ final class KeyModelTests: XCTestCase {
         let firstSet = sets[0]
         let firstSetHasTapOrHold = firstSet.recognizers.contains { $0 is KeyTest.TapOrHold }
         var arbiter = KeyArbiter(recognizers: firstSet.recognizers, watchers: firstSet.watchers)
+        /// Whether a rule can run the triggers of recognizers and watchers now: it flips between events and timer ticks (another app
+        /// comes to the front, a rule is switched off), as the engine's snapshot does. A trigger may come out only while it is true.
+        var canFireNow = true
+        arbiter.canFire = { _ in canFireNow }
         var world = KeyWorld()
         /// Where the generator is; `now` is when the world sees what is decided (the timer at a deadline, or an event).
         var cursor: TimeInterval = 0
@@ -121,6 +126,8 @@ final class KeyModelTests: XCTestCase {
         /// Presses of the plain keys (9, 10) that arrived and are not typed yet: all of them must be, unless an end came first.
         var plainPending: Set<String> = []
         var plainOrder: [String] = []
+        /// The modifiers Dexterity itself posted that are down now: the system shows them in the flags of every later event.
+        var postedDown: Set<UInt16> = []
         /// How many of the armed recognizers put modifiers down for the user (Hyper, Super).
         var limitOf: [String: TimeInterval] = [:]
         var lastTypedTime: TimeInterval = -1
@@ -156,6 +163,9 @@ final class KeyModelTests: XCTestCase {
             for event in posted {
                 defer { world.receive([event]) }
                 let id = Self.identity(event)
+                if event.kind == .flagsChanged, !arrival.contains(id), let down = event.isDown {
+                    if down { postedDown.insert(event.code) } else { postedDown.remove(event.code) }
+                }
                 guard arrival.contains(id) else {
                     // What a holder's tap types goes out with exactly what is down in the world at that moment (Space always; Escape
                     // where the test recognizer that also types it is not armed): never one let go before, none missing.
@@ -194,6 +204,7 @@ final class KeyModelTests: XCTestCase {
         func fireDueTimers(upTo time: TimeInterval) {
             while let deadline = arbiter.deadline, deadline <= time {
                 now = max(now, deadline)
+                canFireNow = !random.chance(25)
                 receive(call { arbiter.timeUp(now: now) }, isTimer: true)
             }
         }
@@ -208,10 +219,24 @@ final class KeyModelTests: XCTestCase {
             for item in Self.allFourFlags where world.down.contains(item.code) { flags.formUnion(KeyFlags.flags(forModifierCode: item.code) ?? []) }
             return flags
         }
+        /// What the keyboard shows in the flags of an event, the way macOS does: the user's modifiers and the ones Dexterity posted
+        /// that are down in the world (a posted modifier is in every later event's flags). `changing`: a modifier key whose own
+        /// state is the user's, as the event says (the world cannot tell the user's Shift from a posted one).
+        func eventFlags(changing code: UInt16? = nil) -> KeyFlags {
+            var flags = physicalFlags()
+            for item in Self.allFourFlags where postedDown.contains(item.code) && item.code != code {
+                flags.formUnion(KeyFlags.flags(forModifierCode: item.code) ?? [])
+            }
+            return flags
+        }
         func call<T>(_ body: () -> T) -> T {
             let before = arbiter.heldModifierFlags
             let result = body()
             heldWindow = before.union(arbiter.heldModifierFlags)
+            // A rule runs only when it can run in the very call that asked for it (the engine's snapshot is taken once per call).
+            let triggers = arbiter.takeTriggers()
+            if !triggers.isEmpty { Self.triggersSeen += 1 }
+            if !triggers.isEmpty, !canFireNow { failures.append("a rule was asked to run while it could not: \(triggers.map(\.canonical))") }
             return result
         }
         func give(_ event: KeyEvent) {
@@ -226,6 +251,7 @@ final class KeyModelTests: XCTestCase {
             limitOf[Self.identity(event)] = armedLimit
             fireDueTimers(upTo: event.time)
             now = event.time
+            canFireNow = !random.chance(25)
             let canWait = !random.chance(5)
             trace.append("  canWait \(canWait) armed \(arbiter.recognizerIDs) waiting \(arbiter.waitingCount) held \(arbiter.heldCodes) wanted \(arbiter.heldModifierFlags.rawValue)")
             let decision = call { arbiter.handle(event, canWait: canWait) }
@@ -288,34 +314,63 @@ final class KeyModelTests: XCTestCase {
                 }
                 continue
             }
+            if random.chance(10) {
+                // A quick pattern of the new recognizers: keys together, a key pressed twice, a Shift pressed twice, as fingers do it
+                // (spaced 0.02 to 0.12 s), so the rules they stand for really run in some rounds.
+                let gap = { Double(2 + random.int(10)) / 100 }
+                func press(_ code: UInt16, down: Bool, flagsOf modifier: Bool = false) {
+                    cursor += gap()
+                    fireDueTimers(upTo: cursor)
+                    if down { physical.insert(code) } else { physical.remove(code) }
+                    if modifier {
+                        give(KeyEvent(code: code, kind: .flagsChanged, flags: eventFlags(changing: code), time: nextTime(&cursor)))
+                    } else if down {
+                        give(.down(code, at: nextTime(&cursor), flags: eventFlags()))
+                    } else {
+                        give(.up(code, at: nextTime(&cursor), flags: eventFlags()))
+                    }
+                }
+                switch random.int(3) {
+                case 0 where ![6, 7].contains(where: physical.contains):
+                    press(6, down: true); press(7, down: true); press(7, down: false); press(6, down: false)
+                case 1 where !physical.contains(8):
+                    press(8, down: true); press(8, down: false); press(8, down: true); press(8, down: false)
+                case 2 where !physical.contains(56):
+                    press(56, down: true, flagsOf: true); press(56, down: false, flagsOf: true)
+                    press(56, down: true, flagsOf: true); press(56, down: false, flagsOf: true)
+                default: break
+                }
+                continue
+            }
             switch random.int(100) {
             case 0..<35:
                 if !physical.contains(key) {
                     physical.insert(key)
                     pressCount[key] = 1
-                    give(.down(key, at: nextTime(&cursor), flags: physicalFlags()))
+                    give(.down(key, at: nextTime(&cursor), flags: eventFlags()))
                 } else if (key == KeyTest.hyperKey || key == KeyTest.superKey) && random.chance(40) {
                     // A second keyboard presses the same key while the first still holds it.
                     pressCount[key, default: 1] += 1
-                    give(.down(key, at: nextTime(&cursor), flags: physicalFlags()))
+                    give(.down(key, at: nextTime(&cursor), flags: eventFlags()))
                 }
             case 35..<65:
                 if physical.contains(key) {
                     pressCount[key, default: 1] -= 1
                     if pressCount[key, default: 0] <= 0 { physical.remove(key); pressCount[key] = nil }
-                    give(.up(key, at: nextTime(&cursor), flags: physicalFlags()))
+                    give(.up(key, at: nextTime(&cursor), flags: eventFlags()))
                 }
             case 65..<75:
-                if physical.contains(key) { give(.down(key, at: nextTime(&cursor), flags: physicalFlags(), isRepeat: true)) }
+                if physical.contains(key) { give(.down(key, at: nextTime(&cursor), flags: eventFlags(), isRepeat: true)) }
             case 75..<80:
                 // A modifier change of a key: down or up by the bit (the user's Shift goes down, then up).
                 let code = userModifiers[random.int(userModifiers.count)]
                 if physical.contains(code) { physical.remove(code) } else { physical.insert(code) }
-                give(KeyEvent(code: code, kind: .flagsChanged, flags: physicalFlags(), time: nextTime(&cursor)))
+                give(KeyEvent(code: code, kind: .flagsChanged, flags: eventFlags(changing: code), time: nextTime(&cursor)))
             case 80..<88:
                 // The timer at the deadline.
                 if let deadline = arbiter.deadline {
                     now = max(now, deadline)
+                    canFireNow = !random.chance(25)
                     receive(call { arbiter.timeUp(now: now) }, isTimer: true)
                 }
             case 88..<93:
@@ -341,10 +396,10 @@ final class KeyModelTests: XCTestCase {
         for key in physical.sorted() {
             cursor += 0.01
             physical.remove(key)
-            for _ in 1..<max(pressCount[key] ?? 1, 1) { give(.up(key, at: nextTime(&cursor), flags: physicalFlags())) }
+            for _ in 1..<max(pressCount[key] ?? 1, 1) { give(.up(key, at: nextTime(&cursor), flags: eventFlags())) }
             let event: KeyEvent = Self.userModifiers.contains(key)
-                ? KeyEvent(code: key, kind: .flagsChanged, flags: physicalFlags(), time: nextTime(&cursor))
-                : .up(key, at: nextTime(&cursor), flags: physicalFlags())
+                ? KeyEvent(code: key, kind: .flagsChanged, flags: eventFlags(changing: key), time: nextTime(&cursor))
+                : .up(key, at: nextTime(&cursor), flags: eventFlags())
             give(event)
         }
         while let deadline = arbiter.deadline {

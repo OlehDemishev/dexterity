@@ -47,10 +47,4 @@ final class KeyPressModel: ObservableObject {
 
     /// The problem of a key, if it is on and cannot work.
     func problems(of key: String) -> [KeyPressSettings.Problem] { problems.filter { $0.key.lowercased() == key.lowercased() } }
-
-    /// A key for a new tap-hold entry: the first of the home row that has none yet.
-    func nextFreeKey() -> String {
-        let used = Set(settings.tapHold.map { $0.key.lowercased() })
-        return ["a", "s", "d", "f", "j", "k", "l", "semicolon"].first { !used.contains($0) } ?? "a"
-    }
 }

@@ -69,8 +69,10 @@ public struct TapHoldRecognizer: KeyRecognizer {
     public func evaluate(_ window: [KeyEvent]) -> KeyVerdict { evaluate(window, held: []) }
 
     public func evaluate(_ window: [KeyEvent], held: KeyFlags) -> KeyVerdict {
+        // Dexterity's own modifiers (another tap-hold key that already acts) come back in the flags of later events: they are not
+        // the user's shortcut, so two tap-hold keys stack (⌘ then ⇧ then Z is ⌘⇧Z).
         guard let first = window.first, first.code == code, first.kind == .down, !first.isRepeat,
-              !KeyPressGuard.isShortcut(first.flags) else { return .no }
+              !KeyPressGuard.isShortcut(first.flags.subtracting(held)) else { return .no }
         // The downs of other keys after this one, in order (code, place in the window).
         var pressed: [(code: UInt16, index: Int)] = []
         for (index, event) in window.enumerated().dropFirst() {
@@ -80,7 +82,9 @@ public struct TapHoldRecognizer: KeyRecognizer {
                     // A modifier of the user going down while the key is held: the user means a combination. Keys pressed before it
                     // (and not let go yet) wait behind the modifiers and go on in their order; none is taken.
                     if let start = pressed.first {
-                        return .matched(holder.activate(window, upTo: start.index, deciding: window[start.index], held: held))
+                        // The user's modifier comes after those keys, as it is: the one it stands for is not put down twice.
+                        return .matched(holder.activate(window, upTo: start.index, deciding: window[start.index], held: held,
+                                                        alsoDown: event.flags))
                     }
                     return .matched(holder.activate(window, upTo: index, deciding: event, held: held))
                 }
@@ -107,7 +111,8 @@ public struct TapHoldRecognizer: KeyRecognizer {
     public func timedOut(_ window: [KeyEvent]) -> KeyMatch? { timedOut(window, held: []) }
 
     public func timedOut(_ window: [KeyEvent], held: KeyFlags) -> KeyMatch? {
-        guard let first = window.first, first.code == code, first.kind == .down, !KeyPressGuard.isShortcut(first.flags) else { return nil }
+        guard let first = window.first, first.code == code, first.kind == .down,
+              !KeyPressGuard.isShortcut(first.flags.subtracting(held)) else { return nil }
         return holder.timedOut(window, held: held)
     }
 }

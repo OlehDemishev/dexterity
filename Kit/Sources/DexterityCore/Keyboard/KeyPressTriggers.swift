@@ -44,9 +44,13 @@ public enum PressedKey: Hashable, Sendable {
         return .key(code)
     }
 
-    /// A key code that is an ordinary key: no modifier, no Caps Lock, no Fn.
+    /// Caps Lock and Fn: they send a modifier change, never a key down and up of their own (ADR-0050), so nothing can wait for them.
+    static let capsLockCode: UInt16 = 57
+    static let fnCode: UInt16 = 63
+
+    /// A key code that is an ordinary key: no modifier, no Caps Lock, no Fn (none of them sends a key down and up).
     static func usableCode(_ code: UInt16) -> Bool {
-        KeyFlags.deviceBit(forModifierCode: code) == nil
+        KeyFlags.deviceBit(forModifierCode: code) == nil && code != capsLockCode && code != fnCode
     }
 }
 

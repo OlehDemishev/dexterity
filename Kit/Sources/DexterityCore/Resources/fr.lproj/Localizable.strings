@@ -520,6 +520,8 @@
 	<string>Appui court/long sur « %@ » est désactivé : Dexterity ne connaît pas cette touche.</string>
 	<key>Tap-hold on “%@” is off: Hyper or Super uses this key.</key>
 	<string>Appui court/long sur « %@ » est désactivé : Hyper ou Super utilise cette touche.</string>
+	<key>Tap-hold on “%@” is off: another entry is already for this key.</key>
+	<string>Appui court/long sur « %@ » est désactivé : une autre entrée concerne déjà cette touche.</string>
 	<key>Tap-hold on “%@” is off: choose at least one modifier for it.</key>
 	<string>Appui court/long sur « %@ » est désactivé : choisissez au moins une touche de modification.</string>
 	<key>Tap-hold on “%@” is off: it is a modifier key.</key>
@@ -658,6 +660,8 @@
 	<string>Il n’existe pas de forme « %@ » : cette règle ne s’exécute donc jamais.</string>
 	<key>There is no sound output.</key>
 	<string>Aucune sortie audio.</string>
+	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
+	<string>Ces touches ne peuvent pas être utilisées ici (une touche de modification, Verrouillage majuscules, Fn ou une touche inconnue) : la règle ne s’exécute donc jamais. Choisissez d’autres touches.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Ce Mac n’a aucun écran dont macOS peut régler la luminosité.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>

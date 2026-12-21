@@ -43,6 +43,9 @@ public enum RuleWarning: Hashable, Sendable {
     /// a drawing of either may be too close to tell apart, and then neither runs. The names of the two shapes, the other
     /// rule's name and how alike they are, in percent.
     case shapesLookAlike(shape: String, other: String, ruleName: String, percent: Int)
+    /// A double press or keys together whose keys cannot be used (#106): a modifier key as one of two keys, Caps Lock, Fn, two
+    /// equal keys, a key Dexterity does not know. The rule is kept but never armed.
+    case keyPressUnusable
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
@@ -84,6 +87,8 @@ public enum RuleWarning: Hashable, Sendable {
                 : Loc.format("Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.", name, comment: "Warning in the rule editor for a swipe, slide, rotation, turn, pinch or spread with 3-5 fingers. %@ is the name of another rule, a shape drawn with the same number of fingers, which is decided after this one. Use the quotation marks of your language.")
         case .shapesLookAlike(let shape, let other, let ruleName, let percent):
             return Loc.format("The shape “%1$@” looks like “%2$@” (%4$@), which the rule “%3$@” uses with the same fingers or keys. A drawing of either may be too close to tell apart, and then neither runs.", shape, other, ruleName, Loc.percent(percent), comment: "Warning in the rule editor: two shapes drawn on the trackpad look alike. %1$@ is the name of the shape of this rule, %2$@ the name of the other shape, e.g. “Circle”; %3$@ is the name of the other rule that uses it; %4$@ is how alike they are, a percentage, e.g. “86%”. Use the quotation marks of your language.")
+        case .keyPressUnusable:
+            return Loc.string("These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.", comment: "Warning in the rule editor: the keys of a double press or of two keys pressed together are none that can be recognized, e.g. Caps Lock or Fn, which send no key down and up of their own.")
         case .shapeDoesNotExist(let id) where OwnShape.isID(id):
             return Loc.string("The shape this rule uses was deleted, so the rule never runs. Choose another shape.", comment: "Warning in the rule editor: the rule's drawn shape was one of the user's own, and it has been deleted.")
         case .shapeDoesNotExist(let id):
@@ -116,6 +121,9 @@ public enum RuleWarnings {
             if case .keyboardShortcut(let combo) = trigger, isPlainKey(combo) {
                 list.append(.plainKey)
             }
+        }
+        if let trigger = draft.trigger, draft.enabled, trigger.isKeyPress, !trigger.hasUsableKeys {
+            list.append(.keyPressUnusable)
         }
         if let trigger = draft.trigger, draft.enabled {
             // Even a rule for no app yet: the system gesture happens everywhere, whatever the rule's apps.

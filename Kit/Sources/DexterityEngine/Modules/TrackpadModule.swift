@@ -947,8 +947,7 @@ final class KeyboardModule: KeyTapModule {
             secureInputIsOn: secureInputIsOn, now: now, watchInterval: watchInterval,
             modifierFlags: modifierFlags)
         // A double press or keys together take part only while a rule can run them (#106); the rule runs from the input thread.
-        environment.canFire = { [weak context] in context?.canFireKeyTrigger($0) ?? false }
-        environment.fire = { [weak context] trigger in context?.fire(trigger, reportUnmatched: false) }
+        environment.triggerSession = { [weak context] in context?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         // Super stays an ordinary key in the apps the user listed: decided at the key-down, from the front app's snapshot.
         let superSettings = hyperSuper.super
         if superSettings.enabled, !superSettings.ordinaryApps.isEmpty {

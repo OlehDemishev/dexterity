@@ -201,9 +201,9 @@ every key that goes on while they are down gets their flags (`KeyDecision.passAf
 flags into the event and goes on, so shortcut rules see ⌃⌥⇧⌘W); Super's apps are decided at the key-down
 (`KeyEngine.Environment.staysOrdinary`, `ModuleContext.frontBundleID`). Commands `getHyperSuper` / `saveHyperSuper` (app only).
 Tap-hold, double press, keys together (#106, ADR-0051): `KeyboardModule.rulesDidChange` arms Hyper, Super, then
-`keyPresses.recognizers(triggers: index.activeTriggers)` and the watchers; a rule's recognizer works only while
-`Engine.canFireKeyTrigger` says the rule could run now (`KeyArbiter.canFire`); a match's `triggers` are run by
-`KeyEngine.runTriggers` through `Environment.fire` (= `Engine.fire`, so approvals apply). Commands `getKeyPresses` /
+`keyPresses.recognizers(triggers: index.activeTriggers)` and the watchers. `KeyEngine` takes ONE `KeyTriggerSession` (`Environment.triggerSession`,
+built by `Engine.keyTriggerSession`: pause, sleep, recording, index, front app, approvals) per event and per timer tick: its `canFire`
+is `KeyArbiter.canFire`, and a match's `triggers` are run from the same session (`runTriggers`, through `runIfApproved`). Commands `getKeyPresses` /
 `saveKeyPresses` (app only).
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
@@ -377,7 +377,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
 - **Tap-hold, double press, keys together (#106, ADR-0051).** Same rules, plus: a modifier is never held back, so a double press
   of a modifier is a `ModifierDoublePressWatcher` in the arbiter's `watchers` (sees every real event while keys may wait, returns
   no decision, is reset by every end and while `canWait` is false); never make it a recognizer that waits. A recognizer whose
-  `trigger` cannot run now (`canFire`) is skipped, so a key never waits for a rule that would not run. Triggers are run by the
+  `trigger` cannot run now (`canFire`) is skipped, and a remembered match whose trigger cannot run now is forgotten before it is
+  committed, so a key never waits for a rule that would not run and is never taken for one that then does not. A watcher is fed only
+  while its trigger can run (else it starts over). Double press and chord judge `flags ∪ held`; tap-hold judges `flags − held`. Triggers are run by the
   engine after the decision (`takeTriggers`), never from the arbiter. Tap-hold: a key pressed before the user's modifier is typed
   first (`testAKeyPressedBeforeTheUsersModifierIsNotLost`); never decide on a rolled key's press alone in the safe mode; one hold per
   key code, so two tap-hold keys on one code are refused (`problems`). Precedence = armed order (see ADR-0051 point 6); a recognizer's
