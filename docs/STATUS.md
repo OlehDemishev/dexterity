@@ -5,10 +5,10 @@
 **Updated:** 2026-12-21
 
 **Now:**
-- #105: Hyper key and Super key, on the key engine
+- #106: tap-hold (a key typed when tapped, a modifier when held), on the key engine
 
 **Next:**
-- #106-#114 in the order of `docs/plan/step-3.md` (tap-hold next, on the key engine)
+- #107-#114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
@@ -16,7 +16,20 @@
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
+- a hand check of Hyper/Super on a real keyboard (PR #123 list); a beta with remaps, names and Hyper/Super (needs a yes)
 <!-- summary:end -->
+
+## 2026-12-21 — Hyper key and Super key (branch `feat/hyper-super`)
+
+Done: #105 (ADR-0050, approved by Oleh): Settings → Keyboard. Hyper (Caps Lock by default, made F18 through hidutil beside the
+user's and other apps' remaps; F13, F16, F17, F20) held = ⌃⌥⇧⌘ on every key, alone = Escape / nothing / the key, held alone
+0.5 s = the modifiers. Super: held = the modifiers the user picks, tapped = its own key, a list of apps where it stays ordinary.
+`KeyDecision.passAfter` puts held modifiers on typed keys; the arbiter knows what the user holds only from real modifier events.
+Checked: `./scripts/check.sh` green; Gemini review 4 rounds (loop brake after 3, Oleh approved a 4th): stuck modifiers through
+two keyboards, Dexterity's own posts in the system state, a blind lock screen, out-of-order Shift ups, all fixed with tests that
+fail without them; round 4 no blocker or serious, its minor (an end's flags with two holders) fixed by the orchestrator with a
+mutation-checked test. `KeyModelTests` (random, two keyboards, left modifiers, blind gaps) 22 runs + one of 20000 rounds.
+Left: nothing tried on a real Mac yet; the Keyboard tab not looked at in German.
 
 ## 2026-12-21 — Keyboard product names in the Key Remaps sheet (branch `feat/keyboard-names`)
 

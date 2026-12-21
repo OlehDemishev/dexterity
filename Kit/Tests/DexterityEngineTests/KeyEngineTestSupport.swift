@@ -65,7 +65,35 @@ extension KeyTest {
 }
 
 /// Collects what the key engine posts, and on which thread.
+/// The system's modifier state as the live one is: the modifiers the user holds AND every modifier change anything posted
+/// (`CGEventSource.flagsState(.combinedSessionState)`). A test's environment reads `flags`, so no end can take "it shows as down"
+/// for "the user holds it".
+final class FakeSystemKeyboard: @unchecked Sendable {
+    private let lock = NSLock()
+    private var user: KeyFlags = []
+    private var posted: Set<UInt16> = []
+
+    var flags: KeyFlags {
+        lock.lock(); defer { lock.unlock() }
+        var all = user
+        for code in posted { all.formUnion(KeyFlags.flags(forModifierCode: code) ?? []) }
+        return all
+    }
+    func userEvent(_ event: KeyEvent) {
+        guard event.kind == .flagsChanged else { return }
+        lock.lock(); defer { lock.unlock() }
+        user = event.flags
+    }
+    func post(_ events: [KeyEvent]) {
+        lock.lock(); defer { lock.unlock() }
+        for event in events where event.kind == .flagsChanged {
+            if event.isDown == true { posted.insert(event.code) } else if event.isDown == false { posted.remove(event.code) }
+        }
+    }
+}
+
 final class FakeKeyPoster: KeyPosting {
+    var keyboard: FakeSystemKeyboard?
     private let lock = NSLock()
     private var storage: [KeyEvent] = []
     private var threads: Set<String> = []
@@ -75,6 +103,7 @@ final class FakeKeyPoster: KeyPosting {
         lock.lock()
         defer { lock.unlock() }
         storage += events
+        keyboard?.post(events)
         threads.insert(Thread.current.name ?? "unnamed")
     }
 
@@ -86,6 +115,8 @@ final class FakeKeyPoster: KeyPosting {
 
 /// A key tap that installs nothing. It delivers events on the input thread's run loop, as the real callback runs there.
 final class ArmedFakeKeyTap: KeyTapping {
+    /// What the system's modifier state shows: the user's changes delivered here and what the decisions posted.
+    let keyboard = FakeSystemKeyboard()
     var onKey: ((KeyCombo) -> Bool)?
     var swallowsKey: (() -> Bool)?
     /// Like the real tap, arming or disarming a running tap installs it again (`reinstalls`).
@@ -116,7 +147,14 @@ final class ArmedFakeKeyTap: KeyTapping {
 
     /// What the tap's callback would answer for `event`; nil if the tap is not armed (it would not even see an up).
     func deliver(_ event: KeyEvent) -> KeyDecision? {
-        run { self.onKeyEvent?(event) }
+        keyboard.userEvent(event)
+        let decision = run { self.onKeyEvent?(event) }
+        switch decision {
+        case .replace(let events)?: keyboard.post(events)
+        case .passAfter(let events, _)?: keyboard.post(events)
+        default: break
+        }
+        return decision
     }
 
     /// macOS disabled the tap.

@@ -67,6 +67,8 @@ public final class ModuleContext {
     /// recorded, Dexterity not in front, the app switcher not holding Command. Input thread; snapshots only. The engine sets
     /// it; without one nothing ever waits (fail open).
     var keysMayWait: () -> Bool = { false }
+    /// The bundle ID of the app in front, as the engine's snapshot has it (nil: unknown). Input thread; snapshots only.
+    var frontBundleID: () -> String? = { nil }
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

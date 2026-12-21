@@ -161,19 +161,30 @@ final class KeyEventTap: KeyTapping {
             swallowedCombo = nil
             replacementPoster(proxy, events)
             return nil
+        case .passAfter(let events, let flags):
+            // The engine holds modifiers for the user (Hyper, Super): these go first, then this event goes on with their flags, so
+            // the system's own modifier state, which does not know them, does not matter. The shortcut rules see it as it is now.
+            if !events.isEmpty { replacementPoster(proxy, events) }
+            event.flags = CGEventFlags(rawValue: event.flags.rawValue | flags.rawValue)
+            return passed(type: type, event: event, keyEvent: keyEvent)
         case .pass:
-            guard type == .keyDown else { return Unmanaged.passUnretained(event) }
-            let combo = KeyCombo(keyCode: keyEvent.code, flags: event.flags)
-            if keyEvent.isRepeat {
-                return combo == swallowedCombo ? nil : Unmanaged.passUnretained(event)
-            }
-            if onKey?(combo) == true {
-                swallowedCombo = combo
-                return nil
-            }
-            swallowedCombo = nil
-            return Unmanaged.passUnretained(event)
+            return passed(type: type, event: event, keyEvent: keyEvent)
         }
+    }
+
+    /// An event that goes on: a key-down still goes to the rules as before (nothing but the key's code and flags is looked at).
+    private func passed(type: CGEventType, event: CGEvent, keyEvent: KeyEvent) -> Unmanaged<CGEvent>? {
+        guard type == .keyDown else { return Unmanaged.passUnretained(event) }
+        let combo = KeyCombo(keyCode: keyEvent.code, flags: event.flags)
+        if keyEvent.isRepeat {
+            return combo == swallowedCombo ? nil : Unmanaged.passUnretained(event)
+        }
+        if onKey?(combo) == true {
+            swallowedCombo = combo
+            return nil
+        }
+        swallowedCombo = nil
+        return Unmanaged.passUnretained(event)
     }
 }
 

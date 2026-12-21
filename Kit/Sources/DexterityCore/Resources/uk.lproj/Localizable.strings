@@ -150,6 +150,8 @@
 	<string>Яскравість</string>
 	<key>Built-in trackpad</key>
 	<string>Вбудований трекпед</string>
+	<key>Caps Lock</key>
+	<string>Caps Lock</string>
 	<key>Caps Lock becomes Control</key>
 	<string>Caps Lock стає Control</string>
 	<key>Caps Lock becomes Escape</key>
@@ -180,6 +182,8 @@
 	<string>Не вдалося змінити «Відкривати під час входу в систему»: %@</string>
 	<key>Could not save %1$@: %2$@</key>
 	<string>Не вдалося зберегти %1$@: %2$@</string>
+	<key>Could not save the Hyper and Super settings.</key>
+	<string>Не вдалося зберегти налаштування Hyper і Super.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Не вдалося зберегти перепризначення клавіш.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
@@ -254,6 +258,8 @@
 	<string>Утримання й дотики поруч із нерухомими пальцями</string>
 	<key>Holds with your rules</key>
 	<string>Утримання з вашими правилами</string>
+	<key>Hyper is off: one of your key remaps already changes its key.</key>
+	<string>Hyper вимкнено: одне з ваших перепризначень клавіш уже змінює її клавішу.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
 	<string>У вікні «Правила» додайте готове правило «%@» і ввімкніть його. Клацніть посилання в браузері трьома пальцями: чи відкривається воно в новій вкладці, а звичайні клацання лишаються як були?</string>
 	<key>It went in a direction no rule uses.</key>
@@ -448,6 +454,14 @@
 	<string>Квадрат</string>
 	<key>Stable</key>
 	<string>Стабільний</string>
+	<key>Super is off: choose at least one modifier for it.</key>
+	<string>Super вимкнено: виберіть для неї принаймні один модифікатор.</string>
+	<key>Super is off: it uses the same key as Hyper.</key>
+	<string>Super вимкнено: вона використовує ту саму клавішу, що й Hyper.</string>
+	<key>Super is off: one of your key remaps already changes its key.</key>
+	<string>Super вимкнено: одне з ваших перепризначень клавіш уже змінює її клавішу.</string>
+	<key>Super is off: the key it types when tapped is not one Dexterity knows.</key>
+	<string>Super вимкнено: клавіша, яку вона вводить при короткому натисканні, невідома Dexterity.</string>
 	<key>Swap Caps Lock and Control</key>
 	<string>Поміняти місцями Caps Lock і Control</string>
 	<key>Swap Command and Option (for a PC keyboard)</key>

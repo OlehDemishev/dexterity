@@ -150,6 +150,8 @@
 	<string>Brillo</string>
 	<key>Built-in trackpad</key>
 	<string>Trackpad integrado</string>
+	<key>Caps Lock</key>
+	<string>Bloq Mayús</string>
 	<key>Caps Lock becomes Control</key>
 	<string>Bloq Mayús se convierte en Control</string>
 	<key>Caps Lock becomes Escape</key>
@@ -180,6 +182,8 @@
 	<string>No se ha podido cambiar «Abrir al iniciar sesión»: %@</string>
 	<key>Could not save %1$@: %2$@</key>
 	<string>No se ha podido guardar %1$@: %2$@</string>
+	<key>Could not save the Hyper and Super settings.</key>
+	<string>No se pudieron guardar los ajustes de Hyper y Super.</string>
 	<key>Could not save the key remaps.</key>
 	<string>No se pudieron guardar las reasignaciones de teclas.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
@@ -254,6 +258,8 @@
 	<string>Mantener y tocar junto a dedos apoyados</string>
 	<key>Holds with your rules</key>
 	<string>Mantener con tus reglas</string>
+	<key>Hyper is off: one of your key remaps already changes its key.</key>
+	<string>Hyper está desactivada: una de tus reasignaciones de teclas ya cambia su tecla.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
 	<string>En la ventana Reglas, añade la regla predefinida «%@» y actívala. Haz clic en un enlace del navegador con tres dedos: ¿se abre en una pestaña nueva, mientras los clics normales siguen igual?</string>
 	<key>It went in a direction no rule uses.</key>
@@ -448,6 +454,14 @@
 	<string>Cuadrado</string>
 	<key>Stable</key>
 	<string>Estable</string>
+	<key>Super is off: choose at least one modifier for it.</key>
+	<string>Super está desactivada: elige al menos un modificador.</string>
+	<key>Super is off: it uses the same key as Hyper.</key>
+	<string>Super está desactivada: usa la misma tecla que Hyper.</string>
+	<key>Super is off: one of your key remaps already changes its key.</key>
+	<string>Super está desactivada: una de tus reasignaciones de teclas ya cambia su tecla.</string>
+	<key>Super is off: the key it types when tapped is not one Dexterity knows.</key>
+	<string>Super está desactivada: la tecla que escribe al pulsarla sola no es una que Dexterity conozca.</string>
 	<key>Swap Caps Lock and Control</key>
 	<string>Intercambiar Bloq Mayús y Control</string>
 	<key>Swap Command and Option (for a PC keyboard)</key>

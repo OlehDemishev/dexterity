@@ -1,0 +1,7 @@
+{"recognizers":["hyper"]}
+{"t":1.0,"e":"down","k":79,"expect":"swallow"}
+{"t":1.3,"e":"timeUp","expect":"post"}
+{"t":1.5,"e":"timeUp","expect":"post 59d 58d 56d 55d"}
+{"t":2.0,"e":"down","k":4,"expect":"passAfter","flags":"ctrl opt shift cmd"}
+{"t":2.1,"e":"up","k":4,"expect":"passAfter","flags":"ctrl opt shift cmd"}
+{"t":2.5,"e":"up","k":79,"expect":"replace 55u 56u 58u 59u"}

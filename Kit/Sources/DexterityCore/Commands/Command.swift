@@ -66,6 +66,14 @@ public enum Command: Codable, Hashable, Sendable {
     /// windows only.
     case saveKeyRemaps(remaps: [KeyRemap])
 
+    // Hyper and Super (#105)
+    /// The Hyper and Super settings with what is wrong with them, as `CommandResult.hyperSuper`. The app's windows only.
+    case getHyperSuper
+    /// Replaces the Hyper and Super settings (the keyboard module's options `hyper` and `super`) and applies them: Caps Lock
+    /// becomes F18 for Dexterity, and the keys it holds act as modifiers. Refused for settings that cannot be used (`problems`
+    /// are not refused: they are shown). The app's windows only: a transport that could change it could take a key away.
+    case saveHyperSuper(settings: HyperSuperSettings)
+
     // Problem reports (#10, ADR-0015)
     /// The report "Report a Problem…" shows: this Mac, the modules that are on and the crash from the
     /// previous run if it was not shown yet. Answered with `CommandResult.problemReport`.
@@ -110,7 +118,7 @@ public enum Command: Codable, Hashable, Sendable {
     public var risk: RiskLevel {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
-             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards:
+             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper:
             return .read
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
@@ -131,7 +139,7 @@ public enum Command: Codable, Hashable, Sendable {
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
-             .saveKeyRemaps:
+             .saveKeyRemaps, .saveHyperSuper:
             return .modify
         }
     }
@@ -171,6 +179,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .listKeyRemaps: return "Read your key remaps"
         case .refreshKeyboards: return "Read which keyboards are connected"
         case .saveKeyRemaps(let remaps): return "Save \(remaps.count) key remap(s)"
+        case .getHyperSuper: return "Read the Hyper and Super key settings"
+        case .saveHyperSuper: return "Save the Hyper and Super key settings"
         case .getProblemReport:
             return "Read the problem report: Dexterity and macOS versions, Mac model, modules on, "
                 + "the last crash (time, exception, stack) and the newest touch recording's file name"
@@ -238,7 +248,7 @@ public enum Command: Codable, Hashable, Sendable {
     /// could otherwise take a key away.
     public var isKeyRemapCommand: Bool {
         switch self {
-        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps: return true
+        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper: return true
         default: return false
         }
     }
@@ -488,6 +498,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case shapes(ShapeList)
     /// `listKeyRemaps`: the user's key remaps (#103).
     case keyRemaps(KeyRemapState)
+    /// `getHyperSuper`: the settings and why one that is on does not work (#105).
+    case hyperSuper(HyperSuperState)
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)
     case denied(reason: String)

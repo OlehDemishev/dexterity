@@ -13,6 +13,8 @@ struct SettingsView: View {
                 .tabItem { Label("Rules", systemImage: "list.bullet") }
             ModulesTab()
                 .tabItem { Label("Modules", systemImage: "square.grid.2x2") }
+            KeyboardTab()
+                .tabItem { Label("Keyboard", systemImage: "keyboard") }
             GesturesTab()
                 .tabItem { Label("Gestures", systemImage: "hand.draw") }
             PermissionsTab()

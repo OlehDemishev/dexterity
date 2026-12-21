@@ -33579,6 +33579,293 @@
         }
       }
     },
+    "Caps Lock" : {
+      "comment" : "Hyper and Super keys: the Caps Lock key, as macOS names it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feststelltaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillage majuscules"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloq Mayús"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock"
+          }
+        }
+      }
+    },
+    "Could not save the Hyper and Super settings." : {
+      "comment" : "Error when saving the Hyper and Super key settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen für Hyper und Super konnten nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages de Hyper et Super."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти налаштування Hyper і Super."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać ustawień Hyper i Super."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar los ajustes de Hyper y Super."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки Hyper и Super."
+          }
+        }
+      }
+    },
+    "Hyper is off: one of your key remaps already changes its key." : {
+      "comment" : "Hyper and Super keys: shown when the key chosen for Hyper is changed by a key remap of the user's.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper ist aus: Eine deiner Neuzuordnungen ändert diese Taste bereits."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper est désactivée : l’une de vos réaffectations de touches modifie déjà sa touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper вимкнено: одне з ваших перепризначень клавіш уже змінює її клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper jest wyłączony: jedno z twoich przypisań klawiszy już zmienia jego klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper está desactivada: una de tus reasignaciones de teclas ya cambia su tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper выключена: одно из ваших переназначений клавиш уже меняет её клавишу."
+          }
+        }
+      }
+    },
+    "Super is off: one of your key remaps already changes its key." : {
+      "comment" : "Hyper and Super keys: shown when the key chosen for Super is changed by a key remap of the user's.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super ist aus: Eine deiner Neuzuordnungen ändert diese Taste bereits."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super est désactivée : l’une de vos réaffectations de touches modifie déjà sa touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super вимкнено: одне з ваших перепризначень клавіш уже змінює її клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super jest wyłączony: jedno z twoich przypisań klawiszy już zmienia jego klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super está desactivada: una de tus reasignaciones de teclas ya cambia su tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super выключена: одно из ваших переназначений клавиш уже меняет её клавишу."
+          }
+        }
+      }
+    },
+    "Super is off: it uses the same key as Hyper." : {
+      "comment" : "Hyper and Super keys: shown when both are given the same key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super ist aus: Es verwendet dieselbe Taste wie Hyper."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super est désactivée : elle utilise la même touche que Hyper."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super вимкнено: вона використовує ту саму клавішу, що й Hyper."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super jest wyłączony: używa tego samego klawisza co Hyper."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super está desactivada: usa la misma tecla que Hyper."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super выключена: она использует ту же клавишу, что и Hyper."
+          }
+        }
+      }
+    },
+    "Super is off: choose at least one modifier for it." : {
+      "comment" : "Hyper and Super keys: shown when Super has no modifier chosen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super ist aus: Wähle mindestens einen Modifikator dafür."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super est désactivée : choisissez au moins un modificateur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super вимкнено: виберіть для неї принаймні один модифікатор."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super jest wyłączony: wybierz dla niego co najmniej jeden modyfikator."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super está desactivada: elige al menos un modificador."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super выключена: выберите для неё хотя бы один модификатор."
+          }
+        }
+      }
+    },
+    "Super is off: the key it types when tapped is not one Dexterity knows." : {
+      "comment" : "Hyper and Super keys: shown when the tap key of Super names a key that does not exist.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super ist aus: Die Taste, die es beim Antippen tippt, kennt Dexterity nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super est désactivée : la touche qu’elle saisit quand on l’appuie seule n’est pas connue de Dexterity."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super вимкнено: клавіша, яку вона вводить при короткому натисканні, невідома Dexterity."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super jest wyłączony: klawisz, który wpisuje po krótkim naciśnięciu, nie jest znany Dexterity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super está desactivada: la tecla que escribe al pulsarla sola no es una que Dexterity conozca."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super выключена: клавиша, которую она вводит при коротком нажатии, не известна Dexterity."
+          }
+        }
+      }
+    },
     "%@ (USB)" : {
       "comment" : "Key remaps: a USB keyboard in the list of keyboards. %@ is the product name the keyboard gives itself, such as “MX Keys”. Keep “USB” as it is.",
       "localizations" : {

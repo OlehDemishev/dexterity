@@ -45,6 +45,13 @@ public struct KeyFlags: OptionSet, Hashable, Sendable {
         return KeyFlags(rawValue: bits)
     }
 
+    /// The flags a keyboard shows while the modifier key `code` is down and nothing else is: its own device bit and the general
+    /// bit (Shift, Command, …). nil for a key that is no modifier.
+    public static func flags(forModifierCode code: UInt16) -> KeyFlags? {
+        guard let device = deviceBit(forModifierCode: code) else { return nil }
+        return KeyFlags(rawValue: device | (generalBit(forModifierCode: code) ?? 0))
+    }
+
     private static func generalBit(forModifierCode code: UInt16) -> UInt64? {
         switch code {
         case 59, 62: return control.rawValue
@@ -108,4 +115,9 @@ public enum KeyDecision: Equatable, Sendable {
     /// The event is stopped and these go in its place, in this order. They may include earlier keys that waited and are
     /// now decided: the order of the typing is kept.
     case replace([KeyEvent])
+    /// These go first, in this order (they may include earlier keys that waited and are now decided), then the event itself goes
+    /// on: it is not stopped, so the shortcut rules still see it, but its modifier flags have `flags` added. Used while the engine
+    /// holds modifiers down for the user (Hyper, Super: the system does not know of them, so a key typed meanwhile would
+    /// reach the app without them). Only an engine that holds such modifiers answers this; no other answer changes.
+    case passAfter([KeyEvent], flags: KeyFlags)
 }

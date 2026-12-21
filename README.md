@@ -345,6 +345,18 @@ replace a key another app (BetterDisplay, for example) already maps: the menu sa
 saved in the keyboard module's settings (`modules/keyboard.json`, option `keyRemaps`); the older option `hidRemaps` still
 reads, as remaps for every keyboard.
 
+## Hyper and Super keys
+
+**Settings → Keyboard** has two keys that, held with another key, act as a set of modifiers. **Hyper** acts as ⌃⌥⇧⌘ together:
+use it as the modifier of a shortcut rule (Hyper + W). Its key is Caps Lock by default, which Dexterity changes to a key nothing
+else uses while Hyper is on (the same way as a key remap, so it never replaces a key another app maps, and the change is cleared when
+Hyper is switched off or Dexterity quits). Pressed and let go alone, it gives Escape, nothing, or (for another key) itself. **Super**
+acts as the combination you choose (any of ⌃⌥⇧⌘), can type a key of its own when tapped alone, and has a list of apps where it stays an
+ordinary key. They need the Keyboard module and the Accessibility permission, and do nothing in Dexterity's own windows or
+while a password field has Secure Input on. Held with the mouse, the modifiers are not on a click (only on keys). Both are saved in the
+keyboard module's settings (`modules/keyboard.json`, options `hyper` and `super`). A key you have remapped yourself cannot also be Hyper
+or Super: the setting says so and stays off.
+
 ## Not there yet
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:

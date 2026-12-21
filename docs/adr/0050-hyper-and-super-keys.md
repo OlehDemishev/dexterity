@@ -1,0 +1,52 @@
+# 0050. Hyper and Super keys: modifiers held for the user
+
+Status: Accepted, 2026-12-21 (#105; approved by Oleh)
+
+## Context
+
+Hyper (a key that held acts as ⌃⌥⇧⌘) and Super (held, a combination the user chose) are the first recognizers of the key
+engine (ADR-0048) that hold keys down which the user never pressed. Four things in ADR-0048 did not cover them:
+
+1. The engine is armed only by rules (point 2). Hyper and Super have no rule: they are a property of a key.
+2. Caps Lock is a toggle (flagsChanged, a light, a delay) and has no usable down and up.
+3. A modifier Dexterity posts through the tap proxy is not in the system's modifier state, so the next real key event reaches
+   the app without it.
+4. A Hyper key held alone must wait for the next key or its up, and the arbiter caps a wait at 1 s: past that, the key was typed.
+
+## Decision
+
+1. **Settings of the keyboard module arm them, not rules** (a narrow amendment to ADR-0048 point 2). The options `hyper` and `super`
+   (lenient JSON, none = off, no schema change) are read when the module starts; a save stops and starts the module. With both off
+   nothing is armed and the tap stays on the key-down-only path. A rule can still use Hyper as a modifier (`⌃⌥⇧⌘W`).
+2. **Caps Lock becomes F18 through `HIDRemapController`**, in the same call as the user's remaps (ADR-0008, #67), and Dexterity
+   recognizes F18. Hyper's entry is cleared with the others on every way off, and after a crash by the marker. A user remap of
+   Caps Lock (or onto F18) switches Hyper off and the settings say so; another app's mapping of Caps Lock is a conflict the menu
+   shows. Nothing is replaced silently. The keys offered are Caps Lock, F13, F16, F17, F20, never a modifier key: the system knows a
+   modifier key's state and would put it on every key whatever Dexterity does.
+3. **Modifiers held for the user are put on every key that goes on.** A match can say what it `carries` (the modifiers it stands for,
+   whether it put them down itself or found them down); while its key is down, every key down or up the arbiter lets go on has
+   their flags, added at the moment it goes on (never at arrival: keys that waited before it are decided first), and a modifier
+   change of the user's never gets any (its own flags say whether it is down), and the answer is a new `KeyDecision.passAfter(events, flags:)`:
+   post `events` first through the proxy, then the real event goes on, not swallowed, with `flags` ORed in, so shortcut rules still
+   see it. Other recognizers and the unarmed path are exactly as before. Mouse clicks do not carry the modifiers (left out).
+4. **Recognizers get one more hook, no clock.** `KeyRecognizer.timedOut(window)` (default nil) is asked when the recognizer's own time
+   is up while it still says `.maybe` (and both hooks are told which modifiers other holders hold; the events' flags are what the
+   keyboard really showed, so the recognizer puts down only what is not down at that moment, never what the first key showed): Hyper held alone for `holdTime` (0.5 s, config file only) takes hold of the modifiers instead
+   of being typed. Hyper decides "held with another key" on the next key down and "alone" on its up; both need no time.
+5. **Super's apps are decided at the key-down**, from the engine's front-app snapshot (`Environment.staysOrdinary`): in a listed app
+   the key is not a candidate for Super (`handle(ordinaryDown:)`); keys that wait before it keep their own fate, so Hyper still
+   takes hold on it. For Caps Lock that "ordinary key" is the key it was remapped to (does nothing).
+6. **Ends** are ADR-0048 point 6 unchanged: one up per held modifier, the last put down first, on every way out. Two holders that
+   share a modifier (Super under Hyper) share it: a holder's key coming up lets go only of the modifiers it put down that no other
+   holder still holds and the user does not hold himself; nothing stays down.
+
+7. **Who holds what.** The arbiter knows what the user holds only from the real modifier changes it saw, never from the system's
+   modifier state (which also shows what Dexterity posted). A key code has one hold; another keyboard's press of it is counted and
+   the last up lets go. A match is settled in order: the consumed ups are decided first, then the recognizer answers again with the
+   modifiers as they are then.
+
+## Consequences
+
+- `KeyDecision` has a fourth case; every consumer of it handles it (the tap, `KeyEngine.handle`'s ends, the tests' worlds).
+- #106 (tap-hold as a modifier) and #107 (layers) can use `carriesHeldModifiers` and `timedOut` as they are.
+- Not done, by choice: a modifier key as the Hyper key, a clock in the recognizers, the modifiers on mouse clicks, per-keyboard Hyper.

@@ -903,6 +903,8 @@ final class KeyboardModule: KeyTapModule {
     private var context: ModuleContext?
     private var appliedRemaps = false
     private var keyEngine: KeyEngine?
+    /// Hyper and Super as they are used (#105): switched on and without a problem. Read at start (a save restarts the module).
+    private var hyperSuper = HyperSuperSettings()
 
     var tapActive: Bool { tap.isRunning }
 
@@ -927,15 +929,26 @@ final class KeyboardModule: KeyTapModule {
     func start(context: ModuleContext) -> Bool {
         self.context = context
         guard permissionsGranted?() ?? missingPermissions.isEmpty else { return false }
+        let userRemaps = KeyRemapList(settings: context.settings).active
+        hyperSuper = HyperSuperSettings(settings: context.settings).effective(remaps: userRemaps)
         tap.swallowsKey = { [weak self] in self?.context?.swallowsTypedKey() ?? false }
         tap.onKey = { [weak self] combo in
             // Unmatched keys are never reported or logged: Dexterity is not a key logger (ADR-0015).
             self?.context?.fire(.keyboardShortcut(combo: combo), reportUnmatched: false) ?? false
         }
-        let engine = KeyEngine(poster: keyPosting, environment: KeyEngine.Environment(
+        var environment = KeyEngine.Environment(
             mayWait: { [weak context] in context?.keysMayWait() ?? false },
             secureInputIsOn: secureInputIsOn, now: now, watchInterval: watchInterval,
-            modifierFlags: modifierFlags))
+            modifierFlags: modifierFlags)
+        // Super stays an ordinary key in the apps the user listed: decided at the key-down, from the front app's snapshot.
+        let superSettings = hyperSuper.super
+        if superSettings.enabled, !superSettings.ordinaryApps.isEmpty {
+            let code = superSettings.key.eventCode
+            environment.staysOrdinary = { [weak context] event in
+                event.code == code && superSettings.staysOrdinary(in: context?.frontBundleID())
+            }
+        }
+        let engine = KeyEngine(poster: keyPosting, environment: environment)
         keyEngine = engine
         // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
         tap.onDisabled = { [weak engine] in engine?.endAll() }
@@ -945,7 +958,9 @@ final class KeyboardModule: KeyTapModule {
 
         // Simple 1:1 remaps through hidutil, made in the Rules window (#103): option "keyRemaps" = JSON array of KeyRemap
         // (the older "hidRemaps" still reads). Does not wait; a marker covers a crash before `stop` (HIDRemapController).
-        let remaps = HIDRemapController.configuredKeyRemaps(context.settings)
+        // Caps Lock for Hyper or Super is one more remap of the same kind (to F18), cleared with the others on every way off.
+        var remaps = HIDRemapController.configuredKeyRemaps(context.settings)
+        remaps += hyperSuper.remaps.map { ($0, KeyboardTarget.all) }
         if !remaps.isEmpty {
             context.hidRemaps.apply(targeted: remaps)
             appliedRemaps = true
@@ -960,7 +975,7 @@ final class KeyboardModule: KeyTapModule {
     /// tap goes back to key-downs only.
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {
         guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
-        let armed = recognizers(index)
+        let armed = hyperSuper.recognizers() + recognizers(index)
         let tap = self.tap
         input.performSync {
             engine.configure(armed)
@@ -968,6 +983,12 @@ final class KeyboardModule: KeyTapModule {
         }
         // Changing what the tap listens to installs it again; if that failed, the status shows it.
         if !tap.isRunning { context?.statusChanged() }
+    }
+
+    /// How many keys the key engine holds down now (tests). Input thread work, waits for it.
+    var heldKeyCount: Int {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return 0 }
+        return input.performSync { engine.heldCount }
     }
 
     func endKeys() {
