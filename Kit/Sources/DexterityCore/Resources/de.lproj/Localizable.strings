@@ -242,6 +242,8 @@
 	<string>Lass den Zeiger über der Zeichnung des Trackpads in diesem Fenster und tippe dann, wie du immer tippst.</string>
 	<key>Key 0x%@</key>
 	<string>Taste 0x%@</string>
+	<key>Key remaps are off on some keyboards: Dexterity cannot tell them from other keyboards that have different remaps.</key>
+	<string>Tastenumbelegungen sind auf manchen Tastaturen aus: Dexterity kann sie nicht von anderen Tastaturen mit anderen Umbelegungen unterscheiden.</string>
 	<key>Key remaps are off: Dexterity could not read the keys other apps have remapped, and will not replace them.</key>
 	<string>Tastenumbelegungen sind aus: Dexterity konnte die von anderen Apps umbelegten Tasten nicht lesen und ersetzt sie nicht.</string>
 	<key>Key remaps could not be applied.</key>

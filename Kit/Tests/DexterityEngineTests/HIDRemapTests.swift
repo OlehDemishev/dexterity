@@ -2,7 +2,9 @@ import XCTest
 import DexterityCore
 @testable import DexterityEngine
 
-/// hidutil as the tests see it: records every run, never changes the Mac's key mapping.
+/// hidutil as the tests see it: a small set of services, each with its own `UserKeyMapping`, answering `--get`,
+/// `--set` and `list` with `--matching` the way the real tool does (rows filtered by the matching; a set changes
+/// only the services matched). Records every set; never reads or changes the Mac's key mapping.
 final class FakeHIDUtil: HIDUtilRunning {
     struct Run: Equatable {
         var json: String
@@ -10,17 +12,39 @@ final class FakeHIDUtil: HIDUtilRunning {
         var markerExisted: Bool
     }
 
+    struct Service: Equatable {
+        var registryID: String
+        var vendorID: UInt64 = 0
+        var productID: UInt64 = 0
+        /// Above 32 bits: a Bluetooth Low Energy location, which no `LocationID` matching selects.
+        var locationID: UInt64 = 0
+        var usagePage = 1
+        var usage = 6
+        var mapping: [HIDMappingEntry] = []
+        var isKeyboard: Bool { usagePage == 1 && usage == 6 }
+    }
+
     // Set by the test thread, read on the controller's queue: all behind the lock.
     private let lock = NSLock()
     private var storage: [Run] = []
+    private var matchings: [String?] = []
     private var _markerURL: URL?
     private var _succeeds = true
     private var _gate: DispatchSemaphore?
-    private var _mapping: [HIDMappingEntry] = []
-    private var _getOutput: String??
+    private var _services: [Service] = FakeHIDUtil.defaultServices
+    private var _getOutput: String?
     private var _getSucceeds = true
+    private var _listSucceeds = true
     private var _changesEvenWhenFailing = false
     private var _gets = 0
+    private var _lists = 0
+
+    /// A Mac with one keyboard and two services that are not keyboards.
+    static let defaultServices: [Service] = [
+        Service(registryID: "100000858", locationID: 0x5452_3564, usagePage: 65280, usage: 5),
+        Service(registryID: "100000a01", vendorID: 0x1234, productID: 0x0001, locationID: 0x0100_0000),
+        Service(registryID: "100000b02", vendorID: 0x5ac, productID: 0x0324, locationID: 0x4299_6721, usagePage: 65280, usage: 11),
+    ]
 
     private func locked<T>(_ body: () -> T) -> T {
         lock.lock()
@@ -33,25 +57,30 @@ final class FakeHIDUtil: HIDUtilRunning {
         get { locked { _markerURL } }
         set { locked { _markerURL = newValue } }
     }
-    /// What each run returns.
+    /// What each set returns.
     var succeeds: Bool {
         get { locked { _succeeds } }
         set { locked { _succeeds = newValue } }
     }
-    /// Runs wait for this, if set: shows that nobody else waits for them.
+    /// Sets wait for this, if set: shows that nobody else waits for them.
     var gate: DispatchSemaphore? {
         get { locked { _gate } }
         set { locked { _gate = newValue } }
     }
-
-    /// The mapping that is "on": what other apps (or an earlier run) set. Tests fill it; `set` replaces it, as
-    /// hidutil does.
-    var mapping: [HIDMappingEntry] {
-        get { locked { _mapping } }
-        set { locked { _mapping = newValue } }
+    var services: [Service] {
+        get { locked { _services } }
+        set { locked { _services = newValue } }
     }
-    /// What `get` prints instead of the mapping, if set (nil inside: it prints nothing readable).
-    var getOutput: String?? {
+    /// The mapping of the first keyboard: what other apps (or an earlier run) set on it.
+    var mapping: [HIDMappingEntry] {
+        get { locked { _services.first(where: \.isKeyboard)?.mapping ?? [] } }
+        set { locked { if let i = _services.firstIndex(where: \.isKeyboard) { _services[i].mapping = newValue } } }
+    }
+    func mapping(of registryID: String) -> [HIDMappingEntry]? {
+        locked { _services.first { $0.registryID == registryID }?.mapping }
+    }
+    /// What every `get` prints instead of the table, if set.
+    var getOutput: String? {
         get { locked { _getOutput } }
         set { locked { _getOutput = newValue } }
     }
@@ -59,37 +88,99 @@ final class FakeHIDUtil: HIDUtilRunning {
         get { locked { _getSucceeds } }
         set { locked { _getSucceeds = newValue } }
     }
+    var listSucceeds: Bool {
+        get { locked { _listSucceeds } }
+        set { locked { _listSucceeds = newValue } }
+    }
     /// A failed `set` changes the mapping anyway (a hidutil that timed out may have).
     var changesEvenWhenFailing: Bool {
         get { locked { _changesEvenWhenFailing } }
         set { locked { _changesEvenWhenFailing = newValue } }
     }
     var gets: Int { locked { _gets } }
+    var lists: Int { locked { _lists } }
 
     var runs: [Run] { locked { storage } }
     var jsons: [String] { runs.map(\.json) }
+    /// The `--matching` of every set, in order.
+    var setMatchings: [String?] { locked { matchings } }
 
-    func set(_ json: String, timeout: TimeInterval) -> Bool {
+    func set(_ json: String, matching: String?, timeout: TimeInterval) -> Bool {
         gate?.wait()
         let existed = markerURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         return locked {
             storage.append(Run(json: json, markerExisted: existed))
-            if _succeeds || _changesEvenWhenFailing { _mapping = Self.entries(inSetJSON: json) }
+            matchings.append(matching)
+            if _succeeds || _changesEvenWhenFailing {
+                let entries = Self.entries(inSetJSON: json)
+                for i in _services.indices where Self.matches(_services[i], matching) { _services[i].mapping = entries }
+            }
             return _succeeds
         }
     }
 
-    func get(timeout: TimeInterval) -> String? {
+    func get(matching: String?, timeout: TimeInterval) -> String? {
         locked {
             _gets += 1
             guard _getSucceeds else { return nil }
             if let output = _getOutput { return output }
-            // As the real one prints it: an old-style property list, "(null)" when there is no mapping.
-            if _mapping.isEmpty { return "(null)" }
-            let items = _mapping.map {
-                "    {\n        HIDKeyboardModifierMappingDst = \($0.dst);\n        HIDKeyboardModifierMappingSrc = \($0.src);\n    }"
+            let rows = _services.filter { Self.matches($0, matching) }
+            guard !rows.isEmpty else { return "" }  // the real tool prints nothing when nothing matches
+            return Self.table(rows)
+        }
+    }
+
+    func list(timeout: TimeInterval) -> String? {
+        locked {
+            _lists += 1
+            guard _listSucceeds else { return nil }
+            var text = "Services:\nVendorID ProductID LocationID         UsagePage Usage RegistryID       Transport            Class                                Product                              UserClass               Built-In \n"
+            for s in _services {
+                text += "0x\(String(s.vendorID, radix: 16))      0x\(String(s.productID, radix: 16))      0x\(String(s.locationID, radix: 16))        \(s.usagePage)     \(s.usage)     0x\(s.registryID)      USB                  SomeClass                            Some Product                         (null)                  0        \n"
+                // A keyboard also has a device row (another registry id) that no matching ever selects.
+                if s.isKeyboard {
+                    text += "0x\(String(s.vendorID, radix: 16))      0x\(String(s.productID, radix: 16))      0x\(String(s.locationID, radix: 16)) \(s.usagePage)         \(s.usage)     0x\(s.registryID)0 USB                  SomeDevice                           Some Product                         (null)                    0        \n"
+                }
             }
-            return "(\n" + items.joined(separator: ",\n") + "\n)\n"
+            return text + "\nDevices:\nVendorID ProductID LocationID UsagePage Usage Transport Class Product\n"
+        }
+    }
+
+    /// The table `hidutil property --get UserKeyMapping` prints, in the real tool's layout.
+    static func table(_ rows: [Service]) -> String {
+        var text = "RegistryID  Key                   Value\n"
+        for row in rows {
+            if row.mapping.isEmpty {
+                text += "\(row.registryID)   UserKeyMapping   (null)\n"
+                continue
+            }
+            let items = row.mapping.map {
+                "        {\n        HIDKeyboardModifierMappingDst = \($0.dst);\n        HIDKeyboardModifierMappingSrc = \($0.src);\n    }"
+            }
+            text += "\(row.registryID)   UserKeyMapping   (\n" + items.joined(separator: ",\n") + "\n)\n"
+        }
+        return text
+    }
+
+    /// `--matching`: nil is every service, "keyboard" the keyboards, JSON a dictionary or an array of them (any
+    /// of). Only the keys hidutil's help lists that Dexterity uses; anything else matches nothing.
+    static func matches(_ service: Service, _ matching: String?) -> Bool {
+        guard let matching else { return true }
+        if matching == "keyboard" { return service.isKeyboard }
+        guard let object = try? JSONSerialization.jsonObject(with: Data(matching.utf8)) else { return false }
+        let dictionaries = (object as? [[String: Any]]) ?? (object as? [String: Any]).map { [$0] } ?? []
+        return dictionaries.contains { dictionary in
+            !dictionary.isEmpty && dictionary.allSatisfy { key, value in
+                guard let number = (value as? NSNumber)?.uint64Value else { return false }
+                switch key {
+                case "VendorID": return service.vendorID == number
+                case "ProductID": return service.productID == number
+                case "LocationID": return service.locationID == number && service.locationID <= UInt64(UInt32.max)
+                case "PrimaryUsagePage": return UInt64(service.usagePage) == number
+                case "PrimaryUsage": return UInt64(service.usage) == number
+                default: return false
+                }
+            }
         }
     }
 
@@ -149,13 +240,14 @@ final class HIDRemapTests: XCTestCase {
 
     /// A marker as Dexterity writes it now; `added: nil` is one written before #67 (no list).
     private func writeMarker(boot: String?, added: [HIDMappingEntry]? = nil) throws {
-        struct Marker: Encodable { var bootSessionUUID: String?; var added: [HIDMappingEntry]? }
-        try JSONEncoder().encode(Marker(bootSessionUUID: boot, added: added)).write(to: marker)
+        struct Marker: Encodable { var bootSessionUUID: String?; var groups: [HIDMarkerGroup]? }
+        let groups = added.map { [HIDMarkerGroup(matching: "keyboard", entries: $0, services: nil)] }
+        try JSONEncoder().encode(Marker(bootSessionUUID: boot, groups: groups)).write(to: marker)
     }
 
     private func markerEntries() throws -> [HIDMappingEntry]? {
-        struct Marker: Decodable { var added: [HIDMappingEntry]? }
-        return try JSONDecoder().decode(Marker.self, from: Data(contentsOf: marker)).added
+        struct Marker: Decodable { var groups: [HIDMarkerGroup]? }
+        return try JSONDecoder().decode(Marker.self, from: Data(contentsOf: marker)).groups?.flatMap(\.entries)
     }
 
     private var markerExists: Bool { fm.fileExists(atPath: marker.path) }
@@ -344,8 +436,8 @@ final class HIDRemapTests: XCTestCase {
     }
 
     func testTheRunnerReportsTheExitStatus() throws {
-        XCTAssertTrue(SystemHIDUtil(executableURL: try script("exit 0")).set(clearJSON, timeout: 5))
-        XCTAssertFalse(SystemHIDUtil(executableURL: try script("exit 3")).set(clearJSON, timeout: 5))
+        XCTAssertTrue(SystemHIDUtil(executableURL: try script("exit 0")).set(clearJSON, matching: nil, timeout: 5))
+        XCTAssertFalse(SystemHIDUtil(executableURL: try script("exit 3")).set(clearJSON, matching: nil, timeout: 5))
     }
 
     func testARunThatTimesOutIsEndedBeforeTheNextOne() throws {
@@ -356,7 +448,7 @@ final class HIDRemapTests: XCTestCase {
         // once ended it before that, and the test failed on reading the file, not on what it checks.
         let timeout = 3.0
         let started = Date()
-        XCTAssertFalse(runner.set(clearJSON, timeout: timeout))
+        XCTAssertFalse(runner.set(clearJSON, matching: nil, timeout: timeout))
         XCTAssertLessThan(Date().timeIntervalSince(started), timeout + 2 * SystemHIDUtil.killGrace + 1)
         let pid = try XCTUnwrap(Int32(String(contentsOf: pidFile, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
         XCTAssertEqual(kill(pid, 0), -1, "no hidutil left running to set its mapping later")
@@ -384,10 +476,10 @@ final class HIDRemapEngineTests: XCTestCase {
 
     /// A marker of an earlier run that applied Caps Lock to Escape, which is still on in `hidutil`.
     private func writeMarker(in store: ConfigFolderStore, _ hidutil: FakeHIDUtil) throws {
-        struct Marker: Encodable { var bootSessionUUID: String; var added: [HIDMappingEntry] }
+        struct Marker: Encodable { var bootSessionUUID: String; var groups: [HIDMarkerGroup] }
         let entry = HIDMappingEntry(capsToEscape[0])
         hidutil.mapping = [entry]
-        try JSONEncoder().encode(Marker(bootSessionUUID: boot, added: [entry])).write(to: store.hidRemapMarkerURL)
+        try JSONEncoder().encode(Marker(bootSessionUUID: boot, groups: [HIDMarkerGroup(matching: "keyboard", entries: [entry])])).write(to: store.hidRemapMarkerURL)
     }
 
     private func configureRemaps(_ store: ConfigFolderStore, enabled: Bool = true) throws {
@@ -547,7 +639,7 @@ final class HIDRemapEngineTests: XCTestCase {
     }
 
     func testTheDefaultDependenciesNeverRunHidutil() {
-        XCTAssertFalse(NoHIDUtil().set(HIDKeyRemap.hidutilJSON([]), timeout: 1))
+        XCTAssertFalse(NoHIDUtil().set(HIDKeyRemap.hidutilJSON([]), matching: nil, timeout: 1))
         XCTAssertTrue(EngineDependencies.live.hidutil is SystemHIDUtil)
     }
 }

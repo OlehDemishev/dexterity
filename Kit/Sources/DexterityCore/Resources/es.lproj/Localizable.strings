@@ -242,6 +242,8 @@
 	<string>Mantén el puntero sobre el dibujo del trackpad en esta ventana y toca como siempre.</string>
 	<key>Key 0x%@</key>
 	<string>Tecla 0x%@</string>
+	<key>Key remaps are off on some keyboards: Dexterity cannot tell them from other keyboards that have different remaps.</key>
+	<string>Las reasignaciones de teclas están desactivadas en algunos teclados: Dexterity no puede distinguirlos de otros teclados con reasignaciones distintas.</string>
 	<key>Key remaps are off: Dexterity could not read the keys other apps have remapped, and will not replace them.</key>
 	<string>Las reasignaciones de teclas están desactivadas: Dexterity no pudo leer las teclas que otras apps han reasignado y no las sustituirá.</string>
 	<key>Key remaps could not be applied.</key>

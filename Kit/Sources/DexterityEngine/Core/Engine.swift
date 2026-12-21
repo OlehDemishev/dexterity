@@ -1495,6 +1495,8 @@ public final class Engine {
             text = nil
         case .unreadable:
             text = Loc.string("Key remaps are off: Dexterity could not read the keys other apps have remapped, and will not replace them.", comment: "Menu: shown when the key mapping that is on cannot be read (hidutil failed), so Dexterity changed nothing.")
+        case .someKeyboardsSkipped:
+            text = Loc.string("Key remaps are off on some keyboards: Dexterity cannot tell them from other keyboards that have different remaps.", comment: "Menu: shown when a key remap was not applied to a keyboard because it cannot be told apart from another keyboard of the same kind that has different remaps from another app.")
         case .notApplied:
             text = Loc.string("Key remaps could not be applied.", comment: "Menu: shown when Dexterity's key remaps could not be switched on.")
         case .conflicts(let usages):

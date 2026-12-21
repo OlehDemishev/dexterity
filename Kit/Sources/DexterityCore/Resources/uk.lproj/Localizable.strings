@@ -242,6 +242,8 @@
 	<string>Тримайте вказівник над малюнком трекпеда в цьому вікні й торкайтеся, як завжди.</string>
 	<key>Key 0x%@</key>
 	<string>Клавіша 0x%@</string>
+	<key>Key remaps are off on some keyboards: Dexterity cannot tell them from other keyboards that have different remaps.</key>
+	<string>Переназначення клавіш вимкнено на деяких клавіатурах: Dexterity не може відрізнити їх від інших клавіатур з іншими переназначеннями.</string>
 	<key>Key remaps are off: Dexterity could not read the keys other apps have remapped, and will not replace them.</key>
 	<string>Переназначення клавіш вимкнено: Dexterity не зміг прочитати клавіші, які переназначили інші програми, і не замінюватиме їх.</string>
 	<key>Key remaps could not be applied.</key>

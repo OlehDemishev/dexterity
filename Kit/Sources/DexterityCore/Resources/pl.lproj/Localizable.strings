@@ -242,6 +242,8 @@
 	<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stukaj tak, jak zawsze.</string>
 	<key>Key 0x%@</key>
 	<string>Klawisz 0x%@</string>
+	<key>Key remaps are off on some keyboards: Dexterity cannot tell them from other keyboards that have different remaps.</key>
+	<string>Zmiany przypisania klawiszy są wyłączone na niektórych klawiaturach: Dexterity nie potrafi ich odróżnić od innych klawiatur z innymi zmianami.</string>
 	<key>Key remaps are off: Dexterity could not read the keys other apps have remapped, and will not replace them.</key>
 	<string>Zmiany przypisania klawiszy są wyłączone: Dexterity nie mógł odczytać klawiszy przypisanych przez inne aplikacje i nie zastąpi ich.</string>
 	<key>Key remaps could not be applied.</key>

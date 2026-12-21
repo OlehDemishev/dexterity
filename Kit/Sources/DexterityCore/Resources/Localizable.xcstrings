@@ -32922,6 +32922,47 @@
           }
         }
       }
+    },
+    "Key remaps are off on some keyboards: Dexterity cannot tell them from other keyboards that have different remaps." : {
+      "comment" : "Menu: shown when a key remap was not applied to a keyboard because it cannot be told apart from another keyboard of the same kind that has different remaps from another app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenumbelegungen sind auf manchen Tastaturen aus: Dexterity kann sie nicht von anderen Tastaturen mit anderen Umbelegungen unterscheiden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les remappages de touches sont désactivés sur certains claviers : Dexterity ne peut pas les distinguer d’autres claviers qui ont des remappages différents."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переназначення клавіш вимкнено на деяких клавіатурах: Dexterity не може відрізнити їх від інших клавіатур з іншими переназначеннями."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiany przypisania klawiszy są wyłączone na niektórych klawiaturach: Dexterity nie potrafi ich odróżnić od innych klawiatur z innymi zmianami."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reasignaciones de teclas están desactivadas en algunos teclados: Dexterity no puede distinguirlos de otros teclados con reasignaciones distintas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переназначение клавиш выключено на некоторых клавиатурах: Dexterity не может отличить их от других клавиатур с другими переназначениями."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
