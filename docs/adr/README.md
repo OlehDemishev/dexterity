@@ -52,4 +52,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0047. Sensitivity per gesture kind, palm rejection, haptic feedback](0047-fine-settings.md)
 - [0048. The key engine: one decision per key, nothing left down](0048-the-key-engine.md)
 - [0049. A keyboard's product name in the Key Remaps sheet](0049-keyboard-names-in-the-key-remaps-sheet.md)
-- [0050. Hyper and Super keys: modifiers held for the user](0050-hyper-and-super-keys.md) (proposed)
+- [0050. Hyper and Super keys: modifiers held for the user](0050-hyper-and-super-keys.md)

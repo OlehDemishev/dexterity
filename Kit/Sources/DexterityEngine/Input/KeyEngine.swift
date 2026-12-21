@@ -92,9 +92,9 @@ final class KeyEngine {
             ended = arbiter.endAll(flags: environment.modifierFlags())
             if !ended.isEmpty { endsWithWork += 1 }
         }
-        // A key that stays ordinary here is decided with nothing waiting (fail open); the held keys stay as they are.
+        // A key that stays ordinary here is not a candidate for the recognizers; what waits before it keeps its own fate.
         let ordinary = mayWait && event.kind == .down && !event.isRepeat && environment.staysOrdinary(event)
-        let decision = arbiter.handle(event, canWait: mayWait && !ordinary)
+        let decision = arbiter.handle(event, canWait: mayWait, ordinaryDown: ordinary)
         reschedule()
         guard !ended.isEmpty else { return decision }
         // The event no longer carries the modifiers the ends just let go.

@@ -1,6 +1,6 @@
 # 0050. Hyper and Super keys: modifiers held for the user
 
-Status: Proposed, 2026-12-21 (#105; needs Oleh's approval)
+Status: Accepted, 2026-12-21 (#105; approved by Oleh)
 
 ## Context
 
@@ -23,17 +23,22 @@ engine (ADR-0048) that hold keys down which the user never pressed. Four things 
    Caps Lock (or onto F18) switches Hyper off and the settings say so; another app's mapping of Caps Lock is a conflict the menu
    shows. Nothing is replaced silently. The keys offered are Caps Lock, F13, F16, F17, F20, never a modifier key: the system knows a
    modifier key's state and would put it on every key whatever Dexterity does.
-3. **Modifiers held for the user are put on every key that goes on.** A match can say `carriesHeldModifiers`; while its modifier
-   downs are held, every event the arbiter lets go on has their flags, and the answer is a new `KeyDecision.passAfter(events, flags:)`:
+3. **Modifiers held for the user are put on every key that goes on.** A match can say what it `carries` (the modifiers it stands for,
+   whether it put them down itself or found them down); while its key is down, every key down or up the arbiter lets go on has
+   their flags, added at the moment it goes on (never at arrival: keys that waited before it are decided first), and a modifier
+   change of the user's never gets any (its own flags say whether it is down), and the answer is a new `KeyDecision.passAfter(events, flags:)`:
    post `events` first through the proxy, then the real event goes on, not swallowed, with `flags` ORed in, so shortcut rules still
    see it. Other recognizers and the unarmed path are exactly as before. Mouse clicks do not carry the modifiers (left out).
 4. **Recognizers get one more hook, no clock.** `KeyRecognizer.timedOut(window)` (default nil) is asked when the recognizer's own time
-   is up while it still says `.maybe`: Hyper held alone for `holdTime` (0.5 s, config file only) takes hold of the modifiers instead
+   is up while it still says `.maybe` (and both hooks are told which modifiers other holders hold; the events' flags are what the
+   keyboard really showed, so the recognizer puts down only what is not down at that moment, never what the first key showed): Hyper held alone for `holdTime` (0.5 s, config file only) takes hold of the modifiers instead
    of being typed. Hyper decides "held with another key" on the next key down and "alone" on its up; both need no time.
 5. **Super's apps are decided at the key-down**, from the engine's front-app snapshot (`Environment.staysOrdinary`): in a listed app
-   the key goes on as typed and nothing waits. For Caps Lock that "ordinary key" is the key it was remapped to (does nothing).
+   the key is not a candidate for Super (`handle(ordinaryDown:)`); keys that wait before it keep their own fate, so Hyper still
+   takes hold on it. For Caps Lock that "ordinary key" is the key it was remapped to (does nothing).
 6. **Ends** are ADR-0048 point 6 unchanged: one up per held modifier, the last put down first, on every way out. Two holders that
-   share a modifier (Super under Hyper) share it; nothing stays down.
+   share a modifier (Super under Hyper) share it: a holder's key coming up lets go only of the modifiers it put down that no other
+   holder still holds and the user does not hold himself; nothing stays down.
 
 ## Consequences
 

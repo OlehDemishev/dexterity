@@ -121,7 +121,7 @@ Kit/                        Swift package
                             decision per key event, a wait with a limit capped at 1 s, ups that follow their downs,
                             `timeUp`, `deadline`, `endAll`; modifiers held for the user go on every key typed meanwhile,
                             `KeyDecision.passAfter`) and the `KeyRecognizer` protocol that #105/#106 implement;
-                            HyperSuper (#105, proposed ADR-0050): HyperKeyChoice (Caps Lock → F18, F13/F16/F17/F20),
+                            HyperSuper (#105, ADR-0050): HyperKeyChoice (Caps Lock → F18, F13/F16/F17/F20),
                             HyperSettings/SuperSettings/HyperSuperSettings (the keyboard module's options `hyper` and
                             `super`, lenient, no schema change), problems (shown, never fixed silently), and
                             `HeldModifiersRecognizer` (one recognizer for both: waits for the next key or the up)
@@ -188,9 +188,9 @@ Key engine (ADR-0048): KeyEventTap (armed only while some recognizer is armed, e
 proxy, in order with the typed keys). A key waits only while a recognizer can still match it; the engine's timer decides it
 (posted through `KeyPosting`, input thread). `KeyboardModule.rulesDidChange` arms Hyper and Super (from the module's own
 settings, read at start, `HyperSuperSettings.effective`) and `recognizers(index)` (none yet).
-Hyper and Super (#105, proposed ADR-0050): Caps Lock is remapped to F18 through `HIDRemapController` together with the
+Hyper and Super (#105, ADR-0050): Caps Lock is remapped to F18 through `HIDRemapController` together with the
 user's remaps (a user remap of the same key switches Hyper off and is shown, `HyperSuperSettings.problems`; another app's
-mapping is never replaced); the held key waits for the next key (modifiers go down, `KeyMatch.carriesHeldModifiers`), its up
+mapping is never replaced); the held key waits for the next key (modifiers go down, `KeyMatch.carries`), its up
 (the tap: Escape, nothing, itself; for Super a key) or its `holdTime` (`KeyRecognizer.timedOut`, from the arbiter's timer);
 every key that goes on while they are down gets their flags (`KeyDecision.passAfter`: the tap posts what goes first, ORs the
 flags into the event and goes on, so shortcut rules see ⌃⌥⇧⌘W); Super's apps are decided at the key-down
@@ -336,17 +336,20 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   limit of the foundation: a key that waited and is then typed is posted marked as Dexterity's own, so no shortcut rule runs
   for it, and a key the rules swallow while the engine is armed has its up passed. A recognizer's `id` must change when its parameters
   change (the armed lists are compared in order, order is precedence).
-- **Hyper and Super (#105, proposed ADR-0050).** The modifiers they hold are held by the key engine like any held key: put down
+- **Hyper and Super (#105, ADR-0050).** The modifiers they hold are held by the key engine like any held key: put down
   only inside `KeyArbiter` matches (`HeldModifiersRecognizer`), let go by the key's up or by `endAll` (one up each, the last put
   down first), never posted anywhere else. The system does not know them, so a key that goes on while they are down is answered
-  `KeyDecision.passAfter` and the tap ORs `heldModifierFlags` into it (key-downs, repeats, ups and the user's own modifier
-  changes); events a recognizer posts itself carry the flags it gave them. Only a match with `carriesHeldModifiers` does this,
+  `KeyDecision.passAfter` and the tap ORs `heldModifierFlags` into it (key-downs, repeats and ups; the user's own modifier
+  changes never: their own flags say whether they are down); the flags are added when the key goes on, after the keys that
+  waited before it were decided, never at arrival. Events a recognizer posts itself carry the flags it gave them. Only a match
+  with `carries` does this,
   so every other recognizer is exactly as before. Hyper and Super are armed by the keyboard module's settings, not by rules, and
   read at start (a save stops and starts the module: stopping lets go of everything and clears Dexterity's hidutil entries).
   Caps Lock goes through `HIDRemapController` with the user's remaps, never `hidutil` directly. A key other than Caps Lock is
   never a modifier key (the system knows a modifier's state and would put it on every key). A mouse click while Hyper is held
-  does not carry the modifiers (only keys do). Two holders that share a modifier (Super under Hyper) share it: the one let go
-  first takes it from the other until that is let go too; nothing stays down. The Hyper recognizer needs no clock of its own:
+  does not carry the modifiers (only keys do). Two holders that share a modifier (Super under Hyper) share it: a holder's up lets go only of what it put
+  down and no other holder or the user holds; nothing stays down. Recognizers read the flags of the moment (`evaluate(_:held:)`),
+  never the first key's. A key that stays ordinary is `handle(ordinaryDown:)`, never `canWait: false` (that flushes the queue). The Hyper recognizer needs no clock of its own:
   it decides on the next key or the key's up, and the arbiter's `timedOut` hook asks it at its `holdTime`. Keep `timedOut`
   returning nil for every recognizer that has no use for it. Model test: `KeyModelTests` arms Hyper and Super (random sets).
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after

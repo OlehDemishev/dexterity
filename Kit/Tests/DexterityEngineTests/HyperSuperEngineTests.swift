@@ -265,6 +265,22 @@ final class HyperSuperEngineTests: XCTestCase {
         XCTAssertEqual(module.heldKeyCount, 0)
     }
 
+    func testAListedKeyPressedWhileHyperWaitsIsHyperKey() {
+        start()
+        var settings = hyperOn
+        settings.super = SuperSettings(enabled: true, key: .f13, ordinaryApps: ["test.front"])
+        save(settings)
+        XCTAssertEqual(tap.deliver(.down(f18, at: now())), .swallow, "Hyper waits for the next key")
+        // F13 in an app where Super is not used: only F13 is left out of Super; Hyper is not cut short.
+        guard case .passAfter(let events, let flags)? = tap.deliver(.down(105, at: now())) else { return XCTFail("Hyper did not take hold") }
+        XCTAssertEqual(events.map(\.code), [59, 58, 56, 55], "Hyper's modifiers went down, no F18 reached the app")
+        XCTAssertTrue(flags.contains([.control, .option, .shift, .command]), "F13 carries them")
+        XCTAssertEqual(module.heldKeyCount, 4)
+        _ = tap.deliver(.up(105, at: now()))
+        _ = tap.deliver(.up(f18, at: now()))
+        XCTAssertEqual(module.heldKeyCount, 0)
+    }
+
     func testSuperWithTheSameKeyAsHyperIsOffAndSaidSo() throws {
         start()
         var settings = HyperSuperSettings(hyper: HyperSettings(enabled: true, key: .f13), super: SuperSettings(enabled: true, key: .f13))

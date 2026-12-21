@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Hyper key and the Super key (#105, ADR-0048, proposed ADR-0050): a key that, held, acts as a set of modifiers, and pressed
+/// The Hyper key and the Super key (#105, ADR-0048, ADR-0050): a key that, held, acts as a set of modifiers, and pressed
 /// alone does something of its own. Both are settings of the keyboard module, not rules. Nothing here knows what the user types:
 /// the recognizer sees only its own key and, while it decides, the next key's coming (never which).
 
@@ -352,17 +352,19 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
 
     public var maxWait: TimeInterval { holdTime }
 
-    public func evaluate(_ window: [KeyEvent]) -> KeyVerdict {
+    public func evaluate(_ window: [KeyEvent]) -> KeyVerdict { evaluate(window, held: []) }
+
+    public func evaluate(_ window: [KeyEvent], held: KeyFlags) -> KeyVerdict {
         guard let first = window.first, first.code == code, first.isDown == true, !first.isRepeat else { return .no }
         for (index, event) in window.enumerated().dropFirst() {
             switch event.isDown {
             case true?:
-                return .matched(activate(first, at: event.time))
+                return .matched(activate(window, at: event.time, held: held))
             case false?:
                 if event.code == code {
                     // The key itself: it cannot be anything else now, so it goes on as typed, in its place among the others.
                     if tap == .itself { return .no }
-                    return .matched(tapped(first, upIndex: index, window: window))
+                    return .matched(tapped(upIndex: index, window: window, held: held))
                 }
             case nil:
                 continue
@@ -371,17 +373,27 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
         return .maybe
     }
 
-    public func timedOut(_ window: [KeyEvent]) -> KeyMatch? {
+    public func timedOut(_ window: [KeyEvent]) -> KeyMatch? { timedOut(window, held: []) }
+
+    public func timedOut(_ window: [KeyEvent], held: KeyFlags) -> KeyMatch? {
         guard let first = window.first, first.code == code, first.isDown == true else { return nil }
-        return activate(first, at: first.time + holdTime)
+        return activate(window, at: first.time + holdTime, held: held)
     }
 
     private static let order: [(key: ModifierKeys, code: UInt16, flag: KeyFlags)] = [
         (.ctrl, 59, .control), (.opt, 58, .option), (.shift, 56, .shift), (.cmd, 55, .command)
     ]
 
-    /// The modifiers of `wanted` that are not down yet, put down in order with the flags the keyboard would show, and the ups in
-    /// reverse. `flags`: the modifiers already down (the first key's own flags).
+    /// The modifiers the keyboard really shows at `time`: the flags of the last event of the window that is not later than it. What
+    /// the first key showed when it went down is stale: a Shift may have been let go, or put down, since.
+    private static func real(_ window: [KeyEvent], at time: TimeInterval) -> KeyFlags {
+        var flags = window.first?.flags ?? []
+        for event in window where event.time <= time + 1e-9 { flags = event.flags }
+        return flags
+    }
+
+    /// The modifiers of `wanted` that are not down yet, put down in order with the flags the keyboard would show. `base`: the
+    /// modifiers already down, the user's and other holders'. A modifier that is down is never put down again.
     private static func modifierEvents(_ wanted: ModifierKeys, base: KeyFlags, time: TimeInterval) -> (downs: [KeyEvent], ups: [KeyEvent]) {
         var flags = base
         var downs: [KeyEvent] = []
@@ -399,12 +411,19 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
         return (downs, ups)
     }
 
-    private func activate(_ first: KeyEvent, at time: TimeInterval) -> KeyMatch {
-        let events = Self.modifierEvents(modifiers, base: first.flags, time: time)
-        return KeyMatch(consumed: 1, output: events.downs, release: events.ups, carriesHeldModifiers: true)
+    /// The flags of every modifier this holder stands for.
+    private var carried: KeyFlags {
+        var flags: KeyFlags = []
+        for item in Self.order where modifiers.contains(item.key) { flags.formUnion(KeyFlags.flags(forModifierCode: item.code) ?? []) }
+        return flags
     }
 
-    private func tapped(_ first: KeyEvent, upIndex: Int, window: [KeyEvent]) -> KeyMatch {
+    private func activate(_ window: [KeyEvent], at time: TimeInterval, held: KeyFlags) -> KeyMatch {
+        let events = Self.modifierEvents(modifiers, base: Self.real(window, at: time).union(held), time: time)
+        return KeyMatch(consumed: 1, output: events.downs, release: events.ups, carries: carried)
+    }
+
+    private func tapped(upIndex: Int, window: [KeyEvent], held: KeyFlags) -> KeyMatch {
         let up = window[upIndex]
         let consumed = upIndex + 1
         switch tap {
@@ -416,8 +435,10 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
             guard let keyCode = KeyCodes.code(for: combo.key) else { return KeyMatch(consumed: consumed, output: []) }
             let time = up.time
             let wanted = ModifierKeys(combo.modifiers)
-            let events = Self.modifierEvents(wanted, base: first.flags, time: time)
-            let pressed = events.downs.last?.flags ?? first.flags
+            // The modifiers as they are when the key is let go: the up's own flags, and what other holders hold.
+            let base = up.flags.union(held)
+            let events = Self.modifierEvents(wanted, base: base, time: time)
+            let pressed = events.downs.last?.flags ?? base
             let output = events.downs
                 + [KeyEvent(code: keyCode, kind: .down, flags: pressed, time: time), KeyEvent(code: keyCode, kind: .up, flags: pressed, time: time)]
                 + events.ups
