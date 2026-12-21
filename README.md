@@ -337,9 +337,10 @@ If Dexterity still shows up in **System Settings → General → Login Items**, 
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
-- Trackpad clicks, Force Click, rotate, drawn shapes; Magic Mouse gestures (not
-  tested yet). Edge sliders for other levels (keyboard backlight, external monitors over DDC).
-- Keyboard remaps in the app, Hyper key, tap-hold, layers, snippets.
+- Magic Mouse gestures (they need recordings from a real mouse). Edge sliders for other levels (keyboard
+  backlight, external monitors over DDC).
+- Keyboard remaps in the app, Hyper and Super keys, tap-hold, double presses, keys pressed together, layers,
+  leader sequences, snippets, layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
   Rectangle.
