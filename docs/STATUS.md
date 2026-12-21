@@ -2,23 +2,30 @@
 
 <!-- summary:start -->
 **Stage:** Step 2 — Trackpad, complete: started; third public beta is out (v0.1.0-beta.30)
-**Updated:** 2026-12-20
+**Updated:** 2026-12-21
 
 **Now:**
-- #93: first round of the hand test done, the owner found no fault; own shapes, palm rejection and haptic feedback still untried
-- #90: macOS's app switcher (Command-Tab) with a gesture (ADR-0044, changes accepted): merged, not tried by hand
+- #93: second round of the hand test done (switching apps, palm rejection, haptics, an own shape); the owner found no fault
 
 **Next:**
-- #90 tried by hand, then the rest of the hand test (#93); #60 closes after it
+- the few points of #93 still open (pause, sleep and a forced quit in the middle of a gesture, German windows)
 - #39 Remaining hardening from the security audit
 
 **Needs Oleh:**
-- #93: try switching apps (#90), palm rejection, haptic feedback and New Shape…
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.30: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-21 — Second round of the trackpad hand test (#93, branch `docs/hand-test-2`)
+
+Done: with a test set of rules (five fingers sideways switch apps with macOS's switcher), the owner tried switching apps, cancelling with a key,
+Control held, palm rejection, haptic feedback with another app in front and a shape of his own, and said "everything seems to work". Ticked in #93;
+#60 closed (all of ADR-0044 merged and tried). His rules were switched back; `rules/default.json` is unchanged. Palm rejection and haptic feedback stay
+switched on as he left them; his own shape and the rule "Open Safari" made in the test set stay in `shapes.json` and `rules/trackpad-test.json`.
+Checked: no crash report and nothing unusual in the app's log.
+Left: a forced quit in the middle of the gesture was not tried; pause, sleep and German windows (#93).
 
 ## 2026-12-20 — Switch apps with macOS's own switcher (#90, branch `feat/switch-apps`)
 
