@@ -125,7 +125,7 @@ Kit/                        Swift package
                             HyperSettings/SuperSettings/HyperSuperSettings (the keyboard module's options `hyper` and
                             `super`, lenient, no schema change), problems (shown, never fixed silently), and
                             `HeldModifiersRecognizer` (one recognizer for both: waits for the next key or the up);
-                            #106 (ADR-0051, proposed): KeyPressTriggers (`Trigger.keyDoublePress`/`keyChord`, canonical
+                            #106 (ADR-0051): KeyPressTriggers (`Trigger.keyDoublePress`/`keyChord`, canonical
                             keys, `PressedKey`), KeyPresses (`ChordRecognizer`, `DoublePressRecognizer`, and
                             `ModifierDoublePressWatcher`: an observer, holds nothing back), TapHold (`TapHoldRecognizer` on
                             `HeldModifiersRecognizer`), KeyPressSettings (option `keyPresses`: tap-hold keys, hold time,

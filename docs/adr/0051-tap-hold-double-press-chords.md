@@ -1,6 +1,6 @@
 # 0051. Tap-hold, double press and keys together
 
-Status: Proposed, 2026-12-21 (#106; needs Oleh's decision)
+Status: Accepted, 2026-12-22 (#106; approved by Oleh)
 
 ## Context
 

@@ -1,14 +1,14 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-D done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
-**Updated:** 2026-12-21
+**Stage:** Step 3 — Keyboard: A-E done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
+**Updated:** 2026-12-22
 
 **Now:**
-- #106: tap-hold (a key typed when tapped, a modifier when held), on the key engine
+- #107: layers and leader sequences, on the key engine
 
 **Next:**
-- #107-#114 in the order of `docs/plan/step-3.md`
+- #108-#114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
@@ -18,6 +18,19 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-22 — Tap-hold, double press, keys together (branch `feat/tap-hold`)
+
+Done: #106 (ADR-0051, approved by Oleh): tap-hold keys in Settings → Keyboard (a tap types the key, a hold = modifiers; safe
+default: decided only when another key is pressed and released while held or the hold time, 0.2 s, ran out); rule triggers
+`keyDoublePress` and `keyChord` (picked from lists), armed only while such a rule can run in the front app; a double press of a
+modifier is an observer that holds nothing. The front-app check and the fire use one snapshot per event: a rule that cannot run
+leaves its keys typed.
+Checked: `./scripts/check.sh` green; Gemini review 2 rounds (round 2 in two parts, its diff was truncated): held modifiers on
+double press and chords, stacked tap-hold keys, the modifier observer across apps, the one snapshot — fixed with tests that fail
+without them; round 2 no blocker or serious, its minors fixed. `KeyModelTests` with posted modifiers fed back and `canFire`
+flipping: 25 runs + one of 60000 rounds.
+Left: nothing tried on a real Mac yet (tap-hold timing in real typing); the new views not looked at in German.
 
 ## 2026-12-21 — v0.1.0-beta.237 (branch `chore/status-beta-237`)
 
