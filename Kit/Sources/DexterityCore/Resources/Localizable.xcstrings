@@ -32676,6 +32676,252 @@
           }
         }
       }
+    },
+    "Key remaps are off: Dexterity could not read the keys other apps have remapped, and will not replace them." : {
+      "comment" : "Menu: shown when the key mapping that is on cannot be read (hidutil failed), so Dexterity changed nothing.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenumbelegungen sind aus: Dexterity konnte die von anderen Apps umbelegten Tasten nicht lesen und ersetzt sie nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les remappages de touches sont désactivés : Dexterity n’a pas pu lire les touches remappées par d’autres apps et ne les remplacera pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переназначення клавіш вимкнено: Dexterity не зміг прочитати клавіші, які переназначили інші програми, і не замінюватиме їх."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiany przypisania klawiszy są wyłączone: Dexterity nie mógł odczytać klawiszy przypisanych przez inne aplikacje i nie zastąpi ich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reasignaciones de teclas están desactivadas: Dexterity no pudo leer las teclas que otras apps han reasignado y no las sustituirá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переназначение клавиш выключено: Dexterity не смог прочитать клавиши, которые переназначили другие приложения, и не будет их заменять."
+          }
+        }
+      }
+    },
+    "Key remaps could not be applied." : {
+      "comment" : "Menu: shown when Dexterity's key remaps could not be switched on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenumbelegungen konnten nicht angewendet werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les remappages de touches n’ont pas pu être appliqués."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося застосувати переназначення клавіш."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zastosować zmian przypisania klawiszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron aplicar las reasignaciones de teclas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось применить переназначение клавиш."
+          }
+        }
+      }
+    },
+    "Another app already remaps these keys, so Dexterity left them alone: %@" : {
+      "comment" : "Menu: shown when a key remap of Dexterity was not applied because another app (for example BetterDisplay) already maps the same key. %@ is the list of keys, such as “⇪, F5”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine andere App belegt diese Tasten bereits um, deshalb hat Dexterity sie unverändert gelassen: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre app remappe déjà ces touches, Dexterity les a donc laissées telles quelles : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інша програма вже переназначає ці клавіші, тому Dexterity їх не чіпав: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inna aplikacja już zmienia przypisanie tych klawiszy, więc Dexterity ich nie ruszył: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra app ya reasigna estas teclas, así que Dexterity las ha dejado como están: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое приложение уже переназначает эти клавиши, поэтому Dexterity их не трогал: %@"
+          }
+        }
+      }
+    },
+    "Left %@" : {
+      "comment" : "A modifier key on the left side of the space bar, named in a message about a key remap. %@ is the key's symbol (⌃ ⌥ ⇧ ⌘).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ links"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лівий %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewy %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ izquierda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левый %@"
+          }
+        }
+      }
+    },
+    "Right %@" : {
+      "comment" : "A modifier key on the right side of the space bar, named in a message about a key remap. %@ is the key's symbol (⌃ ⌥ ⇧ ⌘).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ rechts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ droite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правий %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawy %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ derecha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правый %@"
+          }
+        }
+      }
+    },
+    "Key 0x%@" : {
+      "comment" : "A key Dexterity has no name for, in a message about a key remap. %@ is its number in hexadecimal.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste 0x%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche 0x%@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша 0x%@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz 0x%@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla 0x%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша 0x%@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

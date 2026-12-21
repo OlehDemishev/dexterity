@@ -169,6 +169,10 @@ public final class Engine {
         slider.onStep = { [weak self] in self?.playStepHaptic() }
         touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
         shapeLiveFeed.onUpdate = { [weak self] value in self?.shapeLiveArrived(value) }
+        // From the hidutil queue to main, never waiting: Quit waits for that queue on main (#67).
+        hidRemaps.onProblem = { [weak self] problem in
+            DispatchQueue.main.async { self?.setKeyRemapProblem(problem) }
+        }
     }
 
     // MARK: - Lifecycle
@@ -1481,6 +1485,25 @@ public final class Engine {
         guard !settings.launchAtLoginDefaultApplied else { return }
         settings.launchAtLoginDefaultApplied = true
         store.save(settings)
+    }
+
+    /// Why the key remaps are not all on (#67), as the menu says it. Main thread.
+    private func setKeyRemapProblem(_ problem: HIDRemapProblem?) {
+        let text: String?
+        switch problem {
+        case nil:
+            text = nil
+        case .unreadable:
+            text = Loc.string("Key remaps are off: Dexterity could not read the keys other apps have remapped, and will not replace them.", comment: "Menu: shown when the key mapping that is on cannot be read (hidutil failed), so Dexterity changed nothing.")
+        case .notApplied:
+            text = Loc.string("Key remaps could not be applied.", comment: "Menu: shown when Dexterity's key remaps could not be switched on.")
+        case .conflicts(let usages):
+            let keys = usages.map { HIDKeyRemap.displayName(usage: $0) }.joined(separator: ", ")
+            text = Loc.format("Another app already remaps these keys, so Dexterity left them alone: %@", keys, comment: "Menu: shown when a key remap of Dexterity was not applied because another app (for example BetterDisplay) already maps the same key. %@ is the list of keys, such as “⇪, F5”.")
+        }
+        guard status.keyRemapProblem != text else { return }
+        status.keyRemapProblem = text
+        publish()
     }
 
     private func refreshStatus() {

@@ -250,7 +250,11 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   Never write the user's system settings.
 - Secure Input hides keys from event taps; simple remaps use hidutil, which still works. hidutil remaps
   outlive the app: apply and clear them only through `context.hidRemaps` (`HIDRemapController`), never
-  with `Process` directly, or a crash leaves them on until the Mac restarts. Tests use `FakeHIDUtil`; the default
+  with `Process` directly, or a crash leaves them on until the Mac restarts. hidutil's one mapping is shared with other
+  apps (#67, BetterDisplay): apply reads it (`get`), keeps every entry that is not ours and sets the merged list; clear
+  removes only the entries the marker lists (`added`), each only if still there unchanged; a key another app maps is
+  never replaced (status `keyRemapProblem`); a mapping that cannot be read changes nothing; a marker without `added`
+  (older versions) is only removed. Tests use `FakeHIDUtil` (it holds the mapping); the default
   `EngineDependencies.hidutil` never runs it.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).

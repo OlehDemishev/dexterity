@@ -16,6 +16,11 @@ final class FakeHIDUtil: HIDUtilRunning {
     private var _markerURL: URL?
     private var _succeeds = true
     private var _gate: DispatchSemaphore?
+    private var _mapping: [HIDMappingEntry] = []
+    private var _getOutput: String??
+    private var _getSucceeds = true
+    private var _changesEvenWhenFailing = false
+    private var _gets = 0
 
     private func locked<T>(_ body: () -> T) -> T {
         lock.lock()
@@ -39,6 +44,28 @@ final class FakeHIDUtil: HIDUtilRunning {
         set { locked { _gate = newValue } }
     }
 
+    /// The mapping that is "on": what other apps (or an earlier run) set. Tests fill it; `set` replaces it, as
+    /// hidutil does.
+    var mapping: [HIDMappingEntry] {
+        get { locked { _mapping } }
+        set { locked { _mapping = newValue } }
+    }
+    /// What `get` prints instead of the mapping, if set (nil inside: it prints nothing readable).
+    var getOutput: String?? {
+        get { locked { _getOutput } }
+        set { locked { _getOutput = newValue } }
+    }
+    var getSucceeds: Bool {
+        get { locked { _getSucceeds } }
+        set { locked { _getSucceeds = newValue } }
+    }
+    /// A failed `set` changes the mapping anyway (a hidutil that timed out may have).
+    var changesEvenWhenFailing: Bool {
+        get { locked { _changesEvenWhenFailing } }
+        set { locked { _changesEvenWhenFailing = newValue } }
+    }
+    var gets: Int { locked { _gets } }
+
     var runs: [Run] { locked { storage } }
     var jsons: [String] { runs.map(\.json) }
 
@@ -47,8 +74,29 @@ final class FakeHIDUtil: HIDUtilRunning {
         let existed = markerURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         return locked {
             storage.append(Run(json: json, markerExisted: existed))
+            if _succeeds || _changesEvenWhenFailing { _mapping = Self.entries(inSetJSON: json) }
             return _succeeds
         }
+    }
+
+    func get(timeout: TimeInterval) -> String? {
+        locked {
+            _gets += 1
+            guard _getSucceeds else { return nil }
+            if let output = _getOutput { return output }
+            // As the real one prints it: an old-style property list, "(null)" when there is no mapping.
+            if _mapping.isEmpty { return "(null)" }
+            let items = _mapping.map {
+                "    {\n        HIDKeyboardModifierMappingDst = \($0.dst);\n        HIDKeyboardModifierMappingSrc = \($0.src);\n    }"
+            }
+            return "(\n" + items.joined(separator: ",\n") + "\n)\n"
+        }
+    }
+
+    private static func entries(inSetJSON json: String) -> [HIDMappingEntry] {
+        guard let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
+              let items = object["UserKeyMapping"] as? [[String: UInt64]] else { return [] }
+        return items.map { HIDMappingEntry(src: $0["HIDKeyboardModifierMappingSrc"] ?? 0, dst: $0["HIDKeyboardModifierMappingDst"] ?? 0) }
     }
 }
 
@@ -95,9 +143,19 @@ final class HIDRemapTests: XCTestCase {
         return HIDRemapController(markerURL: markerURL ?? marker, hidutil: hidutil, currentBoot: { boot })
     }
 
-    private func writeMarker(boot: String?) throws {
-        struct Marker: Encodable { var bootSessionUUID: String? }
-        try JSONEncoder().encode(Marker(bootSessionUUID: boot)).write(to: marker)
+    /// What another app (BetterDisplay) maps: a brightness key of the consumer page to F14.
+    private let otherApp = HIDMappingEntry(src: 0xC_0000_0040, dst: 0x7_0000_0069)
+    private var ours: HIDMappingEntry { HIDMappingEntry(HIDKeyRemap(fromUsage: HIDKeyRemap.capsLock, toUsage: HIDKeyRemap.escape)) }
+
+    /// A marker as Dexterity writes it now; `added: nil` is one written before #67 (no list).
+    private func writeMarker(boot: String?, added: [HIDMappingEntry]? = nil) throws {
+        struct Marker: Encodable { var bootSessionUUID: String?; var added: [HIDMappingEntry]? }
+        try JSONEncoder().encode(Marker(bootSessionUUID: boot, added: added)).write(to: marker)
+    }
+
+    private func markerEntries() throws -> [HIDMappingEntry]? {
+        struct Marker: Decodable { var added: [HIDMappingEntry]? }
+        return try JSONDecoder().decode(Marker.self, from: Data(contentsOf: marker)).added
     }
 
     private var markerExists: Bool { fm.fileExists(atPath: marker.path) }
@@ -175,11 +233,13 @@ final class HIDRemapTests: XCTestCase {
 
     func testAMarkerFromThisBootClearsTheRemaps() throws {
         // Also after a logout and login: the remaps last until restart (TN2450).
-        try writeMarker(boot: thisBoot)
+        try writeMarker(boot: thisBoot, added: [ours])
+        hidutil.mapping = [ours]
         let remaps = controller()
         remaps.clearLeftovers()
         XCTAssertTrue(remaps.waitUntilIdle(timeout: 5))
         XCTAssertEqual(hidutil.runs, [.init(json: clearJSON, markerExisted: true)])
+        XCTAssertEqual(hidutil.mapping, [])
         XCTAssertFalse(markerExists)
     }
 
@@ -226,6 +286,7 @@ final class HIDRemapTests: XCTestCase {
     func testAFailedApplyIsStillCleared() {
         // A failed or timed-out hidutil may have changed the mapping anyway.
         hidutil.succeeds = false
+        hidutil.changesEvenWhenFailing = true
         let remaps = controller()
         remaps.apply(capsToEscape)
         XCTAssertTrue(remaps.waitUntilIdle(timeout: 5))
@@ -237,29 +298,28 @@ final class HIDRemapTests: XCTestCase {
     }
 
     func testAMarkerThatCannotBeToldApartIsCleared() throws {
-        // Unreadable marker, a marker without a session, or a system that does not say which session this is:
-        // clearing is harmless if the remaps are gone already.
-        try writeText("not json", to: marker)
+        // A marker without a session, or a system that does not say which session this is: removing our
+        // entries is harmless if they are gone already.
+        hidutil.mapping = [ours]
+        try writeMarker(boot: nil, added: [ours])
         var remaps = controller()
         remaps.clearLeftovers()
         XCTAssertTrue(remaps.waitUntilIdle(timeout: 5))
 
-        try writeMarker(boot: nil)
-        remaps = controller()
-        remaps.clearLeftovers()
-        XCTAssertTrue(remaps.waitUntilIdle(timeout: 5))
-
-        try writeMarker(boot: thisBoot)
+        hidutil.mapping = [ours]
+        try writeMarker(boot: thisBoot, added: [ours])
         remaps = HIDRemapController(markerURL: marker, hidutil: hidutil, currentBoot: { nil })
         remaps.clearLeftovers()
         XCTAssertTrue(remaps.waitUntilIdle(timeout: 5))
 
-        XCTAssertEqual(hidutil.jsons, [clearJSON, clearJSON, clearJSON])
+        XCTAssertEqual(hidutil.jsons, [clearJSON, clearJSON])
+        XCTAssertEqual(hidutil.mapping, [])
         XCTAssertFalse(markerExists)
     }
 
     func testAFailedClearAtStartKeepsTheMarker() throws {
-        try writeMarker(boot: thisBoot)
+        try writeMarker(boot: thisBoot, added: [ours])
+        hidutil.mapping = [ours]
         hidutil.succeeds = false
         let remaps = controller()
         remaps.clearLeftovers()
@@ -322,9 +382,12 @@ final class HIDRemapEngineTests: XCTestCase {
         return h
     }
 
-    private func writeMarker(in store: ConfigFolderStore) throws {
-        struct Marker: Encodable { var bootSessionUUID: String }
-        try JSONEncoder().encode(Marker(bootSessionUUID: boot)).write(to: store.hidRemapMarkerURL)
+    /// A marker of an earlier run that applied Caps Lock to Escape, which is still on in `hidutil`.
+    private func writeMarker(in store: ConfigFolderStore, _ hidutil: FakeHIDUtil) throws {
+        struct Marker: Encodable { var bootSessionUUID: String; var added: [HIDMappingEntry] }
+        let entry = HIDMappingEntry(capsToEscape[0])
+        hidutil.mapping = [entry]
+        try JSONEncoder().encode(Marker(bootSessionUUID: boot, added: [entry])).write(to: store.hidRemapMarkerURL)
     }
 
     private func configureRemaps(_ store: ConfigFolderStore, enabled: Bool = true) throws {
@@ -336,7 +399,7 @@ final class HIDRemapEngineTests: XCTestCase {
         let hidutil = FakeHIDUtil()
         let h = harness(hidutil)
         defer { h.tearDown() }
-        try writeMarker(in: h.store)
+        try writeMarker(in: h.store, hidutil)
         h.engine.start()
         XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
         XCTAssertEqual(hidutil.jsons, [clearJSON])
@@ -348,7 +411,7 @@ final class HIDRemapEngineTests: XCTestCase {
         let h = harness(hidutil)
         defer { h.tearDown() }
         try configureRemaps(h.store, enabled: false)
-        try writeMarker(in: h.store)
+        try writeMarker(in: h.store, hidutil)
         h.engine.start()
         XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
         XCTAssertFalse(keyboard.isRunning)
@@ -361,11 +424,28 @@ final class HIDRemapEngineTests: XCTestCase {
         let h = harness(hidutil)
         defer { h.tearDown() }
         try configureRemaps(h.store)
-        try writeMarker(in: h.store)
+        try writeMarker(in: h.store, hidutil)
         h.engine.start()
         XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
         XCTAssertEqual(hidutil.jsons, [clearJSON, HIDKeyRemap.hidutilJSON(capsToEscape)])
         XCTAssertTrue(fm.fileExists(atPath: h.store.hidRemapMarkerURL.path), "applied again: the marker stays")
+    }
+
+    func testAKeyAnotherAppMapsIsShownInTheStatus() throws {
+        let hidutil = FakeHIDUtil()
+        hidutil.mapping = [HIDMappingEntry(src: HIDMappingEntry(capsToEscape[0]).src, dst: 0x7_0000_0004)]
+        let h = harness(hidutil)
+        defer { h.tearDown() }
+        try configureRemaps(h.store)
+        h.engine.start()
+        XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
+        let shown = expectation(description: "status names the key")
+        DispatchQueue.main.async { shown.fulfill() }  // after the queue's hop to main
+        wait(for: [shown], timeout: 5)
+        let text = try XCTUnwrap(h.engine.status.keyRemapProblem)
+        XCTAssertTrue(text.contains("⇪"), text)
+        XCTAssertEqual(hidutil.mapping.count, 1, "their entry stays")
+        h.engine.stop()
     }
 
     func testANormalStartWithoutAMarkerRunsNoHidutil() {
@@ -388,7 +468,7 @@ final class HIDRemapEngineTests: XCTestCase {
             h.tearDown()
         }
         try configureRemaps(h.store)
-        try writeMarker(in: h.store)
+        try writeMarker(in: h.store, hidutil)
         let started = Date()
         h.engine.start()
         XCTAssertLessThan(Date().timeIntervalSince(started), 0.5)
