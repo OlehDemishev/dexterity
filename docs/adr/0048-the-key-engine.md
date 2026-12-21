@@ -1,6 +1,6 @@
 # 0048. The key engine: one decision per key, nothing left down
 
-Status: Proposed, 2026-12-21 (#104), for the owner to accept
+Status: Accepted, 2026-12-21 (#104; approved by Oleh)
 
 ## Context
 
