@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ (%2$lld connected)</key>
+	<string>%1$@ (підключено: %2$lld)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (пристрій %2$@)</string>
 	<key>%1$@ or %2$@</key>
@@ -82,6 +84,8 @@
 	<string>Палець лише наблизився до трекпеда й так його й не торкнувся.</string>
 	<key>A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows.</key>
 	<string>Жест, що йде за пальцями, потребує рівно однієї дії: «Змінити рівень» або «Перемкнути вікно».</string>
+	<key>A key cannot become itself.</key>
+	<string>Клавіша не може стати самою собою.</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Нерухомий палець піднявся раніше за той, що торкався.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -112,6 +116,8 @@
 	<string>Інша програма вже переназначає ці клавіші, тому Dexterity їх не чіпав: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Торкнувся ще один палець під час малювання фігури, тож малювання скасовано.</string>
+	<key>Another remap already changes this key on the same keyboard.</key>
+	<string>Інше перепризначення вже змінює цю клавішу на тій самій клавіатурі.</string>
 	<key>Any app</key>
 	<string>Будь-яка програма</string>
 	<key>Any app except</key>
@@ -130,6 +136,8 @@
 	<string>Програми, через перемикач програм macOS</string>
 	<key>Beta</key>
 	<string>Бета</string>
+	<key>Bluetooth keyboard %@</key>
+	<string>Bluetooth-клавіатура %@</string>
 	<key>Bottom half</key>
 	<string>Нижня половина</string>
 	<key>Bottom left quarter</key>
@@ -140,6 +148,10 @@
 	<string>Яскравість</string>
 	<key>Built-in trackpad</key>
 	<string>Вбудований трекпед</string>
+	<key>Caps Lock becomes Control</key>
+	<string>Caps Lock стає Control</string>
+	<key>Caps Lock becomes Escape</key>
+	<string>Caps Lock стає Escape</string>
 	<key>Caret</key>
 	<string>Кутик угору (^)</string>
 	<key>Center</key>
@@ -166,6 +178,8 @@
 	<string>Не вдалося змінити «Відкривати під час входу в систему»: %@</string>
 	<key>Could not save %1$@: %2$@</key>
 	<string>Не вдалося зберегти %1$@: %2$@</string>
+	<key>Could not save the key remaps.</key>
+	<string>Не вдалося зберегти перепризначення клавіш.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не вдалося зберегти файл правил, тому нічого не видалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -192,6 +206,8 @@
 	<string>Dexterity потрібен дозвіл «Доступність», щоб перемикати програми.</string>
 	<key>Dexterity needs the Accessibility permission to switch windows.</key>
 	<string>Dexterity потрібен дозвіл «Доступність», щоб перемикати вікна.</string>
+	<key>Dexterity uses at most %lld remaps.</key>
+	<string>Dexterity використовує щонайбільше %lld перепризначень.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
 	<string>Dexterity використовує щонайбільше %lld ваших фігур. Спершу видаліть одну.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
@@ -222,6 +238,8 @@
 	<string>Введіть AppleScript</string>
 	<key>Enter the text to show</key>
 	<string>Введіть текст для показу</string>
+	<key>Every keyboard</key>
+	<string>Усі клавіатури</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>«Сильне натискання й тактильний відгук» вимкнено в параметрах трекпада, тому правило не може спрацювати.</string>
 	<key>Force quit app</key>
@@ -250,6 +268,8 @@
 	<string>Не вдалося застосувати переназначення клавіш.</string>
 	<key>Keyboard</key>
 	<string>Клавіатура</string>
+	<key>Keyboard %@</key>
+	<string>Клавіатура %@</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Поставте всі пальці разом, тримайте їх нерухомо приблизно секунду, потім підніміть.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
@@ -426,6 +446,10 @@
 	<string>Квадрат</string>
 	<key>Stable</key>
 	<string>Стабільний</string>
+	<key>Swap Caps Lock and Control</key>
+	<string>Поміняти місцями Caps Lock і Control</string>
+	<key>Swap Command and Option (for a PC keyboard)</key>
+	<string>Поміняти місцями Command і Option (для клавіатури ПК)</string>
 	<key>Swipe</key>
 	<string>Проведення</string>
 	<key>Swipe between full-screen apps</key>
@@ -468,6 +492,8 @@
 	<string>Модуль «Трекпед і Magic Mouse» не працює, тому дотики не зчитуються.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Модуль «Трекпед і Magic Mouse» вимкнено, тому дотики не зчитуються. Увімкніть його в «Параметри → Модулі».</string>
+	<key>The built-in keyboard</key>
+	<string>Вбудована клавіатура</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>Дотик був більшим за палець, як від долоні, тож це не утримання.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -546,6 +572,8 @@
 	<string>Пальці повернулися на %1$.0f°; для обертання потрібно %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Пальці були надто близько, щоб виміряти відстань між ними, тож це не було розведення.</string>
+	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
+	<string>Файл налаштувань клавіатури змінився на диску, тож нічого не збережено. Тепер список показує файл як є. Перевірте його й спробуйте ще раз.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
 	<string>Клавіші %@ не утримувалися, тож палець лише рухав вказівник.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
@@ -632,6 +660,8 @@
 	<string>Проведення двома пальцями від правого краю</string>
 	<key>Two-finger swipe in from the top edge</key>
 	<string>Проведення двома пальцями від верхнього краю</string>
+	<key>USB keyboard %@</key>
+	<string>USB-клавіатура %@</string>
 	<key>Untitled</key>
 	<string>Без назви</string>
 	<key>Updates are not set up in this build yet.</key>

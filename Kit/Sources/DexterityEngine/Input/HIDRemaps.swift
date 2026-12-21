@@ -86,6 +86,11 @@ final class HIDRemapController {
 
     /// The remaps in the keyboard module's option "hidRemaps" (a JSON array of HIDKeyRemap); empty if there
     /// are none or the option cannot be read.
+    /// The remaps that are switched on (#103), with the keyboards each is for: the option `keyRemaps`, else the older `hidRemaps`.
+    static func configuredKeyRemaps(_ settings: ModuleSettings) -> [(remap: HIDKeyRemap, keyboards: KeyboardTarget)] {
+        KeyRemapList(settings: settings).active.map { ($0.remap, $0.keyboards) }
+    }
+
     static func configuredRemaps(_ settings: ModuleSettings) -> [HIDKeyRemap] {
         guard let json = settings.options["hidRemaps"],
               let remaps = try? JSONDecoder().decode([HIDKeyRemap].self, from: Data(json.utf8))
@@ -98,6 +103,14 @@ final class HIDRemapController {
     /// worse than none, and a mapping nobody can read must not be replaced. What an earlier apply of this run
     /// added is cleared first, so applying twice is the same as once.
     func apply(_ remaps: [HIDKeyRemap]) {
+        apply(targeted: remaps.map { ($0, KeyboardTarget.all) })
+    }
+
+    /// As `apply`, each remap only on the keyboards its target selects (#103): every keyboard, the built-in one, or the ones
+    /// of one vendor and product (read from `hidutil list`, the same numbers a matching is made of). A target that selects no
+    /// keyboard connected now applies nowhere. A target other than "every keyboard" needs the list: if it cannot be read,
+    /// nothing is applied.
+    func apply(targeted remaps: [(remap: HIDKeyRemap, keyboards: KeyboardTarget)]) {
         queue.async { [self] in
             // What an earlier apply of this run added, or what a marker on disk says an earlier run left on, goes
             // first: its entries are not another app's, and a marker must never be written over groups still on.
@@ -116,6 +129,15 @@ final class HIDRemapController {
                 onProblem?(.unreadable)
                 return
             }
+            // Read once, and only if a remap names some keyboards: the numbers each service has.
+            var listed: [HIDListedDevice]?
+            if remaps.contains(where: { $0.keyboards != .all }) {
+                guard let devices = readDevices() else {
+                    onProblem?(.unreadable)
+                    return
+                }
+                listed = devices
+            }
             // Per keyboard: what Dexterity adds there (a key another app maps on it is a conflict), and the
             // keyboards with the same mapping and the same additions go together.
             struct Plan { var mapping: [HIDMappingEntry]; var added: [HIDMappingEntry]; var ids: Set<String> }
@@ -123,7 +145,8 @@ final class HIDRemapController {
             var conflicts: [UInt32] = []
             for service in services {
                 var added: [HIDMappingEntry] = []
-                for remap in remaps {
+                for (remap, keyboards) in remaps {
+                    guard Self.selects(keyboards, service: service.registryID, in: listed) else { continue }
                     let entry = HIDMappingEntry(remap)
                     if service.mapping.contains(where: { $0.src == entry.src }) {
                         if !conflicts.contains(remap.fromUsage) { conflicts.append(remap.fromUsage) }
@@ -143,7 +166,7 @@ final class HIDRemapController {
                 onProblem?(conflictProblem)
                 return
             }
-            guard let devices = readDevices() else {
+            guard let devices = listed ?? readDevices() else {
                 onProblem?(.unreadable)
                 return
             }
@@ -176,6 +199,56 @@ final class HIDRemapController {
                 failed = true
             }
             onProblem?(failed ? .notApplied : (skipped ? .someKeyboardsSkipped : conflictProblem))
+        }
+    }
+
+    /// Whether `target` selects the keyboard service `id`. `.all` always does; the others go by the numbers `hidutil list` gives
+    /// the service (none known: no).
+    private static func selects(_ target: KeyboardTarget, service id: String, in devices: [HIDListedDevice]?) -> Bool {
+        switch target {
+        case .all:
+            return true
+        case .builtIn:
+            return devices?.first { $0.registryID == id }?.isBuiltIn == true
+        case .device(let vendor, let product):
+            guard let device = devices?.first(where: { $0.registryID == id }) else { return false }
+            return device.vendorID == UInt64(vendor) && device.productID == UInt64(product)
+        }
+    }
+
+    /// Reads the keyboards connected now, one choice per vendor and product (never a name or a serial number, ADR-0035), and
+    /// hands them to `completion` on the controller's queue; nil if hidutil failed. Reads only: nothing is set.
+    func listKeyboards(completion: @escaping ([KeyboardChoice]?) -> Void) {
+        queue.async { [self] in
+            guard let services = readKeyboards(matching: HIDMapping.keyboards), let devices = readDevices() else {
+                completion(nil)
+                return
+            }
+            var choices: [KeyboardChoice] = []
+            for service in services {
+                guard let device = devices.first(where: { $0.registryID == service.registryID }) else { continue }
+                let builtIn = device.isBuiltIn == true
+                let vendor = UInt32(clamping: device.vendorID ?? 0)
+                let product = UInt32(clamping: device.productID ?? 0)
+                let kind: KeyboardChoice.Kind
+                if builtIn {
+                    kind = .builtIn
+                } else if device.transport == "USB" {
+                    kind = .usb
+                } else if device.transport?.contains("Bluetooth") == true {
+                    kind = .bluetooth
+                } else {
+                    kind = .other
+                }
+                // Virtual keyboards (no vendor and product) cannot be told from each other: not offered.
+                guard builtIn || vendor != 0 || product != 0 else { continue }
+                if let index = choices.firstIndex(where: { $0.kind == kind && $0.vendor == vendor && $0.product == product }) {
+                    choices[index].count += 1
+                } else {
+                    choices.append(KeyboardChoice(kind: kind, vendor: vendor, product: product))
+                }
+            }
+            completion(choices)
         }
     }
 

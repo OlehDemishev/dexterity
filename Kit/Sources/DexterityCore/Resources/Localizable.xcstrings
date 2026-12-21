@@ -1,6 +1,47 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%1$@ (%2$lld connected)" : {
+      "comment" : "Key remaps: a keyboard in the list of keyboards, with how many keyboards with the same numbers are connected, all of which the remap applies to. %1$@ is the keyboard, %2$lld a number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$lld angeschlossen)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$lld connectés)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (підключено: %2$lld)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (podłączono: %2$lld)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$lld conectados)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (подключено: %2$lld)"
+          }
+        }
+      }
+    },
     "%1$@ (device %2$@)" : {
       "comment" : "Touch Visualizer: a device's kind and the number Dexterity gave it while it runs, when several are connected. Not a model number.",
       "localizations" : {
@@ -14043,6 +14084,47 @@
         }
       }
     },
+    "A key cannot become itself." : {
+      "comment" : "Key remaps: shown under a remap whose two keys are the same.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Taste kann nicht zu sich selbst werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une touche ne peut pas devenir elle-même."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша не може стати самою собою."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz nie może zmienić się w siebie samego."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tecla no puede convertirse en sí misma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша не может стать самой собой."
+          }
+        }
+      }
+    },
     "A resting finger lifted before the tapping finger did." : {
       "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers.",
       "localizations" : {
@@ -14532,6 +14614,47 @@
         }
       }
     },
+    "Another remap already changes this key on the same keyboard." : {
+      "comment" : "Key remaps: shown under a remap of a key that another switched-on remap changes on the same keyboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine andere Neuzuordnung ändert diese Taste auf derselben Tastatur bereits."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre réaffectation modifie déjà cette touche sur le même clavier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інше перепризначення вже змінює цю клавішу на тій самій клавіатурі."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inne przypisanie już zmienia ten klawisz na tej samej klawiaturze."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra reasignación ya cambia esta tecla en el mismo teclado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое переназначение уже меняет эту клавишу на той же клавиатуре."
+          }
+        }
+      }
+    },
     "Any app" : {
       "comment" : "“Works in” picker of a rule: every app.",
       "localizations" : {
@@ -14901,6 +15024,47 @@
         }
       }
     },
+    "Bluetooth keyboard %@" : {
+      "comment" : "Key remaps: a Bluetooth keyboard in the list of keyboards. %@ is its vendor and product numbers in hexadecimal, such as “046D:B35B”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth-Tastatur %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier Bluetooth %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth-клавіатура %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiatura Bluetooth %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclado Bluetooth %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth-клавиатура %@"
+          }
+        }
+      }
+    },
     "Bottom half" : {
       "comment" : "Window position picker: the bottom half of the screen.",
       "localizations" : {
@@ -15101,6 +15265,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Встроенный трекпад"
+          }
+        }
+      }
+    },
+    "Caps Lock becomes Control" : {
+      "comment" : "Key remaps: a ready-made choice.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feststelltaste wird zu Control"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillage majuscules devient Contrôle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock стає Control"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock staje się klawiszem Control"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloq Mayús se convierte en Control"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock становится Control"
+          }
+        }
+      }
+    },
+    "Caps Lock becomes Escape" : {
+      "comment" : "Key remaps: a ready-made choice.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feststelltaste wird zu esc"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillage majuscules devient échap"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock стає Escape"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock staje się klawiszem Escape"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloq Mayús se convierte en esc"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock становится Escape"
           }
         }
       }
@@ -15515,6 +15761,47 @@
         }
       }
     },
+    "Could not save the key remaps." : {
+      "comment" : "Error when saving key remaps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Neuzuordnungen konnten nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réaffectations de touches."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти перепризначення клавіш."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać przypisań klawiszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar las reasignaciones de teclas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить переназначения клавиш."
+          }
+        }
+      }
+    },
     "Could not save the rules file, so nothing was deleted." : {
       "comment" : "Error when deleting a rule.",
       "localizations" : {
@@ -15884,6 +16171,47 @@
         }
       }
     },
+    "Dexterity uses at most %lld remaps." : {
+      "comment" : "Key remaps: error when there are too many. %lld is a number (64).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity verwendet höchstens %lld Neuzuordnungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity utilise au plus %lld réaffectations."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity використовує щонайбільше %lld перепризначень."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity używa najwyżej %lld przypisań."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity usa como máximo %lld reasignaciones."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity использует не более %lld переназначений."
+          }
+        }
+      }
+    },
     "Dexterity was paused, or the Mac went to sleep, while the fingers rested." : {
       "comment" : "Touch Visualizer: why a touch was not a hold or a tap beside resting fingers.",
       "localizations" : {
@@ -16125,6 +16453,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введіть текст для показу"
+          }
+        }
+      }
+    },
+    "Every keyboard" : {
+      "comment" : "Key remaps: the remap applies to all keyboards.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Tastatur"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les claviers"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі клавіатури"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda klawiatura"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los teclados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все клавиатуры"
           }
         }
       }
@@ -16893,6 +17262,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавіатура"
+          }
+        }
+      }
+    },
+    "Keyboard %@" : {
+      "comment" : "Key remaps: a keyboard in the list of keyboards. %@ is its vendor and product numbers in hexadecimal, such as “046D:C33C”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіатура %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiatura %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclado %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура %@"
           }
         }
       }
@@ -20930,6 +21340,88 @@
         }
       }
     },
+    "Swap Caps Lock and Control" : {
+      "comment" : "Key remaps: a ready-made choice that makes each of the two keys do what the other does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feststelltaste und Control vertauschen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échanger Verrouillage majuscules et Contrôle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поміняти місцями Caps Lock і Control"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamień miejscami Caps Lock i Control"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intercambiar Bloq Mayús y Control"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поменять местами Caps Lock и Control"
+          }
+        }
+      }
+    },
+    "Swap Command and Option (for a PC keyboard)" : {
+      "comment" : "Key remaps: a ready-made choice that makes ⌘ and ⌥ do what the other does, on both sides of the space bar; for a keyboard made for Windows, whose Alt key sits where the Mac's Command key is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehlstaste und Wahltaste vertauschen (für eine PC-Tastatur)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échanger Commande et Option (pour un clavier PC)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поміняти місцями Command і Option (для клавіатури ПК)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamień miejscami Command i Option (dla klawiatury PC)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intercambiar Comando y Opción (para un teclado de PC)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поменять местами Command и Option (для клавиатуры ПК)"
+          }
+        }
+      }
+    },
     "Swipe" : {
       "comment" : "Section of the trigger list: swipes on the trackpad. A noun.",
       "localizations" : {
@@ -22242,6 +22734,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це був жест. Запишіть комбінацію клавіш."
+          }
+        }
+      }
+    },
+    "The built-in keyboard" : {
+      "comment" : "Key remaps: the remap applies to the Mac's own keyboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die integrierte Tastatur"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le clavier intégré"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вбудована клавіатура"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wbudowana klawiatura"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El teclado integrado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встроенная клавиатура"
+          }
+        }
+      }
+    },
+    "The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again." : {
+      "comment" : "Error when saving key remaps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei mit den Tastatureinstellungen wurde auf dem Datenträger geändert, deshalb wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen Sie sie und versuchen Sie es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier des réglages du clavier a changé sur le disque : rien n’a été enregistré. La liste montre maintenant le fichier tel qu’il est. Vérifiez-le et réessayez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл налаштувань клавіатури змінився на диску, тож нічого не збережено. Тепер список показує файл як є. Перевірте його й спробуйте ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik ustawień klawiatury zmienił się na dysku, więc nic nie zapisano. Lista pokazuje teraz plik w obecnej postaci. Sprawdź go i spróbuj ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo de ajustes del teclado cambió en el disco, así que no se guardó nada. La lista muestra ahora el archivo tal como está. Revísalo e inténtalo de nuevo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл настроек клавиатуры изменился на диске, поэтому ничего не сохранено. Теперь список показывает файл как есть. Проверьте его и попробуйте ещё раз."
           }
         }
       }
@@ -25207,6 +25781,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося запустити оновлення: %@"
+          }
+        }
+      }
+    },
+    "USB keyboard %@" : {
+      "comment" : "Key remaps: a keyboard of a kind (USB) in the list of keyboards. %@ is its vendor and product numbers in hexadecimal, such as “046D:C33C”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USB-Tastatur %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier USB %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USB-клавіатура %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiatura USB %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclado USB %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USB-клавиатура %@"
           }
         }
       }

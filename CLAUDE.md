@@ -41,7 +41,8 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
   SceneWindow.swift         follows a Window scene's NSWindow (open/close), not onAppear/onDisappear (#31)
   RuleEditor/               Rules window (#6): thin views + RuleEditorModel; installed-apps scan;
                             unreadable rules listed read-only, deletable (#26, ADR-0033); rules that wait
-                            for approval, one list, full text, Approve / Delete (WaitingRuleViews, ADR-0034)
+                            for approval, one list, full text, Approve / Delete (WaitingRuleViews, ADR-0034);
+                            Key Remaps sheet (#103): KeyRemapModel + KeyRemapSheet, every change saved at once
   ProblemReport/            Report a Problem window (#10): shows the exact issue text, opens a prefilled link
   TouchVisualizer/          Touch Visualizer window (#54, ADR-0037): fingers on a drawn trackpad, zones, edge
                             strips, what was recognized or why not; named touch recordings. Turns the feed on
@@ -111,7 +112,11 @@ Kit/                        Swift package
     Levels/                 SystemLevels: LevelStep (clamped relative steps), LevelReading, LevelIndicator,
                             why a level is unavailable (ADR-0036); BrightnessWay: macOS, the brightness
                             keys for a known app (BetterDisplay) or nothing; KeyStepper: 16 presses (ADR-0038)
-    Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap, ModifierKeys (the four modifier keys, canonical)
+    Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap, ModifierKeys (the four modifier keys, canonical);
+                            KeyRemaps (#103): KeyRemap (+ KeyboardTarget: all / built-in / vendor+product), KeyRemapList
+                            (the keyboard module's option `keyRemaps`, the older `hidRemaps` still reads, unreadable
+                            entries kept, problems), KeyboardChoice (kind + numbers only), KeyRemapCatalog (keys,
+                            ready-made choices)
     Shapes/                 drawn shapes (#61, ADR-0046): ShapeSettings (every number), ShapeGeometry (the path buffer,
                             resample + normalize), ShapeLibrary (eight ready-made shapes as generated polylines, templates
                             with both directions and every start of a closed one), ShapeMatcher (score 0...1, margin to
@@ -259,7 +264,13 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   (status `keyRemapProblem`); unreadable mappings change nothing; a marker without a list (older versions) is only removed.
   A LocationID is named only for a service whose Transport is exactly `USB`: a Bluetooth one comes from the address and never
   reaches a matching, the marker or a log. An apply first clears what the marker (or this run) lists; if that fails nothing
-  new is applied and the marker stays. A keyboard connected after the apply gets no remaps (#103). Tests use `FakeHIDUtil` (it holds the mapping); the default
+  new is applied and the marker stays. Remaps made in the Rules window (#103) are `KeyRemap`s in the keyboard
+  module's option `keyRemaps`, each for a `KeyboardTarget` (every keyboard, the built-in one by the Built-In column of
+  `hidutil list`, or a vendor + product pair); `apply(targeted:)` picks the services of each target and reads `hidutil list`
+  only if one names keyboards. The Rules window sends only `saveKeyRemaps` / `refreshKeyboards` / `listKeyRemaps`
+  (UI-only commands); saving restarts the keyboard module, which clears the old remaps and applies the new. Keyboards are
+  shown by kind and numbers only (no name, serial, address, location). A keyboard connected after the apply gets no remaps
+  until the next save or start. Tests use `FakeHIDUtil` (it holds the mapping); the default
   `EngineDependencies.hidutil` never runs it.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).

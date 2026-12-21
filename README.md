@@ -333,13 +333,23 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 
 If Dexterity still shows up in **System Settings → General → Login Items**, remove it there.
 
+## Key remaps
+
+**Key Remaps…** in the Rules window's toolbar makes one key act as another (Caps Lock becomes Escape), with ready-made
+choices such as swapping Command and Option on a PC keyboard. A remap can be for every keyboard, the built-in one, or one
+external keyboard; keyboards are told apart only by their kind and their vendor and product numbers (no name, serial number
+or Bluetooth address is read or kept). Remaps go through `hidutil`, so they work in password fields too, and they never
+replace a key another app (BetterDisplay, for example) already maps: the menu says which key was left alone. They are
+saved in the keyboard module's settings (`modules/keyboard.json`, option `keyRemaps`); the older option `hidRemaps` still
+reads, as remaps for every keyboard.
+
 ## Not there yet
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
 - Magic Mouse gestures (they need recordings from a real mouse). Edge sliders for other levels (keyboard
   backlight, external monitors over DDC).
-- Keyboard remaps in the app, Hyper and Super keys, tap-hold, double presses, keys pressed together, layers,
+- Hyper and Super keys, tap-hold, double presses, keys pressed together, layers,
   leader sequences, snippets, layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and

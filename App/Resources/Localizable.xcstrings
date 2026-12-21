@@ -1,6 +1,47 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ (not connected)" : {
+      "comment" : "Key remaps: a keyboard a remap is for that is not connected now. The value is the keyboard, such as “USB keyboard 046D:C33C”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (nicht angeschlossen)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (non connecté)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (не підключено)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (niepodłączona)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (no conectado)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (не подключено)"
+          }
+        }
+      }
+    },
     "%@ Switching channels never installs an older version: you get the next newer release." : {
       "comment" : "Under the update channel picker. The value is the channel's own explanation, one or two sentences.",
       "localizations" : {
@@ -1183,6 +1224,47 @@
         }
       }
     },
+    "A remap makes one key act as another, in every app and also in password fields. Caps Lock can become Escape, or ⌘ and ⌥ can trade places on a PC keyboard." : {
+      "comment" : "Key Remaps sheet: what a remap is. ⌘ and ⌥ are the Command and Option keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Zuordnung lässt eine Taste wie eine andere wirken, in jedem Programm und auch in Passwortfeldern. Die Feststelltaste kann zu esc werden, oder ⌘ und ⌥ tauschen auf einer PC-Tastatur die Plätze."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une réaffectation fait agir une touche comme une autre, dans toutes les apps et aussi dans les champs de mot de passe. Verrouillage majuscules peut devenir échap, ou ⌘ et ⌥ peuvent être échangées sur un clavier PC."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перепризначення змушує одну клавішу діяти як іншу — в усіх програмах і навіть у полях паролів. Caps Lock може стати Escape, а ⌘ і ⌥ можна поміняти місцями на клавіатурі ПК."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypisanie sprawia, że jeden klawisz działa jak inny — w każdej aplikacji, także w polach haseł. Caps Lock może stać się klawiszem Escape, a ⌘ i ⌥ można zamienić miejscami na klawiaturze PC."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una reasignación hace que una tecla actúe como otra, en cualquier app y también en los campos de contraseña. Bloq Mayús puede convertirse en esc, o ⌘ y ⌥ pueden intercambiarse en un teclado de PC."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переназначение заставляет одну клавишу работать как другую — в любых приложениях и даже в полях паролей. Caps Lock может стать Escape, а ⌘ и ⌥ можно поменять местами на клавиатуре ПК."
+          }
+        }
+      }
+    },
     "A rule in the Rules window has unsaved changes. A restart discards them." : {
       "comment" : "Message of the question before restarting Dexterity.",
       "localizations" : {
@@ -1388,6 +1470,47 @@
         }
       }
     },
+    "Add Ready-Made Remap" : {
+      "comment" : "Menu in the Key Remaps sheet: ready-made remaps such as Caps Lock becoming Escape, each made for every keyboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertige Zuordnung hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une réaffectation prête à l’emploi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати готове перепризначення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj gotowe przypisanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir reasignación predefinida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить готовое переназначение"
+          }
+        }
+      }
+    },
     "Add Ready-Made Rule" : {
       "comment" : "Toolbar menu of the Rules window: adds one of Dexterity's ready-made rules (e.g. a middle click) that is not in the rule list.",
       "localizations" : {
@@ -1425,6 +1548,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додати готове правило"
+          }
+        }
+      }
+    },
+    "Add Remap" : {
+      "comment" : "Button in the Key Remaps sheet: adds a remap to the list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuordnung hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une réaffectation"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати перепризначення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj przypisanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir reasignación"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить переназначение"
           }
         }
       }
@@ -2178,6 +2342,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Назад"
+          }
+        }
+      }
+    },
+    "Becomes" : {
+      "comment" : "Key Remaps sheet: the picker of the key the pressed key becomes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird zu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devient"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стає"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmienia się w"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se convierte en"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Становится"
           }
         }
       }
@@ -5395,6 +5600,88 @@
         }
       }
     },
+    "Key Remaps" : {
+      "comment" : "Title of the sheet in the Rules window where the user makes one key act as another.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenzuordnungen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réaffectation des touches"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перепризначення клавіш"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypisania klawiszy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reasignación de teclas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переназначение клавиш"
+          }
+        }
+      }
+    },
+    "Key Remaps…" : {
+      "comment" : "Toolbar button of the Rules window: opens the list of key remaps (one key acting as another).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenzuordnungen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réaffectation des touches…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перепризначення клавіш…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypisania klawiszy…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reasignar teclas…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переназначение клавиш…"
+          }
+        }
+      }
+    },
     "Keyboard" : {
       "comment" : "Section of the trigger list: key combos.",
       "localizations" : {
@@ -5514,6 +5801,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавіатура: потрібен дозвіл «Доступність»"
+          }
+        }
+      }
+    },
+    "Keyboards are told apart by their kind and their vendor and product numbers. Two keyboards with the same numbers cannot be told apart." : {
+      "comment" : "Key Remaps sheet: footnote under the list. Nothing else of a keyboard (name, serial number) is read or kept.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastaturen werden nur nach Art sowie Hersteller- und Produktnummer unterschieden. Zwei Tastaturen mit denselben Nummern lassen sich nicht unterscheiden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les claviers se distinguent uniquement par leur type et leurs numéros de fabricant et de produit. Deux claviers aux mêmes numéros ne peuvent pas être distingués."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіатури розрізняються лише за типом і номерами виробника та продукту. Дві клавіатури з однаковими номерами розрізнити неможливо."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiatury rozróżnia się tylko po rodzaju oraz numerach producenta i produktu. Dwóch klawiatur o tych samych numerach nie da się rozróżnić."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los teclados se distinguen solo por su tipo y por los números de fabricante y de producto. Dos teclados con los mismos números no se pueden distinguir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатуры различаются только по типу и номерам производителя и продукта. Две клавиатуры с одинаковыми номерами различить нельзя."
           }
         }
       }
@@ -5924,6 +6252,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Шукає новішу версію Dexterity."
+          }
+        }
+      }
+    },
+    "Make one key act as another, for every keyboard or one of them." : {
+      "comment" : "Tooltip of the Key Remaps button in the Rules window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Taste wie eine andere wirken lassen, für jede Tastatur oder nur eine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire agir une touche comme une autre, pour tous les claviers ou pour un seul."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змусити одну клавішу діяти як іншу — для всіх клавіатур або однієї."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawia, że jeden klawisz działa jak inny — dla każdej klawiatury lub jednej z nich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace que una tecla actúe como otra, en todos los teclados o en uno solo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заставить одну клавишу работать как другую — для всех клавиатур или для одной."
           }
         }
       }
@@ -6416,6 +6785,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Згодом знадобиться для кнопок миші й клацань трекпеда."
+          }
+        }
+      }
+    },
+    "No remaps yet." : {
+      "comment" : "Key Remaps sheet: shown when there is no remap.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Zuordnungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune réaffectation pour l’instant."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перепризначень ще немає."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma jeszcze przypisań."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay reasignaciones."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переназначений пока нет."
           }
         }
       }
@@ -7974,6 +8384,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Натисніть на трекпад до клацання, потім натисніть сильніше до другого клацання. Потрібен трекпад із Force Touch."
+          }
+        }
+      }
+    },
+    "Pressed key" : {
+      "comment" : "Key Remaps sheet: the picker of the key that is pressed (the one that is changed).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedrückte Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche pressée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натиснута клавіша"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnięty klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla pulsada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатая клавиша"
           }
         }
       }
@@ -10002,6 +10453,47 @@
         }
       }
     },
+    "Some remaps in the keyboard settings cannot be read. They are kept as they are and not used." : {
+      "comment" : "Key Remaps sheet: shown when the settings hold entries this version cannot read.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Zuordnungen in den Tastatureinstellungen sind nicht lesbar. Sie bleiben unverändert erhalten und werden nicht verwendet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines réaffectations des réglages du clavier sont illisibles. Elles sont conservées telles quelles et ne sont pas utilisées."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Деякі перепризначення в налаштуваннях клавіатури не вдається прочитати. Їх збережено як є, але не використовують."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niektórych przypisań w ustawieniach klawiatury nie można odczytać. Zostają bez zmian i nie są używane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunas reasignaciones de los ajustes del teclado no se pueden leer. Se conservan tal cual y no se usan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Некоторые переназначения в настройках клавиатуры не удаётся прочитать. Они сохранены как есть и не используются."
+          }
+        }
+      }
+    },
     "Start recording" : {
       "comment" : "Touch Visualizer: starts recording touches under the name typed.",
       "localizations" : {
@@ -10531,6 +11023,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не то."
+          }
+        }
+      }
+    },
+    "The keyboard module is not running (it is switched off, or Accessibility is not allowed yet), so remaps are not applied." : {
+      "comment" : "Key Remaps sheet: shown while the keyboard module does not run, so the remaps in the list are saved but not on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Tastaturmodul läuft nicht (es ist ausgeschaltet oder der Bedienungshilfen-Zugriff fehlt noch), deshalb sind die Zuordnungen nicht aktiv."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le module Clavier ne tourne pas (il est désactivé, ou l’accès Accessibilité n’est pas encore accordé) : les réaffectations ne sont donc pas appliquées."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавіатури не працює (він вимкнений або ще немає дозволу Універсального доступу), тому перепризначення не застосовані."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduł klawiatury nie działa (jest wyłączony albo nie ma jeszcze zgody w Dostępności), więc przypisania nie są stosowane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El módulo de teclado no está en marcha (está desactivado o aún falta el permiso de Accesibilidad), así que las reasignaciones no se aplican."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавиатуры не работает (он выключен или ещё нет доступа в «Универсальном доступе»), поэтому переназначения не применяются."
           }
         }
       }

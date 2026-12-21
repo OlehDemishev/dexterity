@@ -41,6 +41,10 @@ public final class Engine {
     /// The known drawn shapes: the ready-made ones and the own ones in use. The modules have the same value.
     public private(set) var shapes = ShapeLibrary.readyMade
     private var shapesRevision = 0
+    /// Counts up when the user's key remaps or the keyboards read last change (#103). Main thread.
+    private var keyRemapsRevision = 0
+    /// The keyboards `refreshKeyboards` read last, by vendor and product; nil until it has, or if hidutil failed.
+    private var keyboardChoices: [KeyboardChoice]?
     /// What the unreadable shapes were when the revision last moved: a change to them alone is a change too.
     private var shapesUnreadableSeen: [UnreadableShape] = []
     private var shapesUnusedSeen = 0
@@ -489,6 +493,20 @@ public final class Engine {
 
         case .listShapes:
             return .shapes(ShapeList(library: shapes, unreadable: shapeFile.unreadable.count, unused: shapeFile.unusedCount))
+
+        case .listKeyRemaps:
+            let list = keyRemapList()
+            return .keyRemaps(KeyRemapState(remaps: list.remaps, unreadable: list.unreadable.count, keyboards: keyboardChoices,
+                                            moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false))
+
+        case .refreshKeyboards:
+            hidRemaps.listKeyboards { [weak self] choices in
+                DispatchQueue.main.async { self?.keyboardsRead(choices) }
+            }
+            return .ok
+
+        case .saveKeyRemaps(let remaps):
+            return saveKeyRemaps(remaps)
 
         case .startShapeRecording:
             return startShapeRecording()
@@ -966,6 +984,57 @@ public final class Engine {
         return true
     }
 
+    // MARK: - Key remaps (#103)
+
+    private static let keyboardModuleID = "keyboard"
+
+    private func keyRemapList() -> KeyRemapList {
+        KeyRemapList(settings: moduleSettings[Self.keyboardModuleID] ?? ModuleSettings())
+    }
+
+    /// Main thread: the keyboards hidutil lists, as `refreshKeyboards` asked.
+    private func keyboardsRead(_ choices: [KeyboardChoice]?) {
+        guard choices != keyboardChoices else { return }
+        keyboardChoices = choices
+        keyRemapsRevision += 1
+        refreshStatus()
+    }
+
+    /// Writes the remaps into the keyboard module's settings and applies them by starting the module again. The entries in
+    /// the file that cannot be read are written back as they were.
+    private func saveKeyRemaps(_ remaps: [KeyRemap]) -> CommandResult {
+        if let problem = KeyRemapList.firstProblem(in: remaps) {
+            return .failed(message: problem.message)
+        }
+        guard let module = modules.first(where: { $0.id == Self.keyboardModuleID }) else {
+            return .failed(message: Loc.format("No module “%@”", Self.keyboardModuleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving key remaps."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings()
+        var list = KeyRemapList(settings: settings)
+        list.remaps = remaps
+        list.write(into: &settings)
+        guard list == KeyRemapList(settings: settings) else {
+            return .failed(message: Loc.string("Could not save the key remaps.", comment: "Error when saving key remaps."))
+        }
+        moduleSettings[module.id] = settings
+        store.save(settings, id: module.id)
+        keyRemapsRevision += 1
+        // The module reads its settings at start: stopping it clears the old remaps, starting it applies the new ones.
+        if module.isRunning {
+            stopModule(module)
+            startModule(module)
+            module.rulesDidChange(index.value, settings: self.settings)
+            updateActionHandlers()
+        }
+        refreshStatus()
+        return .ok
+    }
+
     private func saveShape(_ shape: OwnShape) -> CommandResult {
         var shape = shape
         shape.name = OwnShape.clean(name: shape.name)
@@ -1055,9 +1124,12 @@ public final class Engine {
         ruleFile = store.loadRules(profile: settings.activeProfile)
         shapeFile = store.loadShapes()
         rebuildShapes()
+        let remapsBefore = keyRemapList()
         for module in modules {
             moduleSettings[module.id] = store.loadModuleSettings(id: module.id)
         }
+        // The keyboard module's file edited outside: the Rules window lists the remaps again.
+        if keyRemapList() != remapsBefore { keyRemapsRevision += 1 }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
         unreadableRulesChanged(saved: false)
         loadApprovals()
@@ -1518,6 +1590,7 @@ public final class Engine {
         status.paused = userPaused
         status.rulesHeldByGestureCheck = gestureCheckHoldsRules
         status.shapesRevision = shapesRevision
+        status.keyRemapsRevision = keyRemapsRevision
         status.accessibilityGranted = dependencies.isAccessibilityTrusted()
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         // Trackpad settings, read on main, here only (start, reload, every refresh), never per event.

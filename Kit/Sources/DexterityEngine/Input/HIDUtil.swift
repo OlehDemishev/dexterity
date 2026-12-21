@@ -138,14 +138,17 @@ struct HIDListedDevice: Equatable {
     var locationID: UInt64?
     /// The Transport column ("USB", "Bluetooth Low Energy", "Virtual"…); nil if it cannot be read.
     var transport: String?
+    /// The Built-In column: true for the Mac's own keyboard; nil if it cannot be read.
+    var isBuiltIn: Bool?
 
     init(registryID: String, vendorID: UInt64? = nil, productID: UInt64? = nil, locationID: UInt64? = nil,
-         transport: String? = nil) {
+         transport: String? = nil, isBuiltIn: Bool? = nil) {
         self.registryID = registryID
         self.vendorID = vendorID
         self.productID = productID
         self.locationID = locationID
         self.transport = transport
+        self.isBuiltIn = isBuiltIn
     }
 
     /// A USB keyboard's LocationID is a place on the bus. A Bluetooth keyboard's is made from its Bluetooth address:
@@ -249,11 +252,15 @@ enum HIDDeviceList {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
         var transportStart: Int?
         var transportEnd: Int?
+        var builtInStart: Int?
         if let header = lines.first(where: { $0.hasPrefix("VendorID") }),
            let transport = header.range(of: "Transport"),
            let end = header.range(of: "Class", range: transport.upperBound..<header.endIndex) {
             transportStart = header.distance(from: header.startIndex, to: transport.lowerBound)
             transportEnd = header.distance(from: header.startIndex, to: end.lowerBound)
+        }
+        if let header = lines.first(where: { $0.hasPrefix("VendorID") }), let builtIn = header.range(of: "Built-In") {
+            builtInStart = header.distance(from: header.startIndex, to: builtIn.lowerBound)
         }
         return lines.compactMap { line in
             let columns = line.split(separator: " ", omittingEmptySubsequences: true)
@@ -263,7 +270,19 @@ enum HIDDeviceList {
             else { return nil }
             return HIDListedDevice(registryID: String(id, radix: 16), vendorID: vendor, productID: product,
                                    locationID: location, transport: transport(of: line, idEnd: columns[5].endIndex,
-                                                                                    start: transportStart, end: transportEnd))
+                                                                                    start: transportStart, end: transportEnd),
+                                   isBuiltIn: builtIn(of: line, start: builtInStart))
+        }
+    }
+
+    /// The Built-In column is the last one: "1" or "0" at the header's offset; anything else is unknown.
+    private static func builtIn(of line: String, start: Int?) -> Bool? {
+        guard let start, line.count > start else { return nil }
+        let value = line[line.index(line.startIndex, offsetBy: start)...].trimmingCharacters(in: .whitespaces)
+        switch value {
+        case "1": return true
+        case "0": return false
+        default: return nil
         }
     }
 
