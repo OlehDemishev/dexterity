@@ -240,8 +240,9 @@ public struct KeyRemapList: Hashable, Sendable {
     }
 }
 
-/// A keyboard the user can pick, as the list of keyboards shows it: its kind and its vendor and product numbers, never a
-/// name, a serial number, an address or a location (ADR-0035). Two keyboards with the same numbers are one choice.
+/// A keyboard the user can pick, as the list of keyboards shows it: its kind and its vendor and product numbers, and the
+/// maker's product name when it could be read (ADR-0049, shown and never kept); never a name the user gave it, a serial
+/// number, an address or a location (ADR-0035). Two keyboards with the same numbers are one choice.
 public struct KeyboardChoice: Codable, Hashable, Sendable {
     public enum Kind: String, Codable, Sendable { case builtIn, usb, bluetooth, other }
 
@@ -250,19 +251,53 @@ public struct KeyboardChoice: Codable, Hashable, Sendable {
     public var product: UInt32
     /// How many connected keyboards have these numbers.
     public var count: Int
+    /// The product name the keyboard says of itself ("MX Keys"), already made safe to draw (`KeyboardName.clean`); nil if it
+    /// could not be read. In memory only, for the sheet (ADR-0049): never written to a file, a log or a summary.
+    public var name: String?
 
-    public init(kind: Kind, vendor: UInt32, product: UInt32, count: Int = 1) {
+    public init(kind: Kind, vendor: UInt32, product: UInt32, count: Int = 1, name: String? = nil) {
         self.kind = kind
         self.vendor = vendor
         self.product = product
         self.count = count
+        self.name = name
     }
 
     public var target: KeyboardTarget { kind == .builtIn ? .builtIn : .device(vendor: vendor, product: product) }
 
-    /// "USB keyboard 046D:C33C", "Built-in keyboard", with the number of such keyboards if there are several.
+    /// "MX Keys (Bluetooth)" or, without a name, "USB keyboard 046D:C33C"; "Built-in keyboard", with the number of such
+    /// keyboards if there are several.
     public var title: String {
-        KeyRemapCatalog.title(of: target, kind: kind, count: count)
+        KeyRemapCatalog.title(of: target, kind: kind, count: count, name: name)
+    }
+}
+
+/// A keyboard's product name made safe to show (ADR-0049).
+public enum KeyboardName {
+    /// The longest name shown, in characters.
+    public static let maxLength = 40
+
+    /// `raw` without control, format (bidi, zero width) and line characters, spaces collapsed and trimmed, cut to
+    /// `maxLength`; nil if nothing is left or `VisibleText` would still have to mark something in it (the numbers are shown).
+    public static func clean(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        // A product string is short: a huge one is cut before anything else reads it.
+        var kept = String.UnicodeScalarView()
+        for scalar in raw.unicodeScalars.prefix(400) {
+            switch scalar.properties.generalCategory {
+            case .control, .format, .lineSeparator, .paragraphSeparator, .surrogate, .privateUse, .unassigned:
+                continue
+            case .spaceSeparator:
+                kept.append(" ")
+            default:
+                kept.append(scalar)
+            }
+        }
+        let words = String(kept).split(separator: " ", omittingEmptySubsequences: true)
+        let text = String(words.joined(separator: " ").prefix(maxLength)).trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return nil }
+        let visible = VisibleText.make(text)
+        return visible.markedHidden ? nil : visible.text
     }
 }
 
@@ -304,7 +339,7 @@ public enum KeyRemapCatalog {
     /// A usage a list can show in its picker: a remap read from the file may name another one.
     public static func isOffered(_ usage: UInt32) -> Bool { keys.contains(usage) }
 
-    public static func title(of target: KeyboardTarget, kind: KeyboardChoice.Kind? = nil, count: Int = 1) -> String {
+    public static func title(of target: KeyboardTarget, kind: KeyboardChoice.Kind? = nil, count: Int = 1, name: String? = nil) -> String {
         switch target {
         case .all:
             return Loc.string("Every keyboard", comment: "Key remaps: the remap applies to all keyboards.")
@@ -314,6 +349,13 @@ public enum KeyRemapCatalog {
             let numbers = hex(vendor) + ":" + hex(product)
             var text: String
             switch kind {
+            case _ where name != nil && kind != .builtIn:
+                let name = name ?? ""
+                switch kind {
+                case .usb?: text = Loc.format("%@ (USB)", name, comment: "Key remaps: a USB keyboard in the list of keyboards. %@ is the product name the keyboard gives itself, such as “MX Keys”. Keep “USB” as it is.")
+                case .bluetooth?: text = Loc.format("%@ (Bluetooth)", name, comment: "Key remaps: a Bluetooth keyboard in the list of keyboards. %@ is the product name the keyboard gives itself, such as “MX Keys”. Keep “Bluetooth” as it is.")
+                default: text = name
+                }
             case .usb?: text = Loc.format("USB keyboard %@", numbers, comment: "Key remaps: a keyboard of a kind (USB) in the list of keyboards. %@ is its vendor and product numbers in hexadecimal, such as “046D:C33C”.")
             case .bluetooth?: text = Loc.format("Bluetooth keyboard %@", numbers, comment: "Key remaps: a Bluetooth keyboard in the list of keyboards. %@ is its vendor and product numbers in hexadecimal, such as “046D:B35B”.")
             default: text = Loc.format("Keyboard %@", numbers, comment: "Key remaps: a keyboard in the list of keyboards. %@ is its vendor and product numbers in hexadecimal, such as “046D:C33C”.")

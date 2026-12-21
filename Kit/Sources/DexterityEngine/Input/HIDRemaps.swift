@@ -69,6 +69,7 @@ final class HIDRemapController {
     let markerURL: URL
     private let hidutil: HIDUtilRunning
     private let currentBoot: () -> String?
+    private let productNames: KeyboardProductReading
     private let queue = DispatchQueue(label: "app.dexterity.hidutil", qos: .userInitiated)
     /// On the queue only: this run wrote the marker and ran hidutil to apply, and has not cleared since.
     private var applied = false
@@ -78,10 +79,12 @@ final class HIDRemapController {
     /// (or none are wanted). Set once, before the first apply.
     var onProblem: ((HIDRemapProblem?) -> Void)?
 
-    init(markerURL: URL, hidutil: HIDUtilRunning, currentBoot: @escaping () -> String?) {
+    init(markerURL: URL, hidutil: HIDUtilRunning, currentBoot: @escaping () -> String?,
+         productNames: KeyboardProductReading = NoKeyboardProductNames()) {
         self.markerURL = markerURL
         self.hidutil = hidutil
         self.currentBoot = currentBoot
+        self.productNames = productNames
     }
 
     /// The remaps that are switched on (#103), with the keyboards each is for: the option `keyRemaps`, else the older `hidRemaps`.
@@ -217,8 +220,9 @@ final class HIDRemapController {
         }
     }
 
-    /// Reads the keyboards connected now, one choice per vendor and product (never a name or a serial number, ADR-0035), and
-    /// hands them to `completion` on the controller's queue; nil if hidutil failed. Reads only: nothing is set.
+    /// Reads the keyboards connected now, one choice per vendor and product, with the product name the keyboard gives itself
+    /// when it can be read (ADR-0049: the name is only for the sheet; never the Bluetooth name a user gave, a serial number
+    /// or an address, ADR-0035), and hands them to `completion` on the controller's queue; nil if hidutil failed. Reads only: nothing is set.
     func listKeyboards(completion: @escaping ([KeyboardChoice]?) -> Void) {
         queue.async { [self] in
             guard let services = readKeyboards(matching: HIDMapping.keyboards), let devices = readDevices() else {
@@ -245,11 +249,14 @@ final class HIDRemapController {
                 guard builtIn || (device.vendorID != nil && device.productID != nil && (device.vendorID != 0 || device.productID != 0)) else { continue }
                 let vendor = UInt32(clamping: device.vendorID ?? 0)
                 let product = UInt32(clamping: device.productID ?? 0)
+                let name = KeyboardName.clean(productNames.productName(registryID: service.registryID))
                 if let index = choices.firstIndex(where: { builtIn ? $0.kind == .builtIn : ($0.kind != .builtIn && $0.vendor == vendor && $0.product == product) }) {
                     choices[index].count += 1
+                    // The same numbers say the same name; if they do not, none is shown.
+                    if choices[index].name != name { choices[index].name = nil }
                     if choices[index].kind != kind { choices[index].kind = .other }
                 } else {
-                    choices.append(KeyboardChoice(kind: kind, vendor: vendor, product: product))
+                    choices.append(KeyboardChoice(kind: kind, vendor: vendor, product: product, name: name))
                 }
             }
             completion(choices)

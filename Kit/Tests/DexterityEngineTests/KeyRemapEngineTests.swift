@@ -439,6 +439,111 @@ final class KeyRemapEngineTests: XCTestCase {
         h.engine.stop()
     }
 
+    // MARK: - Product names (ADR-0049)
+
+    /// Names by registry id; the real IORegistry is never read.
+    private final class FakeNames: KeyboardProductReading {
+        var names: [String: String] = [:]
+        func productName(registryID: String) -> String? { names[registryID] }
+    }
+
+    private func listed(names: FakeNames) throws -> [KeyboardChoice] {
+        let c = HIDRemapController(markerURL: marker, hidutil: hidutil, currentBoot: { [boot] in boot }, productNames: names)
+        let done = expectation(description: "listed")
+        var result: [KeyboardChoice]?
+        c.listKeyboards { result = $0; done.fulfill() }
+        wait(for: [done], timeout: 5)
+        return try XCTUnwrap(result)
+    }
+
+    func testAProductNameLabelsTheChoice() throws {
+        let names = FakeNames()
+        names.names = [ble.registryID: "MX Keys", usbA.registryID: "Keyboard K380"]
+        let choices = try listed(names: names)
+        XCTAssertEqual(choices.map(\.name), [nil, "Keyboard K380", nil, "MX Keys"])
+        XCTAssertEqual(choices[3].title, "MX Keys (Bluetooth)")
+        XCTAssertEqual(choices[1].title, "Keyboard K380 (USB)")
+        XCTAssertEqual(choices[2].title, "USB keyboard 1234:0001", "no name: the numbers")
+        XCTAssertEqual(choices[0].title, "The built-in keyboard", "the built-in keyboard keeps its own words")
+        XCTAssertEqual(KeyRemapCatalog.title(of: choices[3].target), "Keyboard 046D:B35B",
+                       "a remap whose keyboard is not listed shows numbers")
+    }
+
+    func testTheSameNameAndNumbersAreOneChoiceWithACount() throws {
+        hidutil.services = [usbA, Service(registryID: "300000a09", vendorID: 0x46d, productID: 0xc33c, locationID: 0x300_0000)]
+        let names = FakeNames()
+        names.names = ["300000a02": "MX Keys", "300000a09": "MX Keys"]
+        let choices = try listed(names: names)
+        XCTAssertEqual(choices.count, 1)
+        XCTAssertEqual(choices[0].title, "MX Keys (USB) (2 connected)")
+        names.names["300000a09"] = "Other"
+        XCTAssertNil(try listed(names: names)[0].name, "two names for the same numbers: neither is shown")
+    }
+
+    func testANameIsCleanedAndCapped() throws {
+        let names = FakeNames()
+        names.names[usbA.registryID] = "MX\u{202E} Keys\u{0007}\n\u{200B}"
+        names.names[usbB.registryID] = String(repeating: "A", count: 100)
+        names.names[ble.registryID] = "\u{202E}\u{0000}"
+        let choices = try listed(names: names)
+        XCTAssertEqual(choices[1].name, "MX Keys")
+        XCTAssertEqual(choices[2].name?.count, 40)
+        XCTAssertNil(choices[3].name, "nothing left: the numbers")
+        XCTAssertNil(KeyboardName.clean(nil))
+        XCTAssertNil(KeyboardName.clean("   "))
+    }
+
+    func testTheNameIsNeverKeptOrReported() throws {
+        let secret = "Zq Probe Board 9"
+        let names = FakeNames()
+        names.names = [usbA.registryID: secret, ble.registryID: secret]
+        let keyboard = KeyboardModule(tap: FakeKeyTap(), permissionsGranted: { true })
+        let boot = self.boot
+        let h = EngineHarness(hidutil: hidutil, bootSession: { boot }, keyboardModule: keyboard, keyboardProductNames: names)
+        defer { h.tearDown() }
+        hidutil.markerURL = h.store.hidRemapMarkerURL
+        h.engine.start()
+        let commands: [Command] = [.refreshKeyboards, .listKeyRemaps,
+                                   .saveKeyRemaps(remaps: [KeyRemap(fromUsage: 0x39, toUsage: 0x29, keyboards: .device(vendor: 0x46d, product: 0xc33c))])]
+        for command in commands {
+            XCTAssertFalse(command.summary.contains(secret))
+            _ = h.engine.execute(command, from: .ui)
+            XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
+            let arrived = expectation(description: "main")
+            DispatchQueue.main.async { arrived.fulfill() }
+            wait(for: [arrived], timeout: 5)
+        }
+        // The sheet's own list has it, in memory.
+        XCTAssertEqual(try state(h).keyboards?.compactMap(\.name), [secret, secret])
+        // Nothing on disk: the config folder, the state folder and the marker.
+        let files = fm.enumerator(at: h.root, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
+        XCTAssertFalse(files.isEmpty)
+        for file in files where (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
+            let text = String(decoding: (try? Data(contentsOf: file)) ?? Data(), as: UTF8.self)
+            XCTAssertFalse(text.contains(secret), file.path)
+        }
+        XCTAssertTrue(fm.fileExists(atPath: h.store.hidRemapMarkerURL.path))
+        // The keyboard.json only names numbers.
+        XCTAssertEqual(KeyRemapList(settings: h.store.loadModuleSettings(id: "keyboard")).remaps.first?.keyboards,
+                       .device(vendor: 0x46d, product: 0xc33c))
+        // The problem report (modules and system only) and the status do not carry it.
+        let report = ProblemReport.make(system: SystemInfo(), modules: ["keyboard"], crashLog: nil)
+        XCTAssertFalse(String(decoding: try JSONEncoder().encode(report), as: UTF8.self).contains(secret))
+        XCTAssertFalse(String(describing: h.engine.status).contains(secret))
+        h.engine.stop()
+    }
+
+    func testNoLogLineOrSummaryCanCarryAName() throws {
+        // dexLog goes to the system log, which a test cannot read back: so the sources that handle a name are scanned.
+        let kit = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        for path in ["Sources/DexterityEngine/Input/HIDRemaps.swift", "Sources/DexterityEngine/Input/KeyboardProductNames.swift"] {
+            let text = try String(contentsOf: kit.appendingPathComponent(path), encoding: .utf8)
+            for line in text.split(separator: "\n") where line.contains("dexLog") {
+                XCTAssertFalse(line.lowercased().contains("name") || line.contains("productNames"), String(line))
+            }
+        }
+    }
+
     func testNoOtherTransportMayChangeOrReadRemaps() {
         for command in [Command.listKeyRemaps, .refreshKeyboards, .saveKeyRemaps(remaps: [])] {
             XCTAssertTrue(command.isUIOnly)

@@ -46,6 +46,10 @@
 	<string>%1$@: выбор в списке окон следует за пальцем, пока %2$lld %% полного диапазона.</string>
 	<key>%1$@: the selection of the window list follows the fingers, %2$lld %% of the full range so far.</key>
 	<string>%1$@: выбор в списке окон следует за пальцами, пока %2$lld %% полного диапазона.</string>
+	<key>%@ (Bluetooth)</key>
+	<string>%@ (Bluetooth)</string>
+	<key>%@ (USB)</key>
+	<string>%@ (USB)</string>
 	<key>%@ copy</key>
 	<string>%@ копия</string>
 	<key>%@ instead of the normal click</key>
