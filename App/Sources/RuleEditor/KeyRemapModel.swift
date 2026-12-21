@@ -100,7 +100,8 @@ final class KeyRemapModel: ObservableObject {
             // Said here, in the sheet, not in the message line of a window behind it.
             app.message = nil
             notice = text
-            load()
+            // Shows what the engine has now, even when the file's remaps did not change (the notice says so).
+            load(reopened: true)
         } else {
             notice = nil
         }

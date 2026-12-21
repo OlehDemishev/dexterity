@@ -14,9 +14,21 @@
 **Needs Oleh:**
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
+- Key Remaps: say if keyboards should show their product name ("Logitech MX Keys"): needs an ADR-0035 change; hex numbers now
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 <!-- summary:end -->
+
+## 2026-12-21 — Key remaps in the Rules window, per keyboard (branch `feat/remap-editor`)
+
+Done: #103 (PR #119): a "Key Remaps…" sheet of the Rules window: one key becomes another, ready-made choices (Caps Lock →
+Escape or Control, swaps, Command ⇄ Option for a PC keyboard), each for every keyboard, the built-in one or one external keyboard
+(vendor and product numbers only, ADR-0035). Stored as the keyboard module's option `keyRemaps`; the older `hidRemaps` still reads
+as every keyboard and is replaced at the first save. Applied through `HIDRemapController` (#67), so other apps' mappings stay.
+Checked: `./scripts/check.sh` green; Gemini review rounds 1-2 (the last with no blocker or serious finding), its two minors fixed by
+the orchestrator with tests that fail without the fix; `hidutil list` read-only on this Mac for the Built-In column.
+Left: the sheet not yet seen on screen (German length check); the built-in target on a real MacBook unverified; remaps need the
+keyboard module running (Accessibility), as before; a keyboard connected later gets its remaps at the next save or start.
 
 ## 2026-12-21 — Step 3 planned, v0.1.0-beta.195 released (branch `docs/step-3-plan`)
 

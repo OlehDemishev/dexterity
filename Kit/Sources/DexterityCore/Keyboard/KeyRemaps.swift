@@ -13,7 +13,8 @@ public enum KeyboardTarget: Hashable, Sendable {
         switch (self, other) {
         case (.all, _), (_, .all): return true
         case (.builtIn, .builtIn): return true
-        case (.builtIn, .device), (.device, .builtIn): return true  // a built-in keyboard has a vendor and product too
+        // Never the same keyboard: a vendor and product never selects the built-in one, even with its numbers.
+        case (.builtIn, .device), (.device, .builtIn): return false
         case (.device(let v1, let p1), .device(let v2, let p2)): return v1 == v2 && p1 == p2
         }
     }

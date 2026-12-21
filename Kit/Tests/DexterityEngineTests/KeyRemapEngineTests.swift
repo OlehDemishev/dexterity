@@ -78,6 +78,18 @@ final class KeyRemapEngineTests: XCTestCase {
         XCTAssertFalse(text.contains("LocationID"))
     }
 
+    func testOneKeyBecomesOneThingOnTheBuiltInKeyboardAndAnotherOnAnExternalOne() {
+        let capsToControl = HIDKeyRemap(fromUsage: 0x39, toUsage: 0xE0)
+        applied(controller(), [(capsToEscape, .builtIn), (capsToControl, .device(vendor: 0x46d, product: 0xc33c))])
+        XCTAssertEqual(hidutil.mapping(of: builtIn.registryID), [caps])
+        XCTAssertEqual(hidutil.mapping(of: usbA.registryID), [HIDMappingEntry(capsToControl)])
+    }
+
+    func testAVendorAndProductNeverSelectTheBuiltInKeyboardEvenWithItsNumbers() {
+        applied(controller(), [(capsToEscape, .device(vendor: 0x5ac, product: 0x342))])
+        XCTAssertEqual(hidutil.mapping(of: builtIn.registryID), [])
+    }
+
     func testDifferentRemapsForDifferentKeyboardsEachGoToTheirOwn() {
         let cmdToCtrl = HIDKeyRemap(fromUsage: 0xE3, toUsage: 0xE0)
         applied(controller(), [(capsToEscape, .builtIn), (cmdToCtrl, .device(vendor: 0x1234, product: 0x1))])

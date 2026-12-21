@@ -176,6 +176,14 @@ final class KeyRemapTests: XCTestCase {
         XCTAssertTrue(KeyboardTarget.all.overlaps(.builtIn))
         XCTAssertTrue(KeyboardTarget.device(vendor: 1, product: 2).overlaps(.device(vendor: 1, product: 2)))
         XCTAssertFalse(KeyboardTarget.device(vendor: 1, product: 2).overlaps(.device(vendor: 1, product: 3)))
+        XCTAssertFalse(KeyboardTarget.builtIn.overlaps(.device(vendor: 0x5AC, product: 0x342)), "never the same keyboard")
+    }
+
+    func testOneKeyMayBecomeOneThingOnTheBuiltInKeyboardAndAnotherOnAnExternalOne() {
+        let list = [KeyRemap(fromUsage: 0x39, toUsage: 0x29, keyboards: .builtIn),
+                    KeyRemap(fromUsage: 0x39, toUsage: 0xE0, keyboards: .device(vendor: 0x46D, product: 0xC33C))]
+        XCTAssertNil(KeyRemapList.firstProblem(in: list))
+        XCTAssertEqual(KeyRemapList.problems(in: list), [:])
     }
 
     func testTheRemapStateAndCommandsRoundTrip() throws {

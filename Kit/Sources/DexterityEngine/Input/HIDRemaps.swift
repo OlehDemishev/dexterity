@@ -211,7 +211,8 @@ final class HIDRemapController {
         case .builtIn:
             return devices?.first { $0.registryID == id }?.isBuiltIn == true
         case .device(let vendor, let product):
-            guard let device = devices?.first(where: { $0.registryID == id }) else { return false }
+            // Never the built-in keyboard (it is `.builtIn`'s own), so the two targets never meet on one keyboard.
+            guard let device = devices?.first(where: { $0.registryID == id }), device.isBuiltIn != true else { return false }
             return device.vendorID == UInt64(vendor) && device.productID == UInt64(product)
         }
     }
