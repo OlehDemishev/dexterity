@@ -285,8 +285,11 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   anywhere else, and no test or probe may post a real key (fakes only; the default `EngineDependencies` posts nothing).
   A key waits only while an armed recognizer can still match it, at most its `maxWait` (capped at 1 s): do not add a second
   timer, a second waiting list or a "forced release" from another thread. Each recognizer has its own time: one that ran out is out for that key, the others go on waiting (so a short chord
-  recognizer never cuts a longer tap-hold short), and a complete match that an earlier recognizer's maybe held back wins when
-  the last one runs out. A down's up follows its down per key code (`fates`), even if the armed set changes or a recognizer
+  recognizer never cuts a longer tap-hold short), and a match by recognizer j is held back only by a still-alive maybe of a recognizer with a smaller index (matches are
+  remembered per index while the front of the queue is unchanged; a later key does not take one away). Keys that may not wait
+  any more (`keysMayWait` false) end the engine first: what waits is forgotten, never typed. The watch also runs while a real
+  key's up is still to be swallowed or replaced. An end takes the modifiers really down from the caller
+  (`Environment.modifierFlags`, live from the session's keyboard state). A down's up follows its down per key code (`fates`), even if the armed set changes or a recognizer
   consumes the up: the arbiter sends the up of a typed key on its way. **An end forgets every fate**: afterwards an up goes on
   as typed (the tap may have been blind: Secure Input, sleep, disarmed), because an orphan up is harmless and a swallowed real
   up is a stuck key. The ups an end posts keep the modifiers that are still held, and a modifier is posted as a modifier change.

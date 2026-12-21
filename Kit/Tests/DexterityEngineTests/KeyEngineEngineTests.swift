@@ -197,7 +197,7 @@ final class KeyEngineEngineTests: XCTestCase {
             _ = engine.handle(.down(K.tapKey, at: K.now()))
             _ = engine.handle(.down(4, at: K.now()))   // Command is held now
         }
-        XCTAssertEqual(engine.heldCount, 1)
+        XCTAssertEqual(input.performSync { engine.heldCount }, 1)
         mayWait.set(false)                              // Dexterity came to front, say
         let start = K.now()
         var released: TimeInterval?
@@ -209,6 +209,63 @@ final class KeyEngineEngineTests: XCTestCase {
         let at = try? XCTUnwrap(released, "Command was never let go while typing went on")
         XCTAssertLessThanOrEqual(at ?? 9, KeyEngine.defaultWatchInterval + 0.1)
         XCTAssertEqual(poster.codes.filter { $0 == "55u" }.count, 1)
+    }
+
+    // MARK: - Review round 3
+
+    private func runningEngine(mayWait: Atomic<Bool> = Atomic(true), secure: Atomic<Bool> = Atomic(false),
+                               flags: @escaping () -> KeyFlags? = { nil }, watch: TimeInterval = 0.02,
+                               _ body: (KeyEngine, InputThread) -> Void) {
+        let input = InputThread()
+        input.startAndWait()
+        defer { input.cancel() }
+        let engine = KeyEngine(poster: poster, environment: KeyEngine.Environment(
+            mayWait: { mayWait.value }, secureInputIsOn: { secure.value }, now: K.now, watchInterval: watch, modifierFlags: flags))
+        body(engine, input)
+    }
+
+    func testAWaitingKeyIsNeverTypedWhenKeysMayNotWaitAnyMore() {
+        let mayWait = Atomic(true)
+        runningEngine(mayWait: mayWait, watch: 5) { engine, input in
+            input.performSync {
+                engine.configure([K.TapOrHold(maxWait: 1)])
+                XCTAssertEqual(engine.handle(.down(K.tapKey, at: K.now())), .swallow, "Q waits")
+            }
+            mayWait.set(false)   // the app switcher holds Command now
+            let decision = input.performSync { engine.handle(.up(K.tapKey, at: K.now())) }
+            XCTAssertEqual(decision, .pass, "its up goes on as an orphan; nothing of the key itself is typed")
+            XCTAssertEqual(poster.codes, [], "nothing was posted either")
+            XCTAssertEqual(input.performSync { engine.waitingCount }, 0)
+        }
+    }
+
+    func testSecureInputWhileOnlyAnUpIsPendingEndsItAndTheLaterUpGoesOn() {
+        let secure = Atomic(false)
+        runningEngine(secure: secure) { engine, input in
+            input.performSync {
+                engine.configure([K.Instant()])
+                guard case .replace = engine.handle(.down(104, at: K.now())) else { return XCTFail("matched at once") }
+            }
+            XCTAssertEqual(input.performSync { engine.heldCount }, 0, "nothing is held: only the up is pending")
+            secure.set(true)
+            Thread.sleep(forTimeInterval: 0.15)     // the watch runs
+            secure.set(false)
+            XCTAssertEqual(input.performSync { engine.handle(.up(104, at: K.now())) }, .pass, "the stale fate is gone: a real up is never swallowed")
+        }
+    }
+
+    func testAnEndLetsGoWithTheModifiersThatAreReallyDown() {
+        let shift: KeyFlags = [.shift, KeyFlags(rawValue: 0x2)]
+        runningEngine(flags: { [] }) { engine, input in
+            input.performSync {
+                engine.configure([K.TapOrHold(maxWait: 1)])
+                _ = engine.handle(KeyEvent(code: K.tapKey, kind: .down, flags: shift, time: K.now()))
+                _ = engine.handle(KeyEvent(code: 4, kind: .down, flags: shift, time: K.now()))
+                engine.endAll()
+            }
+        }
+        XCTAssertEqual(poster.codes, ["55u"])
+        XCTAssertFalse(poster.events[0].flags.contains(.shift), "Shift went up unseen: the release must not put it back")
     }
 
     // MARK: - Fail open

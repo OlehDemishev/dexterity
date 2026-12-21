@@ -24,7 +24,8 @@ final class KeyModelTests: XCTestCase {
         mutating func chance(_ percent: Int) -> Bool { int(100) < percent }
     }
 
-    private static let keys: [UInt16] = [KeyTest.tapKey, KeyTest.doubleKey, 102, 4, 5, 6, 56, 55]
+    // Shift (56) is a modifier: it only changes through `flagsChanged`, in its own branch below.
+    private static let keys: [UInt16] = [KeyTest.tapKey, KeyTest.doubleKey, 102, 4, 5, 6, 7, 8]
 
     func testRandomStreamsKeepEveryInvariant() {
         let environment = ProcessInfo.processInfo.environment
@@ -109,7 +110,6 @@ final class KeyModelTests: XCTestCase {
             cursor += Double(random.int(40)) / 100
             fireDueTimers(upTo: cursor)
             let key = Self.keys[random.int(Self.keys.count)]
-            if key == 56 && random.int(100) < 65 { continue }  // Shift only changes through `flagsChanged`
             switch random.int(100) {
             case 0..<35:
                 if !physical.contains(key) {
@@ -161,6 +161,7 @@ final class KeyModelTests: XCTestCase {
         }
         if arbiter.waitingCount != 0 { failures.append("a key still waits after everything was let go and time passed") }
         if !arbiter.heldCodes.isEmpty { failures.append("a synthetic key is held at the end: \(arbiter.heldCodes)") }
+        if !world.kindViolations.isEmpty { failures.append("a modifier came out as a key or the other way: \(world.kindViolations)") }
         if !world.down.isEmpty { failures.append("keys left down in the world: \(world.down.sorted())") }
         if worstWait > cap + 1e-6 { failures.append("a key waited \(worstWait) s, over the \(cap) s cap") }
         if !failures.isEmpty { failures.append(trace.joined(separator: "\n")) }

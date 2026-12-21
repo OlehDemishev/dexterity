@@ -334,4 +334,86 @@ final class KeyArbiterTests: XCTestCase {
         // 120 ms later another key: the 200 ms hold matches, nothing of the 50 ms one is left.
         XCTAssertEqual(replaced(arbiter.handle(.down(4, at: 1.12))), ["55d", "4d"])
     }
+
+    // MARK: - Review round 3
+
+    /// A recognizer on key 7 that says `.maybe` for the lone down, and `match` for [down, up] (or `.maybe` if nil).
+    private func seven(_ id: String, _ wait: TimeInterval, matches output: UInt16?) -> K.Scripted {
+        K.Scripted(id: id, maxWait: wait) { window in
+            guard window.first?.code == 7 else { return .no }
+            if window.count >= 2, let output {
+                return .matched(KeyMatch(consumed: 2, output: [.down(output, at: 0), .up(output, at: 0)]))
+            }
+            return .maybe
+        }
+    }
+
+    func testACompleteMatchSurvivesAFollowUpKeyAtNormalCadence() {
+        // Tap-hold (100 ms) completes on a tap; a double press (300 ms) still might. A key typed at 150 ms must not take the match away.
+        var arbiter = KeyArbiter(recognizers: [seven("double", 0.3, matches: nil), seven("tap", 0.1, matches: 9)])
+        _ = arbiter.handle(.down(7, at: 1))
+        XCTAssertEqual(arbiter.handle(.up(7, at: 1.05)), .swallow)
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.15)), [], "the double press is still alive")
+        XCTAssertEqual(arbiter.handle(.down(4, at: 1.15)), .swallow, "behind the waiting keys")
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.3)), ["9d", "9u", "4d"], "the tap matched, as it would have without the key")
+    }
+
+    func testAMatchIsHeldBackOnlyByRecognizersBeforeIt() {
+        // R1 (50 ms) maybe, R2 (40 ms) matches, R3 (200 ms) maybe: at 50 ms R1 is out and R2 wins; R3 is after it and holds nothing back.
+        var arbiter = KeyArbiter(recognizers: [seven("r1", 0.05, matches: nil), seven("r2", 0.04, matches: 9), seven("r3", 0.2, matches: nil)])
+        _ = arbiter.handle(.down(7, at: 1))
+        XCTAssertEqual(arbiter.handle(.up(7, at: 1.02)), .swallow)
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.049)), [])
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.05)), ["9d", "9u"])
+    }
+
+    func testTheSmallestIndexWinsAmongRememberedMatches() {
+        let wait: (String, TimeInterval, UInt16?) -> K.Scripted = { self.seven($0, $1, matches: $2) }
+        var arbiter = KeyArbiter(recognizers: [wait("r0", 0.15, nil), wait("r1", 0.3, nil), wait("r2", 0.1, 9), wait("r3", 0.2, 10)])
+        _ = arbiter.handle(.down(7, at: 1))
+        _ = arbiter.handle(.up(7, at: 1.05))
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.15)), [], "R1 can still match: R2 and R3 wait")
+        XCTAssertEqual(codes(arbiter.timeUp(now: 1.3)), ["9d", "9u"], "R2's match, not R3's")
+    }
+
+    func testAnEndPostsTheModifiersThatAreReallyDownNotTheStaleOnes() {
+        var arbiter = K.arbiter()
+        let shift: KeyFlags = [.shift, KeyFlags(rawValue: 0x2)]
+        _ = arbiter.handle(KeyEvent(code: K.tapKey, kind: .down, flags: shift, time: 1))
+        _ = arbiter.handle(KeyEvent(code: 4, kind: .down, flags: shift, time: 1.05))
+        // Shift was let go while the tap was blind: the caller says nothing is down.
+        let ends = arbiter.endAll(flags: [])
+        XCTAssertEqual(ends.count, 1)
+        XCTAssertFalse(ends[0].flags.contains(.shift), "no Shift that is not down")
+        XCTAssertFalse(ends[0].flags.contains(.command))
+    }
+
+    func testTheReleaseAtARealUpKeepsAModifierPressedMeanwhileAndUsesTheUpsTime() {
+        var arbiter = K.arbiter()
+        _ = arbiter.handle(.down(K.tapKey, at: 1))
+        _ = arbiter.handle(.down(4, at: 1.05))    // Command held
+        let shiftFlags: KeyFlags = [.shift, KeyFlags(rawValue: 0x2)]
+        _ = arbiter.handle(KeyEvent(code: 56, kind: .flagsChanged, flags: shiftFlags.union(K.commandDown), time: 1.1))
+        guard case .replace(let events) = arbiter.handle(KeyEvent(code: K.tapKey, kind: .up, flags: shiftFlags.union(K.commandDown), time: 1.3)) else {
+            return XCTFail("the up lets Command go")
+        }
+        XCTAssertEqual(events.count, 1)
+        XCTAssertEqual(events[0].time, 1.3)
+        XCTAssertTrue(events[0].flags.contains(.shift), "Shift is still down")
+        XCTAssertFalse(events[0].flags.contains(.command))
+    }
+
+    func testAnUnknownModifierChangeIsNeverDropped() {
+        var arbiter = K.arbiter()
+        let unknown = KeyEvent(code: 9999, kind: .flagsChanged, flags: [.shift], time: 1.02)
+        _ = arbiter.handle(.down(K.tapKey, at: 1))
+        XCTAssertEqual(arbiter.handle(unknown), .swallow, "behind the waiting key")
+        // A match that takes it on its way passes it, in order.
+        guard case .replace(let events) = arbiter.handle(.up(K.tapKey, at: 1.05)) else { return XCTFail("a tap") }
+        XCTAssertEqual(events.map(\.code), [9999, 53, 53])
+        // An end posts it too.
+        _ = arbiter.handle(.down(K.tapKey, at: 2))
+        _ = arbiter.handle(unknown)
+        XCTAssertEqual(arbiter.endAll().map(\.code), [9999])
+    }
 }

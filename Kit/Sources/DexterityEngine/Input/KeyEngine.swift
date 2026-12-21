@@ -37,13 +37,15 @@ final class KeyEngine {
         var now: () -> TimeInterval
         /// How often a held key is checked against Secure Input.
         var watchInterval: TimeInterval = KeyEngine.defaultWatchInterval
+        /// The modifiers really down now (an end lets go with these, after a blind interval the last event is stale). nil: not
+        /// known. The default reads nothing, so a test never reads the real keyboard; `live` reads the session's state.
+        var modifierFlags: () -> KeyFlags? = { nil }
     }
 
     private var arbiter = KeyArbiter()
     private let poster: KeyPosting
     private let environment: Environment
     private var timer: CFRunLoopTimer?
-    private var timerLoop: CFRunLoop?
     /// When the held keys are next looked at (Secure Input, may keys wait). Set when a key becomes held and not moved by events,
     /// so typing cannot push it out; cleared when it ran or nothing is held.
     private var nextWatch: TimeInterval?
@@ -67,7 +69,7 @@ final class KeyEngine {
     @discardableResult
     func configure(_ recognizers: [any KeyRecognizer]) -> Bool {
         guard recognizers.map(\.id) != arbiter.recognizerIDs else { return false }
-        let posts = arbiter.configure(recognizers)
+        let posts = arbiter.configure(recognizers, flags: environment.modifierFlags())
         if !posts.isEmpty { endsWithWork += 1 }
         poster.post(posts)
         reschedule()
@@ -76,7 +78,11 @@ final class KeyEngine {
 
     /// The one decision for an event of the key tap (callback). Replacements are posted by the tap through its proxy.
     func handle(_ event: KeyEvent) -> KeyDecision {
-        let decision = arbiter.handle(event, canWait: environment.mayWait())
+        let mayWait = environment.mayWait()
+        // Keys may not wait any more: what waits is forgotten, never typed (it could be a Command-Q into the app switcher), and
+        // what is held is let go, as the timer does.
+        if !mayWait, !arbiter.isIdle { endAll() }
+        let decision = arbiter.handle(event, canWait: mayWait)
         reschedule()
         return decision
     }
@@ -84,7 +90,7 @@ final class KeyEngine {
     /// The timer. Secure Input on, or nothing may wait any more: an end. Otherwise what is due goes on as typed.
     func timerFired() {
         timer = nil
-        if arbiter.isIdle {
+        if !needsWatch {
             nextWatch = nil
             return
         }
@@ -101,7 +107,7 @@ final class KeyEngine {
     /// Every way out ends here: lets every held key go (one up each, once) and forgets every waiting key. Safe to call at any
     /// time and any number of times.
     func endAll() {
-        let posts = arbiter.endAll()
+        let posts = arbiter.endAll(flags: environment.modifierFlags())
         if !posts.isEmpty { endsWithWork += 1 }
         poster.post(posts)
         reschedule()
@@ -114,10 +120,13 @@ final class KeyEngine {
 
     // MARK: - Timer
 
+    /// Something is waiting, held, or will be swallowed or replaced at its up: Secure Input and `mayWait` are looked at.
+    private var needsWatch: Bool { !arbiter.isIdle || arbiter.hasPendingUps }
+
     private func reschedule() {
         var next: TimeInterval?
         if let deadline = arbiter.deadline { next = deadline }
-        if arbiter.heldCodes.isEmpty {
+        if !needsWatch {
             nextWatch = nil
         } else {
             if nextWatch == nil { nextWatch = environment.now() + environment.watchInterval }
@@ -135,7 +144,6 @@ final class KeyEngine {
         }
         CFRunLoopAddTimer(loop, timer, .defaultMode)
         self.timer = timer
-        timerLoop = loop
     }
 
     private func cancelTimer() {
@@ -143,11 +151,17 @@ final class KeyEngine {
             CFRunLoopTimerInvalidate(timer)
         }
         timer = nil
-        timerLoop = nil
     }
 }
 
 /// Secure Input (password fields, "Secure Keyboard Entry"): macOS hides every key from every tap while it is on (ADR-0048).
 enum SecureInput {
     static var isOn: Bool { IsSecureEventInputEnabled() }
+}
+
+/// The modifiers down now, as the session's keyboard state says (live; tests pass a fake).
+enum SessionModifierFlags {
+    static func read() -> KeyFlags? {
+        KeyFlags(rawValue: CGEventSource.flagsState(.combinedSessionState).rawValue)
+    }
 }

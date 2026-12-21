@@ -94,7 +94,7 @@ enum KeyTest {
     struct Scripted: KeyRecognizer {
         var id: String
         var maxWait: TimeInterval
-        var verdict: ([KeyEvent]) -> KeyVerdict
+        var verdict: @Sendable ([KeyEvent]) -> KeyVerdict
         func evaluate(_ window: [KeyEvent]) -> KeyVerdict { verdict(window) }
     }
 
@@ -107,9 +107,13 @@ enum KeyTest {
 struct KeyWorld {
     private(set) var down: Set<UInt16> = []
     private(set) var log: [KeyEvent] = []
+    /// Events whose kind does not fit their key: a modifier key as a plain down or up, or another key as a modifier change.
+    private(set) var kindViolations: [String] = []
 
     mutating func receive(_ events: [KeyEvent]) {
         for event in events {
+            let isModifier = KeyFlags.deviceBit(forModifierCode: event.code) != nil
+            if isModifier != (event.kind == .flagsChanged) { kindViolations.append("key \(event.code) as \(event.kind)") }
             log.append(event)
             switch event.isDown {
             case true?: down.insert(event.code)

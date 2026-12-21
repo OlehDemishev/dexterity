@@ -41,6 +41,16 @@ enum KeyTest {
         }
     }
 
+    /// A key that is replaced at once by another and leaves nothing held: only its up still has to be swallowed.
+    struct Instant: KeyRecognizer {
+        var id: String { "test-instant" }
+        var maxWait: TimeInterval = 0.1
+        func evaluate(_ window: [KeyEvent]) -> KeyVerdict {
+            guard let first = window.first, first.code == 104, first.isDown == true else { return .no }
+            return .matched(KeyMatch(consumed: 1, output: [.down(6, at: first.time), .up(6, at: first.time)]))
+        }
+    }
+
     static func now() -> TimeInterval { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
 }
 

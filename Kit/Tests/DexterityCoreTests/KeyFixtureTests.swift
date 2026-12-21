@@ -64,6 +64,7 @@ final class KeyFixtureTests: XCTestCase {
             }
             XCTAssertTrue(arbiter.isIdle, "\(name): nothing waits or is held at the end")
             XCTAssertEqual(world.down, [], "\(name): no key is left down")
+            XCTAssertEqual(world.kindViolations, [], "\(name): a modifier is never a plain key")
         }
     }
 

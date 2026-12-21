@@ -61,7 +61,8 @@ struct EngineDependencies {
         makeModules: { [
             TrackpadModule(modifiers: SystemModifierFlags(), mouseTap: MouseEventTap(), pressureTap: PressureEventTap()),
             // The key engine posts real keys and reads Secure Input only here (ADR-0048); every other KeyboardModule posts nothing.
-            KeyboardModule(keyPosting: SystemKeyPosting(), secureInputIsOn: { SecureInput.isOn }),
+            KeyboardModule(keyPosting: SystemKeyPosting(), secureInputIsOn: { SecureInput.isOn },
+                         modifierFlags: { SessionModifierFlags.read() }),
             WindowsModule()
         ] },
         makeActionHandlers: { showHUD in

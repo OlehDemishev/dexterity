@@ -899,6 +899,7 @@ final class KeyboardModule: KeyTapModule {
     private let now: () -> TimeInterval
     private let recognizers: (RuleIndex) -> [any KeyRecognizer]
     private let watchInterval: TimeInterval
+    private let modifierFlags: () -> KeyFlags?
     private var context: ModuleContext?
     private var appliedRemaps = false
     private var keyEngine: KeyEngine?
@@ -911,8 +912,10 @@ final class KeyboardModule: KeyTapModule {
          keyPosting: KeyPosting = NoKeyPosting(), secureInputIsOn: @escaping () -> Bool = { false },
          now: @escaping () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 },
          watchInterval: TimeInterval = KeyEngine.defaultWatchInterval,
+         modifierFlags: @escaping () -> KeyFlags? = { nil },
          recognizers: @escaping (RuleIndex) -> [any KeyRecognizer] = { _ in [] }) {
         self.watchInterval = watchInterval
+        self.modifierFlags = modifierFlags
         self.tap = tap
         self.permissionsGranted = permissionsGranted
         self.keyPosting = keyPosting
@@ -931,7 +934,8 @@ final class KeyboardModule: KeyTapModule {
         }
         let engine = KeyEngine(poster: keyPosting, environment: KeyEngine.Environment(
             mayWait: { [weak context] in context?.keysMayWait() ?? false },
-            secureInputIsOn: secureInputIsOn, now: now, watchInterval: watchInterval))
+            secureInputIsOn: secureInputIsOn, now: now, watchInterval: watchInterval,
+            modifierFlags: modifierFlags))
         keyEngine = engine
         // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
         tap.onDisabled = { [weak engine] in engine?.endAll() }
@@ -960,7 +964,7 @@ final class KeyboardModule: KeyTapModule {
         let tap = self.tap
         input.performSync {
             engine.configure(armed)
-            tap.onKeyEvent = engine.isArmed ? { [unowned engine] event in engine.handle(event) } : nil
+            tap.onKeyEvent = engine.isArmed ? { [weak engine] event in engine?.handle(event) ?? .pass } : nil
         }
         // Changing what the tap listens to installs it again; if that failed, the status shows it.
         if !tap.isRunning { context?.statusChanged() }
