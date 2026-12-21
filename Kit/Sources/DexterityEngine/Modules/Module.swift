@@ -69,6 +69,9 @@ public final class ModuleContext {
     var keysMayWait: () -> Bool = { false }
     /// The bundle ID of the app in front, as the engine's snapshot has it (nil: unknown). Input thread; snapshots only.
     var frontBundleID: () -> String? = { nil }
+    /// A snapshot of what decides whether a rule can run a key trigger, and the way to run it from that same snapshot (#106, ADR-0051).
+    /// Input thread. The engine sets it; without one nothing can fire (fail open).
+    var keyTriggerSession: () -> KeyEngine.KeyTriggerSession = { KeyEngine.KeyTriggerSession() }
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

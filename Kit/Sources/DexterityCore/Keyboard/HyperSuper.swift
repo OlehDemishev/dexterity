@@ -406,13 +406,13 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
         return activate(window, upTo: taken, deciding: nil, at: time, held: held)
     }
 
-    private static let order: [(key: ModifierKeys, code: UInt16, flag: KeyFlags)] = [
+    static let order: [(key: ModifierKeys, code: UInt16, flag: KeyFlags)] = [
         (.ctrl, 59, .control), (.opt, 58, .option), (.shift, 56, .shift), (.cmd, 55, .command)
     ]
 
     /// The modifiers the keyboard really shows at `time`: the flags of the last event of the window that is not later than it. What
     /// the first key showed when it went down is stale: a Shift may have been let go, or put down, since.
-    private static func real(_ window: [KeyEvent], at time: TimeInterval) -> KeyFlags {
+    static func real(_ window: [KeyEvent], at time: TimeInterval) -> KeyFlags {
         var flags = window.first?.flags ?? []
         for event in window where event.time <= time + 1e-9 { flags = event.flags }
         return flags
@@ -420,7 +420,7 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
 
     /// The modifiers of `wanted` that are not down yet, put down in order with the flags the keyboard would show. `base`: the
     /// modifiers already down, the user's and other holders'. A modifier that is down is never put down again.
-    private static func modifierEvents(_ wanted: ModifierKeys, base: KeyFlags, time: TimeInterval) -> (downs: [KeyEvent], ups: [KeyEvent]) {
+    static func modifierEvents(_ wanted: ModifierKeys, base: KeyFlags, time: TimeInterval) -> (downs: [KeyEvent], ups: [KeyEvent]) {
         var flags = base
         var downs: [KeyEvent] = []
         var codes: [UInt16] = []
@@ -438,7 +438,7 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
     }
 
     /// The flags of every modifier this holder stands for.
-    private var carried: KeyFlags {
+    var carried: KeyFlags {
         var flags: KeyFlags = []
         for item in Self.order where modifiers.contains(item.key) { flags.formUnion(KeyFlags.flags(forModifierCode: item.code) ?? []) }
         return flags
@@ -447,7 +447,7 @@ public struct HeldModifiersRecognizer: KeyRecognizer {
     /// The modifiers go down after everything that came before the deciding key, in its order (a user's modifier let go meanwhile
     /// is decided first, never after what Dexterity put down). `upTo`: how many waiting events are taken, the first included.
     /// A user's modifier going down that is the deciding event goes on first, as it is, and the rest go down after it.
-    private func activate(_ window: [KeyEvent], upTo count: Int, deciding: KeyEvent?, at time: TimeInterval? = nil, held: KeyFlags) -> KeyMatch {
+    func activate(_ window: [KeyEvent], upTo count: Int, deciding: KeyEvent?, at time: TimeInterval? = nil, held: KeyFlags) -> KeyMatch {
         let at = time ?? deciding?.time ?? window[0].time
         let events = Self.modifierEvents(modifiers, base: Self.real(window, at: at).union(held), time: at)
         if let deciding, deciding.kind == .flagsChanged, deciding.isDown == true {

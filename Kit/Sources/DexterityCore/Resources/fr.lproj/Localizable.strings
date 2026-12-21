@@ -6,6 +6,8 @@
 	<string>%1$@ (%2$lld connectés)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (appareil %2$@)</string>
+	<key>%1$@ and %2$@ pressed together</key>
+	<string>%1$@ et %2$@ pressées ensemble</string>
 	<key>%1$@ or %2$@</key>
 	<string>%1$@ ou %2$@</string>
 	<key>%1$@, %2$@</key>
@@ -198,6 +200,8 @@
 	<string>Impossible d’enregistrer le fichier des formes : rien n’a été supprimé.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
 	<string>Impossible d’enregistrer le fichier des formes : la forme n’a pas été enregistrée.</string>
+	<key>Could not save the tap-hold key settings.</key>
+	<string>Impossible d’enregistrer les réglages des touches à appui court/long.</string>
 	<key>Deleted shape</key>
 	<string>Forme supprimée</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -220,6 +224,18 @@
 	<string>Dexterity a été mis en pause, ou le Mac a suspendu son activité, pendant que les doigts étaient posés.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
 	<string>Dexterity a été mis en pause, ou le Mac a suspendu son activité, pendant le dessin de la forme.</string>
+	<key>Double press of %@</key>
+	<string>Double appui sur %@</string>
+	<key>Double press of a key</key>
+	<string>Double appui sur une touche</string>
+	<key>Double press of the Command key</key>
+	<string>Double appui sur la touche Commande</string>
+	<key>Double press of the Control key</key>
+	<string>Double appui sur la touche Contrôle</string>
+	<key>Double press of the Option key</key>
+	<string>Double appui sur la touche Option</string>
+	<key>Double press of the Shift key</key>
+	<string>Double appui sur la touche Majuscule</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Dessin : %1$@ (en maintenant %2$@)</string>
 	<key>Drawing: %@</key>
@@ -278,6 +294,8 @@
 	<string>Clavier</string>
 	<key>Keyboard %@</key>
 	<string>Clavier %@</string>
+	<key>Keys pressed together</key>
+	<string>Touches pressées ensemble</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Posez tous les doigts ensemble, gardez-les immobiles environ une seconde, puis levez-les.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
@@ -498,6 +516,18 @@
 	<string>Toucher</string>
 	<key>Tap to click</key>
 	<string>Toucher pour cliquer</string>
+	<key>Tap-hold on “%@” is off: Dexterity does not know this key.</key>
+	<string>Appui court/long sur « %@ » est désactivé : Dexterity ne connaît pas cette touche.</string>
+	<key>Tap-hold on “%@” is off: Hyper or Super uses this key.</key>
+	<string>Appui court/long sur « %@ » est désactivé : Hyper ou Super utilise cette touche.</string>
+	<key>Tap-hold on “%@” is off: another entry is already for this key.</key>
+	<string>Appui court/long sur « %@ » est désactivé : une autre entrée concerne déjà cette touche.</string>
+	<key>Tap-hold on “%@” is off: choose at least one modifier for it.</key>
+	<string>Appui court/long sur « %@ » est désactivé : choisissez au moins une touche de modification.</string>
+	<key>Tap-hold on “%@” is off: it is a modifier key.</key>
+	<string>Appui court/long sur « %@ » est désactivé : c’est une touche de modification.</string>
+	<key>Tap-hold on “%@” is off: one of your key remaps already changes this key.</key>
+	<string>Appui court/long sur « %@ » est désactivé : une de vos réaffectations de touches modifie déjà cette touche.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Touchers à un et deux doigts</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
@@ -630,6 +660,8 @@
 	<string>Il n’existe pas de forme « %@ » : cette règle ne s’exécute donc jamais.</string>
 	<key>There is no sound output.</key>
 	<string>Aucune sortie audio.</string>
+	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
+	<string>Ces touches ne peuvent pas être utilisées ici (une touche de modification, Verrouillage majuscules, Fn ou une touche inconnue) : la règle ne s’exécute donc jamais. Choisissez d’autres touches.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Ce Mac n’a aucun écran dont macOS peut régler la luminosité.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
@@ -796,8 +828,12 @@
 	<string>active dock minimiser réduire</string>
 	<key>hud message notify</key>
 	<string>hud message notification</string>
+	<key>key double twice press modifier command shift option control</key>
+	<string>touche double deux fois appui Majuscule Commande Option Contrôle</string>
 	<key>key shortcut combo</key>
 	<string>touche raccourci combinaison</string>
+	<key>keys together chord same time simultaneous</key>
+	<string>touches ensemble en même temps simultané accord</string>
 	<key>kill terminate front</key>
 	<string>tuer terminer forcer active</string>
 	<key>launch start application</key>

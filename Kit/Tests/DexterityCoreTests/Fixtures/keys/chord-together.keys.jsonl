@@ -1,0 +1,6 @@
+{"recognizers":["chord"]}
+{"t":1.000,"e":"down","k":6,"expect":"swallow"}
+{"t":1.030,"e":"down","k":7,"expect":"swallow"}
+{"t":1.040,"e":"repeat","k":6,"expect":"swallow"}
+{"t":1.100,"e":"up","k":6,"expect":"swallow"}
+{"t":1.110,"e":"up","k":7,"expect":"swallow"}

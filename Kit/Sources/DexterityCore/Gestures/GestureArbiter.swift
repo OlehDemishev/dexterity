@@ -242,7 +242,7 @@ public final class GestureArbiter {
             case .trackpadTipTap(let resting, let side):
                 guard armsRests, TipTapSettings.restingCounts.contains(resting) else { continue }
                 tipTaps[resting, default: []].insert(side)
-            case .keyboardShortcut:
+            case .keyboardShortcut, .keyDoublePress, .keyChord:
                 break
             case .trackpadClick, .trackpadForceClick:
                 // Clicks come from the mouse tap, not from a recognizer (#56, ADR-0040).

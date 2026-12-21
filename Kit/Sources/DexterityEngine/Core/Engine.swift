@@ -517,6 +517,12 @@ public final class Engine {
         case .saveHyperSuper(let settings):
             return saveHyperSuper(settings)
 
+        case .getKeyPresses:
+            return .keyPresses(keyPressState())
+
+        case .saveKeyPresses(let settings):
+            return saveKeyPresses(settings)
+
         case .startShapeRecording:
             return startShapeRecording()
 
@@ -861,6 +867,34 @@ public final class Engine {
         return !appKeys.isHolding
     }
 
+    /// Called by the key engine on the input thread once for each event or timer tick (#106, ADR-0051): one snapshot of pause,
+    /// sleep, recording, the rules, the app in front and the approvals. `canFire` says whether a rule would run a trigger under
+    /// it; `fire` runs that same rule from the same snapshot, so a key is taken for a rule only if the rule then runs. What
+    /// is left is the operating system's own lag between the focus moving and the notification reaching the snapshot.
+    private func keyTriggerSession() -> KeyEngine.KeyTriggerSession {
+        let blocked = paused.value || asleep.value || triggerRecording.state != .idle
+        let index = self.index.value
+        let front = frontApp.bundleID.value
+        let gate = self.gate.value
+        func resolved(_ trigger: Trigger) -> Rule? {
+            guard !blocked, let rule = index.match(trigger, frontBundleID: front),
+                  gate.allows(rule, fingerprint: index.fingerprint(of: rule)) else { return nil }
+            return rule
+        }
+        return KeyEngine.KeyTriggerSession(
+            canFire: { resolved($0) != nil },
+            fire: { [weak self] trigger in
+                guard let self, let rule = resolved(trigger),
+                      self.runIfApproved(rule, fingerprint: index.fingerprint(of: rule), gate: gate) else { return }
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+                    self.publish()
+                    if self.settings.showHUD { self.onRuleFired?(rule) }
+                }
+            })
+    }
+
     /// Called by the trackpad module on the input thread when a tap would wait for a second one (#55,
     /// GestureArbiter rule 9): only while nothing holds Dexterity back and a double-tap rule applies in the app
     /// in front, so a rule limited to one app does not slow single taps in the others. Snapshots only.
@@ -1097,6 +1131,54 @@ public final class Engine {
         return .ok
     }
 
+    // MARK: - Tap-hold keys and key timing (#106)
+
+    private func keyPressState() -> KeyPressState {
+        let module = moduleSettings[Self.keyboardModuleID] ?? ModuleSettings()
+        let settings = KeyPressSettings(settings: module)
+        return KeyPressState(settings: settings, problems: settings.problems(remaps: keyRemapList().active, holders: hyperSuperHolders(module)),
+                             moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false)
+    }
+
+    /// The key codes Hyper and Super use now (the ones that are on and work).
+    private func hyperSuperHolders(_ module: ModuleSettings) -> [UInt16] {
+        let effective = HyperSuperSettings(settings: module).effective(remaps: keyRemapList().active)
+        var codes: [UInt16] = []
+        if effective.hyper.enabled { codes.append(effective.hyper.key.eventCode) }
+        if effective.super.enabled { codes.append(effective.super.key.eventCode) }
+        return codes
+    }
+
+    /// Writes the tap-hold keys and times into the keyboard module's settings and applies them by starting the module again:
+    /// stopping it lets go of every key it holds (as for Hyper and Super).
+    private func saveKeyPresses(_ asked: KeyPressSettings) -> CommandResult {
+        let requested = asked.normalized
+        guard let module = modules.first(where: { $0.id == Self.keyboardModuleID }) else {
+            return .failed(message: Loc.format("No module “%@”", Self.keyboardModuleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving key remaps."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings()
+        requested.write(into: &settings)
+        guard KeyPressSettings(settings: settings) == requested else {
+            return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
+        }
+        moduleSettings[module.id] = settings
+        store.save(settings, id: module.id)
+        keyRemapsRevision += 1
+        if module.isRunning {
+            stopModule(module)
+            startModule(module)
+            module.rulesDidChange(index.value, settings: self.settings)
+            updateActionHandlers()
+        }
+        refreshStatus()
+        return .ok
+    }
+
     private func saveShape(_ shape: OwnShape) -> CommandResult {
         var shape = shape
         shape.name = OwnShape.clean(name: shape.name)
@@ -1288,8 +1370,8 @@ public final class Engine {
     /// `fingerprint`: from the index on the input thread, worked out on main; never hashed here.
     /// A continuous rule (ADR-0036) starts following the slide on `slideOn` (a device, or nil for frames
     /// without one) instead of the action queue; without a slide (`slideOn` .none) it does nothing.
-    private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?, slideOn: Int?? = .none) -> Bool {
-        guard gate.value.allows(rule, fingerprint: fingerprint) else { return false }
+    private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?, slideOn: Int?? = .none, gate snapshot: ApprovalGate? = nil) -> Bool {
+        guard (snapshot ?? gate.value).allows(rule, fingerprint: fingerprint) else { return false }
         if rule.trigger.isContinuous {
             guard case .some(let device) = slideOn, let followed = rule.followedTarget else { return false }
             let target: Slider.Target
@@ -1518,6 +1600,7 @@ public final class Engine {
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
+        context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         if !module.start(context: context) {
             dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
         }

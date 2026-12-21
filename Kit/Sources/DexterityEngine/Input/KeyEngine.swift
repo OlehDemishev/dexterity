@@ -43,6 +43,20 @@ final class KeyEngine {
         /// A key that stays an ordinary key for this event (Super's key in an app where it is not used, #105): nothing waits for it,
         /// and what waits goes on as typed. Called for key-downs only, on the input thread; snapshots only. The default says no.
         var staysOrdinary: (KeyEvent) -> Bool = { _ in false }
+        /// Whether a rule can run this trigger now (a double press, keys together; #106): not paused, a rule that applies in the
+        /// app in front. A recognizer for a trigger no rule can run takes no part. Snapshots only. The default says no, so a
+        /// test or a probe never takes a key for a rule that is not there.
+        /// One snapshot of everything that decides whether a rule can run (paused, asleep, recording, the rules, the app in front,
+        /// the approvals), taken once for each event or timer tick: the question "can a rule run this?" and the running of it
+        /// both use it, so a key is never taken for a rule that then does not run (ADR-0051). Input thread.
+        var triggerSession: () -> KeyTriggerSession = { KeyTriggerSession() }
+    }
+
+    /// What a rule's trigger can do for one event of the key tap (#106). `canFire`: a rule would run it now. `fire`: runs that same
+    /// rule (its actions are queued, never run here). Both read the same snapshot. The default: nothing can run.
+    struct KeyTriggerSession {
+        var canFire: (Trigger) -> Bool = { _ in false }
+        var fire: (Trigger) -> Void = { _ in }
     }
 
     private var arbiter = KeyArbiter()
@@ -58,6 +72,7 @@ final class KeyEngine {
     init(poster: KeyPosting, environment: Environment) {
         self.poster = poster
         self.environment = environment
+        arbiter.canFire = Self.noRuleCanRun
     }
 
     var isArmed: Bool { arbiter.isArmed }
@@ -70,9 +85,9 @@ final class KeyEngine {
     /// are compared in order, because order is precedence, so a recognizer's id must change when its parameters change. True if
     /// the set changed.
     @discardableResult
-    func configure(_ recognizers: [any KeyRecognizer]) -> Bool {
-        guard recognizers.map(\.id) != arbiter.recognizerIDs else { return false }
-        let posts = arbiter.configure(recognizers, flags: environment.modifierFlags())
+    func configure(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = []) -> Bool {
+        guard recognizers.map(\.id) + watchers.map(\.id) != arbiter.recognizerIDs else { return false }
+        let posts = arbiter.configure(recognizers, watchers: watchers, flags: environment.modifierFlags())
         if !posts.isEmpty { endsWithWork += 1 }
         poster.post(posts)
         reschedule()
@@ -94,7 +109,12 @@ final class KeyEngine {
         }
         // A key that stays ordinary here is not a candidate for the recognizers; what waits before it keeps its own fate.
         let ordinary = mayWait && event.kind == .down && !event.isRepeat && environment.staysOrdinary(event)
+        let session = environment.triggerSession()
+        arbiter.canFire = session.canFire
+        // No session is kept past its call: the snapshot it holds is let go as soon as the event is decided.
+        defer { arbiter.canFire = Self.noRuleCanRun }
         let decision = arbiter.handle(event, canWait: mayWait, ordinaryDown: ordinary)
+        runTriggers(session)
         reschedule()
         guard !ended.isEmpty else { return decision }
         // The event no longer carries the modifiers the ends just let go.
@@ -129,13 +149,18 @@ final class KeyEngine {
             endAll()
             return
         }
+        let session = environment.triggerSession()
+        arbiter.canFire = session.canFire
+        defer { arbiter.canFire = Self.noRuleCanRun }
         poster.post(arbiter.timeUp(now: now))
+        runTriggers(session)
         reschedule()
     }
 
     /// Every way out ends here: lets every held key go (one up each, once) and forgets every waiting key. Safe to call at any
     /// time and any number of times.
     func endAll() {
+        arbiter.canFire = Self.noRuleCanRun
         let posts = arbiter.endAll(flags: environment.modifierFlags())
         if !posts.isEmpty { endsWithWork += 1 }
         poster.post(posts)
@@ -144,7 +169,16 @@ final class KeyEngine {
 
     /// Nothing is scheduled any more. The tap has stopped; call `endAll` first.
     func close() {
+        arbiter.canFire = Self.noRuleCanRun
         cancelTimer()
+    }
+
+    /// What the arbiter's `canFire` is between calls: no rule can run, and nothing of a session is kept.
+    private static let noRuleCanRun: (Trigger) -> Bool = { _ in false }
+
+    /// The rules the matches and watchers asked to run (#106): once each, in order, on this thread.
+    private func runTriggers(_ session: KeyTriggerSession) {
+        for trigger in arbiter.takeTriggers() { session.fire(trigger) }
     }
 
     // MARK: - Timer

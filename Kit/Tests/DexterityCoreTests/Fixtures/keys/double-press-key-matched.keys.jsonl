@@ -1,0 +1,5 @@
+{"recognizers":["double-press-key"]}
+{"t":2.00,"e":"down","k":8,"expect":"swallow"}
+{"t":2.05,"e":"up","k":8,"expect":"swallow"}
+{"t":2.20,"e":"down","k":8,"expect":"swallow"}
+{"t":2.25,"e":"up","k":8,"expect":"swallow"}

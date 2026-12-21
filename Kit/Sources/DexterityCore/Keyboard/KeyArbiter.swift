@@ -23,12 +23,16 @@ public struct KeyMatch: Equatable, Sendable {
     /// When the key comes up the arbiter lets go of the modifiers it put down that no other holder still holds and the user does not
     /// hold (`release` is not used for such a match).
     public var carries: KeyFlags
+    /// The triggers of rules this match runs (a double press, keys together, #106, ADR-0051). The arbiter hands them out once
+    /// (`takeTriggers()`), when it takes the match; the engine runs them. Empty (the default): the match is only keys.
+    public var triggers: [Trigger]
 
-    public init(consumed: Int, output: [KeyEvent], release: [KeyEvent] = [], carries: KeyFlags = []) {
+    public init(consumed: Int, output: [KeyEvent], release: [KeyEvent] = [], carries: KeyFlags = [], triggers: [Trigger] = []) {
         self.consumed = consumed
         self.output = output
         self.release = release
         self.carries = carries
+        self.triggers = triggers
     }
 
     public var carriesHeldModifiers: Bool { !carries.isEmpty }
@@ -55,12 +59,17 @@ public protocol KeyRecognizer: Sendable {
     /// in them. Recognizers that put modifiers down read this; the defaults ignore it.
     func evaluate(_ window: [KeyEvent], held: KeyFlags) -> KeyVerdict
     func timedOut(_ window: [KeyEvent], held: KeyFlags) -> KeyMatch?
+    /// The trigger of the rule this recognizer exists for (a double press, keys together), nil for one that is a property of a
+    /// key (Hyper, tap-hold). The arbiter leaves a recognizer out for a key while no rule can run that trigger now
+    /// (`KeyArbiter.canFire`: another app in front, the rule off): nothing waits and nothing is taken for nothing.
+    var trigger: Trigger? { get }
 }
 
 public extension KeyRecognizer {
     func timedOut(_ window: [KeyEvent]) -> KeyMatch? { nil }
     func evaluate(_ window: [KeyEvent], held: KeyFlags) -> KeyVerdict { evaluate(window) }
     func timedOut(_ window: [KeyEvent], held: KeyFlags) -> KeyMatch? { timedOut(window) }
+    var trigger: Trigger? { nil }
 }
 
 /// The one decision for every key event (ADR-0048). Pure and replayed in tests, like `GestureArbiter`.
@@ -96,6 +105,14 @@ public struct KeyArbiter {
     }
 
     private var recognizers: [any KeyRecognizer] = []
+    /// Watchers see every real event and hold nothing back (a double press of a modifier key, #106, ADR-0051).
+    private var watchers: [ModifierDoublePressWatcher] = []
+    /// Whether a rule can run this trigger now (the engine: not paused, a rule that applies in the app in front). A recognizer
+    /// that exists for a trigger (`KeyRecognizer.trigger`) takes no part while this says no, so a key waits and is taken for a
+    /// rule only when the rule would run. Snapshots only; the default says yes (tests).
+    public var canFire: (Trigger) -> Bool = { _ in true }
+    /// The triggers matches have asked to run since the last `takeTriggers()`.
+    private var fired: [Trigger] = []
     private var fates: [UInt16: Fate] = [:]
     private var queue: [KeyEvent] = []
     /// Parallel to `queue`: the key is not a candidate for any recognizer when it is the first waiting (`handle(ordinaryDown:)`).
@@ -119,13 +136,21 @@ public struct KeyArbiter {
     private var lastFlags: KeyFlags = []
     private var lastTime: TimeInterval = 0
 
-    public init(recognizers: [any KeyRecognizer] = []) {
+    public init(recognizers: [any KeyRecognizer] = [], watchers: [ModifierDoublePressWatcher] = []) {
         self.recognizers = recognizers
+        self.watchers = watchers
     }
 
-    public var isArmed: Bool { !recognizers.isEmpty }
-    /// Whether anything is waiting or held down by Dexterity.
-    public var isIdle: Bool { queue.isEmpty && held.isEmpty }
+    public var isArmed: Bool { !recognizers.isEmpty || !watchers.isEmpty }
+
+    /// The triggers of the rules that matches and watchers asked to run, in order, once: the caller runs them (input thread).
+    public mutating func takeTriggers() -> [Trigger] {
+        defer { fired = [] }
+        return fired
+    }
+    /// Whether anything is waiting, held down by Dexterity, or carried onto keys for the user (a hold that posted nothing because the
+    /// modifier was already down still has to end).
+    public var isIdle: Bool { queue.isEmpty && held.isEmpty && holds.isEmpty }
     public var waitingCount: Int { queue.count }
     /// Codes of the keys Dexterity holds down now (never shown anywhere).
     public var heldCodes: [UInt16] { held.map(\.code) }
@@ -168,15 +193,16 @@ public struct KeyArbiter {
     public var hasPendingUps: Bool {
         fates.values.contains { if case .passed = $0 { return false } else { return true } }
     }
-    public var recognizerIDs: [String] { recognizers.map(\.id) }
+    public var recognizerIDs: [String] { recognizers.map(\.id) + watchers.map(\.id) }
 
     /// When `timeUp(now:)` has work: the earliest time a recognizer still waiting runs out of time. nil: nothing waits.
     public var deadline: TimeInterval? { queue.isEmpty ? nil : nextExpiry }
 
     /// Replaces the armed set. Ends everything first (`endAll(flags:)`): what to post is returned.
-    public mutating func configure(_ recognizers: [any KeyRecognizer], flags: KeyFlags? = nil) -> [KeyEvent] {
+    public mutating func configure(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = [], flags: KeyFlags? = nil) -> [KeyEvent] {
         let posts = endAll(flags: flags)
         self.recognizers = recognizers
+        self.watchers = watchers
         return posts
     }
 
@@ -195,6 +221,16 @@ public struct KeyArbiter {
         for code in userDown where !Self.showsDown(code, in: event.flags) { userDown.remove(code) }
         if event.kind == .flagsChanged, KeyFlags.deviceBit(forModifierCode: event.code) != nil, let down = event.isDown {
             if down { userDown.insert(event.code) } else { userDown.remove(event.code) }
+        }
+        // Watchers see what the keyboard really did, never what was decided; and only while keys may wait (not paused, not asleep…).
+        // A watcher whose rule cannot run now (another app in front, the rule off) sees nothing and starts over: a press made where
+        // the rule does not work never counts towards a double press where it does.
+        for index in watchers.indices {
+            if canWait, canFire(watchers[index].trigger) {
+                fired += watchers[index].see(event)
+            } else {
+                watchers[index].reset()
+            }
         }
         var out = drain(now: event.time, canWait: canWait)
         if event.isRepeat, event.kind == .down {
@@ -238,6 +274,7 @@ public struct KeyArbiter {
         remembered = [:]
         userDown = []
         extraDowns = [:]
+        for index in watchers.indices { watchers[index].reset() }
         let real = current ?? lastFlags
         var flags = real.union(pressedFlags)
         for event in waiting {
@@ -302,6 +339,8 @@ public struct KeyArbiter {
         let heldNow = heldModifierFlags
         var maybes: [(index: Int, expiry: TimeInterval)] = []
         for (index, recognizer) in recognizers.enumerated() {
+            // A recognizer for a rule's trigger is out while no rule would run it (another app in front, the rule off).
+            if let trigger = recognizer.trigger, !canFire(trigger) { continue }
             let expiry = head.time + min(max(recognizer.maxWait, 0), Self.maxWaitCap)
             let alive = now < expiry - Self.slack
             switch recognizer.evaluate(queue, held: heldNow) {
@@ -320,6 +359,9 @@ public struct KeyArbiter {
                 if alive || instant { remembered[index] = (match, false) }
             }
         }
+        // A match remembered while a smaller recognizer still waited is committed in a later call: it runs a rule only if the rule can
+        // run now, in this call (the engine runs it from this call's snapshot), else it is forgotten and the keys go on as typed.
+        for (index, kept) in remembered where kept.match.triggers.contains(where: { !canFire($0) }) { remembered[index] = nil }
         if let winner = remembered.keys.min(), let kept = remembered[winner] {
             if !maybes.contains(where: { $0.index < winner }) {
                 remembered = [:]
@@ -471,6 +513,7 @@ public struct KeyArbiter {
             fates[code] = replaces ? .replaced(release: match.release) : .swallowed
         }
         if match.carriesHeldModifiers, let holder = open.first { holds.append((holder, match.carries)) }
+        fired += match.triggers
         out += before
         out += match.output
         noteHeld(match.output.filter { !reposted.contains($0) }, carried: match.carriesHeldModifiers)

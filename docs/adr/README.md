@@ -53,3 +53,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0048. The key engine: one decision per key, nothing left down](0048-the-key-engine.md)
 - [0049. A keyboard's product name in the Key Remaps sheet](0049-keyboard-names-in-the-key-remaps-sheet.md)
 - [0050. Hyper and Super keys: modifiers held for the user](0050-hyper-and-super-keys.md)
+- [0051. Tap-hold, double press and keys together: rules arm the engine, one observer for modifiers](0051-tap-hold-double-press-chords.md)

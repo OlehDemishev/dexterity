@@ -37,7 +37,9 @@ final class TriggerCatalogTests: XCTestCase {
             .union(TriggerCatalog.slideTriggers)
             .union(TriggerCatalog.turnTriggers)
             .union(TriggerCatalog.spreadTriggers)
-            .union(TriggerCatalog.shapeTriggers))
+            .union(TriggerCatalog.shapeTriggers)
+            // And a key pressed twice, two keys together (#106, ADR-0051): picked from the list, never recorded.
+            .union(TriggerCatalog.keyPressTriggers))
         XCTAssertEqual(TriggerCatalog.shapeTriggers.count, 8, "the eight ready-made shapes")
         XCTAssertTrue(TriggerCatalog.shapeTriggers.isDisjoint(with: TriggerRecording.recordableTrackpadTriggers),
                       "a shape is picked from the list, never recorded")

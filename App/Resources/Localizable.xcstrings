@@ -14953,7 +14953,7 @@
       }
     },
     "%.2f s" : {
-      "comment" : "Settings → Gestures: VoiceOver value of the double tap pause slider, in seconds.",
+      "comment" : "A number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14964,7 +14964,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%.2f s"
+            "value" : "%.2f s"
           }
         },
         "uk" : {
@@ -17244,6 +17244,744 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удерживаемая вместе с другой клавишей, действует как выбранные вами модификаторы. Нажатая отдельно, может вводить собственную клавишу."
+          }
+        }
+      }
+    },
+    "Add Tap-Hold Key" : {
+      "comment" : "Settings → Keyboard → Tap-hold keys: button that adds a key that types itself when tapped and acts as modifiers when held.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste mit Tippen und Halten hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une touche appui court/long"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати клавішу з дотиком і утриманням"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj klawisz stuknięcia i przytrzymania"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir tecla de toque y mantener"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить клавишу с нажатием и удержанием"
+          }
+        }
+      }
+    },
+    "Hold time: %.2f s" : {
+      "comment" : "Settings → Keyboard → Tap-hold keys: how long a key must be held before it acts as its modifiers. %.2f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haltezeit: %.2f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée d’appui : %.2f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час утримання: %.2f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas przytrzymania: %.2f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de pulsación: %.2f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время удержания: %.2f с"
+          }
+        }
+      }
+    },
+    "Another key is pressed and let go" : {
+      "comment" : "Settings → Keyboard → Tap-hold keys: a held key becomes its modifiers when another key is pressed and let go while it is held. The safe choice: letters typed in a quick roll stay letters.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eine andere Taste gedrückt und losgelassen wird"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "une autre touche est pressée puis relâchée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "іншу клавішу натиснуто й відпущено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inny klawisz zostanie naciśnięty i puszczony"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se pulsa y se suelta otra tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "другая клавиша нажата и отпущена"
+          }
+        }
+      }
+    },
+    "Another key is pressed" : {
+      "comment" : "Settings → Keyboard → Tap-hold keys: a held key becomes its modifiers as soon as another key is pressed while it is held. Faster, but letters typed in a quick roll can turn into shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eine andere Taste gedrückt wird"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "une autre touche est pressée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "іншу клавішу натиснуто"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inny klawisz zostanie naciśnięty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se pulsa otra tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нажата другая клавиша"
+          }
+        }
+      }
+    },
+    "A held key becomes a modifier when" : {
+      "comment" : "Settings → Keyboard → Tap-hold keys: picker for when a held key is taken for its modifiers before the hold time is up.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine gehaltene Taste wird zur Sondertaste, wenn"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une touche maintenue devient une touche de modification quand"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримувана клавіша стає модифікатором, коли"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymany klawisz staje się modyfikatorem, gdy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tecla mantenida se convierte en modificador cuando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживаемая клавиша становится модификатором, когда"
+          }
+        }
+      }
+    },
+    "Tap-hold keys" : {
+      "comment" : "Settings → Keyboard: heading of the section of keys that type themselves when tapped and act as modifiers when held (home row mods).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasten mit Tippen und Halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touches appui court/long"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіші з дотиком і утриманням"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisze stuknięcia i przytrzymania"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclas de toque y mantener"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиши с нажатием и удержанием"
+          }
+        }
+      }
+    },
+    "A tap types the key. Held with another key, or for the hold time, it acts as the modifiers you choose. A tap-hold key waits a moment before it is typed." : {
+      "comment" : "Settings → Keyboard → Tap-hold keys: what tap-hold does, and that the key is typed a moment late.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antippen tippt die Taste. Gehalten mit einer anderen Taste oder für die Haltezeit wirkt sie als die gewählten Sondertasten. Eine solche Taste wartet einen Moment, bevor sie getippt wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un appui court tape la touche. Maintenue avec une autre touche, ou pendant la durée d’appui, elle agit comme les touches de modification choisies. Une telle touche attend un instant avant d’être tapée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотик друкує клавішу. Утримувана з іншою клавішею або протягом часу утримання вона діє як вибрані модифікатори. Така клавіша трохи чекає, перш ніж надрукується."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknięcie wpisuje klawisz. Przytrzymany z innym klawiszem lub przez czas przytrzymania działa jak wybrane modyfikatory. Taki klawisz chwilę czeka, zanim zostanie wpisany."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toque escribe la tecla. Mantenida con otra tecla, o durante el tiempo de pulsación, actúa como los modificadores que elijas. Una tecla así espera un momento antes de escribirse."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие печатает клавишу. Удерживаемая вместе с другой клавишей или в течение времени удержания, она работает как выбранные модификаторы. Такая клавиша немного ждёт, прежде чем напечататься."
+          }
+        }
+      }
+    },
+    "Keys together: %.2f s" : {
+      "comment" : "Settings → Keyboard: how close in time two keys must be pressed to count as pressed together. %.2f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleichzeitig gedrückte Tasten: %.2f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touches ensemble : %.2f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіші разом: %.2f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisze razem: %.2f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclas a la vez: %.2f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиши вместе: %.2f с"
+          }
+        }
+      }
+    },
+    "Double press: %.2f s" : {
+      "comment" : "Settings → Keyboard: how soon the second press of a key must follow the first to count as a double press. %.2f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltes Drücken: %.2f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double appui : %.2f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне натискання: %.2f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podwójne naciśnięcie: %.2f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble pulsación: %.2f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойное нажатие: %.2f с"
+          }
+        }
+      }
+    },
+    "Double presses and keys together" : {
+      "comment" : "Settings → Keyboard: heading of the section with the times for rules that start with a key pressed twice, or two keys pressed together.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltes Drücken und gleichzeitige Tasten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doubles appuis et touches ensemble"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійні натискання й клавіші разом"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podwójne naciśnięcia i klawisze razem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobles pulsaciones y teclas a la vez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойные нажатия и клавиши вместе"
+          }
+        }
+      }
+    },
+    "For rules whose trigger is a double press of a key, or two keys pressed together. A key that has such a rule waits this long before it is typed." : {
+      "comment" : "Settings → Keyboard: what the times are for, and that a key with such a rule is typed a moment late.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Regeln, die mit einem doppelten Tastendruck oder zwei gleichzeitig gedrückten Tasten starten. Eine Taste mit einer solchen Regel wartet so lange, bevor sie getippt wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les règles dont le déclencheur est un double appui sur une touche ou deux touches pressées ensemble. Une touche qui a une telle règle attend ce temps avant d’être tapée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для правил, що починаються з подвійного натискання клавіші або двох клавіш, натиснутих разом. Клавіша з таким правилом чекає стільки часу, перш ніж надрукується."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla reguł, których wyzwalaczem jest podwójne naciśnięcie klawisza lub dwa klawisze naciśnięte razem. Klawisz z taką regułą czeka tyle czasu, zanim zostanie wpisany."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para reglas cuyo disparador es una doble pulsación de una tecla o dos teclas pulsadas a la vez. Una tecla con una regla así espera este tiempo antes de escribirse."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для правил, которые начинаются с двойного нажатия клавиши или двух клавиш, нажатых вместе. Клавиша с таким правилом ждёт столько времени, прежде чем напечататься."
+          }
+        }
+      }
+    },
+    "Default time" : {
+      "comment" : "Settings → Keyboard → Tap-hold keys: the key uses the hold time set for all tap-hold keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardzeit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée par défaut"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Типовий час"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas domyślny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo predeterminado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время по умолчанию"
+          }
+        }
+      }
+    },
+    "Hold time" : {
+      "comment" : "Settings → Keyboard → Tap-hold keys: picker for the hold time of one key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haltezeit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée d’appui"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час утримання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas przytrzymania"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de pulsación"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время удержания"
+          }
+        }
+      }
+    },
+    "The key waits a moment before it is typed, to see if a second press follows. A modifier key never waits." : {
+      "comment" : "Rule editor: note under a double press of an ordinary key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Taste wartet einen Moment, bevor sie getippt wird, um zu sehen, ob ein zweiter Druck folgt. Eine Sondertaste wartet nie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La touche attend un instant avant d’être tapée, pour voir si un second appui suit. Une touche de modification n’attend jamais."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша трохи чекає, перш ніж надрукується, щоб побачити, чи буде друге натискання. Клавіша-модифікатор ніколи не чекає."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz chwilę czeka, zanim zostanie wpisany, by sprawdzić, czy nastąpi drugie naciśnięcie. Klawisz modyfikujący nigdy nie czeka."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tecla espera un momento antes de escribirse, para ver si sigue una segunda pulsación. Una tecla modificadora nunca espera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша немного ждёт, прежде чем напечататься, чтобы увидеть, последует ли второе нажатие. Клавиша-модификатор никогда не ждёт."
+          }
+        }
+      }
+    },
+    "First key" : {
+      "comment" : "Rule editor: picker for the first of the two keys that are pressed together.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перша клавіша"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwszy klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primera tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первая клавиша"
+          }
+        }
+      }
+    },
+    "Second key" : {
+      "comment" : "Rule editor: picker for the second of the two keys that are pressed together.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zweite Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deuxième touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Друга клавіша"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drugi klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segunda tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вторая клавиша"
+          }
+        }
+      }
+    },
+    "Both keys go down within a moment of each other. Typed one after the other, they stay letters. Each key waits a moment before it is typed." : {
+      "comment" : "Rule editor: note under a trigger of two keys pressed together.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide Tasten gehen kurz nacheinander nach unten. Nacheinander getippt bleiben sie Buchstaben. Jede Taste wartet einen Moment, bevor sie getippt wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux touches s’enfoncent à un instant d’intervalle. Tapées l’une après l’autre, elles restent des lettres. Chaque touche attend un instant avant d’être tapée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обидві клавіші натискаються майже одночасно. Якщо їх набирати одну за одною, вони лишаються літерами. Кожна клавіша трохи чекає, перш ніж надрукується."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oba klawisze są naciskane w krótkim odstępie czasu. Wpisywane jeden po drugim pozostają literami. Każdy klawisz chwilę czeka, zanim zostanie wpisany."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las dos teclas se pulsan con un instante de diferencia. Escritas una tras otra, siguen siendo letras. Cada tecla espera un momento antes de escribirse."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обе клавиши нажимаются почти одновременно. Если набирать их одну за другой, они остаются буквами. Каждая клавиша немного ждёт, прежде чем напечататься."
+          }
+        }
+      }
+    },
+    "Unknown key “%@”" : {
+      "comment" : "Settings → Keyboard → Tap-hold keys: the picker's entry for a key the settings file names that Dexterity does not know. %@ is the name as the file has it. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannte Taste „%@“"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche inconnue « %@ »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невідома клавіша «%@»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieznany klawisz „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla desconocida «%@»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестная клавиша «%@»"
           }
         }
       }

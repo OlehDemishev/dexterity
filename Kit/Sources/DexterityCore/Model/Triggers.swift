@@ -149,6 +149,15 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// fingers, more than five) is not well formed and never runs. Never on a Magic Mouse. `modifiers` is a set: the
     /// order and repeats of a file mean nothing; use `canonical` to compare, and `Trigger.shape` to make one.
     case trackpadShape(shape: String, fingers: Int, modifiers: ModifierKeys? = nil)
+    /// A key pressed twice in a row (#106, ADR-0051), {"keyDoublePress":{"key":"command"}}. `key` is a modifier by its long
+    /// name (`command`, `shift`, `option`, `control`: either side) or any other key by its `KeyCodes` name. Two presses of the
+    /// same key with nothing in between, within `KeyPressSettings.doublePressWindow`; the modifier keys are never held back.
+    /// Use `Trigger.doublePress` to make one and `canonical` to compare.
+    case keyDoublePress(key: String)
+    /// Two keys pressed together (#106, ADR-0051), {"keyChord":{"keys":["j","k"]}}: both go down within
+    /// `KeyPressSettings.chordWindow`, in either order. Typed one after the other they stay letters. Exactly two different keys
+    /// that are no modifiers, else it is not well formed and never runs. Use `Trigger.chord` and `canonical`.
+    case keyChord(keys: [String])
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -179,6 +188,8 @@ public enum Trigger: Codable, Hashable, Sendable {
             }
         case .keyboardShortcut(let combo):
             return combo.title
+        case .keyDoublePress, .keyChord:
+            return keyPressTitle
         case .trackpadEdgeSlide(let edge):
             switch edge {
             case .left: return Loc.string("Slide along the left edge", comment: "Trigger: one finger lands on the left edge of the trackpad and slides up or down along it. A noun phrase: it also stands first in the rule sentence.")
@@ -255,7 +266,7 @@ public enum Trigger: Codable, Hashable, Sendable {
         case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
              .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate, .trackpadHold,
              .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread, .trackpadShape: return "trackpad"
-        case .keyboardShortcut: return "keyboard"
+        case .keyboardShortcut, .keyDoublePress, .keyChord: return "keyboard"
         }
     }
 

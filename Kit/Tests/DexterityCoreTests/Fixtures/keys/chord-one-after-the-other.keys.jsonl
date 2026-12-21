@@ -1,0 +1,6 @@
+{"recognizers":["chord"]}
+{"t":1.00,"e":"down","k":6,"expect":"swallow"}
+{"t":1.08,"e":"down","k":7,"expect":"replace 6d"}
+{"t":1.12,"e":"up","k":6,"expect":"swallow"}
+{"t":1.15,"e":"timeUp","expect":"post 7d 6u"}
+{"t":1.20,"e":"up","k":7,"expect":"pass"}

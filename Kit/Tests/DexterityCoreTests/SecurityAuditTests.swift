@@ -18,7 +18,7 @@ final class SecurityAuditTests: XCTestCase {
         case deleteUnreadableRule, listWaitingRules, approveRules, listSystemLevels, setTouchVisualizer
         case setGestureCheck, saveGestureCheck
         case listShapes, startShapeRecording, cancelShapeRecording, saveShape, deleteShape
-        case listKeyRemaps, refreshKeyboards, saveKeyRemaps, getHyperSuper, saveHyperSuper
+        case listKeyRemaps, refreshKeyboards, saveKeyRemaps, getHyperSuper, saveHyperSuper, getKeyPresses, saveKeyPresses
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -61,6 +61,8 @@ final class SecurityAuditTests: XCTestCase {
         case .saveKeyRemaps: return .saveKeyRemaps
         case .getHyperSuper: return .getHyperSuper
         case .saveHyperSuper: return .saveHyperSuper
+        case .getKeyPresses: return .getKeyPresses
+        case .saveKeyPresses: return .saveKeyPresses
         }
     }
 
@@ -101,7 +103,8 @@ final class SecurityAuditTests: XCTestCase {
             .saveShape(shape: OwnShape(name: "Heart", onlyAsDrawn: false, samples: [])),
             .deleteShape(id: UUID().uuidString),
             .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps(remaps: [KeyRemap(fromUsage: 0x39, toUsage: 0x29)]),
-            .getHyperSuper, .saveHyperSuper(settings: HyperSuperSettings())
+            .getHyperSuper, .saveHyperSuper(settings: HyperSuperSettings()),
+            .getKeyPresses, .saveKeyPresses(settings: KeyPressSettings())
         ]
     }
 
@@ -117,7 +120,8 @@ final class SecurityAuditTests: XCTestCase {
     /// Own shapes are the user's names and drawings, read from the trackpad like the visualizer's fingers (ADR-0046).
     private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck,
                                          .listShapes, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
-                                         .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper]
+                                         .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper,
+                                         .getKeyPresses, .saveKeyPresses]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).

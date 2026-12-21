@@ -1,0 +1,6 @@
+{"recognizers":["double-press-key"]}
+{"t":1.00,"e":"down","k":8,"expect":"swallow"}
+{"t":1.05,"e":"up","k":8,"expect":"swallow"}
+{"t":1.30,"e":"down","k":8,"expect":"replace 8d 8u"}
+{"t":1.35,"e":"up","k":8,"expect":"swallow"}
+{"t":1.70,"e":"timeUp","expect":"post 8d 8u"}

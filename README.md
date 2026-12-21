@@ -357,13 +357,29 @@ while a password field has Secure Input on. Held with the mouse, the modifiers a
 keyboard module's settings (`modules/keyboard.json`, options `hyper` and `super`). A key you have remapped yourself cannot also be Hyper
 or Super: the setting says so and stays off.
 
+## Tap-hold, double presses and keys pressed together
+
+**Tap-hold keys** (Settings → Keyboard → Tap-hold keys, "home row mods"): a key types itself when you tap it, and acts as the
+modifiers you choose (any of ⌃⌥⇧⌘) when you hold it. By default a held key becomes its modifiers when another key is pressed **and
+let go** while it is held, or when its hold time (0.2 s, one time for all keys or one per key) runs out; letters typed in a quick roll
+stay letters. You can choose to decide as soon as another key is pressed instead (faster, but a fast roll can become a shortcut). Two
+tap-hold keys held together combine. A tap-hold key is typed a moment late (when it is let go or the next key comes).
+
+**Double press** and **keys together** are triggers of rules (rule editor → Keyboard). A double press of ⌘, ⇧, ⌥ or ⌃ (either key) or of
+another key runs the rule; a modifier is never held back, so Command still works as Command, and the rule runs on the second let-go. A
+double press of an ordinary key waits for the double-press time (0.3 s) before the single press is typed. **Two keys together** (for
+example J and K) run the rule when both go down within the keys-together time (0.05 s); typed one after the other they stay letters,
+in order. Both times are set in Settings → Keyboard. A key does not wait at all in an app where no rule would run, nor in Dexterity's
+own windows, while paused or asleep, or while a password field has Secure Input on. The tap-hold settings are saved in the keyboard
+module's settings (option `keyPresses`). A key you have remapped yourself, or that is Hyper or Super, cannot also be a tap-hold key.
+
 ## Not there yet
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
 - Magic Mouse gestures (they need recordings from a real mouse). Edge sliders for other levels (keyboard
   backlight, external monitors over DDC).
-- Hyper and Super keys, tap-hold, double presses, keys pressed together, layers,
+- Layers,
   leader sequences, snippets, layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and

@@ -17,3 +17,7 @@ the made-up keys 79 and 105). Each next line is an event and what the arbiter mu
 - `expect` for `timeUp`: `post 100d 4u`, or just `post` when nothing is posted.
 
 A new timeline is a new `*.keys.jsonl` file here; the test finds it by itself and fails if there are none.
+
+Tap-hold, keys together and a double press of a key (#106, ADR-0051) have names too: `tap-hold` (key 4 = Command when held, a
+letter when tapped, decided when another key is pressed and let go), `tap-hold-press` (decided when another key is pressed),
+`chord` (keys 6 and 7 together within 0.05 s) and `double-press-key` (key 8 twice within 0.3 s). 5 is "any other key" there.

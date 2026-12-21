@@ -6,6 +6,8 @@
 	<string>%1$@ (podłączono: %2$lld)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (urządzenie %2$@)</string>
+	<key>%1$@ and %2$@ pressed together</key>
+	<string>%1$@ i %2$@ naciśnięte razem</string>
 	<key>%1$@ or %2$@</key>
 	<string>%1$@ lub %2$@</string>
 	<key>%1$@, %2$@</key>
@@ -198,6 +200,8 @@
 	<string>Nie udało się zachować pliku kształtów, więc nic nie usunięto.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
 	<string>Nie udało się zachować pliku kształtów, więc kształt nie został zachowany.</string>
+	<key>Could not save the tap-hold key settings.</key>
+	<string>Nie udało się zapisać ustawień klawiszy stuknięcia i przytrzymania.</string>
 	<key>Deleted shape</key>
 	<string>Usunięty kształt</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -220,6 +224,18 @@
 	<string>Dexterity zostało wstrzymane albo Mac przeszedł w stan uśpienia, gdy palce spoczywały.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
 	<string>Dexterity zostało wstrzymane albo Mac przeszedł w stan uśpienia podczas rysowania kształtu.</string>
+	<key>Double press of %@</key>
+	<string>Podwójne naciśnięcie %@</string>
+	<key>Double press of a key</key>
+	<string>Podwójne naciśnięcie klawisza</string>
+	<key>Double press of the Command key</key>
+	<string>Podwójne naciśnięcie klawisza Polecenie</string>
+	<key>Double press of the Control key</key>
+	<string>Podwójne naciśnięcie klawisza Control</string>
+	<key>Double press of the Option key</key>
+	<string>Podwójne naciśnięcie klawisza Option</string>
+	<key>Double press of the Shift key</key>
+	<string>Podwójne naciśnięcie klawisza Shift</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Rysowanie: %1$@ (przytrzymując %2$@)</string>
 	<key>Drawing: %@</key>
@@ -278,6 +294,8 @@
 	<string>Klawiatura</string>
 	<key>Keyboard %@</key>
 	<string>Klawiatura %@</string>
+	<key>Keys pressed together</key>
+	<string>Klawisze naciśnięte razem</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Postaw wszystkie palce jednocześnie, trzymaj je nieruchomo przez około sekundę, a potem unieś.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
@@ -498,6 +516,18 @@
 	<string>Stuknięcie</string>
 	<key>Tap to click</key>
 	<string>Kliknięcie przez stuknięcie</string>
+	<key>Tap-hold on “%@” is off: Dexterity does not know this key.</key>
+	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: Dexterity nie zna tego klawisza.</string>
+	<key>Tap-hold on “%@” is off: Hyper or Super uses this key.</key>
+	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: ten klawisz jest używany przez Hyper lub Super.</string>
+	<key>Tap-hold on “%@” is off: another entry is already for this key.</key>
+	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: inny wpis dotyczy już tego klawisza.</string>
+	<key>Tap-hold on “%@” is off: choose at least one modifier for it.</key>
+	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: wybierz dla niego co najmniej jeden modyfikator.</string>
+	<key>Tap-hold on “%@” is off: it is a modifier key.</key>
+	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: to klawisz modyfikujący.</string>
+	<key>Tap-hold on “%@” is off: one of your key remaps already changes this key.</key>
+	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: jedno z Twoich przemapowań klawiszy już zmienia ten klawisz.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Stuknięcia jednym i dwoma palcami</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
@@ -630,6 +660,8 @@
 	<string>Nie ma kształtu „%@”, więc ta reguła nigdy się nie uruchamia.</string>
 	<key>There is no sound output.</key>
 	<string>Brak wyjścia dźwięku.</string>
+	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
+	<string>Tych klawiszy nie można tu użyć (klawisz modyfikujący, Caps Lock, Fn lub nieznany klawisz), więc reguła nigdy się nie uruchomi. Wybierz inne klawisze.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Ten Mac nie ma wyświetlacza, którego jasność macOS może zmienić.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
@@ -796,8 +828,12 @@
 	<string>aktywne dock minimalizuj</string>
 	<key>hud message notify</key>
 	<string>hud wiadomość komunikat powiadomienie</string>
+	<key>key double twice press modifier command shift option control</key>
+	<string>klawisz podwójne dwa razy naciśnięcie modyfikator Polecenie Shift Option Control</string>
 	<key>key shortcut combo</key>
 	<string>klawisz skrót kombinacja</string>
+	<key>keys together chord same time simultaneous</key>
+	<string>klawisze razem jednocześnie akord</string>
 	<key>kill terminate front</key>
 	<string>zabij wymuś zakończ aktywna</string>
 	<key>launch start application</key>

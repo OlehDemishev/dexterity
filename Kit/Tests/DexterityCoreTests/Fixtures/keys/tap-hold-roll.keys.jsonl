@@ -1,0 +1,5 @@
+{"recognizers":["tap-hold"]}
+{"t":1.00,"e":"down","k":4,"expect":"swallow"}
+{"t":1.04,"e":"down","k":5,"expect":"swallow"}
+{"t":1.07,"e":"up","k":4,"expect":"replace 4d 5d 4u"}
+{"t":1.11,"e":"up","k":5,"expect":"pass"}
