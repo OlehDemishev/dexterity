@@ -158,16 +158,16 @@ final class SnippetEngineTests: XCTestCase {
     }
 
     func testPauseSleepAndStoppingTheModuleGiveTheKeysBack() {
-        for (index, stop) in [{ (t: TypingHarness) in t.execute(.setPaused(paused: true)) },
-                              { t in t.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false)) }].enumerated() {
+        let commands: [Command] = [.setPaused(paused: true), .setModuleEnabled(moduleID: "keyboard", enabled: false)]
+        for command in commands {
             let t = TypingHarness()
             defer { t.tearDown() }
             t.save(address)
             t.keys(";addr x")
-            stop(t)
+            t.execute(command)
             _ = t.onInput { true }
-            XCTAssertFalse(t.isInserting, "\(index)")
-            XCTAssertEqual(t.system.posted.count, 4 + 2, "\(index): r down, up, space and x")
+            XCTAssertFalse(t.isInserting, command.summary)
+            XCTAssertEqual(t.system.posted.count, 4 + 2, "\(command.summary): r down, up, space and x")
         }
     }
 
