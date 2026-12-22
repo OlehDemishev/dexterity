@@ -81,3 +81,22 @@ targets:
           ONLY_ACTIVE_ARCH: YES
     scheme:
       testTargets: []
+
+  # A command-line check, not shipped (#130): measures the real panel views of the app without showing a window.
+  PanelCheck:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Tools/PanelCheck
+      - path: App/Sources/PanelSizing.swift
+      - path: App/Sources/HUD.swift
+      - path: App/Sources/SequenceHint.swift
+      - path: App/Sources/WindowSwitcher.swift
+    dependencies:
+      - package: DexterityKit
+        product: DexterityCore
+    settings:
+      base:
+        PRODUCT_NAME: PanelCheck
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES

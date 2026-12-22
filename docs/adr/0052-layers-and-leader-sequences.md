@@ -88,7 +88,7 @@ What the code does, where the design left a choice:
   every event and at every key of the queue if the timer was late. `maxWaitCap` is unchanged.
 - **What ends it** (all through `KeyEngine.endAll` or the arbiter's own check, one engine test each in `SequenceEngineTests`):
   module stop, Pause, sleep, display sleep, session switch, Secure Input, the tap being disabled, keys that may not wait (Dexterity or
-  an unknown app in front, the app switcher holding Command), a settings change, a rules reload, Quit. A change of front app or of
+  an unknown app in front, the app switcher holding Command), a settings change, a reload that changes what is armed (a rules reload that arms the same things ends nothing), Quit. A change of front app or of
   `canFire` so that no sequence can still match ends it too, and that key goes on as typed. Nothing is ever typed by an end.
 - **With the rest of the key engine**: sequences are matched on the **physical key** (before a layer maps it and before a recognizer
   looks at it; layers, tap-hold, Hyper and Super do not see a key the mode took). A plain leader that is the key of Hyper, Super, a
@@ -108,10 +108,29 @@ What the code does, where the design left a choice:
   is looked at before recognizers); the editor warns on both. (4) A leader that waited behind another key and is decided late starts
   its time when it is decided, not when it was pressed: typing it late would type a key the user meant as a leader, and a mode
   already over would swallow it for nothing.
+- **After an end, the repeats of a taken key stay swallowed** (a refinement of "an end types nothing", #130 review): an end forgets
+  every fate, so a key the mode, a chord, a layer, a swallow or a replacement had taken, and that the user still holds, would start
+  its auto-repeats typing. The arbiter keeps the codes of such keys (`repeatGuard`) and swallows ONLY their repeats until that key's
+  up or its next real press (non-repeat press). Ups are not kept: an up goes on as typed after an end, as always (a swallowed real up
+  could be a stuck key). It cannot go stale: a lost up is cleared by the next real press of the key, and a repeat only exists while the
+  key is physically down. The keyboard module hands the codes to the next engine when a settings change restarts it. The guard ends when nothing is armed any more (`configure` with an empty set clears it): the key tap is then back on its
+  key-down-only path and no longer sees repeats or ups, so the guard could never end by them. Tests: arbiter
+  (mode, chord, layer), engine (Pause, Secure Input, a changed armed set), `KeyModelTests`.
+- **Still held from the leader** (#130 review): the leader's modifiers count as "still held" for a key of the sequence only while the
+  user has not let them go: a modifier seen up (in its change or in the flags of a later key) is new when it is pressed again, and
+  then ⌘, ⌃ or ⌥ make the key a shortcut that matches nothing (Hyper + W, let go of everything, then ⌘Q is no match and types nothing).
+  What Hyper or Super hold for the user counts until their key lets go of it.
+- **Default leader**: the editor starts from Hyper + Space, not Hyper + W: macOS may take some ⌃⌥⇧⌘ letter combinations for its own
+  diagnostics (W suspected, not verified); W stays a normal choice. Hand check: does Hyper + W reach Dexterity?
+- **Reading**: a leader without `modifiers` and a sequence without `keys` are read (none), by `Rule` only, after the exact form failed.
+  A `KeyCombo` elsewhere (a shortcut without `modifiers`) stays unreadable as before: reading it would run rules that did not run.
 - **A key taken from typing** (the mode's leader and keys, a layer's mapped key, a consumed press) first lets go of a typed press of
   that key whose up never came (`closeTypedPress`, one helper); a modifier change inside the mode never overwrites an open fate.
-- **Key names**: F13 to F20 are read by name (`f13`) but saved, compared and fingerprinted as `keycode:105` etc., exactly as before
-  they had names, so no saved rule stops matching and no approval is asked again (`FunctionKeyNamesTests` pins main's fingerprints).
+- **Key names**: F13 to F20 are read by name (`f13`), but `KeyCodes.name(for:)` still says `keycode:105` etc., so everything saved,
+  compared and fingerprinted by code is as before they had names. A shortcut whose file says `f13` keeps the fingerprint main gave
+  it (main's code at fa9b505 computed it) and runs for the key: the rule index files it under the name the key tap builds
+  (`Trigger.matchKey`), the rule itself is untouched. A double press or a chord by name did not run on main (unusable); now it runs and
+  has the fingerprint of the code's name. `FunctionKeyNamesTests` pins main's values.
 - **The hint** (`App/Sources/SequenceHint.swift`): the arbiter publishes its step (`sequenceStep`), `KeyEngine.publishSequence`
   turns it into `SequenceHintContent` (leader, typed so far, up to 10 rows of key and **rule name**, and a count of the rest) and
   `SequenceHintFeed` numbers it (a generation only grows) and delivers the newest to main; the panel drops anything not newer than what

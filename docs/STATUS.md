@@ -20,6 +20,17 @@
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
 
+## 2026-12-22 — Panels that were empty, and the re-read of leader sequences (branch `fix/panels-and-leader`)
+
+Done: #130. The window switcher (in v0.1.0-beta.195 and .237) and the new leader hint were measured after their sizing options were
+cleared, so they were 0 x 0; one helper now measures and applies the size for all panels. German messages that were cut off wrap.
+`PanelCheck` (in check.sh and CI) measures and draws every kind of panel content in English and German. From the re-read of #128: a
+modifier pressed anew in a sequence is a shortcut, a taken key that is still held does not start typing after an end, hand-written
+sequences without `modifiers` are read, a shortcut rule saved as `f13` keeps its approval and matches.
+Checked: `./scripts/check.sh` green; found and verified by an independent Claude Opus 5.6 that ran the real panel code in seven
+languages (Gemini's quota is out, #129); 1.17 million random key events with and without the new guard differ only in repeats.
+Left: the panels seen on a real Mac (glass, full screen, VoiceOver); whether macOS keeps Hyper + W for itself.
+
 ## 2026-12-22 — Leader sequences with a hint (branch `feat/leader`)
 
 Done: #107, second part (ADR-0052 part 2, approved by Oleh). A leader (for example Hyper + W) starts a short mode: the next keys

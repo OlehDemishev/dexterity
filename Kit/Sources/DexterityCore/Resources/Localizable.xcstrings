@@ -35577,7 +35577,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta tecla líder ya es la tecla de Hyper, de Super, una tecla de toque y mantener o una capa, así que la regla nunca empieza. Elige otra tecla o añade una tecla de modificación."
+            "value" : "Esta tecla líder ya es la tecla de Hyper, de Super, de una tecla de toque y mantener o de una capa, así que la regla nunca empieza. Elige otra tecla o añade una tecla de modificación."
           }
         },
         "ru" : {
@@ -35618,7 +35618,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El líder de la regla «%1$@» nunca empieza: su tecla, %2$@, ya es la tecla de Hyper, de Super, una tecla de toque y mantener o una capa."
+            "value" : "El líder de la regla «%1$@» nunca empieza: su tecla, %2$@, ya es la tecla de Hyper, de Super, de una tecla de toque y mantener o de una capa."
           }
         },
         "ru" : {

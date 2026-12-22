@@ -110,7 +110,8 @@ public final class Engine {
 
     // Approvals (ADR-0034). `gate` is the one check before any rule runs; the input thread only reads it.
     // The store (the keychain) is read on main, at start and on every reload, never on the input thread.
-    private let gate = Atomic<ApprovalGate>(ApprovalGate())
+    /// The approvals the input thread reads (internal: a test takes an approval away without a rebuilt index, the second line of defence).
+    let gate = Atomic<ApprovalGate>(ApprovalGate())
     private let approvalStore: RuleApprovalStoring
     private var storedApprovals: RuleApprovals = .loaded([])
     /// Approved by the user while the store could not keep it: lasts until Dexterity quits.

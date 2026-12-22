@@ -48,19 +48,26 @@ enum SequenceHintPanel {
         let panel = self.panel ?? HintPanel()
         self.panel = panel
         let area = screen.visibleFrame
-        let maxWidth = min(floor(area.width * 0.6), 460)
-        let view = NSHostingView(rootView: SequenceHintView(content: content, maxWidth: maxWidth))
-        // Measured here; the hosting view must not size the window itself (it throws during layout, as in HUD).
-        view.sizingOptions = []
-        let fitting = view.fittingSize
-        let size = NSSize(width: min(ceil(fitting.width), maxWidth), height: min(ceil(fitting.height), floor(area.height * 0.8)))
-        view.frame = NSRect(origin: .zero, size: size)
-        panel.contentView = makeBackground(around: view, size: size)
-        panel.setContentSize(size)
-        panel.setFrameOrigin(NSPoint(x: area.midX - size.width / 2, y: area.minY + area.height * 0.22))
+        let fitted = fit(content, area: area)
+        let view = fitted.host
+        arrange(fitted, on: panel, area: area)
         host = view
         panel.orderFrontRegardless()
         announce(content, from: panel)
+    }
+
+    /// The hosting view and size of the panel for `content` on a screen of this visible area: the one place the hint is measured
+    /// (`PanelSizing`), also used by the check tool (`PanelCheck`).
+    static func fit(_ content: SequenceHintContent, area: CGRect) -> PanelSizing.Fit<SequenceHintView> {
+        let maxWidth = min(floor(area.width * 0.6), 460)
+        return PanelSizing.fit(SequenceHintView(content: content, maxWidth: maxWidth),
+                               limit: NSSize(width: maxWidth, height: floor(area.height * 0.8)))
+    }
+
+    /// Puts the measured view into the panel (`PanelSizing.apply`) without showing it: also what the check tool runs.
+    static func arrange(_ fitted: PanelSizing.Fit<SequenceHintView>, on panel: NSPanel, area: CGRect) {
+        PanelSizing.apply(host: fitted.host, size: fitted.size, to: panel, wrap: { makeBackground(around: $0, size: fitted.size) },
+                          origin: { NSPoint(x: area.midX - $0.width / 2, y: area.minY + area.height * 0.22) })
     }
 
     /// Hides the panel and lets go of everything it showed.
@@ -189,7 +196,7 @@ struct SequenceHintView: View {
                                 .lineLimit(1)
                                 .truncationMode(.tail)
                         } else {
-                            Text("More keys follow (\(row.count))", comment: "Leader hint: next to a key that does not run a rule by itself but leads to more keys. The number is how many rules are below it.")
+                            Text("More keys follow (\(row.count))", bundle: PanelSizing.resources, comment: "Leader hint: next to a key that does not run a rule by itself but leads to more keys. The number is how many rules are below it.")
                                 .font(.system(size: 14))
                                 .foregroundStyle(.secondary)
                         }
@@ -197,7 +204,7 @@ struct SequenceHintView: View {
                     .accessibilityElement(children: .ignore)
                 }
                 if more > 0 {
-                    Text("Not shown: \(more)", comment: "Leader hint: under a list that was cut off. The number is how many more keys could follow and are not listed.")
+                    Text("Not shown: \(more)", bundle: PanelSizing.resources, comment: "Leader hint: under a list that was cut off. The number is how many more keys could follow and are not listed.")
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }

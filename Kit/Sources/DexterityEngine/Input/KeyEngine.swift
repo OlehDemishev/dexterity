@@ -89,6 +89,12 @@ final class KeyEngine {
     var isArmed: Bool { arbiter.isArmed }
     var isIdle: Bool { arbiter.isIdle }
     var heldCount: Int { arbiter.heldCodes.count }
+    /// The keys an end found taken from typing whose repeats stay swallowed (see `KeyArbiter.repeatGuard`); the module hands them to
+    /// the next engine when it restarts, because the key may still be held.
+    var repeatGuard: Set<UInt16> {
+        get { arbiter.repeatGuard }
+        set { arbiter.repeatGuard = newValue }
+    }
     var waitingCount: Int { arbiter.waitingCount }
     var recognizerIDs: [String] { arbiter.recognizerIDs }
 

@@ -51,7 +51,16 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Untitled"
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
-        trigger = try c.decode(Trigger.self, forKey: .trigger).canonical
+        // A leader sequence written without `modifiers` (plain F13) or without `keys` is read, with none (#107): hand-written files.
+        // Any other trigger decodes exactly as before, so no existing file or fingerprint changes.
+        let decoded: Trigger
+        do {
+            decoded = try c.decode(Trigger.self, forKey: .trigger)
+        } catch {
+            guard LenientKeySequence.isExactlyOne(in: c, forKey: .trigger), let lenient = try? c.decode(LenientKeySequence.self, forKey: .trigger) else { throw error }
+            decoded = lenient.trigger
+        }
+        trigger = decoded.canonical
         onlyInApps = try c.decodeIfPresent([String].self, forKey: .onlyInApps)
         exceptApps = try c.decodeIfPresent([String].self, forKey: .exceptApps)
         actions = try c.decode([Action].self, forKey: .actions)

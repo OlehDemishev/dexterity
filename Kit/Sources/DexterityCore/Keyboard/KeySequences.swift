@@ -159,9 +159,10 @@ extension Trigger {
         Trigger.keySequence(leader: leader, keys: keys).canonical
     }
 
-    /// Hyper + W, then L: what the editor starts from (Hyper, ⌃⌥⇧⌘, is the ready-made leader).
+    /// Hyper + Space, then L: what the editor starts from (Hyper, ⌃⌥⇧⌘, is the ready-made leader). Not Hyper + W: macOS may take some
+    /// ⌃⌥⇧⌘ letter combinations for its own use (W is suspected, not verified, #130), and Space is no letter. W stays a normal choice.
     public static var defaultSequence: Trigger {
-        .sequence(leader: KeyCombo(key: "w", modifiers: KeyModifier.allCases), keys: ["l"])
+        .sequence(leader: KeyCombo(key: "space", modifiers: KeyModifier.allCases), keys: ["l"])
     }
 
     public var isKeySequence: Bool {
@@ -337,4 +338,42 @@ extension KeyPressSettings {
             return SequenceProblem(ruleName: rule.name, key: KeyCodes.name(for: leader.code))
         }
     }
+}
+
+
+/// `{"keySequence":{"leader":{"key":"f13"},"keys":["l"]}}`: a leader without `modifiers` and a sequence without `keys` are read as
+/// none (hand-written and AI-written files, ADR-0004). Only `Rule` falls back to it, after the exact form failed.
+struct LenientKeySequence: Decodable {
+    struct Leader: Decodable {
+        var key: String
+        var modifiers: [KeyModifier]?
+    }
+    struct Body: Decodable {
+        var leader: Leader
+        var keys: [String]?
+    }
+    var keySequence: Body
+
+    /// Only the lenient form that is nothing else: the trigger object has exactly the key `keySequence`, the leader only `key` and
+    /// `modifiers`, the sequence only `leader` and `keys`. A typo (`"modifier"`) or another trigger beside it stays unreadable.
+    static func isExactlyOne<K: CodingKey>(in container: KeyedDecodingContainer<K>, forKey key: K) -> Bool {
+        guard let trigger = try? container.nestedContainer(keyedBy: AnyName.self, forKey: key),
+              trigger.allKeys.map(\.stringValue) == ["keySequence"],
+              let body = try? trigger.nestedContainer(keyedBy: AnyName.self, forKey: AnyName(stringValue: "keySequence")!),
+              Set(body.allKeys.map(\.stringValue)).isSubset(of: ["leader", "keys"]),
+              let leader = try? body.nestedContainer(keyedBy: AnyName.self, forKey: AnyName(stringValue: "leader")!),
+              Set(leader.allKeys.map(\.stringValue)).isSubset(of: ["key", "modifiers"]) else { return false }
+        return true
+    }
+
+    var trigger: Trigger {
+        .keySequence(leader: KeyCombo(key: keySequence.leader.key, modifiers: keySequence.leader.modifiers ?? []), keys: keySequence.keys ?? [])
+    }
+}
+
+private struct AnyName: CodingKey {
+    var stringValue: String
+    var intValue: Int? { nil }
+    init?(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { return nil }
 }

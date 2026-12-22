@@ -119,6 +119,10 @@ public struct KeyArbiter {
         var leader: SequenceLeader
         var typed: [UInt16]
         var lastTime: TimeInterval
+        /// The leader's modifiers the USER held when it came and has not let go of since (seen in the modifier changes and in the
+        /// flags of every key). Only these, and the ones Hyper or Super still hold for him, count as "still held from the leader":
+        /// a modifier let go and pressed again is a new one, and makes the next key a shortcut. Hyper's own end with its key.
+        var userModifiers: ModifierKeys
     }
 
     private enum Evaluation {
@@ -137,6 +141,12 @@ public struct KeyArbiter {
     /// The triggers matches have asked to run since the last `takeTriggers()`.
     private var fired: [Trigger] = []
     private var fates: [UInt16: Fate] = [:]
+    /// The keys an end found taken from typing (a mode took them, a layer mapped them, a recognizer swallowed or replaced them) that
+    /// may still be held: their auto-REPEATS stay swallowed until the key's up or its next real press, so an end never makes a held
+    /// key start typing (ADR-0052). Ups are not kept (an orphan up goes on as typed: a swallowed real up could be a stuck key), and it
+    /// cannot go stale: a lost up is cleared by the next non-repeat press of the key.
+    public var repeatGuard: Set<UInt16> = []
+    // (Public so the module can carry it over a restart of the engine: a settings change stops and starts it, and the key is still held.)
     private var queue: [KeyEvent] = []
     /// Parallel to `queue`: the key is not a candidate for any recognizer when it is the first waiting (`handle(ordinaryDown:)`).
     private var queueOrdinary: [Bool] = []
@@ -249,6 +259,8 @@ public struct KeyArbiter {
         self.recognizers = recognizers
         self.watchers = watchers
         self.sequences = sequences
+        // Nothing armed: the key tap goes back to key-downs only and no longer sees repeats or ups, so a guard could never end by them.
+        if !isArmed { repeatGuard = [] }
         return posts
     }
 
@@ -262,6 +274,8 @@ public struct KeyArbiter {
         // only at the moment it goes on (`carrying`), after everything that waited before it was decided.
         lastTime = event.time
         defer { lastFlags = event.flags }
+        // The guard ends with the key's up or its next real press; only a repeat of a guarded key is held back.
+        if !repeatGuard.isEmpty, event.kind != .flagsChanged, !(event.kind == .down && event.isRepeat) { repeatGuard.remove(event.code) }
         // The keyboard says what is up: a modifier whose bit is missing from a real event's flags is not held (a blind interval may
         // have hidden its up), whatever was recorded before.
         for code in userDown where !Self.showsDown(code, in: event.flags) { userDown.remove(code) }
@@ -289,7 +303,8 @@ public struct KeyArbiter {
                 swallow = true
             } else {
                 switch fates[event.code] {
-                case nil, .passed?: swallow = false
+                case nil: swallow = repeatGuard.contains(event.code)
+                case .passed?: swallow = false
                 case .swallowed?, .replaced?: swallow = true
                 case .mapped(let key)?:
                     // The layer's key repeats as the key it was turned into (arrows keep going while the key is held).
@@ -360,6 +375,11 @@ public struct KeyArbiter {
         holds = []
         mode = nil
         sequenceStep = nil
+        // Which keys were taken from typing: a repeat of one must not start typing now that nothing remembers it.
+        for (code, fate) in fates {
+            if case .passed = fate { continue }
+            repeatGuard.insert(code)
+        }
         fates = [:]
         // The waiting ups above are decided with the counts still there; only now are they forgotten.
         extraDowns = [:]
@@ -437,6 +457,8 @@ public struct KeyArbiter {
         while let head = queue.first {
             // A sequence that ran out of time (or cannot go on) before this key came is over: the key is decided outside it.
             validateSequence(at: head.time, canWait: canWait)
+            // The leader's modifiers the user still holds are the ones the real flags still show (a modifier change ends nothing).
+            if mode != nil, head.kind == .flagsChanged { mode?.userModifiers.formIntersection(head.flags.modifierKeys) }
             // A modifier change is never part of a sequence: it goes on and never ends it.
             if mode != nil, head.kind == .flagsChanged, head.isDown == true {
                 // Never an open fate overwritten (a holder's hold would be orphaned): a key that holds modifiers is counted as
@@ -573,7 +595,12 @@ public struct KeyArbiter {
             endSequence()
             return
         }
-        let extra = head.flags.union(heldModifierFlags).modifierKeys.subtracting(current.leader.modifiers)
+        // "Still held from the leader": what the user holds of it (flags of this very key too) and what Hyper or Super hold for him
+        // now. A leader modifier let go and pressed anew is not among them: Hyper + W, let go of everything, then ⌘Q is a shortcut.
+        current.userModifiers.formIntersection(head.flags.modifierKeys)
+        mode = current
+        let fromLeader = current.userModifiers.union(heldModifierFlags.modifierKeys.intersection(current.leader.modifiers))
+        let extra = head.flags.union(heldModifierFlags).modifierKeys.subtracting(fromLeader)
         let candidates = sequenceCandidates(current)
         let next = extra.isDisjoint(with: [.ctrl, .opt, .cmd])
             ? candidates.filter { $0.keys[current.typed.count] == head.code } : []
@@ -599,7 +626,8 @@ public struct KeyArbiter {
         guard !sequences.entries.isEmpty else { return false }
         let modifiers = head.flags.union(heldModifierFlags).modifierKeys
         let leader = SequenceLeader(code: head.code, modifiers: modifiers)
-        let started = SequenceMode(leader: leader, typed: [], lastTime: max(head.time, now))
+        let started = SequenceMode(leader: leader, typed: [], lastTime: max(head.time, now),
+                                   userModifiers: head.flags.modifierKeys.intersection(leader.modifiers))
         guard !sequenceCandidates(started).isEmpty else { return false }
         // ADR-0052 part 2 point 1: a combination a rule already uses as a shortcut is not taken for a leader. `canFire` is the session's
         // one snapshot (enabled, approved, in the front app, not paused): where that shortcut cannot run, the leader starts.

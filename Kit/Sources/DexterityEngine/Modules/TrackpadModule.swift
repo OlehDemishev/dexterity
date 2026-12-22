@@ -903,6 +903,8 @@ final class KeyboardModule: KeyTapModule {
     private var context: ModuleContext?
     private var appliedRemaps = false
     private var keyEngine: KeyEngine?
+    /// Keys whose repeats stay swallowed across a restart of the engine (a settings change stops and starts it, the key may be held).
+    private var carriedRepeatGuard: Set<UInt16> = []
     /// Hyper and Super as they are used (#105): switched on and without a problem. Read at start (a save restarts the module).
     private var hyperSuper = HyperSuperSettings()
     /// Tap-hold keys and the times of double presses and chords (#106), as used: keys without a problem. Read at start too.
@@ -963,6 +965,7 @@ final class KeyboardModule: KeyTapModule {
             }
         }
         let engine = KeyEngine(poster: keyPosting, environment: environment)
+        engine.repeatGuard = carriedRepeatGuard
         keyEngine = engine
         // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
         tap.onDisabled = { [weak engine] in engine?.endAll() }
@@ -1041,6 +1044,7 @@ final class KeyboardModule: KeyTapModule {
             // The engine lets go of what it holds before the tap goes (ADR-0048), on the thread that posts.
             input.performSync {
                 engine?.endAll()
+                self.carriedRepeatGuard = engine?.repeatGuard ?? []
                 engine?.close()
                 // Stopped first: clearing `onKeyEvent` on a running tap would install it again.
                 tap.stop()
