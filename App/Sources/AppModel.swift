@@ -130,7 +130,8 @@ final class AppModel: ObservableObject {
         defer { commandNesting -= 1 }
         guard commandNesting <= Self.maxCommandNesting else {
             dexLog("Dexterity: a command was sent from inside itself over and over; the last ones were not run")
-            return .ok
+            // Never "ok" for something that was not done: a save must not look saved.
+            return .failed(message: String(localized: "Dexterity gave an unexpected answer.", comment: "Reason in an error of the Rules window, when the engine answered something it should not."))
         }
         let result = engine.execute(command, from: .ui)
         switch result {
