@@ -17811,7 +17811,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tecla espera un momento antes de escribirse, para ver si sigue una segunda pulsación. Una tecla modificadora nunca espera."
+            "value" : "La tecla espera un momento antes de escribirse, para ver si sigue una segunda pulsación. Una tecla de modificación nunca espera."
           }
         },
         "ru" : {

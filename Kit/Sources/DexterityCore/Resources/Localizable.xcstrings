@@ -34388,7 +34388,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque/mantener en «%@» está desactivado: es una tecla modificadora."
+            "value" : "Toque/mantener en «%@» está desactivado: es una tecla de modificación."
           }
         },
         "ru" : {
@@ -34593,7 +34593,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estas teclas no se pueden usar aquí (una tecla modificadora, Bloq Mayús, Fn o una tecla desconocida), así que la regla nunca se ejecuta. Elige otras teclas."
+            "value" : "Estas teclas no se pueden usar aquí (una tecla de modificación, Bloq Mayús, Fn o una tecla desconocida), así que la regla nunca se ejecuta. Elige otras teclas."
           }
         },
         "ru" : {
@@ -34716,7 +34716,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La capa en «%@» está desactivada: es una tecla modificadora."
+            "value" : "La capa en «%@» está desactivada: es una tecla de modificación."
           }
         },
         "ru" : {
