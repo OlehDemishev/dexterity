@@ -1,6 +1,6 @@
 # 0054. Text triggers and snippets: remember how far an abbreviation matches, never what was typed
 
-Status: Proposed, 2026-12-22 (#109)
+Status: Accepted, 2026-12-22 (#109; approved by Oleh)
 
 ## Context
 
