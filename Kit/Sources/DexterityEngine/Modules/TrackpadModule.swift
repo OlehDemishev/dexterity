@@ -98,6 +98,8 @@ final class TrackpadModule: TouchSourceModule {
     private var shapeKeysArmed = false
     /// Any drawn shape that can run is armed: frames need the button state, so a drag is never a drawing. Input thread only.
     private var shapesArmed = false
+    /// A trigger is being recorded: every recordable gesture is armed, whatever the rules say now (#132). Input thread only.
+    private var armsForRecording = false
     /// A 1- or 2-finger tap or double tap, a hold or a tap beside resting fingers is armed: frames need the
     /// button state. Input thread only.
     private var smallTapsArmed = false
@@ -231,6 +233,7 @@ final class TrackpadModule: TouchSourceModule {
         let settings = gestureSettings
         let library = shapes
         let recordingShape = self.recordingShape
+        let recordingTriggers = self.recordingTriggers
         let number = recordingNumber ?? 0
         var clicks = recordingShape ? ClickArming() : clickArming
         clicks.wanted = !clicks.precision.isEmpty
@@ -239,6 +242,7 @@ final class TrackpadModule: TouchSourceModule {
             self?.cancelWaits()
             self?.deliver(sessions.reset())
             self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings, shapes: library))
+            self?.armsForRecording = recordingTriggers
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
             self?.shapeKeysArmed = Self.armsShapeKeys(triggers, shapes: library)
             self?.shapesArmed = Self.armsShapes(triggers, shapes: library)
@@ -351,6 +355,7 @@ final class TrackpadModule: TouchSourceModule {
         let settings = gestureSettings
         let library = shapes
         let recordingShape = self.recordingShape
+        let recordingTriggers = self.recordingTriggers
         let number = recordingNumber ?? 0
         let sessions = self.sessions
         // A new shape being recorded keeps every click: nothing is held back for a drawing.
@@ -361,6 +366,7 @@ final class TrackpadModule: TouchSourceModule {
             // Rules changed mid-slide: the slide ends (ADR-0036). A waiting tap is dropped (#55).
             self?.cancelWaits()
             self?.deliver(sessions.configure(activeTriggers: triggers, settings: settings, shapes: library))
+            self?.armsForRecording = recordingTriggers
             self?.smallTapsArmed = Self.armsSmallTaps(triggers)
             self?.shapeKeysArmed = Self.armsShapeKeys(triggers, shapes: library)
             self?.shapesArmed = Self.armsShapes(triggers, shapes: library)
@@ -776,7 +782,8 @@ final class TrackpadModule: TouchSourceModule {
         let context = self.context
         let events = sessions.processEvents(frame, shouldBegin: { trigger in
             context?.beginContinuous(trigger, device: frame.device) ?? false
-        }, mayWait: { context?.mayWaitForDoubleTap($0) ?? false })
+        }, mayWait: { context?.mayWaitForDoubleTap($0) ?? false },
+           rules: { armsForRecording ? nil : context?.touchRules() })
         for event in events {
             handle(event, device: frame.device)
         }
@@ -822,7 +829,11 @@ final class TrackpadModule: TouchSourceModule {
                 real.refused = (trigger, fired.outcome)
             }
             return fired.accepted
-        }, mayWait: { context?.mayWaitForDoubleTap($0) ?? false })
+        }, mayWait: { context?.mayWaitForDoubleTap($0) ?? false },
+           rules: {
+            real.rules = armsForRecording ? nil : context?.touchRules()
+            return real.rules
+        })
         for event in events {
             switch event {
             case .fired(let trigger):

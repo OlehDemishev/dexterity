@@ -82,7 +82,8 @@ Kit/                        Swift package
     Editor/                 rule editor logic (ADR-0017): RuleDraft, validation, warnings, search,
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording),
                             UnreadableRuleDisplay (JSON cap, selection that never jumps)
-    Gestures/               Sensitivity (#62, ADR-0047): GestureSensitivity (five steps per kind, lenient keys),
+    Gestures/               TouchRules (#132: which armed gestures the rules can run as a touch begins, arbiter rule 16);
+                            Sensitivity (#62, ADR-0047): GestureSensitivity (five steps per kind, lenient keys),
                             SensitivityFactors, GestureSettings.effective (the one place steps are applied: GestureArbiter
                             init/configure); PalmRejection/PalmFilter (per device in TouchSessions, before the arbiter),
                             PalmReadout, HapticFeedbackMode;
@@ -237,7 +238,7 @@ actions), then the rest go to the action queue; the executor skips them. "Press 
 `KeySequence` and `EngineDependencies.keySender` (default posts nothing).
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
-the device's GestureArbiter → Trigger →
+the device's GestureArbiter (as a touch begins it keeps to the rules that apply then, #132) → Trigger →
 `Engine.fire` → RuleIndex snapshot → `runIfApproved` (ApprovalGate snapshot) → ActionExecutor (actions
 queue) → handlers (AppKit on main). `runRule` from every transport goes through `runIfApproved` too: it is
 the one place a saved rule is run. Waiting rules are also left out of the index, so their keys pass through.
@@ -341,6 +342,14 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   Tests use a fake reader; the default `EngineDependencies.keyboardProductNames` reads nothing. A keyboard connected after the apply gets no remaps
   until the next save or start. Tests use `FakeHIDUtil` (it holds the mapping); the default
   `EngineDependencies.hidutil` never runs it.
+- **A rule that does not apply takes no touch (#132, GestureArbiter rule 16).** As a touch begins (and at a rule 5 restart)
+  `TouchSessions` asks `rules` once: `Engine.touchRules` → `TouchRules` (index + one `RuleContext`), nil while no gesture rule
+  has conditions or an app filter. The arbiter then uses the recognizers of exactly the triggers
+  `RuleIndex.applies(exactly:)` says, keeping up to `maxKeptSets` built sets. Never ask per frame, and never leave a trigger
+  armed because a rule of a less specific zone applies. Anything new in the arbiter that depends on what is armed belongs in
+  `Armed` (`build`/`use`), and `TouchRulesTests` (every recording, random rules: equal to arming the applying ones alone) must
+  stay true. Trigger recording arms everything whatever the rules say; the visualizer's check stays armed with every rule
+  and says why one did not apply (`TouchRules.whyNot`). The engine still asks again when a gesture fires.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).
 - TCC grants are tied to the signature: always sign local builds with the team certificate.

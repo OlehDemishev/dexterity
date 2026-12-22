@@ -99,6 +99,15 @@ import Foundation
 ///    hold, a tap) leaves no drawing, and the fingers of a drawing cannot be those of another gesture of the same count
 ///    that is armed (rule 2 decides on the frame, and the drawing decides last). A click of the trackpad (`noteClick`)
 ///    cancels the drawing; `interruptRests` (Pause, sleep) drops it. It fires once, as a discrete trigger.
+/// 16. A rule that does not apply now takes no touch (#132, ADR-0053 point 4). When a touch begins (and when rule 5
+///    starts it over), `rules` is asked once: one snapshot of the app in front and the variables. The touch is read by
+///    the recognizers of exactly the armed triggers that have an applying rule, decided exactly as if the others had
+///    no rule at all: priorities, holds, edge swipes, diagonals, double taps and all. nil (the usual case: no rule has
+///    conditions or an app filter): every armed trigger, and nothing is worked out. The sets built for the
+///    combinations seen are kept (`maxKeptSets`), so a combination is built once; nothing is asked per frame. A rule
+///    that begins or stops applying during a touch counts from the next touch on (the engine still asks again when a
+///    gesture fires). A tap waiting for its second one (rule 9) is one only if the next touch's set still arms that
+///    double tap; if not, it fires as the single tap it was, at once.
 /// Rules 5, 6, 9 and 12 live here, so live input, trigger recording and replayed recordings behave the same.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
@@ -143,6 +152,28 @@ public final class GestureArbiter {
     /// The number of the last hold timer asked for (rule 12).
     private var lastHoldToken = 0
 
+    /// What one set of triggers arms (`build`).
+    private struct Armed {
+        var recognizers: [GestureRecognizer] = []
+        var doubleTapZones: [Int: Set<TapZone?>] = [:]
+        var singleTapFingers: Set<Int> = []
+        var holdsArmed = false
+    }
+    /// The set of every armed trigger.
+    private var all = Armed()
+    /// The armed triggers that have recognizers (not clicks), in a fixed order, as `configure` got them: rule 16 leaves
+    /// some of these out. Empty for `install`, which then never leaves anything out.
+    private var candidates: [Trigger] = []
+    private var library = ShapeLibrary.readyMade
+    /// Bit i: `candidates[i]` has no applying rule in this touch. Written in place at each touch.
+    private var dead: [UInt64] = []
+    /// The sets built for the combinations seen, the latest used first.
+    private var kept: [(dead: [UInt64], armed: Armed)] = []
+    /// How many combinations of applying rules keep their recognizers; a ninth throws the longest unused away.
+    static let maxKeptSets = 8
+    /// How many sets rule 16 has built (tests).
+    private(set) var setsBuilt = 0
+
     /// How much longer than `doubleTapInterval` the timer waits, so a second touch that began in time has
     /// surely reached the arbiter before the timer (both run on the input thread).
     public static let waitSlack: Double = 0.05
@@ -178,9 +209,24 @@ public final class GestureArbiter {
     @discardableResult
     public func configure(activeTriggers: Set<Trigger>, settings: GestureSettings,
                           shapes library: ShapeLibrary = .readyMade) -> [GestureEvent] {
-        // The one place where the steps of the sensitivity are applied (ADR-0047): every recognizer below is made from this.
-        let settings = settings.effective
-        self.settings = settings
+        // The one place where the steps of the sensitivity are applied (ADR-0047): every recognizer is made from this.
+        self.settings = settings.effective
+        self.library = library
+        let armed = build(activeTriggers)
+        let ended = replace(with: armed)
+        candidates = activeTriggers.filter {
+            switch $0 {
+            case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .trackpadClick, .trackpadForceClick: return false
+            default: return true
+            }
+        }
+        dead = Array(repeating: 0, count: (candidates.count + 63) / 64)
+        return ended
+    }
+
+    /// The recognizers of these triggers, and what else of the arbiter depends on which are armed.
+    private func build(_ activeTriggers: Set<Trigger>) -> Armed {
+        let settings = self.settings
         // Fingers → how precisely the tap's zone is needed: the most precise zone any rule uses (#19).
         var taps: [Int: TapZone.Precision] = [:]
         var swipes: [Int: Set<SwipeDirection>] = [:]
@@ -256,8 +302,6 @@ public final class GestureArbiter {
         built += taps.keys.sorted().map {
             TapRecognizer(fingers: $0, zonePrecision: taps[$0] ?? .none, device: device, settings: settings)
         }
-        doubleTapZones = doubles
-        singleTapFingers = singles
         if !edgeSwipes.isEmpty, armsEdges {
             built.append(EdgeSwipeRecognizer(edges: edgeSwipes, device: device, settings: settings))
         }
@@ -286,21 +330,69 @@ public final class GestureArbiter {
         built += tipTaps.keys.sorted().map {
             TipTapRecognizer(resting: $0, sides: tipTaps[$0] ?? [], device: device, settings: settings)
         }
-        return install(built)
+        return Self.armed(built, doubleTapZones: doubles, singleTapFingers: singles)
+    }
+
+    private static func armed(_ built: [GestureRecognizer], doubleTapZones: [Int: Set<TapZone?>],
+                              singleTapFingers: Set<Int>) -> Armed {
+        let sorted = built.sorted { $0.priority < $1.priority }
+        return Armed(recognizers: sorted, doubleTapZones: doubleTapZones, singleTapFingers: singleTapFingers,
+                     holdsArmed: sorted.contains { $0 is HoldRecognizer })
+    }
+
+    private func use(_ armed: Armed) {
+        recognizers = armed.recognizers
+        doubleTapZones = armed.doubleTapZones
+        singleTapFingers = armed.singleTapFingers
+        holdsArmed = armed.holdsArmed
     }
 
     /// Arms exactly these recognizers. `configure` builds them from triggers; tests may pass their own.
     @discardableResult
     func install(_ built: [GestureRecognizer]) -> [GestureEvent] {
+        replace(with: Self.armed(built, doubleTapZones: doubleTapZones, singleTapFingers: singleTapFingers))
+    }
+
+    private func replace(with armed: Armed) -> [GestureEvent] {
         let ended = endContinuing()
-        recognizers = built.sorted { $0.priority < $1.priority }
-        holdsArmed = recognizers.contains { $0 is HoldRecognizer }
+        all = armed
+        candidates = []
+        dead = []
+        kept = []
+        use(armed)
         waiting = nil
         sessionActive = false
         sessionDecided = false
         onlyFrame = nil
         if fingersDown { waitingForLift = true }
         return ended
+    }
+
+    /// Rule 16: the recognizers for the touch that begins now. Nothing is allocated unless a combination is new.
+    private func choose(_ rules: () -> TouchRules?) {
+        guard !candidates.isEmpty else { return }
+        guard let rules = rules() else { return use(all) }
+        var any = false
+        for word in dead.indices { dead[word] = 0 }
+        for index in candidates.indices where !rules.applies(candidates[index]) {
+            dead[index / 64] |= 1 << (index % 64)
+            any = true
+        }
+        guard any else { return use(all) }
+        for place in kept.indices where kept[place].dead == dead {
+            if place > 0 { kept.swapAt(0, place) }
+            return use(kept[0].armed)
+        }
+        var alive = Set<Trigger>(minimumCapacity: candidates.count)
+        for index in candidates.indices where dead[index / 64] & (1 << (index % 64)) == 0 {
+            alive.insert(candidates[index])
+        }
+        setsBuilt += 1
+        let armed = build(alive)
+        if kept.count == Self.maxKeptSets { kept.removeLast() }
+        // A copy made now, so that writing `dead` at the next touch allocates nothing.
+        kept.insert((dead.map { $0 }, armed), at: 0)
+        use(armed)
     }
 
     /// Forget the current touch session, e.g. when the device stream restarts and the last lift may
@@ -390,9 +482,11 @@ public final class GestureArbiter {
     }
 
     /// Feed one frame. `shouldBegin` is asked once when a continuous gesture would begin (rule 7); `mayWait`
-    /// when a tap would wait for a second one, with the double tap it could become (rule 9).
+    /// when a tap would wait for a second one, with the double tap it could become (rule 9); `rules` once when a
+    /// touch begins (rule 16).
     public func processEvents(_ frame: TouchFrame, shouldBegin: (Trigger) -> Bool = { _ in true },
-                              mayWait: (Trigger) -> Bool = { _ in true }) -> [GestureEvent] {
+                              mayWait: (Trigger) -> Bool = { _ in true },
+                              rules: () -> TouchRules? = { nil }) -> [GestureEvent] {
         fingersDown = !frame.touches.isEmpty
         if waitingForLift {
             if !fingersDown { waitingForLift = false }
@@ -414,6 +508,7 @@ public final class GestureArbiter {
             sessionActive = true
             sessionDecided = false
             onlyFrame = frame
+            choose(rules)
             recognizers.forEach { $0.begin(at: frame) }
             events += newTouchBegan(at: frame.timestamp)
         } else {
@@ -424,6 +519,7 @@ public final class GestureArbiter {
                     return endContinuing()
                 }
             } else if !sessionDecided, let first = onlyFrame, isStale(first, before: frame) {
+                choose(rules) // rule 16: the touch begins now
                 recognizers.forEach { $0.begin(at: frame) } // rule 5
                 for case let tap as TapRecognizer in recognizers { tap.restarted(after: first) }
                 // The touch begins now, not at its stale first frame: is it still in time to be the second tap?
@@ -537,7 +633,8 @@ public final class GestureArbiter {
     private func newTouchBegan(at timestamp: Double) -> [GestureEvent] {
         guard let current = waiting else { return [] }
         let gap = timestamp - current.liftTime
-        if gap >= 0, gap <= settings.doubleTapInterval {
+        // Rule 16: a second tap only if this touch still arms the double tap (always so unless a rule stopped applying).
+        if gap >= 0, gap <= settings.doubleTapInterval, wantsDoubleTap(fingers: current.fingers, zone: current.tap.tapZone) {
             waiting?.contested = true
             return []
         }
