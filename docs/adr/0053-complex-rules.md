@@ -1,6 +1,6 @@
 # 0053. Complex rules: key sequences, conditions, variables
 
-Status: Proposed, 2026-12-22 (#108)
+Status: Accepted, 2026-12-22 (#108; approved by Oleh)
 
 ## Context
 
