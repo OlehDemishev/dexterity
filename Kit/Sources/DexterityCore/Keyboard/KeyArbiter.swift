@@ -259,6 +259,8 @@ public struct KeyArbiter {
         self.recognizers = recognizers
         self.watchers = watchers
         self.sequences = sequences
+        // Nothing armed: the key tap goes back to key-downs only and no longer sees repeats or ups, so a guard could never end by them.
+        if !isArmed { repeatGuard = [] }
         return posts
     }
 

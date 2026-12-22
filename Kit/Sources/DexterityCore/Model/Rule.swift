@@ -57,7 +57,7 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         do {
             decoded = try c.decode(Trigger.self, forKey: .trigger)
         } catch {
-            guard let lenient = try? c.decode(LenientKeySequence.self, forKey: .trigger) else { throw error }
+            guard LenientKeySequence.isExactlyOne(in: c, forKey: .trigger), let lenient = try? c.decode(LenientKeySequence.self, forKey: .trigger) else { throw error }
             decoded = lenient.trigger
         }
         trigger = decoded.canonical

@@ -407,7 +407,7 @@ public enum RuleWarnings {
     /// Enabled rules other than `excluding` with exactly this trigger whose apps overlap `scope`.
     public static func conflicting(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
         rules.filter { rule in
-            rule.id != excluding && rule.enabled && rule.trigger.canonical == trigger.canonical
+            rule.id != excluding && rule.enabled && rule.trigger.matchKey == trigger.matchKey
                 && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
         }
     }

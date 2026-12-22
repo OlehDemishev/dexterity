@@ -37,10 +37,7 @@ enum WindowSwitcher {
         let area = screen.visibleFrame
         let fitted = fit(state, area: area)
         let view = fitted.host
-        let size = fitted.size
-        panel.contentView = makeBackground(around: view, size: size)
-        panel.setContentSize(size)
-        panel.setFrameOrigin(NSPoint(x: area.midX - size.width / 2, y: area.midY - size.height / 2))
+        arrange(fitted, on: panel, area: area)
         host = view
         layout = shape
         announced = nil
@@ -56,6 +53,12 @@ enum WindowSwitcher {
         // The list is as long as the size it got (it scrolls inside it).
         view.rootView = WindowSwitchView(state: state, maxSize: size)
         return PanelSizing.Fit(host: view, size: size)
+    }
+
+    /// Puts the measured view into the panel (`PanelSizing.apply`) without showing it: also what the check tool runs.
+    static func arrange(_ fitted: PanelSizing.Fit<WindowSwitchView>, on panel: NSPanel, area: CGRect) {
+        PanelSizing.apply(host: fitted.host, size: fitted.size, to: panel, wrap: { makeBackground(around: $0, size: fitted.size) },
+                          origin: { NSPoint(x: area.midX - $0.width / 2, y: area.midY - $0.height / 2) })
     }
 
     /// Hides the panel and lets go of everything it showed: no window title stays in memory.

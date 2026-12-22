@@ -15,8 +15,43 @@ struct Case {
     var name: String
     var size: NSSize
     var render: () -> NSImage?
+    /// The same content with its texts emptied (or nothing at all), at the same size: what is drawn beyond it is the text.
+    var blank: () -> NSImage?
+    var minInk: Int
     var minSize: NSSize
     var maxSize: NSSize?
+    /// What the content needs at the width the panel got (height), and when asked as wide as it likes (width): measured by SwiftUI itself.
+    var neededAtFinalWidth: NSSize?
+    var idealSize: NSSize?
+    /// Runs the real `arrange` of the panel on a panel that is never ordered in; returns what is wrong with the result.
+    var arrange: (NSPanel) -> [String]
+}
+
+/// How many pixels two renders of the same size differ in (a channel differing by more than a little).
+@MainActor
+func differingPixels(_ a: NSImage?, _ b: NSImage?) -> Int {
+    guard let ra = a?.representations.first as? NSBitmapImageRep, let rb = b?.representations.first as? NSBitmapImageRep,
+          ra.pixelsWide == rb.pixelsWide, ra.pixelsHigh == rb.pixelsHigh, ra.bitsPerPixel == rb.bitsPerPixel,
+          let da = ra.bitmapData, let db = rb.bitmapData else { return -1 }
+    let bytes = ra.bitsPerPixel / 8
+    var count = 0
+    for y in 0..<ra.pixelsHigh {
+        for x in 0..<ra.pixelsWide {
+            let ia = y * ra.bytesPerRow + x * bytes, ib = y * rb.bytesPerRow + x * bytes
+            for c in 0..<min(3, bytes) where abs(Int(da[ia + c]) - Int(db[ib + c])) > 24 { count += 1; break }
+        }
+    }
+    return count
+}
+
+/// What SwiftUI says the view needs: its size when proposed `width` (nil: as wide as it likes).
+@MainActor
+func needed<V: View>(_ view: V, width: CGFloat?) -> NSSize? {
+    let renderer = ImageRenderer(content: view)
+    renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+    renderer.scale = 1
+    guard let image = renderer.nsImage else { return nil }
+    return image.size
 }
 
 @MainActor
@@ -73,9 +108,27 @@ func run() -> Int32 {
         return result
     }
 
-    func add<V: View>(_ name: String, _ fit: PanelSizing.Fit<V>, min: NSSize, max: NSSize? = nil, dark: Bool) {
-        cases.append(Case(name: name + (dark ? "-dark" : "-light"), size: fit.size, render: { image(fit.host, fit.size, dark: dark) },
-                          minSize: min, maxSize: max))
+    func add<V: View, B: View>(_ name: String, _ fit: PanelSizing.Fit<V>, blank: PanelSizing.Fit<B>, minInk: Int, min: NSSize, max: NSSize? = nil,
+                               dark: Bool, arrange: @escaping (NSPanel) -> Void) {
+        let size = fit.size
+        cases.append(Case(name: name + (dark ? "-dark" : "-light"), size: size, render: { image(fit.host, size, dark: dark) },
+                          blank: { image(blank.host, size, dark: dark) }, minInk: minInk, minSize: min, maxSize: max,
+                          neededAtFinalWidth: needed(fit.host.rootView, width: size.width), idealSize: needed(fit.host.rootView, width: nil),
+                          arrange: { panel in
+                              arrange(panel)
+                              var problems: [String] = []
+                              let content = panel.contentRect(forFrameRect: panel.frame).size
+                              if abs(content.width - size.width) > 0.5 || abs(content.height - size.height) > 0.5 {
+                                  problems.append("the panel's content is \(content), not the measured \(size)")
+                              }
+                              if panel.contentView == nil { problems.append("the panel has no content") }
+                              if abs(fit.host.frame.width - size.width) > 0.5 || abs(fit.host.frame.height - size.height) > 0.5 {
+                                  problems.append("the hosting view is \(fit.host.frame.size), not the measured \(size)")
+                              }
+                              if fit.host.window !== panel { problems.append("the hosting view is not in the panel") }
+                              if panel.isVisible { problems.append("the panel was shown") }
+                              return problems
+                          }))
     }
 
     Loc.$override.withValue(language) {
@@ -111,16 +164,44 @@ func run() -> Int32 {
             for (screenName, area) in screens {
                 let limit = NSSize(width: min(floor(area.width * 0.6), 460), height: floor(area.height * 0.8))
                 for (name, content, w, h) in hints {
-                    add("\(name)-\(screenName)", SequenceHintPanel.fit(content, area: area), min: NSSize(width: w, height: h), max: limit, dark: dark)
+                    let fit = SequenceHintPanel.fit(content, area: area)
+                    // Blank: the rule names emptied (the keys and the title stay): what differs is the names. No match: nothing at all.
+                    let blank: PanelSizing.Fit<SequenceHintView>
+                    if case .open(let leader, let typed, let rows, let more) = content {
+                        let emptied = rows.map { SequenceHintContent.Row(key: $0.key, name: $0.name == nil ? nil : " ", count: $0.count) }
+                        blank = SequenceHintPanel.fit(.open(leader: leader, typed: typed, rows: emptied, more: more), area: area)
+                        add("\(name)-\(screenName)", fit, blank: blank, minInk: 60, min: NSSize(width: w, height: h), max: limit, dark: dark,
+                            arrange: { SequenceHintPanel.arrange(fit, on: $0, area: area) })
+                    } else {
+                        add("\(name)-\(screenName)", fit, blank: PanelSizing.fit(Color.clear), minInk: 100, min: NSSize(width: w, height: h), max: limit,
+                            dark: dark, arrange: { SequenceHintPanel.arrange(fit, on: $0, area: area) })
+                    }
                 }
                 let big = NSSize(width: floor(area.width * 0.9), height: floor(area.height * 0.8))
                 for (name, state, w, h) in states {
-                    add("\(name)-\(screenName)", WindowSwitcher.fit(state, area: area), min: NSSize(width: w, height: h), max: big, dark: dark)
+                    let fit = WindowSwitcher.fit(state, area: area)
+                    if case .open(let list, let selected, let axis) = state, !list.isEmpty {
+                        let emptied = list.map { WindowSwitchEntry(windowNumber: $0.windowNumber, pid: $0.pid, appName: " ", title: " ") }
+                        let blank = WindowSwitcher.fit(.open(windows: emptied, selected: selected, axis: axis), area: area)
+                        add("\(name)-\(screenName)", fit, blank: blank, minInk: 100, min: NSSize(width: w, height: h), max: big, dark: dark,
+                            arrange: { WindowSwitcher.arrange(fit, on: $0, area: area) })
+                    } else {
+                        add("\(name)-\(screenName)", fit, blank: PanelSizing.fit(Color.clear), minInk: 100, min: NSSize(width: w, height: h), max: big,
+                            dark: dark, arrange: { WindowSwitcher.arrange(fit, on: $0, area: area) })
+                    }
                 }
+                _ = limit
             }
-            add("hud-text-short", HUD.fitText("Tile left"), min: NSSize(width: 60, height: 24), dark: dark)
-            add("hud-text-long", HUD.fitText("Open the project in the editor, then tile the windows"), min: NSSize(width: 150, height: 24), dark: dark)
-            for (name, indicator) in levels { add(name, HUD.fitLevel(indicator), min: NSSize(width: 100, height: name == "level-unavailable" ? 58 : 24), dark: dark) }
+            for (name, text, w) in [("hud-text-short", "Tile left", CGFloat(60)), ("hud-text-long", "Open the project in the editor, then tile the windows", 150)] {
+                let fit = HUD.fitText(text)
+                add(name, fit, blank: HUD.fitText(" "), minInk: 100, min: NSSize(width: w, height: 24), dark: dark,
+                    arrange: { HUD.arrange(fit.host, size: fit.size, on: $0, visible: screens[0].1) })
+            }
+            for (name, indicator) in levels {
+                let fit = HUD.fitLevel(indicator)
+                add(name, fit, blank: PanelSizing.fit(Color.clear), minInk: 60, min: NSSize(width: 100, height: name == "level-unavailable" ? 58 : 24), dark: dark,
+                    arrange: { HUD.arrange(fit.host, size: fit.size, on: $0, visible: screens[0].1) })
+            }
         }
     }
 
@@ -130,6 +211,21 @@ func run() -> Int32 {
         var problems: [String] = []
         if !PanelSizing.isPlausible(item.size, limit: item.maxSize) { problems.append("implausible size") }
         if item.size.width < item.minSize.width || item.size.height < item.minSize.height { problems.append("smaller than \(item.minSize)") }
+        // (a) The size is the height the content needs at the width the panel got, and (unless the width is at its limit) the width it likes.
+        if let need = item.neededAtFinalWidth, item.size.height + 1 < need.height {
+            problems.append("too short: the content needs \(Int(need.height)) at width \(Int(item.size.width)), the panel has \(Int(item.size.height))")
+        }
+        if let ideal = item.idealSize, item.size.width + 1 < ideal.width, item.size.width + 1 < (item.maxSize?.width ?? .infinity) {
+            problems.append("too narrow: the content likes \(Int(ideal.width)), the panel has \(Int(item.size.width)) (limit \(Int(item.maxSize?.width ?? 0)))")
+        }
+        if let limit = item.maxSize, item.size.width + 1 < min(limit.width, item.idealSize?.width ?? 0) {
+            problems.append("narrower than its limit while the content wants more")
+        }
+        // (b) The texts are really drawn: the render differs from the same content with its texts emptied.
+        let ink = differingPixels(Loc.$override.withValue(language, operation: { item.render() }), Loc.$override.withValue(language, operation: { item.blank() }))
+        if ink < item.minInk { problems.append("texts not drawn: \(ink) pixels differ from the emptied content, need \(item.minInk)") }
+        // (c) The real `arrange` of the panel gives a panel of the measured size, on a panel that is never ordered in.
+        problems += Loc.$override.withValue(language, operation: { item.arrange(NSPanel(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: true)) })
         if let renderDirectory, problems.isEmpty || true {
             if let picture = Loc.$override.withValue(language, operation: { item.render() }), let tiff = picture.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
                let png = rep.representation(using: .png, properties: [:]) {

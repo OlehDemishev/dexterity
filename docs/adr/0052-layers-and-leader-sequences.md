@@ -113,7 +113,8 @@ What the code does, where the design left a choice:
   its auto-repeats typing. The arbiter keeps the codes of such keys (`repeatGuard`) and swallows ONLY their repeats until that key's
   up or its next real press (non-repeat press). Ups are not kept: an up goes on as typed after an end, as always (a swallowed real up
   could be a stuck key). It cannot go stale: a lost up is cleared by the next real press of the key, and a repeat only exists while the
-  key is physically down. The keyboard module hands the codes to the next engine when a settings change restarts it. Tests: arbiter
+  key is physically down. The keyboard module hands the codes to the next engine when a settings change restarts it. The guard ends when nothing is armed any more (`configure` with an empty set clears it): the key tap is then back on its
+  key-down-only path and no longer sees repeats or ups, so the guard could never end by them. Tests: arbiter
   (mode, chord, layer), engine (Pause, Secure Input, a changed armed set), `KeyModelTests`.
 - **Still held from the leader** (#130 review): the leader's modifiers count as "still held" for a key of the sequence only while the
   user has not let them go: a modifier seen up (in its change or in the flags of a later key) is new when it is pressed again, and

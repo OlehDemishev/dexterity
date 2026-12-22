@@ -39,6 +39,17 @@ enum PanelSizing {
         return size
     }
 
+    /// The ONE function that puts a measured hosting view into a panel (every `show()` of the three panels goes through it): the
+    /// panel's content is `wrap(host)`, its content size is `size`, and `origin(size)` is where it stands. Nothing here orders the panel
+    /// in, so the check tool can run it on a panel that is never shown.
+    @MainActor
+    static func apply(host: NSView, size: NSSize, to panel: NSPanel, wrap: (NSView) -> NSView, origin: (NSSize) -> NSPoint) {
+        host.frame = NSRect(origin: .zero, size: size)
+        panel.contentView = wrap(host)
+        panel.setContentSize(size)
+        panel.setFrameOrigin(origin(size))
+    }
+
     /// A panel nobody can see, or one that is absurdly large, is a bug (#130): what the check tool and the debug assertion refuse.
     static func isPlausible(_ size: NSSize, limit: NSSize? = nil) -> Bool {
         guard size.width >= 40, size.height >= 20, size.width.isFinite, size.height.isFinite else { return false }

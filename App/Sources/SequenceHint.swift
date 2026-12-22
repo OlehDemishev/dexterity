@@ -50,10 +50,7 @@ enum SequenceHintPanel {
         let area = screen.visibleFrame
         let fitted = fit(content, area: area)
         let view = fitted.host
-        let size = fitted.size
-        panel.contentView = makeBackground(around: view, size: size)
-        panel.setContentSize(size)
-        panel.setFrameOrigin(NSPoint(x: area.midX - size.width / 2, y: area.minY + area.height * 0.22))
+        arrange(fitted, on: panel, area: area)
         host = view
         panel.orderFrontRegardless()
         announce(content, from: panel)
@@ -65,6 +62,12 @@ enum SequenceHintPanel {
         let maxWidth = min(floor(area.width * 0.6), 460)
         return PanelSizing.fit(SequenceHintView(content: content, maxWidth: maxWidth),
                                limit: NSSize(width: maxWidth, height: floor(area.height * 0.8)))
+    }
+
+    /// Puts the measured view into the panel (`PanelSizing.apply`) without showing it: also what the check tool runs.
+    static func arrange(_ fitted: PanelSizing.Fit<SequenceHintView>, on panel: NSPanel, area: CGRect) {
+        PanelSizing.apply(host: fitted.host, size: fitted.size, to: panel, wrap: { makeBackground(around: $0, size: fitted.size) },
+                          origin: { NSPoint(x: area.midX - $0.width / 2, y: area.minY + area.height * 0.22) })
     }
 
     /// Hides the panel and lets go of everything it showed.

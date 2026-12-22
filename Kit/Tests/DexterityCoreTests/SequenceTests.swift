@@ -75,6 +75,9 @@ final class SequenceTests: XCTestCase {
                        .sequence(leader: KeyCombo(key: "w", modifiers: [.cmd]), keys: ["l"]))
         XCTAssertThrowsError(try rule(#"{"keySequence":{"keys":["l"]}}"#), "no leader at all")
         XCTAssertThrowsError(try rule(#"{"keyboardShortcut":{"combo":{"key":"a"}}}"#), "a shortcut without modifiers stays unreadable, as before")
+        XCTAssertThrowsError(try rule(#"{"keySequence":{"leader":{"key":"f13","modifier":["cmd"]},"keys":["l"]}}"#), "a typo in the leader")
+        XCTAssertThrowsError(try rule(#"{"keySequence":{"leader":{"key":"f13"},"keys":["l"],"timeout":3}}"#), "an unknown key of the sequence")
+        XCTAssertThrowsError(try rule(#"{"keySequence":{"leader":{"key":"f13"},"keys":["l"]},"keyboardShortcut":{"combo":{"key":"a","modifiers":[]}}}"#), "two triggers in one object")
     }
 
     // MARK: The hint's content
@@ -646,6 +649,37 @@ final class SequenceTests: XCTestCase {
         XCTAssertEqual(r.send(.down(two, at: 3.1, isRepeat: true)), .pass, "the guard is gone: it types as a held key does")
     }
 
+    func testTheGuardEndsWhenNothingIsArmedAnyMore() {
+        var r = make()
+        _ = r.send(.down(leader, at: 1.0)); _ = r.send(.down(two, at: 1.1))
+        _ = r.arbiter.endAll()
+        XCTAssertFalse(r.arbiter.repeatGuard.isEmpty)
+        _ = r.arbiter.configure([])
+        XCTAssertTrue(r.arbiter.repeatGuard.isEmpty, "the tap no longer sees the key's up or its repeats")
+    }
+
+    func testAKeyTypedNormallyAndHeldDuringAnEndGoesOnRepeating() {
+        // Delete or an arrow held while Pause is pressed: it was typed, so it is not a taken key; its repeats must not stop.
+        var r = make()
+        XCTAssertEqual(r.send(.down(other, at: 1.0)), .pass)
+        _ = r.arbiter.endAll()
+        XCTAssertEqual(r.send(.down(other, at: 1.4, isRepeat: true)), .pass)
+        XCTAssertEqual(r.send(.down(other, at: 1.45, isRepeat: true)), .pass)
+        XCTAssertEqual(r.send(.up(other, at: 1.5)), .pass)
+    }
+
+    func testALostUpANewPressThatIsTypedAnEndAndThenARepeatPasses() {
+        var r = make()
+        _ = r.send(.down(leader, at: 1.0)); _ = r.send(.down(two, at: 1.1))
+        _ = r.arbiter.endAll()
+        XCTAssertTrue(r.arbiter.repeatGuard.contains(two))
+        // The up of 22 never came. A new real press is typed (no mode now), which ends the guard; an end follows; the repeat passes.
+        XCTAssertEqual(r.send(.down(two, at: 3.0)), .pass)
+        XCTAssertFalse(r.arbiter.repeatGuard.contains(two))
+        _ = r.arbiter.endAll()
+        XCTAssertEqual(r.send(.down(two, at: 3.3, isRepeat: true)), .pass)
+    }
+
     func testTheRepeatsOfAKeyAChordSwallowedStaySwallowedAfterAnEnd() {
         let chord = ChordRecognizer(first: 13, second: 4, window: 0.1, trigger: .chord("w", "a"))
         var r = make([], recognizers: [chord])
@@ -790,6 +824,13 @@ final class SequenceWarningTests: XCTestCase {
         let problems = KeyPressSettings.sequenceProblems(rules: [rule("R", seq("f13", [], ["l"]))], keyHolders: [105])
         XCTAssertEqual(problems, [SequenceProblem(ruleName: "R", key: "keycode:105")])
         XCTAssertFalse(problems[0].message.isEmpty)
+    }
+
+    func testTheSameTriggerWarningComparesTheKeyTheIndexFilesBy() {
+        let byName = rule("ByName", .keyboardShortcut(combo: KeyCombo(key: "f13", modifiers: [.cmd])))
+        let byCode = rule("ByCode", .keyboardShortcut(combo: KeyCombo(key: "keycode:105", modifiers: [.cmd])))
+        XCTAssertEqual(RuleWarnings.conflicting(trigger: byName.trigger, scope: AppScope(only: nil, except: nil), excluding: nil, in: [byCode]).map(\.name), ["ByCode"])
+        XCTAssertEqual(RuleWarnings.conflicting(trigger: byCode.trigger, scope: AppScope(only: nil, except: nil), excluding: nil, in: [byName]).map(\.name), ["ByName"])
     }
 
     func testBothSidesOfAShortcutAndASequenceLeaderAreWarned() {

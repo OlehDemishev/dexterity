@@ -48,18 +48,23 @@ enum HUD {
         // Never make the hosting view the panel's contentView: SwiftUI then manages the window's size
         // during layout, and AppKit throws ("needs another Update Constraints in Window pass", #17).
         // `PanelSizing` measured it and cleared its sizing options, so it adds no size constraints either.
-        host.frame = NSRect(origin: .zero, size: size)
-        let container = NSView(frame: host.frame)
-        container.addSubview(makeCapsule(around: host))
-        panel.contentView = container
-        panel.setContentSize(size)
-
-        if let screen = NSScreen.main ?? NSScreen.screens.first {
-            let visible = screen.visibleFrame
-            panel.setFrameOrigin(NSPoint(x: visible.midX - size.width / 2, y: visible.minY + 120))
-        }
+        arrange(host, size: size, on: panel, visible: (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame)
         panel.orderFrontRegardless()
         keepShowing(panel)
+    }
+
+    /// Puts the measured view into the panel (`PanelSizing.apply`) without showing it: also what the check tool runs.
+    static func arrange(_ host: NSView, size: NSSize, on panel: NSPanel, visible: CGRect?) {
+        MainActor.assumeIsolated {
+            PanelSizing.apply(host: host, size: size, to: panel, wrap: { host in
+                let container = NSView(frame: host.frame)
+                container.addSubview(makeCapsule(around: host))
+                return container
+            }, origin: { size in
+                guard let visible else { return .zero }
+                return NSPoint(x: visible.midX - size.width / 2, y: visible.minY + 120)
+            })
+        }
     }
 
     /// Fully visible now, and fades out 0.9 s after the last call.

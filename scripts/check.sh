@@ -42,9 +42,15 @@ xcodebuild -project Dexterity.xcodeproj -scheme PanelCheck -configuration Debug 
   -destination 'platform=macOS' -derivedDataPath build/DerivedData -clonedSourcePackagesDirPath build/SourcePackages \
   CODE_SIGNING_ALLOWED=NO build -quiet
 PANEL_CHECK=build/DerivedData/Build/Products/Debug/PanelCheck
-"$PANEL_CHECK" --language en --bundle build/DerivedData/Build/Products/Debug/Dexterity.app | tail -1
-# The longest translation (German) too: its texts are the widest.
-"$PANEL_CHECK" --language de --bundle build/DerivedData/Build/Products/Debug/Dexterity.app | tail -1
+# The failing cases are printed, not only the last line.
+APP_FOR_PANELS=build/DerivedData/Build/Products/Debug/Dexterity.app
+for lang in en de; do
+  if ! panel_out=$("$PANEL_CHECK" --language "$lang" --bundle "$APP_FOR_PANELS"); then
+    echo "$panel_out" | grep -E "FAIL|PanelCheck:" >&2
+    exit 1
+  fi
+  echo "$panel_out" | tail -1
+done
 
 echo "==> Translations: the app's catalog against its code (#41)"
 python3 scripts/tests/app_catalog_test.py build/DerivedData
