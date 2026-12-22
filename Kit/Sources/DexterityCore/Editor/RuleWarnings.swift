@@ -46,6 +46,29 @@ public enum RuleWarning: Hashable, Sendable {
     /// A double press or keys together whose keys cannot be used (#106): a modifier key as one of two keys, Caps Lock, Fn, two
     /// equal keys, a key Dexterity does not know. The rule is kept but never armed.
     case keyPressUnusable
+    /// A leader sequence whose leader is a key that types (a letter, a digit, a symbol, with no modifier but Shift or Option): that key
+    /// could not be typed any more where the rule works (#107, ADR-0052).
+    case sequenceLeaderTypes
+    /// Another enabled rule is a shortcut on the very key combination this sequence begins with: the shortcut wins, so this sequence
+    /// never starts where both work (ADR-0052 part 2 point 1).
+    case sequenceLeaderIsShortcut(ruleID: UUID, ruleName: String)
+    /// The draft is a keyboard shortcut and a leader sequence begins with the very same combination: the shortcut runs and the
+    /// sequence never starts where both work.
+    case shortcutIsASequenceLeader(ruleID: UUID, ruleName: String)
+    /// The draft is a leader sequence with a plain leader, and a double press of that key exists: the leader is taken first and the
+    /// double press never runs. And the other way round for `doublePressIsASequenceLeader`.
+    case sequenceLeaderIsDoublePress(ruleID: UUID, ruleName: String)
+    case doublePressIsASequenceLeader(ruleID: UUID, ruleName: String)
+    /// A plain leader that is also one of the two keys of a chord: pressed first it starts the sequence, so the chord runs only when its
+    /// other key comes first. `draftIsTheChord` says which one the draft is; the name is the other rule's.
+    case sequenceLeaderIsInChord(ruleID: UUID, ruleName: String, draftIsTheChord: Bool)
+    /// Why a leader sequence can never run: no keys, more than four, Escape (it leaves the mode), or keys that cannot be used.
+    case sequenceUnusable(SequenceUnusable)
+    /// Two sequences with the same leader where one is the start of the other, in some of the same apps: the shorter runs at once, so the
+    /// longer never can. `draftIsTheLonger` says which one the draft is; the name is the other rule's.
+    case sequenceShadowed(ruleID: UUID, ruleName: String, draftIsTheLonger: Bool)
+    /// The leader is a plain key that Hyper, Super, a tap-hold key or a layer already uses: the rule never starts.
+    case sequenceLeaderIsHolder
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
@@ -89,6 +112,39 @@ public enum RuleWarning: Hashable, Sendable {
             return Loc.format("The shape “%1$@” looks like “%2$@” (%4$@), which the rule “%3$@” uses with the same fingers or keys. A drawing of either may be too close to tell apart, and then neither runs.", shape, other, ruleName, Loc.percent(percent), comment: "Warning in the rule editor: two shapes drawn on the trackpad look alike. %1$@ is the name of the shape of this rule, %2$@ the name of the other shape, e.g. “Circle”; %3$@ is the name of the other rule that uses it; %4$@ is how alike they are, a percentage, e.g. “86%”. Use the quotation marks of your language.")
         case .keyPressUnusable:
             return Loc.string("These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.", comment: "Warning in the rule editor: the keys of a double press or of two keys pressed together are none that can be recognized, e.g. Caps Lock or Fn, which send no key down and up of their own.")
+        case .sequenceLeaderTypes:
+            return Loc.string("This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.", comment: "Warning in the rule editor for a leader sequence whose first key is a letter, digit or symbol: the key is taken for the sequence and no longer typed. Use the macOS names or symbols of the keys.")
+        case .sequenceLeaderIsShortcut(_, let name):
+            return Loc.format("The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.", name, comment: "Warning in the rule editor for a leader sequence. %@ is the name of another rule, a keyboard shortcut on the same key combination, which wins. Use the quotation marks of your language.")
+        case .shortcutIsASequenceLeader(_, let name):
+            return Loc.format("The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.", name, comment: "Warning in the rule editor for a keyboard shortcut. %@ is the name of a leader sequence rule whose first key is the same combination; the shortcut wins. Use the quotation marks of your language.")
+        case .sequenceLeaderIsDoublePress(_, let name):
+            return Loc.format("The double press rule “%@” is on this leader key. The leader is taken first, so that double press never runs where this sequence works.", name, comment: "Warning in the rule editor for a leader sequence with a plain leader key. %@ is the name of a rule that is a double press of the same key, which never runs. Use the quotation marks of your language.")
+        case .doublePressIsASequenceLeader(_, let name):
+            return Loc.format("The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works.", name, comment: "Warning in the rule editor for a double press of a key. %@ is the name of a leader sequence rule whose plain leader is that key; the leader wins. Use the quotation marks of your language.")
+        case .sequenceLeaderIsInChord(_, let name, let draftIsTheChord):
+            return draftIsTheChord
+                ? Loc.format("The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.", name, comment: "Warning in the rule editor for a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.")
+                : Loc.format("The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.", name, comment: "Warning in the rule editor for a leader sequence with a plain leader key. %@ is the name of a rule on two keys pressed together, one of them this leader. Use the quotation marks of your language.")
+        case .sequenceUnusable(let reason):
+            switch reason {
+            case .noKeys:
+                return Loc.string("This sequence has no key after the leader, so it never runs. Add a key.", comment: "Warning in the rule editor for a leader sequence with nothing after the leader key.")
+            case .tooManyKeys:
+                return Loc.string("A sequence can have at most four keys after the leader, so this one never runs. Take some out.", comment: "Warning in the rule editor for a leader sequence that has more than four keys after the leader (a hand-edited file).")
+            case .escapeLeader:
+                return Loc.string("Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.", comment: "Warning in the rule editor for a leader sequence whose leader is the Escape key with no modifier. Use the macOS name of the key.")
+            case .escapeKey:
+                return Loc.string("Escape cannot be a key of a sequence: it leaves the sequence. Choose another key.", comment: "Warning in the rule editor for a leader sequence with the Escape key after the leader. Use the macOS name of the key.")
+            case .otherKeys:
+                return RuleWarning.keyPressUnusable.message
+            }
+        case .sequenceShadowed(_, let name, let draftIsTheLonger):
+            return draftIsTheLonger
+                ? Loc.format("Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.", name, comment: "Warning in the rule editor for a leader sequence. %@ is the name of another rule whose sequence is the first part of this one. Use the quotation marks of your language.")
+                : Loc.format("Where this rule works, the longer sequence of “%@” never runs: this one runs at once.", name, comment: "Warning in the rule editor for a leader sequence. %@ is the name of another rule whose sequence begins with this one. Use the quotation marks of your language.")
+        case .sequenceLeaderIsHolder:
+            return Loc.string("This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.", comment: "Warning in the rule editor for a leader sequence whose first key (with no modifier) is already used by Hyper, Super, a tap-hold key or a layer in Settings → Keyboard.")
         case .shapeDoesNotExist(let id) where OwnShape.isID(id):
             return Loc.string("The shape this rule uses was deleted, so the rule never runs. Choose another shape.", comment: "Warning in the rule editor: the rule's drawn shape was one of the user's own, and it has been deleted.")
         case .shapeDoesNotExist(let id):
@@ -108,7 +164,8 @@ public enum RuleWarnings {
         systemGestures: [SystemGestureUse] = [],
         forceClick: ForceClickAvailability? = nil,
         clicksWithoutTheButton: [ButtonlessClickSetting] = [],
-        shapes: ShapeLibrary = .readyMade
+        shapes: ShapeLibrary = .readyMade,
+        keyHolders: Set<UInt16> = []
     ) -> [RuleWarning] {
         var list: [RuleWarning] = []
         // "Only in" with no app yet works nowhere: nothing to collide with until an app is chosen.
@@ -123,7 +180,37 @@ public enum RuleWarnings {
             }
         }
         if let trigger = draft.trigger, draft.enabled, trigger.isKeyPress, !trigger.hasUsableKeys {
-            list.append(.keyPressUnusable)
+            if let reason = trigger.sequenceUnusable { list.append(.sequenceUnusable(reason)) } else { list.append(.keyPressUnusable) }
+        }
+        if let trigger = draft.trigger, draft.enabled, worksSomewhere, let (leader, keys) = trigger.sequenceParts {
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
+            if trigger.sequenceLeaderTypes { list.append(.sequenceLeaderTypes) }
+            if leader.modifiers.isEmpty, keyHolders.contains(leader.code) { list.append(.sequenceLeaderIsHolder) }
+            for rule in sequenceNeighbours(leader: leader, keys: keys, scope: scope, excluding: draft.id, in: rules) {
+                switch rule.kind {
+                case .shortcut: list.append(.sequenceLeaderIsShortcut(ruleID: rule.rule.id, ruleName: rule.rule.name))
+                case .doublePress: list.append(.sequenceLeaderIsDoublePress(ruleID: rule.rule.id, ruleName: rule.rule.name))
+                case .chord: list.append(.sequenceLeaderIsInChord(ruleID: rule.rule.id, ruleName: rule.rule.name, draftIsTheChord: false))
+                case .shadows(let draftIsTheLonger): list.append(.sequenceShadowed(ruleID: rule.rule.id, ruleName: rule.rule.name, draftIsTheLonger: draftIsTheLonger))
+                }
+            }
+        }
+        // The other side: a shortcut or a double press that a sequence's leader takes (or wins over).
+        if let trigger = draft.trigger, draft.enabled, worksSomewhere {
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
+            for other in rules where other.id != draft.id && other.enabled && other.isWellFormed
+                && AppScope(only: other.onlyInApps, except: other.exceptApps).overlaps(scope) {
+                guard let (leader, _) = other.trigger.sequenceParts else { continue }
+                switch trigger.canonical {
+                case .keyboardShortcut(let combo) where KeyCodes.code(for: combo.key) == leader.code && ModifierKeys(combo.modifiers) == leader.modifiers:
+                    list.append(.shortcutIsASequenceLeader(ruleID: other.id, ruleName: other.name))
+                case .keyDoublePress(let key) where leader.modifiers.isEmpty && KeyCodes.code(for: key) == leader.code:
+                    list.append(.doublePressIsASequenceLeader(ruleID: other.id, ruleName: other.name))
+                case .keyChord(let keys) where leader.modifiers.isEmpty && keys.contains(where: { KeyCodes.code(for: $0) == leader.code }):
+                    list.append(.sequenceLeaderIsInChord(ruleID: other.id, ruleName: other.name, draftIsTheChord: true))
+                default: break
+                }
+            }
         }
         if let trigger = draft.trigger, draft.enabled {
             // Even a rule for no app yet: the system gesture happens everywhere, whatever the rule's apps.
@@ -164,6 +251,29 @@ public enum RuleWarnings {
         }
         if draft.executesCode { list.append(.runsCode) }
         return list
+    }
+
+    /// The other enabled rules that meet a leader sequence (#107, ADR-0052): a keyboard shortcut on the leader's own key combination,
+    /// and sequences with the same leader where one is the start of the other. Only where their apps overlap `scope`.
+    static func sequenceNeighbours(leader: SequenceLeader, keys: [UInt16], scope: AppScope, excluding: UUID?, in rules: [Rule])
+        -> [(rule: Rule, kind: SequenceNeighbour)] {
+        var found: [(rule: Rule, kind: SequenceNeighbour)] = []
+        for rule in rules where rule.id != excluding && rule.enabled && rule.isWellFormed
+            && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope) {
+            if case .keyboardShortcut(let combo) = rule.trigger.canonical, KeyCodes.code(for: combo.key) == leader.code,
+               ModifierKeys(combo.modifiers) == leader.modifiers {
+                found.append((rule, .shortcut))
+            } else if case .keyDoublePress(let key) = rule.trigger.canonical, leader.modifiers.isEmpty, KeyCodes.code(for: key) == leader.code {
+                found.append((rule, .doublePress))
+            } else if case .keyChord(let chord) = rule.trigger.canonical, leader.modifiers.isEmpty,
+                      chord.contains(where: { KeyCodes.code(for: $0) == leader.code }) {
+                found.append((rule, .chord))
+            } else if let (other, otherKeys) = rule.trigger.sequenceParts, other == leader, otherKeys != keys {
+                if otherKeys.count < keys.count, keys.starts(with: otherKeys) { found.append((rule, .shadows(draftIsTheLonger: true))) }
+                if keys.count < otherKeys.count, otherKeys.starts(with: keys) { found.append((rule, .shadows(draftIsTheLonger: false))) }
+            }
+        }
+        return found
     }
 
     /// The other enabled rules a slide and a swipe take from each other (ADR-0044): for a slide, the swipes of the same
@@ -338,4 +448,12 @@ public struct AppScope: Hashable, Sendable {
             return !mine.subtracting(except).intersection(theirs.subtracting(other.except)).isEmpty
         }
     }
+}
+
+/// How another rule meets a leader sequence (`RuleWarnings.sequenceNeighbours`).
+enum SequenceNeighbour {
+    case shortcut
+    case doublePress
+    case chord
+    case shadows(draftIsTheLonger: Bool)
 }

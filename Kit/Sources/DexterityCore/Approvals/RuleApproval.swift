@@ -165,11 +165,16 @@ private struct CanonicalWriter {
             atom("trackpadTurn"); number(fingers)
         case .trackpadSpread(let fingers):
             atom("trackpadSpread"); number(fingers)
-        case .keyDoublePress, .keyChord:
+        case .keyDoublePress, .keyChord, .keySequence:
             // The canonical spelling, so the order and case of a file change nothing (#106).
             switch trigger.canonical {
             case .keyDoublePress(let key): atom("keyDoublePress"); atom(key)
             case .keyChord(let keys): atom("keyChord"); number(keys.count); for key in keys { atom(key) }
+            case .keySequence(let leader, let keys):
+                // The leader's modifiers as a sorted set, then the keys in order: what runs is the same however the file spells it.
+                atom("keySequence"); atom(leader.key); number(leader.modifiers.count)
+                for modifier in leader.modifiers { atom(modifier.rawValue) }
+                number(keys.count); for key in keys { atom(key) }
             default: break
             }
         case .trackpadShape(let shape, let fingers, let modifiers):

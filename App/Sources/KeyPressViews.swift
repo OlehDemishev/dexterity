@@ -11,6 +11,30 @@ struct KeyPressSections: View {
     var body: some View {
         tapHoldSection
         timingSection
+        sequenceSection
+    }
+
+    // MARK: - Leader sequences (#107)
+
+    private var sequenceSection: some View {
+        Section {
+            LabeledContent {
+                Slider(value: Binding(get: { settings.sequenceTimeout }, set: { value in model.change { $0.sequenceTimeout = value } }),
+                       in: SequenceLimits.timeoutRange, step: 0.25)
+                    .frame(maxWidth: 220)
+            } label: {
+                Text("Time for each key: \(settings.sequenceTimeout, specifier: "%.2f") s", comment: "Settings → Keyboard → Leader sequences: how long each key of a sequence may take after the one before. %.2f is a number of seconds, “s” stands for seconds.")
+            }
+            ForEach(Array(model.sequenceProblems.enumerated()), id: \.offset) { _, problem in
+                Label(problem.message, systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Leader sequences", comment: "Settings → Keyboard: heading of the section about rules that start with a leader key followed by other keys.")
+        } footer: {
+            Text("For rules whose trigger is a leader key followed by other keys. After the leader, the next keys are not typed: a small panel lists what can follow, and each key must come within this time of the one before. Escape, a key that is in no sequence, or the time running out leaves it and types nothing.", comment: "Settings → Keyboard → Leader sequences: what the time is for, what the panel shows, and how the mode ends.")
+        }
     }
 
     // MARK: - Tap-hold

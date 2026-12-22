@@ -18,17 +18,30 @@ public enum KeyCodes {
         "left": 123, "right": 124, "down": 125, "up": 126
     ]
 
+    /// F13 to F20: keys that type nothing. They are read by name (`f13`) but their saved, compared and fingerprinted name stays
+    /// `keycode:105` etc., as it always was: rules and approvals written before they had names must go on matching (#107).
+    private static let readOnlyNames: [String: UInt16] = [
+        "f13": 105, "f14": 107, "f15": 113, "f16": 106, "f17": 64, "f18": 79, "f19": 80, "f20": 90
+    ]
+    private static let readOnlyCodes: [UInt16: Int] = Dictionary(uniqueKeysWithValues: readOnlyNames.map { ($0.value, Int($0.key.dropFirst())!) })
+
+    /// The code of `f13`…`f20` when `name` is one of those names (any case); nil for every other name.
+    static func readOnlyCode(named name: String) -> UInt16? { readOnlyNames[name.lowercased()] }
+
     public static let byCode: [UInt16: String] = Dictionary(
         byName.map { ($0.value, $0.key) },
         uniquingKeysWith: { first, _ in first }
     )
+
+    /// Escape: it leaves a leader mode (ADR-0052), so no sequence uses it.
+    public static let escapeCode: UInt16 = 53
 
     public static func code(for name: String) -> UInt16? {
         let lower = name.lowercased()
         if lower.hasPrefix("keycode:") {
             return UInt16(lower.dropFirst("keycode:".count))
         }
-        return byName[lower]
+        return byName[lower] ?? readOnlyNames[lower]
     }
 
     public static func name(for code: UInt16) -> String {
@@ -43,6 +56,7 @@ public enum KeyCodes {
             "home": "↖", "end": "↘", "pageup": "⇞", "pagedown": "⇟"
         ]
         let lower = name.lowercased()
+        if lower.hasPrefix("keycode:"), let code = UInt16(lower.dropFirst("keycode:".count)), let number = readOnlyCodes[code] { return "F\(number)" }
         return symbols[lower] ?? lower.uppercased()
     }
 }

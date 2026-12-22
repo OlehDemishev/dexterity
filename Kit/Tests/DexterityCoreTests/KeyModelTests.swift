@@ -10,6 +10,9 @@ import XCTest
 /// - no key waited longer than its recognizer allows (the cap included) while the timer was called at the deadline;
 /// - every event was decided once: a typed event reached the world at most once, and none is waiting at the end;
 /// - after `endAll` nothing is held and nothing that waited is typed later;
+/// - leader sequences (#107, ADR-0052 part 2) with every hazard of the others: the mode always ends (no mode without a deadline, none left
+///   at the end, none after an end or a new armed set), no key that is no leader and follows nothing is swallowed outside the mode, and
+///   every key the mode took has its up swallowed and nothing is left down;
 /// - ups that are really lost (never given to the arbiter, no end after them) heal: once every key that is no holder is pressed and let
 ///   go once more, nothing is down and every key types normally (a holder's lost up is ADR-0050 point 7's case, left out by name).
 final class KeyModelTests: XCTestCase {
@@ -34,7 +37,19 @@ final class KeyModelTests: XCTestCase {
         (59, .control), (58, .option), (56, .shift), (55, .command)
     ]
     private static let keys: [UInt16] = [KeyTest.tapKey, KeyTest.doubleKey, 102, 4, 5, 6, 7, 8, 9, 10, KeyTest.hyperKey, KeyTest.superKey,
-                                          layerKey, 13, 14, 15, secondLayerKey, 123, 125]
+                                          layerKey, 13, 14, 15, secondLayerKey, 123, 125, 17, 18, 21, 22, 23, 53]
+    /// Leader sequences (#107): 17 is a plain leader, 18 a leader with the four Hyper modifiers; 21, 22 and 23 follow them and are
+    /// nothing else, so a press of one of them outside the mode must always be typed; 53 is Escape, which leaves the mode.
+    static let plainLeader: UInt16 = 17, hyperLeader: UInt16 = 18
+    private static let followKeys: Set<UInt16> = [21, 22, 23]
+    private static func sequence(_ leader: UInt16, _ modifiers: [KeyModifier], _ keys: [UInt16]) -> Trigger {
+        Trigger.keySequence(leader: KeyCombo(key: "keycode:\(leader)", modifiers: modifiers), keys: keys.map { "keycode:\($0)" }).canonical
+    }
+    private static func sequences(timeout: Double) -> SequenceSet {
+        KeyPressSettings(sequenceTimeout: timeout).sequenceSet(triggers: [
+            sequence(plainLeader, [], [21]), sequence(plainLeader, [], [22, 23]), sequence(plainLeader, [], [22, 21, 23]),
+            sequence(hyperLeader, [.ctrl, .opt, .shift, .cmd], [21, 22]), sequence(hyperLeader, [.ctrl, .opt, .shift, .cmd], [23])])
+    }
     /// Layers (#107): 12 holds a layer, 16 holds another. Layer 12 turns 13 into Left (123), 14 into Shift-Down (125) and 15 into Left
     /// too (two keys, one target); layer 16 turns 13 into Right (124) and 15 into Down-arrow-like 126. 123 and 125 are also pressed
     /// themselves. Every press of 13, 14 and 15 reaches the world once, as itself or as what a layer made of it (or, when its target
@@ -70,14 +85,18 @@ final class KeyModelTests: XCTestCase {
     nonisolated(unsafe) static var triggersSeen = 0
     nonisolated(unsafe) static var layerMapped = 0
     nonisolated(unsafe) static var lostUps = 0
+    nonisolated(unsafe) static var modesStarted = 0
+    nonisolated(unsafe) static var sequencesRun = 0
 
     /// An armed set: recognizers and watchers (a double press of Shift).
     private struct ArmedSet {
         var recognizers: [any KeyRecognizer]
         var watchers: [ModifierDoublePressWatcher] = []
-        init(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = []) {
+        var sequences = SequenceSet.none
+        init(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = [], sequences: SequenceSet = .none) {
             self.recognizers = recognizers
             self.watchers = watchers
+            self.sequences = sequences
         }
     }
 
@@ -99,7 +118,7 @@ final class KeyModelTests: XCTestCase {
             failures += run(seed: seed &+ UInt64(round)).map { "seed \(seed) round \(round): \($0)" }
             if failures.count >= 5 { break }
         }
-        print("plain keys typed: \(Self.plainTyped), events with a hold on: \(Self.holdsSeen), rules asked to run: \(Self.triggersSeen), keys a layer mapped: \(Self.layerMapped), ups lost: \(Self.lostUps)")
+        print("plain keys typed: \(Self.plainTyped), events with a hold on: \(Self.holdsSeen), rules asked to run: \(Self.triggersSeen), keys a layer mapped: \(Self.layerMapped), ups lost: \(Self.lostUps), leader modes: \(Self.modesStarted), sequences run: \(Self.sequencesRun)")
         if !failures.isEmpty { print(failures.joined(separator: "\n")) }
         XCTAssertEqual(failures, [], "re-run with MODEL_SEED=\(seed)")
     }
@@ -126,7 +145,15 @@ final class KeyModelTests: XCTestCase {
          // Two layers at once (the older one wins a key both map).
          ArmedSet([Self.layer(tap: .nothing), Self.secondLayer()]), ArmedSet([Self.layer(tap: .escape, decision: .onPress, holdTime: 0.1), Self.secondLayer(tap: .escape)]),
          ArmedSet([KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: [])))] + Self.realKeyPresses() + [Self.layer(tap: .itself), Self.secondLayer()],
-                  watchers: [Self.shiftWatcher])]
+                  watchers: [Self.shiftWatcher]),
+         // Leader sequences (#107, ADR-0052 part 2): alone, with each timeout, and with everything else the module can arm.
+         ArmedSet([], sequences: Self.sequences(timeout: 0.5)), ArmedSet([], sequences: Self.sequences(timeout: 1.0)),
+         ArmedSet([KeyTest.TapOrHold(), KeyTest.DoublePress()], sequences: Self.sequences(timeout: 0.8)),
+         ArmedSet([KeyTest.hyper(tap: .nothing, holdTime: 0.3)], sequences: Self.sequences(timeout: 0.8)),
+         ArmedSet([KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: [])))] + Self.realKeyPresses() + [Self.layer(tap: .itself), Self.secondLayer()],
+                  watchers: [Self.shiftWatcher], sequences: Self.sequences(timeout: 0.6)),
+         ArmedSet([KeyTest.superKey(tap: .nothing, holdTime: 0.1)] + Self.realKeyPresses(decision: .onPress) + [Self.layer(tap: .escape, holdTime: 0.3)],
+                  sequences: Self.sequences(timeout: 0.5))]
     }
 
     private func run(seed: UInt64) -> [String] {
@@ -138,11 +165,11 @@ final class KeyModelTests: XCTestCase {
         let userModifiers = Self.userModifiers.filter { allowCommand || $0 != 55 }
         let firstSet = sets[random.int(sets.count)]
         let firstSetHasTapOrHold = firstSet.recognizers.contains { $0 is KeyTest.TapOrHold }
-        var arbiter = KeyArbiter(recognizers: firstSet.recognizers, watchers: firstSet.watchers)
+        var arbiter = KeyArbiter(recognizers: firstSet.recognizers, watchers: firstSet.watchers, sequences: firstSet.sequences)
         /// Whether a rule can run the triggers of recognizers and watchers now: it flips between events and timer ticks (another app
         /// comes to the front, a rule is switched off), as the engine's snapshot does. A trigger may come out only while it is true.
         var canFireNow = true
-        arbiter.canFire = { _ in canFireNow }
+        arbiter.canFire = { trigger in if case .keyboardShortcut = trigger { return false }; return canFireNow }
         var world = KeyWorld()
         /// Where the generator is; `now` is when the world sees what is decided (the timer at a deadline, or an event).
         var cursor: TimeInterval = 0
@@ -167,9 +194,20 @@ final class KeyModelTests: XCTestCase {
         var armedLimit = Self.longestTime(firstSet.recognizers)
         /// Presses of the plain keys (9, 10) that arrived and are not typed yet: all of them must be, unless an end came first.
         var plainPending: Set<String> = []
+        // Key codes whose press the leader mode took (a leader or a key after it) and whose up has not come: that up is swallowed, even
+        // after the mode ended, until an end forgets the fates or the key is pressed again.
+        var takenCodes: Set<UInt16> = []
+        var takenNow: Set<UInt16> = []
+        // Keys down in the app that the arbiter forgot with an end or never saw (a blind gap): it cannot let those go, nobody can.
+        var unknownDown: Set<UInt16> = []
         var plainOrder: [String] = []
         /// Layers: what the armed layers can turn keys into; which presses reached the world as themselves or as a mapped key; the
         /// mapped keys that hold each target now; and every press with when it came down and up (to see why a press left no trace).
+        arbiter.sequenceTookHook = { event in
+            plainPending.remove(Self.identity(event))
+            takenCodes.insert(event.code)
+            takenNow.insert(event.code)
+        }
         var armedTargets = Self.layerTargets(firstSet.recognizers)
         var typedAsItself: Set<String> = []
         var claimedMapped: Set<String> = []
@@ -288,7 +326,7 @@ final class KeyModelTests: XCTestCase {
         func fireDueTimers(upTo time: TimeInterval) {
             while let deadline = arbiter.deadline, deadline <= time {
                 now = max(now, deadline)
-                canFireNow = !random.chance(25)
+                canFireNow = !random.chance(arbiter.isInSequence ? 8 : 25)
                 receive(call { arbiter.timeUp(now: now) }, isTimer: true)
             }
         }
@@ -321,6 +359,12 @@ final class KeyModelTests: XCTestCase {
             let triggers = arbiter.takeTriggers()
             if !triggers.isEmpty { Self.triggersSeen += 1 }
             if !triggers.isEmpty, !canFireNow { failures.append("a rule was asked to run while it could not: \(triggers.map(\.canonical))") }
+            Self.sequencesRun += triggers.filter(\.isKeySequence).count
+            // A leader mode that has no deadline is a dead keyboard: it must always be one timer call away from its end, and the hint
+            // (what can follow) exists exactly while it is on.
+            if arbiter.isInSequence, arbiter.deadline == nil { failures.append("a leader sequence is on and nothing will end it") }
+            if arbiter.isInSequence != (arbiter.sequenceStep != nil) { failures.append("the leader hint and the leader mode disagree") }
+            if arbiter.isInSequence, arbiter.isIdle { failures.append("a leader sequence is on and the arbiter says it is idle: the engine would stop watching") }
             return result
         }
         func give(_ event: KeyEvent) {
@@ -335,10 +379,78 @@ final class KeyModelTests: XCTestCase {
             limitOf[Self.identity(event)] = armedLimit
             fireDueTimers(upTo: event.time)
             now = event.time
-            canFireNow = !random.chance(25)
+            canFireNow = !random.chance(arbiter.isInSequence ? 8 : 25)
             let canWait = !random.chance(5)
             trace.append("  canWait \(canWait) armed \(arbiter.recognizerIDs) waiting \(arbiter.waitingCount) held \(arbiter.heldCodes) wanted \(arbiter.heldModifierFlags.rawValue)")
+            let preMode = arbiter.isInSequence
+            let preWaiting = arbiter.waitingCount
+            let preDeadline = arbiter.deadline
+            let preMisses = arbiter.sequenceMisses
+            // The mode is still on when this event comes only if keys may wait, every rule can run and its time is not up.
+            let modeHolds = preMode && canWait && canFireNow && (preDeadline ?? .infinity) > event.time + 0.002
+            // The key's up must find it swallowed if the mode took its down, whatever happened to the mode meanwhile.
+            let upOfTaken = event.kind == .up && takenCodes.contains(event.code)
+            if event.kind == .down, !event.isRepeat { takenCodes.remove(event.code) }
+            let repeatOfTaken = event.kind == .down && event.isRepeat && takenCodes.contains(event.code)
+            takenNow = []
+            let wasUnknown = unknownDown.contains(event.code)
+            if event.kind == .up { unknownDown.remove(event.code) }
             let decision = call { arbiter.handle(event, canWait: canWait) }
+            if !preMode, arbiter.isInSequence { Self.modesStarted += 1 }
+            if upOfTaken {
+                // Swallowed, or a flush of keys that waited before it (their own posts), never the up itself.
+                var letGo = false
+                switch decision {
+                case .pass: letGo = true
+                case .swallow: break
+                case .replace(let events), .passAfter(let events, _): letGo = events.contains { $0.code == event.code && $0.kind == .up }
+                }
+                if letGo { failures.append("the up of key \(event.code), which a leader mode took, was not swallowed: \(decision)") }
+                takenCodes.remove(event.code)
+            }
+            var repeatLetThrough = false
+            switch decision {
+            case .pass: repeatLetThrough = true
+            case .swallow: break
+            case .replace(let events), .passAfter(let events, _): repeatLetThrough = events.contains { $0.code == event.code && $0.kind == .down && $0.isRepeat }
+            }
+            if repeatOfTaken, repeatLetThrough { failures.append("a repeat of key \(event.code), which a leader mode took, was not swallowed: \(decision)") }
+            if event.kind == .flagsChanged, modeHolds, !arbiter.isInSequence { failures.append("a modifier change ended a leader sequence") }
+            if modeHolds, event.kind == .down, !event.isRepeat {
+                // A key that matches nothing leaves the mode and adds a miss; Escape leaves it with none. Either way the key is swallowed.
+                if !Self.followKeys.contains(event.code), event.code != 53, !arbiter.isInSequence, arbiter.sequenceMisses != preMisses + 1,
+                   !event.flags.intersection([.control, .option, .command]).isEmpty == false {
+                    failures.append("a key of no sequence left the mode without being counted as a miss")
+                }
+                if event.code == 53 {
+                    if arbiter.isInSequence { failures.append("Escape did not leave the leader mode") }
+                    if arbiter.sequenceMisses != preMisses { failures.append("Escape was counted as a miss") }
+                    if decision != .swallow { failures.append("Escape was not swallowed in the leader mode: \(decision)") }
+                }
+            }
+            // A mode whose time ran out, that no rule can finish, or that may not go on is over before the event is looked at.
+            if preMode, !modeHolds, event.kind == .down, !event.isRepeat, arbiter.isInSequence,
+               !canWait || !canFireNow || (preDeadline ?? .infinity) <= event.time - 0.002 {
+                // The key may have started a new mode itself (a leader), never the old one going on.
+                if !(event.code == Self.plainLeader || event.code == Self.hyperLeader) { failures.append("a leader mode went on past its end (key \(event.code))") }
+            }
+            if !canWait, !preMode, event.kind == .down, arbiter.isInSequence { failures.append("a leader started while keys may not wait") }
+            // A key that is no leader and follows nothing is never swallowed outside the mode (nothing waits for it, nothing took it).
+            if event.kind == .down, !event.isRepeat, Self.followKeys.contains(event.code), !modeHolds, preWaiting == 0 {
+                var reached = false
+                switch decision {
+                case .pass: reached = true
+                case .passAfter: reached = true
+                case .replace(let events): reached = events.contains { $0.code == event.code && $0.kind == .down }
+                case .swallow: reached = false
+                }
+                if !reached { failures.append("key \(event.code) was swallowed outside a leader sequence") }
+            }
+            // A leader that is swallowed with nothing waiting starts the mode: nothing else takes it.
+            if event.kind == .down, !event.isRepeat, event.code == Self.plainLeader || event.code == Self.hyperLeader, !preMode, preWaiting == 0,
+               decision == .swallow, !arbiter.isInSequence {
+                failures.append("leader \(event.code) was swallowed and no sequence started")
+            }
             if !arbiter.heldModifierFlags.isEmpty, arbiter.recognizerIDs.contains(where: { $0.hasPrefix("tap-hold") }) { Self.holdsSeen += 1 }
             switch decision {
             case .pass: receive([event], isTimer: false)
@@ -349,6 +461,12 @@ final class KeyModelTests: XCTestCase {
                 var carried = event
                 carried.flags.formUnion(flags)
                 receive(events + [carried], isTimer: false)
+            }
+            // A press the arbiter forgot (an end, a blind gap) stays down in the app until something lets it go: only then is it known again.
+            unknownDown.formIntersection(world.down)
+            // A key the mode took in this call is not down in the app: an older typed press of it (its up was lost) was let go first.
+            if event.kind == .down, !event.isRepeat, takenNow.contains(event.code), !wasUnknown, world.down.contains(event.code) {
+                failures.append("key \(event.code) is down in the app although the leader mode took its press: the old press was not let go")
             }
             // A press of a plain key that is not typed yet is waiting in the arbiter, nowhere else: none is taken for a recognizer.
             if plainPending.count > arbiter.waitingCount { failures.append("a key of no recognizer disappeared: \(plainPending.count) press(es) pending, \(arbiter.waitingCount) waiting") }
@@ -370,6 +488,14 @@ final class KeyModelTests: XCTestCase {
                 key = [13, 14, 15, 9, 123, 125][random.int(6)]
                 if let down = [UInt16(13), 14, 15, 123, 125].first(where: { physical.contains($0) }), random.chance(60) { key = down }
             }
+            // While a leader mode is on the next presses are mostly the keys that follow it, the key of no sequence, and Escape.
+            if arbiter.isInSequence, random.chance(60) {
+                key = [21, 22, 23, 9, 21, 23, 53][random.int(7)]
+            }
+            // ... and often a key that was typed before and whose up was lost: pressed again inside the mode, it must be let go first.
+            if arbiter.isInSequence, random.chance(35), let stale = [UInt16(21), 22, 23, 17, 18].filter({ world.down.contains($0) && !physical.contains($0) }).first {
+                key = stale
+            }
             if random.chance(8) {
                 // A blind gap (lock screen, Secure Input, a disabled tap): the user presses and lets go of keys and modifiers that
                 // reach the system and the world but never the arbiter; then events resume, with an end or without one.
@@ -379,6 +505,8 @@ final class KeyModelTests: XCTestCase {
                     trace.append("endAll at the start of the blind gap")
                     plainPending = []
                     ending = true
+                    takenCodes = []
+                    unknownDown.formUnion(world.down)
                     receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                     ending = false
                 }
@@ -398,16 +526,19 @@ final class KeyModelTests: XCTestCase {
                         : (wasDown ? .up(code, at: time, flags: physicalFlags()) : .down(code, at: time, flags: physicalFlags()))
                     world.receive([event])
                 }
+                unknownDown.formUnion(world.down)
                 if random.chance(50) {
                     trace.append("endAll after the gap")
                     plainPending = []
                     ending = true
+                    takenCodes = []
+                    unknownDown.formUnion(world.down)
                     receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                     ending = false
                 }
                 continue
             }
-            if random.chance(10) {
+            if random.chance(14) {
                 // A quick pattern of the new recognizers: keys together, a key pressed twice, a Shift pressed twice, as fingers do it
                 // (spaced 0.02 to 0.12 s), so the rules they stand for really run in some rounds.
                 let gap = { Double(2 + random.int(10)) / 100 }
@@ -423,7 +554,17 @@ final class KeyModelTests: XCTestCase {
                         give(.up(code, at: nextTime(&cursor), flags: eventFlags()))
                     }
                 }
-                switch random.int(5) {
+                switch random.int(6) {
+                case 5 where ![Self.plainLeader, Self.hyperLeader, 21, 22, 23].contains(where: physical.contains):
+                    // A leader and its keys, typed fast, sometimes with Hyper (the four modifiers of the user) held through it all.
+                    let hyper = random.chance(40)
+                    let leader = hyper ? Self.hyperLeader : Self.plainLeader
+                    let mods: [UInt16] = [59, 58, 56, 55]
+                    if hyper && random.chance(50) { for code in mods where !physical.contains(code) { press(code, down: true, flagsOf: true) } }
+                    press(leader, down: true); press(leader, down: false)
+                    let typed: [[UInt16]] = [[21], [22, 23], [22, 21, 23], [23], [22, 21], [21, 22], [22]]
+                    for key in typed[random.int(typed.count)] { press(key, down: true); press(key, down: false) }
+                    for code in mods where physical.contains(code) { press(code, down: false, flagsOf: true) }
                 case 4 where ![Self.layerKey, Self.secondLayerKey, 13, 14, 15, 123].contains(where: physical.contains):
                     // Keys that share a target, the target typed itself, a second keyboard on a mapped key, either order of every up.
                     let holder = random.chance(30) ? Self.secondLayerKey : Self.layerKey
@@ -462,7 +603,8 @@ final class KeyModelTests: XCTestCase {
                     physical.insert(key)
                     pressCount[key] = 1
                     give(.down(key, at: nextTime(&cursor), flags: eventFlags()))
-                } else if (key == KeyTest.hyperKey || key == KeyTest.superKey || key == Self.layerKey || key == Self.secondLayerKey || Self.layerSources.contains(key)) && random.chance(40) {
+                } else if (key == KeyTest.hyperKey || key == KeyTest.superKey || key == Self.layerKey || key == Self.secondLayerKey || Self.layerSources.contains(key)
+                           || key == Self.plainLeader || key == Self.hyperLeader || Self.followKeys.contains(key)) && random.chance(40) {
                     // A second keyboard presses the same key while the first still holds it.
                     pressCount[key, default: 1] += 1
                     give(.down(key, at: nextTime(&cursor), flags: eventFlags()))
@@ -496,7 +638,7 @@ final class KeyModelTests: XCTestCase {
                 // The timer at the deadline.
                 if let deadline = arbiter.deadline {
                     now = max(now, deadline)
-                    canFireNow = !random.chance(25)
+                    canFireNow = !random.chance(arbiter.isInSequence ? 8 : 25)
                     receive(call { arbiter.timeUp(now: now) }, isTimer: true)
                 }
             case 88..<93:
@@ -505,9 +647,12 @@ final class KeyModelTests: XCTestCase {
                 let before = world.down
                 let waitingBefore = arbiter.waitingCount
                 ending = true
-                receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
+                takenCodes = []
+                    unknownDown.formUnion(world.down)
+                    receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                 ending = false
                 if !arbiter.heldCodes.isEmpty { failures.append("held after endAll") }
+                if arbiter.isInSequence { failures.append("a leader sequence is still on after endAll") }
                 if arbiter.waitingCount != 0 { failures.append("waiting after endAll (was \(waitingBefore), world \(before.count))") }
                 receive(call { arbiter.timeUp(now: cursor + 10) }, isTimer: true)
             default:
@@ -517,7 +662,10 @@ final class KeyModelTests: XCTestCase {
                 hasTapOrHold = chosen.recognizers.contains { $0 is KeyTest.TapOrHold }
                 plainPending = []
                 ending = true
-                let posts = call { arbiter.configure(chosen.recognizers, watchers: chosen.watchers, flags: systemFlags()) }
+                takenCodes = []
+                    unknownDown.formUnion(world.down)
+                let posts = call { arbiter.configure(chosen.recognizers, watchers: chosen.watchers, sequences: chosen.sequences, flags: systemFlags()) }
+                if arbiter.isInSequence { failures.append("a leader sequence is still on after a new armed set") }
                 armedTargets = Self.layerTargets(chosen.recognizers)
                 receive(posts, isTimer: false)
                 ending = false
@@ -553,6 +701,7 @@ final class KeyModelTests: XCTestCase {
         }
         if !plainPending.isEmpty { failures.append("a key of no recognizer was lost: \(plainPending.count) press(es) never reached the world") }
         if arbiter.waitingCount != 0 { failures.append("a key still waits after everything was let go and time passed") }
+        if arbiter.isInSequence { failures.append("a leader sequence is still on after everything was let go and time passed") }
         if !arbiter.heldCodes.isEmpty { failures.append("a synthetic key is held at the end: \(arbiter.heldCodes)") }
         if !arbiter.heldModifierFlags.isEmpty { failures.append("modifiers are still added to keys at the end") }
         if !world.kindViolations.isEmpty { failures.append("a modifier came out as a key or the other way: \(world.kindViolations)") }

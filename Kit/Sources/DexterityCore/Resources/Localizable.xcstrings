@@ -35136,6 +35136,908 @@
           }
         }
       }
+    },
+    "Key sequence" : {
+      "comment" : "Trigger: a leader key followed by other keys, in a way that no rule can use (a hand-edited file). A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenfolge"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séquence de touches"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Послідовність клавіш"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekwencja klawiszy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secuencia de teclas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последовательность клавиш"
+          }
+        }
+      }
+    },
+    "Sequence: %1$@, then %2$@" : {
+      "comment" : "Trigger: a leader key, then one to four more keys, one after the other (a leader sequence). %1$@ is the leader key with its modifier symbols (⌃⌥⇧⌘W), %2$@ the keys that follow, separated by spaces (L R), which are not translated. A noun phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folge: %1$@, dann %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séquence : %1$@, puis %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Послідовність: %1$@, потім %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekwencja: %1$@, potem %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secuencia: %1$@, luego %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последовательность: %1$@, затем %2$@"
+          }
+        }
+      }
+    },
+    "leader sequence key then keys hyper hint" : {
+      "comment" : "Search words for a leader sequence (a leader key, then a few keys, with a hint of what can follow), separated by spaces. Not shown. Hyper is the name of a modifier combination.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leader folge taste dann tasten hyper hinweis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leader séquence touche puis touches hyper indication"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лідер послідовність клавіша потім клавіші hyper підказка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leader sekwencja klawisz potem klawisze hyper podpowiedź"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "líder secuencia tecla luego teclas hyper pista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лидер последовательность клавиша затем клавиши hyper подсказка"
+          }
+        }
+      }
+    },
+    "%1$@: more keys follow (%2$lld)" : {
+      "comment" : "Read by VoiceOver in the leader hint: a key that leads to more keys. %1$@ is the key, %2$lld how many rules are below it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: weitere Tasten folgen (%2$lld)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : d’autres touches suivent (%2$lld)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: далі йдуть інші клавіші (%2$lld)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: dalej następują kolejne klawisze (%2$lld)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: siguen más teclas (%2$lld)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: дальше идут другие клавиши (%2$lld)"
+          }
+        }
+      }
+    },
+    "Not shown: %lld." : {
+      "comment" : "Read by VoiceOver at the end of the leader hint's list when it was cut off. %lld is how many keys are not listed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht angezeigt: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non affichées : %lld."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не показано: %lld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pokazano: %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se muestran: %lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не показано: %lld."
+          }
+        }
+      }
+    },
+    "Leader sequence %1$@. %2$@%3$@" : {
+      "comment" : "Read by VoiceOver when the leader hint opens or changes. %1$@ is the keys typed so far (the leader first), %2$@ the keys that can follow with what each does, %3$@ is empty or says how many more there are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leader-Folge %1$@. %2$@%3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séquence leader %1$@. %2$@%3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Послідовність з лідером %1$@. %2$@%3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekwencja leadera %1$@. %2$@%3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secuencia con tecla líder %1$@. %2$@%3$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последовательность с лидером %1$@. %2$@%3$@"
+          }
+        }
+      }
+    },
+    "No sequence for that key" : {
+      "comment" : "Shown for a moment in the leader hint when the key that was pressed matches none of the sequences, so the leader mode ended and nothing was typed. Never names the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Folge für diese Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune séquence pour cette touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цієї клавіші немає послідовності"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak sekwencji dla tego klawisza"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay secuencia para esa tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этой клавиши нет последовательности"
+          }
+        }
+      }
+    },
+    "This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃." : {
+      "comment" : "Warning in the rule editor for a leader sequence whose first key is a letter, digit or symbol: the key is taken for the sequence and no longer typed. Use the macOS names or symbols of the keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Leader ist eine Taste zum Schreiben: Wo die Regel gilt, ließe sie sich nicht mehr tippen. Nimm eine Funktionstaste wie F13 oder eine Taste mit ⌘ oder ⌃."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche leader sert à taper : là où la règle s’applique, elle ne pourrait plus être tapée. Utilisez une touche de fonction comme F13, ou une touche avec ⌘ ou ⌃."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця клавіша-лідер потрібна для набору тексту: там, де діє правило, її не вдасться ввести. Скористайтеся функціональною клавішею, наприклад F13, або клавішею з ⌘ чи ⌃."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz leadera służy do pisania: tam, gdzie działa reguła, nie będzie można go wpisać. Użyj klawisza funkcyjnego, np. F13, albo klawisza z ⌘ lub ⌃."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla líder sirve para escribir: donde funcione la regla, ya no se podrá escribir. Usa una tecla de función como F13, o una tecla con ⌘ o ⌃."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта клавиша-лидер нужна для набора текста: там, где действует правило, ее нельзя будет ввести. Используйте функциональную клавишу, например F13, или клавишу с ⌘ или ⌃."
+          }
+        }
+      }
+    },
+    "Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there." : {
+      "comment" : "Warning in the rule editor for a leader sequence. %@ is the name of another rule whose sequence is the first part of this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo die Regel „%@“ gilt, läuft ihre kürzere Folge sofort und zuerst, daher läuft diese längere dort nie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où la règle « %@ » s’applique, sa séquence plus courte s’exécute d’abord et tout de suite : cette séquence plus longue ne s’exécute donc jamais."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє правило «%@», його коротша послідовність спрацьовує першою й одразу, тож ця довша там ніколи не спрацює."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa reguła „%@”, jej krótsza sekwencja uruchamia się pierwsza i od razu, więc ta dłuższa nigdy się tam nie uruchomi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde funciona la regla «%@», su secuencia más corta se ejecuta primero y de inmediato, así que esta más larga nunca se ejecuta allí."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где действует правило «%@», его более короткая последовательность срабатывает первой и сразу, поэтому эта, более длинная, там никогда не сработает."
+          }
+        }
+      }
+    },
+    "Where this rule works, the longer sequence of “%@” never runs: this one runs at once." : {
+      "comment" : "Warning in the rule editor for a leader sequence. %@ is the name of another rule whose sequence begins with this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo diese Regel gilt, läuft die längere Folge von „%@“ nie: Diese läuft sofort."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où cette règle s’applique, la séquence plus longue de « %@ » ne s’exécute jamais : celle-ci s’exécute tout de suite."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє це правило, довша послідовність правила «%@» ніколи не спрацює: ця спрацьовує одразу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa ta reguła, dłuższa sekwencja reguły „%@” nigdy się nie uruchomi: ta uruchamia się od razu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde funciona esta regla, la secuencia más larga de «%@» nunca se ejecuta: esta se ejecuta de inmediato."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где действует это правило, более длинная последовательность правила «%@» никогда не сработает: эта срабатывает сразу."
+          }
+        }
+      }
+    },
+    "This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier." : {
+      "comment" : "Warning in the rule editor for a leader sequence whose first key (with no modifier) is already used by Hyper, Super, a tap-hold key or a layer in Settings → Keyboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Leader-Taste ist bereits die Taste von Hyper, Super, einer Taste mit Tippen und Halten oder einer Ebene, daher startet die Regel nie. Wähle eine andere Taste oder füge eine Sondertaste hinzu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche leader est déjà la touche de Hyper, de Super, d’une touche appui court/long ou d’une couche : la règle ne démarre donc jamais. Choisissez une autre touche ou ajoutez une touche de modification."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця клавіша-лідер уже є клавішею Hyper, Super, клавішею з дотиком і утриманням або шару, тож правило ніколи не запуститься. Виберіть іншу клавішу або додайте модифікатор."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz leadera jest już klawiszem Hyper, Super, klawiszem stuknięcia i przytrzymania albo warstwy, więc reguła nigdy się nie zacznie. Wybierz inny klawisz albo dodaj klawisz modyfikujący."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla líder ya es la tecla de Hyper, de Super, una tecla de toque y mantener o una capa, así que la regla nunca empieza. Elige otra tecla o añade una tecla de modificación."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта клавиша-лидер уже является клавишей Hyper, Super, клавишей с нажатием и удержанием или слоя, поэтому правило никогда не запустится. Выберите другую клавишу или добавьте модификатор."
+          }
+        }
+      }
+    },
+    "The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer." : {
+      "comment" : "Settings → Keyboard → Leader sequences: shown when a rule's leader (a key with no modifier) is a key that Hyper, Super, a tap-hold key or a layer already uses. %1$@ is the name of the rule, %2$@ the key (F13, a letter). Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Leader der Regel „%1$@“ startet nie: Seine Taste %2$@ ist bereits die Taste von Hyper, Super, einer Taste mit Tippen und Halten oder einer Ebene."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le leader de la règle « %1$@ » ne démarre jamais : sa touche, %2$@, est déjà la touche de Hyper, de Super, d’une touche appui court/long ou d’une couche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лідер правила «%1$@» ніколи не запускається: його клавіша %2$@ уже є клавішею Hyper, Super, клавішею з дотиком і утриманням або шару."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leader reguły „%1$@” nigdy się nie zaczyna: jego klawisz %2$@ jest już klawiszem Hyper, Super, klawiszem stuknięcia i przytrzymania albo warstwy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El líder de la regla «%1$@» nunca empieza: su tecla, %2$@, ya es la tecla de Hyper, de Super, una tecla de toque y mantener o una capa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лидер правила «%1$@» никогда не запускается: его клавиша %2$@ уже является клавишей Hyper, Super, клавишей с нажатием и удержанием или слоя."
+          }
+        }
+      }
+    },
+    "The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts." : {
+      "comment" : "Warning in the rule editor for a leader sequence. %@ is the name of another rule, a keyboard shortcut on the same key combination, which wins. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kurzbefehl-Regel „%@“ nutzt dieselben Tasten wie dieser Leader. Wo beide gelten, läuft dieser Kurzbefehl und diese Folge startet nie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle de raccourci « %@ » utilise les mêmes touches que ce leader. Là où les deux s’appliquent, ce raccourci s’exécute et cette séquence ne démarre jamais."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило-комбінація «%@» використовує ті самі клавіші, що й цей лідер. Там, де діють обидва, спрацьовує ця комбінація, а ця послідовність ніколи не починається."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła skrótu „%@” używa tych samych klawiszy co ten leader. Tam, gdzie działają obie, uruchamia się ten skrót, a ta sekwencja nigdy się nie zaczyna."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla de atajo «%@» usa las mismas teclas que esta tecla líder. Donde funcionan las dos, se ejecuta ese atajo y esta secuencia nunca empieza."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило-сочетание «%@» использует те же клавиши, что и этот лидер. Там, где действуют оба, срабатывает это сочетание, а эта последовательность никогда не начинается."
+          }
+        }
+      }
+    },
+    "The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts." : {
+      "comment" : "Warning in the rule editor for a keyboard shortcut. %@ is the name of a leader sequence rule whose first key is the same combination; the shortcut wins. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Folgen-Regel „%@“ beginnt mit denselben Tasten. Wo beide gelten, läuft dieser Kurzbefehl und jene Folge startet nie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle de séquence « %@ » commence par les mêmes touches. Là où les deux s’appliquent, ce raccourci s’exécute et cette séquence ne démarre jamais."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило-послідовність «%@» починається з тих самих клавіш. Там, де діють обидва, спрацьовує ця комбінація, а та послідовність ніколи не починається."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła sekwencji „%@” zaczyna się od tych samych klawiszy. Tam, gdzie działają obie, uruchamia się ten skrót, a tamta sekwencja nigdy się nie zaczyna."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla de secuencia «%@» empieza con las mismas teclas. Donde funcionan las dos, se ejecuta este atajo y esa secuencia nunca empieza."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило-последовательность «%@» начинается с тех же клавиш. Там, где действуют оба, срабатывает это сочетание, а та последовательность никогда не начинается."
+          }
+        }
+      }
+    },
+    "The double press rule “%@” is on this leader key. The leader is taken first, so that double press never runs where this sequence works." : {
+      "comment" : "Warning in the rule editor for a leader sequence with a plain leader key. %@ is the name of a rule that is a double press of the same key, which never runs. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ (doppeltes Drücken) liegt auf dieser Leader-Taste. Der Leader hat Vorrang, daher läuft das doppelte Drücken nie, wo diese Folge gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle de double appui « %@ » est sur cette touche leader. Le leader est pris en compte en premier : ce double appui ne s’exécute donc jamais là où cette séquence s’applique."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило подвійного натискання «%@» стоїть на цій клавіші-лідері. Лідер обробляється першим, тож це подвійне натискання ніколи не спрацює там, де діє ця послідовність."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła podwójnego naciśnięcia „%@” jest na tym klawiszu leadera. Leader jest obsługiwany pierwszy, więc to podwójne naciśnięcie nigdy się nie uruchomi tam, gdzie działa ta sekwencja."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla de doble pulsación «%@» está en esta tecla líder. La tecla líder se atiende primero, así que esa doble pulsación nunca se ejecuta donde funciona esta secuencia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило двойного нажатия «%@» стоит на этой клавише-лидере. Лидер обрабатывается первым, поэтому это двойное нажатие никогда не сработает там, где действует эта последовательность."
+          }
+        }
+      }
+    },
+    "The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works." : {
+      "comment" : "Warning in the rule editor for a double press of a key. %@ is the name of a leader sequence rule whose plain leader is that key; the leader wins. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Folgen-Regel „%@“ hat diese Taste als Leader. Der Leader hat Vorrang, daher läuft dieses doppelte Drücken nie, wo jene Folge gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle de séquence « %@ » a cette touche pour leader. Le leader est pris en compte en premier : ce double appui ne s’exécute donc jamais là où cette séquence s’applique."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило-послідовність «%@» має цю клавішу як лідер. Лідер обробляється першим, тож це подвійне натискання ніколи не спрацює там, де діє та послідовність."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła sekwencji „%@” ma ten klawisz jako leadera. Leader jest obsługiwany pierwszy, więc to podwójne naciśnięcie nigdy się nie uruchomi tam, gdzie działa tamta sekwencja."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla de secuencia «%@» tiene esta tecla como tecla líder. La tecla líder se atiende primero, así que esta doble pulsación nunca se ejecuta donde funciona esa secuencia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило-последовательность «%@» имеет эту клавишу лидером. Лидер обрабатывается первым, поэтому это двойное нажатие никогда не сработает там, где действует та последовательность."
+          }
+        }
+      }
+    },
+    "This sequence has no key after the leader, so it never runs. Add a key." : {
+      "comment" : "Warning in the rule editor for a leader sequence with nothing after the leader key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Folge hat nach dem Leader keine Taste und läuft daher nie. Füge eine Taste hinzu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette séquence n’a aucune touche après le leader : elle ne s’exécute donc jamais. Ajoutez une touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця послідовність не має жодної клавіші після лідера, тож ніколи не спрацює. Додайте клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta sekwencja nie ma żadnego klawisza po leaderze, więc nigdy się nie uruchomi. Dodaj klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta secuencia no tiene ninguna tecla después de la tecla líder, así que nunca se ejecuta. Añade una tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой последовательности нет ни одной клавиши после лидера, поэтому она никогда не сработает. Добавьте клавишу."
+          }
+        }
+      }
+    },
+    "A sequence can have at most four keys after the leader, so this one never runs. Take some out." : {
+      "comment" : "Warning in the rule editor for a leader sequence that has more than four keys after the leader (a hand-edited file).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Folge kann nach dem Leader höchstens vier Tasten haben, daher läuft diese nie. Entferne einige."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une séquence peut avoir au plus quatre touches après le leader : celle-ci ne s’exécute donc jamais. Retirez-en."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Послідовність може мати щонайбільше чотири клавіші після лідера, тож ця ніколи не спрацює. Приберіть кілька."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekwencja może mieć po leaderze najwyżej cztery klawisze, więc ta nigdy się nie uruchomi. Usuń kilka."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una secuencia puede tener como máximo cuatro teclas después de la tecla líder, así que esta nunca se ejecuta. Quita algunas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В последовательности может быть не больше четырёх клавиш после лидера, поэтому эта никогда не сработает. Уберите лишние."
+          }
+        }
+      }
+    },
+    "Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier." : {
+      "comment" : "Warning in the rule editor for a leader sequence whose leader is the Escape key with no modifier. Use the macOS name of the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc allein kann nicht der Leader sein: Esc beendet eine Folge. Wähle eine andere Taste oder füge eine Sondertaste hinzu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échap seule ne peut pas être le leader : Échap quitte une séquence. Choisissez une autre touche ou ajoutez une touche de modification."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape сам по собі не може бути лідером: Escape виходить із послідовності. Виберіть іншу клавішу або додайте модифікатор."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sam klawisz Escape nie może być leaderem: Escape kończy sekwencję. Wybierz inny klawisz albo dodaj klawisz modyfikujący."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc sola no puede ser la tecla líder: Esc sale de una secuencia. Elige otra tecla o añade una tecla de modificación."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape сам по себе не может быть лидером: Escape выходит из последовательности. Выберите другую клавишу или добавьте модификатор."
+          }
+        }
+      }
+    },
+    "Escape cannot be a key of a sequence: it leaves the sequence. Choose another key." : {
+      "comment" : "Warning in the rule editor for a leader sequence with the Escape key after the leader. Use the macOS name of the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc kann keine Taste einer Folge sein: Esc beendet die Folge. Wähle eine andere Taste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échap ne peut pas être une touche d’une séquence : elle quitte la séquence. Choisissez une autre touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape не може бути клавішею послідовності: він виходить із послідовності. Виберіть іншу клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape nie może być klawiszem sekwencji: kończy on sekwencję. Wybierz inny klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc no puede ser una tecla de una secuencia: sale de la secuencia. Elige otra tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape не может быть клавишей последовательности: он выходит из последовательности. Выберите другую клавишу."
+          }
+        }
+      }
+    },
+    "The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first." : {
+      "comment" : "Warning in the rule editor for a leader sequence with a plain leader key. %@ is the name of a rule on two keys pressed together, one of them this leader. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ besteht aus dieser Leader-Taste und einer weiteren, gleichzeitig gedrückten Taste. Zuerst gedrückt startet der Leader diese Folge, daher läuft jene Regel nur, wenn ihre andere Taste zuerst kommt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » associe cette touche leader à une autre touche pressée en même temps. Pressé en premier, le leader démarre cette séquence : cette règle ne s’exécute donc que si son autre touche est pressée d’abord."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» — це ця клавіша-лідер разом з іншою клавішею. Натиснутий першим, лідер починає цю послідовність, тож те правило спрацьовує лише тоді, коли першою натиснуто іншу його клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” to ten klawisz leadera naciśnięty razem z innym klawiszem. Naciśnięty jako pierwszy, leader zaczyna tę sekwencję, więc tamta reguła działa tylko wtedy, gdy najpierw naciśniesz jej drugi klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla «%@» combina esta tecla líder con otra tecla pulsada a la vez. Si se pulsa primero, la tecla líder empieza esta secuencia, así que esa regla solo se ejecuta cuando su otra tecla se pulsa antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» — это эта клавиша-лидер вместе с другой клавишей. Нажатый первым, лидер начинает эту последовательность, поэтому то правило срабатывает, только если первой нажата другая его клавиша."
+          }
+        }
+      }
+    },
+    "The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first." : {
+      "comment" : "Warning in the rule editor for a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Folgen-Regel „%@“ hat eine dieser beiden Tasten als Leader. Zuerst gedrückt startet diese Taste die Folge, drücke daher die andere zuerst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle de séquence « %@ » a l’une de ces deux touches pour leader. Pressée en premier, cette touche démarre la séquence : pressez donc l’autre d’abord."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило-послідовність «%@» має одну з цих двох клавіш лідером. Натиснута першою, вона починає послідовність, тож спершу натискайте іншу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła sekwencji „%@” ma jeden z tych dwóch klawiszy jako leadera. Naciśnięty jako pierwszy, zaczyna sekwencję, więc najpierw naciśnij drugi z nich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla de secuencia «%@» tiene una de estas dos teclas como tecla líder. Si se pulsa primero, esa tecla empieza la secuencia, así que pulsa antes la otra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило-последовательность «%@» имеет одну из этих двух клавиш лидером. Нажатая первой, она начинает последовательность, поэтому сначала нажимайте другую."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

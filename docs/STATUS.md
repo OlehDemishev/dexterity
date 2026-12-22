@@ -5,11 +5,11 @@
 **Updated:** 2026-12-22
 
 **Now:**
-- #107, second part: leader sequences with a hint (ADR-0052 part 2, approved), in their own PR
+- #108: complex rules (a combination becomes a sequence of keys, conditions, variables)
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #108-#114 in the order of `docs/plan/step-3.md`
+- #109-#114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
@@ -19,6 +19,18 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-22 — Leader sequences with a hint (branch `feat/leader`)
+
+Done: #107, second part (ADR-0052 part 2, approved by Oleh). A leader (for example Hyper + W) starts a short mode: the next keys
+choose a rule and are not typed; a panel shows the rule names and the keys that can follow. It ends on a match, Escape, a key of no
+sequence, 2 s per key (0.5 to 5 s, a setting) and every end of the key engine. A combination a rule already uses stays that rule's.
+Checked: `./scripts/check.sh` green. Core and engine: Gemini, round 1. Its quota is out until 2026-12-24, so the editor, panel,
+approvals and translations, and the second round, were read by an independent Claude reviewer. Found and fixed: a key left down
+after a lost key-up inside the mode; saved shortcut rules on F13 to F20 that would have stopped matching. `KeyModelTests`: 100+
+runs and one of 40000 rounds.
+Left: nothing tried on a real Mac; the panel and the editor not looked at (German, VoiceOver, full screen); Gemini has not read the
+second half.
 
 ## 2026-12-22 — Keyboard layers (branch `feat/layers`)
 

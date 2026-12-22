@@ -34,6 +34,8 @@
 	<string>%1$@: uniesiono palec, więc przełączono na wybrane okno (chyba że reguła czeka najpierw, aż palec się zatrzyma), przy %2$lld %% pełnego zakresu.</string>
 	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
 	<string>%1$@: uniesiono palce, więc przełączono na wybrane okno (chyba że reguła czeka najpierw, aż palce się zatrzymają), przy %2$lld %% pełnego zakresu.</string>
+	<key>%1$@: more keys follow (%2$lld)</key>
+	<string>%1$@: dalej następują kolejne klawisze (%2$lld)</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: rozpoznano, ale reguła „%2$@” jest wyłączona.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -98,6 +100,8 @@
 	<string>Nieruchomy palec przesunął się o więcej niż %@ gładzika; spoczywające palce nie mogą się ruszać.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Dotknął drugi palec, więc nie było to przesunięcie wzdłuż krawędzi.</string>
+	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
+	<string>Sekwencja może mieć po leaderze najwyżej cztery klawisze, więc ta nigdy się nie uruchomi. Usuń kilka.</string>
 	<key>Accessibility Settings…</key>
 	<string>Ustawienia dostępności…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -262,6 +266,10 @@
 	<string>Wpisz AppleScript</string>
 	<key>Enter the text to show</key>
 	<string>Wpisz tekst do pokazania</string>
+	<key>Escape cannot be a key of a sequence: it leaves the sequence. Choose another key.</key>
+	<string>Escape nie może być klawiszem sekwencji: kończy on sekwencję. Wybierz inny klawisz.</string>
+	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
+	<string>Sam klawisz Escape nie może być leaderem: Escape kończy sekwencję. Wybierz inny klawisz albo dodaj klawisz modyfikujący.</string>
 	<key>Every keyboard</key>
 	<string>Każda klawiatura</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
@@ -300,6 +308,8 @@
 	<string>Zmiany przypisania klawiszy są wyłączone: Dexterity nie mógł odczytać klawiszy przypisanych przez inne aplikacje i nie zastąpi ich.</string>
 	<key>Key remaps could not be applied.</key>
 	<string>Nie udało się zastosować zmian przypisania klawiszy.</string>
+	<key>Key sequence</key>
+	<string>Sekwencja klawiszy</string>
 	<key>Keyboard</key>
 	<string>Klawiatura</string>
 	<key>Keyboard %@</key>
@@ -310,6 +320,8 @@
 	<string>Postaw wszystkie palce jednocześnie, trzymaj je nieruchomo przez około sekundę, a potem unieś.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Postaw oba palce tuż przy tej krawędzi, a potem przesuń do środka gładzika.</string>
+	<key>Leader sequence %1$@. %2$@%3$@</key>
+	<string>Sekwencja leadera %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>Lewy %@</string>
 	<key>Left half</key>
@@ -366,6 +378,8 @@
 	<string>Żaden palec nie dotknął pasa wzdłuż krawędzi używanej przez regułę.</string>
 	<key>No module “%@”</key>
 	<string>Brak modułu „%@”</string>
+	<key>No sequence for that key</key>
+	<string>Brak sekwencji dla tego klawisza</string>
 	<key>No such rule</key>
 	<string>Nie ma takiej reguły</string>
 	<key>No such shape</key>
@@ -376,6 +390,8 @@
 	<string>Nie podłączono gładzika ani Magic Mouse.</string>
 	<key>No windows to switch to</key>
 	<string>Brak okien do przełączenia</string>
+	<key>Not shown: %lld.</key>
+	<string>Nie pokazano: %lld.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Nic nie rozpoznano: palec nie wykonał stuknięcia.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -462,6 +478,8 @@
 	<string>Przewijaj dwoma palcami, przy czym drugi palec dotyka chwilę po pierwszym.</string>
 	<key>Secondary click</key>
 	<string>Kliknięcie dodatkowym przyciskiem</string>
+	<key>Sequence: %1$@, then %2$@</key>
+	<string>Sekwencja: %1$@, potem %2$@</string>
 	<key>Shapes</key>
 	<string>Kształty</string>
 	<key>Show Desktop</key>
@@ -558,6 +576,8 @@
 	<string>Odległość między palcami zmieniła się o %1$@, jak przy zsunięciu lub rozsunięciu; obracanie dopuszcza %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Odległość między palcami zmieniła się o %1$@; zsunięcie lub rozsunięcie wymaga %2$@.</string>
+	<key>The double press rule “%@” is on this leader key. The leader is taken first, so that double press never runs where this sequence works.</key>
+	<string>Reguła podwójnego naciśnięcia „%@” jest na tym klawiszu leadera. Leader jest obsługiwany pierwszy, więc to podwójne naciśnięcie nigdy się nie uruchomi tam, gdzie działa ta sekwencja.</string>
 	<key>The drawing had more points than a shape may have.</key>
 	<string>Rysunek miał więcej punktów, niż może mieć kształt.</string>
 	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
@@ -648,18 +668,30 @@
 	<string>Warstwa na „%@” jest wyłączona: to klawisz modyfikujący.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Warstwa na „%@” jest wyłączona: jedno z twoich przypisań klawiszy już zmienia ten klawisz.</string>
+	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
+	<string>Leader reguły „%1$@” nigdy się nie zaczyna: jego klawisz %2$@ jest już klawiszem Hyper, Super, klawiszem stuknięcia i przytrzymania albo warstwy.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Najbliższy palec dotknął %1$.0f mm od krawędzi używanej przez regułę; przesunięcie od krawędzi zaczyna się najwyżej %2$.0f mm od niej.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Pozostałe palce spoczywały %1$.2f s, gdy ten palec dotknął; najpierw potrzeba %2$.2f s spoczynku.</string>
+	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
+	<string>Reguła „%@” to ten klawisz leadera naciśnięty razem z innym klawiszem. Naciśnięty jako pierwszy, leader zaczyna tę sekwencję, więc tamta reguła działa tylko wtedy, gdy najpierw naciśniesz jej drugi klawisz.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik reguł zmienił się na dysku, więc nic nie usunięto. Lista pokazuje teraz plik w obecnej postaci. Sprawdź ją i spróbuj ponownie.</string>
+	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
+	<string>Reguła sekwencji „%@” zaczyna się od tych samych klawiszy. Tam, gdzie działają obie, uruchamia się ten skrót, a tamta sekwencja nigdy się nie zaczyna.</string>
+	<key>The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.</key>
+	<string>Reguła sekwencji „%@” ma jeden z tych dwóch klawiszy jako leadera. Naciśnięty jako pierwszy, zaczyna sekwencję, więc najpierw naciśnij drugi z nich.</string>
+	<key>The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works.</key>
+	<string>Reguła sekwencji „%@” ma ten klawisz jako leadera. Leader jest obsługiwany pierwszy, więc to podwójne naciśnięcie nigdy się nie uruchomi tam, gdzie działa tamta sekwencja.</string>
 	<key>The shape this rule uses was deleted, so the rule never runs. Choose another shape.</key>
 	<string>Kształt używany przez tę regułę został usunięty, więc reguła nigdy się nie uruchamia. Wybierz inny kształt.</string>
 	<key>The shape “%1$@” looks like “%2$@” (%4$@), which the rule “%3$@” uses with the same fingers or keys. A drawing of either may be too close to tell apart, and then neither runs.</key>
 	<string>Kształt „%1$@” przypomina „%2$@” (%4$@), którego reguła „%3$@” używa z tymi samymi palcami lub klawiszami. Rysunek któregokolwiek z nich może być zbyt podobny, by je rozróżnić, i wtedy żaden się nie uruchomi.</string>
 	<key>The shapes file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik kształtów został zmieniony na dysku, więc nic nie zachowano. Lista pokazuje teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie.</string>
+	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
+	<string>Reguła skrótu „%@” używa tych samych klawiszy co ten leader. Tam, gdzie działają obie, uruchamia się ten skrót, a ta sekwencja nigdy się nie zaczyna.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>Przesunięcie odchyliło się o %1$.0f° od prostej: między prostym (do %2$.0f°) a ukośnym (od %3$.0f°), więc żadne się nie liczy.</string>
 	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
@@ -690,10 +722,16 @@
 	<string>Ten Mac nie ma wyświetlacza, którego jasność macOS może zmienić.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: tam, gdzie działa reguła, nie będzie można go wpisać.</string>
+	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
+	<string>Ten klawisz leadera służy do pisania: tam, gdzie działa reguła, nie będzie można go wpisać. Użyj klawisza funkcyjnego, np. F13, albo klawisza z ⌘ lub ⌃.</string>
+	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
+	<string>Ten klawisz leadera jest już klawiszem Hyper, Super, klawiszem stuknięcia i przytrzymania albo warstwy, więc reguła nigdy się nie zacznie. Wybierz inny klawisz albo dodaj klawisz modyfikujący.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Ta reguła uruchamia kod z Twoimi uprawnieniami. Używaj tylko zaufanego kodu.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
 	<string>Ta reguła działa za każdym razem, gdy tyle palców dotknie naraz i pozostanie nieruchomo przez %.1f s, także gdy tylko kładziesz dłoń na gładziku.</string>
+	<key>This sequence has no key after the leader, so it never runs. Add a key.</key>
+	<string>Ta sekwencja nie ma żadnego klawisza po leaderze, więc nigdy się nie uruchomi. Dodaj klawisz.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>Tego kształtu nie można zachować: potrzebuje nazwy i od jednego do trzech rysunków.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers.</key>
@@ -756,6 +794,8 @@
 	<string>Czekaj od %1$@ do %2$@ s</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ w %2$@: %3$@</string>
+	<key>Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.</key>
+	<string>Tam, gdzie działa reguła „%@”, jej krótsza sekwencja uruchamia się pierwsza i od razu, więc ta dłuższa nigdy się tam nie uruchomi.</string>
 	<key>Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.</key>
 	<string>Tam, gdzie działa reguła kształtu „%@”, ta reguła zajmuje te same palce jako pierwsza, więc tamten kształt nigdy tam nie zostanie narysowany.</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
@@ -764,6 +804,8 @@
 	<string>Tam, gdzie działa reguła rozsuwania „%@”, to zsunięcie lub rozsunięcie nigdy się nie uruchamia: rozsuwanie zajmuje te same palce.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Tam, gdzie działa reguła kręcenia „%@”, to obracanie nigdy się nie uruchamia: kręcenie zajmuje te same palce.</string>
+	<key>Where this rule works, the longer sequence of “%@” never runs: this one runs at once.</key>
+	<string>Tam, gdzie działa ta reguła, dłuższa sekwencja reguły „%@” nigdy się nie uruchomi: ta uruchamia się od razu.</string>
 	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
 	<string>Tam, gdzie działa ta reguła, reguła zsunięcia i rozsunięcia „%@” nigdy się nie uruchamia: rozsuwanie zajmuje te same palce.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
@@ -862,6 +904,8 @@
 	<string>zabij wymuś zakończ aktywna</string>
 	<key>launch start application</key>
 	<string>uruchom start program</string>
+	<key>leader sequence key then keys hyper hint</key>
+	<string>leader sekwencja klawisz potem klawisze hyper podpowiedź</string>
 	<key>left</key>
 	<string>lewo</string>
 	<key>left edge</key>

@@ -113,6 +113,14 @@ public struct KeyArbiter {
         var layer: [UInt16: LayerKey]
     }
 
+    /// A leader sequence that is on (#107, ADR-0052 part 2): the leader came, the keys typed after it that still lead somewhere, and
+    /// when the last of them came (each key has `SequenceSet.timeout` from the one before).
+    private struct SequenceMode {
+        var leader: SequenceLeader
+        var typed: [UInt16]
+        var lastTime: TimeInterval
+    }
+
     private enum Evaluation {
         case matched(KeyMatch, index: Int, late: Bool)
         case waiting(until: TimeInterval)
@@ -150,13 +158,28 @@ public struct KeyArbiter {
     /// The modifier flags of the last real event seen, so the ups we post do not clear a modifier that is held.
     private var lastFlags: KeyFlags = []
     private var lastTime: TimeInterval = 0
+    /// The leader sequences the rules ask for. The mode (`mode`) lives here, in the arbiter, pure and tested without the engine; it is
+    /// not a recognizer's wait, so `maxWaitCap` is untouched. The keys it swallows have the fate `.swallowed` like any key the arbiter
+    /// stops, so their ups are stopped too, also after the mode ended, and `endAll()` forgets them with every other fate.
+    private var sequences = SequenceSet.none
+    private var mode: SequenceMode?
+    /// What can follow now, worked out while a rule snapshot (`canFire`) is at hand; nil when the mode is off.
+    public private(set) var sequenceStep: SequenceStep?
+    /// How many times a key ended the mode without matching anything (never which key). The engine shows a short notice for it.
+    public private(set) var sequenceMisses = 0
+    /// Tests only: told of every key down the mode takes (the leader and the keys after it), so a model can tell a key the mode took
+    /// from a key that was lost. Never set in the app.
+    var sequenceTookHook: ((KeyEvent) -> Void)?
 
-    public init(recognizers: [any KeyRecognizer] = [], watchers: [ModifierDoublePressWatcher] = []) {
+    public init(recognizers: [any KeyRecognizer] = [], watchers: [ModifierDoublePressWatcher] = [], sequences: SequenceSet = .none) {
         self.recognizers = recognizers
         self.watchers = watchers
+        self.sequences = sequences
     }
 
-    public var isArmed: Bool { !recognizers.isEmpty || !watchers.isEmpty }
+    public var isArmed: Bool { !recognizers.isEmpty || !watchers.isEmpty || !sequences.entries.isEmpty }
+    /// Whether a leader sequence is on: the keys that follow are being matched, not typed.
+    public var isInSequence: Bool { mode != nil }
 
     /// The triggers of the rules that matches and watchers asked to run, in order, once: the caller runs them (input thread).
     public mutating func takeTriggers() -> [Trigger] {
@@ -165,7 +188,7 @@ public struct KeyArbiter {
     }
     /// Whether anything is waiting, held down by Dexterity, or carried onto keys for the user (a hold that posted nothing because the
     /// modifier was already down still has to end).
-    public var isIdle: Bool { queue.isEmpty && held.isEmpty && holds.isEmpty }
+    public var isIdle: Bool { queue.isEmpty && held.isEmpty && holds.isEmpty && mode == nil }
     public var waitingCount: Int { queue.count }
     /// Codes of the keys Dexterity holds down now (never shown anywhere).
     public var heldCodes: [UInt16] { held.map(\.code) }
@@ -208,16 +231,24 @@ public struct KeyArbiter {
     public var hasPendingUps: Bool {
         fates.values.contains { if case .passed = $0 { return false } else { return true } }
     }
-    public var recognizerIDs: [String] { recognizers.map(\.id) + watchers.map(\.id) }
+    public var recognizerIDs: [String] { recognizers.map(\.id) + watchers.map(\.id) + sequences.ids }
 
-    /// When `timeUp(now:)` has work: the earliest time a recognizer still waiting runs out of time. nil: nothing waits.
-    public var deadline: TimeInterval? { queue.isEmpty ? nil : nextExpiry }
+    /// When `timeUp(now:)` has work: the earliest time a recognizer still waiting runs out of time, or a leader sequence runs out of
+    /// time for its next key. nil: nothing waits.
+    public var deadline: TimeInterval? {
+        let waiting: TimeInterval? = queue.isEmpty ? nil : nextExpiry
+        guard let mode else { return waiting }
+        let due = mode.lastTime + sequences.timeout
+        return waiting.map { min($0, due) } ?? due
+    }
 
     /// Replaces the armed set. Ends everything first (`endAll(flags:)`): what to post is returned.
-    public mutating func configure(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = [], flags: KeyFlags? = nil) -> [KeyEvent] {
+    public mutating func configure(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = [],
+                                   sequences: SequenceSet = .none, flags: KeyFlags? = nil) -> [KeyEvent] {
         let posts = endAll(flags: flags)
         self.recognizers = recognizers
         self.watchers = watchers
+        self.sequences = sequences
         return posts
     }
 
@@ -247,6 +278,9 @@ public struct KeyArbiter {
                 watchers[index].reset()
             }
         }
+        // A leader sequence whose time is up, or that no rule can finish any more, or that may not go on, is over before this event is
+        // looked at: the event is then decided as if it had never been on.
+        validateSequence(at: event.time, canWait: canWait)
         var out = drain(now: event.time, canWait: canWait)
         if event.isRepeat, event.kind == .down {
             let waiting = queue.contains { $0.code == event.code && $0.isDown == true }
@@ -279,6 +313,7 @@ public struct KeyArbiter {
     /// Decides every waiting key whose time is up (as typed, or a match that was complete). What to post, in order.
     public mutating func timeUp(now: TimeInterval) -> [KeyEvent] {
         lastTime = max(lastTime, now)
+        validateSequence(at: now, canWait: true)
         return drain(now: now, canWait: true)
     }
 
@@ -323,6 +358,8 @@ public struct KeyArbiter {
         }
         held = []
         holds = []
+        mode = nil
+        sequenceStep = nil
         fates = [:]
         // The waiting ups above are decided with the counts still there; only now are they forgotten.
         extraDowns = [:]
@@ -398,6 +435,22 @@ public struct KeyArbiter {
     private mutating func drain(now: TimeInterval, canWait: Bool) -> [KeyEvent] {
         var out: [KeyEvent] = []
         while let head = queue.first {
+            // A sequence that ran out of time (or cannot go on) before this key came is over: the key is decided outside it.
+            validateSequence(at: head.time, canWait: canWait)
+            // A modifier change is never part of a sequence: it goes on and never ends it.
+            if mode != nil, head.kind == .flagsChanged, head.isDown == true {
+                // Never an open fate overwritten (a holder's hold would be orphaned): a key that holds modifiers is counted as
+                // everywhere, any other open press is closed first.
+                if holds.contains(where: { $0.code == head.code && !$0.flags.isEmpty }) {
+                    dropWaiting()
+                    remembered = [:]
+                    extraDowns[head.code, default: 0] += 1
+                    continue
+                }
+                out += closeOpenPress(head)
+                typed(head, out: &out)
+                continue
+            }
             guard head.isDown == true else {
                 // An up (or a modifier change we do not know) never waits: it follows its down.
                 dropWaiting()
@@ -419,12 +472,23 @@ public struct KeyArbiter {
             // this one is decided like any fresh press. Nothing is counted, so an up that never came heals at the next press, and the
             // other keyboard's up that comes later finds no fate and goes on as typed (an orphan up is harmless).
             if head.kind == .down, !head.isRepeat { out += closeOpenPress(head) }
+            // A leader sequence is on: this key is matched, never typed (its up is stopped too). Or this key is a leader and starts one.
+            if head.kind == .down, !head.isRepeat {
+                if mode != nil {
+                    sequenceKey(head, out: &out)
+                    continue
+                }
+                // While a layer is held and maps this physical key, the layer wins: no sequence starts (as for chords and double
+                // presses, ADR-0052 part 1 point 5). Inside a mode that is already on, keys are matched by the physical key.
+                if canWait, queueOrdinary.first != true, layerKey(for: head.code) == nil,
+                   startSequence(with: head, now: now, out: &out) { continue }
+            }
             // A layer is on (its key is down): the key it maps is turned into the other key, at once, in its place in the queue. What
             // else the key had (a stale "typed" record) changes nothing but where its old up goes.
             if canWait, head.kind == .down, !head.isRepeat, let key = layerKey(for: head.code) {
                 dropWaiting()
                 remembered = [:]
-                if case .passed? = fates[head.code] { out.append(carrying(KeyEvent(code: head.code, kind: .up, flags: head.flags, time: head.time))) }
+                out += closeTypedPress(head)
                 fates[head.code] = .mapped(key)
                 // The target is put down by every key that turns into it, and let go by every one: it may come up early while another
                 // key still maps to it (harmless), a repeat puts it down again, and whatever is down is in `held`.
@@ -450,6 +514,105 @@ public struct KeyArbiter {
         }
         nextExpiry = 0
         return out
+    }
+
+    // MARK: - Leader sequences (#107, ADR-0052 part 2)
+
+    /// The sequences that can still run: the ones that begin with the leader and the keys typed so far and whose rule would run now.
+    private func sequenceCandidates(_ mode: SequenceMode) -> [SequenceEntry] {
+        sequences.entries.filter { entry in
+            entry.leader == mode.leader && entry.keys.count > mode.typed.count && entry.keys.starts(with: mode.typed) && canFire(entry.trigger)
+        }
+    }
+
+    /// What can follow the keys typed so far. A key that completes a sequence says so (the shorter sequence runs at once, so a longer
+    /// one that begins with it can never run); a key that leads on counts the rules below it.
+    private func step(for mode: SequenceMode) -> SequenceStep {
+        let next = mode.typed.count
+        var complete: [UInt16: Trigger] = [:]
+        var below: [UInt16: Set<Trigger>] = [:]
+        for entry in sequenceCandidates(mode) {
+            let code = entry.keys[next]
+            if entry.keys.count == next + 1 { complete[code] = complete[code] ?? entry.trigger } else { below[code, default: []].insert(entry.trigger) }
+        }
+        var options = complete.map { SequenceStep.Option(code: $0.key, trigger: $0.value, below: 0) }
+        for (code, triggers) in below where complete[code] == nil { options.append(.init(code: code, trigger: nil, below: triggers.count)) }
+        options.sort { $0.code < $1.code }
+        return SequenceStep(leader: mode.leader, typed: mode.typed, options: options)
+    }
+
+    private mutating func endSequence() {
+        mode = nil
+        sequenceStep = nil
+    }
+
+    /// Ends the mode when its time is up (each key has `SequenceSet.timeout` from the one before), when no rule that can run now
+    /// has the keys typed so far (another app came to the front, a rule was turned off), or when keys may not wait (paused, asleep,
+    /// Dexterity in front, ...). Nothing is typed: the keys it took stay taken. Otherwise it only refreshes what can follow.
+    private mutating func validateSequence(at time: TimeInterval, canWait: Bool) {
+        guard let current = mode else { return }
+        if !canWait || time >= current.lastTime + sequences.timeout - Self.slack || sequenceCandidates(current).isEmpty {
+            endSequence()
+        } else {
+            sequenceStep = step(for: current)
+        }
+    }
+
+    /// A key down while a sequence is on. Escape leaves it; a key that leads on goes one step further; a key that completes a sequence
+    /// runs its rule and leaves; any other key leaves with a notice. The key is never typed: its fate is `.swallowed` (up and repeats too).
+    /// Letters ignore the modifiers still held from the leader (Hyper held through the whole sequence) and Shift; Control, Option or
+    /// Command newly held make a key a shortcut, which matches nothing.
+    private mutating func sequenceKey(_ head: KeyEvent, out: inout [KeyEvent]) {
+        dropWaiting()
+        remembered = [:]
+        out += closeTypedPress(head)
+        fates[head.code] = .swallowed
+        sequenceTookHook?(head)
+        guard var current = mode else { return }
+        if head.code == KeyCodes.escapeCode {
+            endSequence()
+            return
+        }
+        let extra = head.flags.union(heldModifierFlags).modifierKeys.subtracting(current.leader.modifiers)
+        let candidates = sequenceCandidates(current)
+        let next = extra.isDisjoint(with: [.ctrl, .opt, .cmd])
+            ? candidates.filter { $0.keys[current.typed.count] == head.code } : []
+        if let done = next.first(where: { $0.keys.count == current.typed.count + 1 }) {
+            fired.append(done.trigger)
+            endSequence()
+        } else if !next.isEmpty {
+            current.typed.append(head.code)
+            current.lastTime = max(current.lastTime, head.time)
+            mode = current
+            sequenceStep = step(for: current)
+        } else {
+            endSequence()
+            sequenceMisses += 1
+        }
+    }
+
+    /// `head` is a leader of a sequence that a rule can run now: the key is swallowed (its up too) and the mode starts.
+    /// A leader that waited behind another key and is decided late (`now`) starts its time when it is decided, not when it was pressed:
+    /// the other choice (typing it late) would type a key the user meant as a leader, and a mode already over would swallow it for
+    /// nothing. Its hint opens only now, so the first key has its full time.
+    private mutating func startSequence(with head: KeyEvent, now: TimeInterval, out: inout [KeyEvent]) -> Bool {
+        guard !sequences.entries.isEmpty else { return false }
+        let modifiers = head.flags.union(heldModifierFlags).modifierKeys
+        let leader = SequenceLeader(code: head.code, modifiers: modifiers)
+        let started = SequenceMode(leader: leader, typed: [], lastTime: max(head.time, now))
+        guard !sequenceCandidates(started).isEmpty else { return false }
+        // ADR-0052 part 2 point 1: a combination a rule already uses as a shortcut is not taken for a leader. `canFire` is the session's
+        // one snapshot (enabled, approved, in the front app, not paused): where that shortcut cannot run, the leader starts.
+        let shortcut = Trigger.keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: head.code), modifiers: modifiers.modifiers)).canonical
+        if canFire(shortcut) { return false }
+        dropWaiting()
+        remembered = [:]
+        out += closeTypedPress(head)
+        fates[head.code] = .swallowed
+        sequenceTookHook?(head)
+        mode = started
+        sequenceStep = step(for: started)
+        return true
     }
 
     private mutating func typed(_ head: KeyEvent, out: inout [KeyEvent]) {
@@ -503,6 +666,16 @@ public struct KeyArbiter {
         if case .passed = fate { return [] }
         extraDowns[down.code] = nil
         return decideUp(KeyEvent(code: down.code, kind: .up, flags: down.flags, time: down.time))
+    }
+
+    /// The one place for a key that is about to be TAKEN from typing (a layer maps it, a leader or a sequence key swallows it, a
+    /// recognizer consumes it): the press of it that went on as typed and whose up never came is let go with an up first, or the
+    /// app would hold the key down for good. (`closeOpenPress` settles every other kind of open press.) The fate is cleared.
+    private mutating func closeTypedPress(_ down: KeyEvent) -> [KeyEvent] {
+        // Only a key: a modifier typed and never let go is not made up with an up of the wrong kind.
+        guard down.kind == .down, case .passed? = fates[down.code] else { return [] }
+        fates[down.code] = nil
+        return [carrying(KeyEvent(code: down.code, kind: .up, flags: down.flags, time: down.time))]
     }
 
     /// What a layer that is on turns `code` into: the first hold whose layer has an entry for it.
@@ -565,7 +738,7 @@ public struct KeyArbiter {
             case true?:
                 // A consumed press of a key that is still open (another keyboard, an up that never came): the old press closes first,
                 // a hold is released properly, never overwritten.
-                if !event.isRepeat { before += closeOpenPress(event) }
+                if !event.isRepeat { before += closeOpenPress(event) + closeTypedPress(event) }
                 if !open.contains(event.code) { open.append(event.code) }
             case false?:
                 if open.contains(event.code) {

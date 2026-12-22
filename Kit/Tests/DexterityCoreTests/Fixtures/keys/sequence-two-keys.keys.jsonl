@@ -1,0 +1,9 @@
+{"recognizers":[],"sequences":true}
+{"t":1.00,"e":"down","k":17,"expect":"swallow"}
+{"t":1.04,"e":"up","k":17,"expect":"swallow"}
+{"t":1.40,"e":"down","k":22,"expect":"swallow"}
+{"t":1.44,"e":"up","k":22,"expect":"swallow"}
+{"t":2.20,"e":"down","k":23,"expect":"swallow"}
+{"t":2.25,"e":"up","k":23,"expect":"swallow"}
+{"t":2.40,"e":"down","k":22,"expect":"pass"}
+{"t":2.45,"e":"up","k":22,"expect":"pass"}

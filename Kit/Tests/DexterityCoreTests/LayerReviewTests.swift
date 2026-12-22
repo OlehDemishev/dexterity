@@ -419,6 +419,18 @@ final class LayerReviewTests: XCTestCase {
         XCTAssertEqual(said(r.send(.up(h, at: 1.30))), "swallow", "the chord's own press")
     }
 
+    func testAnAppliedMatchLetsGoOfATypedPressWhoseUpWasLostBeforeItConsumesTheKey() {
+        // H was typed (no recognizer needed it) and its up never came; a chord rule on W + H then consumes a new press of H.
+        let chord = ChordRecognizer(first: 13, second: h, window: 0.1, trigger: .chord("w", "h"))
+        var r = Run(arbiter: KeyArbiter(recognizers: [chord]))
+        XCTAssertEqual(said(r.send(.down(h, at: 0.50), canWait: false)), "pass", "typed while nothing may wait; its up is lost")
+        XCTAssertEqual(r.world.down, [h])
+        _ = r.send(.down(13, at: 1.20))
+        _ = r.send(.down(h, at: 1.22))
+        XCTAssertEqual(r.arbiter.takeTriggers(), [.chord("w", "h")], "the chord ran")
+        XCTAssertTrue(r.world.down.isEmpty, "the old press of H was let go, not left down for good: \(r.world.down.sorted())")
+    }
+
     func testAnAppliedMatchReleasesAHoldItConsumesAPressOf() {
         // The layer is on (Space holds it). Keyboard 2 types a chord W + Space: the match consumes the Space press, which a hold has.
         // The hold is released properly, never overwritten and left behind: no layer is on afterwards, nothing is held.

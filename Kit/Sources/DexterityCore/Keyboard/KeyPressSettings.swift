@@ -22,9 +22,13 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
     public var chordWindow: Double
     /// How soon the second press of a double press must go down after the first (seconds).
     public var doublePressWindow: Double
+    /// How long a leader sequence waits for the next key (seconds, #107, ADR-0052): from the leader and from every key after it.
+    public var sequenceTimeout: Double
 
     public init(tapHold: [TapHoldKey] = [], holdTime: Double = defaultHoldTime, decision: TapHoldDecision = .onRelease,
-                chordWindow: Double = defaultChordWindow, doublePressWindow: Double = defaultDoublePressWindow) {
+                chordWindow: Double = defaultChordWindow, doublePressWindow: Double = defaultDoublePressWindow,
+                sequenceTimeout: Double = SequenceLimits.defaultTimeout) {
+        self.sequenceTimeout = SequenceLimits.clamped(sequenceTimeout)
         self.tapHold = Array(Self.cleaned(tapHold).prefix(Self.maxKeys))
         self.holdTime = Self.clampedHoldTime(holdTime)
         self.decision = decision
@@ -76,7 +80,7 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
     /// The hold time of one key: its own, or the default.
     public func holdTime(of key: TapHoldKey) -> Double { key.holdTime ?? holdTime }
 
-    private enum CodingKeys: String, CodingKey { case tapHold, holdTime, decision, chordWindow, doublePressWindow }
+    private enum CodingKeys: String, CodingKey { case tapHold, holdTime, decision, chordWindow, doublePressWindow, sequenceTimeout }
 
     /// One entry that is read, or nothing: a bad entry never costs the others.
     private struct Slot: Decodable {
@@ -91,7 +95,8 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
                   holdTime: (try? c.decodeIfPresent(Double.self, forKey: .holdTime)) ?? Self.defaultHoldTime,
                   decision: (try? c.decodeIfPresent(TapHoldDecision.self, forKey: .decision)) ?? .onRelease,
                   chordWindow: (try? c.decodeIfPresent(Double.self, forKey: .chordWindow)) ?? Self.defaultChordWindow,
-                  doublePressWindow: (try? c.decodeIfPresent(Double.self, forKey: .doublePressWindow)) ?? Self.defaultDoublePressWindow)
+                  doublePressWindow: (try? c.decodeIfPresent(Double.self, forKey: .doublePressWindow)) ?? Self.defaultDoublePressWindow,
+                  sequenceTimeout: (try? c.decodeIfPresent(Double.self, forKey: .sequenceTimeout)) ?? SequenceLimits.defaultTimeout)
     }
 
     public init(settings: ModuleSettings) {
@@ -251,11 +256,18 @@ public struct KeyPressState: Codable, Hashable, Sendable {
     public var settings: KeyPressSettings
     public var problems: [KeyPressSettings.Problem]
     public var moduleRunning: Bool
+    /// Leader sequences that cannot start (#107): the rule and the leader key.
+    public var sequenceProblems: [SequenceProblem]
+    /// The key codes of Hyper, Super, the tap-hold keys and the layers that work now: a plain leader on one of them cannot start.
+    public var keyHolders: [UInt16]
 
-    public init(settings: KeyPressSettings, problems: [KeyPressSettings.Problem], moduleRunning: Bool) {
+    public init(settings: KeyPressSettings, problems: [KeyPressSettings.Problem], moduleRunning: Bool,
+                sequenceProblems: [SequenceProblem] = [], keyHolders: [UInt16] = []) {
         self.settings = settings
         self.problems = problems
         self.moduleRunning = moduleRunning
+        self.sequenceProblems = sequenceProblems
+        self.keyHolders = keyHolders
     }
 }
 

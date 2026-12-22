@@ -80,6 +80,10 @@ final class AppModel: ObservableObject {
         engine.onWindowSwitch = { state in
             MainActor.assumeIsolated { WindowSwitcher.show(state) }
         }
+        // The leader hint (#107, ADR-0052): what can follow the leader; rule names only, closed by every end.
+        engine.onSequenceHint = { state in
+            MainActor.assumeIsolated { SequenceHintPanel.show(state) }
+        }
         engine.onTriggerRecordingFinished = { [weak self] outcome in
             self?.onTriggerRecordingFinished?(outcome)
         }

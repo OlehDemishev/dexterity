@@ -158,6 +158,11 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// `KeyPressSettings.chordWindow`, in either order. Typed one after the other they stay letters. Exactly two different keys
     /// that are no modifiers, else it is not well formed and never runs. Use `Trigger.chord` and `canonical`.
     case keyChord(keys: [String])
+    /// A leader key, then one to four keys (#107, ADR-0052), {"keySequence":{"leader":{"key":"w","modifiers":["ctrl","opt","shift","cmd"]},
+    /// "keys":["l","r"]}}. The leader (a key with modifiers, Hyper being all four, or a plain key that types nothing, such as F13) swallows
+    /// itself and starts a mode in which the next keys are not typed but matched; a complete match runs the rule. Picked from lists in
+    /// the editor, never recorded. Use `Trigger.sequence` to make one and `canonical` to compare.
+    case keySequence(leader: KeyCombo, keys: [String])
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -188,7 +193,7 @@ public enum Trigger: Codable, Hashable, Sendable {
             }
         case .keyboardShortcut(let combo):
             return combo.title
-        case .keyDoublePress, .keyChord:
+        case .keyDoublePress, .keyChord, .keySequence:
             return keyPressTitle
         case .trackpadEdgeSlide(let edge):
             switch edge {
@@ -266,7 +271,7 @@ public enum Trigger: Codable, Hashable, Sendable {
         case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
              .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate, .trackpadHold,
              .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread, .trackpadShape: return "trackpad"
-        case .keyboardShortcut, .keyDoublePress, .keyChord: return "keyboard"
+        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence: return "keyboard"
         }
     }
 

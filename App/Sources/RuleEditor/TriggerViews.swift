@@ -224,6 +224,8 @@ private struct ShapeOptions: View {
 private struct KeyPressOptions: View {
     @Binding var trigger: Trigger?
     let keys: Trigger
+    /// The trigger as it is now (the pickers change one part of it).
+    private var keys0: Trigger { keys }
 
     private func keyName(_ name: String) -> String {
         switch PressedKey.modifier(named: name) {
@@ -266,10 +268,78 @@ private struct KeyPressOptions: View {
                 }
                 Text("Both keys go down within a moment of each other. Typed one after the other, they stay letters. Each key waits a moment before it is typed.", comment: "Rule editor: note under a trigger of two keys pressed together.")
                     .font(.caption).foregroundStyle(.secondary)
+            case .keySequence(let leader, let keys):
+                sequence(leader: leader, keys: keys)
             default:
                 EmptyView()
             }
         }
+    }
+
+    /// A leader sequence (#107, ADR-0052): the leader key with its modifiers (Hyper is all four, one button), then one to four keys,
+    /// each picked from a list. Never recorded: the keys are the user's own, picked here.
+    @ViewBuilder
+    private func sequence(leader: KeyCombo, keys: [String]) -> some View {
+        let modifiers = ModifierKeys(leader.modifiers)
+        HStack(spacing: 12) {
+            Picker(selection: Binding(get: { leader.key }, set: { trigger = keys0.withSequenceLeader(key: $0, modifiers: modifiers) })) {
+                ForEach(Trigger.sequenceLeaderChoices(including: leader.key), id: \.self) { name in
+                    Text(keyName(name)).tag(name)
+                }
+            } label: {
+                Text("Leader key", comment: "Rule editor: picker for the key that begins a leader sequence (a key, then other keys, run a rule).")
+            }
+            .frame(maxWidth: 220)
+            ForEach(KeyModifier.allCases, id: \.self) { modifier in
+                Toggle(isOn: Binding(
+                    get: { modifiers.contains(ModifierKeys(modifier)) },
+                    set: { on in
+                        var next = modifiers
+                        if on { next.insert(ModifierKeys(modifier)) } else { next.remove(ModifierKeys(modifier)) }
+                        trigger = keys0.withSequenceLeader(key: leader.key, modifiers: next)
+                    }
+                )) {
+                    Text(modifier.symbol)
+                }
+                .toggleStyle(.checkbox)
+                .accessibilityLabel(keyName(PressedKey.name(of: modifier)))
+            }
+            Button {
+                trigger = keys0.withSequenceLeader(key: leader.key, modifiers: [.ctrl, .opt, .shift, .cmd])
+            } label: {
+                Text("Hyper (⌃⌥⇧⌘)", comment: "Rule editor: button that sets the leader's modifiers to all four, which is what the Hyper key stands for. The symbols are not translated.")
+            }
+        }
+        ForEach(Array(keys.enumerated()), id: \.offset) { index, key in
+            HStack(spacing: 12) {
+                Picker(selection: Binding(get: { key }, set: { trigger = keys0.withSequenceKey(at: index, $0) })) {
+                    ForEach(Trigger.sequenceKeyChoices(including: key), id: \.self) { name in
+                        Text(keyName(name)).tag(name)
+                    }
+                } label: {
+                    Text("Key \(index + 1)", comment: "Rule editor: picker for one of the keys that follow the leader of a sequence. The number is its place (1 to 4).")
+                }
+                .frame(maxWidth: 220)
+                if keys.count > 1 {
+                    Button {
+                        trigger = keys0.removingSequenceKey(at: index)
+                    } label: {
+                        Image(systemName: "minus.circle")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(Text("Remove Key \(index + 1)", comment: "Rule editor: VoiceOver label of the button that takes a key out of a leader sequence. The number is its place."))
+                }
+            }
+        }
+        if keys.count < SequenceLimits.maxKeys {
+            Button {
+                trigger = keys0.addingSequenceKey(Trigger.sequenceKeyChoices.first { name in !keys.contains(name) } ?? "a")
+            } label: {
+                Text("Add Key", comment: "Rule editor: button that adds one more key after the leader of a sequence.")
+            }
+        }
+        Text("After the leader, the next keys are not typed: a small panel lists what can follow. Escape, a key that is in no sequence, or the time set in Settings → Keyboard running out leaves it and types nothing. The leader itself is no longer typed where this rule works.", comment: "Rule editor: note under a leader sequence trigger. Settings → Keyboard is a place in the app's settings.")
+            .font(.caption).foregroundStyle(.secondary)
     }
 }
 
