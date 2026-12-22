@@ -125,5 +125,8 @@ targets:
     settings:
       base:
         PRODUCT_NAME: AppCheck
+        # Sparkle.framework lies beside the tool. Xcode 27 adds @loader_path to a tool by itself, the older Xcode of the CI runner
+        # does not, and the tool then ends at launch (exit 134, "Library not loaded").
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path"
         GENERATE_INFOPLIST_FILE: YES
         ENABLE_USER_SCRIPT_SANDBOXING: YES

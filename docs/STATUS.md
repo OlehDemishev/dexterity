@@ -34,6 +34,9 @@ unchanged.
 Left: nothing tried on a real Mac; #132 (gestures) before the next beta; Gemini has not read it (#129).
 ## 2026-12-22 — A crash while a shortcut is recorded (branch `fix/recording-crash`)
 
+(Merged on the local check of c7da61c, no CI runner for two hours: ADR-0023, exception. The older Xcode of CI then could not start
+`AppCheck`; the missing search path is set in `feat/complex-rules`.)
+
 Done: #134, in v0.1.0-beta.195 and .237. Removing an action (or losing its rule) while its key was recorded cancelled the recording
 from inside its own cancel, without end, and Dexterity quit. The recording now ends before the command is sent; a command nested
 more than 16 deep is refused with an error instead of overflowing the stack. `AppCheck` (in check.sh and CI) drives the app's real
