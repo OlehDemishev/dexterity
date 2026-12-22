@@ -106,9 +106,10 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
         private enum NameKey: String, CodingKey { case name }
 
         init(from decoder: Decoder) throws {
-            json = try? RawJSON(from: decoder)
+            let raw = try? RawJSON(from: decoder)
+            json = raw
             name = try? decoder.container(keyedBy: NameKey.self).decodeIfPresent(String.self, forKey: .name)
-            result = Result { try Rule(from: decoder) }
+            result = Result { try Rule(decoding: decoder, raw: raw) }
         }
     }
 

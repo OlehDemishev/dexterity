@@ -53,13 +53,22 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
 
     /// Lenient decoding for hand-written and AI-written JSON: id, name, enabled may be omitted.
     public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        // Conditions are read in one place only (`trigger.conditional.conditions`). The same word anywhere else in the rule, at any depth,
-        // would be an unknown key that is ignored, and the rule would run without its conditions: refuse it (`UnreadableRule.reason`).
-        if let raw = try? RawJSON(from: decoder), Self.hasMisplacedConditionKey(raw) {
+        try self.init(decoding: decoder, raw: try? RawJSON(from: decoder))
+    }
+
+    /// `raw` is the rule's JSON as plain values, read once by whoever has it already (`UnreadableRule.Slot` reads it to keep the rule).
+    /// nil means it could not be built (a number no Swift type holds): the check for conditions in a wrong place cannot be made then,
+    /// so the rule is unreadable, never read without the check.
+    init(decoding decoder: Decoder, raw: RawJSON?) throws {
+        guard let raw else {
+            throw DecodingError.dataCorrupted(DecodingError.Context(
+                codingPath: decoder.codingPath, debugDescription: Self.cannotBeChecked))
+        }
+        if Self.hasMisplacedConditionKey(raw) {
             throw DecodingError.dataCorrupted(DecodingError.Context(
                 codingPath: decoder.codingPath, debugDescription: Self.conditionsBesideTheTrigger))
         }
+        let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Untitled"
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
@@ -91,6 +100,7 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
 
     /// The fixed description of the error above: `UnreadableRule` tells it from every other one by this text.
     static let conditionsBesideTheTrigger = "conditions beside the trigger"
+    static let cannotBeChecked = "the rule cannot be checked"
 
     /// One walk over the raw JSON of a rule: a key that is `condition`, `conditions` or `conditional` without regard to case is allowed
     /// in exactly two places, spelled exactly so: `conditional` in `trigger` and `conditions` in `trigger.conditional`. Only keys count,

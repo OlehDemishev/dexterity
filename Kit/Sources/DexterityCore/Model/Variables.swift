@@ -68,6 +68,8 @@ public enum VariableRules {
                 marksOnLetter = 0
                 continue
             }
+            // U+A78B and U+A78C (Latin saltillo) are letters that look like an apostrophe: refused, not a way round the rule.
+            if scalar.value == 0xA78B || scalar.value == 0xA78C { return .character(scalar) }
             if apostrophes.contains(scalar) {
                 // Between two letters; the letter before may carry marks.
                 var previousLetter = false
@@ -99,20 +101,49 @@ public enum VariableRules {
 
     // MARK: Look-alikes
 
-    private static func script(of scalar: Unicode.Scalar) -> Int? {
+    /// Letters that are look-alikes of Latin ones by themselves: fullwidth and mathematical letters, IPA, phonetic extensions and the
+    /// letterlike symbols. A name holding one is marked, whatever else it holds.
+    private static func isLatinLookAlike(_ scalar: Unicode.Scalar) -> Bool {
         switch scalar.value {
-        case 0x41...0x5A, 0x61...0x7A, 0xC0...0x24F, 0x1E00...0x1EFF: return 1  // Latin
-        case 0x370...0x3FF, 0x1F00...0x1FFF: return 2  // Greek
-        case 0x400...0x52F, 0x1C80...0x1C8F, 0x2DE0...0x2DFF, 0xA640...0xA69F: return 3  // Cyrillic
-        default: return nil
+        case 0xFF21...0xFF3A, 0xFF41...0xFF5A,  // fullwidth
+             0x1D400...0x1D7FF,                 // mathematical alphanumerics
+             0x0250...0x02AF,                   // IPA extensions
+             0x1D00...0x1DBF,                   // phonetic extensions
+             0x2100...0x214F,                   // letterlike symbols
+             0x2C60...0x2C7F,                   // Latin extended-C
+             0xAB30...0xAB6F:                   // Latin extended-E
+            return true
+        default:
+            return false
         }
     }
 
-    /// The name mixes letters of Latin, Cyrillic or Greek: a Cyrillic "а" inside a Latin word passes for a Latin "a".
+    private static func isBasicLatin(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x41...0x5A, 0x61...0x7A, 0xAA, 0xBA, 0xC0...0xD6, 0xD8...0xF6, 0xF8...0x24F, 0x1E00...0x1EFF, 0xA720...0xA7FF: return true
+        default: return false
+        }
+    }
+
+    /// 1 Latin, 2 Greek, 3 Cyrillic, 4 any other script.
+    private static func group(of scalar: Unicode.Scalar) -> Int {
+        if isBasicLatin(scalar) { return 1 }
+        switch scalar.value {
+        case 0x370...0x3FF, 0x1F00...0x1FFF: return 2
+        case 0x400...0x52F, 0x1C80...0x1C8F, 0x2DE0...0x2DFF, 0xA640...0xA69F: return 3
+        default: return 4
+        }
+    }
+
+    /// The name or value mixes alphabets, or holds a letter that is a look-alike of a Latin one by itself (#108): a Cyrillic "а" in a
+    /// Latin word, an Armenian or Cherokee letter among Latin ones, a fullwidth "ａ", a mathematical "𝐚", the IPA "ɑ". Latin with
+    /// any other script, or Greek with Cyrillic, counts; digits, marks and punctuation belong to no script; a name in one script is
+    /// not marked.
     public static func mixesAlphabets(_ text: String) -> Bool {
         var seen = Set<Int>()
         for scalar in canonical(text).unicodeScalars where isLetter(scalar) {
-            if let kind = script(of: scalar) { seen.insert(kind) }
+            if isLatinLookAlike(scalar) { return true }
+            seen.insert(group(of: scalar))
         }
         return seen.count > 1
     }
@@ -120,7 +151,7 @@ public enum VariableRules {
     private static let lookAlikes: [Unicode.Scalar: Unicode.Scalar] = {
         let pairs: [(String, String)] = [
             ("аеорсхуіјѕԁԍ", "aeopcxyijsdg"), ("АВЕКМНОРСТХУІЈЅ", "ABEKMHOPCTXYIJS"),
-            ("οαεικνυρτχβγ", "oaeiknuptxbg"), ("ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "ABEZHIKMNOPTYX")
+            ("οαεικνυρτχβγ", "oaeiknuptxbg"), ("ɑɡıӏ", "agil"), ("ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "ABEZHIKMNOPTYX")
         ]
         var map: [Unicode.Scalar: Unicode.Scalar] = [:]
         for (from, to) in pairs {
@@ -132,7 +163,11 @@ public enum VariableRules {
     /// The name with the letters that look like Latin ones turned into them, lower case: two names with the same skeleton look alike.
     public static func skeleton(_ text: String) -> String {
         var out = String.UnicodeScalarView()
-        for scalar in canonical(text).lowercased().unicodeScalars { out.append(lookAlikes[scalar] ?? scalar) }
+        // Compatibility forms (fullwidth, mathematical) become the plain letter; the three apostrophes are one.
+        for scalar in text.precomposedStringWithCompatibilityMapping.lowercased().unicodeScalars {
+            if apostrophes.contains(scalar) { out.append("'"); continue }
+            out.append(lookAlikes[scalar] ?? scalar)
+        }
         return String(out)
     }
 }

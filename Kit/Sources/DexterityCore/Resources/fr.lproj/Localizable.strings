@@ -5,7 +5,7 @@
 	<key>%1$@ (%2$lld connected)</key>
 	<string>%1$@ (%2$lld connectés)</string>
 	<key>%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +</key>
-	<string>%1$@ (U+%2$@) n’est pas autorisé ici. Utilisez uniquement des lettres, des chiffres, des espaces simples, des apostrophes à l’intérieur d’un mot et - _ . : / +.</string>
+	<string>%1$@ (U+%2$@) n’est pas autorisé ici. Utilisez uniquement des lettres, des chiffres, des espaces simples, des apostrophes à l’intérieur d’un mot et - _ . : / +</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (appareil %2$@)</string>
 	<key>%1$@ and %2$@</key>

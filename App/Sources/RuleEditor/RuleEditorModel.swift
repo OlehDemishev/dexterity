@@ -64,6 +64,9 @@ final class RuleEditorModel: ObservableObject {
     private unowned let app: AppModel
     private var cancellables: Set<AnyCancellable> = []
     private var silentCancel = false
+    private var endingStale = false
+    /// The recording that is being cancelled right now (its end is reported while the cancel command runs).
+    private var cancelling: RuleEditorSession.RecordingTarget?
 
     init(app: AppModel) {
         self.app = app
@@ -417,12 +420,16 @@ final class RuleEditorModel: ObservableObject {
     /// Cancels the recording in progress, if any. `silently`: the editor closed or moved on, so there is
     /// nobody to tell.
     func cancelRecording(silently: Bool = false) {
-        guard recording != nil else { return }
+        guard let target = recording else { return }
+        // Cleared BEFORE the command is sent: the command refreshes the rules, that sets `session`, and `endStaleRecording` looks at
+        // `recording` again. With it still set, that cancelled again, and again, without end. What the engine reports synchronously on
+        // this cancel is applied to `cancelling`, which only `recordingFinished` reads.
+        recording = nil
+        cancelling = target
         silentCancel = silently
         app.run(.cancelTriggerRecording)
         silentCancel = false
-        // The engine reports synchronously on cancel. If it had nothing to report, do not stay stuck.
-        recording = nil
+        cancelling = nil
     }
 
     /// The Rules window became key or stopped being key (app inactive, window minimized, another
@@ -452,13 +459,16 @@ final class RuleEditorModel: ObservableObject {
     /// A key of a Press several keys action was being recorded for a list that changed (an edit, a reload, a revert): end the recording and
     /// say so, under the action.
     private func endStaleRecording() {
-        guard let target = recording, target.isStale(in: session.draft(for: target.ruleID)) else { return }
+        guard !endingStale, let target = recording, target.isStale(in: session.draft(for: target.ruleID)) else { return }
+        // Safe to enter again: ending the recording refreshes the rules, which sets `session` and comes back here.
+        endingStale = true
+        defer { endingStale = false }
         cancelRecording(silently: true)
         notice = (target, RuleEditorSession.RecordingNotice.keysChanged.message)
     }
 
     private func recordingFinished(_ outcome: TriggerRecordingOutcome) {
-        guard let target = recording else { return }
+        guard let target = recording ?? cancelling else { return }
         recording = nil
         let result = session.apply(outcome, to: target)
         if silentCancel, outcome == .cancelled { return }

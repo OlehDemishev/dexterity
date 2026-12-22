@@ -5,7 +5,7 @@
 	<key>%1$@ (%2$lld connected)</key>
 	<string>%1$@ (підключено: %2$lld)</string>
 	<key>%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +</key>
-	<string>%1$@ (U+%2$@) тут не дозволено. Використовуйте лише літери, цифри, одинарні пробіли, апострофи всередині слова та - _ . : / +.</string>
+	<string>%1$@ (U+%2$@) тут не дозволено. Використовуйте лише літери, цифри, одинарні пробіли, апострофи всередині слова та - _ . : / +</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (пристрій %2$@)</string>
 	<key>%1$@ and %2$@</key>

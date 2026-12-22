@@ -89,37 +89,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ (U+%2$@) ist hier nicht erlaubt. Nur Buchstaben, Ziffern, einzelne Leerzeichen, Apostrophe innerhalb eines Wortes und - _ . : / + verwenden."
+            "value" : "%1$@ (U+%2$@) ist hier nicht erlaubt. Nur Buchstaben, Ziffern, einzelne Leerzeichen, Apostrophe innerhalb eines Wortes und - _ . : / + verwenden"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ (U+%2$@) n’est pas autorisé ici. Utilisez uniquement des lettres, des chiffres, des espaces simples, des apostrophes à l’intérieur d’un mot et - _ . : / +."
+            "value" : "%1$@ (U+%2$@) n’est pas autorisé ici. Utilisez uniquement des lettres, des chiffres, des espaces simples, des apostrophes à l’intérieur d’un mot et - _ . : / +"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ (U+%2$@) тут не дозволено. Використовуйте лише літери, цифри, одинарні пробіли, апострофи всередині слова та - _ . : / +."
+            "value" : "%1$@ (U+%2$@) тут не дозволено. Використовуйте лише літери, цифри, одинарні пробіли, апострофи всередині слова та - _ . : / +"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ (U+%2$@) nie jest tu dozwolony. Używaj tylko liter, cyfr, pojedynczych spacji, apostrofów wewnątrz słowa oraz - _ . : / +."
+            "value" : "%1$@ (U+%2$@) nie jest tu dozwolony. Używaj tylko liter, cyfr, pojedynczych spacji, apostrofów wewnątrz słowa oraz - _ . : / +"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ (U+%2$@) no está permitido aquí. Usa solo letras, dígitos, espacios sencillos, apóstrofos dentro de una palabra y - _ . : / +."
+            "value" : "%1$@ (U+%2$@) no está permitido aquí. Usa solo letras, dígitos, espacios sencillos, apóstrofos dentro de una palabra y - _ . : / +"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ (U+%2$@) здесь не допускается. Используйте только буквы, цифры, одиночные пробелы, апострофы внутри слова и - _ . : / +."
+            "value" : "%1$@ (U+%2$@) здесь не допускается. Используйте только буквы, цифры, одиночные пробелы, апострофы внутри слова и - _ . : / +"
           }
         }
       }

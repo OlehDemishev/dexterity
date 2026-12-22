@@ -93,9 +93,17 @@ public enum ApprovalDisplay {
     static func oneLine(_ text: String) -> VisibleText.Result {
         var result = VisibleText.make(text)
         var out = ""
-        for scalar in result.text.unicodeScalars where scalar != "\n" {
+        let scalars = Array(result.text.unicodeScalars).filter { $0 != "\n" }
+        func isLetter(_ scalar: Unicode.Scalar) -> Bool {
+            [.uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .otherLetter].contains(scalar.properties.generalCategory)
+        }
+        for (index, scalar) in scalars.enumerated() {
             let category = scalar.properties.generalCategory
-            if category == .initialPunctuation || category == .finalPunctuation || scalar == "\"" || scalar == "'" || scalar == "`" {
+            let isQuote = category == .initialPunctuation || category == .finalPunctuation || scalar == "\"" || scalar == "'" || scalar == "`"
+            // The three apostrophes a name may hold, between two letters, are shown as they are (and need no note).
+            let apostrophe = VariableRules.apostrophes.contains(scalar) && index > 0 && index + 1 < scalars.count
+                && isLetter(scalars[index - 1]) && isLetter(scalars[index + 1])
+            if isQuote && !apostrophe {
                 out += "⟨U+" + String(scalar.value, radix: 16, uppercase: true) + "⟩"
                 result.markedHidden = true
             } else {

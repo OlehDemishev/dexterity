@@ -255,7 +255,7 @@ final class ComplexRulesRound3Tests: XCTestCase {
         XCTAssertTrue(VariableRules.mixesAlphabets("\u{03BF}k"))
         XCTAssertFalse(VariableRules.mixesAlphabets("pass"))
         XCTAssertFalse(VariableRules.mixesAlphabets("пароль 1"))
-        XCTAssertFalse(VariableRules.mixesAlphabets("日本語 abc"), "other scripts do not look like Latin ones")
+        XCTAssertTrue(VariableRules.mixesAlphabets("日本語 abc"), "Latin with any other script")
         let tap = Trigger.trackpadTap(fingers: 3)
         let rule = Rule(name: "R", trigger: tap, actions: [.hideFrontApp], conditions: [RuleCondition(variable: "p\u{0430}ss")])
         let item = ApprovalDisplay.items(rule).first
