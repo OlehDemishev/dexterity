@@ -66,31 +66,39 @@ final class LayerReviewTests: XCTestCase {
 
     private let twoToLeft = [LayerRemap(from: "h", to: "left"), LayerRemap(from: "j", to: "left")]
 
-    // MARK: Two physical keys, one target
+    // MARK: Two physical keys, one target (every press posts the target's down, every up its up)
 
-    func testTwoKeysOnOneTargetPutItDownOnceAndLetGoWhenTheLastComesUp_firstFirst() {
+    func testTwoKeysOnOneTargetEachPostsItsOwnDownAndUp_firstFirst() {
         var r = run(twoToLeft)
         layerOn(&r)
         XCTAssertEqual(said(r.send(.down(h, at: 1.10))), "replace 123d")
-        XCTAssertEqual(said(r.send(.down(j, at: 1.12))), "swallow", "the target is down: no second down")
-        XCTAssertEqual(said(r.send(.up(h, at: 1.14))), "swallow", "j still holds it: it stays down")
-        XCTAssertEqual(r.world.down, [left])
+        XCTAssertEqual(said(r.send(.down(j, at: 1.12))), "replace 123d")
+        XCTAssertEqual(said(r.send(.up(h, at: 1.14))), "replace 123u", "the target comes up early: harmless, and nothing is counted")
         XCTAssertEqual(said(r.send(.up(j, at: 1.16))), "replace 123u")
         XCTAssertTrue(r.world.down.isEmpty)
+        XCTAssertTrue(r.arbiter.heldCodes.isEmpty)
     }
 
-    func testTwoKeysOnOneTargetPutItDownOnceAndLetGoWhenTheLastComesUp_lastFirst() {
+    func testTwoKeysOnOneTargetARepeatAfterAnEarlyUpPutsItDownAgainAndTheSourcesUpLetsGo() {
         var r = run(twoToLeft)
         layerOn(&r)
-        XCTAssertEqual(said(r.send(.down(h, at: 1.10))), "replace 123d")
-        XCTAssertEqual(said(r.send(.down(j, at: 1.12))), "swallow")
-        XCTAssertEqual(said(r.send(.up(j, at: 1.14))), "swallow")
-        XCTAssertEqual(r.world.down, [left], "h still holds it")
-        XCTAssertEqual(said(r.send(.up(h, at: 1.16))), "replace 123u")
+        _ = r.send(.down(h, at: 1.10))
+        _ = r.send(.down(j, at: 1.12))
+        _ = r.send(.up(h, at: 1.14))
         XCTAssertTrue(r.world.down.isEmpty)
-        // Both are free again: a new press puts the target down again.
-        XCTAssertEqual(said(r.send(.down(j, at: 1.20))), "replace 123d")
-        XCTAssertEqual(said(r.send(.up(j, at: 1.22))), "replace 123u")
+        // j is still held and repeats: the target goes down again, and it is a key Dexterity holds.
+        XCTAssertEqual(said(r.send(.down(j, at: 1.20, isRepeat: true))), "replace 123d")
+        XCTAssertEqual(r.arbiter.heldCodes, [left])
+        XCTAssertEqual(tokens(r.end()), "123u", "an end lets it go")
+        XCTAssertTrue(r.world.down.isEmpty)
+        // And without an end: the source's own up lets it go.
+        var q = run(twoToLeft)
+        layerOn(&q)
+        _ = q.send(.down(h, at: 1.10)); _ = q.send(.down(j, at: 1.12)); _ = q.send(.up(h, at: 1.14))
+        _ = q.send(.down(j, at: 1.20, isRepeat: true))
+        XCTAssertEqual(said(q.send(.up(j, at: 1.30))), "replace 123u")
+        XCTAssertTrue(q.world.down.isEmpty)
+        XCTAssertTrue(q.arbiter.heldCodes.isEmpty)
     }
 
     func testTwoKeysOnOneTargetAnEndWhileBothAreDownLetsGoOnce() {
@@ -100,52 +108,29 @@ final class LayerReviewTests: XCTestCase {
         _ = r.send(.down(j, at: 1.12))
         XCTAssertEqual(tokens(r.end()), "123u")
         XCTAssertTrue(r.world.down.isEmpty)
-        // After the end both ups go on as typed (an orphan up is harmless), and nothing is counted any more.
+        // After the end both ups go on as typed (an orphan up is harmless), and no layer is on.
         XCTAssertEqual(said(r.send(.up(h, at: 1.20))), "pass")
         XCTAssertEqual(said(r.send(.up(j, at: 1.21))), "pass")
         XCTAssertEqual(said(r.send(.down(h, at: 1.30))), "pass", "no layer after an end")
     }
 
-    // MARK: The target typed itself
+    // MARK: The target typed itself (it owes nothing to the mapped key, and the mapped key owes nothing to it)
 
-    func testTheTargetTypedItselfWhileAMappedKeyHoldsIt_mappedLetGoFirst() {
-        var r = run([LayerRemap(from: "h", to: "left")])
-        layerOn(&r)
-        XCTAssertEqual(said(r.send(.down(h, at: 1.10))), "replace 123d")
-        XCTAssertEqual(said(r.send(.down(left, at: 1.12))), "pass", "the key's own press goes on")
-        XCTAssertEqual(said(r.send(.up(h, at: 1.14))), "swallow", "the key typed itself still holds it")
-        XCTAssertEqual(r.world.down, [left])
-        XCTAssertEqual(said(r.send(.up(left, at: 1.16))), "pass")
-        XCTAssertTrue(r.world.down.isEmpty)
-    }
-
-    func testTheTargetTypedItselfWhileAMappedKeyHoldsIt_typedLetGoFirst() {
-        var r = run([LayerRemap(from: "h", to: "left")])
-        layerOn(&r)
-        _ = r.send(.down(h, at: 1.10))
-        _ = r.send(.down(left, at: 1.12))
-        XCTAssertEqual(said(r.send(.up(left, at: 1.14))), "swallow", "the mapped key still holds it")
-        XCTAssertEqual(r.world.down, [left])
-        XCTAssertEqual(said(r.send(.up(h, at: 1.16))), "replace 123u")
-        XCTAssertTrue(r.world.down.isEmpty)
-    }
-
-    func testTheTargetTypedItselfFirstThenAMappedKey_bothOrders() {
-        for mappedFirst in [true, false] {
+    func testTheTargetTypedItselfAndAMappedKeyBothOrders() {
+        for typedFirst in [true, false] {
             var r = run([LayerRemap(from: "h", to: "left")])
             layerOn(&r)
-            XCTAssertEqual(said(r.send(.down(left, at: 1.10))), "pass")
-            XCTAssertEqual(said(r.send(.down(h, at: 1.12))), "swallow", "it is down already: nothing is put down again")
-            if mappedFirst {
-                XCTAssertEqual(said(r.send(.up(h, at: 1.14))), "swallow", "the key typed itself holds it")
-                XCTAssertEqual(r.world.down, [left])
-                XCTAssertEqual(said(r.send(.up(left, at: 1.16))), "pass")
+            if typedFirst {
+                XCTAssertEqual(said(r.send(.down(left, at: 1.10))), "pass")
+                XCTAssertEqual(said(r.send(.down(h, at: 1.12))), "replace 123d", "the mapped press posts its own down")
             } else {
-                XCTAssertEqual(said(r.send(.up(left, at: 1.14))), "swallow", "the mapped key holds it")
-                XCTAssertEqual(r.world.down, [left])
-                XCTAssertEqual(said(r.send(.up(h, at: 1.16))), "replace 123u")
+                XCTAssertEqual(said(r.send(.down(h, at: 1.10))), "replace 123d")
+                XCTAssertEqual(said(r.send(.down(left, at: 1.12))), "pass")
             }
-            XCTAssertTrue(r.world.down.isEmpty, "mappedFirst \(mappedFirst)")
+            XCTAssertEqual(said(r.send(.up(h, at: 1.14))), "replace 123u", "the mapped key lets go of the target")
+            XCTAssertEqual(said(r.send(.up(left, at: 1.16))), "pass", "the typed key's up goes as typed")
+            XCTAssertTrue(r.world.down.isEmpty, "typedFirst \(typedFirst)")
+            XCTAssertTrue(r.arbiter.heldCodes.isEmpty)
         }
     }
 
@@ -154,20 +139,21 @@ final class LayerReviewTests: XCTestCase {
         layerOn(&r)
         _ = r.send(.down(h, at: 1.10))
         _ = r.send(.down(left, at: 1.12))
-        _ = r.send(.up(left, at: 1.14))  // swallowed: the mapped key holds it, so the engine does from now on
-        XCTAssertEqual(r.arbiter.heldCodes, [left])
-        XCTAssertEqual(tokens(r.end()), "123u", "the end lets the target go once, though its own up was swallowed")
+        XCTAssertEqual(tokens(r.end()), "123u", "the end lets the target go once")
         XCTAssertTrue(r.world.down.isEmpty)
-        XCTAssertEqual(said(r.send(.up(h, at: 1.30))), "pass")
+        XCTAssertEqual(said(r.send(.up(left, at: 1.30))), "pass", "an orphan up goes on as typed")
+        XCTAssertEqual(said(r.send(.up(h, at: 1.31))), "pass")
     }
 
-    func testTheTargetTypedItselfDownAcrossAnEndThenItsUpGoesOn() {
+    func testAStaleTypedRecordOfTheTargetChangesNothing() {
+        // The target was typed and its up never came (a blind interval with nothing for the engine to end): the layer still works.
         var r = run([LayerRemap(from: "h", to: "left")])
+        XCTAssertEqual(said(r.send(.down(left, at: 0.50))), "pass")
         layerOn(&r)
-        _ = r.send(.down(h, at: 1.10))
-        _ = r.send(.down(left, at: 1.12))
-        XCTAssertEqual(tokens(r.end()), "123u")
-        XCTAssertEqual(said(r.send(.up(left, at: 1.30))), "pass", "an orphan up goes on as typed")
+        XCTAssertEqual(said(r.send(.down(h, at: 1.10))), "replace 123d", "the target's down is posted whatever else was typed")
+        XCTAssertEqual(said(r.send(.down(h, at: 1.15, isRepeat: true))), "replace 123d")
+        XCTAssertEqual(said(r.send(.up(h, at: 1.20))), "replace 123u", "and its up")
+        XCTAssertEqual(r.arbiter.heldCodes, [])
     }
 
     // MARK: Two layers at once
@@ -317,60 +303,108 @@ final class LayerReviewTests: XCTestCase {
         XCTAssertTrue(events[0].flags.contains(.function), "the user holds Fn himself")
     }
 
-    // MARK: A code has one fate until its last up (another keyboard)
+    // MARK: A new press closes the old one first (another keyboard, or an up that never came)
 
-    func testASecondKeyboardPressingAMappedKeyAfterTheLayerIsGoneDoesNotOrphanIt() {
+    func testAPressOfAMappedKeyAgainClosesTheOldPressAndIsDecidedFresh() {
         var r = run([LayerRemap(from: "h", to: "left")])
         layerOn(&r)
-        XCTAssertEqual(said(r.send(.down(h, at: 1.10))), "replace 123d")
+        _ = r.send(.down(h, at: 1.10))
         _ = r.send(.up(space, at: 1.12))
-        // Keyboard 2 presses H: counted, shows nothing, never a new fate.
-        XCTAssertEqual(said(r.send(.down(h, at: 1.14))), "swallow")
-        XCTAssertEqual(said(r.send(.up(h, at: 1.16))), "swallow")
-        XCTAssertEqual(r.world.down, [left], "the first keyboard still holds it")
-        XCTAssertEqual(said(r.send(.up(h, at: 1.18))), "replace 123u")
+        // Keyboard 2 presses H. The layer is gone: the old press is let go (what its up would have posted), then H is a fresh press.
+        let press = r.send(.down(h, at: 1.14))
+        XCTAssertEqual(said(press), "replace 123u 4d")
+        XCTAssertEqual(r.world.down, [h])
+        // The other keyboard's up finds no fate and goes on as typed; the second is an orphan up, harmless.
+        XCTAssertEqual(said(r.send(.up(h, at: 1.16))), "pass")
+        XCTAssertEqual(said(r.send(.up(h, at: 1.18))), "pass")
         XCTAssertTrue(r.world.down.isEmpty)
         XCTAssertTrue(r.arbiter.heldCodes.isEmpty)
-        XCTAssertEqual(said(r.send(.down(h, at: 1.30))), "pass", "a normal press afterwards is a normal press")
-        XCTAssertEqual(said(r.send(.up(h, at: 1.32))), "pass")
+        XCTAssertTrue(r.arbiter.isIdle)
     }
 
-    func testASecondKeyboardPressingAMappedKeyWhileAnotherLayerMapsItElsewhere() {
+    func testAPressOfAMappedKeyWhileAnotherLayerMapsItElsewhere() {
         var r = twoLayers()
         bothOn(&r)
         _ = r.send(.down(h, at: 1.20))  // left, by the first layer
         _ = r.send(.up(space, at: 1.22))
-        XCTAssertEqual(said(r.send(.down(h, at: 1.24))), "swallow", "not turned again, by the second layer, into Right")
-        XCTAssertEqual(said(r.send(.up(h, at: 1.26))), "swallow")
-        XCTAssertEqual(said(r.send(.up(h, at: 1.28))), "replace 123u")
-        XCTAssertFalse(r.world.log.contains { $0.code == right })
-        XCTAssertEqual(r.world.down.isEmpty, true)
+        XCTAssertEqual(said(r.send(.down(h, at: 1.24))), "replace 123u 124d", "closed, then turned into Right by the second layer")
+        XCTAssertEqual(said(r.send(.up(h, at: 1.26))), "replace 124u")
+        XCTAssertEqual(said(r.send(.up(h, at: 1.28))), "pass", "an orphan up")
+        XCTAssertTrue(r.world.down.isEmpty)
     }
 
-    func testTheCountIsForgottenByAnEndSoTheNextNormalPressDoesNotVanish() {
-        // The up of a first press was lost (a blind gap); the engine ends everything when the tap goes blind: nothing counted survives.
+    func testALostUpOfAMappedKeyHealsAtTheNextPressOfIt() {
         var r = run([LayerRemap(from: "h", to: "left")])
         layerOn(&r)
-        _ = r.send(.down(h, at: 1.10))
-        _ = r.send(.down(h, at: 1.12))  // counted
-        XCTAssertEqual(tokens(r.end()), "123u")
-        XCTAssertEqual(said(r.send(.down(h, at: 2.00))), "pass", "the next press is typed, not swallowed as an extra")
-        XCTAssertEqual(said(r.send(.up(h, at: 2.02))), "pass")
+        _ = r.send(.down(h, at: 1.10))   // its up is never delivered
+        _ = r.send(.up(space, at: 1.15))
+        XCTAssertEqual(r.world.down, [left])
+        XCTAssertEqual(said(r.send(.down(h, at: 2.00))), "replace 123u 4d", "the next press lets the old one go and types")
+        XCTAssertEqual(said(r.send(.up(h, at: 2.05))), "pass")
+        XCTAssertTrue(r.world.down.isEmpty)
+        // Pressed and let go once more: nothing is left of it, and the key types as ever.
+        XCTAssertEqual(said(r.send(.down(h, at: 3.00))), "pass")
+        XCTAssertEqual(said(r.send(.up(h, at: 3.05))), "pass")
+    }
+
+    func testAStaleTypedRecordOfTheSourceKeyDoesNotSkipTheLayer() {
+        // H was typed and its up never came: the record says "typed". With the layer on, the next press is still mapped (and the old
+        // press is let go as typed first).
+        var r = run([LayerRemap(from: "h", to: "left")])
+        XCTAssertEqual(said(r.send(.down(h, at: 0.50))), "pass")
+        layerOn(&r)
+        XCTAssertEqual(said(r.send(.down(h, at: 1.10))), "replace 4u 123d")
+        XCTAssertEqual(said(r.send(.up(h, at: 1.20))), "replace 123u")
         XCTAssertTrue(r.world.down.isEmpty)
     }
 
-    func testAKeyboardsSecondPressOfAReplacedOrSwallowedCodeIsCountedToo() {
-        // A recognizer's own consumed key (a tap-hold key held: its press is replaced) keeps its fate against another keyboard.
-        let hyper = KeyTest.hyper(tap: .nothing)
-        var r = Run(arbiter: KeyArbiter(recognizers: [hyper]))
-        _ = r.send(.down(KeyTest.hyperKey, at: 1.00))
-        _ = r.send(.down(x, at: 1.05))
-        _ = r.send(.up(x, at: 1.08))
-        _ = r.send(.down(KeyTest.hyperKey, at: 1.10))
-        _ = r.send(.up(KeyTest.hyperKey, at: 1.12))
-        XCTAssertFalse(r.world.down.isEmpty, "the first keyboard still holds the key: the hyper modifiers stay")
-        _ = r.send(.up(KeyTest.hyperKey, at: 1.14))
-        XCTAssertTrue(r.world.down.isEmpty)
+    func testALostUpOfASwallowedKeyHealsAtTheNextPress() {
+        // A key a recognizer swallowed (Space waiting for a layer, decided as a hold) whose up is lost, pressed again.
+        var r = run([LayerRemap(from: "h", to: "left")])
+        _ = r.send(.down(space, at: 1.00))
+        _ = r.timeUp(1.25)                       // the layer is on; Space's up never comes
+        XCTAssertEqual(said(r.send(.down(h, at: 1.30))), "replace 123d")
+        _ = r.send(.up(h, at: 1.35))
+        XCTAssertEqual(said(r.send(.down(space, at: 5.00))), "swallow", "the layer key is pressed again: counted as a second keyboard's press")
+        XCTAssertEqual(said(r.send(.up(space, at: 5.05))), "swallow")
+    }
+
+    func testAnAppliedMatchClosesTheOldPressOfAConsumedKeyBeforeItsOutput() {
+        // Keyboard 1: H mapped to Left, layer gone, H still down. Keyboard 2: a chord rule on W + H consumes the new H press.
+        let chord = ChordRecognizer(first: 13, second: h, window: 0.1, trigger: .chord("w", "h"))
+        let recognizers = [chord] + self.recognizers([spaceLayer([LayerRemap(from: "h", to: "left")])])
+        var r = Run(arbiter: KeyArbiter(recognizers: recognizers))
+        layerOn(&r)
+        _ = r.send(.down(h, at: 1.10))
+        _ = r.send(.up(space, at: 1.12))
+        XCTAssertEqual(r.world.down, [left])
+        _ = r.send(.down(13, at: 1.20))
+        _ = r.send(.down(h, at: 1.22))
+        XCTAssertEqual(r.arbiter.takeTriggers(), [.chord("w", "h")], "the chord ran")
+        XCTAssertTrue(r.world.down.isEmpty, "Left was let go with the old press, never left down")
+        XCTAssertTrue(r.arbiter.heldCodes.isEmpty)
+        XCTAssertEqual(said(r.send(.up(h, at: 1.30))), "swallow", "the chord's own press")
+    }
+
+    func testAnAppliedMatchReleasesAHoldItConsumesAPressOf() {
+        // The layer is on (Space holds it). Keyboard 2 types a chord W + Space: the match consumes the Space press, which a hold has.
+        // The hold is released properly, never overwritten and left behind: no layer is on afterwards, nothing is held.
+        let chord = ChordRecognizer(first: 13, second: space, window: 0.2, trigger: .chord("w", "space"))
+        var r = Run(arbiter: KeyArbiter(recognizers: [chord] + recognizers([spaceLayer([LayerRemap(from: "h", to: "left")])])))
+        layerOn(&r)
+        XCTAssertEqual(said(r.send(.down(h, at: 1.08))), "replace 123d")
+        _ = r.send(.up(h, at: 1.09))
+        _ = r.send(.down(13, at: 1.10))
+        _ = r.send(.down(space, at: 1.12))
+        XCTAssertEqual(r.arbiter.takeTriggers(), [.chord("w", "space")])
+        XCTAssertEqual(said(r.send(.down(h, at: 1.20))), "pass", "the hold was released with the match: H is no longer mapped")
+        _ = r.send(.up(h, at: 1.22))
+        _ = r.send(.up(space, at: 1.30))
+        _ = r.send(.up(space, at: 1.32))
+        _ = r.send(.up(13, at: 1.34))
+        XCTAssertTrue(r.world.down.isEmpty, "nothing is left down: \(r.world.down.sorted())")
+        XCTAssertTrue(r.arbiter.heldCodes.isEmpty)
+        XCTAssertTrue(r.arbiter.isIdle)
     }
 
     // MARK: Layer key held alone
@@ -411,14 +445,30 @@ final class LayerReviewTests: XCTestCase {
         XCTAssertTrue(r.arbiter.heldCodes.isEmpty)
     }
 
-    func testTwoKeyboardsOnOneMappedKeyTheTargetStaysUntilTheLastUp() {
+    func testTwoKeyboardsOnOneMappedKeyEachPressIsItsOwn() {
         var r = run([LayerRemap(from: "h", to: "left")])
         layerOn(&r)
         XCTAssertEqual(said(r.send(.down(h, at: 1.10))), "replace 123d")
-        XCTAssertEqual(said(r.send(.down(h, at: 1.12))), "swallow")
-        XCTAssertEqual(said(r.send(.up(h, at: 1.14))), "swallow")
-        XCTAssertEqual(r.world.down, [left])
-        XCTAssertEqual(said(r.send(.up(h, at: 1.16))), "replace 123u")
+        XCTAssertEqual(said(r.send(.down(h, at: 1.12))), "replace 123u 123d", "the second press closes the first, and is mapped again")
+        XCTAssertEqual(said(r.send(.up(h, at: 1.14))), "replace 123u")
+        XCTAssertEqual(said(r.send(.up(h, at: 1.16))), "pass", "the other keyboard's up: an orphan")
+        XCTAssertTrue(r.world.down.isEmpty)
+        XCTAssertTrue(r.arbiter.heldCodes.isEmpty)
+    }
+
+    // MARK: An end decides the ups that wait before it forgets any count
+
+    func testAnEndWithTheUpsOfAKeyPressedOnTwoKeyboardsWaitingBehindAnotherKeyPostsNothingStray() {
+        // Space is pressed on two keyboards (counted); Tab (a layer key) waits; both Space ups queue behind it; then an end.
+        let a = Layer(key: "space", tap: .nothing, remaps: [LayerRemap(from: "h", to: "left")])
+        let b = Layer(key: "tab", tap: .nothing, remaps: [LayerRemap(from: "j", to: "down")])
+        var r = Run(arbiter: KeyArbiter(recognizers: recognizers([a, b])))
+        layerOn(&r)
+        _ = r.send(.down(space, at: 1.10))     // keyboard 2
+        _ = r.send(.down(tab, at: 1.12))       // waits
+        _ = r.send(.up(space, at: 1.14))
+        _ = r.send(.up(space, at: 1.16))
+        XCTAssertEqual(tokens(r.end()), "", "the two ups are decided with the count still there: no stray raw Space up")
         XCTAssertTrue(r.world.down.isEmpty)
     }
 
@@ -433,6 +483,54 @@ final class LayerReviewTests: XCTestCase {
         XCTAssertEqual(tokens(posts), "123u")
         XCTAssertTrue(r.world.down.isEmpty)
         XCTAssertEqual(said(r.send(.up(h, at: 1.20))), "pass")
+    }
+
+    // MARK: Layers that work
+
+    func testALayerWhoseRemapsAreAllRefusedIsDroppedAndInstallsNothing() {
+        let settings = LayerSettings(layers: [Layer(key: "capslock", tap: .escape, remaps: [LayerRemap(from: "h", to: "left")]),
+                                              Layer(key: "space", tap: .nothing, remaps: [LayerRemap(from: "j", to: "down")])])
+        let tapHold = [KeyCodes.code(for: "h")!]
+        let effective = settings.effective(remaps: [], holders: [], tapHold: tapHold)
+        XCTAssertEqual(effective.layers.map(\.key), ["space"], "the Caps Lock layer has no remap that works: it is gone")
+        XCTAssertEqual(effective.remaps, [], "so Caps Lock is not remapped to F18")
+        XCTAssertEqual(effective.recognizers().count, 1)
+        XCTAssertEqual(settings.problems(remaps: [], holders: [], tapHold: tapHold), [LayerProblem(layerKey: "capslock", reason: .noRemaps)])
+    }
+
+    func testADroppedLayerDoesNotReserveItsKeyForTheOthers() {
+        // A layer on Tab whose only remap is refused (H is a tap-hold key) must not make Space's remap of Tab "in use".
+        let settings = LayerSettings(layers: [Layer(key: "tab", tap: .nothing, remaps: [LayerRemap(from: "h", to: "left")]),
+                                              Layer(key: "space", tap: .nothing, remaps: [LayerRemap(from: "tab", to: "left")])])
+        let tapHold = [KeyCodes.code(for: "h")!]
+        let effective = settings.effective(remaps: [], holders: [], tapHold: tapHold)
+        XCTAssertEqual(effective.layers.map(\.key), ["space"])
+        XCTAssertEqual(effective.layers[0].remaps, [LayerRemap(from: "tab", to: "left")])
+        XCTAssertEqual(settings.problems(remaps: [], holders: [], tapHold: tapHold), [LayerProblem(layerKey: "tab", reason: .noRemaps)])
+    }
+
+    // MARK: A roll that ends in a tap
+
+    func testARollThatEndsInATapKeepsTheOrderOfWhatWasHeldBefore() {
+        // Hyper held, the layer key pressed, Hyper let go, H pressed, the layer key let go: a roll, so a tap (Escape).
+        let hyper = KeyTest.hyper(tap: .nothing)
+        let tapLayer = Layer(key: "space", tap: .escape, remaps: [LayerRemap(from: "h", to: "left")])
+        var r = Run(arbiter: KeyArbiter(recognizers: [hyper] + recognizers([tapLayer])))
+        _ = r.send(.down(KeyTest.hyperKey, at: 0.50))
+        _ = r.send(.down(x, at: 0.55))
+        _ = r.send(.up(x, at: 0.58))
+        XCTAssertFalse(r.arbiter.heldModifierFlags.isEmpty)
+        _ = r.send(.down(space, at: 1.00))
+        _ = r.send(.up(KeyTest.hyperKey, at: 1.02))
+        _ = r.send(.down(h, at: 1.05))
+        _ = r.send(.up(space, at: 1.08))
+        _ = r.timeUp(2.0)
+        let log = r.world.log
+        let escapeDown = log.firstIndex { $0.code == 53 && $0.isDown == true }
+        let lastModifierUp = log.lastIndex { $0.kind == .flagsChanged && $0.isDown == false }
+        XCTAssertNotNil(escapeDown)
+        if let escapeDown, let lastModifierUp { XCTAssertLessThan(lastModifierUp, escapeDown, "Hyper let go meanwhile has let go before Escape") }
+        if let escapeDown { XCTAssertFalse(log[escapeDown].flags.contains(.command), "Escape does not carry Hyper") }
     }
 
     // MARK: Translations

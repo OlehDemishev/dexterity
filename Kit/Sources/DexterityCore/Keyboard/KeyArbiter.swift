@@ -144,9 +144,6 @@ public struct KeyArbiter {
     /// More downs of a holder's key while it holds (another keyboard sends the same key): swallowed and counted, so the LAST of
     /// their ups lets go. A key code has one hold and one fate whatever the keyboards do.
     private var extraDowns: [UInt16: Int] = [:]
-    /// Layers (#107): the keys a layer turns into each target key that is down, by the target's code (oldest first). A target stays
-    /// down until the LAST of them, and a key typed as that target, lets go; the target is posted down once, whoever comes second.
-    private var mappedOwners: [UInt16: [UInt16]] = [:]
     /// The modifier keys the user holds, from the real modifier changes seen (never from the system's state, which also has what
     /// Dexterity posted). Forgotten by every end: the tap may have been blind.
     private var userDown: Set<UInt16> = []
@@ -262,7 +259,10 @@ public struct KeyArbiter {
                 case .swallowed?, .replaced?: swallow = true
                 case .mapped(let key)?:
                     // The layer's key repeats as the key it was turned into (arrows keep going while the key is held).
-                    out += mappedEvents(key, source: event.code, kind: .down, isRepeat: true, time: event.time, real: event.flags)
+                    // A repeat can put the target down again after it came up early (another key let go of it): so it is a key we hold.
+                    let repeated = mappedEvents(key, source: event.code, kind: .down, isRepeat: true, time: event.time, real: event.flags)
+                    noteHeld(repeated)
+                    out += repeated
                     return decision(out, current: event, passes: false)
                 }
             }
@@ -295,8 +295,6 @@ public struct KeyArbiter {
         queueOrdinary = []
         remembered = [:]
         userDown = []
-        extraDowns = [:]
-        mappedOwners = [:]
         for index in watchers.indices { watchers[index].reset() }
         let real = current ?? lastFlags
         var flags = real.union(pressedFlags)
@@ -326,6 +324,8 @@ public struct KeyArbiter {
         held = []
         holds = []
         fates = [:]
+        // The waiting ups above are decided with the counts still there; only now are they forgotten.
+        extraDowns = [:]
         nextExpiry = 0
         return out
     }
@@ -405,34 +405,32 @@ public struct KeyArbiter {
                 if head.isDown == false { out += decideUp(head) } else { out.append(head) }
                 continue
             }
-            // **A key code has one fate until its last up.** Another keyboard's press of a key that holds, or that a recognizer replaced or
-            // swallowed, or that a layer turned into another key, is counted and shows nothing (no second down, no repeat): it never gets a
-            // new fate, which would orphan the key the first press put down. The LAST up lets go. A count lives only as long as the fate
-            // (every end forgets both), and a key typed as it is (`.passed`) is not counted: its ups all go on, which is harmless.
-            if head.kind == .down, !head.isRepeat, holds.contains(where: { $0.code == head.code }) || Self.countsExtraDown(fates[head.code]) {
+            // A key that holds (Hyper, Super, a tap-hold key, a layer) pressed again on another keyboard: counted, the LAST up lets go
+            // (ADR-0050 point 7).
+            if head.kind == .down, !head.isRepeat, holds.contains(where: { $0.code == head.code }) {
                 dropWaiting()
                 remembered = [:]
                 extraDowns[head.code, default: 0] += 1
                 continue
             }
-            // A layer is on (its key is down): the key it maps is turned into the other key, at once, in its place in the queue.
-            if canWait, head.kind == .down, !head.isRepeat {
-                // A key that already has a fate (typed before the layer came on) is not turned: its up must go as its down did.
-                if fates[head.code] == nil, let key = layerKey(for: head.code) {
-                    dropWaiting()
-                    remembered = [:]
-                    fates[head.code] = .mapped(key)
-                    mappedOwners[key.code, default: []].append(head.code)
-                    // The target is put down once: not again while another mapped key holds it, nor while it is typed itself.
-                    var alreadyDown = mappedOwners[key.code, default: []].count > 1
-                    if case .passed? = fates[key.code] { alreadyDown = true }
-                    if !alreadyDown {
-                        let posts = mappedEvents(key, source: head.code, kind: .down, isRepeat: false, time: head.time, real: head.flags)
-                        noteHeld(posts.filter { $0.kind != .flagsChanged })
-                        out += posts
-                    }
-                    continue
-                }
+            // **A new press closes the old one first.** A code that still has a fate that its up was to settle (turned into another key,
+            // swallowed, replaced) when it is pressed again: the old press is let go with exactly what its up would have posted, and
+            // this one is decided like any fresh press. Nothing is counted, so an up that never came heals at the next press, and the
+            // other keyboard's up that comes later finds no fate and goes on as typed (an orphan up is harmless).
+            if head.kind == .down, !head.isRepeat { out += closeOpenPress(head) }
+            // A layer is on (its key is down): the key it maps is turned into the other key, at once, in its place in the queue. What
+            // else the key had (a stale "typed" record) changes nothing but where its old up goes.
+            if canWait, head.kind == .down, !head.isRepeat, let key = layerKey(for: head.code) {
+                dropWaiting()
+                remembered = [:]
+                if case .passed? = fates[head.code] { out.append(carrying(KeyEvent(code: head.code, kind: .up, flags: head.flags, time: head.time))) }
+                fates[head.code] = .mapped(key)
+                // The target is put down by every key that turns into it, and let go by every one: it may come up early while another
+                // key still maps to it (harmless), a repeat puts it down again, and whatever is down is in `held`.
+                let posts = mappedEvents(key, source: head.code, kind: .down, isRepeat: false, time: head.time, real: head.flags)
+                noteHeld(posts.filter { $0.kind != .flagsChanged })
+                out += posts
+                continue
             }
             if queue.count > Self.maxQueued {
                 typed(head, out: &out)
@@ -462,34 +460,18 @@ public struct KeyArbiter {
 
     /// An up goes the way its down went; an up with no known down (the key was down before the engine looked) goes on.
     private mutating func decideUp(_ event: KeyEvent, flags current: KeyFlags? = nil) -> [KeyEvent] {
-        // The up of another keyboard's press of a key with a fate: only the last one lets go.
-        if event.kind == .up, let extra = extraDowns[event.code], extra > 0 {
+        // The up of another keyboard's press of a key that holds: only the last one lets go.
+        if event.kind == .up, let extra = extraDowns[event.code], extra > 0, holds.contains(where: { $0.code == event.code }) {
             extraDowns[event.code] = extra == 1 ? nil : extra - 1
             return []
         }
         let fate = fates.removeValue(forKey: event.code)
         switch fate {
         case nil, .passed?:
-            // A key typed as the target of a mapped key: its up waits for the mapped key, which lets the target go (and the target is
-            // one Dexterity holds from now on, so an end lets it go too).
-            if let owners = mappedOwners[event.code], !owners.isEmpty {
-                noteHeld([KeyEvent(code: event.code, kind: .down, flags: event.flags, time: event.time)])
-                return []
-            }
             return [carrying(event)]
         case .swallowed?:
             return []
         case .mapped(let key)?:
-            var owners = mappedOwners[key.code] ?? []
-            owners.removeAll { $0 == event.code }
-            mappedOwners[key.code] = owners.isEmpty ? nil : owners
-            // Another mapped key holds the target still: it stays down.
-            if !owners.isEmpty { return [] }
-            // The target is typed itself now: it is that key's to let go.
-            if case .passed? = fates[key.code] {
-                held.removeAll { $0.code == key.code }
-                return []
-            }
             let posts = mappedEvents(key, source: event.code, kind: .up, isRepeat: false, time: event.time, real: current ?? event.flags)
             noteHeld(posts.filter { $0.kind != .flagsChanged })
             return posts
@@ -513,11 +495,14 @@ public struct KeyArbiter {
     }
 
     /// What a layer that is on turns `code` into: the first hold whose layer has an entry for it.
-    private static func countsExtraDown(_ fate: Fate?) -> Bool {
-        switch fate {
-        case .mapped?, .replaced?, .swallowed?: return true
-        case .passed?, nil: return false
-        }
+    /// What the up of a press that is still open would post, when the same key is pressed again before it came: nothing for a key
+    /// that was typed (its up went on as typed, or never came), the mapped key's up, the release of a replaced key. The fate is gone
+    /// afterwards.
+    private mutating func closeOpenPress(_ down: KeyEvent) -> [KeyEvent] {
+        guard let fate = fates[down.code] else { return [] }
+        if case .passed = fate { return [] }
+        extraDowns[down.code] = nil
+        return decideUp(KeyEvent(code: down.code, kind: .up, flags: down.flags, time: down.time))
     }
 
     private func layerKey(for code: UInt16) -> LayerKey? {
@@ -576,7 +561,11 @@ public struct KeyArbiter {
         var before: [KeyEvent] = []
         for event in consumed {
             switch event.isDown {
-            case true?: if !open.contains(event.code) { open.append(event.code) }
+            case true?:
+                // A consumed press of a key that is still open (another keyboard, an up that never came): the old press closes first,
+                // a hold is released properly, never overwritten.
+                if !event.isRepeat { before += closeOpenPress(event) }
+                if !open.contains(event.code) { open.append(event.code) }
             case false?:
                 if open.contains(event.code) {
                     open.removeAll { $0 == event.code }

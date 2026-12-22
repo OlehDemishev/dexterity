@@ -36,7 +36,7 @@ private struct HyperSuperForm: View {
             superSection
             KeyPressSections(model: keyPresses)
             LayerSections(model: layers)
-            if let text = app.status.keyRemapProblem, hyper.enabled || superKey.enabled {
+            if let text = app.status.keyRemapProblem, hyper.enabled || superKey.enabled || layers.settings.layers.contains(where: { $0.key == "capslock" }) {
                 Section {
                     Label(text, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.orange)

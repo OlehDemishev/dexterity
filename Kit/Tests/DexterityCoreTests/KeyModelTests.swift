@@ -9,7 +9,9 @@ import XCTest
 ///   was typed in the order it was typed;
 /// - no key waited longer than its recognizer allows (the cap included) while the timer was called at the deadline;
 /// - every event was decided once: a typed event reached the world at most once, and none is waiting at the end;
-/// - after `endAll` nothing is held and nothing that waited is typed later.
+/// - after `endAll` nothing is held and nothing that waited is typed later;
+/// - ups that are really lost (never given to the arbiter, no end after them) heal: once every key that is no holder is pressed and let
+///   go once more, nothing is down and every key types normally (a holder's lost up is ADR-0050 point 7's case, left out by name).
 final class KeyModelTests: XCTestCase {
     private struct Generator {
         var state: UInt64
@@ -40,6 +42,10 @@ final class KeyModelTests: XCTestCase {
     static let layerKey: UInt16 = 12
     static let secondLayerKey: UInt16 = 16
     private static let layerSources: Set<UInt16> = [13, 14, 15]
+    private static let targetCodes: Set<UInt16> = [123, 124, 125, 126]
+    /// The keys that hold something while down (Hyper, Super, tap-hold, a layer key, the test recognizer's hold): their lost up is the
+    /// ADR-0050 point 7 case, excluded from the loss of ups by name.
+    private static let holderCodes: Set<UInt16> = [KeyTest.hyperKey, KeyTest.superKey, KeyTest.tapKey, 4, 5, 12, 16]
     private static func layer(tap: LayerTap, decision: TapHoldDecision = .onRelease, holdTime: Double = 0.2) -> LayerRecognizer {
         LayerRecognizer(code: layerKey, remaps: [13: LayerKey(code: 123), 14: LayerKey(code: 125, modifiers: [.shift]), 15: LayerKey(code: 123)],
                         tap: tap, holdTime: holdTime, decision: decision)
@@ -63,6 +69,7 @@ final class KeyModelTests: XCTestCase {
     nonisolated(unsafe) static var holdsSeen = 0
     nonisolated(unsafe) static var triggersSeen = 0
     nonisolated(unsafe) static var layerMapped = 0
+    nonisolated(unsafe) static var lostUps = 0
 
     /// An armed set: recognizers and watchers (a double press of Shift).
     private struct ArmedSet {
@@ -92,7 +99,7 @@ final class KeyModelTests: XCTestCase {
             failures += run(seed: seed &+ UInt64(round)).map { "seed \(seed) round \(round): \($0)" }
             if failures.count >= 5 { break }
         }
-        print("plain keys typed: \(Self.plainTyped), events with a hold on: \(Self.holdsSeen), rules asked to run: \(Self.triggersSeen), keys a layer mapped: \(Self.layerMapped)")
+        print("plain keys typed: \(Self.plainTyped), events with a hold on: \(Self.holdsSeen), rules asked to run: \(Self.triggersSeen), keys a layer mapped: \(Self.layerMapped), ups lost: \(Self.lostUps)")
         if !failures.isEmpty { print(failures.joined(separator: "\n")) }
         XCTAssertEqual(failures, [], "re-run with MODEL_SEED=\(seed)")
     }
@@ -164,13 +171,10 @@ final class KeyModelTests: XCTestCase {
         /// Layers: what the armed layers can turn keys into; which presses reached the world as themselves or as a mapped key; the
         /// mapped keys that hold each target now; and every press with when it came down and up (to see why a press left no trace).
         var armedTargets = Self.layerTargets(firstSet.recognizers)
-        var everTargets = armedTargets
         var typedAsItself: Set<String> = []
         var claimedMapped: Set<String> = []
-        var openClaims: [UInt16: [UInt16]] = [:]
         var ending = false
-        var typedTargets: Set<UInt16> = []
-        var pressLog: [(code: UInt16, down: TimeInterval, up: TimeInterval?)] = []
+        var lostCodes: Set<UInt16> = []
         /// The modifiers Dexterity itself posted that are down now: the system shows them in the flags of every later event.
         var postedDown: Set<UInt16> = []
         /// How many of the armed recognizers put modifiers down for the user (Hyper, Super).
@@ -181,7 +185,6 @@ final class KeyModelTests: XCTestCase {
         func receive(_ posted: [KeyEvent], isTimer: Bool) {
             trace.append("  post \(posted.map { "\($0.code)\($0.isDown == true ? "d" : "u")@\($0.time)" }) now=\(now)")
             for event in posted where event.isRepeat == false {
-                if event.kind == .down, [123, 125].contains(event.code), arrival.contains(Self.identity(event)) { typedTargets.insert(event.code) }
                 if event.kind == .down, Self.layerSources.contains(event.code), arrival.contains(Self.identity(event)) {
                     typedAsItself.insert(Self.identity(event))
                     if claimedMapped.contains(Self.identity(event)) { failures.append("a pressed key reached the world as itself and as a mapped key") }
@@ -199,39 +202,33 @@ final class KeyModelTests: XCTestCase {
                         if !claimedMapped.insert(id).inserted { failures.append("a pressed key was turned into \(event.code) twice") }
                         if typedAsItself.contains(id) { failures.append("a pressed key reached the world as itself and as \(event.code)") }
                         if plainPending.remove(id) != nil { plainOrder.append(id); Self.layerMapped += 1 }
-                        // The target is put down once: not again while a key that was turned into it holds it, nor while it is typed itself.
-                        if !(openClaims[event.code] ?? []).isEmpty || (typedTargets.contains(event.code) && physical.contains(event.code)) {
-                            failures.append("target \(event.code) was put down at \(event.time) while it is down already")
-                        }
-                        // It holds the target only while it is down (its up may have come already: it waited behind the layer key).
-                        if pressLog.contains(where: { $0.code == source && $0.down == event.time && $0.up == nil }) { openClaims[event.code, default: []].append(source) }
                         if event.time < lastTypedTime { failures.append("a mapped key reached the world out of order") }
                         lastTypedTime = max(lastTypedTime, event.time)
                     } else if !ending {
                         failures.append("a mapped key \(event.code) reached the world and no key was pressed for it")
                     }
                 }
+                // Every mapped key lets go of its target with its own up (or, when the same key is pressed again before its up came,
+                // with the new press, which closes the old one first). A target may come up early while another key still maps to it.
                 if event.kind == .up, !arrival.contains(Self.identity(event)), let sources = armedTargets[event.code], !ending {
                     let released = sources.filter { arrival.contains("\(event.time)/\($0)/up") }
-                    if let source = released.first {
-                        if !(openClaims[event.code] ?? []).isEmpty { failures.append("target \(event.code) came up at \(event.time) while another mapped key still holds it \(openClaims[event.code] ?? [])") }
-                        if physical.contains(event.code), typedTargets.contains(event.code) { failures.append("target \(event.code) came up while it is typed itself") }
+                    let closed = sources.filter { arrival.contains("\(event.time)/\($0)/down") }
+                    if !released.isEmpty {
                         if event.time < lastTypedTime { failures.append("a mapped key's up reached the world out of order") }
                         lastTypedTime = max(lastTypedTime, event.time)
-                    } else {
-                        failures.append("an up of \(event.code) reached the world and no key came up for it")
+                    } else if closed.isEmpty {
+                        failures.append("an up of \(event.code) reached the world and no key came up or was pressed again for it")
                     }
-                }
-                // The up of a target typed itself does not reach the world while a key turned into it holds it: the mapped key lets go.
-                if event.kind == .up, !ending, [123, 125].contains(event.code), arrival.contains(Self.identity(event)), !(openClaims[event.code] ?? []).isEmpty {
-                    failures.append("the up of the typed target \(event.code) reached the world while a mapped key holds it")
                 }
                 // A typed event (one that was given to the arbiter) reaches the world once.
                 let id = Self.identity(event)
                 if arrival.contains(id), event.isDown != nil {
                     // A modifier change of the user and a synthetic one that looks the same (an up with no flags left) are told apart by their
                     // effect, which the checks below see; only keys are counted.
-                    if event.kind != .flagsChanged, !typedEvents.insert(id).inserted { failures.append("an event of the user reached the world twice") }
+                    // (An end lets a held target go with the time of the last event, which can be the time of the user's own up of that key: the
+                    // same event twice is not the question there.)
+                    let endsHeldTarget = ending && event.kind == .up && Self.targetCodes.contains(event.code)
+                    if event.kind != .flagsChanged, !typedEvents.insert(id).inserted, !endsHeldTarget { failures.append("an event of the user reached the world twice") }
                     if event.kind == .down {
                         worstWait = max(worstWait, now - event.time)
                         let allowed = limitOf[id] ?? KeyArbiter.maxWaitCap
@@ -249,7 +246,8 @@ final class KeyModelTests: XCTestCase {
             for event in posted {
                 defer { world.receive([event]) }
                 let id = Self.identity(event)
-                if event.kind == .flagsChanged, !arrival.contains(id), let down = event.isDown {
+                // (An end lets go of a modifier it posted at the very time of the user's own change of it: the same identity, still its own.)
+                if event.kind == .flagsChanged, !arrival.contains(id) || ending, let down = event.isDown, !down || !arrival.contains(id) {
                     if down { postedDown.insert(event.code) } else { postedDown.remove(event.code) }
                 }
                 guard arrival.contains(id) else {
@@ -333,13 +331,6 @@ final class KeyModelTests: XCTestCase {
                 holderDownAtArrival.insert(Self.identity(event))
             }
             if event.kind == .down, !event.isRepeat, Self.plainKeys.contains(event.code) { plainPending.insert(Self.identity(event)) }
-            if event.kind == .down, !event.isRepeat { pressLog.append((event.code, event.time, nil)) }
-            if event.kind == .up, let open = pressLog.lastIndex(where: { $0.code == event.code && $0.up == nil }) { pressLog[open].up = event.time }
-            if event.kind == .up { typedTargets.remove(event.code) }
-            // A key that was turned holds its target only while it is down: its up ends that, whether the target comes up with it or not.
-            if event.kind == .up, Self.layerSources.contains(event.code) {
-                for target in openClaims.keys { if let at = openClaims[target]?.firstIndex(of: event.code) { openClaims[target]?.remove(at: at) } }
-            }
             if event.kind == .flagsChanged { modifierWasDown[Self.identity(event)] = event.isDown }
             limitOf[Self.identity(event)] = armedLimit
             fireDueTimers(upTo: event.time)
@@ -360,10 +351,7 @@ final class KeyModelTests: XCTestCase {
                 receive(events + [carried], isTimer: false)
             }
             // A press of a plain key that is not typed yet is waiting in the arbiter, nowhere else: none is taken for a recognizer.
-            // (A press of a key a layer can turn is not counted: where its target is down already it leaves no trace by design; the end
-            // of the run sees to those, by what held the target.)
-            let untraced = plainPending.filter { !Self.layerSources.contains(UInt16($0.split(separator: "/")[1]) ?? 0) }
-            if untraced.count > arbiter.waitingCount { failures.append("a key of no recognizer disappeared: \(untraced.count) press(es) pending, \(arbiter.waitingCount) waiting") }
+            if plainPending.count > arbiter.waitingCount { failures.append("a key of no recognizer disappeared: \(plainPending.count) press(es) pending, \(arbiter.waitingCount) waiting") }
         }
 
         for _ in 0..<(20 + random.int(60)) {
@@ -393,8 +381,6 @@ final class KeyModelTests: XCTestCase {
                     ending = true
                     receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                     ending = false
-                    openClaims = [:]
-                    typedTargets = []  // an end forgets every fate: a target typed before it is no longer known to be held
                 }
                 trace.append("blind gap")
                 for _ in 0..<(1 + random.int(4)) {
@@ -418,8 +404,6 @@ final class KeyModelTests: XCTestCase {
                     ending = true
                     receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                     ending = false
-                    openClaims = [:]
-                    typedTargets = []  // an end forgets every fate: a target typed before it is no longer known to be held
                 }
                 continue
             }
@@ -486,8 +470,20 @@ final class KeyModelTests: XCTestCase {
             case 35..<65:
                 if physical.contains(key) {
                     pressCount[key, default: 1] -= 1
-                    if pressCount[key, default: 0] <= 0 { physical.remove(key); pressCount[key] = nil }
-                    give(.up(key, at: nextTime(&cursor), flags: eventFlags()))
+                    var lastKeyboard = false
+                    if pressCount[key, default: 0] <= 0 { physical.remove(key); pressCount[key] = nil; lastKeyboard = true }
+                    if lastKeyboard, !Self.holderCodes.contains(key), random.chance(7) {
+                        // An up that is really lost: the arbiter is never told (a keyboard that dropped it, a tap that was blind with
+                        // nothing for the engine to end), the system sees the key come up. Every key must heal at its next press.
+                        // Not for a key that holds (Hyper, Super, tap-hold, a layer key): ADR-0050 point 7 counts a second press of one,
+                        // so a lost up of a holder cannot heal that way; it is for the owner to decide, and left out here by name.
+                        lostCodes.insert(key)
+                        Self.lostUps += 1
+                        trace.append("lost up of \(key)")
+                        world.receive([.up(key, at: nextTime(&cursor), flags: physicalFlags())])
+                    } else {
+                        give(.up(key, at: nextTime(&cursor), flags: eventFlags()))
+                    }
                 }
             case 65..<75:
                 if physical.contains(key) { give(.down(key, at: nextTime(&cursor), flags: eventFlags(), isRepeat: true)) }
@@ -511,8 +507,6 @@ final class KeyModelTests: XCTestCase {
                 ending = true
                 receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                 ending = false
-                openClaims = [:]
-                typedTargets = []
                 if !arbiter.heldCodes.isEmpty { failures.append("held after endAll") }
                 if arbiter.waitingCount != 0 { failures.append("waiting after endAll (was \(waitingBefore), world \(before.count))") }
                 receive(call { arbiter.timeUp(now: cursor + 10) }, isTimer: true)
@@ -525,11 +519,8 @@ final class KeyModelTests: XCTestCase {
                 ending = true
                 let posts = call { arbiter.configure(chosen.recognizers, watchers: chosen.watchers, flags: systemFlags()) }
                 armedTargets = Self.layerTargets(chosen.recognizers)
-                for (target, sources) in armedTargets { everTargets[target, default: []].formUnion(sources) }
                 receive(posts, isTimer: false)
                 ending = false
-                openClaims = [:]
-                typedTargets = []
             }
         }
         // The user lets go of everything, with the timer called as it would be.
@@ -546,24 +537,21 @@ final class KeyModelTests: XCTestCase {
             now = max(now, deadline)
             receive(call { arbiter.timeUp(now: now) }, isTimer: true)
         }
-        // A press of a key a layer can turn that left no trace is allowed only when its target was held at that moment, by a key that
-        // was turned into it (and not yet up) or by the target typed itself, or by an earlier press of the same key.
-        for id in plainPending {
-            let parts = id.split(separator: "/")
-            guard let code = UInt16(parts[1]), let time = Double(parts[0]), Self.layerSources.contains(code) else { continue }
-            let covered = pressLog.contains { other in
-                guard other.down < time || other.down == time, other.up == nil || other.up! >= time else { return false }
-                let otherID = "\(other.down)/\(other.code)/down"
-                if other.code == code { return other.down < time && claimedMapped.contains(otherID) }
-                guard let targets = Optional(everTargets.filter { $0.value.contains(code) }.keys) else { return false }
-                if claimedMapped.contains(otherID) { return targets.contains { everTargets[$0]?.contains(other.code) == true } }
-                return targets.contains(other.code) && typedAsItself.contains(otherID) || (targets.contains(other.code) && arrival.contains(otherID) && [123, 125].contains(other.code))
+        // Healing: every key that is no holder is pressed and let go once more, slowly. Whatever an up that never came left behind
+        // (a fate, a target held down) ends there, and every key types normally again.
+        for code in Self.keys where !Self.holderCodes.contains(code) {
+            cursor += 2
+            fireDueTimers(upTo: cursor)
+            canFireNow = true
+            give(.down(code, at: nextTime(&cursor), flags: []))
+            cursor += 0.3
+            give(.up(code, at: nextTime(&cursor), flags: []))
+            while let deadline = arbiter.deadline {
+                now = max(now, deadline)
+                receive(call { arbiter.timeUp(now: now) }, isTimer: true)
             }
-            if !covered { failures.append("a key of no recognizer was lost: the press at \(time) of \(code) never reached the world") }
         }
-        if plainPending.contains(where: { !Self.layerSources.contains(UInt16($0.split(separator: "/")[1]) ?? 0) }) {
-            failures.append("a key of no recognizer was lost: \(plainPending.count) press(es) never reached the world")
-        }
+        if !plainPending.isEmpty { failures.append("a key of no recognizer was lost: \(plainPending.count) press(es) never reached the world") }
         if arbiter.waitingCount != 0 { failures.append("a key still waits after everything was let go and time passed") }
         if !arbiter.heldCodes.isEmpty { failures.append("a synthetic key is held at the end: \(arbiter.heldCodes)") }
         if !arbiter.heldModifierFlags.isEmpty { failures.append("modifiers are still added to keys at the end") }

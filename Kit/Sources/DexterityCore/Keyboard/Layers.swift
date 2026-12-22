@@ -304,14 +304,43 @@ public struct LayerSettings: Codable, Hashable, Sendable {
     /// What is wrong with the layers. `remaps`: the user's key remaps that are on; `holders`: the key codes Hyper and Super use (the
     /// ones that are on); `tapHold`: the key codes of the tap-hold keys that work.
     public func problems(remaps userRemaps: [KeyRemap], holders: [UInt16], tapHold: [UInt16]) -> [LayerProblem] {
-        var result: [LayerProblem] = []
-        let (valid, layerProblems) = checkLayers(remaps: userRemaps, holders: holders, tapHold: tapHold)
-        result += layerProblems
-        let layerCodes = Set(valid.compactMap(\.code))
-        for layer in valid {
-            result += checkRemaps(of: layer, userRemaps: userRemaps, taken: Set(holders).union(tapHold).union(layerCodes)).problems
+        resolve(remaps: userRemaps, holders: holders, tapHold: tapHold).problems
+    }
+
+    /// The layers that work, each with the remaps that work, and everything that is wrong. A layer whose remaps are all refused is
+    /// dropped (`noRemaps`): it installs nothing (no Caps Lock → F18) and keeps no key for itself, so what its key meant for the
+    /// remaps of the others is let go and they are looked at again, until nothing changes.
+    private func resolve(remaps userRemaps: [KeyRemap], holders: [UInt16], tapHold: [UInt16]) -> (layers: [Layer], problems: [LayerProblem]) {
+        var (valid, problems) = checkLayers(remaps: userRemaps, holders: holders, tapHold: tapHold)
+        var working: [Layer] = []
+        var remapProblems: [LayerProblem] = []
+        while true {
+            let taken = Set(holders).union(tapHold).union(valid.compactMap(\.code))
+            working = []
+            remapProblems = []
+            var dropped: [Layer] = []
+            for layer in valid {
+                let checked = checkRemaps(of: layer, userRemaps: userRemaps, taken: taken)
+                if checked.working.isEmpty { dropped.append(layer); continue }
+                var kept = layer
+                kept.remaps = checked.working
+                working.append(kept)
+                remapProblems += checked.problems
+            }
+            if dropped.isEmpty { break }
+            // A layer is dropped only if it would still have nothing without the keys of the other layers that are empty too (those
+            // are going away): two layers that each refuse the other's key do not both go when one of them can stay. If each would
+            // work once the others went, the first of them goes.
+            var gone = dropped.filter { layer in
+                let others = Set(dropped.filter { $0.key != layer.key }.compactMap(\.code))
+                let freed = Set(holders).union(tapHold).union(valid.compactMap(\.code)).subtracting(others)
+                return checkRemaps(of: layer, userRemaps: userRemaps, taken: freed).working.isEmpty
+            }
+            if gone.isEmpty { gone = [dropped[0]] }
+            for layer in gone { problems.append(LayerProblem(layerKey: layer.key, reason: .noRemaps)) }
+            valid.removeAll { layer in gone.contains { $0.key == layer.key } }
         }
-        return result
+        return (working, problems + remapProblems)
     }
 
     private func checkLayers(remaps userRemaps: [KeyRemap], holders: [UInt16], tapHold: [UInt16]) -> (valid: [Layer], problems: [LayerProblem]) {
@@ -360,14 +389,7 @@ public struct LayerSettings: Codable, Hashable, Sendable {
     /// What the engine uses: the layers that work, each with the remaps that work.
     public func effective(remaps userRemaps: [KeyRemap], holders: [UInt16], tapHold: [UInt16]) -> LayerSettings {
         var result = self
-        let (valid, _) = checkLayers(remaps: userRemaps, holders: holders, tapHold: tapHold)
-        let layerCodes = Set(valid.compactMap(\.code))
-        let taken = Set(holders).union(tapHold).union(layerCodes)
-        result.layers = valid.map { layer in
-            var layer = layer
-            layer.remaps = checkRemaps(of: layer, userRemaps: userRemaps, taken: taken).working
-            return layer
-        }
+        result.layers = resolve(remaps: userRemaps, holders: holders, tapHold: tapHold).layers
         return result
     }
 
@@ -507,10 +529,11 @@ public struct LayerRecognizer: KeyRecognizer {
             let flags = up.flags.union(held)
             output = [KeyEvent(code: escape, kind: .down, flags: flags, time: up.time), KeyEvent(code: escape, kind: .up, flags: flags, time: up.time)]
         }
-        // A roll: the keys pressed while the layer key was down are typed after the tap action, with every other event in its place:
-        // only the layer key's own down is taken, so nothing of what came after it is reordered. Its up, later in the queue, is
-        // swallowed (it was taken as a down that Dexterity answered with the tap action).
-        if !pressed.isEmpty { return .matched(KeyMatch(consumed: 1, output: output)) }
+        // A roll: the keys pressed while the layer key was down are typed after the tap action, with every other event in its place.
+        // The layer key's own up, later in the queue, is swallowed (its down was answered with the tap action).
+        // Everything before the first of those keys is taken with the layer key's down (only ups and modifier changes lie there), in its
+        // order and before the tap action: an up of a key held from before is decided first, a Hyper let go meanwhile has let go.
+        if let first = pressed.first { return .matched(KeyMatch(consumed: first, output: output)) }
         return .matched(KeyMatch(consumed: upIndex + 1, output: output))
     }
 }

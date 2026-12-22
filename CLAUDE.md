@@ -397,12 +397,17 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   key anywhere else. The fate of a key code is kept until its up (`Fate.mapped`): the up and the repeats follow even if the layer
   key went up first; an end forgets every fate as ever. A mapped key is a key Dexterity holds (`held`), so **every end must let it
   go** (`endAll` posts one up; `LayerEngineTests` has a case for module stop, a changed setting, Pause, sleep, Secure Input, a
-  disabled tap, keys that may not wait, Quit, twice, a conflicting save). **A code has one fate until its last up**: another keyboard's press
-  of a code that is mapped, replaced or swallowed is counted in `extraDowns`, shows nothing and never gets a new fate (it would orphan the
-  key the first press put down); the last up lets go; an end forgets counts and fates together, and the engine's watch ends everything
-  while a fate that is not "typed" exists (`hasPendingUps`), so a lost up cannot make a later press vanish. A TARGET is put down once and
-  let go by the LAST holder (`mappedOwners`: mapped keys, or the target typed itself, whose up is swallowed while a mapped key holds it and
-  which the engine then holds, so an end lets it go); two keys on one target and a target typed as well are all covered by `LayerReviewTests`.
+  disabled tap, keys that may not wait, Quit, twice, a conflicting save). **A new press closes the old one first** (round 3): when a
+  code that still has a fate (turned into another key, swallowed, replaced) is pressed again, in `drain` for the head AND in `apply`
+  for every consumed down, the old press is let go with exactly what its up would have posted (`closeOpenPress`, before the match's
+  output) and the new one is decided like any fresh press. Nothing is counted (only the codes in `holds` keep ADR-0050 point 7's count,
+  and `apply` releases such a hold properly instead of overwriting it), so an up that never came heals at the next press of the key and
+  the other keyboard's later up goes on as typed (an orphan up is harmless). **No table of who holds a target**: every mapped press
+  posts its target's down and every mapped up its up, whatever else holds that target; the target may come up early, never stay
+  down, so every posted down (repeats too) is in `held` and the source's up and every end let it go. A stale "typed" fate
+  (`.passed`) changes only where the key's own up goes. `endAll` clears the counts after the waiting ups are decided.
+  A layer whose remaps are all refused is dropped (`noRemaps`): no F18, no key kept from others. A roll that ends in the tap of the
+  layer key consumes everything up to the first pressed key (earlier ups come first, a Hyper let go meanwhile has let go).
   Modifiers on the output go down and up around the key's DOWN in the same post (`mappedEvents`); the up and the repeats are the key
   alone (one press = one Command tap to other apps), and the flags the SOURCE key carries on a real keyboard (Fn, keypad:
   `KeyFlags.keyOwnFlags`) are taken off, the output's own are added where the event is made (`makeCGEvent`). The tap of a layer key in a roll
