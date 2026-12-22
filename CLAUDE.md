@@ -15,7 +15,7 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 - `make strings` — after editing the Kit's string catalog: writes its .lproj folders (check.sh fails without).
 - `./scripts/check.sh` — everything CI checks: Kit build + tests, `xcodegen generate`, unsigned app build,
   `Tools/PanelCheck` (builds the real HUD, leader hint and window switcher views, measures every kind of content in English and
-  German, fails on an empty or implausible size, #130; `--render DIR` draws them into PNGs off screen), the app's string catalog
+  German, fails on an empty or implausible size, #130; `--render DIR` draws them into PNGs off screen), `Tools/AppCheck` (the app's real `RuleEditorModel` on an `AppModel` with `EngineForChecks`: fakes, a temp folder, no window or key; a recursion shows as a failure; add a case in a file of that folder and its list to `allChecks`, #134), the app's string catalog
   against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
   Must be green before a PR is opened and before it is merged.
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
@@ -51,6 +51,7 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             and off from the NSWindow (SceneWindowTracker); keeps nothing after closing.
                             GestureCheckModel/Panel: the guided gesture check (#79, ADR-0045) in its side
                             column; ends (saves, gives rules back) on Stop, the last step, close, Quit, restart
+  Tools/AppCheck            command-line check of the app's models (see Commands); `AppModel.run` stops a command nested over 16 deep
   PanelSizing.swift         the ONE way the HUD, the leader hint and the window switcher measure themselves (#130): measure
                             `fittingSize` FIRST, then clear `sizingOptions` (the other order gives 0 x 0: a panel nobody sees);
                             `WrapLayout` wraps a long text at a width and is as tall as its lines. Tools/PanelCheck builds the real

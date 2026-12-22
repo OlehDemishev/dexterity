@@ -27,6 +27,13 @@ final class AppModel: ObservableObject {
     /// A trigger recording ended (`startTriggerRecording`). Set by the rule editor, the only user of
     /// recording. The outcome may hold a key combo: it goes to the editor's draft only, never to
     /// `message`, logs or status (ADR-0015).
+    /// Told of every command before it runs (checks only; nothing is set in the app).
+    var onCommand: ((Command) -> Void)?
+    private var commandNesting = 0
+    /// The deepest nesting of `run` calls seen: a command whose handling sent another from inside.
+    private(set) var deepestCommandNesting = 0
+    static let maxCommandNesting = 16
+
     var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
 
     /// What the engine saw while a drawing for a new shape is recorded (ADR-0046). Set by the New Shape sheet only. A
@@ -48,7 +55,7 @@ final class AppModel: ObservableObject {
     /// The Touch Visualizer window's state (#54).
     private(set) lazy var touchVisualizer = TouchVisualizerModel(app: self)
 
-    let engine = Engine(autoEnableLaunchAtLogin: AppModel.autoEnableLaunchAtLogin)
+    let engine: Engine
     private var terminationObserver: NSObjectProtocol?
 
     /// Debug builds (`make run`) never turn launch at login on by themselves: the login item would point
@@ -61,8 +68,10 @@ final class AppModel: ObservableObject {
         #endif
     }
 
-    init() {
-        engine.onStatusChange = { [weak self] status in
+    /// `engine`: the app's own; `Tools/AppCheck` passes one with fakes in a temp folder (#134).
+    init(engine given: Engine? = nil) {
+        self.engine = given ?? Engine(autoEnableLaunchAtLogin: AppModel.autoEnableLaunchAtLogin)
+        self.engine.onStatusChange = { [weak self] status in
             self?.status = status
             self?.refreshLists()
         }
@@ -113,6 +122,16 @@ final class AppModel: ObservableObject {
     ///   - quiet: no "Recording saved" message: the gesture check saves one recording per step (#79).
     @discardableResult
     func run(_ command: Command, revealRecording: Bool = true, quiet: Bool = false) -> CommandResult {
+        onCommand?(command)
+        // A command that is sent from inside itself over and over (a refresh it causes sends it again, #134) is stopped here, at a
+        // depth no real use reaches, instead of overflowing the stack and crashing the app. `Tools/AppCheck` reads the depth.
+        commandNesting += 1
+        deepestCommandNesting = max(deepestCommandNesting, commandNesting)
+        defer { commandNesting -= 1 }
+        guard commandNesting <= Self.maxCommandNesting else {
+            dexLog("Dexterity: a command was sent from inside itself over and over; the last ones were not run")
+            return .ok
+        }
         let result = engine.execute(command, from: .ui)
         switch result {
         case .failed(let text), .denied(let text):

@@ -60,7 +60,9 @@ final class RuleEditorModel: ObservableObject {
 
     private unowned let app: AppModel
     private var cancellables: Set<AnyCancellable> = []
-    private var silentCancel = false
+    /// Set only while this model's own cancel is being sent: the recording it ends and whether nobody is to be told. The engine
+    /// reports a cancel (or the outcome it was holding) synchronously, inside the command; that report belongs to this target.
+    private var cancelling: (target: RuleEditorSession.RecordingTarget, silently: Bool)?
 
     init(app: AppModel) {
         self.app = app
@@ -401,12 +403,14 @@ final class RuleEditorModel: ObservableObject {
     /// Cancels the recording in progress, if any. `silently`: the editor closed or moved on, so there is
     /// nobody to tell.
     func cancelRecording(silently: Bool = false) {
-        guard recording != nil else { return }
-        silentCancel = silently
-        app.run(.cancelTriggerRecording)
-        silentCancel = false
-        // The engine reports synchronously on cancel. If it had nothing to report, do not stay stuck.
+        // `recording` is cleared BEFORE the command goes out: the command refreshes the rules, the `$rules` sink asks whether the
+        // recording is pointless and would cancel it again, without end (#134). With nothing recording, nothing reacts. A cancel
+        // that comes while another is being sent has nothing to end.
+        guard let target = recording, cancelling == nil else { return }
         recording = nil
+        cancelling = (target, silently)
+        app.run(.cancelTriggerRecording)
+        cancelling = nil
     }
 
     /// The Rules window became key or stopped being key (app inactive, window minimized, another
@@ -433,10 +437,18 @@ final class RuleEditorModel: ObservableObject {
     }
 
     private func recordingFinished(_ outcome: TriggerRecordingOutcome) {
+        // The report of our own cancel (or of the outcome the engine was holding when it came): it is for the recording that was
+        // cancelled, never for whatever is recorded now.
+        if let (target, silently) = cancelling {
+            let result = session.apply(outcome, to: target)
+            if silently, outcome == .cancelled { return }
+            notice = result.map { (target, $0.message) }
+            return
+        }
+        // Any other report ends the recording in progress; one that comes with nothing recording (late) lands nowhere.
         guard let target = recording else { return }
         recording = nil
         let result = session.apply(outcome, to: target)
-        if silentCancel, outcome == .cancelled { return }
         notice = result.map { (target, $0.message) }
     }
 
