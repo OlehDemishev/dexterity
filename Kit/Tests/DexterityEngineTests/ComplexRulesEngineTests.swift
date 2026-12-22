@@ -153,7 +153,9 @@ final class ComplexRulesEngineTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.002)
             XCTAssertEqual(engine.variables.snapshot(), VariableValues(), "round \(round): and still off while paused: a rule decided before Pause set nothing after it")
             XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
-            XCTAssertEqual(engine.variables.snapshot().value(of: "other") == "on" || engine.variables.snapshot().isEmpty, true)
+            // One snapshot: the thread goes on firing, so two would be two different moments.
+            let resumed = engine.variables.snapshot()
+            XCTAssertTrue(resumed.isEmpty || resumed.value(of: "other") == "on", "round \(round): after resuming, nothing yet or all that the rule sets, never a part")
             Thread.sleep(forTimeInterval: 0.001)
         }
         stop.set(true)
