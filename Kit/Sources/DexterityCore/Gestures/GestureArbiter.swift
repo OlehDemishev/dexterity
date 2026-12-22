@@ -111,7 +111,8 @@ import Foundation
 ///    (`ContextChanges`); when it moved, the rules are asked again. If the same triggers apply, nothing happens.
 ///    Otherwise the touch goes on with the other set. A decided touch (something fired or is followed) stays as it is.
 ///    - Swipe, slide (3-5 fingers), pinch, spread, rotate and turn measure movement: each starts over at the frame of
-///      the change, with those fingers where they are then, as under rule 5.
+///      the change, with those fingers where they are then, as under rule 5; one for fewer
+///      fingers than the touch has had takes no part (three fingers of which one lifted make no two-finger swipe).
 ///    - Tap, hold, tap beside resting fingers, edge slide, swipe in from an edge and shape are about where and when the
 ///      fingers landed, and the touch keeps its real beginning for them. While the touch is no older than a tap may
 ///      last (`tapMaxDuration`), each reads it from its real first frame (the frames are kept for that long), exactly
@@ -194,6 +195,8 @@ public final class GestureArbiter {
     private var historyWhole = false
     /// The stale first frame this touch began again after (rule 5): a replay must judge the button by it too.
     private var staleFrame: TouchFrame?
+    /// The most fingers this touch has had at once: one that lifted does not make it a gesture of fewer (rule 16).
+    private var mostFingers = 0
     /// Longer than any tap may last at ~100 frames a second.
     private static let historyCapacity = 128
     /// The touch under way clicked, or had its rests interrupted: counts for recognizers put to use later too.
@@ -454,6 +457,7 @@ public final class GestureArbiter {
         history.removeAll(keepingCapacity: true)
         historyWhole = touchRules?.changes != nil
         staleFrame = nil
+        mostFingers = 0
         applyFlags()
     }
 
@@ -466,12 +470,13 @@ public final class GestureArbiter {
         for recognizer in recognizers {
             guard let anchored = recognizer as? AnchoredRecognizer else {
                 recognizer.begin(at: frame)
+                if let moving = recognizer as? MovementRecognizer, moving.fingers < mostFingers { moving.abandon() }
                 continue
             }
             if young, let first {
                 anchored.begin(at: first)
                 if let staleFrame { (anchored as? TapRecognizer)?.restarted(after: staleFrame) }
-                for old in history.dropFirst() { anchored.update(with: old) }
+                for old in history { anchored.update(with: old) }
                 // What it would have recognized before the change happened under other rules.
                 switch anchored.state {
                 case .recognized, .began: anchored.abandon()
@@ -646,6 +651,7 @@ public final class GestureArbiter {
             }
             onlyFrame = nil
         }
+        mostFingers = max(mostFingers, frame.touches.count)
         if !sessionDecided { remember(frame) }
         lastTimestamp = frame.timestamp
         if let active = continuing {

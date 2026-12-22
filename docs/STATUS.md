@@ -2,15 +2,15 @@
 
 <!-- summary:start -->
 **Stage:** Step 3 — Keyboard: A-G done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
-**Updated:** 2026-12-22
+**Updated:** 2026-12-23
 
 **Now:**
-- #132: a gesture whose rule does not apply now still takes the touch (before the next beta)
+- #109: text triggers and snippets (ADR-0054), core and engine first (`feat/snippets`), then the windows
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
-- #109-#114 in the order of `docs/plan/step-3.md`
+- #110-#114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
@@ -20,6 +20,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — Gestures whose rule does not apply (branch `fix/gesture-claims`)
+
+Done: #132. A gesture whose rules are all for another app or mode no longer takes the touch from one whose rule applies: each touch
+is read by the gestures of the rules that apply now, and an undecided touch chooses again when the app in front or a variable
+changes (a finger resting on a Magic Mouse, a click into another app). The visualizer says why such a gesture did not run.
+Checked: `./scripts/check.sh` green. Two rounds of review by an independent Claude Opus 5.6 (not the author; Gemini's quota is out,
+#129), the last fixes of round 2 by the orchestrator with tests that fail without them. Compared with a session armed with only the
+applying rules over every recording and random changes: no difference; without limited rules the same as before.
+Left: nothing tried on a real trackpad or Magic Mouse; by hand: a macOS swipe between Spaces with a rule for the app it leads to. A
+hold is not begun by fingers that rested over 0.25 s before the app changed (on purpose).
 
 ## 2026-12-22 — Complex rules (branch `feat/complex-rules`)
 

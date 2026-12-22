@@ -203,6 +203,14 @@ final class TouchRulesTests: XCTestCase {
         }
     }
 
+    private func fingers(_ trigger: Trigger) -> Int? {
+        switch trigger {
+        case .trackpadSwipe(let fingers, _), .trackpadSlide(let fingers, _), .trackpadPinch(let fingers, _), .trackpadSpread(let fingers),
+             .trackpadRotate(let fingers, _), .trackpadTurn(let fingers): return fingers
+        default: return nil
+        }
+    }
+
     /// Rules change at a random frame of a recording. What measures movement must then report exactly what a fresh
     /// arbiter reports that has only the rules that apply from that frame on; what is about where and when the fingers
     /// landed must, early in a touch, be as if those rules had applied from its first frame, and later must never fire
@@ -243,7 +251,10 @@ final class TouchRulesTests: XCTestCase {
                     made.configure(activeTriggers: triggers, settings: settings)
                     return made
                 }
-                let long = arbiter(Set(armed)), before = arbiter(first), after = arbiter(second)
+                // A movement for fewer fingers than the touch has had takes no part after the change.
+                let most = once[..<at].map(\.touches.count).max() ?? 0
+                let fresh = family == .moving ? second.filter { (fingers($0) ?? 0) >= most } : second
+                let long = arbiter(Set(armed)), before = arbiter(first), after = arbiter(fresh)
                 var tookOver = false, afterDecided = false
                 for (index, frame) in once.enumerated() {
                     if index == at {
@@ -422,6 +433,74 @@ final class TouchRulesTests: XCTestCase {
             send(100.1, pressed: false, down: false)
             XCTAssertEqual(fired, clicks ? [] : [tap], "clicks: \(clicks)")
         }
+    }
+
+    /// Three fingers move, one lifts, the rules change, the other two move on: no two-finger gesture. One finger that rested
+    /// and is joined by a second makes one.
+    func testFingersThatAreLeftOverMakeNoGestureOfFewerFingers() {
+        let swipe2 = Trigger.trackpadSwipe(fingers: 2, direction: .right), other = Trigger.trackpadSwipe(fingers: 4, direction: .up)
+        for (before, wanted) in [(3, []), (1, [GestureEvent.fired(swipe2)])] {
+            var state = Changing(always: [other], later: [swipe2])
+            var events: [GestureEvent] = []
+            for step in 0..<20 { events += state.frame(hand(before, dx: Double(step) * 0.002)) }
+            events += state.frame(hand(min(before, 2), dx: 0.04))
+            state.apply()
+            for step in 0..<20 { events += state.frame(hand(2, dx: 0.04 + Double(step) * 0.015)) }
+            events += state.frame([])
+            XCTAssertEqual(events, wanted, "\(before) fingers first")
+        }
+    }
+
+    /// Another rule begins to apply during a gesture whose own rule applies all along: nothing about it changes, early
+    /// (the frames are read again) or late (it goes on with what it saw).
+    func testAnotherRulesChangeLeavesADrawingAndAnEdgeSwipeAlone() {
+        let circle = Trigger.shape(ReadyMadeShape.circle.rawValue, way: ShapeWay(fingers: 3))
+        let edge = Trigger.trackpadEdgeSwipe(edge: .left)
+        func run(_ trigger: Trigger, _ touches: [[TouchPoint]], step: Double, changeAt: Int?) -> [Trigger] {
+            let changes = ContextChanges()
+            let index = RuleIndex(rules: [
+                Rule(name: "own", trigger: trigger, actions: [.hideFrontApp]),
+                Rule(name: "other", trigger: .trackpadTap(fingers: 5), actions: [.hideFrontApp], conditions: [RuleCondition(variable: "on")])
+            ], excludedApps: [])
+            let arbiter = GestureArbiter(settings: GestureSettings(), device: RestTests.magicTrackpad)
+            arbiter.configure(activeTriggers: index.activeTriggers, settings: GestureSettings())
+            var values = VariableValues()
+            var fired: [Trigger] = []
+            for (number, hand) in (touches + [[]]).enumerated() {
+                if number == changeAt {
+                    values.set("on", to: "on")
+                    changes.note()
+                }
+                let rules = TouchRules(index: index, context: RuleContext(frontBundleID: nil, variables: values), changes: changes,
+                                       generation: changes.value)
+                fired += arbiter.processEvents(TouchFrame(timestamp: 1 + Double(number) * step, touches: hand, pressed: false),
+                                               rules: { rules }).compactMap(\.firedTrigger)
+            }
+            return fired
+        }
+        var drawn = 0, notClosed = 0
+        for percent in 88...100 {
+            for count in [20, 45, 80] {
+                let path = (0...count).map { frame -> [TouchPoint] in
+                    let angle = Double(frame) / Double(count) * 2 * .pi * Double(percent) / 100
+                    return (0..<3).map { TouchPoint(id: $0, x: 0.45 + 0.14 * cos(angle) + Double($0) * 0.04, y: 0.5 + 0.2 * sin(angle),
+                                                    size: 0.8, phase: .touching) }
+                }
+                let alone = run(circle, path, step: 0.012, changeAt: nil)
+                if !alone.isEmpty { drawn += 1 } else { notClosed += 1 }
+                for at in [1, 5, count - 1] { // the last one is later than a tap may last, but for the 20
+                    XCTAssertEqual(run(circle, path, step: 0.012, changeAt: at), alone, "\(percent) %, \(count) frames, change at \(at)")
+                }
+            }
+        }
+        XCTAssertGreaterThan(drawn, 10)
+        XCTAssertGreaterThan(notClosed, 3, "circles at the limit are among them")
+
+        let path = (0...40).map { frame in
+            (0..<2).map { TouchPoint(id: $0, x: 0.01 + Double(max(0, frame - 25)) * 0.02, y: 0.45 + Double($0) * 0.12, size: 0.8, phase: .touching) }
+        }
+        XCTAssertEqual(run(edge, path, step: 0.012, changeAt: nil), [edge])
+        for at in [2, 23, 26] { XCTAssertEqual(run(edge, path, step: 0.012, changeAt: at), [edge], "change at \(at)") }
     }
 
     func testAReplayedRestWaitsOnlyForWhatIsLeft() throws {

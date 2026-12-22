@@ -270,7 +270,7 @@ struct RotateMeasure {
 /// - **Fires** on the first frame on which the turn is at least `minTurn` and the arc it moved the fingers
 ///   is at least `minArcToTravel` (two fingers: `minArcToTravelTwoFingers`) times the centre's travel; in the armed direction, or fails (`otherDirection`).
 ///   A turn past `minTurn` while the centre had moved too much does not fail yet: the turn may still grow.
-public final class RotateRecognizer: GestureRecognizer {
+public final class RotateRecognizer: MovementRecognizer {
     public let fingers: Int
     public var directions: Set<RotateDirection>
     public let device: TouchDevice?

@@ -351,7 +351,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   `VariableStore`; tests use `activated`, not `bundleID.set`, when a touch is under way). An undecided touch compares that
   number per frame and asks again. A recognizer about where or when the fingers landed is an `AnchoredRecognizer` (keeps the
   real beginning: replayed while the touch is younger than a tap may last, else `takeOver` or out); one that measures
-  movement starts over. A new recognizer must be one or the other, and a new anchored one needs `takeOver`. Never let a
+  movement is a `MovementRecognizer` and starts over, but takes no part once the touch had more fingers than it reads. A new
+  recognizer must be one or the other, and a new anchored one needs `takeOver`. Never let a
   change make a tap or a hold out of resting fingers. Anything new in the arbiter that depends on what is armed belongs in
   `Armed` (`build`/`use`); `TouchRulesTests` (every recording, random rules, changes at random frames) must stay true.
   A click fails recognizers other than taps only if a click rule applies. Trigger recording arms everything; the

@@ -41,6 +41,12 @@ public extension GestureRecognizer {
     var miss: GestureMiss? { nil }
 }
 
+/// A recognizer that measures how `fingers` fingers move (GestureArbiter rule 16): when the rules of a touch change while it
+/// is undecided, it starts over at that frame, unless the touch already had more fingers.
+protocol MovementRecognizer: GestureRecognizer {
+    var fingers: Int { get }
+}
+
 /// A recognizer that reads where and when the fingers landed (GestureArbiter rule 16): when the rules of a touch change
 /// while it is undecided, it keeps the touch's real beginning instead of starting over at the frame of the change.
 protocol AnchoredRecognizer: GestureRecognizer {
@@ -406,7 +412,7 @@ enum SwipeMeasure {
 /// off every axis, and nothing in between (`GestureMiss.swipeBetweenDirections`). Those angles are measured
 /// in millimetres where the device reports its size, so a 45° movement of the hand is 45° on a wide trackpad
 /// too; normalized otherwise. The distance threshold is the same in both cases.
-public final class SwipeRecognizer: GestureRecognizer {
+public final class SwipeRecognizer: MovementRecognizer {
     public let fingers: Int
     public var directions: Set<SwipeDirection>
     public var settings: GestureSettings
@@ -503,7 +509,7 @@ enum PinchMeasure {
 }
 
 /// N-finger pinch: the fingers' spread changes while the centroid stays roughly in place.
-public final class PinchRecognizer: GestureRecognizer {
+public final class PinchRecognizer: MovementRecognizer {
     public let fingers: Int
     public var directions: Set<PinchDirection>
     public var settings: GestureSettings
