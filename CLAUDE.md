@@ -14,7 +14,9 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 - `cd Kit && swift test` — fast tests of the core (no Xcode needed).
 - `make strings` — after editing the Kit's string catalog: writes its .lproj folders (check.sh fails without).
 - `./scripts/check.sh` — everything CI checks: Kit build + tests, `xcodegen generate`, unsigned app build,
-  the app's string catalog against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
+  `Tools/PanelCheck` (builds the real HUD, leader hint and window switcher views, measures every kind of content in English and
+  German, fails on an empty or implausible size, #130; `--render DIR` draws them into PNGs off screen), `Tools/AppCheck` (the app's real `RuleEditorModel` on an `AppModel` with `EngineForChecks`: fakes, a temp folder, no window or key; a recursion shows as a failure; add a case in a file of that folder and its list to `allChecks`, #134), the app's string catalog
+  against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
   Must be green before a PR is opened and before it is merged.
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
   so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`. Xcode makes the development
@@ -50,6 +52,11 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             GestureCheckModel/Panel: the guided gesture check (#79, ADR-0045) in its side
                             column; ends (saves, gives rules back) on Stop, the last step, close, Quit, restart
   RuleEditor/ConditionViews.swift  "While" (#108): conditions of a rule; MenuView lists the variables that are on with Turn All Off
+  Tools/AppCheck            command-line check of the app's models (see Commands); `AppModel.run` stops a command nested over 16 deep
+  PanelSizing.swift         the ONE way the HUD, the leader hint and the window switcher measure themselves (#130): measure
+                            `fittingSize` FIRST, then clear `sizingOptions` (the other order gives 0 x 0: a panel nobody sees);
+                            `WrapLayout` wraps a long text at a width and is as tall as its lines. Tools/PanelCheck builds the real
+                            panel views in every kind of content and fails on an empty size: part of check.sh, English and German
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
   LanguageSettings.swift    language picker (#51): AppleLanguages in the app's own defaults domain, the same
                             setting as System Settings' per-app language; restart. UI-only, not a Command
@@ -423,6 +430,10 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   let go and never overwritten: the next feature that takes a key must use it too. A leader never starts where a shortcut rule on
   the same combination can run (`canFire` of that shortcut) nor where a held layer maps its key. F13 to F20 are read by name but
   their saved name stays `keycode:NN` (`KeyCodes.name(for:)` never returns `f13`): changing that would break saved rules and approvals.
+  A shortcut file that says `f13` keeps main's fingerprint and is filed by `Trigger.matchKey` (`keycode:105`) in `RuleIndex`.
+  **An end forgets every fate, but not the repeats of a taken key** (`KeyArbiter.repeatGuard`, ADR-0052): they stay swallowed until the
+  key's up or its next real press; ups go on as typed. The leader's modifiers count as "still held" only until seen up
+  (`SequenceMode.userModifiers`, or still held by Hyper/Super).
 - **Layers (#107, ADR-0052).** A layer key is held like a tap-hold key; the keys it maps are NOT a recognizer's: the arbiter turns them
   in `drain` the moment they are the head of the queue while a hold with a layer exists (`layerKey(for:)`, `canWait` only: fail
   open), so a mapped key never waits, and a key that waited behind the layer key is mapped after the layer is on. Never turn a

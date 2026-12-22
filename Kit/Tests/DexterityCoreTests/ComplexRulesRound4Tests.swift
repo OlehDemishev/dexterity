@@ -94,4 +94,24 @@ final class ComplexRulesRound4Tests: XCTestCase {
         XCTAssertEqual(first.rules.count + first.unreadableRules.count, 1)
         XCTAssertEqual(second.rules.count + second.unreadableRules.count, 1)
     }
+
+    /// The lenient leader sequence of #133 (no `modifiers`, no `keys`) is read inside `conditional` as well as outside, and the check for
+    /// the word "conditions" holds in both forms.
+    func testALeaderWithoutModifiersIsReadInsideConditionalToo() throws {
+        func decode(_ rule: String) throws -> RuleFile {
+            try JSONDecoder().decode(RuleFile.self, from: Data(#"{"schemaVersion": 1, "profile": "default", "rules": [\#(rule)]}"#.utf8))
+        }
+        let lenient = #"{"keySequence": {"leader": {"key": "f13"}, "keys": ["l"]}}"#
+        let outside = try decode(#"{"name": "R", "trigger": \#(lenient), "actions": [{"hideFrontApp": {}}]}"#)
+        XCTAssertEqual(outside.rules.count, 1)
+        let inside = try decode(#"{"name": "R", "trigger": {"conditional": {"trigger": \#(lenient), "conditions": [{"variable": "a", "is": "on"}]}}, "actions": [{"hideFrontApp": {}}]}"#)
+        XCTAssertEqual(inside.rules.count, 1)
+        XCTAssertEqual(inside.rules.first?.trigger, outside.rules.first?.trigger)
+        XCTAssertEqual(inside.rules.first?.conditions, [RuleCondition(variable: "a")])
+        // A typo stays unreadable in both, and the misplaced word is refused beside either form.
+        let typo = #"{"keySequence": {"leader": {"key": "f13", "modifier": []}, "keys": ["l"]}}"#
+        XCTAssertEqual(try decode(#"{"name": "R", "trigger": {"conditional": {"trigger": \#(typo), "conditions": [{"variable": "a", "is": "on"}]}}, "actions": [{"hideFrontApp": {}}]}"#).rules, [])
+        XCTAssertEqual(try decode(#"{"name": "R", "trigger": \#(lenient), "conditions": [{"variable": "a", "is": "on"}], "actions": [{"hideFrontApp": {}}]}"#).rules, [])
+        XCTAssertEqual(try decode(#"{"name": "R", "trigger": {"conditional": {"trigger": \#(lenient), "conditions": [{"variable": "a", "is": "on"}]}}, "conditions": [], "actions": [{"hideFrontApp": {}}]}"#).rules, [])
+    }
 }

@@ -35,22 +35,30 @@ enum WindowSwitcher {
         let panel = self.panel ?? SwitcherPanel()
         self.panel = panel
         let area = screen.visibleFrame
-        let maxSize = NSSize(width: floor(area.width * 0.9), height: floor(area.height * 0.8))
-        let view = NSHostingView(rootView: WindowSwitchView(state: state, maxSize: maxSize))
-        // Measured here; the hosting view must not size the window itself (it throws during layout, as in HUD).
-        view.sizingOptions = []
-        let fitting = view.fittingSize
-        let size = NSSize(width: min(ceil(fitting.width), maxSize.width), height: min(ceil(fitting.height), maxSize.height))
-        view.rootView = WindowSwitchView(state: state, maxSize: size)
-        view.frame = NSRect(origin: .zero, size: size)
-        panel.contentView = makeBackground(around: view, size: size)
-        panel.setContentSize(size)
-        panel.setFrameOrigin(NSPoint(x: area.midX - size.width / 2, y: area.midY - size.height / 2))
+        let fitted = fit(state, area: area)
+        let view = fitted.host
+        arrange(fitted, on: panel, area: area)
         host = view
         layout = shape
         announced = nil
         panel.orderFrontRegardless()
         announce(state, from: panel)
+    }
+
+    /// The hosting view and size of the panel for `state` on a screen of this visible area (`PanelSizing`; also used by `PanelCheck`).
+    static func fit(_ state: WindowSwitchPanelState, area: CGRect) -> PanelSizing.Fit<WindowSwitchView> {
+        let maxSize = NSSize(width: floor(area.width * 0.9), height: floor(area.height * 0.8))
+        let view = NSHostingView(rootView: WindowSwitchView(state: state, maxSize: maxSize))
+        let size = PanelSizing.measure(view, limit: maxSize)
+        // The list is as long as the size it got (it scrolls inside it).
+        view.rootView = WindowSwitchView(state: state, maxSize: size)
+        return PanelSizing.Fit(host: view, size: size)
+    }
+
+    /// Puts the measured view into the panel (`PanelSizing.apply`) without showing it: also what the check tool runs.
+    static func arrange(_ fitted: PanelSizing.Fit<WindowSwitchView>, on panel: NSPanel, area: CGRect) {
+        PanelSizing.apply(host: fitted.host, size: fitted.size, to: panel, wrap: { makeBackground(around: $0, size: fitted.size) },
+                          origin: { NSPoint(x: area.midX - $0.width / 2, y: area.midY - $0.height / 2) })
     }
 
     /// Hides the panel and lets go of everything it showed: no window title stays in memory.
@@ -166,10 +174,11 @@ struct WindowSwitchView: View {
     private func message(_ text: String, symbol: String) -> some View {
         HStack(spacing: 10) {
             Image(systemName: symbol).font(.system(size: 18, weight: .semibold))
-            Text(verbatim: text)
-                .font(.system(size: 14, weight: .semibold))
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 320, alignment: .leading)
+            WrapLayout(maxWidth: 320) {
+                Text(verbatim: text)
+                    .font(.system(size: 14, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)

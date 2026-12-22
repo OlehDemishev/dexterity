@@ -32,6 +32,25 @@ variable name could imitate other conditions in the approval list, typing "one" 
 all fixed with tests. Run on both versions: 300 rule files read, written, matched and fingerprinted as on main; v0.1.0-beta.237
 leaves conditional rules unread and unchanged.
 Left: nothing tried on a real Mac; #132 (gestures) before the next beta; Gemini has not read it (#129).
+## 2026-12-22 — A crash while a shortcut is recorded (branch `fix/recording-crash`)
+
+Done: #134, in v0.1.0-beta.195 and .237. Removing an action (or losing its rule) while its key was recorded cancelled the recording
+from inside its own cancel, without end, and Dexterity quit. The recording now ends before the command is sent; a command nested
+more than 16 deep is refused with an error instead of overflowing the stack. `AppCheck` (in check.sh and CI) drives the app's real
+rule editor on an engine of fakes: 18 cases.
+Checked: `./scripts/check.sh` green; found and reviewed by an independent Claude Opus 5.6 (Gemini's quota is out, #129).
+Left: a hand check on a real Mac.
+
+## 2026-12-22 — Panels that were empty, and the re-read of leader sequences (branch `fix/panels-and-leader`)
+
+Done: #130. The window switcher (in v0.1.0-beta.195 and .237) and the new leader hint were measured after their sizing options were
+cleared, so they were 0 x 0; one helper now measures and applies the size for all panels. German messages that were cut off wrap.
+`PanelCheck` (in check.sh and CI) measures and draws every kind of panel content in English and German. From the re-read of #128: a
+modifier pressed anew in a sequence is a shortcut, a taken key that is still held does not start typing after an end, hand-written
+sequences without `modifiers` are read, a shortcut rule saved as `f13` keeps its approval and matches.
+Checked: `./scripts/check.sh` green; found and verified by an independent Claude Opus 5.6 that ran the real panel code in seven
+languages (Gemini's quota is out, #129); 1.17 million random key events with and without the new guard differ only in repeats.
+Left: the panels seen on a real Mac (glass, full screen, VoiceOver); whether macOS keeps Hyper + W for itself.
 
 ## 2026-12-22 — Leader sequences with a hint (branch `feat/leader`)
 

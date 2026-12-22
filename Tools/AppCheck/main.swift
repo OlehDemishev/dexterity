@@ -1,0 +1,44 @@
+import AppKit
+import Foundation
+
+// AppCheck (#134): drives the app's REAL models (the rule editor on an AppModel) on an engine with fakes in a temp folder. No window,
+// no key, no permission; the real configuration, the keychain and the defaults domain are never touched. Runs in check.sh and CI.
+//
+//   AppCheck [name-filter]
+//
+// Adding a case (another branch): write a `Check` in a file of this folder (see RecordingChecks.swift) and add its list to
+// `allChecks` below. A check gets a fresh `Harness`; `h.expect(condition, "what is wrong")` records a failure with a message.
+// A command that is sent from inside itself over and over shows up as a failure too (`Harness.finish`), not as a crashed process.
+
+let allChecks: [Check] = recordingChecks + complexRulesChecks
+
+@MainActor
+func runAll() -> Int32 {
+    _ = NSApplication.shared
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let filter = CommandLine.arguments.dropFirst().first
+    var failed = 0, ran = 0
+    for check in allChecks where filter == nil || check.name.contains(filter!) {
+        ran += 1
+        let harness = Harness()
+        check.body(harness)
+        let problems = harness.finish()
+        harness.tearDown()
+        if problems.isEmpty {
+            print("ok   \(check.name)")
+        } else {
+            failed += 1
+            print("FAIL \(check.name)")
+            for problem in problems { print("     - \(problem)") }
+        }
+    }
+    // A filter that matches nothing checks nothing: that is not a success.
+    guard ran > 0 else {
+        print("AppCheck: FAIL, no check matches the filter")
+        return 1
+    }
+    print(failed == 0 ? "AppCheck: \(ran) checks passed" : "AppCheck: \(failed) of \(ran) checks FAILED")
+    return failed == 0 ? 0 : 1
+}
+
+exit(MainActor.assumeIsolated { runAll() })

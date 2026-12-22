@@ -20,7 +20,7 @@ public final class RuleIndex: @unchecked Sendable {
         var map: [Trigger: [Rule]] = [:]
         // A rule that mixes continuous and discrete parts never runs (ADR-0036): left out, so it arms nothing.
         for rule in rules where rule.enabled && rule.isWellFormed {
-            map[rule.trigger.canonical, default: []].append(rule)
+            map[rule.trigger.matchKey, default: []].append(rule)
         }
         // The order of precedence for one trigger (ADR-0053 point 5): rules for particular apps before rules for every app, in each
         // of those a rule with conditions before one without, then the order of the file. `Precedence.ordered` is that, once.

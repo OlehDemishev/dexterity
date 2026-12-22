@@ -709,7 +709,7 @@
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>La capa en «%@» está desactivada: una de tus reasignaciones de teclas ya cambia esta tecla.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
-	<string>El líder de la regla «%1$@» nunca empieza: su tecla, %2$@, ya es la tecla de Hyper, de Super, una tecla de toque y mantener o una capa.</string>
+	<string>El líder de la regla «%1$@» nunca empieza: su tecla, %2$@, ya es la tecla de Hyper, de Super, de una tecla de toque y mantener o de una capa.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>La lista de teclas cambió durante la grabación. Vuelve a grabar la tecla.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -771,7 +771,7 @@
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Esta tecla líder sirve para escribir: donde funcione la regla, ya no se podrá escribir. Usa una tecla de función como F13, o una tecla con ⌘ o ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
-	<string>Esta tecla líder ya es la tecla de Hyper, de Super, una tecla de toque y mantener o una capa, así que la regla nunca empieza. Elige otra tecla o añade una tecla de modificación.</string>
+	<string>Esta tecla líder ya es la tecla de Hyper, de Super, de una tecla de toque y mantener o de una capa, así que la regla nunca empieza. Elige otra tecla o añade una tecla de modificación.</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Este nombre mezcla letras de distintos alfabetos.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>

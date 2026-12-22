@@ -200,6 +200,9 @@ final class KeyModelTests: XCTestCase {
         var takenNow: Set<UInt16> = []
         // Keys down in the app that the arbiter forgot with an end or never saw (a blind gap): it cannot let those go, nobody can.
         var unknownDown: Set<UInt16> = []
+        // Keys the arbiter saw go down (and not up since): a repeat of one that was never typed (taken by a mode, a chord, a layer, a
+        // replacement or an end) must never type it, not even after an end forgot every fate (ADR-0052).
+        var seenDown: Set<UInt16> = []
         var plainOrder: [String] = []
         /// Layers: what the armed layers can turn keys into; which presses reached the world as themselves or as a mapped key; the
         /// mapped keys that hold each target now; and every press with when it came down and up (to see why a press left no trace).
@@ -393,8 +396,13 @@ final class KeyModelTests: XCTestCase {
             if event.kind == .down, !event.isRepeat { takenCodes.remove(event.code) }
             let repeatOfTaken = event.kind == .down && event.isRepeat && takenCodes.contains(event.code)
             takenNow = []
+            // A repeat of a key whose press the arbiter never saw (it came while the tap was blind): the app already has that key down,
+            // from a press nobody here can let go of.
+            if event.kind == .down, event.isRepeat, !seenDown.contains(event.code) { unknownDown.insert(event.code) }
             let wasUnknown = unknownDown.contains(event.code)
+            let wasTypedBefore = world.down.contains(event.code)
             if event.kind == .up { unknownDown.remove(event.code) }
+            var repeatTypesUntyped = false
             let decision = call { arbiter.handle(event, canWait: canWait) }
             if !preMode, arbiter.isInSequence { Self.modesStarted += 1 }
             if upOfTaken {
@@ -408,6 +416,17 @@ final class KeyModelTests: XCTestCase {
                 if letGo { failures.append("the up of key \(event.code), which a leader mode took, was not swallowed: \(decision)") }
                 takenCodes.remove(event.code)
             }
+            // (The arrow keys are the layers' targets: a mapped key may let one go while the user holds it typed, so the world is no witness.)
+            if event.kind == .down, event.isRepeat, seenDown.contains(event.code), !wasTypedBefore, !(123...126).contains(event.code) {
+                var types = false
+                switch decision {
+                case .pass: types = true
+                case .swallow: break
+                case .replace(let events), .passAfter(let events, _): types = events.contains { $0.code == event.code && $0.kind == .down && $0.isRepeat }
+                }
+                repeatTypesUntyped = types
+            }
+            if event.kind == .down, !event.isRepeat { seenDown.insert(event.code) } else if event.kind == .up { seenDown.remove(event.code) }
             var repeatLetThrough = false
             switch decision {
             case .pass: repeatLetThrough = true
@@ -425,7 +444,14 @@ final class KeyModelTests: XCTestCase {
                 if event.code == 53 {
                     if arbiter.isInSequence { failures.append("Escape did not leave the leader mode") }
                     if arbiter.sequenceMisses != preMisses { failures.append("Escape was counted as a miss") }
-                    if decision != .swallow { failures.append("Escape was not swallowed in the leader mode: \(decision)") }
+                    // Swallowed; at most the up of an older typed press of Escape whose up never came is let go first (never its down).
+                    var typesEscape = false
+                    switch decision {
+                    case .pass: typesEscape = true
+                    case .swallow: break
+                    case .replace(let events), .passAfter(let events, _): typesEscape = events.contains { $0.code == 53 && $0.kind != .up }
+                    }
+                    if typesEscape { failures.append("Escape was not swallowed in the leader mode: \(decision)") }
                 }
             }
             // A mode whose time ran out, that no rule can finish, or that may not go on is over before the event is looked at.
@@ -464,6 +490,8 @@ final class KeyModelTests: XCTestCase {
             }
             // A press the arbiter forgot (an end, a blind gap) stays down in the app until something lets it go: only then is it known again.
             unknownDown.formIntersection(world.down)
+            // (A repeat that comes out of a flush of waiting keys is the key's own press typed late: then it is in the world by now.)
+            if repeatTypesUntyped, !world.down.contains(event.code) { failures.append("a repeat of key \(event.code), whose press was never typed, started typing: \(decision)") }
             // A key the mode took in this call is not down in the app: an older typed press of it (its up was lost) was let go first.
             if event.kind == .down, !event.isRepeat, takenNow.contains(event.code), !wasUnknown, world.down.contains(event.code) {
                 failures.append("key \(event.code) is down in the app although the leader mode took its press: the old press was not let go")

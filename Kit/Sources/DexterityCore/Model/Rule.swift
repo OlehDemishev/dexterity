@@ -72,7 +72,16 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Untitled"
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
-        let wrapped = try c.decode(ConditionalTrigger.self, forKey: .trigger)
+        // A leader sequence written without `modifiers` (plain F13) or without `keys` is read, with none (#107): hand-written files.
+        // Any other trigger decodes exactly as before, so no existing file or fingerprint changes. The same inside `conditional`
+        // (`ConditionalTrigger`), which is the one place the conditions are.
+        let wrapped: ConditionalTrigger
+        do {
+            wrapped = try c.decode(ConditionalTrigger.self, forKey: .trigger)
+        } catch {
+            guard LenientKeySequence.isExactlyOne(in: c, forKey: .trigger), let lenient = try? c.decode(LenientKeySequence.self, forKey: .trigger) else { throw error }
+            wrapped = ConditionalTrigger(trigger: lenient.trigger, conditions: [])
+        }
         trigger = wrapped.trigger.canonical
         conditions = wrapped.conditions
         onlyInApps = try c.decodeIfPresent([String].self, forKey: .onlyInApps)
@@ -235,8 +244,14 @@ struct ConditionalTrigger: Codable {
             throw DecodingError.dataCorruptedError(forKey: .conditional, in: outer, debugDescription: "Unknown key in a conditional trigger")
         }
         let inner = try outer.nestedContainer(keyedBy: Inner.self, forKey: .conditional)
-        // `Trigger` reads one key; a nested `conditional` is not one of its cases, so it fails there.
-        trigger = try inner.decode(Trigger.self, forKey: .trigger)
+        // `Trigger` reads one key; a nested `conditional` is not one of its cases, so it fails there. A leader sequence without
+        // `modifiers` or `keys` is read here too (#107), as it is outside `conditional`.
+        do {
+            trigger = try inner.decode(Trigger.self, forKey: .trigger)
+        } catch {
+            guard LenientKeySequence.isExactlyOne(in: inner, forKey: .trigger), let lenient = try? inner.decode(LenientKeySequence.self, forKey: .trigger) else { throw error }
+            trigger = lenient.trigger
+        }
         conditions = try inner.decode([RuleCondition].self, forKey: .conditions)
         guard !conditions.isEmpty else {
             throw DecodingError.dataCorruptedError(forKey: .conditions, in: inner, debugDescription: "A conditional trigger has at least one condition")

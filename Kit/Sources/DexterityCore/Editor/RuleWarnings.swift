@@ -433,7 +433,7 @@ public enum RuleWarnings {
     /// the same time as `conditions` (none: always).
     public static func conflicting(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
         rules.filter { rule in
-            guard rule.id != excluding, rule.enabled, rule.trigger.canonical == trigger.canonical else { return false }
+            guard rule.id != excluding, rule.enabled, rule.trigger.matchKey == trigger.matchKey else { return false }
             return AppScope(rule: rule).overlaps(scope)
         }
     }

@@ -63,10 +63,9 @@ final class RuleEditorModel: ObservableObject {
 
     private unowned let app: AppModel
     private var cancellables: Set<AnyCancellable> = []
-    private var silentCancel = false
-    private var endingStale = false
-    /// The recording that is being cancelled right now (its end is reported while the cancel command runs).
-    private var cancelling: RuleEditorSession.RecordingTarget?
+    /// Set only while this model's own cancel is being sent: the recording it ends and whether nobody is to be told. The engine
+    /// reports a cancel (or the outcome it was holding) synchronously, inside the command; that report belongs to this target.
+    private var cancelling: (target: RuleEditorSession.RecordingTarget, silently: Bool)?
 
     init(app: AppModel) {
         self.app = app
@@ -420,15 +419,13 @@ final class RuleEditorModel: ObservableObject {
     /// Cancels the recording in progress, if any. `silently`: the editor closed or moved on, so there is
     /// nobody to tell.
     func cancelRecording(silently: Bool = false) {
-        guard let target = recording else { return }
-        // Cleared BEFORE the command is sent: the command refreshes the rules, that sets `session`, and `endStaleRecording` looks at
-        // `recording` again. With it still set, that cancelled again, and again, without end. What the engine reports synchronously on
-        // this cancel is applied to `cancelling`, which only `recordingFinished` reads.
+        // `recording` is cleared BEFORE the command goes out: the command refreshes the rules, the `$rules` sink asks whether the
+        // recording is pointless and would cancel it again, without end (#134). With nothing recording, nothing reacts. A cancel
+        // that comes while another is being sent has nothing to end.
+        guard let target = recording, cancelling == nil else { return }
         recording = nil
-        cancelling = target
-        silentCancel = silently
+        cancelling = (target, silently)
         app.run(.cancelTriggerRecording)
-        silentCancel = false
         cancelling = nil
     }
 
@@ -459,19 +456,26 @@ final class RuleEditorModel: ObservableObject {
     /// A key of a Press several keys action was being recorded for a list that changed (an edit, a reload, a revert): end the recording and
     /// say so, under the action.
     private func endStaleRecording() {
-        guard !endingStale, let target = recording, target.isStale(in: session.draft(for: target.ruleID)) else { return }
-        // Safe to enter again: ending the recording refreshes the rules, which sets `session` and comes back here.
-        endingStale = true
-        defer { endingStale = false }
+        // Entering again is safe: `cancelRecording` clears `recording` before its command goes out, and the command's refresh of the
+        // rules (which sets `session`) finds nothing recording (#134).
+        guard let target = recording, target.isStale(in: session.draft(for: target.ruleID)) else { return }
         cancelRecording(silently: true)
         notice = (target, RuleEditorSession.RecordingNotice.keysChanged.message)
     }
 
     private func recordingFinished(_ outcome: TriggerRecordingOutcome) {
-        guard let target = recording ?? cancelling else { return }
+        // The report of our own cancel (or of the outcome the engine was holding when it came): it is for the recording that was
+        // cancelled, never for whatever is recorded now.
+        if let (target, silently) = cancelling {
+            let result = session.apply(outcome, to: target)
+            if silently, outcome == .cancelled { return }
+            notice = result.map { (target, $0.message) }
+            return
+        }
+        // Any other report ends the recording in progress; one that comes with nothing recording (late) lands nowhere.
+        guard let target = recording else { return }
         recording = nil
         let result = session.apply(outcome, to: target)
-        if silentCancel, outcome == .cancelled { return }
         notice = result.map { (target, $0.message) }
     }
 
