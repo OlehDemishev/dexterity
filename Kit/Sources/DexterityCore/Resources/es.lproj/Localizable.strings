@@ -188,6 +188,8 @@
 	<string>No se pudieron guardar los ajustes de Hyper y Super.</string>
 	<key>Could not save the key remaps.</key>
 	<string>No se pudieron guardar las reasignaciones de teclas.</string>
+	<key>Could not save the layer settings.</key>
+	<string>No se pudieron guardar las capas.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>No se ha podido guardar el archivo de reglas, así que no se ha eliminado nada.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -278,6 +280,14 @@
 	<string>Hyper está desactivada: una de tus reasignaciones de teclas ya cambia su tecla.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
 	<string>En la ventana Reglas, añade la regla predefinida «%@» y actívala. Haz clic en un enlace del navegador con tres dedos: ¿se abre en una pestaña nueva, mientras los clics normales siguen igual?</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Dexterity does not know one of its keys.</key>
+	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: Dexterity no conoce una de sus teclas.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
+	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: Hyper, Super, una tecla de toque y mantener o una capa ya usa esta tecla.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
+	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: otra reasignación ya es para esta tecla.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
+	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: una de tus reasignaciones de teclas ya cambia esta tecla.</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>El gesto fue en una dirección que no usa ninguna regla.</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
@@ -624,6 +634,20 @@
 	<string>Las teclas %@ no estaban pulsadas, así que el dedo solo movía el puntero.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>El último dedo se apoyó más de %.2f s después del primero. En un toque, todos los dedos se apoyan y se levantan en ese tiempo.</string>
+	<key>The layer on “%@” is off: Dexterity does not know this key.</key>
+	<string>La capa en «%@» está desactivada: Dexterity no conoce esta tecla.</string>
+	<key>The layer on “%@” is off: Hyper or Super uses this key.</key>
+	<string>La capa en «%@» está desactivada: Hyper o Super usa esta tecla.</string>
+	<key>The layer on “%@” is off: a tap-hold key is on this key.</key>
+	<string>La capa en «%@» está desactivada: esta tecla ya es una tecla de toque y mantener.</string>
+	<key>The layer on “%@” is off: another layer is already on this key.</key>
+	<string>La capa en «%@» está desactivada: ya hay otra capa en esta tecla.</string>
+	<key>The layer on “%@” is off: it has no remap that works.</key>
+	<string>La capa en «%@» está desactivada: no tiene ninguna reasignación que funcione.</string>
+	<key>The layer on “%@” is off: it is a modifier key.</key>
+	<string>La capa en «%@» está desactivada: es una tecla modificadora.</string>
+	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
+	<string>La capa en «%@» está desactivada: una de tus reasignaciones de teclas ya cambia esta tecla.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>El dedo más cercano se apoyó a %1$.0f mm de un borde que usa una regla; deslizar desde el borde empieza a %2$.0f mm como máximo.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>

@@ -209,6 +209,13 @@ extension KeyEvent {
         guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: isDown ?? true) else { return nil }
         if kind == .flagsChanged { event.type = .flagsChanged }
         event.flags = CGEventFlags(rawValue: flags.rawValue)
+        if kind != .flagsChanged {
+            // The flags a key has on a real keyboard (Fn on the arrows and function keys): other apps' hot keys compare them (rule 8),
+            // and a layer turns keys into the arrows.
+            event.flags.formUnion(KeySender.ownFlags(of: code))
+            // A repeat is a repeat to the app (an arrow key held down keeps going, a text field still sees the key held).
+            if isRepeat, kind == .down { event.setIntegerValueField(.keyboardEventAutorepeat, value: 1) }
+        }
         event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
         return event
     }

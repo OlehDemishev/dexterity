@@ -523,6 +523,12 @@ public final class Engine {
         case .saveKeyPresses(let settings):
             return saveKeyPresses(settings)
 
+        case .getLayers:
+            return .layers(layerState())
+
+        case .saveLayers(let settings):
+            return saveLayers(settings)
+
         case .startShapeRecording:
             return startShapeRecording()
 
@@ -1165,6 +1171,52 @@ public final class Engine {
         requested.write(into: &settings)
         guard KeyPressSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
+        }
+        moduleSettings[module.id] = settings
+        store.save(settings, id: module.id)
+        keyRemapsRevision += 1
+        if module.isRunning {
+            stopModule(module)
+            startModule(module)
+            module.rulesDidChange(index.value, settings: self.settings)
+            updateActionHandlers()
+        }
+        refreshStatus()
+        return .ok
+    }
+
+    // MARK: - Layers (#107)
+
+    private func layerState() -> LayerState {
+        let module = moduleSettings[Self.keyboardModuleID] ?? ModuleSettings()
+        let settings = LayerSettings(settings: module)
+        return LayerState(settings: settings, problems: settings.problems(remaps: keyRemapList().active, holders: hyperSuperHolders(module),
+                                                                          tapHold: tapHoldCodes(module)),
+                          moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false)
+    }
+
+    /// The key codes of the tap-hold keys that work now.
+    private func tapHoldCodes(_ module: ModuleSettings) -> [UInt16] {
+        KeyPressSettings(settings: module).effective(remaps: keyRemapList().active, holders: hyperSuperHolders(module))
+            .tapHold.compactMap { KeyCodes.code(for: $0.key) }
+    }
+
+    /// Writes the layers into the keyboard module's settings and applies them by starting the module again: stopping it lets go of
+    /// every key it holds, mapped keys included (as for Hyper, Super and tap-hold).
+    private func saveLayers(_ asked: LayerSettings) -> CommandResult {
+        let requested = asked.normalized
+        guard let module = modules.first(where: { $0.id == Self.keyboardModuleID }) else {
+            return .failed(message: Loc.format("No module “%@”", Self.keyboardModuleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving key remaps."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings()
+        requested.write(into: &settings)
+        guard LayerSettings(settings: settings) == requested else {
+            return .failed(message: Loc.string("Could not save the layer settings.", comment: "Error when saving the layers."))
         }
         moduleSettings[module.id] = settings
         store.save(settings, id: module.id)

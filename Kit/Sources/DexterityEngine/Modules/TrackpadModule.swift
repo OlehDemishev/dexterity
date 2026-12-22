@@ -907,6 +907,8 @@ final class KeyboardModule: KeyTapModule {
     private var hyperSuper = HyperSuperSettings()
     /// Tap-hold keys and the times of double presses and chords (#106), as used: keys without a problem. Read at start too.
     private var keyPresses = KeyPressSettings()
+    /// The layers (#107) as used: the ones that work, each with the remaps that work. Read at start too.
+    private var layers = LayerSettings()
 
     var tapActive: Bool { tap.isRunning }
 
@@ -937,6 +939,8 @@ final class KeyboardModule: KeyTapModule {
         if hyperSuper.hyper.enabled { holders.append(hyperSuper.hyper.key.eventCode) }
         if hyperSuper.super.enabled { holders.append(hyperSuper.super.key.eventCode) }
         keyPresses = KeyPressSettings(settings: context.settings).effective(remaps: userRemaps, holders: holders)
+        layers = LayerSettings(settings: context.settings).effective(
+            remaps: userRemaps, holders: holders, tapHold: keyPresses.tapHold.compactMap { KeyCodes.code(for: $0.key) })
         tap.swallowsKey = { [weak self] in self?.context?.swallowsTypedKey() ?? false }
         tap.onKey = { [weak self] combo in
             // Unmatched keys are never reported or logged: Dexterity is not a key logger (ADR-0015).
@@ -969,6 +973,7 @@ final class KeyboardModule: KeyTapModule {
         // Caps Lock for Hyper or Super is one more remap of the same kind (to F18), cleared with the others on every way off.
         var remaps = HIDRemapController.configuredKeyRemaps(context.settings)
         remaps += hyperSuper.remaps.map { ($0, KeyboardTarget.all) }
+        for remap in layers.remaps where !remaps.contains(where: { $0.0 == remap }) { remaps.append((remap, KeyboardTarget.all)) }
         if !remaps.isEmpty {
             context.hidRemaps.apply(targeted: remaps)
             appliedRemaps = true
@@ -983,9 +988,10 @@ final class KeyboardModule: KeyTapModule {
     /// tap goes back to key-downs only.
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {
         guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
-        // Order is precedence (ADR-0051): Hyper, Super, keys together, double presses, tap-hold keys, then what a caller adds.
+        // Order is precedence (ADR-0051, ADR-0052): Hyper, Super, keys together, double presses, tap-hold keys, layer keys, then what a
+        // caller adds. (A layer's mapped keys are decided by the arbiter before any recognizer sees them.)
         let triggers = index.activeTriggers
-        let armed = hyperSuper.recognizers() + keyPresses.recognizers(triggers: triggers) + recognizers(index)
+        let armed = hyperSuper.recognizers() + keyPresses.recognizers(triggers: triggers) + layers.recognizers() + recognizers(index)
         let watchers = keyPresses.watchers(triggers: triggers)
         let tap = self.tap
         input.performSync {

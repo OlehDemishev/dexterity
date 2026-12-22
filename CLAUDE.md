@@ -129,7 +129,9 @@ Kit/                        Swift package
                             keys, `PressedKey`), KeyPresses (`ChordRecognizer`, `DoublePressRecognizer`, and
                             `ModifierDoublePressWatcher`: an observer, holds nothing back), TapHold (`TapHoldRecognizer` on
                             `HeldModifiersRecognizer`), KeyPressSettings (option `keyPresses`: tap-hold keys, hold time,
-                            decision, the two windows; problems; `recognizers(triggers:)`, `watchers(triggers:)`)
+                            decision, the two windows; problems; `recognizers(triggers:)`, `watchers(triggers:)`);
+                            #107 (ADR-0052): Layers (option `layers`: `LayerSettings`/`Layer`/`LayerRemap`/`LayerKey`, problems, `LayerRecognizer`
+                            = the layer key, decided like tap-hold; a mapped key is turned by the arbiter itself, `KeyMatch.layer`)
     Shapes/                 drawn shapes (#61, ADR-0046): ShapeSettings (every number), ShapeGeometry (the path buffer,
                             resample + normalize), ShapeLibrary (eight ready-made shapes as generated polylines, templates
                             with both directions and every start of a closed one), ShapeMatcher (score 0...1, margin to
@@ -205,6 +207,10 @@ Tap-hold, double press, keys together (#106, ADR-0051): `KeyboardModule.rulesDid
 built by `Engine.keyTriggerSession`: pause, sleep, recording, index, front app, approvals) per event and per timer tick: its `canFire`
 is `KeyArbiter.canFire`, and a match's `triggers` are run from the same session (`runTriggers`, through `runIfApproved`). Commands `getKeyPresses` /
 `saveKeyPresses` (app only).
+Layers (#107, ADR-0052): `KeyboardModule.rulesDidChange` arms `layers.recognizers()` after the tap-hold keys. A `LayerRecognizer` match carries
+`KeyMatch.layer`; `KeyArbiter` keeps it in its `holds` and, in `drain`, turns every key down the layer maps (before any recognizer
+sees it, no waiting), with `Fate.mapped` for its repeats and its up. Commands `getLayers` / `saveLayers` (app only). Leader sequences
+are NOT built: ADR-0052 part 2 is proposed and waits for the owner (the 1 s cap of ADR-0048 point 3 is too short for them).
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter → Trigger →
@@ -385,6 +391,20 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   key code, so two tap-hold keys on one code are refused (`problems`). Precedence = armed order (see ADR-0051 point 6); a recognizer's
   id holds every parameter. Every new way these can end needs a case in `KeyPressEngineTests`; `KeyModelTests` arms them (random).
   Fixtures: `tap-hold-*`, `chord-*`, `double-press-key*`. The files do not log (`KeyPressEngineTests` scans them).
+- **Layers (#107, ADR-0052).** A layer key is held like a tap-hold key; the keys it maps are NOT a recognizer's: the arbiter turns them
+  in `drain` the moment they are the head of the queue while a hold with a layer exists (`layerKey(for:)`, `canWait` only: fail
+  open), so a mapped key never waits, and a key that waited behind the layer key is mapped after the layer is on. Never turn a
+  key anywhere else. The fate of a key code is kept until its up (`Fate.mapped`): the up and the repeats follow even if the layer
+  key went up first; an end forgets every fate as ever. A mapped key is a key Dexterity holds (`held`), so **every end must let it
+  go** (`endAll` posts one up; `LayerEngineTests` has a case for module stop, a changed setting, Pause, sleep, Secure Input, a
+  disabled tap, keys that may not wait, Quit, twice). Modifiers on the output are never held: they go down and up around the
+  key's own event in the same post (`mappedEvents`), so the end has only the key to let go. The tap of a layer key in a roll
+  consumes only the layer key's down (`tapped`): consuming more would reorder the ups of keys that came before. A layer key
+  conflicts (a problem, off) with a user's key remap, Hyper, Super, a tap-hold key and another layer; a remap with Hyper, Super,
+  tap-hold and layer keys and with a key the user remapped; the settings never fix it silently. `KeyEvent.makeCGEvent` adds the
+  flags a real keyboard gives a key (Fn on the arrows) and the autorepeat field of a repeat. `KeyModelTests` arms layers (random, two
+  keyboards, blind gaps, canFire flipping): every press of a mapped key reaches the world once, as itself or as its key, and none stays down.
+  Fixtures: `layer-*`. The files do not log (`LayerEngineTests` scans them).
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
   0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
   A held pointer is the worst bug this app can have: hold and release only through

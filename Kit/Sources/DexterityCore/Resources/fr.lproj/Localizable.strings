@@ -188,6 +188,8 @@
 	<string>Impossible d’enregistrer les réglages de Hyper et Super.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Impossible d’enregistrer les réaffectations de touches.</string>
+	<key>Could not save the layer settings.</key>
+	<string>Impossible d’enregistrer les couches.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Impossible d’enregistrer le fichier des règles, rien n’a donc été supprimé.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -278,6 +280,14 @@
 	<string>Hyper est désactivée : l’une de vos réaffectations de touches modifie déjà sa touche.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
 	<string>Dans la fenêtre Règles, ajoutez la règle prête à l’emploi « %@ » et activez-la. Cliquez sur un lien dans votre navigateur avec trois doigts : s’ouvre-t-il dans un nouvel onglet, les clics ordinaires restant inchangés ?</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Dexterity does not know one of its keys.</key>
+	<string>Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : Dexterity ne connaît pas l’une de ses touches.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
+	<string>Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : Hyper, Super, une touche appui court/long ou une couche utilise déjà cette touche.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
+	<string>Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : une autre réaffectation concerne déjà cette touche.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
+	<string>Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : une de vos réaffectations de touches modifie déjà cette touche.</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Le geste est allé dans une direction qu’aucune règle n’utilise.</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
@@ -624,6 +634,20 @@
 	<string>Les touches %@ n’étaient pas maintenues ; le doigt ne faisait que déplacer le pointeur.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Le dernier doigt s’est posé plus de %.2f s après le premier. Pour un toucher, tous les doigts se posent et se lèvent dans ce délai.</string>
+	<key>The layer on “%@” is off: Dexterity does not know this key.</key>
+	<string>La couche sur « %@ » est désactivée : Dexterity ne connaît pas cette touche.</string>
+	<key>The layer on “%@” is off: Hyper or Super uses this key.</key>
+	<string>La couche sur « %@ » est désactivée : Hyper ou Super utilise cette touche.</string>
+	<key>The layer on “%@” is off: a tap-hold key is on this key.</key>
+	<string>La couche sur « %@ » est désactivée : cette touche est déjà une touche appui court/long.</string>
+	<key>The layer on “%@” is off: another layer is already on this key.</key>
+	<string>La couche sur « %@ » est désactivée : une autre couche est déjà sur cette touche.</string>
+	<key>The layer on “%@” is off: it has no remap that works.</key>
+	<string>La couche sur « %@ » est désactivée : elle n’a aucune réaffectation utilisable.</string>
+	<key>The layer on “%@” is off: it is a modifier key.</key>
+	<string>La couche sur « %@ » est désactivée : c’est une touche de modification.</string>
+	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
+	<string>La couche sur « %@ » est désactivée : une de vos réaffectations de touches modifie déjà cette touche.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Le doigt le plus proche s’est posé à %1$.0f mm d’un bord utilisé par une règle ; un balayage depuis le bord commence à %2$.0f mm au plus.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>

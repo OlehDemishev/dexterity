@@ -373,14 +373,25 @@ in order. Both times are set in Settings → Keyboard. A key does not wait at al
 own windows, while paused or asleep, or while a password field has Secure Input on. The tap-hold settings are saved in the keyboard
 module's settings (option `keyPresses`). A key you have remapped yourself, or that is Hyper or Super, cannot also be a tap-hold key.
 
+## Layers
+
+**Layers** (Settings → Keyboard → Layers): while a key is held, other keys turn into keys of your choice. For example, hold Caps Lock or
+Space and H J K L become the arrow keys, or the number row becomes F1 to F12. Each remap can add modifiers (⇧ for selecting, ⌘…).
+Held, the layer key is on once another key is pressed **and let go** (or after the hold time, 0.2 s, or at once on the next press if
+you choose that); typed in a quick roll, a key like Space stays a letter. Tapped alone, the layer key does what you choose: nothing,
+the key itself, or Escape. A key that is held keeps repeating as the key it became (an arrow keeps moving), and lets go with the
+layer key's release or its own. Keys the layer does not change are typed as ever. A layer key waits a moment before it is typed, never
+in Dexterity's own windows, while paused or asleep, or in a password field (Secure Input). A key you remapped yourself, Hyper, Super or
+a tap-hold key cannot also be a layer key or be remapped by a layer: the setting says so and stays off. Saved in the keyboard module's
+settings (option `layers`).
+
 ## Not there yet
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
 - Magic Mouse gestures (they need recordings from a real mouse). Edge sliders for other levels (keyboard
   backlight, external monitors over DDC).
-- Layers,
-  leader sequences, snippets, layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
+- Leader sequences (a design waits for approval, ADR-0052), snippets, layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
   Rectangle.

@@ -188,6 +188,8 @@
 	<string>Не удалось сохранить настройки Hyper и Super.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Не удалось сохранить переназначения клавиш.</string>
+	<key>Could not save the layer settings.</key>
+	<string>Не удалось сохранить слои.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не удалось сохранить файл правил, поэтому ничего не удалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -278,6 +280,14 @@
 	<string>Hyper выключена: одно из ваших переназначений клавиш уже меняет её клавишу.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
 	<string>В окне «Правила» добавьте готовое правило «%@» и включите его. Нажмите на ссылку в браузере тремя пальцами: открывается ли она в новой вкладке, а обычные нажатия остаются прежними?</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Dexterity does not know one of its keys.</key>
+	<string>В слое на «%1$@» переназначение «%2$@» выключено: Dexterity не знает одной из его клавиш.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
+	<string>В слое на «%1$@» переназначение «%2$@» выключено: Hyper, Super, клавиша с нажатием и удержанием или слой уже используют эту клавишу.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
+	<string>В слое на «%1$@» переназначение «%2$@» выключено: другое переназначение уже задано для этой клавиши.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
+	<string>В слое на «%1$@» переназначение «%2$@» выключено: одно из ваших переназначений клавиш уже меняет эту клавишу.</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Жест пошёл в направлении, которое не использует ни одно правило.</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
@@ -624,6 +634,20 @@
 	<string>Клавиши %@ не были зажаты, поэтому палец только двигал указатель.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время.</string>
+	<key>The layer on “%@” is off: Dexterity does not know this key.</key>
+	<string>Слой на «%@» выключен: Dexterity не знает этой клавиши.</string>
+	<key>The layer on “%@” is off: Hyper or Super uses this key.</key>
+	<string>Слой на «%@» выключен: эту клавишу использует Hyper или Super.</string>
+	<key>The layer on “%@” is off: a tap-hold key is on this key.</key>
+	<string>Слой на «%@» выключен: эта клавиша уже с нажатием и удержанием.</string>
+	<key>The layer on “%@” is off: another layer is already on this key.</key>
+	<string>Слой на «%@» выключен: на этой клавише уже есть другой слой.</string>
+	<key>The layer on “%@” is off: it has no remap that works.</key>
+	<string>Слой на «%@» выключен: в нём нет ни одного работающего переназначения.</string>
+	<key>The layer on “%@” is off: it is a modifier key.</key>
+	<string>Слой на «%@» выключен: это клавиша-модификатор.</string>
+	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
+	<string>Слой на «%@» выключен: одно из ваших переназначений клавиш уже меняет эту клавишу.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Ближайший палец коснулся в %1$.0f мм от края, который использует правило; смахивание от края начинается не дальше %2$.0f мм от него.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>

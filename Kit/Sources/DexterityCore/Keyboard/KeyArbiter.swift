@@ -26,13 +26,19 @@ public struct KeyMatch: Equatable, Sendable {
     /// The triggers of rules this match runs (a double press, keys together, #106, ADR-0051). The arbiter hands them out once
     /// (`takeTriggers()`), when it takes the match; the engine runs them. Empty (the default): the match is only keys.
     public var triggers: [Trigger]
+    /// A layer this match turns on while its first key is down (#107, ADR-0048, ADR-0050): every key that comes to be decided while
+    /// the key is down and has an entry here is replaced by the entry's key (down, repeats and up), whatever happens to the layer
+    /// key afterwards. nil (the default): no layer.
+    public var layer: [UInt16: LayerKey]?
 
-    public init(consumed: Int, output: [KeyEvent], release: [KeyEvent] = [], carries: KeyFlags = [], triggers: [Trigger] = []) {
+    public init(consumed: Int, output: [KeyEvent], release: [KeyEvent] = [], carries: KeyFlags = [], triggers: [Trigger] = [],
+                layer: [UInt16: LayerKey]? = nil) {
         self.consumed = consumed
         self.output = output
         self.release = release
         self.carries = carries
         self.triggers = triggers
+        self.layer = layer
     }
 
     public var carriesHeldModifiers: Bool { !carries.isEmpty }
@@ -96,6 +102,15 @@ public struct KeyArbiter {
         case passed
         case swallowed
         case replaced(release: [KeyEvent])
+        /// The key was turned into another by a layer (#107): its repeats and its up become that key's.
+        case mapped(LayerKey)
+    }
+
+    /// A match that holds something for the user while its key is down: modifiers (Hyper, Super, tap-hold) and/or a layer.
+    private struct Hold {
+        var code: UInt16
+        var flags: KeyFlags
+        var layer: [UInt16: LayerKey]
     }
 
     private enum Evaluation {
@@ -125,7 +140,7 @@ public struct KeyArbiter {
     /// Keys the recognizers' output holds down, oldest first, with how they went down.
     private var held: [(code: UInt16, kind: KeyEvent.Kind, carried: Bool)] = []
     /// The matches that hold modifiers for the user, by the code of the key that is held down, with the modifiers they stand for.
-    private var holds: [(code: UInt16, flags: KeyFlags)] = []
+    private var holds: [Hold] = []
     /// More downs of a holder's key while it holds (another keyboard sends the same key): swallowed and counted, so the LAST of
     /// their ups lets go. A key code has one hold and one fate whatever the keyboards do.
     private var extraDowns: [UInt16: Int] = [:]
@@ -242,6 +257,10 @@ public struct KeyArbiter {
                 switch fates[event.code] {
                 case nil, .passed?: swallow = false
                 case .swallowed?, .replaced?: swallow = true
+                case .mapped(let key)?:
+                    // The layer's key repeats as the key it was turned into (arrows keep going while the key is held).
+                    out += mappedEvents(key, kind: .down, isRepeat: true, time: event.time, real: event.flags)
+                    return decision(out, current: event, passes: false)
                 }
             }
             return decision(out, current: event, passes: !swallow)
@@ -389,6 +408,16 @@ public struct KeyArbiter {
                 extraDowns[head.code, default: 0] += 1
                 continue
             }
+            // A layer is on (its key is down): the key it maps is turned into the other key, at once, in its place in the queue.
+            if canWait, head.kind == .down, !head.isRepeat, let key = layerKey(for: head.code) {
+                dropWaiting()
+                remembered = [:]
+                fates[head.code] = .mapped(key)
+                let posts = mappedEvents(key, kind: .down, isRepeat: false, time: head.time, real: head.flags)
+                noteHeld(posts.filter { $0.kind != .flagsChanged })
+                out += posts
+                continue
+            }
             if queue.count > Self.maxQueued {
                 typed(head, out: &out)
                 continue
@@ -428,6 +457,10 @@ public struct KeyArbiter {
             return [carrying(event)]
         case .swallowed?:
             return []
+        case .mapped(let key)?:
+            let posts = mappedEvents(key, kind: .up, isRepeat: false, time: event.time, real: current ?? event.flags)
+            noteHeld(posts.filter { $0.kind != .flagsChanged })
+            return posts
         case .replaced(let release)?:
             if let index = holds.firstIndex(where: { $0.code == event.code }) {
                 return releaseHold(at: index, by: event, flags: current, userHolds: userDown)
@@ -445,6 +478,22 @@ public struct KeyArbiter {
             noteHeld(posts)
             return posts
         }
+    }
+
+    /// What a layer that is on turns `code` into: the first hold whose layer has an entry for it.
+    private func layerKey(for code: UInt16) -> LayerKey? {
+        for hold in holds { if let key = hold.layer[code] { return key } }
+        return nil
+    }
+
+    /// The key a layer turns a key into, as it goes out: its modifiers go down just before it and up just after it, **in the same
+    /// post**, so nothing about the modifiers is ever left down (a held modifier would be one more thing an end must let go).
+    /// `real`: the modifiers the keyboard shows; what Dexterity holds for the user is added. The key's own event carries them all.
+    private func mappedEvents(_ key: LayerKey, kind: KeyEvent.Kind, isRepeat: Bool, time: TimeInterval, real: KeyFlags) -> [KeyEvent] {
+        let base = real.union(pressedFlags).union(heldModifierFlags)
+        let wrap = HeldModifiersRecognizer.modifierEvents(key.modifiers, base: base, time: time)
+        let flags = wrap.downs.last?.flags ?? base
+        return wrap.downs + [KeyEvent(code: key.code, kind: kind, isRepeat: isRepeat, flags: flags, time: time)] + wrap.ups
     }
 
     /// The key of a holder comes up: its modifiers go, except the ones another holder still holds and the ones the user holds himself
@@ -509,10 +558,12 @@ public struct KeyArbiter {
             fates[event.code] = .passed
         }
         for (position, code) in open.enumerated() {
-            let replaces = position == 0 && (!match.release.isEmpty || match.carriesHeldModifiers)
+            let replaces = position == 0 && (!match.release.isEmpty || match.carriesHeldModifiers || match.layer != nil)
             fates[code] = replaces ? .replaced(release: match.release) : .swallowed
         }
-        if match.carriesHeldModifiers, let holder = open.first { holds.append((holder, match.carries)) }
+        if match.carriesHeldModifiers || match.layer != nil, let holder = open.first {
+            holds.append(Hold(code: holder, flags: match.carries, layer: match.layer ?? [:]))
+        }
         fired += match.triggers
         out += before
         out += match.output
