@@ -14,6 +14,9 @@ public enum RuleWarning: Hashable, Sendable {
     case variableNeverSet(variable: String)
     /// The draft sets or switches a variable that no enabled rule, the draft included, ever tests.
     case variableNeverTested(variable: String)
+    /// A variable name of the draft looks like another name the rules use (a Cyrillic "а" for a Latin "a"), but is not the same: they are
+    /// two variables. `name` is the draft's, `other` the one it looks like.
+    case variableLooksAlike(name: String, other: String)
     /// The conditions of the draft can never all hold at once (a variable is two values), so the rule never runs.
     case conditionsNeverHold
     /// The rule runs a shell command or AppleScript.
@@ -99,6 +102,9 @@ public enum RuleWarning: Hashable, Sendable {
             return Loc.format("No rule sets or switches “%@”, so it stays off and this condition never holds.", variable, comment: "Warning in the rule editor: a condition tests a variable (a named switch) that no rule ever sets, so it stays off. %@ is the variable's name. Use the quotation marks of your language. “off” is the value a variable has before anything sets it: keep it as it is.")
         case .variableNeverTested(let variable):
             return Loc.format("No rule has a condition on “%@”, so setting it changes nothing.", variable, comment: "Warning in the rule editor: this rule sets or switches a variable (a named switch) that no rule tests in its “While” conditions. %@ is the variable's name. Use the quotation marks of your language.")
+        case .variableLooksAlike(let name, let other):
+            let shown = VisibleText.make(name).text, otherShown = VisibleText.make(other).text
+            return Loc.format("“%1$@” looks like “%2$@”, which another rule uses, but they are two different variables. Check the letters.", shown, otherShown, comment: "Warning in the rule editor: two variable names look the same but differ in a letter (for example a Cyrillic letter in a Latin word), so they are two variables. %1$@ is the name in this rule, %2$@ the other one. Use the quotation marks of your language.")
         case .conditionsNeverHold:
             return Loc.string("These conditions can never hold together, so this rule never runs.", comment: "Warning in the rule editor: the “While” conditions of a rule contradict each other, for example a variable is “on” and “off” at once.")
         case .runsCode:
@@ -448,6 +454,20 @@ public enum RuleWarnings {
         }
         for condition in mine { testedByAnyone.insert(condition.variable) }
         for action in draft.actions { if let name = action.action.variableName { setByAnyone.insert(name) } }
+        // Two names that look the same and are not.
+        var elsewhere = Set<String>()
+        for rule in others {
+            for condition in rule.conditions { elsewhere.insert(condition.variable) }
+            for action in rule.actions { if let name = action.variableName { elsewhere.insert(name) } }
+        }
+        var mineNames = Set(mine.map(\.variable))
+        for action in draft.actions { if let name = action.action.variableName { mineNames.insert(name) } }
+        for name in mineNames.sorted() where !name.isEmpty {
+            let skeleton = VariableRules.skeleton(name)
+            if let other = elsewhere.sorted().first(where: { $0 != name && VariableRules.skeleton($0) == skeleton }) {
+                list.append(.variableLooksAlike(name: name, other: other))
+            }
+        }
         var seen = Set<String>()
         for condition in mine where !condition.variable.isEmpty && !setByAnyone.contains(condition.variable) {
             // A test for `off` holds for a variable nobody sets: nothing to warn about.

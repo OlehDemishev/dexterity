@@ -111,7 +111,7 @@ public struct RuleFingerprint: Hashable, Sendable, CustomStringConvertible {
             w.atom("conditions")
             var unique = Set<Triple>()
             for condition in rule.conditions {
-                unique.insert(Triple(variable: condition.variable, negated: condition.isNegated, value: condition.value))
+                unique.insert(Triple(variable: VariableRules.canonical(condition.variable), negated: condition.isNegated, value: VariableRules.canonical(condition.value)))
             }
             let list = unique.sorted(by: Triple.precedes)
             w.number(list.count)
@@ -243,8 +243,8 @@ private struct CanonicalWriter {
         case .pressKeys(let combos):
             atom("pressKeys"); number(combos.count)
             for combo in combos { self.combo(combo) }
-        case .setVariable(let name, let value): atom("setVariable"); atom(name); atom(value)
-        case .toggleVariable(let name): atom("toggleVariable"); atom(name)
+        case .setVariable(let name, let value): atom("setVariable"); atom(VariableRules.canonical(name)); atom(VariableRules.canonical(value))
+        case .toggleVariable(let name): atom("toggleVariable"); atom(VariableRules.canonical(name))
         }
     }
 }

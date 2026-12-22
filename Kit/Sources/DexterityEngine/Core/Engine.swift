@@ -386,13 +386,16 @@ public final class Engine {
             guard rule.isWellFormed else {
                 return .failed(message: DraftProblem.levelNeedsContinuousTrigger.message)
             }
-            if rule.actions.contains(where: \.isKeySequence), paused.value || asleep.value {
-                return .failed(message: Loc.string("Dexterity is paused or the Mac is asleep, so the rule did not press its keys.", comment: "Error when a rule that presses several keys was run by name (a link, a script) while Pause is on or the Mac sleeps: the keys are not pressed."))
-            }
             guard transport.mayRun(rule) else {
                 return .denied(reason: transport == .url
                     ? "Rule “\(name)” is not allowed to run from links"
                     : "\(transport.rawValue) may not run rule “\(name)”: it runs code")
+            }
+            // Permission first; then, while paused or asleep, a rule that would only press keys or change variables does nothing and
+            // does not say ok.
+            if gate.value.allows(rule, fingerprint: rule.fingerprint), paused.value || asleep.value,
+               rule.actions.contains(where: \.isKeySequence) || rule.actions.allSatisfy(\.changesVariable) {
+                return .failed(message: Self.pausedMessage)
             }
             guard runIfApproved(rule, fingerprint: rule.fingerprint) else {
                 return .denied(reason: Loc.format("Rule “%@” waits for your approval in the Rules window.", name, comment: "Error when a rule that waits for approval was asked to run. %@ is the rule's name."))
@@ -402,6 +405,9 @@ public final class Engine {
         case .runActions(let actions):
             guard actions.allSatisfy(\.canBeStored) else {
                 return .failed(message: Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32."))
+            }
+            if paused.value || asleep.value, actions.contains(where: { $0.isKeySequence || $0.changesVariable }) {
+                return .failed(message: Self.pausedMessage)
             }
             runActions(actions)
             return .ok
@@ -470,6 +476,8 @@ public final class Engine {
             return .ok
 
         case .setPaused(let value):
+            // Resuming when nothing is paused changes nothing (no clear of the variables, no new flags).
+            if !value, !userPaused { return .ok }
             userPaused = value
             // Pause ends a recording of a shape (ADR-0046).
             if value { endShapeRecording() }
@@ -610,6 +618,11 @@ public final class Engine {
                 return .failed(message: error.localizedDescription)
             }
         }
+    }
+
+    /// Said when keys or variables were asked for while Dexterity is paused or the Mac sleeps: nothing was done.
+    static var pausedMessage: String {
+        Loc.string("Dexterity is paused or the Mac is asleep, so nothing was done.", comment: "Error when keys were to be pressed or variables changed (by a rule run by name, a link or a script) while Pause is on or the Mac sleeps: nothing was pressed or changed.")
     }
 
     // MARK: - Pause and the gesture check (#79, ADR-0045)

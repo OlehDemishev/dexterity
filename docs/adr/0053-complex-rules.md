@@ -21,7 +21,7 @@ Four facts decide the design:
 
 1. **Action "Press keys"** (`pressKeys(combos:)`): 1 to 32 key combinations, posted in order in one go through `KeySender`, nothing of
    Dexterity in between. It needs an approval like "Send shortcut" (ADR-0034). "Send shortcut" stays as it is.
-2. **Variables** have a name (1 to 40 characters) and a text value (up to 40). A variable nobody has set is `off`. Two actions:
+2. **Variables** have a name (1 to 40 characters) and a text value (up to 40), both made of letters, digits, single spaces inside, `- _ . : / +`, marks directly on a letter (at most 2) and apostrophes between two letters, in Unicode form C, never of quotation marks, invisible or look-alike punctuation (they are shown inside quotation marks in the approval list); a word that mixes Latin, Cyrillic or Greek letters is marked there. A variable nobody has set is `off`. Two actions:
    `setVariable(name:value:)` and `toggleVariable(name:)` (`off` ↔ `on`). The editor offers On, Off, Toggle and a value of one's own.
    They run no code and press no key: no approval.
 3. **They change at the moment the rule runs**, on the thread that decided it, before the rule's other actions are queued, wherever
@@ -35,7 +35,7 @@ Four facts decide the design:
    conditions can never hold together.
 6. **An older version must not run a conditional rule.** It is written with the conditions inside the trigger
    (`"trigger": {"conditional": {"trigger": …, "conditions": […]}}`), a trigger older versions cannot read: they skip the rule and keep
-   it unchanged (ADR-0030). A condition this version cannot read makes the rule unreadable too, never unconditional. Rules without
+   it unchanged (ADR-0030). A condition this version cannot read makes the rule unreadable too, never unconditional. So does the word `condition`, `conditions` or `conditional` (any case) as a key anywhere else in the rule, at any depth: it would be ignored. Rules without
    conditions are written exactly as before, so there is no new schema version.
 7. **Approval covers the conditions**: they enter the fingerprint only when there are any, so no existing approval changes. The
    approval list shows them in words.

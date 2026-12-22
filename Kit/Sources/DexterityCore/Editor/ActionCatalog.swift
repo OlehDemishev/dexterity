@@ -294,28 +294,38 @@ public enum ActionCatalog {
         Loc.string("Remove the spaces before and after the text", comment: "Why a rule cannot be saved: the name or value of a variable starts or ends with a space. Spaces inside are fine.")
     }
 
-    /// What is said of a name or value with a character that is not allowed (quotation marks, punctuation other than - _ . : / +,
-    /// control or invisible characters, two spaces in a row).
-    static var charactersProblem: String {
-        Loc.string("Use only letters, digits, single spaces and - _ . : / +", comment: "Why a rule cannot be saved: the name or value of a variable holds a character that is not allowed (quotation marks, other punctuation, invisible characters, two spaces in a row). The characters after “and” are shown as they are.")
+    /// What is said of a name or value with a character that is not allowed: which one it is (made visible, with its code point), and
+    /// what is allowed.
+    static func charactersProblem(_ scalar: Unicode.Scalar) -> String {
+        let shown = VisibleText.make(String(Character(scalar))).text
+        var hex = String(scalar.value, radix: 16, uppercase: true)
+        while hex.count < 4 { hex = "0" + hex }
+        return Loc.format("%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +", shown, hex, comment: "Why a rule cannot be saved: the name or value of a variable holds a character that is not allowed. %1$@ is that character (an invisible one is shown as a code point), %2$@ its Unicode number, e.g. 201D. The characters after “and” are shown as they are.")
     }
 
-    /// Why a variable's value cannot be saved (empty, blanks only, blanks at an end, a character that is not allowed, or over 40
-    /// characters), or nil.
-    public static func valueProblem(_ value: String) -> String? {
-        if value != value.trimmed { return paddedProblem }
-        if VariableRules.isValid(value) { return nil }
-        if !value.isEmpty, value.count <= VariableRules.maxLength { return charactersProblem }
-        return Loc.format("Enter a value of 1 to %lld characters", VariableRules.maxLength, comment: "Why a rule cannot be saved: the value a variable is set to is empty or too long. %lld is the most characters (40).")
+    private static func lengthProblem(_ what: Problem) -> String {
+        switch what {
+        case .name: return Loc.format("Enter a name of 1 to %lld characters for the variable", VariableRules.maxLength, comment: "Why a rule cannot be saved: the name of a variable is empty or too long. %lld is the most characters (40).")
+        case .value: return Loc.format("Enter a value of 1 to %lld characters", VariableRules.maxLength, comment: "Why a rule cannot be saved: the value a variable is set to is empty or too long. %lld is the most characters (40).")
+        }
     }
+
+    private enum Problem { case name, value }
+
+    private static func problem(of text: String, as what: Problem) -> String? {
+        if text != text.trimmed { return paddedProblem }
+        switch VariableRules.problem(text) {
+        case nil: return nil
+        case .empty?, .tooLong?: return lengthProblem(what)
+        case .character(let scalar)?: return charactersProblem(scalar)
+        }
+    }
+
+    /// Why a variable's value cannot be saved, or nil.
+    public static func valueProblem(_ value: String) -> String? { problem(of: value, as: .value) }
 
     /// Why a variable's name cannot be saved, or nil.
-    public static func variableProblem(name: String) -> String? {
-        if name != name.trimmed { return paddedProblem }
-        if VariableRules.isValid(name) { return nil }
-        if !name.isEmpty, name.count <= VariableRules.maxLength { return charactersProblem }
-        return Loc.format("Enter a name of 1 to %lld characters for the variable", VariableRules.maxLength, comment: "Why a rule cannot be saved: the name of a variable is empty or too long. %lld is the most characters (40).")
-    }
+    public static func variableProblem(name: String) -> String? { problem(of: name, as: .name) }
 }
 
 // MARK: - Editing parameters

@@ -139,7 +139,7 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
         var path: [CodingKey]
         let what: String
         if case .dataCorrupted(let c) = error, c.debugDescription == Rule.conditionsBesideTheTrigger {
-            return Loc.string("conditions: they belong inside the trigger, as {\"conditional\": {\"trigger\": …, \"conditions\": […]}}", comment: "Why a rule could not be read: the file has a “conditions” key beside the trigger, where it would be ignored and the rule would run without them. Lower case. Keep the JSON in braces exactly as it is.")
+            return Loc.string("conditions: only allowed as {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}", comment: "Why a rule could not be read: the word “conditions” (or “condition”, “conditional”) is a key somewhere in the rule where it would be ignored and the rule would run without its conditions. Lower case. Keep the JSON in braces exactly as it is.")
         }
         switch error {
         case .keyNotFound(let key, let c):

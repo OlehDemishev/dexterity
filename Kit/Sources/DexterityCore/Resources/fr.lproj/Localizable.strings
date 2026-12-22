@@ -4,6 +4,8 @@
 <dict>
 	<key>%1$@ (%2$lld connected)</key>
 	<string>%1$@ (%2$lld connectés)</string>
+	<key>%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +</key>
+	<string>%1$@ (U+%2$@) n’est pas autorisé ici. Utilisez uniquement des lettres, des chiffres, des espaces simples, des apostrophes à l’intérieur d’un mot et - _ . : / +.</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (appareil %2$@)</string>
 	<key>%1$@ and %2$@</key>
@@ -222,8 +224,8 @@
 	<string>Dexterity ne peut pas garantir que la touche Commande sera relâchée, donc il ne change pas d’app.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity n’a pas pu savoir si le trackpad était enfoncé : ce n’est donc pas pris pour un dessin.</string>
-	<key>Dexterity is paused or the Mac is asleep, so the rule did not press its keys.</key>
-	<string>Dexterity est en pause ou le Mac est en veille, donc la règle n’a pas appuyé sur ses touches.</string>
+	<key>Dexterity is paused or the Mac is asleep, so nothing was done.</key>
+	<string>Dexterity est en pause ou le Mac est en veille, donc rien n’a été fait.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity est en pause : les contacts sont affichés et reconnus, mais aucune règle ne s’exécute.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -770,6 +772,8 @@
 	<string>Cette touche leader sert à taper : là où la règle s’applique, elle ne pourrait plus être tapée. Utilisez une touche de fonction comme F13, ou une touche avec ⌘ ou ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
 	<string>Cette touche leader est déjà la touche de Hyper, de Super, d’une touche appui court/long ou d’une couche : la règle ne démarre donc jamais. Choisissez une autre touche ou ajoutez une touche de modification.</string>
+	<key>This name mixes letters of different alphabets.</key>
+	<string>Ce nom mélange des lettres de différents alphabets.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Cette règle exécute du code avec vos autorisations. N’utilisez que du code de confiance.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
@@ -826,8 +830,6 @@
 	<string>Mises à jour désactivées : l’adresse de mise à jour n’est pas sécurisée.</string>
 	<key>Updates could not start: %@</key>
 	<string>Impossible de lancer les mises à jour : %@</string>
-	<key>Use only letters, digits, single spaces and - _ . : / +</key>
-	<string>Utilisez uniquement des lettres, des chiffres, des espaces simples et - _ . : / +</string>
 	<key>Use trackpad for dragging</key>
 	<string>Utiliser le trackpad pour faire glisser</string>
 	<key>Volume</key>
@@ -918,8 +920,8 @@
 	<string>clic cliquer</string>
 	<key>close exit front</key>
 	<string>fermer sortir quitter avant active</string>
-	<key>conditions: they belong inside the trigger, as {"conditional": {"trigger": …, "conditions": […]}}</key>
-	<string>conditions : elles vont dans le déclencheur, sous la forme {"conditional": {"trigger": …, "conditions": […]}}</string>
+	<key>conditions: only allowed as {"trigger": {"conditional": {"trigger": …, "conditions": […]}}}</key>
+	<string>conditions : autorisé seulement sous la forme {"trigger": {"conditional": {"trigger": …, "conditions": […]}}}</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json : activeProfile n’est pas un nom de profil valide, les règles de « %1$@ » sont donc utilisées. Un nom ne doit pas être vide, avoir d’espace au début ou à la fin, contenir /, \ ou :, ni commencer par un point, et fait au plus %2$lld octets.</string>
 	<key>delay pause seconds</key>
@@ -1058,6 +1060,8 @@
 	<string>« %1$@ » n’est pas « %2$@ »</string>
 	<key>“%1$@” is “%2$@”</key>
 	<string>« %1$@ » est « %2$@ »</string>
+	<key>“%1$@” looks like “%2$@”, which another rule uses, but they are two different variables. Check the letters.</key>
+	<string>« %1$@ » ressemble à « %2$@ », qu’utilise une autre règle, mais ce sont deux variables différentes. Vérifiez les lettres.</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>« %@ » a le même déclencheur dans les mêmes apps. Une seule des deux règles s’exécutera.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>

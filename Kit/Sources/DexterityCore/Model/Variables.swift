@@ -14,31 +14,126 @@ public enum VariableRules {
 
     /// The punctuation a name or value may hold besides letters, digits and single spaces.
     public static let allowedPunctuation: Set<Unicode.Scalar> = ["-", "_", ".", ":", "/", "+"]
+    /// The apostrophes: only between two letters ("don't", "l’édition", "п’ять").
+    public static let apostrophes: Set<Unicode.Scalar> = ["\u{0027}", "\u{2019}", "\u{02BC}"]
+    /// At most this many scalars, besides `maxLength` characters (a letter may carry marks).
+    public static let maxScalars = 120
+    /// At most this many marks on one letter.
+    public static let maxMarksPerLetter = 2
 
-    /// Whether `text` can be a variable's name or value: 1 to 40 characters of letters (any script, with their marks), digits, single
-    /// spaces between others, and `- _ . : / +`. No quotation marks, no control, format or line-break characters, no blank at either
-    /// end: a name is shown inside quotation marks in the approval list and the sentence, so nothing in it may end the quotation
-    /// or hide (ADR-0053). Anything else is unreadable from a file and never saved.
-    public static func isValid(_ text: String) -> Bool {
-        guard !text.isEmpty, text.count <= maxLength else { return false }
-        var previousWasSpace = true  // so a space at the start fails
-        for scalar in text.unicodeScalars {
+    /// The name or value as it is compared and written: in Unicode normalization form C, so the same word typed in two ways is
+    /// the same variable. (Swift compares and hashes strings by canonical equivalence already; this is for what is written as bytes.)
+    public static func canonical(_ text: String) -> String { text.precomposedStringWithCanonicalMapping }
+
+    /// What is wrong with a name or value, or nil.
+    public enum Problem: Equatable, Sendable {
+        case empty
+        /// More than 40 characters or more than 120 scalars.
+        case tooLong
+        /// This character may not be here: not allowed at all, or a mark or apostrophe or space in a place it may not be.
+        case character(Unicode.Scalar)
+    }
+
+    private static func isLetter(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .otherLetter: return true
+        default: return false
+        }
+    }
+
+    private static func isMark(_ scalar: Unicode.Scalar) -> Bool {
+        let category = scalar.properties.generalCategory
+        return category == .nonspacingMark || category == .spacingMark
+    }
+
+    /// The rule for names and values (ADR-0053 point 2), on the form C of the text:
+    /// - letters (Lu, Ll, Lt, Lo) and decimal digits (Nd);
+    /// - marks (Mn, Mc) only directly after a letter or its marks, at most 2 on a letter;
+    /// - single spaces between other characters; `- _ . : / +`;
+    /// - the apostrophes ' U+2019 U+02BC, only between two letters;
+    /// - nothing `VisibleText` calls hidden; 1 to 40 characters and at most 120 scalars.
+    /// A name is shown inside quotation marks in the approval list and the sentence, so nothing in it may end the quotation, look like
+    /// one, or hide. Anything else is unreadable from a file and never saved.
+    public static func problem(_ text: String) -> Problem? {
+        let scalars = Array(canonical(text).unicodeScalars)
+        if scalars.isEmpty { return .empty }
+        if scalars.count > maxScalars || canonical(text).count > maxLength { return .tooLong }
+        var marksOnLetter = 0
+        for (index, scalar) in scalars.enumerated() {
+            if VisibleText.kind(of: scalar) == .hidden && scalar != " " { return .character(scalar) }
+            let before: Unicode.Scalar? = index > 0 ? scalars[index - 1] : nil
+            let after: Unicode.Scalar? = index + 1 < scalars.count ? scalars[index + 1] : nil
             if scalar == " " {
-                if previousWasSpace { return false }
-                previousWasSpace = true
+                guard let before, let after, before != " ", after != " " else { return .character(scalar) }
+                marksOnLetter = 0
                 continue
             }
-            previousWasSpace = false
+            if apostrophes.contains(scalar) {
+                // Between two letters; the letter before may carry marks.
+                var previousLetter = false
+                if let before { previousLetter = isLetter(before) || isMark(before) }
+                guard previousLetter, let after, isLetter(after) else { return .character(scalar) }
+                marksOnLetter = 0
+                continue
+            }
+            if isMark(scalar) {
+                guard let before, isLetter(before) || isMark(before), marksOnLetter < maxMarksPerLetter else { return .character(scalar) }
+                marksOnLetter += 1
+                // The mark on its own letter must not be shown as a code point (a right-to-left mark under a Latin letter is).
+                var base = index - 1
+                while base > 0, isMark(scalars[base]) { base -= 1 }
+                if VisibleText.make(String(scalars[base]) + String(scalar)).text.contains("⟨U+") { return .character(scalar) }
+                continue
+            }
+            marksOnLetter = 0
             if allowedPunctuation.contains(scalar) { continue }
             switch scalar.properties.generalCategory {
-            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
-                 .nonspacingMark, .spacingMark, .decimalNumber:
-                continue
-            default:
-                return false
+            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .otherLetter, .decimalNumber: continue
+            default: return .character(scalar)
             }
         }
-        return !previousWasSpace  // and none at the end
+        return nil
+    }
+
+    public static func isValid(_ text: String) -> Bool { problem(text) == nil }
+
+    // MARK: Look-alikes
+
+    private static func script(of scalar: Unicode.Scalar) -> Int? {
+        switch scalar.value {
+        case 0x41...0x5A, 0x61...0x7A, 0xC0...0x24F, 0x1E00...0x1EFF: return 1  // Latin
+        case 0x370...0x3FF, 0x1F00...0x1FFF: return 2  // Greek
+        case 0x400...0x52F, 0x1C80...0x1C8F, 0x2DE0...0x2DFF, 0xA640...0xA69F: return 3  // Cyrillic
+        default: return nil
+        }
+    }
+
+    /// The name mixes letters of Latin, Cyrillic or Greek: a Cyrillic "а" inside a Latin word passes for a Latin "a".
+    public static func mixesAlphabets(_ text: String) -> Bool {
+        var seen = Set<Int>()
+        for scalar in canonical(text).unicodeScalars where isLetter(scalar) {
+            if let kind = script(of: scalar) { seen.insert(kind) }
+        }
+        return seen.count > 1
+    }
+
+    private static let lookAlikes: [Unicode.Scalar: Unicode.Scalar] = {
+        let pairs: [(String, String)] = [
+            ("аеорсхуіјѕԁԍ", "aeopcxyijsdg"), ("АВЕКМНОРСТХУІЈЅ", "ABEKMHOPCTXYIJS"),
+            ("οαεικνυρτχβγ", "oaeiknuptxbg"), ("ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "ABEZHIKMNOPTYX")
+        ]
+        var map: [Unicode.Scalar: Unicode.Scalar] = [:]
+        for (from, to) in pairs {
+            for (a, b) in zip(from.unicodeScalars, to.unicodeScalars) { map[a] = b }
+        }
+        return map
+    }()
+
+    /// The name with the letters that look like Latin ones turned into them, lower case: two names with the same skeleton look alike.
+    public static func skeleton(_ text: String) -> String {
+        var out = String.UnicodeScalarView()
+        for scalar in canonical(text).lowercased().unicodeScalars { out.append(lookAlikes[scalar] ?? scalar) }
+        return String(out)
     }
 }
 

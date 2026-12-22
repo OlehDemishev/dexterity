@@ -177,6 +177,20 @@ public struct RuleEditorSession: Sendable {
         /// a key removed or added meanwhile never lands in another place.
         case keyInSequence(ruleID: UUID, actionID: UUID, index: Int, keys: [KeyCombo])
 
+        /// A key of a Press several keys action is being recorded for a list that is not the action's list now, for any reason (an edit,
+        /// a reload, a revert): the recording has to end, and its notice stands under the action, not under a row of the old list.
+        public func isStale(in draft: RuleDraft?) -> Bool {
+            guard case .keyInSequence(_, let actionID, _, let keys) = self else { return false }
+            guard let combos = draft?.actions.first(where: { $0.id == actionID })?.action.keyCombos else { return true }
+            return combos != keys
+        }
+
+        /// Whether `other` is a recording for the same action (whatever its row or list): a notice for one is shown for the other.
+        public func isForSameAction(as other: RecordingTarget) -> Bool {
+            guard let mine = actionID, let theirs = other.actionID else { return self == other }
+            return ruleID == other.ruleID && mine == theirs
+        }
+
         public var ruleID: UUID {
             switch self {
             case .trigger(let id), .keys(let id, _), .keyInSequence(let id, _, _, _): return id

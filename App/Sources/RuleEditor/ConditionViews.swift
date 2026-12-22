@@ -40,7 +40,8 @@ private struct ConditionRow: View {
         HStack(spacing: 6) {
             TextField("Variable", text: $condition.variable, prompt: Text("Name of the variable", comment: "Prompt of a condition's variable field in the rule editor."))
                 .labelsHidden()
-                .frame(minWidth: 90, maxWidth: .infinity)
+                .frame(minWidth: 120, maxWidth: .infinity)
+                .layoutPriority(1)
                 .help(Text(verbatim: condition.variable))
             if !names.isEmpty {
                 Menu {
@@ -62,7 +63,7 @@ private struct ConditionRow: View {
             .fixedSize()
             TextField("Value", text: $condition.value, prompt: Text("Value", comment: "Prompt of a condition's value field in the rule editor."))
                 .labelsHidden()
-                .frame(minWidth: 60, maxWidth: .infinity)
+                .frame(width: 80)
                 .help(Text(verbatim: condition.value))
             Menu {
                 // The stored values: the same words in every language.

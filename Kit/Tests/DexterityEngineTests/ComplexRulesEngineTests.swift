@@ -163,7 +163,7 @@ final class ComplexRulesEngineTests: XCTestCase {
     func testARuleThatReachesItsVariableActionsAfterPauseSetsNothing() throws {
         // The deterministic form of the race: the decision is made before Pause, the actions are applied after it. A rule run by name
         // gets to that point while paused, which `fire` never does; the store refuses under its own lock.
-        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav), .setVariable(name: "x", value: "on")])])
+        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav), .setVariable(name: "x", value: "on"), .hideFrontApp])])
         XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
         XCTAssertEqual(engine.execute(.runRule(name: "Mode"), from: .ui), .ok)
         XCTAssertEqual(variables(), [], "nothing set while Pause is on")
@@ -171,6 +171,33 @@ final class ComplexRulesEngineTests: XCTestCase {
         XCTAssertEqual(engine.execute(.runRule(name: "Mode"), from: .ui), .ok)
         XCTAssertEqual(variables().count, 2, "and after the Pause, they work again")
         _ = drainActions()
+    }
+
+    func testWhilePausedKeysAndVariablesFailWithThePausedReasonAfterThePermissionChecks() throws {
+        let modeOnly = Rule(name: "ModeOnly", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav)])
+        let mixed = Rule(name: "Mixed", trigger: shortcut("m", [.ctrl]), actions: [.toggleVariable(name: nav), .hideFrontApp])
+        let sender = RecordingSender()
+        try start([modeOnly, mixed], keySender: sender)
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        let paused = CommandResult.failed(message: Engine.pausedMessage)
+        XCTAssertEqual(engine.execute(.runActions(actions: [.setVariable(name: nav, value: "on")]), from: .ui), paused)
+        XCTAssertEqual(engine.execute(.runActions(actions: [.pressKeys(combos: combos("a"))]), from: .ui), paused)
+        XCTAssertEqual(engine.execute(.runRule(name: "ModeOnly"), from: .ui), paused, "a rule that only changes variables")
+        // A rule that does something else too is run as before.
+        XCTAssertEqual(engine.execute(.runRule(name: "Mixed"), from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.runActions(actions: [.hideFrontApp]), from: .ui), .ok)
+        // Permission first: a transport that may not do it is told so, not that Dexterity is paused.
+        guard case .denied = engine.execute(.runActions(actions: [.setVariable(name: nav, value: "on")]), from: .cli) else { return XCTFail("denied expected") }
+        guard case .denied = engine.execute(.runRule(name: "ModeOnly"), from: .url) else { return XCTFail("a link may not run a rule that is not for links") }
+        _ = drainActions()
+        XCTAssertEqual(variables(), [])
+    }
+
+    func testResumingWhenNothingIsPausedChangesNothing() throws {
+        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav)])])
+        engine.variables.apply([.setVariable(name: nav, value: "on")])
+        XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
+        XCTAssertEqual(variables().map(\.name), [nav], "nothing was paused: nothing is cleared")
     }
 
     func testResumingClearsWhatHappenedWhilePaused() throws {

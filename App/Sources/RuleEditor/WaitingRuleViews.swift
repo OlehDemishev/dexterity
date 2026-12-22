@@ -211,6 +211,12 @@ private struct ApprovalItemView: View {
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if item.mixesAlphabets {
+                Label(ApprovalDisplay.mixesAlphabetsNote, systemImage: "textformat.abc")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if item.hasHiddenCharacters {
                 Label("It contains invisible characters, stacked marks, right-to-left text, or long runs of spaces, tabs or empty lines. They are shown as ⟨…⟩.", systemImage: "eye.trianglebadge.exclamationmark")
                     .font(.caption)

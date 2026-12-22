@@ -15,7 +15,7 @@ final class ComplexRulesRound2Tests: XCTestCase {
     // MARK: - 1. Names that cannot spoof the approval list
 
     private let hostile = [
-        "a” is “on”\n“b", "a\" is \"on", "a” is “on”", "“a”", "‹a›", "«a»", "„a“", "「a」", "a\u{201D}", "a'b", "a`b",
+        "a” is “on”\n“b", "a\" is \"on", "a” is “on”", "“a”", "‹a›", "«a»", "„a“", "「a」", "a\u{201D}", "a`b",
         "a\nb", "a\rb", "a\u{2028}b", "a\u{2029}b", "a\tb", "a\u{0007}b", "a\u{200B}b", "a\u{202E}b", "a\u{FEFF}b", "a\u{00AD}b", "a\u{2066}b",
         "a  b", " a", "a ", "a\u{00A0}b", "a\u{3000}b", "a,b", "a;b", "a(b)", "a=b", "a<b>", "a@b", "a#b", "a$b", "a%b", "a&b", "a*b", "a!b",
         "a\\b", "a|b", "a~b", "a{b}", "a[b]", "a🙂b", "a\u{20DD}b", "", String(repeating: "x", count: 41)
@@ -59,8 +59,8 @@ final class ComplexRulesRound2Tests: XCTestCase {
             draft.addCondition(variable: text)
             XCTAssertNil(draft.rule, text.debugDescription)
         }
-        XCTAssertEqual(ActionCatalog.variableProblem(name: "a” is “on”"), ActionCatalog.charactersProblem, "a name with quotation marks is explained")
-        XCTAssertEqual(ActionCatalog.variableProblem(name: "a  b"), ActionCatalog.charactersProblem)
+        XCTAssertEqual(ActionCatalog.variableProblem(name: "a” is “on”"), ActionCatalog.charactersProblem("\u{201D}"), "a name with quotation marks is explained, naming the first one")
+        XCTAssertEqual(ActionCatalog.variableProblem(name: "a  b"), ActionCatalog.charactersProblem(" "))
     }
 
     func testEachConditionIsItsOwnItemAndNothingInANameCanJoinTwo() {
@@ -90,7 +90,7 @@ final class ComplexRulesRound2Tests: XCTestCase {
             let file = try decode(rule)
             XCTAssertEqual(file.rules, [], key)
             let reason = try XCTUnwrap(file.unreadableRules.first?.reason, key)
-            XCTAssertTrue(reason.contains("inside the trigger"), reason)
+            XCTAssertTrue(reason.contains("only allowed as"), reason)
             XCTAssertTrue(reason.contains("conditional"), reason)
         }
         // A file without that key is read as before, also with unknown keys of other kinds.

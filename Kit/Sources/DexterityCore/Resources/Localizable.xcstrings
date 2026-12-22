@@ -83,6 +83,47 @@
         }
       }
     },
+    "%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +" : {
+      "comment" : "Why a rule cannot be saved: the name or value of a variable holds a character that is not allowed. %1$@ is that character (an invisible one is shown as a code point), %2$@ its Unicode number, e.g. 201D. The characters after “and” are shown as they are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) ist hier nicht erlaubt. Nur Buchstaben, Ziffern, einzelne Leerzeichen, Apostrophe innerhalb eines Wortes und - _ . : / + verwenden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) n’est pas autorisé ici. Utilisez uniquement des lettres, des chiffres, des espaces simples, des apostrophes à l’intérieur d’un mot et - _ . : / +."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) тут не дозволено. Використовуйте лише літери, цифри, одинарні пробіли, апострофи всередині слова та - _ . : / +."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) nie jest tu dozwolony. Używaj tylko liter, cyfr, pojedynczych spacji, apostrofów wewnątrz słowa oraz - _ . : / +."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) no está permitido aquí. Usa solo letras, dígitos, espacios sencillos, apóstrofos dentro de una palabra y - _ . : / +."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) здесь не допускается. Используйте только буквы, цифры, одиночные пробелы, апострофы внутри слова и - _ . : / +."
+          }
+        }
+      }
+    },
     "%1$@ and %2$@" : {
       "comment" : "Joins the conditions of a rule: “navigation” is “on” and “mode” is not “off”.",
       "localizations" : {
@@ -15843,43 +15884,43 @@
         }
       }
     },
-    "conditions: they belong inside the trigger, as {\"conditional\": {\"trigger\": …, \"conditions\": […]}}" : {
-      "comment" : "Why a rule could not be read: the file has a “conditions” key beside the trigger, where it would be ignored and the rule would run without them. Lower case. Keep the JSON in braces exactly as it is.",
+    "conditions: only allowed as {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}" : {
+      "comment" : "Why a rule could not be read: the word “conditions” (or “condition”, “conditional”) is a key somewhere in the rule where it would be ignored and the rule would run without its conditions. Lower case. Keep the JSON in braces exactly as it is.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "conditions: gehören in den Auslöser, als {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+            "value" : "conditions: nur erlaubt als {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "conditions : elles vont dans le déclencheur, sous la forme {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+            "value" : "conditions : autorisé seulement sous la forme {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "conditions: вони мають бути всередині тригера, у вигляді {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+            "value" : "conditions: дозволено лише у вигляді {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "conditions: należą do wyzwalacza, w postaci {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+            "value" : "conditions: dozwolone tylko w postaci {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "conditions: van dentro del disparador, como {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+            "value" : "conditions: solo permitido como {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "conditions: должны быть внутри триггера, в виде {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+            "value" : "conditions: допускается только в виде {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
           }
         }
       }
@@ -16212,43 +16253,43 @@
         }
       }
     },
-    "Dexterity is paused or the Mac is asleep, so the rule did not press its keys." : {
-      "comment" : "Error when a rule that presses several keys was run by name (a link, a script) while Pause is on or the Mac sleeps: the keys are not pressed.",
+    "Dexterity is paused or the Mac is asleep, so nothing was done." : {
+      "comment" : "Error when keys were to be pressed or variables changed (by a rule run by name, a link or a script) while Pause is on or the Mac sleeps: nothing was pressed or changed.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity ist pausiert oder der Mac ist im Ruhezustand, daher hat die Regel ihre Tasten nicht gedrückt."
+            "value" : "Dexterity ist pausiert oder der Mac ist im Ruhezustand, daher wurde nichts ausgeführt."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity est en pause ou le Mac est en veille, donc la règle n’a pas appuyé sur ses touches."
+            "value" : "Dexterity est en pause ou le Mac est en veille, donc rien n’a été fait."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity призупинено або Mac у режимі сну, тому правило не натиснуло свої клавіші."
+            "value" : "Dexterity призупинено або Mac у режимі сну, тому нічого не зроблено."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity jest wstrzymany lub Mac śpi, więc reguła nie nacisnęła swoich klawiszy."
+            "value" : "Dexterity jest wstrzymany lub Mac śpi, więc nic nie zrobiono."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity está en pausa o el Mac está en reposo, así que la regla no pulsó sus teclas."
+            "value" : "Dexterity está en pausa o el Mac está en reposo, así que no se hizo nada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity приостановлен или Mac спит, поэтому правило не нажало свои клавиши."
+            "value" : "Dexterity приостановлен или Mac спит, поэтому ничего не сделано."
           }
         }
       }
@@ -25785,6 +25826,47 @@
         }
       }
     },
+    "This name mixes letters of different alphabets." : {
+      "comment" : "Shown for approval beside a variable's name or value that mixes Latin, Cyrillic or Greek letters: one letter may look like another (a Cyrillic “а” for a Latin “a”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Name mischt Buchstaben verschiedener Alphabete."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce nom mélange des lettres de différents alphabets."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця назва поєднує літери різних абеток."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta nazwa miesza litery różnych alfabetów."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este nombre mezcla letras de distintos alfabetos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это имя смешивает буквы разных алфавитов."
+          }
+        }
+      }
+    },
     "This rule runs code with your permissions. Only use code you trust." : {
       "comment" : "Warning in the rule editor for shell commands, AppleScript and links that can run programs.",
       "localizations" : {
@@ -26806,47 +26888,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "USB-клавиатура %@"
-          }
-        }
-      }
-    },
-    "Use only letters, digits, single spaces and - _ . : / +" : {
-      "comment" : "Why a rule cannot be saved: the name or value of a variable holds a character that is not allowed (quotation marks, other punctuation, invisible characters, two spaces in a row). The characters after “and” are shown as they are.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur Buchstaben, Ziffern, einzelne Leerzeichen und - _ . : / + verwenden"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilisez uniquement des lettres, des chiffres, des espaces simples et - _ . : / +"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Використовуйте лише літери, цифри, одинарні пробіли та - _ . : / +"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Używaj tylko liter, cyfr, pojedynczych spacji oraz - _ . : / +"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa solo letras, dígitos, espacios sencillos y - _ . : / +"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Используйте только буквы, цифры, одиночные пробелы и - _ . : / +"
           }
         }
       }
@@ -30738,6 +30779,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "«%1$@» равно «%2$@»"
+          }
+        }
+      }
+    },
+    "“%1$@” looks like “%2$@”, which another rule uses, but they are two different variables. Check the letters." : {
+      "comment" : "Warning in the rule editor: two variable names look the same but differ in a letter (for example a Cyrillic letter in a Latin word), so they are two variables. %1$@ is the name in this rule, %2$@ the other one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ sieht aus wie „%2$@“, das eine andere Regel verwendet, ist aber eine andere Variable. Die Buchstaben prüfen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » ressemble à « %2$@ », qu’utilise une autre règle, mais ce sont deux variables différentes. Vérifiez les lettres."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» схоже на «%2$@», яку використовує інше правило, але це дві різні змінні. Перевірте літери."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@” wygląda jak „%2$@”, której używa inna reguła, ale to dwie różne zmienne. Sprawdź litery."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» se parece a «%2$@», que usa otra regla, pero son dos variables distintas. Revisa las letras."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» похоже на «%2$@», которую использует другое правило, но это две разные переменные. Проверьте буквы."
           }
         }
       }

@@ -22,6 +22,14 @@ public enum ApprovalDisplay {
         public var characters: Int
         /// The original text held characters that are invisible or change the reading direction.
         public var hasHiddenCharacters: Bool
+        /// A name or value mixes letters of Latin, Cyrillic or Greek (#108): a look-alike letter passes for another. Said like hidden
+        /// characters are (`mixesAlphabetsNote`).
+        public var mixesAlphabets: Bool = false
+    }
+
+    /// The short sentence shown beside an item with `mixesAlphabets`.
+    public static var mixesAlphabetsNote: String {
+        Loc.string("This name mixes letters of different alphabets.", comment: "Shown for approval beside a variable's name or value that mixes Latin, Cyrillic or Greek letters: one letter may look like another (a Cyrillic “а” for a Latin “a”).")
     }
 
     /// What a waiting rule does and when, in order: its conditions (all in one item, one per line), then the actions that need an
@@ -36,7 +44,8 @@ public enum ApprovalDisplay {
             let shown = RuleCondition(variable: name.text, isNegated: condition.isNegated, value: value.text)
             list.append(Item(kind: .conditions, text: shown.phrase, lines: 1,
                              characters: condition.variable.unicodeScalars.count + condition.value.unicodeScalars.count,
-                             hasHiddenCharacters: name.markedHidden || value.markedHidden))
+                             hasHiddenCharacters: name.markedHidden || value.markedHidden,
+                             mixesAlphabets: VariableRules.mixesAlphabets(condition.variable) || VariableRules.mixesAlphabets(condition.value)))
         }
         return list + actionItems(rule)
     }
@@ -61,11 +70,13 @@ public enum ApprovalDisplay {
             case .setVariable(let name, let value):
                 let n = Self.oneLine(name), v = Self.oneLine(value)
                 return Item(kind: .variable, text: Action.setVariable(name: n.text, value: v.text).title, lines: 1,
-                            characters: name.unicodeScalars.count + value.unicodeScalars.count, hasHiddenCharacters: n.markedHidden || v.markedHidden)
+                            characters: name.unicodeScalars.count + value.unicodeScalars.count, hasHiddenCharacters: n.markedHidden || v.markedHidden,
+                            mixesAlphabets: VariableRules.mixesAlphabets(name) || VariableRules.mixesAlphabets(value))
             case .toggleVariable(let name):
                 let n = Self.oneLine(name)
                 return Item(kind: .variable, text: Action.toggleVariable(name: n.text).title, lines: 1,
-                            characters: name.unicodeScalars.count, hasHiddenCharacters: n.markedHidden)
+                            characters: name.unicodeScalars.count, hasHiddenCharacters: n.markedHidden,
+                            mixesAlphabets: VariableRules.mixesAlphabets(name))
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
                  .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows:
                 return nil

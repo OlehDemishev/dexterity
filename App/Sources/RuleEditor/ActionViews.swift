@@ -44,7 +44,7 @@ private struct ActionRow: View {
     let move: (Int) -> Void
     let remove: () -> Void
     /// "Set variable": whether the user chose "Another value". Its own state: derived from the text, typing "on" would jump to On.
-    @State private var customValue: Bool?
+    @State private var valueChoice: VariableValueChoice?
 
     var body: some View {
         let kind = action.kind
@@ -52,7 +52,7 @@ private struct ActionRow: View {
             HStack {
                 Label(kind.title, systemImage: kind.symbol)
                 Spacer()
-                ActionParameterInline(ruleID: ruleID, actionID: item.id, action: $action, customValue: $customValue)
+                ActionParameterInline(ruleID: ruleID, actionID: item.id, action: $action, valueChoice: $valueChoice)
                 Button { move(-1) } label: {
                     Label("Move Up", systemImage: "chevron.up").labelStyle(.iconOnly)
                 }
@@ -70,7 +70,7 @@ private struct ActionRow: View {
             }
             .buttonStyle(.borderless)
 
-            ActionParameterBlock(ruleID: ruleID, actionID: item.id, action: $action, customValue: customValue)
+            ActionParameterBlock(ruleID: ruleID, actionID: item.id, action: $action, valueChoice: $valueChoice)
         }
         .padding(.vertical, 2)
     }
@@ -82,7 +82,7 @@ private struct ActionParameterInline: View {
     let ruleID: UUID
     let actionID: UUID
     @Binding var action: Action
-    @Binding var customValue: Bool?
+    @Binding var valueChoice: VariableValueChoice?
 
     @State private var showAppPicker = false
 
@@ -186,21 +186,16 @@ private struct ActionParameterInline: View {
         case .variableValue:
             // On, Off, or a value of one's own, which is typed under the action (#108).
             Picker("Set to", selection: Binding(
-                get: { VariableChoice.effective(custom: customValue, value: action.variableValue ?? VariableRules.on) },
-                set: { choice in
-                    switch choice {
-                    case .on: customValue = false; action = action.withVariableValue(VariableRules.on)
-                    case .off: customValue = false; action = action.withVariableValue(VariableRules.off)
-                    case .other:
-                        customValue = true
-                        // Starts empty, to be typed; a value that is already there is kept.
-                        if VariableChoice(value: action.variableValue ?? "") != .other { action = action.withVariableValue("") }
-                    }
+                get: { (valueChoice ?? VariableValueChoice(value: action.variableValue ?? VariableRules.on)).kind },
+                set: { kind in
+                    var choice = valueChoice ?? VariableValueChoice(value: action.variableValue ?? VariableRules.on)
+                    action = action.withVariableValue(choice.pick(kind, current: action.variableValue ?? ""))
+                    valueChoice = choice
                 }
             )) {
-                Text("On", comment: "A variable is set to on (the action “Set variable”).").tag(VariableChoice.on)
-                Text("Off", comment: "A variable is set to off (the action “Set variable”).").tag(VariableChoice.off)
-                Text("Another value", comment: "A variable is set to a value of the user's own, typed next to it (the action “Set variable”).").tag(VariableChoice.other)
+                Text("On", comment: "A variable is set to on (the action “Set variable”).").tag(VariableValueChoice.Kind.on)
+                Text("Off", comment: "A variable is set to off (the action “Set variable”).").tag(VariableValueChoice.Kind.off)
+                Text("Another value", comment: "A variable is set to a value of the user's own, typed next to it (the action “Set variable”).").tag(VariableValueChoice.Kind.other)
             }
             .labelsHidden()
             .fixedSize()
@@ -211,31 +206,13 @@ private struct ActionParameterInline: View {
     }
 }
 
-/// What the picker of "Set variable" offers.
-private enum VariableChoice: Hashable {
-    case on, off, other
-
-    init(value: String) {
-        switch value {
-        case VariableRules.on: self = .on
-        case VariableRules.off: self = .off
-        default: self = .other
-        }
-    }
-
-    /// The choice the picker shows: what the user chose, and only until they have chosen, what the text says.
-    static func effective(custom: Bool?, value: String) -> VariableChoice {
-        custom == true ? .other : VariableChoice(value: value)
-    }
-}
-
 /// Parameters that need room of their own, under the action's line: links, text, scripts, recording.
 private struct ActionParameterBlock: View {
     @EnvironmentObject var editor: RuleEditorModel
     let ruleID: UUID
     let actionID: UUID
     @Binding var action: Action
-    let customValue: Bool?
+    @Binding var valueChoice: VariableValueChoice?
 
     private var text: Binding<String> {
         Binding(get: { action.textParameter ?? "" }, set: { action = action.withTextParameter($0) })
@@ -271,8 +248,16 @@ private struct ActionParameterBlock: View {
         case .variableValue:
             VariableNameField(ruleID: ruleID, name: Binding(
                 get: { action.variableName ?? "" }, set: { action = action.withVariableName($0) }))
-            if VariableChoice.effective(custom: customValue, value: action.variableValue ?? "") == .other {
-                TextField("Value", text: Binding(get: { action.variableValue ?? "" }, set: { action = action.withVariableValue($0) }),
+            if (valueChoice ?? VariableValueChoice(value: action.variableValue ?? "")).kind == .other {
+                TextField("Value", text: Binding(
+                    get: { action.variableValue ?? "" },
+                    set: { text in
+                        // Typing keeps "Another value" chosen, whatever the text is, until On or Off is picked.
+                        var choice = valueChoice ?? VariableValueChoice(value: text)
+                        choice.edited()
+                        valueChoice = choice
+                        action = action.withVariableValue(text)
+                    }),
                           prompt: Text("Value", comment: "Prompt of a condition's value field in the rule editor."))
                     .labelsHidden()
             }
@@ -373,9 +358,10 @@ private struct PressKeysList: View {
                         .help("Remove")
                     }
                 }
-                if let notice = editor.notice(for: target) {
-                    Label(notice, systemImage: "info.circle").foregroundStyle(.secondary)
-                }
+            }
+            // One notice for the action, whatever list it was recorded for.
+            if let notice = editor.notice(for: .keyInSequence(ruleID: ruleID, actionID: actionID, index: 0, keys: combos)) {
+                Label(notice, systemImage: "info.circle").foregroundStyle(.secondary)
             }
             if combos.count < VariableRules.maxPressedKeys {
                 Button("Add Key") {

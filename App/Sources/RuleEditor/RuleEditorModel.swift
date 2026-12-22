@@ -6,7 +6,10 @@ import DexterityCore
 /// The rule editor's view model (#6). Thin: the logic lives in `RuleEditorSession` and `RuleDraft`
 /// (DexterityCore). Every change to saved rules is a command sent through `AppModel.run` (ADR-0003).
 final class RuleEditorModel: ObservableObject {
-    @Published private(set) var session: RuleEditorSession
+    @Published private(set) var session: RuleEditorSession {
+        // Any change of a draft, also one that came from outside: a recording of a key in a list that is not the list now ends.
+        didSet { endStaleRecording() }
+    }
     /// The selected rule. Selecting one clears the other selections: one thing is selected at a time.
     @Published var selection: UUID? {
         didSet {
@@ -442,7 +445,16 @@ final class RuleEditorModel: ObservableObject {
     }
 
     func notice(for target: RuleEditorSession.RecordingTarget) -> String? {
-        notice?.target == target ? notice?.message : nil
+        guard let notice, notice.target.isForSameAction(as: target) else { return nil }
+        return notice.message
+    }
+
+    /// A key of a Press several keys action was being recorded for a list that changed (an edit, a reload, a revert): end the recording and
+    /// say so, under the action.
+    private func endStaleRecording() {
+        guard let target = recording, target.isStale(in: session.draft(for: target.ruleID)) else { return }
+        cancelRecording(silently: true)
+        notice = (target, RuleEditorSession.RecordingNotice.keysChanged.message)
     }
 
     private func recordingFinished(_ outcome: TriggerRecordingOutcome) {

@@ -54,10 +54,9 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
     /// Lenient decoding for hand-written and AI-written JSON: id, name, enabled may be omitted.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        // `conditions` beside the trigger would be ignored (every key this version does not know is), and the rule would run without
-        // them. They belong inside the trigger: refuse, and say so (`UnreadableRule.reason`).
-        let everyKey = try decoder.container(keyedBy: AnyCodingKey.self).allKeys.map(\.stringValue)
-        if everyKey.contains("conditions") || everyKey.contains("condition") {
+        // Conditions are read in one place only (`trigger.conditional.conditions`). The same word anywhere else in the rule, at any depth,
+        // would be an unknown key that is ignored, and the rule would run without its conditions: refuse it (`UnreadableRule.reason`).
+        if let raw = try? RawJSON(from: decoder), Self.hasMisplacedConditionKey(raw) {
             throw DecodingError.dataCorrupted(DecodingError.Context(
                 codingPath: decoder.codingPath, debugDescription: Self.conditionsBesideTheTrigger))
         }
@@ -92,6 +91,32 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
 
     /// The fixed description of the error above: `UnreadableRule` tells it from every other one by this text.
     static let conditionsBesideTheTrigger = "conditions beside the trigger"
+
+    /// One walk over the raw JSON of a rule: a key that is `condition`, `conditions` or `conditional` without regard to case is allowed
+    /// in exactly two places, spelled exactly so: `conditional` in `trigger` and `conditions` in `trigger.conditional`. Only keys count,
+    /// never values (a shell command may hold the word).
+    static func hasMisplacedConditionKey(_ raw: RawJSON) -> Bool {
+        let words: Set<String> = ["condition", "conditions", "conditional"]
+        func walk(_ node: RawJSON, _ path: [String]) -> Bool {
+            switch node {
+            case .object(let object):
+                for (key, value) in object {
+                    if words.contains(key.lowercased()) {
+                        let allowed = (path == ["trigger"] && key == "conditional") || (path == ["trigger", "conditional"] && key == "conditions")
+                        if !allowed { return true }
+                    }
+                    if walk(value, path + [key]) { return true }
+                }
+                return false
+            case .array(let items):
+                for item in items where walk(item, path + ["#"]) { return true }
+                return false
+            default:
+                return false
+            }
+        }
+        return walk(raw, [])
+    }
 
     public var isAppSpecific: Bool {
         !(onlyInApps ?? []).isEmpty
