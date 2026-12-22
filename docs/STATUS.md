@@ -5,11 +5,10 @@
 **Updated:** 2026-12-22
 
 **Now:**
-- #130 and the findings of the re-read of #128 (branch `fix/panels-and-leader`): the hint and the window switcher panels were empty
+- #132: a gesture whose rule does not apply now still takes the touch (before the next beta)
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #132: a gesture whose rule does not apply now still takes the touch (before the next beta)
 - #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
 - #109-#114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
@@ -27,10 +26,11 @@
 Done: #108 (ADR-0053, approved by Oleh). Action "Press several keys" (up to 32, in order, needs approval); variables that rules
 set or toggle (in memory, all off after a start and after Pause, listed in the menu with "Turn All Off"); conditions on variables
 for every kind of rule, written so that older versions skip such a rule instead of running it without its condition.
-Checked: `./scripts/check.sh` green. Reviewed by an independent Claude Opus 5.6 (not the author), because Gemini's quota is out: a
-variable name could imitate other conditions in the approval list, typing "one" as a value, a recorded key put in the wrong row;
-all fixed with tests. Run on both versions: 300 rule files read, written, matched and fingerprinted as on main; v0.1.0-beta.237
-leaves conditional rules unread and unchanged.
+Checked: `./scripts/check.sh` green. Four rounds of review by an independent Claude Opus 5.6 (not the author; Gemini's quota is out; loop brake after 3,
+Oleh approved a 4th): a variable name could imitate other conditions in the approval list, misplaced conditions were ignored, a
+recorded key in the wrong row, a crash while recording; all fixed with tests, the editor's in `AppCheck`. Run on both versions: rule
+files without conditions read, written, matched and fingerprinted as on main; v0.1.0-beta.237 leaves conditional rules unread and
+unchanged.
 Left: nothing tried on a real Mac; #132 (gestures) before the next beta; Gemini has not read it (#129).
 ## 2026-12-22 — A crash while a shortcut is recorded (branch `fix/recording-crash`)
 
