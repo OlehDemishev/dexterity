@@ -43,9 +43,9 @@ final class KeyModelTests: XCTestCase {
     static let secondLayerKey: UInt16 = 16
     private static let layerSources: Set<UInt16> = [13, 14, 15]
     private static let targetCodes: Set<UInt16> = [123, 124, 125, 126]
-    /// The keys that hold something while down (Hyper, Super, tap-hold, a layer key, the test recognizer's hold): their lost up is the
-    /// ADR-0050 point 7 case, excluded from the loss of ups by name.
-    private static let holderCodes: Set<UInt16> = [KeyTest.hyperKey, KeyTest.superKey, KeyTest.tapKey, 4, 5, 12, 16]
+    /// The keys that hold MODIFIERS while down (Hyper, Super, tap-hold, the test recognizer's hold): their lost up is the ADR-0050
+    /// point 7 case (#127), excluded from the loss of ups by name. Layer keys are not: their next press heals (ADR-0052 point 3).
+    private static let holderCodes: Set<UInt16> = [KeyTest.hyperKey, KeyTest.superKey, KeyTest.tapKey, 4, 5]
     private static func layer(tap: LayerTap, decision: TapHoldDecision = .onRelease, holdTime: Double = 0.2) -> LayerRecognizer {
         LayerRecognizer(code: layerKey, remaps: [13: LayerKey(code: 123), 14: LayerKey(code: 125, modifiers: [.shift]), 15: LayerKey(code: 123)],
                         tap: tap, holdTime: holdTime, decision: decision)
@@ -475,7 +475,7 @@ final class KeyModelTests: XCTestCase {
                     if lastKeyboard, !Self.holderCodes.contains(key), random.chance(7) {
                         // An up that is really lost: the arbiter is never told (a keyboard that dropped it, a tap that was blind with
                         // nothing for the engine to end), the system sees the key come up. Every key must heal at its next press.
-                        // Not for a key that holds (Hyper, Super, tap-hold, a layer key): ADR-0050 point 7 counts a second press of one,
+                        // Not for a key that holds modifiers (Hyper, Super, tap-hold): ADR-0050 point 7 counts a second press of one,
                         // so a lost up of a holder cannot heal that way; it is for the owner to decide, and left out here by name.
                         lostCodes.insert(key)
                         Self.lostUps += 1

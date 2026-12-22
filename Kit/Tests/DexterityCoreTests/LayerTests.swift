@@ -235,18 +235,18 @@ final class LayerTests: XCTestCase {
         XCTAssertTrue(r.world.down.isEmpty)
     }
 
-    func testAnotherKeyboardPressingTheLayerKeyIsOneHold() {
+    func testAnotherKeyboardPressingTheLayerKeyClosesTheLayerAndStartsAFreshPress() {
         var r = start()
         _ = r.send(.down(space, at: 1.00))
         _ = r.send(.down(h, at: 1.03))
         _ = r.send(.up(h, at: 1.06))
+        // Keyboard 2 presses the layer key: the old press is closed (ADR-0052 point 3), this one waits like any press of it.
         XCTAssertEqual(decided(r.send(.down(space, at: 1.10))), "swallow")
-        XCTAssertEqual(decided(r.send(.up(space, at: 1.15))), "swallow")
-        // The first keyboard still holds it: the layer is on.
-        XCTAssertEqual(decided(r.send(.down(j, at: 1.20))), "replace 125d")
-        XCTAssertEqual(decided(r.send(.up(space, at: 1.25))), "swallow")
-        XCTAssertEqual(decided(r.send(.up(j, at: 1.30))), "replace 125u")
-        XCTAssertEqual(decided(r.send(.down(j, at: 1.40))), "pass")
+        XCTAssertEqual(decided(r.send(.down(j, at: 1.12))), "swallow", "not decided yet")
+        XCTAssertEqual(decided(r.send(.up(j, at: 1.15))), "replace 125d 125u", "the layer is on again")
+        _ = r.send(.up(space, at: 1.25))
+        _ = r.send(.up(space, at: 1.30))
+        XCTAssertEqual(decided(r.send(.down(j, at: 1.40))), "pass", "off after the ups, whichever keyboard sent them")
     }
 
     func testFailOpenWhenKeysMayNotWait() {

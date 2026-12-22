@@ -405,9 +405,10 @@ public struct KeyArbiter {
                 if head.isDown == false { out += decideUp(head) } else { out.append(head) }
                 continue
             }
-            // A key that holds (Hyper, Super, a tap-hold key, a layer) pressed again on another keyboard: counted, the LAST up lets go
-            // (ADR-0050 point 7).
-            if head.kind == .down, !head.isRepeat, holds.contains(where: { $0.code == head.code }) {
+            // A key that holds modifiers (Hyper, Super, a tap-hold key) pressed again on another keyboard: counted, the LAST up lets go
+            // (ADR-0050 point 7). A layer key is not counted (ADR-0052 point 3): an up that never came would leave its layer on, and
+            // the keys it maps useless, whatever the user pressed.
+            if head.kind == .down, !head.isRepeat, holds.contains(where: { $0.code == head.code && !$0.flags.isEmpty }) {
                 dropWaiting()
                 remembered = [:]
                 extraDowns[head.code, default: 0] += 1
@@ -494,7 +495,6 @@ public struct KeyArbiter {
         }
     }
 
-    /// What a layer that is on turns `code` into: the first hold whose layer has an entry for it.
     /// What the up of a press that is still open would post, when the same key is pressed again before it came: nothing for a key
     /// that was typed (its up went on as typed, or never came), the mapped key's up, the release of a replaced key. The fate is gone
     /// afterwards.
@@ -505,6 +505,7 @@ public struct KeyArbiter {
         return decideUp(KeyEvent(code: down.code, kind: .up, flags: down.flags, time: down.time))
     }
 
+    /// What a layer that is on turns `code` into: the first hold whose layer has an entry for it.
     private func layerKey(for code: UInt16) -> LayerKey? {
         for hold in holds { if let key = hold.layer[code] { return key } }
         return nil

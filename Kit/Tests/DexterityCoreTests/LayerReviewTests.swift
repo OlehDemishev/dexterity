@@ -4,11 +4,11 @@ import XCTest
 /// Layers (#107), the cases of the review of PR #126: keys that share a target, a target typed itself, two layers at once, the user's
 /// own modifiers, two keyboards, a layer key held alone, and the flags and ups of the output. Hand-written timelines. Space (49) and
 /// Tab (48) hold layers; H (4) J (38) K (40) X (7); Left 123, Right 124, Down 125; 2 (19) is Command-3 (20).
-/// Rules these tests fix:
-/// - the TARGET of a mapped key is put down once (by the first key that turns into it) and let go once, by the LAST of the keys that
-///   hold it (mapped keys, or the target typed itself); it never comes up while another of them still holds it;
-/// - a code has one fate until its last up: another keyboard's press of a code that is mapped, replaced or swallowed is counted and
-///   shows nothing, the last up lets go;
+/// Rules these tests fix (ADR-0052 point 3):
+/// - every press of a mapped key posts its target's down and every up its up, whatever else holds the target: it may come up early,
+///   it never stays down;
+/// - a new press of a key whose old press is still open (another keyboard, an up that never came) closes the old one first and is
+///   decided fresh; nothing is counted, for a layer key neither;
 /// - the first layer that was turned on wins a key both map.
 final class LayerReviewTests: XCTestCase {
     private let space: UInt16 = 49, tab: UInt16 = 48
@@ -358,15 +358,48 @@ final class LayerReviewTests: XCTestCase {
         XCTAssertTrue(r.world.down.isEmpty)
     }
 
-    func testALostUpOfASwallowedKeyHealsAtTheNextPress() {
-        // A key a recognizer swallowed (Space waiting for a layer, decided as a hold) whose up is lost, pressed again.
+    func testALostUpOfTheLayerKeyHealsAtItsNextPress() {
         var r = run([LayerRemap(from: "h", to: "left")])
         _ = r.send(.down(space, at: 1.00))
         _ = r.timeUp(1.25)                       // the layer is on; Space's up never comes
         XCTAssertEqual(said(r.send(.down(h, at: 1.30))), "replace 123d")
         _ = r.send(.up(h, at: 1.35))
-        XCTAssertEqual(said(r.send(.down(space, at: 5.00))), "swallow", "the layer key is pressed again: counted as a second keyboard's press")
-        XCTAssertEqual(said(r.send(.up(space, at: 5.05))), "swallow")
+        _ = r.send(.down(space, at: 5.00))       // the next press closes the old one
+        _ = r.send(.up(space, at: 5.05))
+        XCTAssertEqual(said(r.send(.down(h, at: 5.20))), "pass", "the layer is off: H types again")
+        XCTAssertEqual(said(r.send(.up(h, at: 5.25))), "pass")
+        XCTAssertTrue(r.arbiter.isIdle)
+        XCTAssertTrue(r.world.down.isEmpty)
+    }
+
+    func testALostUpOfASwallowedOrReplacedChordKeyHealsAtItsNextPress() {
+        // Both keys of a chord are swallowed; the ups never come. Pressed again, each types.
+        let chord = ChordRecognizer(first: 13, second: h, window: 0.1, trigger: .chord("w", "h"))
+        var r = Run(arbiter: KeyArbiter(recognizers: [chord]))
+        _ = r.send(.down(13, at: 1.00))
+        _ = r.send(.down(h, at: 1.02))
+        XCTAssertEqual(r.arbiter.takeTriggers(), [.chord("w", "h")])
+        _ = r.send(.down(h, at: 3.00))
+        _ = r.timeUp(3.5)
+        XCTAssertEqual(r.world.down, [h])
+        XCTAssertEqual(said(r.send(.up(h, at: 3.60))), "pass", "its own up follows its own down, not the old press")
+        XCTAssertTrue(r.world.down.isEmpty)
+        XCTAssertTrue(r.arbiter.isIdle)
+    }
+
+    func testAPressAgainOfAKeyWithAReleaseOfItsOwnPostsThatReleaseFirst() {
+        // The test recognizer's hold posts Command down with a release and carries nothing: a `.replaced` fate that is no hold.
+        var r = Run(arbiter: KeyArbiter(recognizers: [KeyTest.TapOrHold()]))
+        _ = r.send(.down(KeyTest.tapKey, at: 1.00))
+        _ = r.send(.down(9, at: 1.05))
+        _ = r.send(.up(9, at: 1.08))
+        XCTAssertEqual(r.world.down, [KeyTest.command])
+        _ = r.send(.down(KeyTest.tapKey, at: 3.00))   // its up never came
+        XCTAssertFalse(r.world.down.contains(KeyTest.command), "the old press let Command go before the new one is decided")
+        _ = r.send(.up(KeyTest.tapKey, at: 3.05))
+        _ = r.timeUp(4.0)
+        XCTAssertTrue(r.world.down.isEmpty, "\(r.world.down.sorted())")
+        XCTAssertTrue(r.arbiter.heldCodes.isEmpty)
     }
 
     func testAnAppliedMatchClosesTheOldPressOfAConsumedKeyBeforeItsOutput() {
@@ -459,16 +492,18 @@ final class LayerReviewTests: XCTestCase {
     // MARK: An end decides the ups that wait before it forgets any count
 
     func testAnEndWithTheUpsOfAKeyPressedOnTwoKeyboardsWaitingBehindAnotherKeyPostsNothingStray() {
-        // Space is pressed on two keyboards (counted); Tab (a layer key) waits; both Space ups queue behind it; then an end.
-        let a = Layer(key: "space", tap: .nothing, remaps: [LayerRemap(from: "h", to: "left")])
+        // Hyper is held on two keyboards (counted, ADR-0050 point 7); Tab (a layer key) waits; both Hyper ups queue behind it; an end.
         let b = Layer(key: "tab", tap: .nothing, remaps: [LayerRemap(from: "j", to: "down")])
-        var r = Run(arbiter: KeyArbiter(recognizers: recognizers([a, b])))
-        layerOn(&r)
-        _ = r.send(.down(space, at: 1.10))     // keyboard 2
-        _ = r.send(.down(tab, at: 1.12))       // waits
-        _ = r.send(.up(space, at: 1.14))
-        _ = r.send(.up(space, at: 1.16))
-        XCTAssertEqual(tokens(r.end()), "", "the two ups are decided with the count still there: no stray raw Space up")
+        var r = Run(arbiter: KeyArbiter(recognizers: [KeyTest.hyper(tap: .nothing)] + recognizers([b])))
+        _ = r.send(.down(KeyTest.hyperKey, at: 1.00))
+        _ = r.send(.down(9, at: 1.05))
+        _ = r.send(.up(9, at: 1.08))
+        _ = r.send(.down(KeyTest.hyperKey, at: 1.10))  // keyboard 2
+        _ = r.send(.down(tab, at: 1.12))               // waits
+        _ = r.send(.up(KeyTest.hyperKey, at: 1.14))
+        _ = r.send(.up(KeyTest.hyperKey, at: 1.16))
+        let posts = r.end()
+        XCTAssertFalse(posts.contains { $0.code == KeyTest.hyperKey }, "the two ups are decided with the count still there: \(tokens(posts))")
         XCTAssertTrue(r.world.down.isEmpty)
     }
 

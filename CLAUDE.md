@@ -400,7 +400,7 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   disabled tap, keys that may not wait, Quit, twice, a conflicting save). **A new press closes the old one first** (round 3): when a
   code that still has a fate (turned into another key, swallowed, replaced) is pressed again, in `drain` for the head AND in `apply`
   for every consumed down, the old press is let go with exactly what its up would have posted (`closeOpenPress`, before the match's
-  output) and the new one is decided like any fresh press. Nothing is counted (only the codes in `holds` keep ADR-0050 point 7's count,
+  output) and the new one is decided like any fresh press. Nothing is counted (only a hold that carries modifiers keeps ADR-0050 point 7's count, a layer key does not,
   and `apply` releases such a hold properly instead of overwriting it), so an up that never came heals at the next press of the key and
   the other keyboard's later up goes on as typed (an orphan up is harmless). **No table of who holds a target**: every mapped press
   posts its target's down and every mapped up its up, whatever else holds that target; the target may come up early, never stay
