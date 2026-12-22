@@ -20,6 +20,15 @@
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
 
+## 2026-12-22 — A crash while a shortcut is recorded (branch `fix/recording-crash`)
+
+Done: #134, in v0.1.0-beta.195 and .237. Removing an action (or losing its rule) while its key was recorded cancelled the recording
+from inside its own cancel, without end, and Dexterity quit. The recording now ends before the command is sent; a command nested
+more than 16 deep is refused with an error instead of overflowing the stack. `AppCheck` (in check.sh and CI) drives the app's real
+rule editor on an engine of fakes: 18 cases.
+Checked: `./scripts/check.sh` green; found and reviewed by an independent Claude Opus 5.6 (Gemini's quota is out, #129).
+Left: a hand check on a real Mac.
+
 ## 2026-12-22 — Panels that were empty, and the re-read of leader sequences (branch `fix/panels-and-leader`)
 
 Done: #130. The window switcher (in v0.1.0-beta.195 and .237) and the new leader hint were measured after their sizing options were

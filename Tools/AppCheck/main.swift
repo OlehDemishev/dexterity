@@ -32,6 +32,11 @@ func runAll() -> Int32 {
             for problem in problems { print("     - \(problem)") }
         }
     }
+    // A filter that matches nothing checks nothing: that is not a success.
+    guard ran > 0 else {
+        print("AppCheck: FAIL, no check matches the filter")
+        return 1
+    }
     print(failed == 0 ? "AppCheck: \(ran) checks passed" : "AppCheck: \(failed) of \(ran) checks FAILED")
     return failed == 0 ? 0 : 1
 }

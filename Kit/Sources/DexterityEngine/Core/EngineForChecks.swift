@@ -1,10 +1,11 @@
+#if DEBUG
 import Foundation
 import DexterityCore
 
 /// An engine for command-line checks of the app's own code (`Tools/AppCheck`, #134): the real engine with one fake keyboard module
 /// that records keys when told to, a config folder of its own in the temp directory, an approval store in memory, a login item
 /// that does nothing and no hidutil, no key tap, no devices. It posts no key, needs no permission, and reads and writes nothing of
-/// the real configuration, the keychain or any defaults domain.
+/// the real configuration, the keychain or any defaults domain. Debug builds only: the shipped app has no engine that calls itself trusted.
 public final class EngineForChecks {
     public let engine: Engine
     public let root: URL
@@ -22,6 +23,7 @@ public final class EngineForChecks {
             requestAccessibility: {},
             loginItem: CheckLoginItem(),
             triggerRecordingTimeout: 60,
+            systemPreferences: CheckPreferences(),
             ruleApprovals: InMemoryRuleApprovalStore()
         ), autoEnableLaunchAtLogin: false)
     }
@@ -36,6 +38,11 @@ public final class EngineForChecks {
         engine.stop()
         try? FileManager.default.removeItem(at: root)
     }
+}
+
+/// The Mac's trackpad settings are not read: the checks give the same result on every machine.
+private struct CheckPreferences: SystemPreferencesReading {
+    func values(domain: String, keys: [String]) -> [String: PreferenceValue]? { nil }
 }
 
 private final class CheckLoginItem: LoginItemControlling {
@@ -64,3 +71,4 @@ private final class CheckKeyboardModule: KeyTapModule {
 
     func press(_ trigger: Trigger) -> Bool { context?.fire(trigger, reportUnmatched: false) ?? false }
 }
+#endif

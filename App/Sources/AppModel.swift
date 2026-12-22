@@ -24,9 +24,6 @@ final class AppModel: ObservableObject {
     private var shapesRevisionSeen: Int?
     @Published var message: String?
 
-    /// A trigger recording ended (`startTriggerRecording`). Set by the rule editor, the only user of
-    /// recording. The outcome may hold a key combo: it goes to the editor's draft only, never to
-    /// `message`, logs or status (ADR-0015).
     /// Told of every command before it runs (checks only; nothing is set in the app).
     var onCommand: ((Command) -> Void)?
     private var commandNesting = 0
@@ -34,6 +31,9 @@ final class AppModel: ObservableObject {
     private(set) var deepestCommandNesting = 0
     static let maxCommandNesting = 16
 
+    /// A trigger recording ended (`startTriggerRecording`). Set by the rule editor, the only user of
+    /// recording. The outcome may hold a key combo: it goes to the editor's draft only, never to
+    /// `message`, logs or status (ADR-0015).
     var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
 
     /// What the engine saw while a drawing for a new shape is recorded (ADR-0046). Set by the New Shape sheet only. A
@@ -131,7 +131,9 @@ final class AppModel: ObservableObject {
         guard commandNesting <= Self.maxCommandNesting else {
             dexLog("Dexterity: a command was sent from inside itself over and over; the last ones were not run")
             // Never "ok" for something that was not done: a save must not look saved.
-            return .failed(message: String(localized: "Dexterity gave an unexpected answer.", comment: "Reason in an error of the Rules window, when the engine answered something it should not."))
+            let text = String(localized: "Dexterity gave an unexpected answer.", comment: "Reason in an error of the Rules window, when the engine answered something it should not.")
+            message = text
+            return .failed(message: text)
         }
         let result = engine.execute(command, from: .ui)
         switch result {
