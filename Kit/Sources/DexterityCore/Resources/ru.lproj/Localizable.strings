@@ -34,6 +34,8 @@
 	<string>%1$@: палец подняли, поэтому переключились на выбранное окно (если правило не ждёт сначала, чтобы палец остановился), на %2$lld %% полного диапазона.</string>
 	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
 	<string>%1$@: пальцы подняли, поэтому переключились на выбранное окно (если правило не ждёт сначала, чтобы пальцы остановились), на %2$lld %% полного диапазона.</string>
+	<key>%1$@: more keys follow (%2$lld)</key>
+	<string>%1$@: дальше идут другие клавиши (%2$lld)</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: распознано, но правило «%2$@» выключено.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -300,6 +302,8 @@
 	<string>Переназначение клавиш выключено: Dexterity не смог прочитать клавиши, которые переназначили другие приложения, и не будет их заменять.</string>
 	<key>Key remaps could not be applied.</key>
 	<string>Не удалось применить переназначение клавиш.</string>
+	<key>Key sequence</key>
+	<string>Последовательность клавиш</string>
 	<key>Keyboard</key>
 	<string>Клавиатура</string>
 	<key>Keyboard %@</key>
@@ -310,6 +314,8 @@
 	<string>Поставьте все пальцы одновременно, держите их неподвижно около секунды, затем поднимите.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Поставьте оба пальца прямо у этого края, затем проведите внутрь трекпада.</string>
+	<key>Leader sequence %1$@. %2$@%3$@</key>
+	<string>Последовательность с лидером %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>Левый %@</string>
 	<key>Left half</key>
@@ -366,6 +372,8 @@
 	<string>Ни один палец не коснулся полосы вдоль края, который использует правило.</string>
 	<key>No module “%@”</key>
 	<string>Нет модуля «%@»</string>
+	<key>No sequence for that key</key>
+	<string>Для этой клавиши нет последовательности</string>
 	<key>No such rule</key>
 	<string>Такого правила нет</string>
 	<key>No such shape</key>
@@ -376,6 +384,8 @@
 	<string>Не подключены ни трекпад, ни Magic Mouse.</string>
 	<key>No windows to switch to</key>
 	<string>Нет окон для переключения</string>
+	<key>Not shown: %lld.</key>
+	<string>Не показано: %lld.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Ничего не распознано: палец не выполнил касание.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -462,6 +472,8 @@
 	<string>Прокручивайте двумя пальцами так, чтобы второй палец касался чуть позже первого.</string>
 	<key>Secondary click</key>
 	<string>Вспомогательное нажатие</string>
+	<key>Sequence: %1$@, then %2$@</key>
+	<string>Последовательность: %1$@, затем %2$@</string>
 	<key>Shapes</key>
 	<string>Фигуры</string>
 	<key>Show Desktop</key>
@@ -648,6 +660,8 @@
 	<string>Слой на «%@» выключен: это клавиша-модификатор.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Слой на «%@» выключен: одно из ваших переназначений клавиш уже меняет эту клавишу.</string>
+	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
+	<string>Лидер правила «%1$@» никогда не запускается: его клавиша %2$@ уже является клавишей Hyper, Super, клавишей с нажатием и удержанием или слоя.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Ближайший палец коснулся в %1$.0f мм от края, который использует правило; смахивание от края начинается не дальше %2$.0f мм от него.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
@@ -660,6 +674,8 @@
 	<string>Фигура «%1$@» похожа на «%2$@» (%4$@), которую правило «%3$@» использует с теми же пальцами или клавишами. Рисунок любой из них может быть слишком близок, чтобы их различить, и тогда не выполнится ни одна.</string>
 	<key>The shapes file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл фигур изменён на диске, поэтому ничего не сохранено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте ещё раз.</string>
+	<key>The shortcut rule “%@” uses the same keys as this leader. The leader is taken first, so that rule never runs where this one works.</key>
+	<string>Правило «%@» (сочетание клавиш) использует те же клавиши, что и этот лидер. Лидер обрабатывается первым, поэтому то правило никогда не сработает там, где действует это.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>Смахивание отклонилось от прямой на %1$.0f°: между прямым (до %2$.0f°) и диагональным (от %3$.0f°), поэтому не засчитано ни то, ни другое.</string>
 	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
@@ -690,6 +706,10 @@
 	<string>У этого Mac нет дисплея, яркость которого может менять macOS.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, ее нельзя будет ввести.</string>
+	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
+	<string>Эта клавиша-лидер нужна для набора текста: там, где действует правило, ее нельзя будет ввести. Используйте функциональную клавишу, например F13, или клавишу с ⌘ или ⌃.</string>
+	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
+	<string>Эта клавиша-лидер уже является клавишей Hyper, Super, клавишей с нажатием и удержанием или слоя, поэтому правило никогда не запустится. Выберите другую клавишу или добавьте модификатор.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Это правило выполняет код с Вашими правами. Используйте только код, которому доверяете.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
@@ -756,6 +776,8 @@
 	<string>Ожидание — от %1$@ до %2$@ с</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ в %2$@: %3$@</string>
+	<key>Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.</key>
+	<string>Там, где действует правило «%@», его более короткая последовательность срабатывает первой и сразу, поэтому эта, более длинная, там никогда не сработает.</string>
 	<key>Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.</key>
 	<string>Там, где работает правило фигуры «%@», это правило первым занимает те же пальцы, поэтому та фигура там никогда не рисуется.</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
@@ -764,6 +786,8 @@
 	<string>Там, где работает правило разведения «%@», это сведение или разведение никогда не выполняется: разведение занимает те же пальцы.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Там, где работает правило кручения «%@», этот поворот никогда не выполняется: кручение занимает те же пальцы.</string>
+	<key>Where this rule works, the longer sequence of “%@” never runs: this one runs at once.</key>
+	<string>Там, где действует это правило, более длинная последовательность правила «%@» никогда не сработает: эта срабатывает сразу.</string>
 	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
 	<string>Там, где работает это правило, правило сведения и разведения «%@» никогда не выполняется: разведение занимает те же пальцы.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
@@ -862,6 +886,8 @@
 	<string>убить принудительно завершить активное</string>
 	<key>launch start application</key>
 	<string>запустить запуск программа</string>
+	<key>leader sequence key then keys hyper hint</key>
+	<string>лидер последовательность клавиша затем клавиши hyper подсказка</string>
 	<key>left</key>
 	<string>влево налево</string>
 	<key>left edge</key>

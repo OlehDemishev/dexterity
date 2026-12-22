@@ -317,7 +317,10 @@ final class HyperSuperTests: XCTestCase {
         XCTAssertEqual(Set(codes).count, codes.count)
         for code in codes {
             XCTAssertNil(KeyFlags.deviceBit(forModifierCode: code), "a modifier key's state is known to the system")
-            XCTAssertNil(KeyCodes.byCode[code], "a key a person types is never Hyper's")
+            // F13 to F20 have names since leader sequences (#107) can start with them; they type nothing. Any other name would be a typed key.
+            if let name = KeyCodes.byCode[code] {
+                XCTAssertTrue(["f13", "f14", "f15", "f16", "f17", "f18", "f19", "f20"].contains(name), "a key a person types is never Hyper's")
+            }
         }
     }
 

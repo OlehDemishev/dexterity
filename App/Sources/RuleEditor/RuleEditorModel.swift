@@ -236,7 +236,7 @@ final class RuleEditorModel: ObservableObject {
         return RuleWarnings.check(draft, against: session.rules, systemGestures: systemGestures,
                                   forceClick: app.status.forceClick,
                                   clicksWithoutTheButton: app.status.clicksWithoutTheButton ?? [],
-                                  shapes: app.shapes)
+                                  shapes: app.shapes, keyHolders: app.keyPresses.keyHolders)
     }
 
     /// The system gestures that also fire on this draft's trigger; empty for a switched-off rule.

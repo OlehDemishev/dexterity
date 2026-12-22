@@ -148,8 +148,10 @@ final class LayerEngineTests: XCTestCase {
         let problems = try state().problems
         XCTAssertEqual(Set(problems.map(\.reason)), [.usedByHyperOrSuper, .usedByTapHold, .remapKeyInUse])
         // Only the layer on Space works, with the remap of H.
-        XCTAssertEqual(h.engine.execute(.getKeyPresses, from: .ui), .keyPresses(KeyPressState(settings: KeyPressSettings(tapHold: [TapHoldKey(key: "a", modifiers: [.cmd])]), problems: [], moduleRunning: true)),
-                       "tap-hold is not touched by a layer")
+        guard case .keyPresses(let pressed) = h.engine.execute(.getKeyPresses, from: .ui) else { return XCTFail("no state") }
+        XCTAssertEqual(pressed.settings, KeyPressSettings(tapHold: [TapHoldKey(key: "a", modifiers: [.cmd])]), "tap-hold is not touched by a layer")
+        XCTAssertEqual(pressed.problems, [])
+        XCTAssertTrue(pressed.moduleRunning)
     }
 
     func testOnlyTheAppsWindowsMayReadOrChangeThem() {

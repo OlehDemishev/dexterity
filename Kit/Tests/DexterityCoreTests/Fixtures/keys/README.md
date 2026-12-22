@@ -24,3 +24,7 @@ letter when tapped, decided when another key is pressed and let go), `tap-hold-p
 
 Layers (#107): `layer` (made-up key 12 holds a layer, tap = Escape; 13 becomes the left arrow 123, 14 becomes Command + down arrow) and
 `layer-itself` (the same, tap = the key itself). A mapped key is decided at once while the layer is on; a roll stays typing.
+
+Leader sequences (#107): a header with `"sequences": true` arms the plain leader 17 with the sequences 17 then 21, and 17 then 22 then 23
+(1 s for each key); 9 is a key of no sequence, 53 Escape. The mode swallows the leader and every key after it, their ups and repeats too
+(also after it ended), and types nothing when it ends by a miss, Escape or the timeout.

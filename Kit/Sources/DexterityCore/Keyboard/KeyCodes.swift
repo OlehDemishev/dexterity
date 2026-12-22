@@ -14,6 +14,7 @@ public enum KeyCodes {
         "tab": 48, "space": 49, "grave": 50, "delete": 51, "escape": 53, "capslock": 57,
         "f1": 122, "f2": 120, "f3": 99, "f4": 118, "f5": 96, "f6": 97, "f7": 98, "f8": 100,
         "f9": 101, "f10": 109, "f11": 103, "f12": 111,
+        "f13": 105, "f14": 107, "f15": 113, "f16": 106, "f17": 64, "f18": 79, "f19": 80, "f20": 90,
         "home": 115, "pageup": 116, "forwarddelete": 117, "end": 119, "pagedown": 121,
         "left": 123, "right": 124, "down": 125, "up": 126
     ]
@@ -22,6 +23,9 @@ public enum KeyCodes {
         byName.map { ($0.value, $0.key) },
         uniquingKeysWith: { first, _ in first }
     )
+
+    /// Escape: it leaves a leader mode (ADR-0052), so no sequence uses it.
+    public static let escapeCode: UInt16 = 53
 
     public static func code(for name: String) -> UInt16? {
         let lower = name.lowercased()

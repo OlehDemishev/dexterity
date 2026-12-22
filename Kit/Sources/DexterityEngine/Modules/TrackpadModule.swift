@@ -952,6 +952,8 @@ final class KeyboardModule: KeyTapModule {
             modifierFlags: modifierFlags)
         // A double press or keys together take part only while a rule can run them (#106); the rule runs from the input thread.
         environment.triggerSession = { [weak context] in context?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
+        // The leader hint (#107, ADR-0052): what can follow, from the input thread, newest only.
+        environment.sequenceHint = { [weak context] content in context?.sequenceHint(content) }
         // Super stays an ordinary key in the apps the user listed: decided at the key-down, from the front app's snapshot.
         let superSettings = hyperSuper.super
         if superSettings.enabled, !superSettings.ordinaryApps.isEmpty {
@@ -993,9 +995,16 @@ final class KeyboardModule: KeyTapModule {
         let triggers = index.activeTriggers
         let armed = hyperSuper.recognizers() + keyPresses.recognizers(triggers: triggers) + layers.recognizers() + recognizers(index)
         let watchers = keyPresses.watchers(triggers: triggers)
+        // Leader sequences (#107, ADR-0052): a plain leader that is the key of Hyper, Super, tap-hold or a layer is left out (it could
+        // never start: that key is already something else).
+        var keyHolders = Set(keyPresses.tapHold.compactMap { KeyCodes.code(for: $0.key) })
+        if hyperSuper.hyper.enabled { keyHolders.insert(hyperSuper.hyper.key.eventCode) }
+        if hyperSuper.super.enabled { keyHolders.insert(hyperSuper.super.key.eventCode) }
+        for layer in layers.layers { if let code = LayerSettings.holderCode(for: layer.key) { keyHolders.insert(code) } }
+        let sequences = keyPresses.sequenceSet(triggers: triggers, keyHolders: keyHolders)
         let tap = self.tap
         input.performSync {
-            engine.configure(armed, watchers: watchers)
+            engine.configure(armed, watchers: watchers, sequences: sequences)
             tap.onKeyEvent = engine.isArmed ? { [weak engine] event in engine?.handle(event) ?? .pass } : nil
         }
         // Changing what the tap listens to installs it again; if that failed, the status shows it.

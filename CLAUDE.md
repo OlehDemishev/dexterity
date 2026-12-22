@@ -209,8 +209,13 @@ is `KeyArbiter.canFire`, and a match's `triggers` are run from the same session 
 `saveKeyPresses` (app only).
 Layers (#107, ADR-0052): `KeyboardModule.rulesDidChange` arms `layers.recognizers()` after the tap-hold keys. A `LayerRecognizer` match carries
 `KeyMatch.layer`; `KeyArbiter` keeps it in its `holds` and, in `drain`, turns every key down the layer maps (before any recognizer
-sees it, no waiting), with `Fate.mapped` for its repeats and its up. Commands `getLayers` / `saveLayers` (app only). Leader sequences
-are not built yet: ADR-0052 part 2 (accepted) comes in its own PR (a sequence mode, because the 1 s cap of ADR-0048 point 3 is too short for a wait).
+sees it, no waiting), with `Fate.mapped` for its repeats and its up. Commands `getLayers` / `saveLayers` (app only).
+Leader sequences (#107, ADR-0052 part 2): `Trigger.keySequence(leader:keys:)` (Keyboard/KeySequences.swift: `SequenceSet`, the step and
+the hint content; the timeout is `keyPresses.sequenceTimeout`, no new command). `KeyboardModule.rulesDidChange` builds `SequenceSet` (dropping
+a plain leader that is the key of Hyper, Super, tap-hold or a layer) and passes it to `engine.configure(_, watchers:, sequences:)`. The mode is
+`KeyArbiter.mode`, pure: not a recognizer's wait (`maxWaitCap` unchanged). Hint: `KeyArbiter.sequenceStep` → `KeyEngine.publishSequence` →
+`Environment.sequenceHint` → `SequenceHintFeed` (generation, newest only, main) → `Engine.onSequenceHint` → `App/Sources/SequenceHint.swift`
+(non-activating, mouse-transparent panel; rule names only).
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter → Trigger →
@@ -391,6 +396,17 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   key code, so two tap-hold keys on one code are refused (`problems`). Precedence = armed order (see ADR-0051 point 6); a recognizer's
   id holds every parameter. Every new way these can end needs a case in `KeyPressEngineTests`; `KeyModelTests` arms them (random).
   Fixtures: `tap-hold-*`, `chord-*`, `double-press-key*`. The files do not log (`KeyPressEngineTests` scans them).
+- **Leader sequences (#107, ADR-0052 part 2): a mode that will not end is a dead keyboard.** The mode (`KeyArbiter.mode`) swallows the
+  leader and every key down after it, and **their ups, also after the mode ended** (fate `.swallowed`; an end forgets fates as ever, so
+  an up after an end goes on as typed: harmless). A repeat is swallowed and never counts. A modifier change goes on and never ends it. It
+  starts only on a key at the head of the queue with `canWait`, after `closeOpenPress`, and is matched on the physical key, before layers
+  and recognizers. It ends in `validateSequence` (timeout from the previous key, no candidate under `canFire`, `canWait` false),
+  checked at the top of `handle`, at every head in `drain`, and in `timeUp`; the engine's one timer fires at `deadline`; `isIdle` includes
+  the mode so the watch (Secure Input, `keysMayWait`) keeps running; `endAll` clears it and `KeyEngine` publishes `closed`. **A new way the
+  mode can stop needs a case in `SequenceEngineTests`**; `KeyModelTests` has sequence rules next to everything else (always ends, a key
+  outside the mode is never swallowed, nothing stays down). A key that matches nothing is never shown, logged or stored: only
+  `sequenceMisses` (a count) and the neutral notice (a test scans the files for `dexLog`/`print`). The hint publishes with a
+  generation that only grows; the panel drops older ones; it draws only and takes no click or focus.
 - **Layers (#107, ADR-0052).** A layer key is held like a tap-hold key; the keys it maps are NOT a recognizer's: the arbiter turns them
   in `drain` the moment they are the head of the queue while a hold with a layer exists (`layerKey(for:)`, `canWait` only: fail
   open), so a mapped key never waits, and a key that waited behind the layer key is mapped after the layer is on. Never turn a

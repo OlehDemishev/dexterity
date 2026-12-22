@@ -385,6 +385,15 @@ in Dexterity's own windows, while paused or asleep, or in a password field (Secu
 a tap-hold key cannot also be a layer key or be remapped by a layer: the setting says so and stays off. Saved in the keyboard module's
 settings (option `layers`).
 
+## Leader sequences
+
+A **leader sequence** (rule trigger "Key sequence") is a leader key followed by one to four more keys, for example Hyper+W, then L.
+The leader is a key with modifiers (Hyper is ⌃⌥⇧⌘, one button in the editor) or a key that types nothing, such as F13. After it the
+next keys are not typed: a small panel shows what can follow with the name of each rule, and each key must come within 2 s of the
+one before (0.5 to 5 s, Settings → Keyboard → Leader sequences). Escape, a key that is in no sequence, or the time running out
+leaves it and types nothing. The editor warns about a leader you type with, a leader that is also a shortcut, and a sequence that
+hides a longer one. Keys are picked from lists, never recorded.
+
 ## Not there yet
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:

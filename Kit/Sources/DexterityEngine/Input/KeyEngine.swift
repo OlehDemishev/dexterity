@@ -50,6 +50,10 @@ final class KeyEngine {
         /// the approvals), taken once for each event or timer tick: the question "can a rule run this?" and the running of it
         /// both use it, so a key is never taken for a rule that then does not run (ADR-0051). Input thread.
         var triggerSession: () -> KeyTriggerSession = { KeyTriggerSession() }
+        /// What the leader hint panel shows (#107, ADR-0052): called on the input thread whenever it changes (opened, a step further,
+        /// closed, a key that matched nothing). Newest only on the way to main, with a number that only grows (`SequenceHintFeed`). The
+        /// default shows nothing.
+        var sequenceHint: (SequenceHintContent) -> Void = { _ in }
     }
 
     /// What a rule's trigger can do for one event of the key tap (#106). `canFire`: a rule would run it now. `fire`: runs that same
@@ -57,6 +61,8 @@ final class KeyEngine {
     struct KeyTriggerSession {
         var canFire: (Trigger) -> Bool = { _ in false }
         var fire: (Trigger) -> Void = { _ in }
+        /// The name of the rule that would run this trigger, for the leader hint (rule names only are ever shown there).
+        var ruleName: (Trigger) -> String? = { _ in nil }
     }
 
     private var arbiter = KeyArbiter()
@@ -68,6 +74,9 @@ final class KeyEngine {
     private var nextWatch: TimeInterval?
     /// How many times an end found anything to let go of or to forget (tests read it; never shown).
     private(set) var endsWithWork = 0
+    /// What the hint panel was last told (so only a change is published), and how many misses it has seen.
+    private var shownStep: SequenceStep?
+    private var shownMisses = 0
 
     init(poster: KeyPosting, environment: Environment) {
         self.poster = poster
@@ -85,11 +94,13 @@ final class KeyEngine {
     /// are compared in order, because order is precedence, so a recognizer's id must change when its parameters change. True if
     /// the set changed.
     @discardableResult
-    func configure(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = []) -> Bool {
-        guard recognizers.map(\.id) + watchers.map(\.id) != arbiter.recognizerIDs else { return false }
-        let posts = arbiter.configure(recognizers, watchers: watchers, flags: environment.modifierFlags())
-        if !posts.isEmpty { endsWithWork += 1 }
+    func configure(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = [], sequences: SequenceSet = .none) -> Bool {
+        guard recognizers.map(\.id) + watchers.map(\.id) + sequences.ids != arbiter.recognizerIDs else { return false }
+        let wasInSequence = arbiter.isInSequence
+        let posts = arbiter.configure(recognizers, watchers: watchers, sequences: sequences, flags: environment.modifierFlags())
+        if !posts.isEmpty || wasInSequence { endsWithWork += 1 }
         poster.post(posts)
+        publishSequence(nil)
         reschedule()
         return true
     }
@@ -115,6 +126,7 @@ final class KeyEngine {
         defer { arbiter.canFire = Self.noRuleCanRun }
         let decision = arbiter.handle(event, canWait: mayWait, ordinaryDown: ordinary)
         runTriggers(session)
+        publishSequence(session)
         reschedule()
         guard !ended.isEmpty else { return decision }
         // The event no longer carries the modifiers the ends just let go.
@@ -154,6 +166,7 @@ final class KeyEngine {
         defer { arbiter.canFire = Self.noRuleCanRun }
         poster.post(arbiter.timeUp(now: now))
         runTriggers(session)
+        publishSequence(session)
         reschedule()
     }
 
@@ -161,9 +174,11 @@ final class KeyEngine {
     /// time and any number of times.
     func endAll() {
         arbiter.canFire = Self.noRuleCanRun
+        let wasInSequence = arbiter.isInSequence
         let posts = arbiter.endAll(flags: environment.modifierFlags())
-        if !posts.isEmpty { endsWithWork += 1 }
+        if !posts.isEmpty || wasInSequence { endsWithWork += 1 }
         poster.post(posts)
+        publishSequence(nil)
         reschedule()
     }
 
@@ -171,6 +186,27 @@ final class KeyEngine {
     func close() {
         arbiter.canFire = Self.noRuleCanRun
         cancelTimer()
+    }
+
+    /// Tells the hint panel what the leader sequence looks like now, only when it changed: opened or a step further (the keys that can
+    /// follow, with the names of their rules from `session`), closed by any end, or a short notice for a key that matched nothing.
+    private func publishSequence(_ session: KeyTriggerSession?) {
+        let step = arbiter.sequenceStep
+        let misses = arbiter.sequenceMisses
+        defer {
+            shownStep = step
+            shownMisses = misses
+        }
+        if misses != shownMisses, step == nil {
+            environment.sequenceHint(.noMatch)
+            return
+        }
+        guard step != shownStep else { return }
+        if let step {
+            environment.sequenceHint(.make(step: step, name: session?.ruleName ?? { _ in nil }))
+        } else {
+            environment.sequenceHint(.closed)
+        }
     }
 
     /// What the arbiter's `canFire` is between calls: no rule can run, and nothing of a session is kept.

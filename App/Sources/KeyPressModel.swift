@@ -8,6 +8,9 @@ final class KeyPressModel: ObservableObject {
     @Published private(set) var settings = KeyPressSettings()
     @Published private(set) var problems: [KeyPressSettings.Problem] = []
     @Published private(set) var moduleRunning = true
+    /// Leader sequences that cannot start, and the keys that Hyper, Super, tap-hold keys and layers use (#107).
+    @Published private(set) var sequenceProblems: [SequenceProblem] = []
+    @Published private(set) var keyHolders: Set<UInt16> = []
 
     private unowned let app: AppModel
     private var cancellables: Set<AnyCancellable> = []
@@ -31,6 +34,9 @@ final class KeyPressModel: ObservableObject {
             if state.settings != settings { settings = state.settings }
             if state.problems != problems { problems = state.problems }
         }
+        // The rules change without the remaps' revision changing: always read.
+        if state.sequenceProblems != sequenceProblems { sequenceProblems = state.sequenceProblems }
+        if Set(state.keyHolders) != keyHolders { keyHolders = Set(state.keyHolders) }
         if state.moduleRunning != moduleRunning { moduleRunning = state.moduleRunning }
     }
 

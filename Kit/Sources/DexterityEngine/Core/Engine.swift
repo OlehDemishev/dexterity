@@ -21,6 +21,13 @@ public final class Engine {
     /// The panel of a window switch (#88, ADR-0044): its newest state, `closed` after every end. Main thread,
     /// coalesced. The windows' titles are in it: show them, never store or log them.
     public var onWindowSwitch: ((WindowSwitchPanelState) -> Void)?
+    /// The leader hint (#107, ADR-0052): what can follow the leader, `closed` after every end. Main thread, newest only, with a
+    /// number that only grows: drop a state older than the last one shown. Rule names only; never stored or logged.
+    public var onSequenceHint: ((SequenceHintState) -> Void)? {
+        get { sequenceHintFeed.onHint }
+        set { sequenceHintFeed.onHint = newValue }
+    }
+    private let sequenceHintFeed = SequenceHintFeed()
     /// A trigger recording ended: exactly once per accepted `startTriggerRecording`. Main thread.
     /// A recorded key combo is a key press (ADR-0015): it goes only here, never to status or logs.
     public var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
@@ -887,7 +894,7 @@ public final class Engine {
                   gate.allows(rule, fingerprint: index.fingerprint(of: rule)) else { return nil }
             return rule
         }
-        return KeyEngine.KeyTriggerSession(
+        var session = KeyEngine.KeyTriggerSession(
             canFire: { resolved($0) != nil },
             fire: { [weak self] trigger in
                 guard let self, let rule = resolved(trigger),
@@ -899,6 +906,8 @@ public final class Engine {
                     if self.settings.showHUD { self.onRuleFired?(rule) }
                 }
             })
+        session.ruleName = { resolved($0)?.name }
+        return session
     }
 
     /// Called by the trackpad module on the input thread when a tap would wait for a second one (#55,
@@ -1142,8 +1151,23 @@ public final class Engine {
     private func keyPressState() -> KeyPressState {
         let module = moduleSettings[Self.keyboardModuleID] ?? ModuleSettings()
         let settings = KeyPressSettings(settings: module)
+        let holders = keyHolderCodes(module)
         return KeyPressState(settings: settings, problems: settings.problems(remaps: keyRemapList().active, holders: hyperSuperHolders(module)),
-                             moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false)
+                             moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false,
+                             sequenceProblems: KeyPressSettings.sequenceProblems(rules: index.value.rules, keyHolders: holders),
+                             keyHolders: holders.sorted())
+    }
+
+    /// The keys that Hyper, Super, a tap-hold key or a layer uses now and that work: a plain leader of a sequence cannot be one (#107).
+    private func keyHolderCodes(_ module: ModuleSettings) -> Set<UInt16> {
+        let remaps = keyRemapList().active
+        let holders = hyperSuperHolders(module)
+        let tapHold = tapHoldCodes(module)
+        var codes = Set(holders).union(tapHold)
+        for layer in LayerSettings(settings: module).effective(remaps: remaps, holders: holders, tapHold: tapHold).layers {
+            if let code = LayerSettings.holderCode(for: layer.key) { codes.insert(code) }
+        }
+        return codes
     }
 
     /// The key codes Hyper and Super use now (the ones that are on and work).
@@ -1651,6 +1675,7 @@ public final class Engine {
         )
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
+        context.sequenceHint = { [weak self] content in self?.sequenceHintFeed.post(content) }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         if !module.start(context: context) {

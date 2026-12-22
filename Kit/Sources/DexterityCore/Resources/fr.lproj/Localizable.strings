@@ -34,6 +34,8 @@
 	<string>%1$@ : doigt relevé, donc la fenêtre sélectionnée est passée au premier plan (sauf si la règle attend d’abord que le doigt s’arrête), à %2$lld %% de la plage complète.</string>
 	<key>%1$@: lifted, so the selected window was switched to (unless the rule waits for the fingers to rest first), at %2$lld %% of the full range.</key>
 	<string>%1$@ : doigts relevés, donc la fenêtre sélectionnée est passée au premier plan (sauf si la règle attend d’abord que les doigts s’arrêtent), à %2$lld %% de la plage complète.</string>
+	<key>%1$@: more keys follow (%2$lld)</key>
+	<string>%1$@ : d’autres touches suivent (%2$lld)</string>
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@ : reconnu, mais la règle « %2$@ » est désactivée.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
@@ -300,6 +302,8 @@
 	<string>Les remappages de touches sont désactivés : Dexterity n’a pas pu lire les touches remappées par d’autres apps et ne les remplacera pas.</string>
 	<key>Key remaps could not be applied.</key>
 	<string>Les remappages de touches n’ont pas pu être appliqués.</string>
+	<key>Key sequence</key>
+	<string>Séquence de touches</string>
 	<key>Keyboard</key>
 	<string>Clavier</string>
 	<key>Keyboard %@</key>
@@ -310,6 +314,8 @@
 	<string>Posez tous les doigts ensemble, gardez-les immobiles environ une seconde, puis levez-les.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Posez les deux doigts tout au bord, puis balayez vers l’intérieur du trackpad.</string>
+	<key>Leader sequence %1$@. %2$@%3$@</key>
+	<string>Séquence leader %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>%@ gauche</string>
 	<key>Left half</key>
@@ -366,6 +372,8 @@
 	<string>Aucun doigt ne s’est posé dans la bande le long d’un bord utilisé par une règle.</string>
 	<key>No module “%@”</key>
 	<string>Aucun module « %@ »</string>
+	<key>No sequence for that key</key>
+	<string>Aucune séquence pour cette touche</string>
 	<key>No such rule</key>
 	<string>Cette règle n’existe pas</string>
 	<key>No such shape</key>
@@ -376,6 +384,8 @@
 	<string>Aucun trackpad ni aucune Magic Mouse n’est connecté.</string>
 	<key>No windows to switch to</key>
 	<string>Aucune fenêtre vers laquelle basculer</string>
+	<key>Not shown: %lld.</key>
+	<string>Non affichées : %lld.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Rien de reconnu : le doigt n’a pas fait de toucher.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -462,6 +472,8 @@
 	<string>Faites défiler avec deux doigts, le second se posant un instant après le premier.</string>
 	<key>Secondary click</key>
 	<string>Clic secondaire</string>
+	<key>Sequence: %1$@, then %2$@</key>
+	<string>Séquence : %1$@, puis %2$@</string>
 	<key>Shapes</key>
 	<string>Formes</string>
 	<key>Show Desktop</key>
@@ -648,6 +660,8 @@
 	<string>La couche sur « %@ » est désactivée : c’est une touche de modification.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>La couche sur « %@ » est désactivée : une de vos réaffectations de touches modifie déjà cette touche.</string>
+	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
+	<string>Le leader de la règle « %1$@ » ne démarre jamais : sa touche, %2$@, est déjà la touche de Hyper, de Super, d’une touche appui court/long ou d’une couche.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Le doigt le plus proche s’est posé à %1$.0f mm d’un bord utilisé par une règle ; un balayage depuis le bord commence à %2$.0f mm au plus.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
@@ -660,6 +674,8 @@
 	<string>La forme « %1$@ » ressemble à « %2$@ » (%4$@), utilisée par la règle « %3$@ » avec les mêmes doigts ou touches. Un tracé de l’une ou l’autre peut être trop proche pour les distinguer, et aucune ne s’exécute alors.</string>
 	<key>The shapes file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des formes a changé sur le disque : rien n’a été enregistré. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-le et réessayez.</string>
+	<key>The shortcut rule “%@” uses the same keys as this leader. The leader is taken first, so that rule never runs where this one works.</key>
+	<string>La règle « %@ » (un raccourci clavier) utilise les mêmes touches que ce leader. Le leader est pris en compte en premier : cette règle ne s’exécute donc jamais là où celle-ci s’applique.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>Le balayage s’est écarté de %1$.0f° de la ligne droite : entre un balayage droit (jusqu’à %2$.0f°) et un balayage en diagonale (à partir de %3$.0f°), donc aucun ne compte.</string>
 	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
@@ -690,6 +706,10 @@
 	<string>Ce Mac n’a aucun écran dont macOS peut régler la luminosité.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Cette touche n’a ni ⌘, ni ⌃, ni ⌥ : là où la règle s’applique, elle ne pourra plus être tapée.</string>
+	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
+	<string>Cette touche leader sert à taper : là où la règle s’applique, elle ne pourrait plus être tapée. Utilisez une touche de fonction comme F13, ou une touche avec ⌘ ou ⌃.</string>
+	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
+	<string>Cette touche leader est déjà la touche de Hyper, de Super, d’une touche appui court/long ou d’une couche : la règle ne démarre donc jamais. Choisissez une autre touche ou ajoutez une touche de modification.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Cette règle exécute du code avec vos autorisations. N’utilisez que du code de confiance.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
@@ -756,6 +776,8 @@
 	<string>Attendre entre %1$@ et %2$@ secondes</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ dans %2$@ : %3$@</string>
+	<key>Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.</key>
+	<string>Là où la règle « %@ » s’applique, sa séquence plus courte s’exécute d’abord et tout de suite : cette séquence plus longue ne s’exécute donc jamais.</string>
 	<key>Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.</key>
 	<string>Là où la règle de forme « %@ » s’applique, cette règle prend les mêmes doigts en premier : cette forme n’y est donc jamais dessinée.</string>
 	<key>Where the slide rule “%@” works, this swipe never runs: the slide takes the same fingers.</key>
@@ -764,6 +786,8 @@
 	<string>Là où la règle d’écartement « %@ » s’applique, ce pincement ne s’exécute jamais : l’écartement prend les mêmes doigts.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Là où la règle de mouvement circulaire « %@ » s’applique, cette rotation ne s’exécute jamais : le mouvement circulaire prend les mêmes doigts.</string>
+	<key>Where this rule works, the longer sequence of “%@” never runs: this one runs at once.</key>
+	<string>Là où cette règle s’applique, la séquence plus longue de « %@ » ne s’exécute jamais : celle-ci s’exécute tout de suite.</string>
 	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
 	<string>Là où cette règle s’applique, la règle de pincement « %@ » ne s’exécute jamais : l’écartement prend les mêmes doigts.</string>
 	<key>Where this rule works, the rotation rule “%@” never runs: the turn takes the same fingers.</key>
@@ -862,6 +886,8 @@
 	<string>tuer terminer forcer active</string>
 	<key>launch start application</key>
 	<string>lancer démarrer application</string>
+	<key>leader sequence key then keys hyper hint</key>
+	<string>leader séquence touche puis touches hyper indication</string>
 	<key>left</key>
 	<string>gauche</string>
 	<key>left edge</key>

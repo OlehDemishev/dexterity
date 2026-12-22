@@ -1,7 +1,7 @@
 # 0052. Layers, and leader sequences
 
-Status: Accepted, 2026-12-22 (#107; approved by Oleh). Part 1 (layers) is implemented in PR #126. Part 2 (leader sequences) is
-to be built in its own PR after that one merges; nothing of it is in the code yet.
+Status: Accepted, 2026-12-22 (#107; approved by Oleh). Part 1 (layers) is implemented in PR #126. Part 2 (leader sequences) is implemented
+in #107's second PR (the choices are under "Implemented" below).
 
 ## Context
 
@@ -36,7 +36,7 @@ row is the F-keys), and leader sequences (a leader, then letters, runs a rule; a
 6. **Caps Lock** is F18 through the same hidutil entry as Hyper (ADR-0050 point 2), cleared with the others on every way off.
 7. **Privacy (ADR-0015)**: no logging in these files; a test scans them. Fixtures and model tests are hand-written and random.
 
-## Decision, part 2: leader sequences (accepted, to be built in its own PR)
+## Decision, part 2: leader sequences (implemented)
 
 ### Why it cannot be built now
 
@@ -69,10 +69,48 @@ re-posting a key later than 1 s hits the wrong app (ADR-0051 point 2): that is w
    typed while the mode lasts), the timeout limits, and that a rule named in the hint is shown there (rule names are already visible
    in the app's own windows).
 
+### Implemented (#107, part 2)
+
+What the code does, where the design left a choice:
+
+- **The mode lives in `KeyArbiter`** (`SequenceMode`, pure, no engine): `Trigger.keySequence(leader:keys:)` (1 to 4 keys, canonical
+  names, lenient decoding, fingerprinted with the leader's key and modifiers), armed by `SequenceSet` (built by the keyboard module
+  from the rules; fixed order, 64 sequences at most). Starting it swallows the leader. While it is on every key down is swallowed
+  and matched, **its up too, also after the mode ended** (fate `.swallowed`, like any key the arbiter took); repeats are swallowed and
+  neither count nor extend the time; modifier changes go on and never end it; keys that were down before keep their fate. Letters
+  ignore the leader's modifiers (Hyper held through the sequence) and Shift; a newly held ⌃, ⌥ or ⌘ makes the key a shortcut, which
+  matches nothing. Escape (reserved: not pickable, not a plain leader) leaves silently; any other key that matches nothing leaves and
+  adds one to `sequenceMisses` (only a counter: the hint shows a neutral "No sequence for that key", never the key). A complete match
+  runs the rule through the event's own trigger session. A shorter sequence wins at once, so a longer one it begins can never run
+  (the editor warns on both rules).
+- **Time**: each key must come within `keyPresses.sequenceTimeout` of the one before (default 2 s, 0.5 to 5 s; a field of the
+  tap-hold settings, so no new command). The engine's one timer ends it (`deadline`), and the arbiter checks it again at the top of
+  every event and at every key of the queue if the timer was late. `maxWaitCap` is unchanged.
+- **What ends it** (all through `KeyEngine.endAll` or the arbiter's own check, one engine test each in `SequenceEngineTests`):
+  module stop, Pause, sleep, display sleep, session switch, Secure Input, the tap being disabled, keys that may not wait (Dexterity or
+  an unknown app in front, the app switcher holding Command), a settings change, a rules reload, Quit. A change of front app or of
+  `canFire` so that no sequence can still match ends it too, and that key goes on as typed. Nothing is ever typed by an end.
+- **With the rest of the key engine**: sequences are matched on the **physical key** (before a layer maps it and before a recognizer
+  looks at it; layers, tap-hold, Hyper and Super do not see a key the mode took). A plain leader that is the key of Hyper, Super, a
+  tap-hold key or a layer is not armed (Settings → Keyboard and the editor say so); the Hyper key pressed inside the mode matches
+  nothing and ends it. Hyper made from Caps Lock works: the leader's modifiers are the flags Hyper holds while its key is down plus
+  the event's own. A leader that is the deciding key of an earlier chord or tap-hold is taken by that recognizer first. Double presses
+  and their modifier watchers see the leader as a typed key only if no mode starts. `swallowsKey` keeps its priority; the window
+  switcher's Escape goes to the mode first (the mode swallows it). With no sequence rule in the apps in front the tap stays on its
+  key-down-only path, and no key waits for a sequence.
+- **The hint** (`App/Sources/SequenceHint.swift`): the arbiter publishes its step (`sequenceStep`), `KeyEngine.publishSequence`
+  turns it into `SequenceHintContent` (leader, typed so far, up to 10 rows of key and **rule name**, and a count of the rest) and
+  `SequenceHintFeed` numbers it (a generation only grows) and delivers the newest to main; the panel drops anything not newer than what
+  it showed. A non-activating, mouse-transparent panel on the screen of the front app's window, over full screen, glass or blur, no
+  animation (so nothing to reduce), announced to VoiceOver. The hint is closed by a match, a timeout and every end.
+- **Privacy**: no key that matched nothing is shown, logged, stored or reported; none of the files has `dexLog`/`print` (a test scans).
+
 ## Consequences
 
 - Layers add `KeyMatch.layer`, a `Fate.mapped` and a `Hold` with a layer in `KeyArbiter`; `KeyEvent.makeCGEvent` adds the flags a
   real keyboard gives a key (Fn on the arrows) and the autorepeat flag of a repeat.
 - Tests: `LayerTests`, `LayerEngineTests` (every end), fixtures `layer-*`, and `KeyModelTests` arms layers with Hyper, Super,
   tap-hold, chords, double presses, two keyboards, blind gaps and canFire flipping.
-- Leader sequences follow in their own PR. Nothing of them is in the code of PR #126.
+- Leader sequences: `SequenceTests` (arbiter), `SequenceEngineTests` (what is armed, what runs, the hint, one test for every end),
+  `KeyModelTests` (random streams with sequence rules next to everything else: the mode always ends, a key outside the mode is never
+  swallowed, nothing stays down), fixtures under `Fixtures/keys`.

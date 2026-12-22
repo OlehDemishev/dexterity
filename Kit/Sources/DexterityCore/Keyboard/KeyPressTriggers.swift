@@ -86,12 +86,14 @@ extension Trigger {
         switch self {
         case .keyDoublePress: return doublePressKey != nil
         case .keyChord: return chordCodes != nil
+        case .keySequence: return sequenceParts != nil
         default: return true
         }
     }
 
     var keyPressCanonical: Trigger? {
         switch self {
+        case .keySequence: return sequenceCanonical
         case .keyDoublePress(let key):
             switch PressedKey.forDoublePress(key) {
             case .modifier(let modifier)?: return .keyDoublePress(key: PressedKey.name(of: modifier))
@@ -123,6 +125,8 @@ extension Trigger {
             case nil:
                 return Loc.string("Double press of a key", comment: "Trigger: a key pressed twice in a row, in a way that no rule can use (a hand-edited file). A noun phrase.")
             }
+        case .keySequence:
+            return sequenceTitle
         case .keyChord:
             guard let (a, b) = chordCodes else {
                 return Loc.string("Keys pressed together", comment: "Trigger: two keys pressed together, in a way that no rule can use (a hand-edited file). A noun phrase.")
@@ -138,7 +142,7 @@ extension Trigger {
     /// A double press of a key, or keys together (#106): the editor's pickers sit beside it.
     public var isKeyPress: Bool {
         switch self {
-        case .keyDoublePress, .keyChord: return true
+        case .keyDoublePress, .keyChord, .keySequence: return true
         default: return false
         }
     }

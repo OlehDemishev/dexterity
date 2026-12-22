@@ -72,6 +72,8 @@ public final class ModuleContext {
     /// A snapshot of what decides whether a rule can run a key trigger, and the way to run it from that same snapshot (#106, ADR-0051).
     /// Input thread. The engine sets it; without one nothing can fire (fail open).
     var keyTriggerSession: () -> KeyEngine.KeyTriggerSession = { KeyEngine.KeyTriggerSession() }
+    /// Tells the leader hint panel what to show (#107, ADR-0052). Input thread; never blocks. The default shows nothing.
+    var sequenceHint: (SequenceHintContent) -> Void = { _ in }
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

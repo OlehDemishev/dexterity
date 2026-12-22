@@ -18436,6 +18436,457 @@
           }
         }
       }
+    },
+    "Leader sequences" : {
+      "comment" : "Settings → Keyboard: heading of the section about rules that start with a leader key followed by other keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leader-Folgen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séquences leader"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Послідовності з лідером"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekwencje leadera"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secuencias con tecla líder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последовательности с лидером"
+          }
+        }
+      }
+    },
+    "Time for each key: %.2f s" : {
+      "comment" : "Settings → Keyboard → Leader sequences: how long each key of a sequence may take after the one before. %.2f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit pro Taste: %.2f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Délai pour chaque touche : %.2f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час на кожну клавішу: %.2f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas na każdy klawisz: %.2f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo para cada tecla: %.2f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время на каждую клавишу: %.2f с"
+          }
+        }
+      }
+    },
+    "For rules whose trigger is a leader key followed by other keys. After the leader, the next keys are not typed: a small panel lists what can follow, and each key must come within this time of the one before. Escape, a key that is in no sequence, or the time running out leaves it and types nothing." : {
+      "comment" : "Settings → Keyboard → Leader sequences: what the time is for, what the panel shows, and how the mode ends.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Regeln, deren Auslöser eine Leader-Taste mit weiteren Tasten ist. Nach dem Leader werden die nächsten Tasten nicht getippt: Ein kleines Fenster zeigt, was folgen kann, und jede Taste muss innerhalb dieser Zeit nach der vorherigen kommen. Esc, eine Taste, die in keiner Folge vorkommt, oder der Ablauf der Zeit beendet das und tippt nichts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les règles dont le déclencheur est une touche leader suivie d’autres touches. Après le leader, les touches suivantes ne sont pas tapées : un petit panneau indique ce qui peut suivre, et chaque touche doit venir dans ce délai après la précédente. Échap, une touche qui n’est dans aucune séquence ou la fin du délai quitte ce mode sans rien taper."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для правил, тригер яких — клавіша-лідер з іншими клавішами після неї. Після лідера наступні клавіші не вводяться: невелика панель показує, що може йти далі, а кожна клавіша має бути натиснута в межах цього часу після попередньої. Escape, клавіша, якої немає в жодній послідовності, або завершення часу виходять із цього режиму й нічого не вводять."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla reguł, których wyzwalaczem jest klawisz leadera i następujące po nim klawisze. Po leaderze kolejne klawisze nie są wpisywane: mały panel pokazuje, co może nastąpić, a każdy klawisz trzeba nacisnąć w tym czasie po poprzednim. Escape, klawisz, którego nie ma w żadnej sekwencji, lub upływ czasu kończą ten tryb i nic nie wpisują."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para reglas cuyo activador es una tecla líder seguida de otras teclas. Tras la tecla líder, las teclas siguientes no se escriben: un panel pequeño muestra lo que puede seguir, y cada tecla debe llegar dentro de este tiempo después de la anterior. Esc, una tecla que no está en ninguna secuencia o el fin del tiempo salen de este modo sin escribir nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для правил, триггер которых — клавиша-лидер с другими клавишами после нее. После лидера следующие клавиши не вводятся: небольшая панель показывает, что может идти дальше, а каждая клавиша должна быть нажата в пределах этого времени после предыдущей. Escape, клавиша, которой нет ни в одной последовательности, или истечение времени выходят из этого режима и ничего не вводят."
+          }
+        }
+      }
+    },
+    "Leader key" : {
+      "comment" : "Rule editor: picker for the key that begins a leader sequence (a key, then other keys, run a rule).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leader-Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche leader"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша-лідер"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz leadera"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla líder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша-лидер"
+          }
+        }
+      }
+    },
+    "Hyper (⌃⌥⇧⌘)" : {
+      "comment" : "Rule editor: button that sets the leader's modifiers to all four, which is what the Hyper key stands for. The symbols are not translated.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper (⌃⌥⇧⌘)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper (⌃⌥⇧⌘)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper (⌃⌥⇧⌘)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper (⌃⌥⇧⌘)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper (⌃⌥⇧⌘)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper (⌃⌥⇧⌘)"
+          }
+        }
+      }
+    },
+    "Key %lld" : {
+      "comment" : "Rule editor: picker for one of the keys that follow the leader of a sequence. The number is its place (1 to 4).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша %lld"
+          }
+        }
+      }
+    },
+    "Remove Key %lld" : {
+      "comment" : "Rule editor: VoiceOver label of the button that takes a key out of a leader sequence. The number is its place.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste %lld entfernen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer la touche %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити клавішу %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń klawisz %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar la tecla %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить клавишу %lld"
+          }
+        }
+      }
+    },
+    "Add Key" : {
+      "comment" : "Rule editor: button that adds one more key after the leader of a sequence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати клавішу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить клавишу"
+          }
+        }
+      }
+    },
+    "After the leader, the next keys are not typed: a small panel lists what can follow. Escape, a key that is in no sequence, or the time set in Settings → Keyboard running out leaves it and types nothing. The leader itself is no longer typed where this rule works." : {
+      "comment" : "Rule editor: note under a leader sequence trigger. Settings → Keyboard is a place in the app's settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dem Leader werden die nächsten Tasten nicht getippt: Ein kleines Fenster zeigt, was folgen kann. Esc, eine Taste, die in keiner Folge vorkommt, oder der Ablauf der Zeit aus „Einstellungen → Tastatur“ beendet das und tippt nichts. Der Leader selbst wird dort, wo diese Regel gilt, nicht mehr getippt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après le leader, les touches suivantes ne sont pas tapées : un petit panneau indique ce qui peut suivre. Échap, une touche qui n’est dans aucune séquence ou la fin du délai réglé dans Réglages → Clavier quitte ce mode sans rien taper. Le leader lui-même n’est plus tapé là où cette règle s’applique."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після лідера наступні клавіші не вводяться: невелика панель показує, що може йти далі. Escape, клавіша, якої немає в жодній послідовності, або завершення часу, заданого в «Параметри → Клавіатура», виходять із цього режиму й нічого не вводять. Сам лідер там, де діє це правило, більше не вводиться."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po leaderze kolejne klawisze nie są wpisywane: mały panel pokazuje, co może nastąpić. Escape, klawisz, którego nie ma w żadnej sekwencji, lub upływ czasu ustawionego w Ustawienia → Klawiatura kończą ten tryb i nic nie wpisują. Sam leader nie jest już wpisywany tam, gdzie działa ta reguła."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras la tecla líder, las teclas siguientes no se escriben: un panel pequeño muestra lo que puede seguir. Esc, una tecla que no está en ninguna secuencia o el fin del tiempo fijado en Ajustes → Teclado salen de este modo sin escribir nada. La propia tecla líder ya no se escribe donde funciona esta regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После лидера следующие клавиши не вводятся: небольшая панель показывает, что может идти дальше. Escape, клавиша, которой нет ни в одной последовательности, или истечение времени, заданного в «Настройки → Клавиатура», выходят из этого режима и ничего не вводят. Сам лидер там, где действует это правило, больше не вводится."
+          }
+        }
+      }
+    },
+    "More keys follow (%lld)" : {
+      "comment" : "Leader hint: next to a key that does not run a rule by itself but leads to more keys. The number is how many rules are below it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Tasten folgen (%lld)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’autres touches suivent (%lld)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далі йдуть інші клавіші (%lld)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalej następują kolejne klawisze (%lld)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguen más teclas (%lld)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дальше идут другие клавиши (%lld)"
+          }
+        }
+      }
+    },
+    "Not shown: %lld" : {
+      "comment" : "Leader hint: under a list that was cut off. The number is how many more keys could follow and are not listed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht angezeigt: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non affichées : %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не показано: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pokazano: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se muestran: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не показано: %lld"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
