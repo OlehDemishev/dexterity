@@ -1,14 +1,16 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-E done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
+**Stage:** Step 3 — Keyboard: A-G done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
 **Updated:** 2026-12-22
 
 **Now:**
-- #108: complex rules (a combination becomes a sequence of keys, conditions, variables)
+- #130 and the findings of the re-read of #128 (branch `fix/panels-and-leader`): the hint and the window switcher panels were empty
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
+- #132: a gesture whose rule does not apply now still takes the touch (before the next beta)
+- #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
 - #109-#114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
@@ -19,6 +21,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-22 — Complex rules (branch `feat/complex-rules`)
+
+Done: #108 (ADR-0053, approved by Oleh). Action "Press several keys" (up to 32, in order, needs approval); variables that rules
+set or toggle (in memory, all off after a start and after Pause, listed in the menu with "Turn All Off"); conditions on variables
+for every kind of rule, written so that older versions skip such a rule instead of running it without its condition.
+Checked: `./scripts/check.sh` green. Reviewed by an independent Claude Opus 5.6 (not the author), because Gemini's quota is out: a
+variable name could imitate other conditions in the approval list, typing "one" as a value, a recorded key put in the wrong row;
+all fixed with tests. Run on both versions: 300 rule files read, written, matched and fingerprinted as on main; v0.1.0-beta.237
+leaves conditional rules unread and unchanged.
+Left: nothing tried on a real Mac; #132 (gestures) before the next beta; Gemini has not read it (#129).
 
 ## 2026-12-22 — Leader sequences with a hint (branch `feat/leader`)
 
