@@ -341,7 +341,7 @@ final class LayerTests: XCTestCase {
                        [.keyRemapped, .keyRemapped])
         let withH = settings.problems(remaps: [onH], holders: [], tapHold: [])
         XCTAssertEqual(withH.filter { $0.reason == .noRemaps }.count, 2, "H is remapped by the user: a layer with only that remap has nothing left")
-        XCTAssertEqual(withH.filter { $0.reason == .remapKeyRemapped }.count, 1, "and the layer that has another remap says which one is off")
+        XCTAssertEqual(withH.filter { $0.reason == .remapKeyRemapped }.count, 3, "every layer with that remap says which one is off, also the two that have nothing left")
         XCTAssertEqual(settings.effective(remaps: [onH], holders: [], tapHold: []).layers.map(\.key), ["f13"], "the others have no remap that works")
     }
 

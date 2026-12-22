@@ -337,7 +337,10 @@ public struct LayerSettings: Codable, Hashable, Sendable {
                 return checkRemaps(of: layer, userRemaps: userRemaps, taken: freed).working.isEmpty
             }
             if gone.isEmpty { gone = [dropped[0]] }
-            for layer in gone { problems.append(LayerProblem(layerKey: layer.key, reason: .noRemaps)) }
+            for layer in gone {
+                problems.append(LayerProblem(layerKey: layer.key, reason: .noRemaps))
+                problems += checkRemaps(of: layer, userRemaps: userRemaps, taken: taken).problems  // why each one does not work
+            }
             valid.removeAll { layer in gone.contains { $0.key == layer.key } }
         }
         return (working, problems + remapProblems)
@@ -360,7 +363,8 @@ public struct LayerSettings: Codable, Hashable, Sendable {
             }) { problem(.keyRemapped); continue }
             if holders.contains(code) { problem(.usedByHyperOrSuper); continue }
             if tapHold.contains(code) { problem(.usedByTapHold); continue }
-            if checkRemaps(of: layer, userRemaps: userRemaps, taken: []).working.isEmpty { problem(.noRemaps); continue }
+            let checked = checkRemaps(of: layer, userRemaps: userRemaps, taken: [])
+            if checked.working.isEmpty { problem(.noRemaps); problems += checked.problems; continue }
             valid.append(layer)
         }
         return (valid, problems)
@@ -471,7 +475,7 @@ public struct LayerRecognizer: KeyRecognizer {
 
     public func evaluate(_ window: [KeyEvent], held: KeyFlags) -> KeyVerdict {
         guard let first = window.first, first.code == code, first.kind == .down, !first.isRepeat,
-              !KeyPressGuard.isShortcut(first.flags.subtracting(held)) else { return .no }
+              !isShortcut(first, held: held) else { return .no }
         var pressed: [(code: UInt16, index: Int)] = []
         for (index, event) in window.enumerated().dropFirst() {
             switch event.isDown {
@@ -505,7 +509,7 @@ public struct LayerRecognizer: KeyRecognizer {
 
     public func timedOut(_ window: [KeyEvent], held: KeyFlags) -> KeyMatch? {
         guard let first = window.first, first.code == code, first.kind == .down,
-              !KeyPressGuard.isShortcut(first.flags.subtracting(held)) else { return nil }
+              !isShortcut(first, held: held) else { return nil }
         // Everything that came before the time is up and is not a key going down is taken with it, in its order.
         let time = first.time + holdTime
         var taken = 1
@@ -514,6 +518,12 @@ public struct LayerRecognizer: KeyRecognizer {
             taken += 1
         }
         return on(consuming: taken)
+    }
+
+    /// The key pressed with the user's Command, Control or Option is a shortcut of its own (⌘Space) and never waits. Not Caps Lock (F18
+    /// here): nobody means ⌘F18, and ⌘ held first, then the layer, then H must be ⌘← and not ⌘H, which hides the app.
+    private func isShortcut(_ first: KeyEvent, held: KeyFlags) -> Bool {
+        code != HyperKeyChoice.capsLock.eventCode && KeyPressGuard.isShortcut(first.flags.subtracting(held))
     }
 
     /// The layer is on: `consuming` waiting events are taken (the layer key's down is the first), `output` goes on as typed.
