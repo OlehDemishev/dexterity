@@ -29,10 +29,10 @@ final class FunctionKeyNamesTests: XCTestCase {
         XCTAssertEqual(KeyCombo(key: KeyCodes.name(for: 105), modifiers: [.cmd]), combo)
         let index = RuleIndex(rules: Array(rules.prefix(1)), excludedApps: [])
         XCTAssertFalse(index.activeTriggers.isEmpty)
-        XCTAssertTrue(index.activeTriggers.contains(rules[0].trigger.canonical))
+        XCTAssertTrue(index.activeTriggers.contains(rules[0].trigger.matchKey))
     }
 
-    func testF13InAFileMeansTheSameKeyAndTheSameFingerprint() {
+    func testF13InADoublePressOrChordMeansTheSameKey() {
         for number in 13...20 {
             let code = KeyCodes.code(for: "f\(number)")
             XCTAssertNotNil(code)
@@ -41,16 +41,37 @@ final class FunctionKeyNamesTests: XCTestCase {
         }
         let named = Rule(name: "R", trigger: .doublePress("f13"), actions: [.hideFrontApp])
         let numbered = Rule(name: "R", trigger: .doublePress("keycode:105"), actions: [.hideFrontApp])
-        XCTAssertEqual(named.fingerprint, numbered.fingerprint)
         XCTAssertEqual(named.trigger.canonical, numbered.trigger.canonical)
-        let shortcut = Rule(name: "R", trigger: .keyboardShortcut(combo: KeyCombo(key: "F13", modifiers: [.cmd])), actions: [.hideFrontApp])
-        XCTAssertEqual(shortcut.trigger.canonical, .keyboardShortcut(combo: KeyCombo(key: "keycode:105", modifiers: [.cmd])), "read as the same key")
+        // (On main these were unusable and never ran: a double press by name is a new rule, approved on its own.)
+    }
+
+    /// A shortcut whose file says `f13`: it has the fingerprint main gave it (computed by main's own code at fa9b505 on this very
+    /// file: `f13` and `F13` give one value), and it runs for the press of the key, which the key tap names `keycode:105`.
+    func testAShortcutOnF13ByNameKeepsMainsFingerprintAndMatchesThePress() throws {
+        let mainFingerprint = "v1:3e871d8d46df2a6dc8b2f94ac7ec7cd2e853bf8038ac5b3c5c6be947dbd69a98"
+        for spelling in ["f13", "F13"] {
+            let template = #"[{"id":"00000000-0000-4000-8000-000000000001","name":"R","actions":[{"hideFrontApp":{}}],"allowExternalRun":false,"trigger":{"keyboardShortcut":{"combo":{"modifiers":["cmd"],"key":"SPELLING"}}},"enabled":true}]"#
+            let json = template.replacingOccurrences(of: "SPELLING", with: spelling)
+            let rules = try JSONDecoder().decode([Rule].self, from: Data(json.utf8))
+            XCTAssertEqual(rules[0].fingerprint.value, mainFingerprint, "\(spelling): the fingerprint main gave it")
+            let index = RuleIndex(rules: rules, excludedApps: [])
+            // What the key tap asks for when F13 is pressed with Command.
+            let pressed = Trigger.keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: 105), modifiers: [.cmd]))
+            XCTAssertEqual(index.match(pressed, frontBundleID: nil)?.id, rules[0].id, "\(spelling): it runs for the press")
+        }
+    }
+
+    func testTheOtherSpellingsOfAF13ShortcutDoNotMatchAnotherKey() throws {
+        let rule = Rule(name: "R", trigger: .keyboardShortcut(combo: KeyCombo(key: "f13", modifiers: [.cmd])), actions: [.hideFrontApp])
+        let index = RuleIndex(rules: [rule], excludedApps: [])
+        XCTAssertNil(index.match(.keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: 107), modifiers: [.cmd])), frontBundleID: nil))
+        XCTAssertNil(index.match(.keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: 105), modifiers: [])), frontBundleID: nil))
     }
 
     func testAShortcutOnF13ReadFromAFileIsTheSameRuleWithTheSameFingerprint() throws {
-        let renamed = file.replacingOccurrences(of: "keycode:105", with: "F13")
-        let rules = try JSONDecoder().decode([Rule].self, from: Data(renamed.utf8))
-        XCTAssertEqual(rules.map(\.fingerprint.value), mainFingerprints, "every F13 spelling is the key keycode:105: nothing asks for a new approval")
+        // A file of keycode names (what main wrote) is untouched by all this.
+        let rules = try JSONDecoder().decode([Rule].self, from: Data(file.utf8))
+        XCTAssertEqual(rules.map(\.fingerprint.value), mainFingerprints)
     }
 
     func testNoFunctionKeyHasANameInTheTablesOfMain() {

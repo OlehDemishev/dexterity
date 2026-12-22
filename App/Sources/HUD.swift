@@ -18,7 +18,8 @@ enum HUD {
     static func show(_ text: String) {
         levelHost = nil
         levelLayout = nil
-        present(NSHostingView(rootView: HUDView(text: text)))
+        let fit = fitText(text)
+        present(fit.host, size: fit.size)
     }
 
     /// Shows or updates the level indicator. Called for every change of a slide, coalesced to the newest.
@@ -29,24 +30,24 @@ enum HUD {
             keepShowing(panel)
             return
         }
-        let host = NSHostingView(rootView: LevelHUDView(indicator: indicator))
+        let fit = fitLevel(indicator)
+        let host = fit.host
         levelHost = host
         levelLayout = layout
-        present(host)
+        present(host, size: fit.size)
     }
 
-    private static func present(_ host: NSView) {
+    /// The hosting views and sizes of the two kinds of HUD (`PanelSizing`; also used by the check tool `PanelCheck`).
+    static func fitText(_ text: String) -> PanelSizing.Fit<HUDView> { MainActor.assumeIsolated { PanelSizing.fit(HUDView(text: text)) } }
+    static func fitLevel(_ indicator: LevelIndicator) -> PanelSizing.Fit<LevelHUDView> { MainActor.assumeIsolated { PanelSizing.fit(LevelHUDView(indicator: indicator)) } }
+
+    private static func present(_ host: NSView, size: NSSize) {
         let panel = self.panel ?? makePanel()
         self.panel = panel
 
-        // Measure before clearing sizingOptions below; whole points, so the text is never cut off.
-        let fitting = host.fittingSize
-        let size = NSSize(width: ceil(fitting.width), height: ceil(fitting.height))
         // Never make the hosting view the panel's contentView: SwiftUI then manages the window's size
         // during layout, and AppKit throws ("needs another Update Constraints in Window pass", #17).
-        // The panel is sized here by hand, so the hosting view must not add size constraints either.
-        if let host = host as? NSHostingView<HUDView> { host.sizingOptions = [] }
-        if let host = host as? NSHostingView<LevelHUDView> { host.sizingOptions = [] }
+        // `PanelSizing` measured it and cleared its sizing options, so it adds no size constraints either.
         host.frame = NSRect(origin: .zero, size: size)
         let container = NSView(frame: host.frame)
         container.addSubview(makeCapsule(around: host))
@@ -134,7 +135,7 @@ enum HUD {
     }
 }
 
-private struct HUDView: View {
+struct HUDView: View {
     let text: String
 
     var body: some View {
@@ -166,10 +167,11 @@ struct LevelHUDView: View {
                     .font(.system(size: 13, weight: .semibold).monospacedDigit())
                     .frame(minWidth: 44, alignment: .trailing)
             } else if let unavailable = indicator.unavailable {
-                Text(unavailable.message)
-                    .font(.system(size: 15, weight: .semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 340, alignment: .leading)
+                WrapLayout(maxWidth: 340) {
+                    Text(unavailable.message)
+                        .font(.system(size: 15, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .padding(.horizontal, 18)

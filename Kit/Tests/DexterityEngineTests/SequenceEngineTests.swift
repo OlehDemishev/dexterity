@@ -257,6 +257,30 @@ final class SequenceEngineTests: XCTestCase {
         XCTAssertEqual(hints.all.count, before, "no hint")
     }
 
+    // MARK: - The session asks the approval gate too
+
+    func testASequenceRuleThatWaitsForAnApprovalStartsNoMode() {
+        start()
+        let rule = Rule(name: "Waits", trigger: .sequence(leader: KeyCombo(key: "f13", modifiers: []), keys: ["l"]), actions: [.runShell(command: "echo")])
+        XCTAssertEqual(h.engine.execute(.upsertRule(rule: rule), from: .cli), .ok, "saved from outside: it waits")
+        h.engine.frontApp.bundleID.set(front)
+        XCTAssertFalse(tap.isArmed, "a waiting rule arms nothing: the leader is typed")
+        XCTAssertNil(tap.deliver(.down(f13, at: now())))
+        XCTAssertEqual(hints.all, [])
+    }
+
+    func testAnApprovalTakenAwayEndsTheModeEvenBeforeTheIndexIsRebuilt() {
+        start()
+        let rule = Rule(name: "Runs", trigger: .sequence(leader: KeyCombo(key: "f13", modifiers: []), keys: ["l"]), actions: [.runShell(command: "echo")])
+        XCTAssertEqual(h.engine.execute(.upsertRule(rule: rule), from: .ui), .ok, "saved by the user: approved")
+        h.engine.frontApp.bundleID.set(front)
+        enter()
+        // The gate changes first, the index follows a moment later: in between the session must already say no.
+        h.engine.gate.set(ApprovalGate())
+        XCTAssertEqual(tap.deliver(.down(l, at: now())), .pass, "no rule can run any more: the key is typed, the mode is over")
+        XCTAssertEqual(h.handler.take(), [], "and nothing ran")
+    }
+
     func testAPlainLeaderThatIsTheKeyOfHyperTapHoldOrALayerStartsNoMode() throws {
         for which in 0..<3 {
             if h != nil { tearDown() }
@@ -353,6 +377,56 @@ final class SequenceEngineTests: XCTestCase {
         enter()
         h.engine.stop()
         assertEnded("quit")
+    }
+
+    // MARK: - Repeats after an end (ADR-0052: an end types nothing, not even a held key's auto-repeat)
+
+    /// The leader key is still held when the end comes: its repeats do not start typing, its up goes on as typed (as ever).
+    private func assertRepeatsStaySwallowed(_ what: String, file: StaticString = #filePath, line: UInt = #line) {
+        settle("\(what): hint closed", file: file, line: line) { hints.last == .closed }
+        XCTAssertEqual(tap.deliver(.down(f13, at: now(), isRepeat: true)), .swallow, "\(what): the held leader does not type", file: file, line: line)
+        XCTAssertEqual(tap.deliver(.down(f13, at: now(), isRepeat: true)), .swallow, file: file, line: line)
+        XCTAssertEqual(tap.deliver(.up(f13, at: now())), .pass, "\(what): its up goes on as typed", file: file, line: line)
+        XCTAssertEqual(tap.deliver(.down(f13, at: now(), isRepeat: true)), .pass, "\(what): nothing is held back after the up", file: file, line: line)
+    }
+
+    func testAfterPauseTheRepeatsOfTheHeldLeaderDoNotType() {
+        start()
+        addRule(["l"])
+        enter()
+        XCTAssertEqual(h.engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        h.engine.inputThread.performSync {}
+        assertRepeatsStaySwallowed("pause")
+    }
+
+    func testAfterSecureInputTheRepeatsOfTheHeldLeaderDoNotType() {
+        start()
+        addRule(["l"])
+        enter()
+        secure.set(true)
+        assertEnded("Secure Input")
+        secure.set(false)
+        assertRepeatsStaySwallowed("Secure Input")
+    }
+
+    func testAfterAChangedArmedSetTheRepeatsOfTheHeldLeaderDoNotType() {
+        start()
+        addRule(["l"])
+        enter()
+        XCTAssertEqual(h.engine.execute(.saveKeyPresses(settings: KeyPressSettings(sequenceTimeout: 3)), from: .ui), .ok)
+        assertRepeatsStaySwallowed("settings change")
+    }
+
+    func testAfterAKeyOfTheModeAndAnEndTheRepeatsOfThatKeyDoNotType() {
+        start()
+        addRule(["l", "r"])
+        enter()
+        XCTAssertEqual(tap.deliver(.down(l, at: now())), .swallow, "the first key of two: the mode goes on")
+        XCTAssertEqual(h.engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        h.engine.inputThread.performSync {}
+        settle("closed") { hints.last == .closed }
+        XCTAssertEqual(tap.deliver(.down(l, at: now(), isRepeat: true)), .swallow, "L is still held: it does not start typing")
+        XCTAssertEqual(tap.deliver(.up(l, at: now())), .pass)
     }
 
     func testEndingTwiceIsHarmless() {

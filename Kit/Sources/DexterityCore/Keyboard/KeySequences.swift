@@ -159,9 +159,10 @@ extension Trigger {
         Trigger.keySequence(leader: leader, keys: keys).canonical
     }
 
-    /// Hyper + W, then L: what the editor starts from (Hyper, ⌃⌥⇧⌘, is the ready-made leader).
+    /// Hyper + Space, then L: what the editor starts from (Hyper, ⌃⌥⇧⌘, is the ready-made leader). Not Hyper + W: macOS may take some
+    /// ⌃⌥⇧⌘ letter combinations for its own use (W is suspected, not verified, #130), and Space is no letter. W stays a normal choice.
     public static var defaultSequence: Trigger {
-        .sequence(leader: KeyCombo(key: "w", modifiers: KeyModifier.allCases), keys: ["l"])
+        .sequence(leader: KeyCombo(key: "space", modifiers: KeyModifier.allCases), keys: ["l"])
     }
 
     public var isKeySequence: Bool {
@@ -336,5 +337,24 @@ extension KeyPressSettings {
                   leader.modifiers.isEmpty, keyHolders.contains(leader.code) else { return nil }
             return SequenceProblem(ruleName: rule.name, key: KeyCodes.name(for: leader.code))
         }
+    }
+}
+
+
+/// `{"keySequence":{"leader":{"key":"f13"},"keys":["l"]}}`: a leader without `modifiers` and a sequence without `keys` are read as
+/// none (hand-written and AI-written files, ADR-0004). Only `Rule` falls back to it, after the exact form failed.
+struct LenientKeySequence: Decodable {
+    struct Leader: Decodable {
+        var key: String
+        var modifiers: [KeyModifier]?
+    }
+    struct Body: Decodable {
+        var leader: Leader
+        var keys: [String]?
+    }
+    var keySequence: Body
+
+    var trigger: Trigger {
+        .keySequence(leader: KeyCombo(key: keySequence.leader.key, modifiers: keySequence.leader.modifiers ?? []), keys: keySequence.keys ?? [])
     }
 }

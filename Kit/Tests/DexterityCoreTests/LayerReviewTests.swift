@@ -431,6 +431,18 @@ final class LayerReviewTests: XCTestCase {
         XCTAssertTrue(r.world.down.isEmpty, "the old press of H was let go, not left down for good: \(r.world.down.sorted())")
     }
 
+    func testTheRepeatsOfAMappedKeyStaySwallowedAfterAnEndInsteadOfTypingTheSourceKey() {
+        var r = run([LayerRemap(from: "h", to: "left")])
+        layerOn(&r)
+        _ = r.send(.down(h, at: 1.10))
+        XCTAssertEqual(r.world.down, [left])
+        _ = r.end()
+        XCTAssertTrue(r.world.down.isEmpty, "the end let Left go")
+        XCTAssertEqual(said(r.send(.down(h, at: 1.4).repeating())), "swallow", "H held on: no stream of h after the end")
+        XCTAssertEqual(said(r.send(.up(h, at: 1.5))), "pass", "its up goes on as typed, as ever")
+        XCTAssertEqual(said(r.send(.down(h, at: 1.6).repeating())), "pass", "the guard ended with the up")
+    }
+
     func testAnAppliedMatchReleasesAHoldItConsumesAPressOf() {
         // The layer is on (Space holds it). Keyboard 2 types a chord W + Space: the match consumes the Space press, which a hold has.
         // The hold is released properly, never overwritten and left behind: no layer is on afterwards, nothing is held.
@@ -643,4 +655,8 @@ final class LayerReviewTests: XCTestCase {
             XCTAssertGreaterThan(checked, 10, path)
         }
     }
+}
+
+private extension KeyEvent {
+    func repeating() -> KeyEvent { var copy = self; copy.isRepeat = true; return copy }
 }

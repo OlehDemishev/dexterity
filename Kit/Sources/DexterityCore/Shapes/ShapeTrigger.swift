@@ -23,12 +23,19 @@ extension Trigger {
     /// index and the recognizers compare triggers, so every trigger that comes from a file goes through this.
     public var canonical: Trigger {
         if let keys = keyPressCanonical { return keys }
-        // A shortcut on F13 to F20 written by name (`f13`) is the key `keycode:105`, the name every file had before they had one.
-        if case .keyboardShortcut(let combo) = self, let code = KeyCodes.readOnlyCode(named: combo.key) {
-            return .keyboardShortcut(combo: KeyCombo(key: "keycode:\(code)", modifiers: combo.modifiers))
-        }
         guard case .trackpadShape(let shape, let fingers, let modifiers?) = self, modifiers.isEmpty else { return self }
         return .trackpadShape(shape: shape, fingers: fingers, modifiers: nil)
+    }
+
+    /// What a rule index files the trigger under, and what the key tap asks for: `canonical`, except that a shortcut on F13 to F20 written
+    /// by name (`f13`) is filed under the name the tap builds for the key, `keycode:105`. The rule itself and its fingerprint keep
+    /// the spelling the file has (main's fingerprint of it, so no approval is lost or changed); only the lookup is the same key.
+    public var matchKey: Trigger {
+        let trigger = canonical
+        if case .keyboardShortcut(let combo) = trigger, let code = KeyCodes.readOnlyCode(named: combo.key) {
+            return .keyboardShortcut(combo: KeyCombo(key: "keycode:\(code)", modifiers: combo.modifiers))
+        }
+        return trigger
     }
 
     /// Whether a drawn shape's way can be used (`ShapeWay.isValid`); true for every other trigger.

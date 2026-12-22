@@ -35,6 +35,17 @@ xcodebuild -project Dexterity.xcodeproj -scheme Dexterity -configuration Debug \
   -destination 'platform=macOS' -derivedDataPath build/DerivedData -clonedSourcePackagesDirPath build/SourcePackages \
   CODE_SIGNING_ALLOWED=NO build -quiet
 
+echo "==> Panels: every kind of content of the HUD, the leader hint and the window switcher is measured (#130)"
+# Builds the real panel views into a command-line tool and runs it: no window is shown, no key posted, no permission needed.
+# It fails on an empty or implausible size (the bug of #130: a panel measured after its sizing options were cleared is 0 x 0).
+xcodebuild -project Dexterity.xcodeproj -scheme PanelCheck -configuration Debug \
+  -destination 'platform=macOS' -derivedDataPath build/DerivedData -clonedSourcePackagesDirPath build/SourcePackages \
+  CODE_SIGNING_ALLOWED=NO build -quiet
+PANEL_CHECK=build/DerivedData/Build/Products/Debug/PanelCheck
+"$PANEL_CHECK" --language en --bundle build/DerivedData/Build/Products/Debug/Dexterity.app | tail -1
+# The longest translation (German) too: its texts are the widest.
+"$PANEL_CHECK" --language de --bundle build/DerivedData/Build/Products/Debug/Dexterity.app | tail -1
+
 echo "==> Translations: the app's catalog against its code (#41)"
 python3 scripts/tests/app_catalog_test.py build/DerivedData
 APP=build/DerivedData/Build/Products/Debug/Dexterity.app
