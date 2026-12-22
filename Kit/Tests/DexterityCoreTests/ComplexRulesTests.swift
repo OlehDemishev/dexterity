@@ -100,8 +100,8 @@ final class ComplexRulesTests: XCTestCase {
         XCTAssertFalse(Rule(name: "R", trigger: tap, actions: [.setVariable(name: "a", value: "")]).canBeStored)
         XCTAssertFalse(Rule(name: "R", trigger: tap, actions: [.toggleVariable(name: String(repeating: "n", count: 41))]).canBeStored)
         // What the editor lets through is always storable.
-        var draft = RuleDraft(name: "R", trigger: tap, actions: [DraftAction(action: .setVariable(name: "  mode  ", value: " on "))])
-        draft.addCondition(variable: " nav ")
+        var draft = RuleDraft(name: "R", trigger: tap, actions: [DraftAction(action: .setVariable(name: "mode", value: "on"))])
+        draft.addCondition(variable: "nav")
         XCTAssertTrue(draft.rule?.canBeStored ?? false)
     }
 
@@ -374,16 +374,23 @@ final class ComplexRulesTests: XCTestCase {
 
     // MARK: - The editor
 
-    func testADraftKeepsEveryConditionAndSavesThemTrimmed() {
+    func testADraftKeepsEveryConditionAndSavesThemAsTheyAre() {
         let rule = Rule(name: "R", trigger: shortcut("j"), actions: [.hideFrontApp], conditions: [on("a"), off("b")])
         var draft = RuleDraft(rule: rule)
         XCTAssertEqual(draft.conditions.map(\.condition), rule.conditions)
         XCTAssertEqual(draft.rule, rule, "nothing lost or changed by a save without an edit")
         XCTAssertTrue(draft.sameContent(as: rule))
-        let added = draft.addCondition(variable: "  c  ")
+        let added = draft.addCondition(variable: "c")
         XCTAssertFalse(draft.sameContent(as: rule))
-        draft.updateCondition(id: added) { _ in RuleCondition(variable: " c ", isNegated: true, value: " mid ") }
+        draft.updateCondition(id: added) { _ in RuleCondition(variable: "c", isNegated: true, value: "mid") }
         XCTAssertEqual(draft.rule?.conditions.last, RuleCondition(variable: "c", isNegated: true, value: "mid"))
+        // Blanks at an end are a problem to fix, never trimmed behind the user's back: the action that sets "c" would stop matching it.
+        draft.updateCondition(id: added) { _ in RuleCondition(variable: " c ", isNegated: true, value: "mid") }
+        XCTAssertFalse(draft.canSave)
+        XCTAssertNil(draft.rule)
+        draft.updateCondition(id: added) { _ in RuleCondition(variable: "c", isNegated: true, value: "mid ") }
+        XCTAssertFalse(draft.canSave)
+        draft.updateCondition(id: added) { _ in RuleCondition(variable: "c", isNegated: true, value: "mid") }
         draft.removeCondition(id: added)
         XCTAssertEqual(draft.rule, rule)
         // The condition ids of a draft made twice from one rule agree, so the list keeps its views.
@@ -413,7 +420,11 @@ final class ComplexRulesTests: XCTestCase {
         XCTAssertNotNil(ActionCatalog.problem(in: .pressKeys(combos: [])))
         XCTAssertNotNil(ActionCatalog.problem(in: .pressKeys(combos: (0..<33).map { _ in KeyCombo(key: "a", modifiers: []) })))
         XCTAssertNil(ActionCatalog.problem(in: .pressKeys(combos: (0..<32).map { _ in KeyCombo(key: "a", modifiers: []) })))
-        XCTAssertEqual(Action.setVariable(name: " mode ", value: " on ").trimmedForSaving, .setVariable(name: "mode", value: "on"))
+        XCTAssertNotNil(ActionCatalog.problem(in: .setVariable(name: " mode ", value: "on")), "blanks at an end are fixed by the user")
+        XCTAssertNotNil(ActionCatalog.problem(in: .setVariable(name: "mode", value: "on ")))
+        XCTAssertNotNil(ActionCatalog.problem(in: .toggleVariable(name: "mode\n")))
+        XCTAssertNil(ActionCatalog.problem(in: .setVariable(name: "my mode", value: "very on")), "blanks inside are fine")
+        XCTAssertEqual(Action.setVariable(name: " mode ", value: " on ").trimmedForSaving, .setVariable(name: " mode ", value: " on "), "never trimmed")
     }
 
     func testTheSentenceSaysWhile() {

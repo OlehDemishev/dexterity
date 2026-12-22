@@ -458,6 +458,8 @@
 	<string>Enregistrer les touches à envoyer</string>
 	<key>Recording cancelled.</key>
 	<string>Enregistrement annulé.</string>
+	<key>Remove the spaces before and after the text</key>
+	<string>Supprimez les espaces avant et après le texte</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Laissez les doigts posés un instant, moins d’une demi-seconde, puis balayez vers le haut.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>

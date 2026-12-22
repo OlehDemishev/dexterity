@@ -458,6 +458,8 @@
 	<string>Nagraj klawisze do naciśnięcia</string>
 	<key>Recording cancelled.</key>
 	<string>Nagrywanie anulowane.</string>
+	<key>Remove the spaces before and after the text</key>
+	<string>Usuń spacje przed tekstem i po nim</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Przytrzymaj palce przez chwilę, krócej niż pół sekundy, a potem przesuń w górę.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>

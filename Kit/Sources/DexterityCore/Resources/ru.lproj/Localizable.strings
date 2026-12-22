@@ -458,6 +458,8 @@
 	<string>Запишите клавиши, которые нужно нажать</string>
 	<key>Recording cancelled.</key>
 	<string>Запись отменена.</string>
+	<key>Remove the spaces before and after the text</key>
+	<string>Уберите пробелы перед текстом и после него</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Подержите пальцы мгновение, меньше полсекунды, затем проведите вверх.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>

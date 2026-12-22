@@ -288,17 +288,23 @@ public enum ActionCatalog {
         }
     }
 
-    /// Why a variable's value cannot be saved (empty, blanks only, or over 40 characters), or nil.
+    /// What is said of a name or value with blanks at either end: it is never trimmed behind the user's back (a rule's condition and the
+    /// action that sets it must keep matching), so it has to be fixed.
+    static var paddedProblem: String {
+        Loc.string("Remove the spaces before and after the text", comment: "Why a rule cannot be saved: the name or value of a variable starts or ends with a space. Spaces inside are fine.")
+    }
+
+    /// Why a variable's value cannot be saved (empty, blanks only, blanks at an end, or over 40 characters), or nil.
     public static func valueProblem(_ value: String) -> String? {
-        let text = value.trimmed
-        if !text.isEmpty, text.count <= VariableRules.maxLength { return nil }
+        if value != value.trimmed { return paddedProblem }
+        if !value.isEmpty, value.count <= VariableRules.maxLength { return nil }
         return Loc.format("Enter a value of 1 to %lld characters", VariableRules.maxLength, comment: "Why a rule cannot be saved: the value a variable is set to is empty or too long. %lld is the most characters (40).")
     }
 
     /// Why a variable's name cannot be saved, or nil.
     public static func variableProblem(name: String) -> String? {
-        let text = name.trimmed
-        return !text.isEmpty && text.count <= VariableRules.maxLength
+        if name != name.trimmed { return paddedProblem }
+        return !name.isEmpty && name.count <= VariableRules.maxLength
             ? nil
             : Loc.format("Enter a name of 1 to %lld characters for the variable", VariableRules.maxLength, comment: "Why a rule cannot be saved: the name of a variable is empty or too long. %lld is the most characters (40).")
     }
@@ -475,9 +481,6 @@ extension Action {
         switch self {
         case .openURL(let url): return .openURL(url: url.trimmed)
         case .openApp(let bundleID): return .openApp(bundleID: bundleID.trimmed)
-        // A name or value with a blank at its end would never match the one typed without it.
-        case .setVariable(let name, let value): return .setVariable(name: name.trimmed, value: value.trimmed)
-        case .toggleVariable(let name): return .toggleVariable(name: name.trimmed)
         default: return self
         }
     }

@@ -458,6 +458,8 @@
 	<string>Запишіть клавіші для натискання</string>
 	<key>Recording cancelled.</key>
 	<string>Запис скасовано.</string>
+	<key>Remove the spaces before and after the text</key>
+	<string>Приберіть пробіли перед текстом і після нього</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Потримайте пальці мить, менше ніж пів секунди, а потім проведіть угору.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>

@@ -262,11 +262,10 @@ final class RuleEditorModel: ObservableObject {
     /// this draft already uses itself (#108).
     func variableNames(for ruleID: UUID) -> [String] {
         var names = Set(VariableNames.offered(in: session.rules))
-        func clean(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
         if let draft = session.draft(for: ruleID) {
-            for item in draft.conditions where !clean(item.condition.variable).isEmpty { names.insert(clean(item.condition.variable)) }
+            for item in draft.conditions where !item.condition.variable.isEmpty { names.insert(item.condition.variable) }
             for item in draft.actions {
-                if let name = item.action.variableName.map(clean), !name.isEmpty { names.insert(name) }
+                if let name = item.action.variableName, !name.isEmpty { names.insert(name) }
             }
         }
         return names.sorted()

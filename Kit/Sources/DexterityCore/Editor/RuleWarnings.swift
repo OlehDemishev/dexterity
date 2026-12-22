@@ -449,7 +449,7 @@ public enum RuleWarnings {
             for action in rule.actions { if let name = action.variableName { setByAnyone.insert(name) } }
         }
         for condition in mine { testedByAnyone.insert(condition.variable) }
-        for action in draft.actions { if let name = action.action.variableName?.trimmed { setByAnyone.insert(name) } }
+        for action in draft.actions { if let name = action.action.variableName { setByAnyone.insert(name) } }
         var seen = Set<String>()
         for condition in mine where !condition.variable.isEmpty && !setByAnyone.contains(condition.variable) {
             // A test for `off` holds for a variable nobody sets: nothing to warn about.
@@ -458,7 +458,7 @@ public enum RuleWarnings {
         }
         seen = []
         for item in draft.actions {
-            guard let name = item.action.variableName?.trimmed, !name.isEmpty, !testedByAnyone.contains(name) else { continue }
+            guard let name = item.action.variableName, !name.isEmpty, !testedByAnyone.contains(name) else { continue }
             if seen.insert(name).inserted { list.append(.variableNeverTested(variable: name)) }
         }
         return list

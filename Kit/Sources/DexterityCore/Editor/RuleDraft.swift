@@ -260,17 +260,13 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
 
     /// Why a condition cannot be saved, or nil.
     public static func problem(in condition: RuleCondition) -> String? {
-        let name = condition.variable.trimmed
-        let value = condition.value.trimmed
-        if name.isEmpty || name.count > VariableRules.maxLength {
-            return ActionCatalog.variableProblem(name: name)
-        }
-        return ActionCatalog.valueProblem(value)
+        if let problem = ActionCatalog.variableProblem(name: condition.variable) { return problem }
+        return ActionCatalog.valueProblem(condition.value)
     }
 
-    /// The conditions as saved: names and values without the blanks around them.
+    /// The conditions as saved: exactly as in the draft. A name or value with blanks at an end is a problem, never trimmed silently.
     public var savedConditions: [RuleCondition] {
-        conditions.map { RuleCondition(variable: $0.condition.variable.trimmed, isNegated: $0.condition.isNegated, value: $0.condition.value.trimmed) }
+        conditions.map(\.condition)
     }
 
     public var canSave: Bool { problems.isEmpty }

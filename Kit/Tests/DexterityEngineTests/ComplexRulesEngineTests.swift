@@ -23,9 +23,11 @@ final class ComplexRulesEngineTests: XCTestCase {
     private func on(_ name: String) -> RuleCondition { RuleCondition(variable: name) }
 
     /// Rules saved in the Rules window: the user wrote them, so they are approved.
-    private func start(_ rules: [Rule], keySender: KeySending = NoKeySending()) throws {
+    private func start(_ rules: [Rule], keySender: KeySending = NoKeySending(), levels: SystemLevelAccess = NoSystemLevels(),
+                       pointer: PointerHolding = NoPointerHold()) throws {
         let approved = Set(rules.map(\.fingerprint))
-        h = EngineHarness(ruleApprovals: MainThreadOnlyApprovalStore(approved: approved, unreadableReason: nil), keySender: keySender)
+        h = EngineHarness(ruleApprovals: MainThreadOnlyApprovalStore(approved: approved, unreadableReason: nil), levels: levels, pointer: pointer,
+                          keySender: keySender)
         let data = try JSONEncoder().encode(RuleFile(profile: "default", rules: rules))
         try data.write(to: h.store.ruleFileURL("default"), options: .atomic)
         engine.start()
@@ -81,6 +83,17 @@ final class ComplexRulesEngineTests: XCTestCase {
         XCTAssertEqual(variables(), [ActiveVariable(name: nav, value: "insert"), ActiveVariable(name: "other", value: "on")])
         XCTAssertEqual(fire(shortcut("t")), true, "after a delay in the same rule, the variable was already set")
         XCTAssertEqual(drainActions(), [.hideFrontApp, .quitFrontApp], "variable actions are not queued")
+    }
+
+    func testTheQueueNeverRunsAVariableActionEvenIfOneReachesIt() {
+        // The engine takes them out before queueing; the queue itself skips them too, so a later change cannot run one from there.
+        let executor = ActionExecutor()
+        let handler = RecordingActionHandler()
+        executor.setHandlers([handler])
+        let done = handler.expectation(for: .hideFrontApp, in: self)
+        executor.run([.setVariable(name: nav, value: "on"), .toggleVariable(name: nav), .hideFrontApp])
+        wait(for: [done], timeout: 5)
+        XCTAssertEqual(handler.performed, [.hideFrontApp])
     }
 
     func testARuleWithOnlyVariableActionsQueuesNothing() throws {
@@ -207,6 +220,8 @@ final class ComplexRulesEngineTests: XCTestCase {
         let decision = trackpad.clickDown(click, windows: ClickWindows(underPointer: 0, handling: 0), explain: true)
         XCTAssertEqual(decision, ClickDecision(plan: .pass, outcome: .conditionsNotMet), "the click goes on, nothing is kept back")
         XCTAssertFalse(trackpad.beginContinuous(.trackpadEdgeSlide(edge: .left), device: 1))
+        XCTAssertEqual(trackpad.beginContinuousExplained(.trackpadEdgeSlide(edge: .left), device: 1),
+                       Fired(accepted: false, outcome: .conditionsNotMet), "not 'could not start': there is no rule for it now")
         XCTAssertEqual(drainActions(), [])
         // The condition holds: each is found, in the same context.
         engine.variables.apply([.setVariable(name: nav, value: "on")])
@@ -216,6 +231,20 @@ final class ComplexRulesEngineTests: XCTestCase {
         XCTAssertTrue(trackpad.mayWaitForDoubleTap(tap2))
         XCTAssertEqual(trackpad.clickDown(click, windows: ClickWindows(underPointer: 0, handling: 0), explain: true).plan, .swallowed)
         _ = drainActions()
+    }
+
+    func testASlideChecksItsConditionsOnceAtItsStart() throws {
+        let rule = Rule(name: "Slide", trigger: .trackpadSlide(fingers: 3, axis: .vertical), actions: [.adjustLevel(level: .volume)], conditions: [on(nav)])
+        try start([rule], levels: FakeLevels(), pointer: FakePointer())
+        let trackpad = try XCTUnwrap(h.trackpad.context)
+        let slide = Trigger.trackpadSlide(fingers: 3, axis: .vertical)
+        XCTAssertEqual(trackpad.beginContinuousExplained(slide, device: 1), Fired(accepted: false, outcome: .conditionsNotMet))
+        engine.variables.apply([.setVariable(name: nav, value: "on")])
+        XCTAssertEqual(trackpad.beginContinuousExplained(slide, device: 1), Fired(accepted: true, outcome: .ran(rule: "Slide")))
+        // Once begun it goes on, whatever the variable does meanwhile: only its start looked.
+        engine.variables.apply([.setVariable(name: nav, value: "off")])
+        XCTAssertTrue(engine.slider.isSliding, "the slide under way is not ended by a variable")
+        engine.slider.endAll()
     }
 
     func testTheNextRuleOfTheSameTriggerRunsWhenTheFirstOnesConditionsFail() throws {

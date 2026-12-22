@@ -458,6 +458,8 @@
 	<string>Zu drückende Tasten aufnehmen</string>
 	<key>Recording cancelled.</key>
 	<string>Aufnahme abgebrochen.</string>
+	<key>Remove the spaces before and after the text</key>
+	<string>Leerzeichen vor und nach dem Text entfernen</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Lass die Finger einen Moment ruhen, kürzer als eine halbe Sekunde, und streiche dann nach oben.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>

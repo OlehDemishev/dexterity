@@ -20687,6 +20687,47 @@
         }
       }
     },
+    "Remove the spaces before and after the text" : {
+      "comment" : "Why a rule cannot be saved: the name or value of a variable starts or ends with a space. Spaces inside are fine.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leerzeichen vor und nach dem Text entfernen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimez les espaces avant et après le texte"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приберіть пробіли перед текстом і після нього"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń spacje przed tekstem i po nim"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina los espacios antes y después del texto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уберите пробелы перед текстом и после него"
+          }
+        }
+      }
+    },
     "Rest the fingers for a moment, less than half a second, then swipe up." : {
       "comment" : "Gesture check: a swipe that begins with a short rest; it must still be a swipe, not a hold.",
       "localizations" : {

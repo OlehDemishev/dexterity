@@ -458,6 +458,8 @@
 	<string>Grabar las teclas que se pulsarán</string>
 	<key>Recording cancelled.</key>
 	<string>Grabación cancelada.</string>
+	<key>Remove the spaces before and after the text</key>
+	<string>Elimina los espacios antes y después del texto</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Deja los dedos quietos un momento, menos de medio segundo, y luego desliza hacia arriba.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>
