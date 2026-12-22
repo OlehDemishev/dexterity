@@ -265,10 +265,7 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         if name.isEmpty || name.count > VariableRules.maxLength {
             return ActionCatalog.variableProblem(name: name)
         }
-        if value.isEmpty || value.count > VariableRules.maxLength {
-            return Loc.format("Enter a value of 1 to %lld characters", VariableRules.maxLength, comment: "Why a rule cannot be saved: the value a variable is set to is empty or too long. %lld is the most characters (40).")
-        }
-        return nil
+        return ActionCatalog.valueProblem(value)
     }
 
     /// The conditions as saved: names and values without the blanks around them.

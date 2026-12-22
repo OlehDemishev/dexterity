@@ -397,6 +397,9 @@ public final class Engine {
             return .ok
 
         case .runActions(let actions):
+            guard actions.allSatisfy(\.canBeStored) else {
+                return .failed(message: Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32."))
+            }
             runActions(actions)
             return .ok
 
@@ -1516,6 +1519,7 @@ public final class Engine {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.status.variablesOn = self.variables.snapshot().active.count
+            self.status.variablesRevision = (self.status.variablesRevision ?? 0) + 1
             self.publish()
         }
     }
@@ -1577,6 +1581,9 @@ public final class Engine {
     /// saved and waits. A save that fails changes nothing, in memory either. The old fingerprint is
     /// withdrawn unless another rule still has it.
     private func upsertRule(_ rule: Rule, basedOn: String?, from transport: Transport) -> CommandResult {
+        guard rule.canBeStored else {
+            return .failed(message: Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32."))
+        }
         let before = ruleFile.rules
         let old = before.first { $0.id == rule.id }
         let gate = self.gate.value

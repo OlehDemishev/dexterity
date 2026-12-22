@@ -180,8 +180,40 @@ private struct ActionParameterInline: View {
             .labelsHidden()
             .fixedSize()
 
-        case .url, .text, .shellCommand, .appleScript, .none:
+        case .variableValue:
+            // On, Off, or a value of one's own, which is typed under the action (#108).
+            Picker("Set to", selection: Binding(
+                get: { VariableChoice(value: action.variableValue ?? VariableRules.on) },
+                set: { choice in
+                    switch choice {
+                    case .on: action = action.withVariableValue(VariableRules.on)
+                    case .off: action = action.withVariableValue(VariableRules.off)
+                    case .other: if VariableChoice(value: action.variableValue ?? "") != .other { action = action.withVariableValue("") }
+                    }
+                }
+            )) {
+                Text("On", comment: "A variable is set to on (the action “Set variable”).").tag(VariableChoice.on)
+                Text("Off", comment: "A variable is set to off (the action “Set variable”).").tag(VariableChoice.off)
+                Text("Another value", comment: "A variable is set to a value of the user's own, typed next to it (the action “Set variable”).").tag(VariableChoice.other)
+            }
+            .labelsHidden()
+            .fixedSize()
+
+        case .keyComboList, .variableName, .url, .text, .shellCommand, .appleScript, .none:
             EmptyView()
+        }
+    }
+}
+
+/// What the picker of "Set variable" offers.
+private enum VariableChoice: Hashable {
+    case on, off, other
+
+    init(value: String) {
+        switch value {
+        case VariableRules.on: self = .on
+        case VariableRules.off: self = .off
+        default: self = .other
         }
     }
 }
@@ -222,6 +254,19 @@ private struct ActionParameterBlock: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        case .keyComboList:
+            PressKeysList(ruleID: ruleID, actionID: actionID, action: $action)
+        case .variableValue:
+            VariableNameField(ruleID: ruleID, name: Binding(
+                get: { action.variableName ?? "" }, set: { action = action.withVariableName($0) }))
+            if VariableChoice(value: action.variableValue ?? "") == .other {
+                TextField("Value", text: Binding(get: { action.variableValue ?? "" }, set: { action = action.withVariableValue($0) }),
+                          prompt: Text("Value", comment: "Prompt of a condition's value field in the rule editor."))
+                    .labelsHidden()
+            }
+        case .variableName:
+            VariableNameField(ruleID: ruleID, name: Binding(
+                get: { action.variableName ?? "" }, set: { action = action.withVariableName($0) }))
         case .keyCombo:
             let target = RuleEditorSession.RecordingTarget.keys(ruleID: ruleID, actionID: actionID)
             if editor.isRecording(target) {
@@ -274,5 +319,56 @@ private struct ActionPicker: View {
         }
         .padding(10)
         .frame(width: 300, height: 380)
+    }
+}
+
+/// The keys of "Press several keys" (#108, ADR-0053): each one recorded on its own, in the order they are pressed, at most 32.
+private struct PressKeysList: View {
+    @EnvironmentObject var editor: RuleEditorModel
+    let ruleID: UUID
+    let actionID: UUID
+    @Binding var action: Action
+
+    var body: some View {
+        let combos = action.keyCombos ?? []
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Array(combos.enumerated()), id: \.offset) { index, combo in
+                let target = RuleEditorSession.RecordingTarget.keyInSequence(ruleID: ruleID, actionID: actionID, index: index)
+                HStack {
+                    Text(verbatim: "\(index + 1).").foregroundStyle(.secondary).monospacedDigit()
+                    if editor.isRecording(target) {
+                        RecordingStatus(prompt: String(localized: "Press the keys to send.", comment: "While recording the keys of a Press keys action."))
+                    } else {
+                        Group {
+                            if combo.key.isEmpty { Text("Not set") } else { Text(combo.title) }
+                        }
+                        .font(.body.monospaced())
+                        .foregroundStyle(combo.key.isEmpty ? .secondary : .primary)
+                        Spacer()
+                        Button("Record") { editor.startRecording(target) }
+                            .buttonStyle(.bordered)
+                            .help("Press the keys this action should press")
+                        Button(role: .destructive) {
+                            var list = combos
+                            list.remove(at: index)
+                            action = action.withKeyCombos(list)
+                        } label: {
+                            Label("Remove key", systemImage: "minus.circle").labelStyle(.iconOnly)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Remove")
+                    }
+                }
+                if let notice = editor.notice(for: target) {
+                    Label(notice, systemImage: "info.circle").foregroundStyle(.secondary)
+                }
+            }
+            if combos.count < VariableRules.maxPressedKeys {
+                Button("Add Key") {
+                    action = action.withKeyCombos(combos + [KeyCombo(key: "", modifiers: [])])
+                }
+                .help(Text("Add another key to press after these, up to 32", comment: "Help tag of Add Key in the action Press several keys."))
+            }
+        }
     }
 }

@@ -460,6 +460,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     /// How many variables are not `off` (#108, ADR-0053): the number only, never their names (ADR-0015); the menu asks `getVariables`
     /// for them while it is open. nil while not known (an older engine).
     public var variablesOn: Int?
+    /// Counts up whenever a variable changes value (#108): the menu reads the list again then. Never the variables themselves.
+    public var variablesRevision: Int?
 
     public init(
         paused: Bool = false,
@@ -481,7 +483,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         shapesRevision: Int? = nil,
         keyRemapProblem: String? = nil,
         keyRemapsRevision: Int? = nil,
-        variablesOn: Int? = nil
+        variablesOn: Int? = nil,
+        variablesRevision: Int? = nil
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -503,6 +506,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.keyRemapProblem = keyRemapProblem
         self.keyRemapsRevision = keyRemapsRevision
         self.variablesOn = variablesOn
+        self.variablesRevision = variablesRevision
     }
 }
 

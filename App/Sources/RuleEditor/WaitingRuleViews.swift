@@ -226,6 +226,8 @@ private struct ApprovalItemView: View {
         case .appleScript: return "AppleScript"  // A name, the same in every language.
         case .link: return String(localized: "Opens", comment: "Kind of action shown for approval: a file or a link that is not a web page.")
         case .keys: return String(localized: "Presses keys", comment: "Kind of action shown for approval.")
+        case .conditions: return String(localized: "Only while", comment: "Kind of item shown for approval: the conditions of the rule (a variable is, or is not, a value); the rule runs only while all of them hold.")
+        case .variable: return String(localized: "Changes a variable", comment: "Kind of action shown for approval: it sets or switches a variable (a named switch that other rules test).")
         }
     }
 }

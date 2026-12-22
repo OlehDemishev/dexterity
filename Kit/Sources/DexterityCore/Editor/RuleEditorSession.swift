@@ -172,10 +172,20 @@ public struct RuleEditorSession: Sendable {
         case trigger(ruleID: UUID)
         /// The keys of a "Press keys" action.
         case keys(ruleID: UUID, actionID: UUID)
+        /// One key of a "Press several keys" action (#108): the one at `index`, or a new one at the end when `index` is the count.
+        case keyInSequence(ruleID: UUID, actionID: UUID, index: Int)
 
         public var ruleID: UUID {
             switch self {
-            case .trigger(let id), .keys(let id, _): return id
+            case .trigger(let id), .keys(let id, _), .keyInSequence(let id, _, _): return id
+            }
+        }
+
+        /// The action this recording is for, if it is for one.
+        public var actionID: UUID? {
+            switch self {
+            case .trigger: return nil
+            case .keys(_, let id), .keyInSequence(_, let id, _): return id
             }
         }
     }
@@ -218,6 +228,20 @@ public struct RuleEditorSession: Sendable {
             case .keys(let ruleID, let actionID):
                 guard case .keyboardShortcut(let combo) = trigger else { return .notAKeyCombo }
                 updateDraft(ruleID) { draft in draft.updateAction(id: actionID) { $0.withKeyCombo(combo) } }
+                return nil
+            case .keyInSequence(let ruleID, let actionID, let index):
+                guard case .keyboardShortcut(let combo) = trigger else { return .notAKeyCombo }
+                updateDraft(ruleID) { draft in
+                    draft.updateAction(id: actionID) { action in
+                        var combos = action.keyCombos ?? []
+                        if combos.indices.contains(index) {
+                            combos[index] = combo
+                        } else if combos.count < VariableRules.maxPressedKeys {
+                            combos.append(combo)
+                        }
+                        return action.withKeyCombos(combos)
+                    }
+                }
                 return nil
             }
         }

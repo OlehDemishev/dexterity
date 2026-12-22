@@ -6,6 +6,8 @@
 	<string>%1$@ (подключено: %2$lld)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (устройство %2$@)</string>
+	<key>%1$@ and %2$@</key>
+	<string>%1$@ и %2$@</string>
 	<key>%1$@ and %2$@ pressed together</key>
 	<string>%1$@ и %2$@, нажатые вместе</string>
 	<key>%1$@ or %2$@</key>
@@ -68,6 +70,8 @@
 	<string>%@: распознано, но правила для него действуют только в других приложениях, а не в активном.</string>
 	<key>%@: recognized, but no rule uses it.</key>
 	<string>%@: распознано, но ни одно правило его не использует.</string>
+	<key>%@: recognized, but the conditions of its rules do not hold now.</key>
+	<string>%@: распознано, но условия его правил сейчас не выполняются.</string>
 	<key>%@: recognized.</key>
 	<string>%@: распознано.</string>
 	<key>%@: recorded as the trigger of a rule.</key>
@@ -102,6 +106,8 @@
 	<string>Коснулся второй палец, поэтому это не было скольжением вдоль края.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>В последовательности может быть не больше четырёх клавиш после лидера, поэтому эта никогда не сработает. Уберите лишние.</string>
+	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
+	<string>Имя и значение переменной должны содержать от 1 до 40 символов, а «Нажать несколько клавиш» — от 1 до 32 клавиш. Ничего не сохранено и не выполнено.</string>
 	<key>Accessibility Settings…</key>
 	<string>Настройки Универсального доступа…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -184,6 +190,8 @@
 	<string>Нажатия</string>
 	<key>Close window</key>
 	<string>Закрыть окно</string>
+	<key>Condition %1$lld: %2$@.</key>
+	<string>Условие %1$lld: %2$@.</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>Не удалось изменить настройку «Открывать при входе»: %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -260,8 +268,12 @@
 	<string>Скольжение вдоль края</string>
 	<key>Enter a link to open</key>
 	<string>Введите ссылку, которую нужно открыть</string>
+	<key>Enter a name of 1 to %lld characters for the variable</key>
+	<string>Введите имя переменной длиной от 1 до %lld символов</string>
 	<key>Enter a shell command</key>
 	<string>Введите команду shell</string>
+	<key>Enter a value of 1 to %lld characters</key>
+	<string>Введите значение длиной от 1 до %lld символов</string>
 	<key>Enter an AppleScript</key>
 	<string>Введите AppleScript</string>
 	<key>Enter the text to show</key>
@@ -362,6 +374,8 @@
 	<string>Mission Control</string>
 	<key>Mission Control opens</key>
 	<string>откроется Mission Control</string>
+	<key>Modes</key>
+	<string>Режимы</string>
 	<key>Mouse</key>
 	<string>Мышь</string>
 	<key>Move window</key>
@@ -378,6 +392,10 @@
 	<string>Ни один палец не коснулся полосы вдоль края, который использует правило.</string>
 	<key>No module “%@”</key>
 	<string>Нет модуля «%@»</string>
+	<key>No rule has a condition on “%@”, so setting it changes nothing.</key>
+	<string>Ни у одного правила нет условия для «%@», поэтому её установка ничего не меняет.</string>
+	<key>No rule sets or switches “%@”, so this condition never holds, unless it asks for “off”.</key>
+	<string>Ни одно правило не устанавливает и не переключает «%@», поэтому это условие никогда не выполняется, если только оно не спрашивает «off».</string>
 	<key>No sequence for that key</key>
 	<string>Для этой клавиши нет последовательности</string>
 	<key>No such rule</key>
@@ -424,10 +442,18 @@
 	<string>Сводите или разводите пальцы небрежно, позволяя им немного поворачиваться.</string>
 	<key>Press %@</key>
 	<string>Нажать %@</string>
+	<key>Press %@ in turn</key>
+	<string>Нажать %@ по очереди</string>
+	<key>Press at most %lld keys</key>
+	<string>Нажимайте не более %lld клавиш</string>
 	<key>Press keys</key>
 	<string>Нажать клавиши</string>
+	<key>Press several keys</key>
+	<string>Нажать несколько клавиш</string>
 	<key>Quit app</key>
 	<string>Завершить приложение</string>
+	<key>Record every key to press</key>
+	<string>Запишите каждую клавишу, которую нужно нажать</string>
 	<key>Record the keys to press</key>
 	<string>Запишите клавиши, которые нужно нажать</string>
 	<key>Recording cancelled.</key>
@@ -480,6 +506,10 @@
 	<string>Вспомогательное нажатие</string>
 	<key>Sequence: %1$@, then %2$@</key>
 	<string>Последовательность: %1$@, затем %2$@</string>
+	<key>Set variable</key>
+	<string>Установить переменную</string>
+	<key>Set “%1$@” to “%2$@”</key>
+	<string>Установить «%1$@» в «%2$@»</string>
 	<key>Shapes</key>
 	<string>Фигуры</string>
 	<key>Show Desktop</key>
@@ -526,10 +556,14 @@
 	<string>Смахивания</string>
 	<key>Switch apps</key>
 	<string>Переключить приложение</string>
+	<key>Switch variable on or off</key>
+	<string>Включить или выключить переменную</string>
 	<key>Switch windows</key>
 	<string>Переключить окно</string>
 	<key>Switch windows with a 5-finger slide left and right</key>
 	<string>Переключить окно скольжением 5 пальцев влево и вправо</string>
+	<key>Switch “%@” on or off</key>
+	<string>Включить или выключить «%@»</string>
 	<key>Switches apps, not windows, with the app switcher of macOS. Dexterity holds the Command key for the whole gesture. If Dexterity is stopped by force in the middle of it, Command can stay pressed until you press it or start Dexterity again.</key>
 	<string>Переключает приложения, а не окна, с помощью переключателя приложений macOS. Dexterity удерживает клавишу Command на протяжении всего жеста. Если Dexterity принудительно остановить посреди жеста, Command может остаться нажатой, пока вы не нажмёте её или не запустите Dexterity снова.</string>
 	<key>Switching apps is off while Secure Input is on, for example in a password field.</key>
@@ -716,10 +750,14 @@
 	<string>Фигуры «%@» не существует, поэтому это правило никогда не выполняется.</string>
 	<key>There is no sound output.</key>
 	<string>Нет устройства вывода звука.</string>
+	<key>These conditions can never hold together, so this rule never runs.</key>
+	<string>Эти условия никогда не могут выполняться одновременно, поэтому это правило никогда не сработает.</string>
 	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
 	<string>Эти клавиши здесь нельзя использовать (клавиша-модификатор, Caps Lock, Fn или неизвестная клавиша), поэтому правило никогда не сработает. Выберите другие клавиши.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>У этого Mac нет дисплея, яркость которого может менять macOS.</string>
+	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
+	<string>У этой клавиши нет ⌘, ⌃ или ⌥: пока выполняются условия этого правила, вы не сможете печатать её там, где правило работает.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, ее нельзя будет ввести.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
@@ -792,6 +830,8 @@
 	<string>Подождать %@ с</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Ожидание — от %1$@ до %2$@ с</string>
+	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
+	<string>Когда %1$@ в %2$@, пока %4$@, выполнить: %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ в %2$@: %3$@</string>
 	<key>Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.</key>
@@ -898,6 +938,8 @@
 	<string>клавиша двойное дважды нажатие модификатор Команда Command Shift Option Control</string>
 	<key>key shortcut combo</key>
 	<string>клавиша сочетание комбинация</string>
+	<key>keys sequence macro type several in order</key>
+	<string>клавиши последовательность макрос ввести несколько порядок</string>
 	<key>keys together chord same time simultaneous</key>
 	<string>клавиши вместе одновременно аккорд</string>
 	<key>kill terminate front</key>
@@ -990,6 +1032,10 @@
 	<string>верхняя часть</string>
 	<key>url web website browser</key>
 	<string>url веб сайт браузер</string>
+	<key>variable mode state flag set on off</key>
+	<string>переменная режим состояние флаг установить включить выключить</string>
+	<key>variable mode state flag toggle switch on off</key>
+	<string>переменная режим состояние флаг переключить переключатель включить выключить</string>
 	<key>window windows switch switcher alt tab cycle list</key>
 	<string>окно окна переключить переключатель таб список</string>
 	<key>windows move aside to show the desktop</key>
@@ -998,6 +1044,10 @@
 	<string>увеличить развести</string>
 	<key>zoom out squeeze</key>
 	<string>уменьшить свести щипок</string>
+	<key>“%1$@” is not “%2$@”</key>
+	<string>«%1$@» не равно «%2$@»</string>
+	<key>“%1$@” is “%2$@”</key>
+	<string>«%1$@» равно «%2$@»</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>У правила «%@» тот же триггер в тех же приложениях. Сработает только одно из этих правил.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>

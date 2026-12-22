@@ -428,9 +428,9 @@ public enum RuleWarnings {
     public static func conflicting(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule],
                                    conditions: [RuleCondition] = []) -> [Rule] {
         rules.filter { rule in
-            rule.id != excluding && rule.enabled && rule.trigger.canonical == trigger.canonical
-                && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
-                && ConditionCompatibility.canHoldTogether(rule.conditions, conditions)
+            guard rule.id != excluding, rule.enabled, rule.trigger.canonical == trigger.canonical else { return false }
+            guard AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope) else { return false }
+            return ConditionCompatibility.canHoldTogether(rule.conditions, conditions)
         }
     }
 

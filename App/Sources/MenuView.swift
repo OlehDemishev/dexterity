@@ -1,4 +1,5 @@
 import SwiftUI
+import DexterityCore
 import DexterityEngine
 
 /// The window under the menu bar icon.
@@ -45,6 +46,10 @@ struct MenuView: View {
             }
             if !model.status.accessibilityGranted {
                 Button("Grant Accessibility…") { Permissions.requestAccessibility() }
+            }
+            if (model.status.variablesOn ?? 0) > 0 {
+                // A mode that is on is always visible, and always has a way out with the mouse (#108, ADR-0053).
+                ActiveVariablesSection()
             }
 
             Divider()
@@ -155,5 +160,48 @@ struct MenuView: View {
 
     private func openProblemReport() {
         model.problemReport.present(byUser: true) { openWindow(id: ProblemReportWindow.id) }
+    }
+}
+
+
+/// The variables that are not off, with Turn All Off (#108, ADR-0053 point 8): a mode the user forgot is a keyboard that behaves
+/// strangely with no visible reason, so it is listed here for as long as it lasts. Names and values come from the rules file, so they
+/// are shown through `VisibleText`, and they are never logged or kept.
+private struct ActiveVariablesSection: View {
+    @EnvironmentObject var model: AppModel
+    @State private var active: [ActiveVariable] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label {
+                Text("Modes that are on", comment: "Menu: heading above the variables (named switches of rules, such as “navigation”) that are not off.")
+            } icon: {
+                Image(systemName: "switch.2")
+            }
+            .font(.caption).foregroundStyle(.secondary)
+            ForEach(active, id: \.name) { variable in
+                HStack(spacing: 4) {
+                    Text(verbatim: VisibleText.make(variable.name).text)
+                    if variable.value != VariableRules.on {
+                        Text(verbatim: "= " + VisibleText.make(variable.value).text).foregroundStyle(.secondary)
+                    }
+                }
+                .font(.callout)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            }
+            Button("Turn All Off") {
+                _ = model.run(.turnAllVariablesOff, quiet: true)
+                reload()
+            }
+            .help(Text("Set every variable of your rules back to off", comment: "Help tag of Turn All Off in the menu."))
+        }
+        .onAppear(perform: reload)
+        .onChange(of: model.status.variablesRevision) { _, _ in reload() }
+        .onChange(of: model.status.variablesOn) { _, _ in reload() }
+    }
+
+    private func reload() {
+        if case .variables(let list) = model.run(.getVariables, quiet: true) { active = list }
     }
 }

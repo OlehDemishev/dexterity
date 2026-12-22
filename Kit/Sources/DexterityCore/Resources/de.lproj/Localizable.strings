@@ -6,6 +6,8 @@
 	<string>%1$@ (%2$lld angeschlossen)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (Gerät %2$@)</string>
+	<key>%1$@ and %2$@</key>
+	<string>%1$@ und %2$@</string>
 	<key>%1$@ and %2$@ pressed together</key>
 	<string>%1$@ und %2$@ gleichzeitig gedrückt</string>
 	<key>%1$@ or %2$@</key>
@@ -68,6 +70,8 @@
 	<string>%@: erkannt, aber die Regeln dafür gelten nur in anderen Apps als der im Vordergrund.</string>
 	<key>%@: recognized, but no rule uses it.</key>
 	<string>%@: erkannt, aber keine Regel verwendet diese Geste.</string>
+	<key>%@: recognized, but the conditions of its rules do not hold now.</key>
+	<string>%@: erkannt, aber die Bedingungen der zugehörigen Regeln treffen gerade nicht zu.</string>
 	<key>%@: recognized.</key>
 	<string>%@: erkannt.</string>
 	<key>%@: recorded as the trigger of a rule.</key>
@@ -102,6 +106,8 @@
 	<string>Ein zweiter Finger hat berührt, daher war es kein Streichen am Rand.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>Eine Folge kann nach dem Leader höchstens vier Tasten haben, daher läuft diese nie. Entferne einige.</string>
+	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
+	<string>Der Name und der Wert einer Variable müssen 1 bis 40 Zeichen haben, und „Mehrere Tasten drücken“ 1 bis 32 Tasten. Nichts wurde gesichert oder ausgeführt.</string>
 	<key>Accessibility Settings…</key>
 	<string>Bedienungshilfen-Einstellungen …</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -184,6 +190,8 @@
 	<string>Klicks</string>
 	<key>Close window</key>
 	<string>Fenster schließen</string>
+	<key>Condition %1$lld: %2$@.</key>
+	<string>Bedingung %1$lld: %2$@.</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>„Bei der Anmeldung öffnen“ konnte nicht geändert werden: %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -260,8 +268,12 @@
 	<string>Am Rand streichen</string>
 	<key>Enter a link to open</key>
 	<string>Link zum Öffnen eingeben</string>
+	<key>Enter a name of 1 to %lld characters for the variable</key>
+	<string>Name der Variable mit 1 bis %lld Zeichen eingeben</string>
 	<key>Enter a shell command</key>
 	<string>Shell-Befehl eingeben</string>
+	<key>Enter a value of 1 to %lld characters</key>
+	<string>Wert mit 1 bis %lld Zeichen eingeben</string>
 	<key>Enter an AppleScript</key>
 	<string>AppleScript eingeben</string>
 	<key>Enter the text to show</key>
@@ -362,6 +374,8 @@
 	<string>Mission Control</string>
 	<key>Mission Control opens</key>
 	<string>Mission Control wird geöffnet</string>
+	<key>Modes</key>
+	<string>Modi</string>
 	<key>Mouse</key>
 	<string>Maus</string>
 	<key>Move window</key>
@@ -378,6 +392,10 @@
 	<string>Kein Finger setzte im Streifen an einem Rand auf, den eine Regel nutzt.</string>
 	<key>No module “%@”</key>
 	<string>Kein Modul „%@“</string>
+	<key>No rule has a condition on “%@”, so setting it changes nothing.</key>
+	<string>Keine Regel hat eine Bedingung für „%@“, daher ändert das Setzen nichts.</string>
+	<key>No rule sets or switches “%@”, so this condition never holds, unless it asks for “off”.</key>
+	<string>Keine Regel setzt oder schaltet „%@“, daher trifft diese Bedingung nie zu, außer sie fragt nach „off“.</string>
 	<key>No sequence for that key</key>
 	<string>Keine Folge für diese Taste</string>
 	<key>No such rule</key>
@@ -424,10 +442,18 @@
 	<string>Ziehe die Finger beiläufig zusammen oder auseinander und lass sie sich dabei ein wenig drehen.</string>
 	<key>Press %@</key>
 	<string>%@ drücken</string>
+	<key>Press %@ in turn</key>
+	<string>%@ nacheinander drücken</string>
+	<key>Press at most %lld keys</key>
+	<string>Höchstens %lld Tasten drücken</string>
 	<key>Press keys</key>
 	<string>Tasten drücken</string>
+	<key>Press several keys</key>
+	<string>Mehrere Tasten drücken</string>
 	<key>Quit app</key>
 	<string>App beenden</string>
+	<key>Record every key to press</key>
+	<string>Jede zu drückende Taste aufnehmen</string>
 	<key>Record the keys to press</key>
 	<string>Zu drückende Tasten aufnehmen</string>
 	<key>Recording cancelled.</key>
@@ -480,6 +506,10 @@
 	<string>Sekundärklick</string>
 	<key>Sequence: %1$@, then %2$@</key>
 	<string>Folge: %1$@, dann %2$@</string>
+	<key>Set variable</key>
+	<string>Variable setzen</string>
+	<key>Set “%1$@” to “%2$@”</key>
+	<string>„%1$@“ auf „%2$@“ setzen</string>
 	<key>Shapes</key>
 	<string>Formen</string>
 	<key>Show Desktop</key>
@@ -526,10 +556,14 @@
 	<string>Streichen</string>
 	<key>Switch apps</key>
 	<string>Apps wechseln</string>
+	<key>Switch variable on or off</key>
+	<string>Variable ein- oder ausschalten</string>
 	<key>Switch windows</key>
 	<string>Fenster wechseln</string>
 	<key>Switch windows with a 5-finger slide left and right</key>
 	<string>Fenster wechseln durch Schieben mit 5 Fingern nach links und rechts</string>
+	<key>Switch “%@” on or off</key>
+	<string>„%@“ ein- oder ausschalten</string>
 	<key>Switches apps, not windows, with the app switcher of macOS. Dexterity holds the Command key for the whole gesture. If Dexterity is stopped by force in the middle of it, Command can stay pressed until you press it or start Dexterity again.</key>
 	<string>Wechselt zwischen Apps, nicht zwischen Fenstern, mit dem App-Umschalter von macOS. Dexterity hält die Befehlstaste während der gesamten Geste gedrückt. Wird Dexterity mittendrin zwangsweise beendet, kann die Befehlstaste gedrückt bleiben, bis Sie sie betätigen oder Dexterity erneut starten.</string>
 	<key>Switching apps is off while Secure Input is on, for example in a password field.</key>
@@ -716,10 +750,14 @@
 	<string>Es gibt keine Form „%@“, daher wird diese Regel nie ausgeführt.</string>
 	<key>There is no sound output.</key>
 	<string>Es gibt keine Tonausgabe.</string>
+	<key>These conditions can never hold together, so this rule never runs.</key>
+	<string>Diese Bedingungen können nie zugleich zutreffen, daher läuft diese Regel nie.</string>
 	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
 	<string>Diese Tasten können hier nicht verwendet werden (eine Sondertaste, die Feststelltaste, Fn oder eine unbekannte Taste). Die Regel läuft daher nie. Wähle andere Tasten.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Dieser Mac hat kein Display, dessen Helligkeit macOS ändern kann.</string>
+	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
+	<string>Diese Taste hat kein ⌘, ⌃ oder ⌥: Solange die Bedingungen dieser Regel zutreffen, kannst du sie dort, wo die Regel gilt, nicht tippen.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Diese Taste hat kein ⌘, ⌃ oder ⌥: Wo die Regel gilt, lässt sie sich nicht mehr tippen.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
@@ -792,6 +830,8 @@
 	<string>%@ s warten</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Zwischen %1$@ und %2$@ Sekunden warten</string>
+	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
+	<string>Wenn %1$@ in %2$@, solange %4$@, dann %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ in %2$@: %3$@</string>
 	<key>Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.</key>
@@ -898,6 +938,8 @@
 	<string>Taste doppelt zweimal drücken Umschalt Befehl Wahl Control</string>
 	<key>key shortcut combo</key>
 	<string>taste kurzbefehl tastenkombination</string>
+	<key>keys sequence macro type several in order</key>
+	<string>tasten folge sequenz makro tippen mehrere reihenfolge</string>
 	<key>keys together chord same time simultaneous</key>
 	<string>Tasten zusammen gleichzeitig Akkord</string>
 	<key>kill terminate front</key>
@@ -990,6 +1032,10 @@
 	<string>oberer Bereich</string>
 	<key>url web website browser</key>
 	<string>url web webseite website browser</string>
+	<key>variable mode state flag set on off</key>
+	<string>variable modus zustand flag setzen ein aus</string>
+	<key>variable mode state flag toggle switch on off</key>
+	<string>variable modus zustand flag umschalten schalter ein aus</string>
 	<key>window windows switch switcher alt tab cycle list</key>
 	<string>fenster wechseln umschalten wechsler tab liste</string>
 	<key>windows move aside to show the desktop</key>
@@ -998,6 +1044,10 @@
 	<string>einzoomen auseinander vergrößern spreizen</string>
 	<key>zoom out squeeze</key>
 	<string>auszoomen zusammen verkleinern</string>
+	<key>“%1$@” is not “%2$@”</key>
+	<string>„%1$@“ ist nicht „%2$@“</string>
+	<key>“%1$@” is “%2$@”</key>
+	<string>„%1$@“ ist „%2$@“</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>„%@“ hat denselben Auslöser in denselben Apps. Nur eine der Regeln wird ausgeführt.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>

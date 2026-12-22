@@ -84,6 +84,27 @@ final class ComplexRulesTests: XCTestCase {
         }
     }
 
+    func testTheUserIsToldWhereAnUnreadableConditionIs() throws {
+        let text = #"{"name": "R", "trigger": {"conditional": {"trigger": \#(jTrigger), "conditions": [{"variable": "a", "is": "on"}, {"variable": "b", "isOver": "on"}]}}, "actions": [{"hideFrontApp": {}}]}"#
+        let decoded = try decode(file([text]))
+        XCTAssertEqual(decoded.unreadableRules.first?.summary, "Rule 1 “R”: trigger.conditional.conditions[1]: unknown or invalid value")
+        XCTAssertFalse(decoded.unreadableRules.first?.summary.contains("isOver") ?? true, "never a value from the file (ADR-0015)")
+    }
+
+    func testARuleTheFileCouldNotReadBackIsNotStorable() {
+        XCTAssertTrue(Rule(name: "R", trigger: tap, actions: [.hideFrontApp], conditions: [on("a")]).canBeStored)
+        XCTAssertFalse(Rule(name: "R", trigger: tap, actions: [.hideFrontApp], conditions: [on("")]).canBeStored)
+        XCTAssertFalse(Rule(name: "R", trigger: tap, actions: [.hideFrontApp], conditions: [RuleCondition(variable: "a", value: String(repeating: "v", count: 41))]).canBeStored)
+        XCTAssertFalse(Rule(name: "R", trigger: tap, actions: [.pressKeys(combos: [])]).canBeStored)
+        XCTAssertFalse(Rule(name: "R", trigger: tap, actions: [.pressKeys(combos: (0..<33).map { _ in KeyCombo(key: "a", modifiers: []) })]).canBeStored)
+        XCTAssertFalse(Rule(name: "R", trigger: tap, actions: [.setVariable(name: "a", value: "")]).canBeStored)
+        XCTAssertFalse(Rule(name: "R", trigger: tap, actions: [.toggleVariable(name: String(repeating: "n", count: 41))]).canBeStored)
+        // What the editor lets through is always storable.
+        var draft = RuleDraft(name: "R", trigger: tap, actions: [DraftAction(action: .setVariable(name: "  mode  ", value: " on "))])
+        draft.addCondition(variable: " nav ")
+        XCTAssertTrue(draft.rule?.canBeStored ?? false)
+    }
+
     func testAGoodConditionalRuleWithEveryOptionIsRead() throws {
         let text = #"{"name": "R", "trigger": {"conditional": {"trigger": \#(jTrigger), "conditions": [{"variable": "a b", "is": "on"}, {"variable": "c", "isNot": "x y"}]}}, "onlyInApps": ["com.apple.Safari"], "actions": [{"hideFrontApp": {}}]}"#
         let decoded = try decode(file([text]))
@@ -256,7 +277,9 @@ final class ComplexRulesTests: XCTestCase {
                 return key(lhs).lexicographicallyPrecedes(key(rhs))
             }
             let found = RuleIndex(rules: rules, excludedApps: []).match(tap, in: RuleContext(frontBundleID: front, variables: values))
-            XCTAssertEqual(found?.name, best?.element.name, "round \(round): \(rules.map { "\($0.name) apps=\($0.onlyInApps ?? []) if=\($0.conditions)" }) front=\(String(describing: front)) values=\(values.active)")
+            var description = "round \(round): front=\(String(describing: front)) values=\(values.active)"
+            for rule in rules { description += " [\(rule.name) apps=\(rule.onlyInApps ?? []) if=\(rule.conditions)]" }
+            XCTAssertEqual(found?.name, best?.element.name, description)
         }
     }
 

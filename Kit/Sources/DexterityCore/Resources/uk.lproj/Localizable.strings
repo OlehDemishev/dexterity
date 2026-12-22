@@ -6,6 +6,8 @@
 	<string>%1$@ (підключено: %2$lld)</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (пристрій %2$@)</string>
+	<key>%1$@ and %2$@</key>
+	<string>%1$@ і %2$@</string>
 	<key>%1$@ and %2$@ pressed together</key>
 	<string>%1$@ і %2$@, натиснуті разом</string>
 	<key>%1$@ or %2$@</key>
@@ -68,6 +70,8 @@
 	<string>%@: розпізнано, але правила для нього діють лише в інших програмах, а не в активній.</string>
 	<key>%@: recognized, but no rule uses it.</key>
 	<string>%@: розпізнано, але жодне правило його не використовує.</string>
+	<key>%@: recognized, but the conditions of its rules do not hold now.</key>
+	<string>%@: розпізнано, але умови його правил зараз не виконуються.</string>
 	<key>%@: recognized.</key>
 	<string>%@: розпізнано.</string>
 	<key>%@: recorded as the trigger of a rule.</key>
@@ -102,6 +106,8 @@
 	<string>Торкнувся другий палець, тож це не було ковзання вздовж краю.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>Послідовність може мати щонайбільше чотири клавіші після лідера, тож ця ніколи не спрацює. Приберіть кілька.</string>
+	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
+	<string>Назва й значення змінної мають містити від 1 до 40 символів, а «Натиснути кілька клавіш» — від 1 до 32 клавіш. Нічого не збережено й не виконано.</string>
 	<key>Accessibility Settings…</key>
 	<string>Параметри доступності…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -184,6 +190,8 @@
 	<string>Клацання</string>
 	<key>Close window</key>
 	<string>Закрити вікно</string>
+	<key>Condition %1$lld: %2$@.</key>
+	<string>Умова %1$lld: %2$@.</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>Не вдалося змінити «Відкривати під час входу в систему»: %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -260,8 +268,12 @@
 	<string>Ковзання вздовж краю</string>
 	<key>Enter a link to open</key>
 	<string>Введіть посилання для відкриття</string>
+	<key>Enter a name of 1 to %lld characters for the variable</key>
+	<string>Введіть назву змінної від 1 до %lld символів</string>
 	<key>Enter a shell command</key>
 	<string>Введіть команду shell</string>
+	<key>Enter a value of 1 to %lld characters</key>
+	<string>Введіть значення від 1 до %lld символів</string>
 	<key>Enter an AppleScript</key>
 	<string>Введіть AppleScript</string>
 	<key>Enter the text to show</key>
@@ -362,6 +374,8 @@
 	<string>Mission Control</string>
 	<key>Mission Control opens</key>
 	<string>відкривається Mission Control</string>
+	<key>Modes</key>
+	<string>Режими</string>
 	<key>Mouse</key>
 	<string>Миша</string>
 	<key>Move window</key>
@@ -378,6 +392,10 @@
 	<string>Жоден палець не торкнувся смуги вздовж краю, який використовує правило.</string>
 	<key>No module “%@”</key>
 	<string>Немає модуля «%@»</string>
+	<key>No rule has a condition on “%@”, so setting it changes nothing.</key>
+	<string>Жодне правило не має умови щодо «%@», тому її встановлення нічого не змінює.</string>
+	<key>No rule sets or switches “%@”, so this condition never holds, unless it asks for “off”.</key>
+	<string>Жодне правило не встановлює й не перемикає «%@», тому ця умова ніколи не виконується, хіба що вона питає про «off».</string>
 	<key>No sequence for that key</key>
 	<string>Для цієї клавіші немає послідовності</string>
 	<key>No such rule</key>
@@ -424,10 +442,18 @@
 	<string>Зводьте чи розводьте пальці недбало, дозволяючи їм трохи повертатися.</string>
 	<key>Press %@</key>
 	<string>Натиснути %@</string>
+	<key>Press %@ in turn</key>
+	<string>Натиснути %@ по черзі</string>
+	<key>Press at most %lld keys</key>
+	<string>Натискайте щонайбільше %lld клавіш</string>
 	<key>Press keys</key>
 	<string>Натиснути клавіші</string>
+	<key>Press several keys</key>
+	<string>Натиснути кілька клавіш</string>
 	<key>Quit app</key>
 	<string>Завершити програму</string>
+	<key>Record every key to press</key>
+	<string>Запишіть кожну клавішу, яку слід натиснути</string>
 	<key>Record the keys to press</key>
 	<string>Запишіть клавіші для натискання</string>
 	<key>Recording cancelled.</key>
@@ -480,6 +506,10 @@
 	<string>Допоміжне клацання</string>
 	<key>Sequence: %1$@, then %2$@</key>
 	<string>Послідовність: %1$@, потім %2$@</string>
+	<key>Set variable</key>
+	<string>Встановити змінну</string>
+	<key>Set “%1$@” to “%2$@”</key>
+	<string>Встановити «%1$@» у «%2$@»</string>
 	<key>Shapes</key>
 	<string>Фігури</string>
 	<key>Show Desktop</key>
@@ -526,10 +556,14 @@
 	<string>Проведення</string>
 	<key>Switch apps</key>
 	<string>Перемкнути програму</string>
+	<key>Switch variable on or off</key>
+	<string>Увімкнути або вимкнути змінну</string>
 	<key>Switch windows</key>
 	<string>Перемкнути вікно</string>
 	<key>Switch windows with a 5-finger slide left and right</key>
 	<string>Перемкнути вікно ковзанням 5 пальців ліворуч і праворуч</string>
+	<key>Switch “%@” on or off</key>
+	<string>Увімкнути або вимкнути «%@»</string>
 	<key>Switches apps, not windows, with the app switcher of macOS. Dexterity holds the Command key for the whole gesture. If Dexterity is stopped by force in the middle of it, Command can stay pressed until you press it or start Dexterity again.</key>
 	<string>Перемикає програми, а не вікна, за допомогою перемикача програм macOS. Dexterity утримує клавішу Command протягом усього жесту. Якщо Dexterity примусово зупинити посеред жесту, Command може залишитися натиснутою, доки ви не натиснете її або не запустите Dexterity знову.</string>
 	<key>Switching apps is off while Secure Input is on, for example in a password field.</key>
@@ -716,10 +750,14 @@
 	<string>Фігури «%@» не існує, тож це правило ніколи не спрацьовує.</string>
 	<key>There is no sound output.</key>
 	<string>Немає пристрою виведення звуку.</string>
+	<key>These conditions can never hold together, so this rule never runs.</key>
+	<string>Ці умови ніколи не можуть виконуватися разом, тому це правило ніколи не спрацює.</string>
 	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
 	<string>Ці клавіші тут не можна використати (клавіша-модифікатор, Caps Lock, Fn або невідома клавіша), тож правило ніколи не спрацює. Виберіть інші клавіші.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>У цього Mac немає дисплея, яскравість якого може змінювати macOS.</string>
+	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
+	<string>Ця клавіша не має ⌘, ⌃ чи ⌥: поки виконуються умови цього правила, ви не зможете друкувати її там, де працює правило.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Ця клавіша без ⌘, ⌃ чи ⌥: там, де діє правило, її не вдасться ввести.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
@@ -792,6 +830,8 @@
 	<string>Зачекати %@ с</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Очікування — від %1$@ до %2$@ с</string>
+	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
+	<string>Коли %1$@ у %2$@, поки %4$@, виконати: %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ в %2$@: %3$@</string>
 	<key>Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.</key>
@@ -898,6 +938,8 @@
 	<string>клавіша подвійне двічі натискання модифікатор Command Команда Shift Option Control</string>
 	<key>key shortcut combo</key>
 	<string>клавіша скорочення комбінація</string>
+	<key>keys sequence macro type several in order</key>
+	<string>клавіші послідовність макрос набрати кілька порядок</string>
 	<key>keys together chord same time simultaneous</key>
 	<string>клавіші разом одночасно акорд</string>
 	<key>kill terminate front</key>
@@ -990,6 +1032,10 @@
 	<string>верхня частина</string>
 	<key>url web website browser</key>
 	<string>url веб сайт браузер</string>
+	<key>variable mode state flag set on off</key>
+	<string>змінна режим стан прапорець встановити увімкнути вимкнути</string>
+	<key>variable mode state flag toggle switch on off</key>
+	<string>змінна режим стан прапорець перемкнути перемикач увімкнути вимкнути</string>
 	<key>window windows switch switcher alt tab cycle list</key>
 	<string>вікно вікна перемкнути перемикач таб список</string>
 	<key>windows move aside to show the desktop</key>
@@ -998,6 +1044,10 @@
 	<string>збільшити розвести</string>
 	<key>zoom out squeeze</key>
 	<string>зменшити звести щипок</string>
+	<key>“%1$@” is not “%2$@”</key>
+	<string>«%1$@» не дорівнює «%2$@»</string>
+	<key>“%1$@” is “%2$@”</key>
+	<string>«%1$@» дорівнює «%2$@»</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>«%@» має той самий тригер у тих самих програмах. Спрацює лише одне з правил.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>

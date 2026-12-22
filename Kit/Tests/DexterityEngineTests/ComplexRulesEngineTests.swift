@@ -229,6 +229,21 @@ final class ComplexRulesEngineTests: XCTestCase {
         XCTAssertEqual(drainActions(), [.openApp(bundleID: "test.special")], "a rule with conditions before one without, whatever the file's order")
     }
 
+    func testARuleThatCouldNotBeReadBackIsRefusedAndNothingIsWritten() throws {
+        try start([])
+        let url = h.store.ruleFileURL("default")
+        let before = try? Data(contentsOf: url)
+        let tooLong = String(repeating: "x", count: 41)
+        for rule in [Rule(name: "A", trigger: shortcut("j"), actions: [.hideFrontApp], conditions: [on(tooLong)]),
+                     Rule(name: "B", trigger: shortcut("j"), actions: [.setVariable(name: "", value: "on")]),
+                     Rule(name: "C", trigger: shortcut("j"), actions: [.pressKeys(combos: combos("a") + combos("b") + (0..<31).map { _ in KeyCombo(key: "c", modifiers: []) })])] {
+            guard case .failed = engine.execute(.upsertRule(rule: rule), from: .ui) else { return XCTFail(rule.name) }
+        }
+        guard case .failed = engine.execute(.runActions(actions: [.toggleVariable(name: tooLong)]), from: .ui) else { return XCTFail() }
+        XCTAssertEqual(try? Data(contentsOf: url), before, "nothing written")
+        XCTAssertEqual(variables(), [])
+    }
+
     func testRunByNameIgnoresConditionsAsItIgnoresTheApp() throws {
         let rule = Rule(name: "ByName", trigger: shortcut("j"), onlyInApps: ["test.other"], actions: [.quitFrontApp], conditions: [on(nav)])
         try start([rule])

@@ -49,6 +49,7 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             and off from the NSWindow (SceneWindowTracker); keeps nothing after closing.
                             GestureCheckModel/Panel: the guided gesture check (#79, ADR-0045) in its side
                             column; ends (saves, gives rules back) on Stop, the last step, close, Quit, restart
+  RuleEditor/ConditionViews.swift  "While" (#108): conditions of a rule; MenuView lists the variables that are on with Turn All Off
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
   LanguageSettings.swift    language picker (#51): AppleLanguages in the app's own defaults domain, the same
                             setting as System Settings' per-app language; restart. UI-only, not a Command
@@ -62,7 +63,9 @@ Kit/                        Swift package
   Sources/DexterityCore/    pure logic, no AppKit, fully unit-tested
     Model/                  Trigger (+ TapZone: parts, quarters, edges, corners, internal half-edge landing
                             zones and the match chain by where a tap landed, ADR-0039),
-                            Action, Rule, RuleIndex, config file types + migrations
+                            Action, Rule, RuleIndex, config file types + migrations;
+                            Variables (#108, ADR-0053): RuleCondition, VariableValues, VariableStore, RuleContext,
+                            ConditionCompatibility, VariableNames; Rule's `conditions` and its `ConditionalTrigger` envelope
     Approvals/              which rules need an approval, RuleFingerprint (pinned canonical encoding v1),
                             RuleApprovals (loaded vs unreadable), ApprovalGate (the one check: store +
                             this session + Dexterity's own default rules), WaitingRule (place + fingerprint),
@@ -216,6 +219,15 @@ a plain leader that is the key of Hyper, Super, tap-hold or a layer) and passes 
 `KeyArbiter.mode`, pure: not a recognizer's wait (`maxWaitCap` unchanged). Hint: `KeyArbiter.sequenceStep` → `KeyEngine.publishSequence` →
 `Environment.sequenceHint` → `SequenceHintFeed` (generation, newest only, main) → `Engine.onSequenceHint` → `App/Sources/SequenceHint.swift`
 (non-activating, mouse-transparent panel; rule names only).
+
+Complex rules (#108, ADR-0053): every lookup of a rule takes ONE `RuleContext` (app in front + a `VariableValues` snapshot from
+`Engine.variables`, a `VariableStore`): `RuleIndex.match(_:in:)` and `unmatched(_:in:)` exist only with it, so the compiler finds a
+caller that forgets the variables. Callers: `Engine.fire` (every module's trigger, also `fireExplained` for the visualizer),
+`beginContinuous` (slides, turns, spreads: once, at the start), `clickDown`, `mayWaitForDoubleTap`, `keyTriggerSession` (one context per
+key event or timer tick: `canFire`, `fire`, the leader's shortcut-wins check and the hint's rule names all read it). Variable actions are
+applied by `Engine.runActions` on the thread that decided the rule (`VariableStore.apply`, one lock hold for all of a rule's variable
+actions), then the rest go to the action queue; the executor skips them. "Press several keys" is run by `ActionExecutor` itself through
+`KeySequence` and `EngineDependencies.keySender` (default posts nothing).
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter → Trigger →
@@ -437,6 +449,19 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   flags a real keyboard gives a key (Fn on the arrows) and the autorepeat field of a repeat. `KeyModelTests` arms layers (random, two
   keyboards, blind gaps, canFire flipping): every press of a mapped key reaches the world once, as itself or as its key, and none stays down.
   Fixtures: `layer-*`. The files do not log (`LayerEngineTests` scans them).
+- **Complex rules (#108, ADR-0053).** A rule whose conditions do not hold does not exist: a new place that asks "is there a rule for this
+  trigger?" must take the `RuleContext` (never the bare bundle id) from the same snapshot as the decision that follows. A variable is
+  changed only by `Engine.runActions` (or `turnAllVariablesOff` / Pause / start / a reload's pruning), never from the action queue and never
+  by a second thread-local copy; the input thread only reads `snapshot()`. Names and values are the user's words: never in `dexLog`, the
+  status (`variablesOn` counts, `variablesRevision` counts changes), `lastEvent`, a problem report or a recording; the menu shows them through
+  `VisibleText`, `getVariables` and `turnAllVariablesOff` are UI-only commands. Conditions are written inside the trigger
+  (`{"conditional": …}`): never beside it, or an older version would run the rule without them. An unknown key inside `conditional` or a
+  condition makes the rule unreadable. Conditions enter `RuleFingerprint` only when there are any (after everything else), so no existing
+  approval changes: `FingerprintPinTests` pins values computed by the code of main before #108. A new action or trigger kind needs a case in
+  the fingerprint writer, `ApprovalDisplay` and `needsApproval`. "Press several keys" holds 1 to 32 keys (more is an unreadable rule, never
+  cut), each key is posted whole (down and up) through `KeySender.send`, and the sequence stops before the next key on Pause, sleep, the key
+  tap stopping and Quit (`ActionExecutor.shouldStopKeys`); a `runActions` command with it is `execute` risk. The "same trigger" editor
+  warning ignores rules whose conditions can never hold together (`ConditionCompatibility`); the other clash warnings stay conservative.
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
   0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
   A held pointer is the worst bug this app can have: hold and release only through

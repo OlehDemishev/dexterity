@@ -109,8 +109,11 @@ public struct RuleFingerprint: Hashable, Sendable, CustomStringConvertible {
         // point 7). In a canonical order (a set: the order of a file means nothing), each as length-counted atoms.
         if !rule.conditions.isEmpty {
             w.atom("conditions")
-            let list = Array(Set(rule.conditions.map { Triple(variable: $0.variable, negated: $0.isNegated, value: $0.value) }))
-                .sorted { ($0.variable, $0.negated ? 1 : 0, $0.value) < ($1.variable, $1.negated ? 1 : 0, $1.value) }
+            var unique = Set<Triple>()
+            for condition in rule.conditions {
+                unique.insert(Triple(variable: condition.variable, negated: condition.isNegated, value: condition.value))
+            }
+            let list = unique.sorted(by: Triple.precedes)
             w.number(list.count)
             for item in list {
                 w.atom(item.variable)
@@ -126,6 +129,13 @@ private struct Triple: Hashable {
     var variable: String
     var negated: Bool
     var value: String
+
+    /// The canonical order: by name, then "is" before "is not", then by value.
+    static func precedes(_ a: Triple, _ b: Triple) -> Bool {
+        if a.variable != b.variable { return a.variable < b.variable }
+        if a.negated != b.negated { return !a.negated }
+        return a.value < b.value
+    }
 }
 
 /// Writes the atoms of the canonical encoding. The switches have no `default`: a new trigger or action

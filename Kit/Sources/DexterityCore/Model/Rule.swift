@@ -98,6 +98,12 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         return ClickSuppression.allows(fingers: fingers, zone: zone)
     }
 
+    /// Whether the file can hold the rule and read it back as it is: every condition and variable action within the limits (ADR-0053).
+    /// The engine refuses to save a rule that fails this, as it would be unreadable (and so off) at the next read.
+    public var canBeStored: Bool {
+        conditions.allSatisfy(\.isWellFormed) && actions.allSatisfy(\.canBeStored)
+    }
+
     /// A continuous trigger with exactly one continuous action, or a discrete trigger with only discrete
     /// actions (ADR-0036). A rule that mixes them is refused by the editor and never runs.
     public var isWellFormed: Bool {

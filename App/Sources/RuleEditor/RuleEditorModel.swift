@@ -258,6 +258,20 @@ final class RuleEditorModel: ObservableObject {
         NSWorkspace.shared.open(url)
     }
 
+    /// The variable names the editor offers for a condition or an action of this draft: every name the saved rules use, and the ones
+    /// this draft already uses itself (#108).
+    func variableNames(for ruleID: UUID) -> [String] {
+        var names = Set(VariableNames.offered(in: session.rules))
+        func clean(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if let draft = session.draft(for: ruleID) {
+            for item in draft.conditions where !clean(item.condition.variable).isEmpty { names.insert(clean(item.condition.variable)) }
+            for item in draft.actions {
+                if let name = item.action.variableName.map(clean), !name.isEmpty { names.insert(name) }
+            }
+        }
+        return names.sorted()
+    }
+
     func sentence(_ draft: RuleDraft) -> RuleSentence {
         let catalog = apps.catalog
         return RuleSentence(draft, shapes: app.shapes) { catalog.displayName(for: $0) }
@@ -444,7 +458,7 @@ final class RuleEditorModel: ObservableObject {
     private func cancelRecordingIfPointless() {
         guard let target = recording else { return }
         guard let draft = session.draft(for: target.ruleID) else { return cancelRecording(silently: true) }
-        if case .keys(_, let actionID) = target, !draft.actions.contains(where: { $0.id == actionID }) {
+        if let actionID = target.actionID, !draft.actions.contains(where: { $0.id == actionID }) {
             cancelRecording(silently: true)
         }
     }

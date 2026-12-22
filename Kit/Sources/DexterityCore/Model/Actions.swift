@@ -69,6 +69,17 @@ public enum Action: Hashable, Sendable {
     /// A variable that is `off` becomes `on`, any other value becomes `off` (#108, ADR-0053).
     case toggleVariable(name: String)
 
+    /// Whether the action can be written to a rules file and read back: Press several keys has 1 to 32 keys, a variable's name and a
+    /// value have 1 to 40 characters. A file that breaks this is unreadable (ADR-0053), so a rule that does is never saved.
+    public var canBeStored: Bool {
+        switch self {
+        case .pressKeys(let combos): return (1...VariableRules.maxPressedKeys).contains(combos.count)
+        case .setVariable(let name, let value): return VariableRules.isValid(name) && VariableRules.isValid(value)
+        case .toggleVariable(let name): return VariableRules.isValid(name)
+        default: return true
+        }
+    }
+
     /// Several keys in one go (`pressKeys`): a command that carries one is `execute` risk (ADR-0053).
     public var isKeySequence: Bool {
         if case .pressKeys = self { return true }

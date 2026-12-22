@@ -279,13 +279,20 @@ public enum ActionCatalog {
             }
             return nil
         case .setVariable(let name, let value):
-            return variableProblem(name: name) ?? (VariableRules.isValid(value.trimmed) && value.trimmed.count <= VariableRules.maxLength
-                ? nil : Loc.format("Enter a value of 1 to %lld characters", VariableRules.maxLength, comment: "Why a rule cannot be saved: the value a variable is set to is empty or too long. %lld is the most characters (40)."))
+            if let problem = variableProblem(name: name) { return problem }
+            return valueProblem(value)
         case .toggleVariable(let name):
             return variableProblem(name: name)
         default:
             return nil
         }
+    }
+
+    /// Why a variable's value cannot be saved (empty, blanks only, or over 40 characters), or nil.
+    public static func valueProblem(_ value: String) -> String? {
+        let text = value.trimmed
+        if !text.isEmpty, text.count <= VariableRules.maxLength { return nil }
+        return Loc.format("Enter a value of 1 to %lld characters", VariableRules.maxLength, comment: "Why a rule cannot be saved: the value a variable is set to is empty or too long. %lld is the most characters (40).")
     }
 
     /// Why a variable's name cannot be saved, or nil.

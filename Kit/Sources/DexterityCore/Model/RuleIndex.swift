@@ -48,10 +48,17 @@ public final class RuleIndex: @unchecked Sendable {
     /// breaks every tie. Public so a test can hold it against a brute-force oracle.
     public enum Precedence {
         public static func ordered(_ rules: [Rule]) -> [Rule] {
-            rules.filter { $0.isAppSpecific && !$0.conditions.isEmpty }
-                + rules.filter { $0.isAppSpecific && $0.conditions.isEmpty }
-                + rules.filter { !$0.isAppSpecific && !$0.conditions.isEmpty }
-                + rules.filter { !$0.isAppSpecific && $0.conditions.isEmpty }
+            var ordered: [Rule] = []
+            // One pass per bucket, in the order of the ADR: particular apps with conditions, particular apps, every app with
+            // conditions, every app. (Each pass is a plain loop: a chain of `+` over closures is slow for the older compiler.)
+            for appSpecific in [true, false] {
+                for conditional in [true, false] {
+                    for rule in rules where rule.isAppSpecific == appSpecific && rule.conditions.isEmpty != conditional {
+                        ordered.append(rule)
+                    }
+                }
+            }
+            return ordered
         }
     }
 
