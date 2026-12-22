@@ -30,7 +30,7 @@ final class ShapeRuleTests: XCTestCase {
         XCTAssertEqual(a.canonical, b.canonical)
         XCTAssertEqual(Trigger.trackpadShape(shape: "s", fingers: 3, modifiers: []).canonical, Trigger.shape("s", way: ShapeWay(fingers: 3)))
         let rules = [Rule(name: "a", trigger: a, actions: [.hideFrontApp])]
-        XCTAssertNotNil(RuleIndex(rules: rules, excludedApps: []).match(b.canonical, frontBundleID: nil))
+        XCTAssertNotNil(RuleIndex(rules: rules, excludedApps: []).match(b.canonical, in: .front(nil)))
     }
 
     func testOnlyTheWaysOfTheADRAreWellFormed() {

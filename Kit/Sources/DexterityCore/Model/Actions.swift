@@ -60,6 +60,28 @@ public enum Action: Hashable, Sendable {
     /// go on, and how it ends picks one. Only under a continuous trigger, alone. `{"switchWindows":{"style":"windows",
     /// "pick":"lift"}}`; a missing key means its default, an unknown value makes the rule unreadable.
     case switchWindows(style: WindowSwitchStyle, pick: WindowSwitchPick)
+    /// Several keys, one after the other, each down and up (#108, ADR-0053): 1 to 32 combinations, posted in order in one go.
+    /// `{"pressKeys":{"combos":[…]}}`; a file with none or more than 32 makes the rule unreadable. "Send shortcut" stays as it is.
+    case pressKeys(combos: [KeyCombo])
+    /// A variable gets a value (#108, ADR-0053). It happens when the rule is decided, on the thread that decided it, before the
+    /// rule's other actions are queued. Runs no code and presses no key.
+    case setVariable(name: String, value: String)
+    /// A variable that is `off` becomes `on`, any other value becomes `off` (#108, ADR-0053).
+    case toggleVariable(name: String)
+
+    /// Several keys in one go (`pressKeys`): a command that carries one is `execute` risk (ADR-0053).
+    public var isKeySequence: Bool {
+        if case .pressKeys = self { return true }
+        return false
+    }
+
+    /// Changes a variable (`VariableValues.apply`): done by the engine where the rule is decided, never by the action queue.
+    public var changesVariable: Bool {
+        switch self {
+        case .setVariable, .toggleVariable: return true
+        default: return false
+        }
+    }
 
     /// The action as the rule list and the rule sentence show it, in the app's language (#41).
     public var title: String {
@@ -72,6 +94,12 @@ public enum Action: Hashable, Sendable {
             case .windows: return kind.title
             case .apps: return Loc.string("Switch apps", comment: "Action: the app switcher of macOS (the one Command-Tab opens) follows the fingers and the app chosen comes to the front. Also the action's title in rules.")
             }
+        case .pressKeys(let combos):
+            return Loc.format("Press %@ in turn", combos.map(\.title).joined(separator: " "), comment: "Action title: press several key combinations one after the other, e.g. “Press ⌘L ⌘C in turn”. %@ is the combinations in symbols, separated by spaces.")
+        case .setVariable(let name, let value):
+            return Loc.format("Set “%1$@” to “%2$@”", name, value, comment: "Action title: a variable (a switch of a rule that other rules test) gets a value, e.g. “Set “navigation” to “on””. %1$@ is the variable's name, %2$@ its value. Use the quotation marks of your language.")
+        case .toggleVariable(let name):
+            return Loc.format("Switch “%@” on or off", name, comment: "Action title: a variable (a switch of a rule that other rules test) goes from off to on, or from on to off. %@ is the variable's name. Use the quotation marks of your language.")
         case .sendShortcut(let combo):
             return Loc.format("Press %@", combo.title, comment: "Action title: press these keys, e.g. “Press ⌘C”. %@ is the key combo in symbols.")
         case .openApp(let bundleID):
@@ -109,7 +137,8 @@ public enum Action: Hashable, Sendable {
         case .runShell, .runAppleScript: return true
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows:
+             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
+             .pressKeys, .setVariable, .toggleVariable:
             return false
         }
     }
@@ -136,11 +165,11 @@ extension Action: Codable {
     private enum Kind: String, CodingKey {
         case quitFrontApp, forceQuitFrontApp, hideFrontApp, closeFrontWindow, minimizeFrontWindow, sendShortcut
         case openApp, openURL, runShell, runAppleScript, snapWindow, system, showHUD, delay, adjustLevel, middleClick
-        case switchWindows
+        case switchWindows, pressKeys, setVariable, toggleVariable
     }
 
     private enum Parameters: String, CodingKey {
-        case combo, bundleID, url, command, source, position, text, seconds, level, style, pick
+        case combo, combos, bundleID, url, command, source, position, text, seconds, level, style, pick, name, value
     }
 
     public init(from decoder: Decoder) throws {
@@ -172,6 +201,26 @@ extension Action: Codable {
                 // A missing key is the default; an explicit null is a value nobody knows, so the rule is unreadable.
                 style: inner.contains(.style) ? try inner.decode(WindowSwitchStyle.self, forKey: .style) : .windows,
                 pick: inner.contains(.pick) ? try inner.decode(WindowSwitchPick.self, forKey: .pick) : .lift)
+        case .pressKeys:
+            // More than 32 is an unreadable rule, never a cut one (ADR-0053 point 1).
+            let combos = try inner.decode([KeyCombo].self, forKey: .combos)
+            guard (1...VariableRules.maxPressedKeys).contains(combos.count) else {
+                throw DecodingError.dataCorruptedError(forKey: .combos, in: inner, debugDescription: "Press keys needs 1 to 32 key combinations")
+            }
+            self = .pressKeys(combos: combos)
+        case .setVariable:
+            let name = try inner.decode(String.self, forKey: .name)
+            let value = try inner.decode(String.self, forKey: .value)
+            guard VariableRules.isValid(name), VariableRules.isValid(value) else {
+                throw DecodingError.dataCorruptedError(forKey: .name, in: inner, debugDescription: "A variable name or value is empty or too long")
+            }
+            self = .setVariable(name: name, value: value)
+        case .toggleVariable:
+            let name = try inner.decode(String.self, forKey: .name)
+            guard VariableRules.isValid(name) else {
+                throw DecodingError.dataCorruptedError(forKey: .name, in: inner, debugDescription: "A variable name is empty or too long")
+            }
+            self = .toggleVariable(name: name)
         }
     }
 
@@ -221,6 +270,16 @@ extension Action: Codable {
             var c = parameters(.switchWindows)
             try c.encode(style, forKey: .style)
             try c.encode(pick, forKey: .pick)
+        case .pressKeys(let combos):
+            var c = parameters(.pressKeys)
+            try c.encode(combos, forKey: .combos)
+        case .setVariable(let name, let value):
+            var c = parameters(.setVariable)
+            try c.encode(name, forKey: .name)
+            try c.encode(value, forKey: .value)
+        case .toggleVariable(let name):
+            var c = parameters(.toggleVariable)
+            try c.encode(name, forKey: .name)
         }
     }
 }

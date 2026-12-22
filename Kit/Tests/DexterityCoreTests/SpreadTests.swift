@@ -467,7 +467,7 @@ final class SpreadTests: XCTestCase {
         XCTAssertFalse(Rule(name: "x", trigger: pinch(2, .outward), actions: [.adjustLevel(level: .volume)]).isWellFormed)
         let index = RuleIndex(rules: [good, Rule(name: "x", trigger: spread(5), actions: [.hideFrontApp])], excludedApps: [])
         XCTAssertEqual(index.activeTriggers, [spread(2)], "a rule that is not well formed arms nothing")
-        XCTAssertEqual(index.match(spread(2), frontBundleID: nil)?.name, "v")
+        XCTAssertEqual(index.match(spread(2), in: .front(nil))?.name, "v")
     }
 
     /// A spread encodes to atoms no older rule had; the older encodings are pinned in `SlideTests`, `TurnTests` and

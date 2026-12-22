@@ -178,7 +178,7 @@ final class EngineTests: XCTestCase {
 
         XCTAssertEqual(rules().last, r)
         XCTAssertEqual(try rulesOnDisk().rules.last, r, "saved to rules/default.json")
-        XCTAssertEqual(h.trackpad.lastIndex?.match(trigger, frontBundleID: nil)?.id, r.id, "index rebuilt and pushed to modules")
+        XCTAssertEqual(h.trackpad.lastIndex?.match(trigger, in: .front(nil))?.id, r.id, "index rebuilt and pushed to modules")
         XCTAssertTrue(h.trackpad.lastIndex?.activeTriggers(forModule: "trackpad").contains(trigger) ?? false)
 
         // The trigger fires through the new index.
@@ -197,7 +197,7 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(rules().count, count)
         XCTAssertEqual(rules().first(where: { $0.id == r.id }), r)
         XCTAssertEqual(try rulesOnDisk().rules.first(where: { $0.id == r.id }), r)
-        XCTAssertEqual(h.trackpad.lastIndex?.match(r.trigger, frontBundleID: nil)?.name, "Renamed")
+        XCTAssertEqual(h.trackpad.lastIndex?.match(r.trigger, in: .front(nil))?.name, "Renamed")
     }
 
     func testDeleteRule() throws {
@@ -207,7 +207,7 @@ final class EngineTests: XCTestCase {
 
         XCTAssertFalse(rules().contains(where: { $0.id == r.id }))
         XCTAssertFalse(try rulesOnDisk().rules.contains(where: { $0.id == r.id }))
-        XCTAssertNil(h.trackpad.lastIndex?.match(r.trigger, frontBundleID: nil))
+        XCTAssertNil(h.trackpad.lastIndex?.match(r.trigger, in: .front(nil)))
         XCTAssertEqual(h.trackpad.context?.fire(r.trigger), false)
     }
 
@@ -225,10 +225,10 @@ final class EngineTests: XCTestCase {
 
         XCTAssertEqual(rules().first(where: { $0.id == r.id })?.enabled, false)
         XCTAssertEqual(try rulesOnDisk().rules.first(where: { $0.id == r.id })?.enabled, false)
-        XCTAssertNil(h.trackpad.lastIndex?.match(r.trigger, frontBundleID: nil))
+        XCTAssertNil(h.trackpad.lastIndex?.match(r.trigger, in: .front(nil)))
 
         XCTAssertEqual(engine.execute(.setRuleEnabled(id: r.id, enabled: true), from: .ui), .ok)
-        XCTAssertEqual(h.trackpad.lastIndex?.match(r.trigger, frontBundleID: nil)?.id, r.id)
+        XCTAssertEqual(h.trackpad.lastIndex?.match(r.trigger, in: .front(nil))?.id, r.id)
     }
 
     func testSetRuleEnabledUnknownFails() {
@@ -288,7 +288,7 @@ final class EngineTests: XCTestCase {
 
         XCTAssertEqual(engine.execute(.reloadConfig, from: .ui), .ok)
         XCTAssertEqual(rules(), [r])
-        XCTAssertEqual(h.trackpad.lastIndex?.match(r.trigger, frontBundleID: nil)?.id, r.id)
+        XCTAssertEqual(h.trackpad.lastIndex?.match(r.trigger, in: .front(nil))?.id, r.id)
         XCTAssertFalse(h.windows.isRunning, "modules follow the enabled flag in the files")
     }
 

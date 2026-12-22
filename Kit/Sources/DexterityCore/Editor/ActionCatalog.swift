@@ -22,6 +22,9 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case adjustLevel
     case middleClick
     case switchWindows
+    case pressKeys
+    case setVariable
+    case toggleVariable
 
     /// What the editor shows inline to edit the action.
     public enum Parameter: Hashable, Sendable {
@@ -39,10 +42,16 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case level
         /// How a window switch ends (`WindowSwitchPick`).
         case windowPick
+        /// The list of key combinations of Press several keys (#108).
+        case keyComboList
+        /// A variable's name and what it is set to: On, Off or a value of one's own (#108).
+        case variableValue
+        /// A variable's name only (#108).
+        case variableName
     }
 
     public enum Category: String, CaseIterable, Sendable {
-        case apps, windows, keyboard, mouse, system, scripts, flow
+        case apps, windows, keyboard, mouse, system, scripts, flow, modes
 
         public var title: String {
             switch self {
@@ -52,6 +61,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
             case .mouse: return Loc.string("Mouse", comment: "Section of the action list: mouse clicks. Use the macOS word for the mouse.")
             case .system: return Loc.string("System", comment: "Section of the action list: system commands and links.")
             case .scripts: return Loc.string("Scripts", comment: "Section of the action list: shell commands and AppleScript.")
+            case .modes: return Loc.string("Modes", comment: "Section of the action list: variables, named switches that rules set and test (a mode of the keyboard such as “navigation”).")
             case .flow: return Loc.string("Other", comment: "Section of the action list: show text, wait.")
             }
         }
@@ -76,6 +86,9 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .runAppleScript: return Loc.string("Run AppleScript", comment: "Action: run an AppleScript. “AppleScript” is a name.")
         case .adjustLevel: return Loc.string("Adjust level", comment: "Action: the display brightness or the volume follows a finger sliding along an edge of the trackpad. The level is chosen next to it.")
         case .switchWindows: return Loc.string("Switch windows", comment: "Action: a list of the open windows follows the fingers and the one chosen comes to the front. Use the macOS word for windows. Also the action's title in rules.")
+        case .pressKeys: return Loc.string("Press several keys", comment: "Action: press a number of key combinations one after the other, in order (up to 32), each one down and up, as if typed. Not the same as “Press keys”, which presses one.")
+        case .setVariable: return Loc.string("Set variable", comment: "Action: a variable, a named switch that rules set and test (“navigation”), gets a value: On, Off or a value of one's own.")
+        case .toggleVariable: return Loc.string("Switch variable on or off", comment: "Action: a variable, a named switch that rules set and test, goes from off to on, or from on to off.")
         case .middleClick: return Loc.string("Middle click", comment: "Action: click the middle mouse button (the wheel) where the pointer is. Opens a link in a new tab in browsers. Also a default rule name.")
         }
     }
@@ -106,6 +119,9 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .runAppleScript: words = Loc.string("script osascript", comment: "Search words for the Run AppleScript action, separated by spaces. Not shown.")
         case .adjustLevel: words = Loc.string("brightness volume sound display slider edge", comment: "Search words for the Adjust level action, separated by spaces. Not shown.")
         case .switchWindows: words = Loc.string("window windows switch switcher alt tab cycle list", comment: "Search words for the Switch windows action, separated by spaces. Not shown. Add the words people use for switching between windows, e.g. what the app switcher is called.")
+        case .pressKeys: words = Loc.string("keys sequence macro type several in order", comment: "Search words for the Press several keys action, separated by spaces. Not shown.")
+        case .setVariable: words = Loc.string("variable mode state flag set on off", comment: "Search words for the Set variable action, separated by spaces. Not shown.")
+        case .toggleVariable: words = Loc.string("variable mode state flag toggle switch on off", comment: "Search words for the Switch variable on or off action, separated by spaces. Not shown.")
         case .middleClick: words = Loc.string("mouse button wheel third tab", comment: "Search words for the Middle click action, separated by spaces. Not shown.")
         }
         return words.split(separator: " ").map(String.init)
@@ -131,6 +147,9 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .adjustLevel: return "slider.vertical.3"
         case .switchWindows: return "macwindow.on.rectangle"
         case .middleClick: return "computermouse"
+        case .pressKeys: return "keyboard"
+        case .setVariable: return "switch.2"
+        case .toggleVariable: return "togglepower"
         }
     }
 
@@ -138,8 +157,9 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
         case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .switchWindows: return .windows
-        case .sendShortcut: return .keyboard
+        case .sendShortcut, .pressKeys: return .keyboard
         case .middleClick: return .mouse
+        case .setVariable, .toggleVariable: return .modes
         case .openURL, .system, .adjustLevel: return .system
         case .runShell, .runAppleScript: return .scripts
         case .showHUD, .delay: return .flow
@@ -161,6 +181,9 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .runAppleScript: return .appleScript
         case .adjustLevel: return .level
         case .switchWindows: return .windowPick
+        case .pressKeys: return .keyComboList
+        case .setVariable: return .variableValue
+        case .toggleVariable: return .variableName
         }
     }
 
@@ -191,6 +214,9 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .adjustLevel: return .adjustLevel(level: .brightness)
         case .middleClick: return .middleClick
         case .switchWindows: return .switchWindows(style: .windows, pick: .lift)
+        case .pressKeys: return .pressKeys(combos: [KeyCombo(key: "", modifiers: [])])
+        case .setVariable: return .setVariable(name: "", value: VariableRules.on)
+        case .toggleVariable: return .toggleVariable(name: "")
         }
     }
 }
@@ -244,9 +270,30 @@ public enum ActionCatalog {
             return (minDelay...maxDelay).contains(seconds)
                 ? nil
                 : Loc.format("Wait between %1$@ and %2$@ seconds", Loc.number(minDelay), Loc.number(maxDelay), comment: "Why a rule cannot be saved: the wait is too short or too long. %1$@ and %2$@ are numbers (0.1 and 30).")
+        case .pressKeys(let combos):
+            if combos.isEmpty || combos.contains(where: { $0.key.isEmpty }) {
+                return Loc.string("Record every key to press", comment: "Why a rule cannot be saved: a Press several keys action has an empty place, or no keys. Shown after “Action 1: ”.")
+            }
+            if combos.count > VariableRules.maxPressedKeys {
+                return Loc.format("Press at most %lld keys", VariableRules.maxPressedKeys, comment: "Why a rule cannot be saved: a Press several keys action has too many keys. %lld is the most allowed (32).")
+            }
+            return nil
+        case .setVariable(let name, let value):
+            return variableProblem(name: name) ?? (VariableRules.isValid(value.trimmed) && value.trimmed.count <= VariableRules.maxLength
+                ? nil : Loc.format("Enter a value of 1 to %lld characters", VariableRules.maxLength, comment: "Why a rule cannot be saved: the value a variable is set to is empty or too long. %lld is the most characters (40)."))
+        case .toggleVariable(let name):
+            return variableProblem(name: name)
         default:
             return nil
         }
+    }
+
+    /// Why a variable's name cannot be saved, or nil.
+    public static func variableProblem(name: String) -> String? {
+        let text = name.trimmed
+        return !text.isEmpty && text.count <= VariableRules.maxLength
+            ? nil
+            : Loc.format("Enter a name of 1 to %lld characters for the variable", VariableRules.maxLength, comment: "Why a rule cannot be saved: the name of a variable is empty or too long. %lld is the most characters (40).")
     }
 }
 
@@ -272,7 +319,48 @@ extension Action {
         case .adjustLevel: return .adjustLevel
         case .middleClick: return .middleClick
         case .switchWindows: return .switchWindows
+        case .pressKeys: return .pressKeys
+        case .setVariable: return .setVariable
+        case .toggleVariable: return .toggleVariable
         }
+    }
+
+    /// The combinations of Press several keys; nil for any other action.
+    public var keyCombos: [KeyCombo]? {
+        if case .pressKeys(let combos) = self { return combos }
+        return nil
+    }
+
+    public func withKeyCombos(_ combos: [KeyCombo]) -> Action {
+        if case .pressKeys = self { return .pressKeys(combos: combos) }
+        return self
+    }
+
+    /// The variable a variable action names; nil for any other action.
+    public var variableName: String? {
+        switch self {
+        case .setVariable(let name, _), .toggleVariable(let name): return name
+        default: return nil
+        }
+    }
+
+    /// What Set variable sets it to; nil for any other action.
+    public var variableValue: String? {
+        if case .setVariable(_, let value) = self { return value }
+        return nil
+    }
+
+    public func withVariableName(_ name: String) -> Action {
+        switch self {
+        case .setVariable(_, let value): return .setVariable(name: name, value: value)
+        case .toggleVariable: return .toggleVariable(name: name)
+        default: return self
+        }
+    }
+
+    public func withVariableValue(_ value: String) -> Action {
+        if case .setVariable(let name, _) = self { return .setVariable(name: name, value: value) }
+        return self
     }
 
     /// The text parameter: bundle ID, link, shell command, AppleScript or HUD text. nil if there is none.
@@ -380,6 +468,9 @@ extension Action {
         switch self {
         case .openURL(let url): return .openURL(url: url.trimmed)
         case .openApp(let bundleID): return .openApp(bundleID: bundleID.trimmed)
+        // A name or value with a blank at its end would never match the one typed without it.
+        case .setVariable(let name, let value): return .setVariable(name: name.trimmed, value: value.trimmed)
+        case .toggleVariable(let name): return .toggleVariable(name: name.trimmed)
         default: return self
         }
     }

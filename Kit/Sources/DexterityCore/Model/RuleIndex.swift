@@ -22,9 +22,10 @@ public final class RuleIndex: @unchecked Sendable {
         for rule in rules where rule.enabled && rule.isWellFormed {
             map[rule.trigger.canonical, default: []].append(rule)
         }
-        // App-specific rules win over global ones with the same trigger.
+        // The order of precedence for one trigger (ADR-0053 point 5): rules for particular apps before rules for every app, in each
+        // of those a rule with conditions before one without, then the order of the file. `Precedence.ordered` is that, once.
         for (trigger, list) in map {
-            map[trigger] = list.filter(\.isAppSpecific) + list.filter { !$0.isAppSpecific }
+            map[trigger] = Precedence.ordered(list)
         }
         byTrigger = map
         activeTriggers = Set(map.keys)
@@ -43,36 +44,58 @@ public final class RuleIndex: @unchecked Sendable {
 
     public static let empty = RuleIndex(rules: [], excludedApps: [])
 
-    /// The rule to run for `trigger` in the front app, or nil.
+    /// The order in which the rules of one trigger are tried (ADR-0053 point 5). A stable sort by two flags, so the file's order
+    /// breaks every tie. Public so a test can hold it against a brute-force oracle.
+    public enum Precedence {
+        public static func ordered(_ rules: [Rule]) -> [Rule] {
+            rules.filter { $0.isAppSpecific && !$0.conditions.isEmpty }
+                + rules.filter { $0.isAppSpecific && $0.conditions.isEmpty }
+                + rules.filter { !$0.isAppSpecific && !$0.conditions.isEmpty }
+                + rules.filter { !$0.isAppSpecific && $0.conditions.isEmpty }
+        }
+    }
+
+    /// The rule to run for `trigger` in `context` (the app in front and the variables, one snapshot), or nil. There is no way to
+    /// ask without the context: a rule whose conditions do not hold does not exist for the event (ADR-0053 point 4).
     ///
     /// A zoned tap or double tap is tried from the most specific zone to the least (`Trigger.matchChain`,
     /// ADR-0039): a corner, its two edges, its quarter, its part, then the whole trackpad. Each step applies
     /// the app filters, so if no corner rule applies in the front app the next zone is tried, and so on. At
     /// most one rule is returned. No allocation: the chain is stored once per zone (`TapZone.lessSpecificZones`).
-    public func match(_ trigger: Trigger, frontBundleID: String?) -> Rule? {
-        if let frontBundleID, excludedApps.contains(frontBundleID) { return nil }
-        if let rule = first(trigger, frontBundleID) { return rule }
+    public func match(_ trigger: Trigger, in context: RuleContext) -> Rule? {
+        if let frontBundleID = context.frontBundleID, excludedApps.contains(frontBundleID) { return nil }
+        if let rule = first(trigger, context) { return rule }
         guard let zone = trigger.tapZone else { return nil }
         for fallback in zone.lessSpecificZones {
-            if let rule = first(trigger.withTapZone(fallback), frontBundleID) { return rule }
+            if let rule = first(trigger.withTapZone(fallback), context) { return rule }
         }
-        return first(trigger.withTapZone(nil), frontBundleID)
+        return first(trigger.withTapZone(nil), context)
     }
 
-    private func first(_ trigger: Trigger, _ frontBundleID: String?) -> Rule? {
-        byTrigger[trigger]?.first(where: { $0.applies(toBundleID: frontBundleID) })
+    private func first(_ trigger: Trigger, _ context: RuleContext) -> Rule? {
+        byTrigger[trigger]?.first(where: { $0.applies(in: context) })
     }
 
-    /// Why `match` found no rule, for the touch visualizer (#54): the app in front is excluded, the rules
-    /// for the trigger work only in other apps, or there is none. No allocation, like `match`.
-    public func unmatched(_ trigger: Trigger, frontBundleID: String?) -> FireOutcome {
-        if let frontBundleID, excludedApps.contains(frontBundleID) { return .appExcluded }
-        if byTrigger[trigger]?.isEmpty == false { return .onlyInOtherApps }
-        guard let zone = trigger.tapZone else { return .noRule }
-        for fallback in zone.lessSpecificZones where byTrigger[trigger.withTapZone(fallback)]?.isEmpty == false {
-            return .onlyInOtherApps
+    /// Why `match` found no rule, for the touch visualizer (#54): the app in front is excluded, the rules for the trigger work
+    /// only in other apps, their conditions do not hold now, or there is none. No allocation, like `match`.
+    public func unmatched(_ trigger: Trigger, in context: RuleContext) -> FireOutcome {
+        if let frontBundleID = context.frontBundleID, excludedApps.contains(frontBundleID) { return .appExcluded }
+        var exists = false
+        var conditionsFail = false
+        func look(_ trigger: Trigger) {
+            guard let list = byTrigger[trigger] else { return }
+            for rule in list {
+                exists = true
+                if rule.appliesToApp(context.frontBundleID) { conditionsFail = true }
+            }
         }
-        return byTrigger[trigger.withTapZone(nil)]?.isEmpty == false ? .onlyInOtherApps : .noRule
+        look(trigger)
+        if let zone = trigger.tapZone {
+            for fallback in zone.lessSpecificZones { look(trigger.withTapZone(fallback)) }
+            look(trigger.withTapZone(nil))
+        }
+        if conditionsFail { return .conditionsNotMet }
+        return exists ? .onlyInOtherApps : .noRule
     }
 
     public func activeTriggers(forModule moduleID: String) -> Set<Trigger> {

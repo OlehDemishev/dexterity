@@ -575,7 +575,7 @@ final class ApprovalEngineTests: XCTestCase {
     func testTheIndexCarriesTheFingerprintsTheInputThreadNeeds() throws {
         try start(with: [outside], approved: [outside.fingerprint])
         let index = try XCTUnwrap(h.trackpad.lastIndex)
-        let rule = try XCTUnwrap(index.match(tap, frontBundleID: "test.front"))
+        let rule = try XCTUnwrap(index.match(tap, in: .front("test.front")))
         XCTAssertEqual(index.fingerprint(of: rule), outside.fingerprint)
         // A rule without one does not run, also if the gate would allow its content.
         let gate = ApprovalGate(stored: .loaded([outside.fingerprint]))

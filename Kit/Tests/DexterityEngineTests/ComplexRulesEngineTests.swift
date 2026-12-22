@@ -1,0 +1,378 @@
+import XCTest
+import DexterityCore
+@testable import DexterityEngine
+
+/// Complex rules in the engine (#108, ADR-0053): a variable changes where the rule is decided, a rule whose conditions do not hold
+/// does not exist for any kind of trigger, and a mode has a way out. Fakes only: no key is posted, no real config or keychain is read.
+final class ComplexRulesEngineTests: XCTestCase {
+    private var h: EngineHarness!
+    private var engine: Engine { h.engine }
+    private let sentinel: Action = .openApp(bundleID: "test.sentinel")
+    private let front = "test.front"
+    private let nav = "navigation"
+
+    override func tearDown() {
+        h?.tearDown()
+        h = nil
+        super.tearDown()
+    }
+
+    private func shortcut(_ key: String, _ modifiers: [KeyModifier] = []) -> Trigger {
+        .keyboardShortcut(combo: KeyCombo(key: key, modifiers: modifiers))
+    }
+    private func on(_ name: String) -> RuleCondition { RuleCondition(variable: name) }
+
+    /// Rules saved in the Rules window: the user wrote them, so they are approved.
+    private func start(_ rules: [Rule], keySender: KeySending = NoKeySending()) throws {
+        let approved = Set(rules.map(\.fingerprint))
+        h = EngineHarness(ruleApprovals: MainThreadOnlyApprovalStore(approved: approved, unreadableReason: nil), keySender: keySender)
+        let data = try JSONEncoder().encode(RuleFile(profile: "default", rules: rules))
+        try data.write(to: h.store.ruleFileURL("default"), options: .atomic)
+        engine.start()
+        engine.frontApp.bundleID.set(front)
+    }
+
+    private func drainActions() -> [Action] {
+        let done = h.handler.expectation(for: sentinel, in: self)
+        XCTAssertEqual(engine.execute(.runActions(actions: [sentinel]), from: .ui), .ok)
+        wait(for: [done], timeout: 10)
+        return h.handler.take().filter { $0 != sentinel }
+    }
+
+    /// What was posted to main (the status count) has run.
+    private func flushMain() {
+        let done = expectation(description: "main")
+        DispatchQueue.main.async { done.fulfill() }
+        wait(for: [done], timeout: 5)
+    }
+
+    private func variables() -> [ActiveVariable] {
+        guard case .variables(let list) = engine.execute(.getVariables, from: .ui) else { XCTFail("no list"); return [] }
+        return list
+    }
+
+    private func fire(_ trigger: Trigger) -> Bool? { h.keyboard.context?.fire(trigger, reportUnmatched: false) }
+
+    // MARK: - A variable changes where the rule is decided (ADR-0053 point 3)
+
+    func testTheNextKeySeesTheNewValueWhileTheActionQueueIsBlocked() throws {
+        let block = Rule(name: "Block", trigger: shortcut("b", [.cmd]), actions: [.delay(seconds: 1.5), .quitFrontApp])
+        let setter = Rule(name: "Setter", trigger: shortcut("n", [.ctrl, .opt]), actions: [.toggleVariable(name: nav)])
+        let down = Rule(name: "Down", trigger: shortcut("j"), actions: [.openApp(bundleID: "test.down")], conditions: [on(nav)])
+        try start([block, setter, down])
+        XCTAssertEqual(fire(shortcut("j")), false, "navigation is off: j is typed")
+        XCTAssertEqual(fire(shortcut("b", [.cmd])), true)
+        // The queue now sleeps for 1.5 s. Nothing it has to do has been done.
+        XCTAssertEqual(fire(shortcut("n", [.ctrl, .opt])), true)
+        XCTAssertEqual(variables(), [ActiveVariable(name: nav, value: "on")], "changed at once")
+        XCTAssertEqual(fire(shortcut("j")), true, "the very next key sees it, the queue still blocked")
+        XCTAssertEqual(h.handler.performed, [], "nothing of the queue has run yet: the queue is what is blocked")
+        XCTAssertEqual(fire(shortcut("n", [.ctrl, .opt])), true)
+        XCTAssertEqual(fire(shortcut("j")), false, "switched off again, also at once")
+        XCTAssertEqual(drainActions(), [.quitFrontApp, .openApp(bundleID: "test.down")], "then the queue runs in order, without a variable action")
+    }
+
+    func testAVariableActionChangesFirstWhereverItStandsAndNeverReachesTheQueue() throws {
+        let rule = Rule(name: "Late", trigger: shortcut("n", [.ctrl]),
+                        actions: [.delay(seconds: 1), .hideFrontApp, .setVariable(name: nav, value: "insert"), .toggleVariable(name: "other")])
+        let test = Rule(name: "Test", trigger: shortcut("t"), actions: [.quitFrontApp], conditions: [RuleCondition(variable: nav, value: "insert")])
+        try start([rule, test])
+        XCTAssertEqual(fire(shortcut("n", [.ctrl])), true)
+        XCTAssertEqual(variables(), [ActiveVariable(name: nav, value: "insert"), ActiveVariable(name: "other", value: "on")])
+        XCTAssertEqual(fire(shortcut("t")), true, "after a delay in the same rule, the variable was already set")
+        XCTAssertEqual(drainActions(), [.hideFrontApp, .quitFrontApp], "variable actions are not queued")
+    }
+
+    func testARuleWithOnlyVariableActionsQueuesNothing() throws {
+        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.setVariable(name: nav, value: "on")])])
+        XCTAssertEqual(fire(shortcut("n", [.ctrl])), true)
+        XCTAssertEqual(drainActions(), [])
+    }
+
+    func testTwoThreadsTogglingLoseNoToggle() throws {
+        try start([Rule(name: "Flip", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav)])])
+        let rounds = 400
+        DispatchQueue.concurrentPerform(iterations: 2) { index in
+            for _ in 0..<rounds {
+                if index == 0 { _ = h.keyboard.context?.fire(shortcut("n", [.ctrl]), reportUnmatched: false) }
+                else { engine.variables.apply([.toggleVariable(name: nav)]) }
+            }
+        }
+        XCTAssertEqual(variables(), [], "an even number of toggles from two threads: off, none lost")
+        _ = drainActions()
+    }
+
+    // MARK: - The way out (ADR-0053 point 8)
+
+    func testPauseAndStartTurnEveryVariableOff() throws {
+        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav)])])
+        XCTAssertEqual(fire(shortcut("n", [.ctrl])), true)
+        flushMain()
+        XCTAssertEqual(engine.status.variablesOn, 1)
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        XCTAssertEqual(variables(), [], "Pause: everything off")
+        XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
+        XCTAssertEqual(variables(), [], "and resuming does not bring a mode back")
+        flushMain()
+        XCTAssertEqual(engine.status.variablesOn, 0)
+        // A start: all off, whatever was set before.
+        engine.variables.apply([.setVariable(name: nav, value: "on")])
+        let second = EngineHarness(root: h.root)
+        defer { second.tearDown() }
+        second.engine.variables.apply([.setVariable(name: nav, value: "on")])
+        second.engine.start()
+        XCTAssertEqual(second.engine.variables.snapshot(), VariableValues(), "after a start, all off")
+    }
+
+    func testTurnAllOffClearsEverythingAndIsForTheAppsWindowsOnly() throws {
+        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav)])])
+        engine.variables.apply([.setVariable(name: "a", value: "on"), .setVariable(name: "b", value: "x")])
+        XCTAssertEqual(variables().count, 2)
+        for transport in [Transport.url, .http, .cli, .mcp] {
+            guard case .denied = engine.execute(.turnAllVariablesOff, from: transport) else { return XCTFail("\(transport)") }
+            guard case .denied = engine.execute(.getVariables, from: transport) else { return XCTFail("\(transport)") }
+        }
+        XCTAssertEqual(variables().count, 2, "denied means untouched")
+        XCTAssertEqual(Command.turnAllVariablesOff.risk, .modify, "it changes how the keyboard behaves")
+        XCTAssertEqual(Command.getVariables.risk, .read)
+        XCTAssertEqual(engine.execute(.turnAllVariablesOff, from: .ui), .ok)
+        XCTAssertEqual(variables(), [])
+        flushMain()
+        XCTAssertEqual(engine.status.variablesOn, 0)
+    }
+
+    func testAReloadKeepsWhatARuleStillMentionsAndForgetsTheRest() throws {
+        let both = Rule(name: "Both", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: "kept"), .toggleVariable(name: "dropped")])
+        let rest = Rule(name: "Rest", trigger: shortcut("k"), actions: [.hideFrontApp], conditions: [on("kept")])
+        try start([both, rest])
+        XCTAssertEqual(fire(shortcut("n", [.ctrl])), true)
+        XCTAssertEqual(variables().map(\.name), ["dropped", "kept"])
+        // The file is edited: "dropped" is no longer mentioned anywhere.
+        var only = both
+        only.actions = [.toggleVariable(name: "kept")]
+        let data = try JSONEncoder().encode(RuleFile(profile: "default", rules: [only, rest]))
+        try data.write(to: h.store.ruleFileURL("default"), options: .atomic)
+        h.clock.advance(5)
+        XCTAssertEqual(engine.execute(.reloadConfig, from: .ui), .ok)
+        XCTAssertEqual(variables().map(\.name), ["kept"], "forgotten, and the other kept its value")
+        XCTAssertEqual(fire(shortcut("k")), true)
+        _ = drainActions()
+    }
+
+    func testTheStatusAndWhatIsShownCarryNoNamesOrValues() throws {
+        let secret = "secretmode-\(UUID().uuidString.prefix(8))"
+        let rule = Rule(name: "Tidy", trigger: shortcut("n", [.ctrl]), actions: [.setVariable(name: secret, value: "valuecode")])
+        let tester = Rule(name: "Tester", trigger: shortcut("t"), actions: [.hideFrontApp], conditions: [on(secret)])
+        try start([rule, tester])
+        let seen = LockedList()
+        engine.onStatusChange = { status in seen.add((try? JSONEncoder().encode(status)).map { String(decoding: $0, as: UTF8.self) } ?? "") }
+        XCTAssertEqual(fire(shortcut("n", [.ctrl])), true)
+        let published = expectation(description: "status")
+        DispatchQueue.main.async { published.fulfill() }
+        wait(for: [published], timeout: 5)
+        let all = seen.items + [String(decoding: try JSONEncoder().encode(engine.status), as: UTF8.self), engine.status.lastEvent]
+        for text in all {
+            XCTAssertFalse(text.contains(secret), "the status never names a variable")
+            XCTAssertFalse(text.contains("valuecode"), "nor a value")
+        }
+        XCTAssertEqual(engine.status.variablesOn, 1, "only how many")
+        XCTAssertEqual(engine.status.lastEvent, "\(shortcut("n", [.ctrl]).title) → Tidy")
+        _ = drainActions()
+    }
+
+    // MARK: - A rule whose conditions do not hold does not exist (ADR-0053 point 3)
+
+    func testEveryKindOfTriggerIgnoresARuleWhoseConditionsDoNotHold() throws {
+        let tap2 = Trigger.trackpadDoubleTap(fingers: 2)
+        let click = Trigger.trackpadClick(fingers: 3)
+        let triggers: [Trigger] = [
+            shortcut("j"), .trackpadTap(fingers: 3), tap2, .trackpadSwipe(fingers: 3, direction: .left), .trackpadPinch(fingers: 2, direction: .inward),
+            .trackpadRotate(fingers: 2, direction: .clockwise), .trackpadHold(fingers: 3), .trackpadEdgeSwipe(edge: .left),
+            .trackpadTipTap(resting: 1, side: .left), .trackpadForceClick(fingers: 1), .trackpadShape(shape: "circle", fingers: 3, modifiers: nil),
+            .doublePress("a"), .chord("j", "k"), click
+        ]
+        var rules = triggers.enumerated().map { number, trigger in
+            Rule(name: "R\(number)", trigger: trigger, actions: [.quitFrontApp], suppressClick: trigger.isClick, conditions: [on(nav)])
+        }
+        let slide = Rule(name: "Slide", trigger: .trackpadEdgeSlide(edge: .left), actions: [.adjustLevel(level: .brightness)], conditions: [on(nav)])
+        rules.append(slide)
+        try start(rules)
+        let trackpad = try XCTUnwrap(h.trackpad.context)
+        for trigger in triggers where trigger.sourceModuleID == "trackpad" && !trigger.isClick {
+            XCTAssertEqual(trackpad.fireExplained(trigger), Fired(accepted: false, outcome: .conditionsNotMet), "\(trigger)")
+        }
+        XCTAssertEqual(h.keyboard.context?.fire(shortcut("j"), reportUnmatched: false), false)
+        // No tap waits for a second one, no click is kept back, no slide begins.
+        XCTAssertFalse(trackpad.mayWaitForDoubleTap(tap2))
+        let decision = trackpad.clickDown(click, windows: ClickWindows(underPointer: 0, handling: 0), explain: true)
+        XCTAssertEqual(decision, ClickDecision(plan: .pass, outcome: .conditionsNotMet), "the click goes on, nothing is kept back")
+        XCTAssertFalse(trackpad.beginContinuous(.trackpadEdgeSlide(edge: .left), device: 1))
+        XCTAssertEqual(drainActions(), [])
+        // The condition holds: each is found, in the same context.
+        engine.variables.apply([.setVariable(name: nav, value: "on")])
+        for trigger in triggers where trigger.sourceModuleID == "trackpad" && !trigger.isClick {
+            XCTAssertEqual(trackpad.fireExplained(trigger).accepted, true, "\(trigger)")
+        }
+        XCTAssertTrue(trackpad.mayWaitForDoubleTap(tap2))
+        XCTAssertEqual(trackpad.clickDown(click, windows: ClickWindows(underPointer: 0, handling: 0), explain: true).plan, .swallowed)
+        _ = drainActions()
+    }
+
+    func testTheNextRuleOfTheSameTriggerRunsWhenTheFirstOnesConditionsFail() throws {
+        let special = Rule(name: "Special", trigger: shortcut("j"), actions: [.openApp(bundleID: "test.special")], conditions: [on(nav)])
+        let plain = Rule(name: "Plain", trigger: shortcut("j"), actions: [.openApp(bundleID: "test.plain")])
+        try start([plain, special])
+        XCTAssertEqual(fire(shortcut("j")), true)
+        XCTAssertEqual(drainActions(), [.openApp(bundleID: "test.plain")])
+        engine.variables.apply([.setVariable(name: nav, value: "on")])
+        XCTAssertEqual(fire(shortcut("j")), true)
+        XCTAssertEqual(drainActions(), [.openApp(bundleID: "test.special")], "a rule with conditions before one without, whatever the file's order")
+    }
+
+    func testRunByNameIgnoresConditionsAsItIgnoresTheApp() throws {
+        let rule = Rule(name: "ByName", trigger: shortcut("j"), onlyInApps: ["test.other"], actions: [.quitFrontApp], conditions: [on(nav)])
+        try start([rule])
+        XCTAssertEqual(engine.execute(.runRule(name: "ByName"), from: .ui), .ok)
+        XCTAssertEqual(drainActions(), [.quitFrontApp])
+    }
+
+    // MARK: - Press several keys (ADR-0053 point 1)
+
+    final class RecordingSender: KeySending, @unchecked Sendable {
+        private let lock = NSLock()
+        private var storage: [KeyCombo] = []
+        private var threads: Set<String> = []
+        var onPress: ((Int) -> Void)?
+        var combos: [KeyCombo] { lock.lock(); defer { lock.unlock() }; return storage }
+        var threadNames: Set<String> { lock.lock(); defer { lock.unlock() }; return threads }
+        func press(_ combo: KeyCombo) -> Bool {
+            lock.lock()
+            storage.append(combo)
+            let count = storage.count
+            threads.insert(Thread.current.name ?? "unnamed")
+            lock.unlock()
+            onPress?(count)
+            return true
+        }
+    }
+
+    private func combos(_ keys: String...) -> [KeyCombo] { keys.map { KeyCombo(key: $0, modifiers: $0 == "z" ? [.cmd] : []) } }
+
+    func testPressKeysPostsEveryKeyInOrderOnTheActionQueueAfterAnApproval() throws {
+        let sender = RecordingSender()
+        let rule = Rule(name: "Keys", trigger: shortcut("n", [.ctrl]), actions: [.pressKeys(combos: combos("a", "b", "z", "c"))])
+        h = EngineHarness(ruleApprovals: MainThreadOnlyApprovalStore(approved: [], unreadableReason: nil), keySender: sender)
+        try JSONEncoder().encode(RuleFile(profile: "default", rules: [rule])).write(to: h.store.ruleFileURL("default"), options: .atomic)
+        engine.start()
+        engine.frontApp.bundleID.set(front)
+        XCTAssertEqual(fire(shortcut("n", [.ctrl])), false, "waits for an approval like Send shortcut: nothing runs")
+        XCTAssertEqual(sender.combos, [])
+        let waiting = engine.execute(.listWaitingRules, from: .ui)
+        guard case .waitingRules(let list) = waiting, let entry = list.first else { return XCTFail("\(waiting)") }
+        XCTAssertEqual(engine.execute(.approveRules(fingerprints: [entry.fingerprint]), from: .ui), .ok)
+        XCTAssertEqual(fire(shortcut("n", [.ctrl])), true)
+        _ = drainActions()
+        XCTAssertEqual(sender.combos, combos("a", "b", "z", "c"), "in order, none left out")
+        XCTAssertFalse(sender.threadNames.contains("app.dexterity.input"))
+    }
+
+    func testPressKeysStopsBeforeTheNextKeyWhenPausedOrQuit() throws {
+        let sender = RecordingSender()
+        let rule = Rule(name: "Keys", trigger: shortcut("n", [.ctrl]), actions: [.pressKeys(combos: combos("a", "b", "c", "d", "e"))])
+        try start([rule], keySender: sender)
+        // Paused in the middle of the sequence (from the posting thread: a real Pause comes from main at some moment).
+        let paused = engine
+        sender.onPress = { count in
+            if count == 2 { DispatchQueue.main.sync { _ = paused.execute(.setPaused(paused: true), from: .ui) } }
+        }
+        // Queue blocked first: the Pause comes while the sequence runs, not before.
+        XCTAssertEqual(fire(shortcut("n", [.ctrl])), true)
+        let deadline = Date().addingTimeInterval(5)
+        while sender.combos.count < 2, Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.01)) }
+        // The closure above blocks on main; give it a turn.
+        let settled = expectation(description: "settled")
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.4) { settled.fulfill() }
+        wait(for: [settled], timeout: 5)
+        XCTAssertEqual(sender.combos.count, 2, "the sequence stopped before the third key, each key posted whole: \(sender.combos)")
+    }
+
+    func testPressKeysPostsNothingWhilePausedAndNothingAfterQuit() throws {
+        let sender = RecordingSender()
+        let block = Rule(name: "Block", trigger: shortcut("b", [.cmd]), actions: [.delay(seconds: 0.6), .hideFrontApp])
+        let keys = Rule(name: "Keys", trigger: shortcut("n", [.ctrl]), actions: [.pressKeys(combos: combos("a", "b"))])
+        try start([block, keys], keySender: sender)
+        XCTAssertEqual(fire(shortcut("b", [.cmd])), true)
+        XCTAssertEqual(fire(shortcut("n", [.ctrl])), true, "queued behind the delay")
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok, "paused while the keys wait in the queue")
+        _ = drainActions()
+        XCTAssertEqual(sender.combos, [], "a sequence that was waiting in the queue posts nothing once paused")
+        engine.stop()
+        let quit = RecordingSender()
+        XCTAssertEqual(KeySequence.press(combos("a", "b"), with: quit, shouldStop: { true }), 0)
+    }
+
+    func testTheSequenceStopsOnAKeyThatCannotBePostedAndNeverPostsMoreThan32() {
+        final class Failing: KeySending {
+            var posted: [String] = []
+            func press(_ combo: KeyCombo) -> Bool {
+                if combo.key == "x" { return false }
+                posted.append(combo.key)
+                return true
+            }
+        }
+        let failing = Failing()
+        XCTAssertEqual(KeySequence.press(combos("a", "x", "b"), with: failing, shouldStop: { false }), 1)
+        XCTAssertEqual(failing.posted, ["a"], "a part of a sequence is never followed by the rest")
+        let many = RecordingSender()
+        let long = (0..<40).map { KeyCombo(key: "k\($0)", modifiers: []) }
+        XCTAssertEqual(KeySequence.press(long, with: many, shouldStop: { false }), 32)
+    }
+
+    func testRunActionsWithKeysOrVariablesIsNotAPlainRun() {
+        XCTAssertEqual(Command.runActions(actions: [.pressKeys(combos: combos("a"))]).risk, .execute)
+        XCTAssertEqual(Command.runActions(actions: [.toggleVariable(name: "a")]).risk, .modify)
+        XCTAssertEqual(Transport.http.decision(for: .runActions(actions: [.pressKeys(combos: combos("a"))])), .deny)
+        XCTAssertEqual(Transport.mcp.decision(for: .runActions(actions: [.toggleVariable(name: "a")])), .confirm)
+    }
+
+    // MARK: - Nothing about a variable is logged
+
+    func testNoLogLineInTheFilesThatHandleVariablesInterpolatesOne() throws {
+        let words = ["variable", "condition", "setvariable", "togglevariable", "mentioned", "values"]
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let files = ["Kit/Sources/DexterityEngine/Core/Engine.swift", "Kit/Sources/DexterityEngine/Actions/ActionExecutor.swift",
+                     "Kit/Sources/DexterityCore/Model/Variables.swift", "Kit/Sources/DexterityCore/Model/Rule.swift",
+                     "Kit/Sources/DexterityCore/Model/Actions.swift", "Kit/Sources/DexterityCore/Model/RuleIndex.swift",
+                     "Kit/Sources/DexterityCore/Editor/RuleWarnings.swift", "Kit/Sources/DexterityCore/Approvals/ApprovalDisplay.swift",
+                     "App/Sources/MenuView.swift", "App/Sources/RuleEditor/ConditionViews.swift", "App/Sources/RuleEditor/ActionViews.swift"]
+        var checked = 0
+        for path in files {
+            let url = repo.appendingPathComponent(path)
+            guard let text = try? String(contentsOf: url, encoding: .utf8) else { continue }
+            checked += 1
+            for call in ["dexLog(", "print(", "NSLog(", "os_log(", "Logger("] {
+                var from = text.startIndex
+                while let range = text.range(of: call, range: from..<text.endIndex) {
+                    from = range.upperBound
+                    var depth = 1
+                    var index = range.upperBound
+                    while index < text.endIndex, depth > 0 {
+                        if text[index] == "(" { depth += 1 } else if text[index] == ")" { depth -= 1 }
+                        index = text.index(after: index)
+                    }
+                    let args = String(text[range.upperBound..<index]).lowercased()
+                    for word in words { XCTAssertFalse(args.contains(word), "\(path): \(call)\(args)") }
+                }
+            }
+        }
+        XCTAssertGreaterThan(checked, 6)
+    }
+}
+
+private final class LockedList: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storage: [String] = []
+    func add(_ text: String) { lock.lock(); storage.append(text); lock.unlock() }
+    var items: [String] { lock.lock(); defer { lock.unlock() }; return storage }
+}

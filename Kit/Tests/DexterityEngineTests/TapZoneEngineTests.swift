@@ -135,7 +135,7 @@ final class TapZoneEngineTests: XCTestCase {
         XCTAssertEqual(harness.engine.status.unreadableRules, ["Rule 1 “Future”: trigger.trackpadTap.zone: unknown or invalid value"])
         XCTAssertFalse(harness.engine.ruleFile.rules.contains { $0.name == "Future" })
         XCTAssertEqual(harness.engine.ruleFile.rules, [], "defaults not loaded")
-        XCTAssertNil(harness.trackpad.lastIndex?.match(tap4(nil), frontBundleID: "test.front"), "no whole-trackpad tap")
+        XCTAssertNil(harness.trackpad.lastIndex?.match(tap4(nil), in: .front("test.front")), "no whole-trackpad tap")
         XCTAssertEqual(harness.trackpad.context?.fire(tap4(nil)), false)
         let broken = try FileManager.default.contentsOfDirectory(atPath: harness.store.backupsDirectory.path)
             .filter { $0.hasPrefix("broken-") }

@@ -7,6 +7,15 @@ public enum RuleWarning: Hashable, Sendable {
     case sameTrigger(ruleID: UUID, ruleName: String)
     /// A key without ⌘, ⌃ or ⌥ is taken from typing everywhere the rule works.
     case plainKey
+    /// The same, for a rule that has conditions (#108): the key is taken only while they hold, which is the point of a mode.
+    case plainKeyWhile
+    /// A condition asks about a variable that no other enabled rule ever sets or switches, and the draft does not either, so the
+    /// condition never holds (`is off` and `is not` another value aside). `variable` is the name as the draft writes it.
+    case variableNeverSet(variable: String)
+    /// The draft sets or switches a variable that no enabled rule, the draft included, ever tests.
+    case variableNeverTested(variable: String)
+    /// The conditions of the draft can never all hold at once (a variable is two values), so the rule never runs.
+    case conditionsNeverHold
     /// The rule runs a shell command or AppleScript.
     case runsCode
     /// macOS uses the same gesture (#7). We cannot stop it, so both happen.
@@ -84,6 +93,14 @@ public enum RuleWarning: Hashable, Sendable {
             return Loc.format("“%@” has the same trigger in the same apps. Only one of them will run.", name, comment: "Warning in the rule editor. %@ is the name of the other rule. Use the quotation marks of your language.")
         case .plainKey:
             return Loc.string("This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.", comment: "Warning in the rule editor: a key combo without Command, Control or Option takes that key away from typing.")
+        case .plainKeyWhile:
+            return Loc.string("This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.", comment: "Warning in the rule editor: a key combo without Command, Control or Option takes that key away from typing, but only while the rule's “While” conditions hold (a mode of the keyboard).")
+        case .variableNeverSet(let variable):
+            return Loc.format("No rule sets or switches “%@”, so this condition never holds, unless it asks for “off”.", variable, comment: "Warning in the rule editor: a condition tests a variable (a named switch) that no rule ever sets, so it stays off. %@ is the variable's name. Use the quotation marks of your language. “off” is the value a variable has before anything sets it: keep it as it is.")
+        case .variableNeverTested(let variable):
+            return Loc.format("No rule has a condition on “%@”, so setting it changes nothing.", variable, comment: "Warning in the rule editor: this rule sets or switches a variable (a named switch) that no rule tests in its “While” conditions. %@ is the variable's name. Use the quotation marks of your language.")
+        case .conditionsNeverHold:
+            return Loc.string("These conditions can never hold together, so this rule never runs.", comment: "Warning in the rule editor: the “While” conditions of a rule contradict each other, for example a variable is “on” and “off” at once.")
         case .runsCode:
             return Loc.string("This rule runs code with your permissions. Only use code you trust.", comment: "Warning in the rule editor for shell commands, AppleScript and links that can run programs.")
         case .systemGesture(let gesture):
@@ -172,13 +189,15 @@ public enum RuleWarnings {
         let worksSomewhere = !(draft.scope == .onlyIn && draft.apps.isEmpty)
         if let trigger = draft.trigger, worksSomewhere {
             let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
-            for rule in conflicting(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
+            // Two rules with the same trigger meet only while their conditions can hold together (ADR-0053 point 5).
+            for rule in conflicting(trigger: trigger, scope: scope, excluding: draft.id, in: rules, conditions: draft.savedConditions) {
                 list.append(.sameTrigger(ruleID: rule.id, ruleName: rule.name))
             }
             if case .keyboardShortcut(let combo) = trigger, isPlainKey(combo) {
-                list.append(.plainKey)
+                list.append(draft.conditions.isEmpty ? .plainKey : .plainKeyWhile)
             }
         }
+        list += variableWarnings(draft, against: rules)
         if let trigger = draft.trigger, draft.enabled, trigger.isKeyPress, !trigger.hasUsableKeys {
             if let reason = trigger.sequenceUnusable { list.append(.sequenceUnusable(reason)) } else { list.append(.keyPressUnusable) }
         }
@@ -404,12 +423,45 @@ public enum RuleWarnings {
     /// How long fingers rest before a hold fires (#57): the one value in code (`HoldSettings.duration`).
     public static var holdDuration: Double { HoldSettings().duration }
 
-    /// Enabled rules other than `excluding` with exactly this trigger whose apps overlap `scope`.
-    public static func conflicting(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
+    /// Enabled rules other than `excluding` with exactly this trigger whose apps overlap `scope` and whose conditions can hold at
+    /// the same time as `conditions` (none: always).
+    public static func conflicting(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule],
+                                   conditions: [RuleCondition] = []) -> [Rule] {
         rules.filter { rule in
             rule.id != excluding && rule.enabled && rule.trigger.canonical == trigger.canonical
                 && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
+                && ConditionCompatibility.canHoldTogether(rule.conditions, conditions)
         }
+    }
+
+    /// What the draft's variables say (#108): conditions that contradict each other, a condition on a variable nothing sets, and a
+    /// variable that is set but never tested. The other enabled rules and the draft itself count.
+    static func variableWarnings(_ draft: RuleDraft, against rules: [Rule]) -> [RuleWarning] {
+        guard draft.enabled else { return [] }
+        var list: [RuleWarning] = []
+        let others = rules.filter { $0.id != draft.id && $0.enabled }
+        let mine = draft.savedConditions
+        if !mine.isEmpty, !ConditionCompatibility.possible(mine) { list.append(.conditionsNeverHold) }
+        var setByAnyone = Set<String>()
+        var testedByAnyone = Set<String>()
+        for rule in others {
+            for condition in rule.conditions { testedByAnyone.insert(condition.variable) }
+            for action in rule.actions { if let name = action.variableName { setByAnyone.insert(name) } }
+        }
+        for condition in mine { testedByAnyone.insert(condition.variable) }
+        for action in draft.actions { if let name = action.action.variableName?.trimmed { setByAnyone.insert(name) } }
+        var seen = Set<String>()
+        for condition in mine where !condition.variable.isEmpty && !setByAnyone.contains(condition.variable) {
+            // A test for `off` holds for a variable nobody sets: nothing to warn about.
+            let alwaysOff = condition.isNegated ? condition.value != VariableRules.off : condition.value == VariableRules.off
+            if !alwaysOff, seen.insert(condition.variable).inserted { list.append(.variableNeverSet(variable: condition.variable)) }
+        }
+        seen = []
+        for item in draft.actions {
+            guard let name = item.action.variableName?.trimmed, !name.isEmpty, !testedByAnyone.contains(name) else { continue }
+            if seen.insert(name).inserted { list.append(.variableNeverTested(variable: name)) }
+        }
+        return list
     }
 
     /// Function keys and keys with ⌘, ⌃ or ⌥ do not get in the way of typing.

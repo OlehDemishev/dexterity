@@ -124,7 +124,8 @@ final class ActionCatalogTests: XCTestCase {
 
     func testDefaultsWithParametersAreIncomplete() {
         let incomplete = ActionKind.allCases.filter { ActionCatalog.problem(in: $0.makeDefault()) != nil }
-        XCTAssertEqual(Set(incomplete), [.sendShortcut, .openApp, .openURL, .showHUD, .runShell, .runAppleScript])
+        XCTAssertEqual(Set(incomplete), [.sendShortcut, .openApp, .openURL, .showHUD, .runShell, .runAppleScript,
+                                         .pressKeys, .setVariable, .toggleVariable])
     }
 
     func testParameterProblems() {

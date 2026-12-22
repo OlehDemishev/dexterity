@@ -55,7 +55,7 @@ final class KeyPressSettingsTests: XCTestCase {
     func testTheRuleIndexFindsARuleByTheCanonicalTrigger() throws {
         let rule = Rule(name: "x", trigger: .keyChord(keys: ["K", "j"]), actions: [.hideFrontApp])
         let index = RuleIndex(rules: [rule], excludedApps: [])
-        XCTAssertEqual(index.match(.chord("j", "k"), frontBundleID: nil)?.name, "x")
+        XCTAssertEqual(index.match(.chord("j", "k"), in: .front(nil))?.name, "x")
         XCTAssertEqual(index.activeTriggers(forModule: "keyboard"), [.chord("j", "k")])
     }
 

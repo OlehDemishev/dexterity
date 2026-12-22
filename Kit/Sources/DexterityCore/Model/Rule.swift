@@ -18,6 +18,10 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
     /// cannot be kept back (one finger outside the corners, Dexterity's own windows, …) the rule runs as if
     /// this were false: `suppressesNormalClick`.
     public var suppressClick: Bool
+    /// All of these must hold for the rule to exist for an event (#108, ADR-0053). Written inside the trigger, as
+    /// `{"conditional": {"trigger": …, "conditions": […]}}`, a trigger older versions cannot read: they skip the rule and keep it
+    /// (ADR-0030) instead of running it without its conditions. A rule with none is written exactly as before.
+    public var conditions: [RuleCondition]
 
     public init(
         id: UUID = UUID(),
@@ -28,7 +32,8 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         exceptApps: [String]? = nil,
         actions: [Action],
         allowExternalRun: Bool = false,
-        suppressClick: Bool = false
+        suppressClick: Bool = false,
+        conditions: [RuleCondition] = []
     ) {
         self.id = id
         self.name = name
@@ -39,6 +44,7 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         self.actions = actions
         self.allowExternalRun = allowExternalRun
         self.suppressClick = suppressClick
+        self.conditions = conditions
     }
 
     enum CodingKeys: String, CodingKey {
@@ -51,7 +57,9 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Untitled"
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
-        trigger = try c.decode(Trigger.self, forKey: .trigger).canonical
+        let wrapped = try c.decode(ConditionalTrigger.self, forKey: .trigger)
+        trigger = wrapped.trigger.canonical
+        conditions = wrapped.conditions
         onlyInApps = try c.decodeIfPresent([String].self, forKey: .onlyInApps)
         exceptApps = try c.decodeIfPresent([String].self, forKey: .exceptApps)
         actions = try c.decode([Action].self, forKey: .actions)
@@ -67,7 +75,7 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         try c.encode(id, forKey: .id)
         try c.encode(name, forKey: .name)
         try c.encode(enabled, forKey: .enabled)
-        try c.encode(trigger, forKey: .trigger)
+        try c.encode(ConditionalTrigger(trigger: trigger, conditions: conditions), forKey: .trigger)
         try c.encodeIfPresent(onlyInApps, forKey: .onlyInApps)
         try c.encodeIfPresent(exceptApps, forKey: .exceptApps)
         try c.encode(actions, forKey: .actions)
@@ -101,7 +109,16 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         return !actions.contains(where: \.isContinuous)
     }
 
-    public func applies(toBundleID bundleID: String?) -> Bool {
+    /// The rule exists for an event in `context`: its apps include the app in front and every condition holds (ADR-0053 point 4).
+    /// No allocation.
+    public func applies(in context: RuleContext) -> Bool {
+        guard appliesToApp(context.frontBundleID) else { return false }
+        for condition in conditions where !condition.holds(in: context.variables) { return false }
+        return true
+    }
+
+    /// Only the app part of `applies(in:)`: the editor and `runRule` by name, which ignore the variables where they ignore the apps.
+    public func appliesToApp(_ bundleID: String?) -> Bool {
         if let only = onlyInApps, !only.isEmpty {
             guard let bundleID, only.contains(bundleID) else { return false }
         }
@@ -115,5 +132,67 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
     /// With bundle IDs for apps, in the app's language (#41). `Command.summary` asks for it in English.
     public var sentence: String {
         RuleSentence(RuleDraft(rule: self)).text
+    }
+}
+
+
+/// A rule's trigger as the file has it: the trigger itself, or `{"conditional": {"trigger": …, "conditions": […]}}` (#108, ADR-0053).
+/// Older versions know no `conditional` trigger, so they cannot read such a rule and keep it unchanged instead of running it
+/// without its conditions. The inner trigger is never `conditional` again, the list is never empty, and a condition this version
+/// cannot read makes the whole rule unreadable.
+struct ConditionalTrigger: Codable {
+    var trigger: Trigger
+    var conditions: [RuleCondition]
+
+    private enum Outer: String, CodingKey { case conditional }
+    private enum Inner: String, CodingKey { case trigger, conditions }
+
+    /// Every key of an object, known or not: `allKeys` of a container with a closed set of keys lists only the known ones.
+    private struct AnyKey: CodingKey {
+        var stringValue: String
+        var intValue: Int? { nil }
+        init?(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { nil }
+    }
+
+    init(trigger: Trigger, conditions: [RuleCondition]) {
+        self.trigger = trigger
+        self.conditions = conditions
+    }
+
+    init(from decoder: Decoder) throws {
+        let outer = try decoder.container(keyedBy: Outer.self)
+        guard outer.contains(.conditional) else {
+            trigger = try Trigger(from: decoder)
+            conditions = []
+            return
+        }
+        // Nothing but the one key: a `conditional` beside another trigger is a file this version does not understand.
+        guard try decoder.container(keyedBy: AnyKey.self).allKeys.count == 1 else {
+            throw DecodingError.dataCorruptedError(forKey: .conditional, in: outer, debugDescription: "A conditional trigger has no other keys")
+        }
+        // Nothing but a trigger and its conditions inside either: a key this version does not know could limit the rule further.
+        let known: Set<String> = ["trigger", "conditions"]
+        guard try outer.nestedContainer(keyedBy: AnyKey.self, forKey: .conditional).allKeys.allSatisfy({ known.contains($0.stringValue) }) else {
+            throw DecodingError.dataCorruptedError(forKey: .conditional, in: outer, debugDescription: "Unknown key in a conditional trigger")
+        }
+        let inner = try outer.nestedContainer(keyedBy: Inner.self, forKey: .conditional)
+        // `Trigger` reads one key; a nested `conditional` is not one of its cases, so it fails there.
+        trigger = try inner.decode(Trigger.self, forKey: .trigger)
+        conditions = try inner.decode([RuleCondition].self, forKey: .conditions)
+        guard !conditions.isEmpty else {
+            throw DecodingError.dataCorruptedError(forKey: .conditions, in: inner, debugDescription: "A conditional trigger has at least one condition")
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        guard !conditions.isEmpty else {
+            try trigger.encode(to: encoder)
+            return
+        }
+        var outer = encoder.container(keyedBy: Outer.self)
+        var inner = outer.nestedContainer(keyedBy: Inner.self, forKey: .conditional)
+        try inner.encode(trigger, forKey: .trigger)
+        try inner.encode(conditions, forKey: .conditions)
     }
 }

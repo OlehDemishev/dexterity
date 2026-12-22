@@ -66,6 +66,11 @@ public final class Engine {
     /// Internal, not private, so tests can wait for blocks queued on it.
     let inputThread = InputThread()
     private let executor = ActionExecutor()
+    /// The variables of rules (#108, ADR-0053): read on the input thread together with the app in front, written on the thread that
+    /// decided a rule and from main. Memory only.
+    let variables = VariableStore()
+    /// Quit has begun: a sequence of keys in the action queue posts no more.
+    private let quitting = Atomic(false)
     /// Internal, not private, so tests can pretend another app is in front.
     let frontApp = FrontAppTracker()
     private let index = Atomic<RuleIndex>(.empty)
@@ -180,6 +185,9 @@ public final class Engine {
         slider.onWindowSwitch = { [weak self] state in self?.onWindowSwitch?(state) }
         slider.onStep = { [weak self] in self?.playStepHaptic() }
         touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
+        executor.keySender = dependencies.keySender
+        let stopFlags = (paused: paused, asleep: asleep, tapStopping: keyTapStopping, quitting: quitting)
+        executor.shouldStopKeys = { stopFlags.paused.value || stopFlags.asleep.value || stopFlags.tapStopping.value || stopFlags.quitting.value }
         shapeLiveFeed.onUpdate = { [weak self] value in self?.shapeLiveArrived(value) }
         // From the hidutil queue to main, never waiting: Quit waits for that queue on main (#67).
         hidRemaps.onProblem = { [weak self] problem in
@@ -192,6 +200,9 @@ public final class Engine {
     public func start() {
         guard !started else { return }
         started = true
+        quitting.set(false)
+        // Variables live in memory only: all are off after a start (ADR-0053 point 8).
+        variables.clear()
         inputThread.startAndWait()
         // Dexterity's own windows and menus, for clicks (#56): main publishes, the input thread reads.
         let ownUI = self.ownUI
@@ -261,6 +272,8 @@ public final class Engine {
     }
 
     public func stop() {
+        // No sequence of keys posts another key from here on.
+        quitting.set(true)
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
@@ -323,6 +336,13 @@ public final class Engine {
         case .listRules:
             return .rules(ruleFile.rules)
 
+        case .getVariables:
+            return .variables(variables.snapshot().active.map { ActiveVariable(name: $0.name, value: $0.value) })
+
+        case .turnAllVariablesOff:
+            if variables.clear() { variablesDidChange() }
+            return .ok
+
         case .listModules:
             return .modules(modules.map(info(for:)))
 
@@ -377,7 +397,7 @@ public final class Engine {
             return .ok
 
         case .runActions(let actions):
-            executor.run(actions)
+            runActions(actions)
             return .ok
 
         case .upsertRule(let rule, let basedOn):
@@ -589,6 +609,8 @@ public final class Engine {
     private func applyPause(paused pausing: Bool) {
         paused.set(userPaused || gestureCheckHoldsRules || recordingShape)
         if pausing {
+            // Pause turns every variable off: a mode is never carried over a pause (ADR-0053 point 8).
+            if variables.clear() { variablesDidChange() }
             slider.endAll()
             trackpad?.dropWaitingTaps()
             keyboard?.endKeys()
@@ -762,6 +784,11 @@ public final class Engine {
 
     // MARK: - Firing (input thread)
 
+    /// The one value every lookup of a rule takes (ADR-0053 point 4): the app in front and the variables, read once. Any thread.
+    private func ruleContext() -> RuleContext {
+        RuleContext(frontBundleID: frontApp.bundleID.value, variables: variables.snapshot())
+    }
+
     /// Called by modules on the input thread. Must be fast: reads snapshots, queues actions, returns.
     /// A zoned tap falls back to less specific rules inside `RuleIndex.match`, so one tap fires at most
     /// one rule and an unmatched tap is reported once, with the zone it landed in.
@@ -790,8 +817,8 @@ public final class Engine {
         // ran out between the flag and the drop.
         if trigger.isHold, asleep.value { return Fired(accepted: false, outcome: .unexplained) }
         let index = self.index.value
-        let front = frontApp.bundleID.value
-        guard let rule = index.match(trigger, frontBundleID: front) else {
+        let context = ruleContext()
+        guard let rule = index.match(trigger, in: context) else {
             // A key press that matches no rule is never shown, whatever the module asked (ADR-0015).
             if reportUnmatched, trigger.sourceModuleID != "keyboard" {
                 DispatchQueue.main.async { [weak self] in
@@ -799,7 +826,7 @@ public final class Engine {
                     self?.publish()
                 }
             }
-            return Fired(accepted: false, outcome: explain ? index.unmatched(trigger, frontBundleID: front) : .unexplained)
+            return Fired(accepted: false, outcome: explain ? index.unmatched(trigger, in: context) : .unexplained)
         }
         // The index holds no waiting rule; checked again in case an approval was withdrawn meanwhile. A
         // waiting rule is as if it did not exist: its key press goes on to the app.
@@ -848,9 +875,10 @@ public final class Engine {
         if let recorded = recordIfRecording(trigger) { return Fired(accepted: recorded, outcome: .recordedAsTrigger) }
         if paused.value { return Fired(accepted: false, outcome: .paused) }
         let index = self.index.value
-        let front = frontApp.bundleID.value
-        guard let rule = index.match(trigger, frontBundleID: front) else {
-            return Fired(accepted: false, outcome: explain ? index.unmatched(trigger, frontBundleID: front) : .unexplained)
+        // The conditions are read once, here, at the start of the slide (ADR-0053 point 4).
+        let context = ruleContext()
+        guard let rule = index.match(trigger, in: context) else {
+            return Fired(accepted: false, outcome: explain ? index.unmatched(trigger, in: context) : .unexplained)
         }
         let fingerprint = index.fingerprint(of: rule)
         guard runIfApproved(rule, fingerprint: fingerprint, slideOn: .some(device)) else {
@@ -887,10 +915,11 @@ public final class Engine {
     private func keyTriggerSession() -> KeyEngine.KeyTriggerSession {
         let blocked = paused.value || asleep.value || triggerRecording.state != .idle
         let index = self.index.value
-        let front = frontApp.bundleID.value
+        // The app in front and the variables, once for this event: `canFire`, `fire` and the leader hint all read this one value.
+        let context = ruleContext()
         let gate = self.gate.value
         func resolved(_ trigger: Trigger) -> Rule? {
-            guard !blocked, let rule = index.match(trigger, frontBundleID: front),
+            guard !blocked, let rule = index.match(trigger, in: context),
                   gate.allows(rule, fingerprint: index.fingerprint(of: rule)) else { return nil }
             return rule
         }
@@ -915,7 +944,7 @@ public final class Engine {
     /// in front, so a rule limited to one app does not slow single taps in the others. Snapshots only.
     private func mayWaitForDoubleTap(_ trigger: Trigger) -> Bool {
         if paused.value || asleep.value { return false }
-        return index.value.match(trigger, frontBundleID: frontApp.bundleID.value) != nil
+        return index.value.match(trigger, in: ruleContext()) != nil
     }
 
     /// Called by the trackpad module on the input thread when a button goes down with fingers pressing on the
@@ -930,9 +959,10 @@ public final class Engine {
         if paused.value { return ClickDecision(plan: .pass, outcome: .paused) }
         if asleep.value { return ClickDecision(plan: .pass, outcome: .unexplained) }
         let index = self.index.value
-        let front = frontApp.bundleID.value
-        guard let rule = index.match(trigger, frontBundleID: front) else {
-            return ClickDecision(plan: .pass, outcome: explain ? index.unmatched(trigger, frontBundleID: front) : .unexplained)
+        let context = ruleContext()
+        let front = context.frontBundleID
+        guard let rule = index.match(trigger, in: context) else {
+            return ClickDecision(plan: .pass, outcome: explain ? index.unmatched(trigger, in: context) : .unexplained)
         }
         let fingerprint = index.fingerprint(of: rule)
         guard gate.value.allows(rule, fingerprint: fingerprint) else {
@@ -1435,6 +1465,9 @@ public final class Engine {
         status.waitingRules = gate.waiting(in: ruleFile.rules).count
         let newIndex = RuleIndex(rules: ruleFile.rules.filter(gate.allows), excludedApps: settings.excludedApps)
         index.set(newIndex)
+        // A variable no rule mentions any more is forgotten; one a rule still mentions keeps its value (ADR-0053 point 8). Every rule
+        // of the file counts, also one that is off or waits: it may be switched on again.
+        if variables.keep(only: VariableNames.mentioned(in: ruleFile.rules)) { variablesDidChange() }
         for module in modules where module.isRunning {
             module.rulesDidChange(newIndex, settings: settings)
         }
@@ -1461,8 +1494,30 @@ public final class Engine {
             }
             return slider.begin(target: target, device: device, holdsPointer: rule.trigger.holdsPointer, isPaused: { self.paused.value })
         }
-        executor.run(rule.actions)
+        // A variable changes here, on the thread that decided the rule, before its other actions are queued: the next key already
+        // sees the new value, whatever the action queue is busy with (ADR-0053 point 3).
+        runActions(rule.actions)
         return true
+    }
+
+    /// Changes the variables the actions name, then queues the others. Any thread.
+    private func runActions(_ actions: [Action]) {
+        guard actions.contains(where: \.changesVariable) else {
+            executor.run(actions)
+            return
+        }
+        if variables.apply(actions) { variablesDidChange() }
+        let rest = actions.filter { !$0.changesVariable }
+        if !rest.isEmpty { executor.run(rest) }
+    }
+
+    /// A variable changed value: the menu learns the count (never the names). Posted to main, never waited for.
+    private func variablesDidChange() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.status.variablesOn = self.variables.snapshot().active.count
+            self.publish()
+        }
     }
 
     /// The rules as they were before a change that could not be saved: memory follows the file.
@@ -1815,6 +1870,7 @@ public final class Engine {
         status.rulesHeldByGestureCheck = gestureCheckHoldsRules
         status.shapesRevision = shapesRevision
         status.keyRemapsRevision = keyRemapsRevision
+        status.variablesOn = variables.snapshot().active.count
         status.accessibilityGranted = dependencies.isAccessibilityTrusted()
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         // Trackpad settings, read on main, here only (start, reload, every refresh), never per event.

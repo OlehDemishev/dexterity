@@ -90,6 +90,13 @@ public enum Command: Codable, Hashable, Sendable {
     /// other keys, so only the app's windows may send it. A layer or remap with a problem is not refused: it is shown, and stays off.
     case saveLayers(settings: LayerSettings)
 
+    // Variables (#108, ADR-0053)
+    /// The variables that are not `off` now, as `CommandResult.variables`. The app's windows only: a variable's name is the user's
+    /// own word (ADR-0015), and a transport that read or cleared them could see or change the mode of the keyboard.
+    case getVariables
+    /// Sets every variable `off`: the way out of a mode with the mouse (ADR-0053 point 8). The app's windows only.
+    case turnAllVariablesOff
+
     // Problem reports (#10, ADR-0015)
     /// The report "Report a Problem…" shows: this Mac, the modules that are on and the crash from the
     /// previous run if it was not shown yet. Answered with `CommandResult.problemReport`.
@@ -134,7 +141,8 @@ public enum Command: Codable, Hashable, Sendable {
     public var risk: RiskLevel {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
-             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers:
+             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers,
+             .getVariables:
             return .read
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
@@ -148,7 +156,12 @@ public enum Command: Codable, Hashable, Sendable {
         case .runRule:
             return .run
         case .runActions(let actions):
-            return actions.contains(where: \.executesCode) ? .execute : .run
+            // Up to 32 keys typed in one go can start a program in Terminal as well as code can (ADR-0053 point 1).
+            if actions.contains(where: { $0.executesCode || $0.isKeySequence }) { return .execute }
+            // A variable changes what other rules do: more than running one's own rule.
+            return actions.contains(where: \.changesVariable) ? .modify : .run
+        case .turnAllVariablesOff:
+            return .modify
         case .upsertRule(let rule, _):
             return rule.executesCode ? .execute : .modify
         case .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings,
@@ -199,6 +212,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .saveHyperSuper: return "Save the Hyper and Super key settings"
         case .getKeyPresses: return "Read the tap-hold key settings"
         case .saveKeyPresses: return "Save the tap-hold key settings"
+        case .getVariables: return "Read which variables (modes) are on"
+        case .turnAllVariablesOff: return "Turn all variables (modes) off"
         case .getLayers: return "Read the layer settings"
         case .saveLayers: return "Save the layer settings"
         case .getProblemReport:
@@ -275,7 +290,16 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand }
+
+    /// Variables are the user's own modes (#108, ADR-0053): their names are the user's words, and clearing them changes how the
+    /// keyboard behaves.
+    public var isVariableCommand: Bool {
+        switch self {
+        case .getVariables, .turnAllVariablesOff: return true
+        default: return false
+        }
+    }
 
     /// Problem reports are for the user to read before anything leaves the Mac (ADR-0015).
     public var isProblemReport: Bool {
@@ -379,6 +403,17 @@ public struct ModuleInfo: Codable, Hashable, Sendable {
     }
 }
 
+/// A variable that is not `off` (#108, ADR-0053), as the menu lists it.
+public struct ActiveVariable: Codable, Hashable, Sendable {
+    public var name: String
+    public var value: String
+
+    public init(name: String, value: String) {
+        self.name = name
+        self.value = value
+    }
+}
+
 public struct EngineStatus: Codable, Hashable, Sendable {
     public var paused: Bool
     public var accessibilityGranted: Bool
@@ -422,6 +457,9 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     /// Counts up whenever the remaps or the keyboards read last change (#103): the Rules window reads them again then.
     /// Never the remaps themselves. nil while not known (an older engine).
     public var keyRemapsRevision: Int?
+    /// How many variables are not `off` (#108, ADR-0053): the number only, never their names (ADR-0015); the menu asks `getVariables`
+    /// for them while it is open. nil while not known (an older engine).
+    public var variablesOn: Int?
 
     public init(
         paused: Bool = false,
@@ -442,7 +480,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         rulesHeldByGestureCheck: Bool? = nil,
         shapesRevision: Int? = nil,
         keyRemapProblem: String? = nil,
-        keyRemapsRevision: Int? = nil
+        keyRemapsRevision: Int? = nil,
+        variablesOn: Int? = nil
     ) {
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
@@ -463,6 +502,7 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         self.shapesRevision = shapesRevision
         self.keyRemapProblem = keyRemapProblem
         self.keyRemapsRevision = keyRemapsRevision
+        self.variablesOn = variablesOn
     }
 }
 
@@ -522,6 +562,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case hyperSuper(HyperSuperState)
     /// `getKeyPresses`: the tap-hold keys, the times, and why a key that is on does not work (#106).
     case keyPresses(KeyPressState)
+    /// `getVariables`: the variables that are not `off`, by name (#108).
+    case variables([ActiveVariable])
     /// `getLayers`: the layers, and why a layer or a remap that is on does not work (#107).
     case layers(LayerState)
     /// The transport must show `summary` to the user and resend the command with confirmation.

@@ -5,6 +5,10 @@ import Foundation
 public enum ApprovalDisplay {
     public enum Kind: String, Hashable, Sendable {
         case shell, appleScript, link, keys
+        /// The rule's conditions (#108, ADR-0053): a variable is, or is not, a value. The names and values come from a file.
+        case conditions
+        /// A variable that the rule sets or switches (#108, ADR-0053).
+        case variable
     }
 
     /// One action as the window shows it.
@@ -20,8 +24,18 @@ public enum ApprovalDisplay {
         public var hasHiddenCharacters: Bool
     }
 
-    /// The actions of `rule` that need an approval, in order.
+    /// What a waiting rule does and when, in order: its conditions (all in one item, one per line), then the actions that need an
+    /// approval and the ones that change a variable. Every name and value goes through `VisibleText`.
     public static func items(_ rule: Rule) -> [Item] {
+        var list: [Item] = []
+        if !rule.conditions.isEmpty {
+            let lines = rule.conditions.map(\.phrase)
+            list.append(item(.conditions, lines.joined(separator: "\n")))
+        }
+        return list + actionItems(rule)
+    }
+
+    private static func actionItems(_ rule: Rule) -> [Item] {
         rule.actions.compactMap { action -> Item? in
             switch action {
             case .runShell(let command): return item(.shell, command)
@@ -31,6 +45,14 @@ public enum ApprovalDisplay {
                 // The symbols as the editor shows them, then the key names, so "⌘Q" cannot pass for another key.
                 let names = combo.modifiers.sorted().map(\.rawValue) + [combo.key]
                 return item(.keys, combo.title + "   (" + names.joined(separator: " + ") + ")")
+            case .pressKeys(let combos):
+                // Every combination, in order, as symbols and then as key names.
+                let lines = combos.enumerated().map { index, combo -> String in
+                    let names = combo.modifiers.sorted().map(\.rawValue) + [combo.key]
+                    return "\(index + 1). " + combo.title + "   (" + names.joined(separator: " + ") + ")"
+                }
+                return item(.keys, lines.joined(separator: "\n"))
+            case .setVariable, .toggleVariable: return item(.variable, action.title)
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
                  .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows:
                 return nil

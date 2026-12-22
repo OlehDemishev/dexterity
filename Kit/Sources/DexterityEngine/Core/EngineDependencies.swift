@@ -59,6 +59,8 @@ struct EngineDependencies {
     /// A tap of the trackpad for a rule that ran and for the steps of a slide (#62, ADR-0047). The default plays nothing,
     /// so a test never moves a real actuator; `live` uses `NSHapticFeedbackManager`.
     var haptics: HapticPlaying = NoHaptics()
+    /// The keys of "Press several keys" (#108, ADR-0053). The default posts nothing, so a test never posts a real key; `live` does.
+    var keySender: KeySending = NoKeySending()
 
     static let live = EngineDependencies(
         makeModules: { [
@@ -91,7 +93,8 @@ struct EngineDependencies {
         windows: LiveWindowList.make(),
         switcherKeys: SystemSwitcherKeys(),
         ownUI: OwnUIMonitor(),
-        haptics: TrackpadHaptics()
+        haptics: TrackpadHaptics(),
+        keySender: SystemKeySending()
     )
 }
 
