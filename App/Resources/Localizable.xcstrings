@@ -1429,6 +1429,47 @@
         }
       }
     },
+    "Add another key to press after these, up to 32" : {
+      "comment" : "Help tag of Add Key in the action Press several keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Taste hinzufügen, die danach gedrückt wird (bis zu 32)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une touche à presser après celles-ci (32 au maximum)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати ще одну клавішу після цих (до 32)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj kolejny klawisz do naciśnięcia po tych (do 32)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir otra tecla que se pulsará después de estas (hasta 32)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить ещё одну клавишу после этих (до 32)"
+          }
+        }
+      }
+    },
     "Add App…" : {
       "comment" : "Button under a rule's app list: opens the app list.",
       "localizations" : {
@@ -1466,6 +1507,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додати програму…"
+          }
+        }
+      }
+    },
+    "Add Condition" : {
+      "comment" : "Button in the rule editor, under “While”: adds a condition to the rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedingung hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une condition"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати умову"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj warunek"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir condición"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить условие"
           }
         }
       }
@@ -1753,6 +1835,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додати «%@»"
+          }
+        }
+      }
+    },
+    "Another value" : {
+      "comment" : "A variable is set to a value of the user's own, typed next to it (the action “Set variable”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderer Wert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre valeur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інше значення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inna wartość"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro valor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое значение"
           }
         }
       }
@@ -2510,6 +2633,47 @@
         }
       }
     },
+    "Changes a variable" : {
+      "comment" : "Kind of action shown for approval: it sets or switches a variable (a named switch that other rules test).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert eine Variable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifie une variable"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінює змінну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmienia zmienną"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia una variable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменяет переменную"
+          }
+        }
+      }
+    },
     "Channel" : {
       "comment" : "Picker in Settings → General → Updates: Stable or Beta.",
       "localizations" : {
@@ -2838,6 +3002,47 @@
         }
       }
     },
+    "Choose a variable your rules already use" : {
+      "comment" : "Help tag of the menu of variable names in the rule editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Variable wählen, die deine Regeln bereits verwenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une variable que vos règles utilisent déjà"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть змінну, яку вже використовують ваші правила"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz zmienną, której już używają twoje reguły"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una variable que tus reglas ya usan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите переменную, которую уже используют ваши правила"
+          }
+        }
+      }
+    },
     "Choose App…" : {
       "comment" : "Button of an Open app action before an app is chosen.",
       "localizations" : {
@@ -3039,6 +3244,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Команда"
+          }
+        }
+      }
+    },
+    "Common values" : {
+      "comment" : "Accessibility label of the menu of common values (on, off) next to a condition's value field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häufige Werte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeurs courantes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Типові значення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typowe wartości"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valores habituales"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Типичные значения"
           }
         }
       }
@@ -5272,6 +5518,129 @@
         }
       }
     },
+    "is" : {
+      "comment" : "Condition of a rule: the variable is this value. Between the variable's name and its value.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ist"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "est"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "дорівнює"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "равно"
+          }
+        }
+      }
+    },
+    "is not" : {
+      "comment" : "Condition of a rule: the variable is not this value. Between the variable's name and its value.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ist nicht"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "n’est pas"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не дорівнює"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nie jest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no es"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не равно"
+          }
+        }
+      }
+    },
+    "Is or is not" : {
+      "comment" : "Accessibility label of the picker between a condition's variable and its value: is, or is not.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ist oder ist nicht"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Est ou n’est pas"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дорівнює чи не дорівнює"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jest lub nie jest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es o no es"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Равно или не равно"
+          }
+        }
+      }
+    },
     "It contains invisible characters, stacked marks, right-to-left text, or long runs of spaces, tabs or empty lines. They are shown as ⟨…⟩." : {
       "comment" : "Warning under a command shown for approval. Keep the ⟨…⟩ marks as they are.",
       "localizations" : {
@@ -6297,6 +6666,47 @@
         }
       }
     },
+    "Make the rule work only while a variable is, or is not, a value" : {
+      "comment" : "Help tag of the Add Condition button in the rule editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel nur anwenden, solange eine Variable einen Wert hat oder nicht hat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire fonctionner la règle seulement tant qu’une variable a, ou n’a pas, une valeur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило працюватиме, лише поки змінна дорівнює (або не дорівнює) значенню"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła będzie działać tylko wtedy, gdy zmienna ma (lub nie ma) daną wartość"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer que la regla funcione solo mientras una variable tenga, o no tenga, un valor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило будет работать, только пока переменная равна (или не равна) значению"
+          }
+        }
+      }
+    },
     "Max duration: %.2f s" : {
       "comment" : "Slider label: the longest a tap may last, in seconds.",
       "localizations" : {
@@ -6416,6 +6826,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Мін. довжина проведення: %.2f"
+          }
+        }
+      }
+    },
+    "Modes that are on" : {
+      "comment" : "Menu: heading above the variables (named switches of rules, such as “navigation”) that are not off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Modi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modes activés"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнені режими"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone tryby"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modos activados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включённые режимы"
           }
         }
       }
@@ -6703,6 +7154,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Назва"
+          }
+        }
+      }
+    },
+    "Name of the variable" : {
+      "comment" : "Prompt of a condition's variable field in the rule editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name der Variable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de la variable"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назва змінної"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa zmiennej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la variable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя переменной"
           }
         }
       }
@@ -7482,6 +7974,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показано лише перші %1$@ з %2$@ символів. Усе правило зберігається у файлі."
+          }
+        }
+      }
+    },
+    "Only while" : {
+      "comment" : "Kind of item shown for approval: the conditions of the rule (a variable is, or is not, a value); the rule runs only while all of them hold.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur solange"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement tant que"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише поки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko dopóki"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo mientras"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только пока"
           }
         }
       }
@@ -9223,6 +9756,88 @@
         }
       }
     },
+    "Remove condition" : {
+      "comment" : "Tooltip of a minus button next to a condition of a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedingung entfernen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la condition"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити умову"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń warunek"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar condición"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить условие"
+          }
+        }
+      }
+    },
+    "Remove key" : {
+      "comment" : "Tooltip of a minus button next to one key of a Press several keys action.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste entfernen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити клавішу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить клавишу"
+          }
+        }
+      }
+    },
     "Remove this rule from the rules file" : {
       "comment" : "Tooltip of Delete… for a rule that could not be read.",
       "localizations" : {
@@ -10121,6 +10736,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Виберіть правило або додайте нове кнопкою +."
+          }
+        }
+      }
+    },
+    "Set every variable of your rules back to off" : {
+      "comment" : "Help tag of Turn All Off in the menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Variablen deiner Regeln wieder auf „off“ setzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettre toutes les variables de vos règles sur « off »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернути всі змінні ваших правил у «off»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć wszystkie zmienne twoich reguł do „off”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a poner en «off» todas las variables de tus reglas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть все переменные ваших правил в «off»"
+          }
+        }
+      }
+    },
+    "Set to" : {
+      "comment" : "Accessibility label of the picker of the action Set variable: On, Off or another value.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setzen auf"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir sur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встановити в"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw na"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer en"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установить в"
           }
         }
       }
@@ -11109,6 +11806,47 @@
         }
       }
     },
+    "The rule always works. Add a condition to make it work only while a variable is on, or off, or has a value." : {
+      "comment" : "Rule editor, under the heading “While”: no conditions yet. A variable is a named switch that rules set and test.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel gilt immer. Mit einer Bedingung gilt sie nur, solange eine Variable „on“ oder „off“ ist oder einen bestimmten Wert hat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle fonctionne toujours. Ajoutez une condition pour qu’elle ne fonctionne que tant qu’une variable est « on » ou « off », ou a une certaine valeur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило працює завжди. Додайте умову, щоб воно працювало, лише поки змінна має значення «on», «off» чи інше."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła działa zawsze. Dodaj warunek, aby działała tylko wtedy, gdy zmienna ma wartość „on”, „off” lub inną."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla funciona siempre. Añade una condición para que funcione solo mientras una variable esté en «on» o en «off», o tenga un valor concreto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило работает всегда. Добавьте условие, чтобы оно работало, только пока переменная равна «on», «off» или другому значению."
+          }
+        }
+      }
+    },
     "The Touch Visualizer shows your fingers live and says what Dexterity recognized, or why a gesture did not work. It can also record touches." : {
       "comment" : "Settings → Gestures → Check: what the Touch Visualizer is for.",
       "localizations" : {
@@ -12011,6 +12749,47 @@
         }
       }
     },
+    "Turn All Off" : {
+      "comment" : "Button in the menu that sets every variable (mode) of the rules back to off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout désactiver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути все"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz wszystko"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar todo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить всё"
+          }
+        }
+      }
+    },
     "Turn this rule off" : {
       "comment" : "Tooltip of a rule's switch in the list.",
       "localizations" : {
@@ -12335,6 +13114,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Використати збережену версію"
+          }
+        }
+      }
+    },
+    "Value" : {
+      "comment" : "Prompt of a condition's value field in the rule editor, and the value of Set variable.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartość"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение"
+          }
+        }
+      }
+    },
+    "Variable" : {
+      "comment" : "Accessibility label of the field for a variable's name in the rule editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variable"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінна"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmienna"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переменная"
+          }
+        }
+      }
+    },
+    "Variables of your rules" : {
+      "comment" : "Accessibility label of the menu of variable names in the rule editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variablen deiner Regeln"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variables de vos règles"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінні ваших правил"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmienne twoich reguł"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variables de tus reglas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переменные ваших правил"
           }
         }
       }
@@ -12704,6 +13606,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зона"
+          }
+        }
+      }
+    },
+    "While" : {
+      "comment" : "Section heading in the rule editor: the conditions. Part of “When … In … While … Do …”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopóki"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока"
           }
         }
       }

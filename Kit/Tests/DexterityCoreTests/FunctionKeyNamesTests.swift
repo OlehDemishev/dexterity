@@ -57,15 +57,15 @@ final class FunctionKeyNamesTests: XCTestCase {
             let index = RuleIndex(rules: rules, excludedApps: [])
             // What the key tap asks for when F13 is pressed with Command.
             let pressed = Trigger.keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: 105), modifiers: [.cmd]))
-            XCTAssertEqual(index.match(pressed, frontBundleID: nil)?.id, rules[0].id, "\(spelling): it runs for the press")
+            XCTAssertEqual(index.match(pressed, in: .front(nil))?.id, rules[0].id, "\(spelling): it runs for the press")
         }
     }
 
     func testTheOtherSpellingsOfAF13ShortcutDoNotMatchAnotherKey() throws {
         let rule = Rule(name: "R", trigger: .keyboardShortcut(combo: KeyCombo(key: "f13", modifiers: [.cmd])), actions: [.hideFrontApp])
         let index = RuleIndex(rules: [rule], excludedApps: [])
-        XCTAssertNil(index.match(.keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: 107), modifiers: [.cmd])), frontBundleID: nil))
-        XCTAssertNil(index.match(.keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: 105), modifiers: [])), frontBundleID: nil))
+        XCTAssertNil(index.match(.keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: 107), modifiers: [.cmd])), in: .front(nil)))
+        XCTAssertNil(index.match(.keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: 105), modifiers: [])), in: .front(nil)))
     }
 
     func testAShortcutOnF13ReadFromAFileIsTheSameRuleWithTheSameFingerprint() throws {

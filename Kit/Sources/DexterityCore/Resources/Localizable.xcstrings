@@ -83,6 +83,88 @@
         }
       }
     },
+    "%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +" : {
+      "comment" : "Why a rule cannot be saved: the name or value of a variable holds a character that is not allowed. %1$@ is that character (an invisible one is shown as a code point), %2$@ its Unicode number, e.g. 201D. The characters after “and” are shown as they are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) ist hier nicht erlaubt. Nur Buchstaben, Ziffern, einzelne Leerzeichen, Apostrophe innerhalb eines Wortes und - _ . : / + verwenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) n’est pas autorisé ici. Utilisez uniquement des lettres, des chiffres, des espaces simples, des apostrophes à l’intérieur d’un mot et - _ . : / +"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) тут не дозволено. Використовуйте лише літери, цифри, одинарні пробіли, апострофи всередині слова та - _ . : / +"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) nie jest tu dozwolony. Używaj tylko liter, cyfr, pojedynczych spacji, apostrofów wewnątrz słowa oraz - _ . : / +"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) no está permitido aquí. Usa solo letras, dígitos, espacios sencillos, apóstrofos dentro de una palabra y - _ . : / +"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (U+%2$@) здесь не допускается. Используйте только буквы, цифры, одиночные пробелы, апострофы внутри слова и - _ . : / +"
+          }
+        }
+      }
+    },
+    "%1$@ and %2$@" : {
+      "comment" : "Joins the conditions of a rule: “navigation” is “on” and “mode” is not “off”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ und %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ et %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ і %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ i %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ y %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ и %2$@"
+          }
+        }
+      }
+    },
     "%1$@ or %2$@" : {
       "comment" : "Joins the last app name to a list of apps a rule works in: “Safari, Mail or Notes”.",
       "localizations" : {
@@ -1063,6 +1145,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: распознано, но ни одно правило его не использует."
+          }
+        }
+      }
+    },
+    "%@: recognized, but the conditions of its rules do not hold now." : {
+      "comment" : "Touch Visualizer: the gesture's rules in the app in front each ask that a variable is, or is not, a value (“while navigation is on”), and that is not so now.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: erkannt, aber die Bedingungen der zugehörigen Regeln treffen gerade nicht zu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : reconnu, mais les conditions de ses règles ne sont pas remplies pour le moment."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: розпізнано, але умови його правил зараз не виконуються."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: rozpoznano, ale warunki jego reguł nie są teraz spełnione."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: reconocido, pero las condiciones de sus reglas no se cumplen ahora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: распознано, но условия его правил сейчас не выполняются."
           }
         }
       }
@@ -14289,6 +14412,47 @@
         }
       }
     },
+    "A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run." : {
+      "comment" : "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name und der Wert einer Variable müssen 1 bis 40 Zeichen haben, und „Mehrere Tasten drücken“ 1 bis 32 Tasten. Nichts wurde gesichert oder ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom et la valeur d’une variable doivent comporter de 1 à 40 caractères, et « Appuyer sur plusieurs touches » de 1 à 32 touches. Rien n’a été enregistré ni exécuté."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назва й значення змінної мають містити від 1 до 40 символів, а «Натиснути кілька клавіш» — від 1 до 32 клавіш. Нічого не збережено й не виконано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa i wartość zmiennej muszą mieć od 1 do 40 znaków, a „Naciśnij kilka klawiszy” od 1 do 32 klawiszy. Nic nie zapisano ani nie wykonano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre y el valor de una variable deben tener de 1 a 40 caracteres, y «Pulsar varias teclas» de 1 a 32 teclas. No se guardó ni se ejecutó nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя и значение переменной должны содержать от 1 до 40 символов, а «Нажать несколько клавиш» — от 1 до 32 клавиш. Ничего не сохранено и не выполнено."
+          }
+        }
+      }
+    },
     "Accessibility Settings…" : {
       "comment" : "Button next to a warning: opens System Settings → Accessibility. Use the macOS name of the pane.",
       "localizations" : {
@@ -15679,6 +15843,88 @@
         }
       }
     },
+    "Condition %1$lld: %2$@." : {
+      "comment" : "Why a rule cannot be saved: a problem with one condition of the “While” list. %1$lld is the condition's number in the list, %2$@ the problem, e.g. “Enter a name of 1 to 40 characters for the variable”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedingung %1$lld: %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condition %1$lld : %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Умова %1$lld: %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warunek %1$lld: %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condición %1$lld: %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Условие %1$lld: %2$@."
+          }
+        }
+      }
+    },
+    "conditions: only allowed as {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}" : {
+      "comment" : "Why a rule could not be read: the word “conditions” (or “condition”, “conditional”) is a key somewhere in the rule where it would be ignored and the rule would run without its conditions. Lower case. Keep the JSON in braces exactly as it is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions: nur erlaubt als {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions : autorisé seulement sous la forme {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions: дозволено лише у вигляді {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions: dozwolone tylko w postaci {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions: solo permitido como {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions: допускается только в виде {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}"
+          }
+        }
+      }
+    },
     "Could not change Open at Login: %@" : {
       "comment" : "Error from the Open Dexterity at login switch. %@ is the system's error text.",
       "localizations" : {
@@ -16003,6 +16249,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dexterity не может гарантировать, что клавиша Command будет отпущена, поэтому приложения не переключаются."
+          }
+        }
+      }
+    },
+    "Dexterity is paused or the Mac is asleep, so nothing was done." : {
+      "comment" : "Error when keys were to be pressed or variables changed (by a rule run by name, a link or a script) while Pause is on or the Mac sleeps: nothing was pressed or changed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ist pausiert oder der Mac ist im Ruhezustand, daher wurde nichts ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity est en pause ou le Mac est en veille, donc rien n’a été fait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity призупинено або Mac у режимі сну, тому нічого не зроблено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity jest wstrzymany lub Mac śpi, więc nic nie zrobiono."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity está en pausa o el Mac está en reposo, así que no se hizo nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity приостановлен или Mac спит, поэтому ничего не сделано."
           }
         }
       }
@@ -16334,6 +16621,47 @@
         }
       }
     },
+    "Enter a name of 1 to %lld characters for the variable" : {
+      "comment" : "Why a rule cannot be saved: the name of a variable is empty or too long. %lld is the most characters (40).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name der Variable mit 1 bis %lld Zeichen eingeben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un nom de variable de 1 à %lld caractères"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введіть назву змінної від 1 до %lld символів"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz nazwę zmiennej o długości od 1 do %lld znaków"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un nombre de variable de 1 a %lld caracteres"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите имя переменной длиной от 1 до %lld символов"
+          }
+        }
+      }
+    },
     "Enter a shell command" : {
       "comment" : "Why a rule cannot be saved: a Run shell command action is empty.",
       "localizations" : {
@@ -16371,6 +16699,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введіть команду shell"
+          }
+        }
+      }
+    },
+    "Enter a value of 1 to %lld characters" : {
+      "comment" : "Why a rule cannot be saved: the value a variable is set to is empty or too long. %lld is the most characters (40).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wert mit 1 bis %lld Zeichen eingeben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez une valeur de 1 à %lld caractères"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введіть значення від 1 до %lld символів"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz wartość o długości od 1 do %lld znaków"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un valor de 1 a %lld caracteres"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите значение длиной от 1 до %lld символов"
           }
         }
       }
@@ -17307,6 +17676,47 @@
         }
       }
     },
+    "keys sequence macro type several in order" : {
+      "comment" : "Search words for the Press several keys action, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tasten folge sequenz makro tippen mehrere reihenfolge"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "touches séquence macro taper plusieurs ordre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "клавіші послідовність макрос набрати кілька порядок"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "klawisze sekwencja makro wpisz kilka kolejność"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "teclas secuencia macro escribir varias orden"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "клавиши последовательность макрос ввести несколько порядок"
+          }
+        }
+      }
+    },
     "Land all fingers together, keep them still for about a second, then lift them." : {
       "comment" : "Gesture check: how to make a hold (fingers that rest still).",
       "localizations" : {
@@ -18086,6 +18496,47 @@
         }
       }
     },
+    "Modes" : {
+      "comment" : "Section of the action list: variables, named switches that rules set and test (a mode of the keyboard such as “navigation”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режими"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryby"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режимы"
+          }
+        }
+      }
+    },
     "Mouse" : {
       "comment" : "Section of the action list: actions that act like the mouse.",
       "localizations" : {
@@ -18409,6 +18860,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Немає модуля «%@»"
+          }
+        }
+      }
+    },
+    "No rule has a condition on “%@”, so setting it changes nothing." : {
+      "comment" : "Warning in the rule editor: this rule sets or switches a variable (a named switch) that no rule tests in its “While” conditions. %@ is the variable's name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Regel hat eine Bedingung für „%@“, daher ändert das Setzen nichts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune règle n’a de condition sur « %@ », donc la définir ne change rien."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жодне правило не має умови щодо «%@», тому її встановлення нічого не змінює."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żadna reguła nie ma warunku dotyczącego „%@”, więc jej ustawienie nic nie zmienia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna regla tiene una condición sobre «%@», así que establecerla no cambia nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни у одного правила нет условия для «%@», поэтому её установка ничего не меняет."
+          }
+        }
+      }
+    },
+    "No rule sets or switches “%@”, so it stays off and this condition never holds." : {
+      "comment" : "Warning in the rule editor: a condition tests a variable (a named switch) that no rule ever sets, so it stays off. %@ is the variable's name. Use the quotation marks of your language. “off” is the value a variable has before anything sets it: keep it as it is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Regel setzt oder schaltet „%@“, daher bleibt es auf „off“ und diese Bedingung trifft nie zu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune règle ne définit ni ne bascule « %@ », donc elle reste sur « off » et cette condition n’est jamais remplie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жодне правило не встановлює й не перемикає «%@», тому вона лишається в «off», і ця умова ніколи не виконується."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żadna reguła nie ustawia ani nie przełącza „%@”, więc zostaje na „off” i ten warunek nigdy nie jest spełniony."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna regla establece ni cambia «%@», así que se queda en «off» y esta condición nunca se cumple."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни одно правило не устанавливает и не переключает «%@», поэтому она остаётся в «off» и это условие никогда не выполняется."
           }
         }
       }
@@ -19770,6 +20303,88 @@
         }
       }
     },
+    "Press %@ in turn" : {
+      "comment" : "Action title: press several key combinations one after the other, e.g. “Press ⌘L ⌘C in turn”. %@ is the combinations in symbols, separated by spaces.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nacheinander drücken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyer sur %@ à la suite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натиснути %@ по черзі"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij kolejno %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsar %@ en orden"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажать %@ по очереди"
+          }
+        }
+      }
+    },
+    "Press at most %lld keys" : {
+      "comment" : "Why a rule cannot be saved: a Press several keys action has too many keys. %lld is the most allowed (32).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstens %lld Tasten drücken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez sur %lld touches au plus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натискайте щонайбільше %lld клавіш"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij co najwyżej %lld klawiszy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa como máximo %lld teclas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажимайте не более %lld клавиш"
+          }
+        }
+      }
+    },
     "Press keys" : {
       "comment" : "Action: press a key combination, as if typed.",
       "localizations" : {
@@ -19807,6 +20422,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Натиснути клавіші"
+          }
+        }
+      }
+    },
+    "Press several keys" : {
+      "comment" : "Action: press a number of key combinations one after the other, in order (up to 32), each one down and up, as if typed. Not the same as “Press keys”, which presses one.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere Tasten drücken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyer sur plusieurs touches"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натиснути кілька клавіш"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij kilka klawiszy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsar varias teclas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажать несколько клавиш"
           }
         }
       }
@@ -20031,6 +20687,47 @@
         }
       }
     },
+    "Record every key to press" : {
+      "comment" : "Why a rule cannot be saved: a Press several keys action has an empty place, or no keys. Shown after “Action 1: ”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede zu drückende Taste aufnehmen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrez chaque touche à presser"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запишіть кожну клавішу, яку слід натиснути"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagraj każdy klawisz do naciśnięcia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graba cada tecla que se debe pulsar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запишите каждую клавишу, которую нужно нажать"
+          }
+        }
+      }
+    },
     "Record the keys to press" : {
       "comment" : "Why a rule cannot be saved: a Press keys action has no keys yet. Shown after “Action 1: ”.",
       "localizations" : {
@@ -20109,6 +20806,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запис скасовано."
+          }
+        }
+      }
+    },
+    "Remove the spaces before and after the text" : {
+      "comment" : "Why a rule cannot be saved: the name or value of a variable starts or ends with a space. Spaces inside are fine.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leerzeichen vor und nach dem Text entfernen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimez les espaces avant et après le texte"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приберіть пробіли перед текстом і після нього"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń spacje przed tekstem i po nim"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina los espacios antes y después del texto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уберите пробелы перед текстом и после него"
           }
         }
       }
@@ -21014,6 +21752,88 @@
         }
       }
     },
+    "Set variable" : {
+      "comment" : "Action: a variable, a named switch that rules set and test (“navigation”), gets a value: On, Off or a value of one's own.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variable setzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir une variable"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встановити змінну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw zmienną"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer variable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установить переменную"
+          }
+        }
+      }
+    },
+    "Set “%1$@” to “%2$@”" : {
+      "comment" : "Action title: a variable (a switch of a rule that other rules test) gets a value, e.g. “Set “navigation” to “on””. %1$@ is the variable's name, %2$@ its value. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ auf „%2$@“ setzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir « %1$@ » sur « %2$@ »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встановити «%1$@» у «%2$@»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw „%1$@” na „%2$@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer «%1$@» en «%2$@»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установить «%1$@» в «%2$@»"
+          }
+        }
+      }
+    },
     "Show Desktop" : {
       "comment" : "macOS trackpad gesture, as named in System Settings → Trackpad → More Gestures. Use the macOS name.",
       "localizations" : {
@@ -21709,6 +22529,47 @@
         }
       }
     },
+    "Switch variable on or off" : {
+      "comment" : "Action: a variable, a named switch that rules set and test, goes from off to on, or from on to off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variable ein- oder ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver une variable"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути змінну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz zmienną"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar variable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить переменную"
+          }
+        }
+      }
+    },
     "Switch windows" : {
       "comment" : "Action: a list of the open windows follows the fingers and the one chosen comes to the front. Use the macOS word for windows. Also the action's title in rules.",
       "localizations" : {
@@ -21787,6 +22648,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переключить окно скольжением 5 пальцев влево и вправо"
+          }
+        }
+      }
+    },
+    "Switch “%@” on or off" : {
+      "comment" : "Action title: a variable (a switch of a rule that other rules test) goes from off to on, or from on to off. %@ is the variable's name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ein- oder ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver « %@ »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути «%@»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar «%@»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить «%@»"
           }
         }
       }
@@ -22816,6 +23718,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл настроек клавиатуры изменился на диске, поэтому ничего не сохранено. Теперь список показывает файл как есть. Проверьте его и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The list of keys changed while recording. Record the key again." : {
+      "comment" : "Rules window: a key of a Press several keys action was being recorded while another key was added or removed, so the recorded key was not put anywhere.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Tastenliste hat sich während der Aufnahme geändert. Die Taste erneut aufnehmen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste des touches a changé pendant l’enregistrement. Enregistrez la touche à nouveau."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список клавіш змінився під час запису. Запишіть клавішу ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista klawiszy zmieniła się podczas nagrywania. Nagraj klawisz jeszcze raz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista de teclas cambió durante la grabación. Vuelve a grabar la tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список клавиш изменился во время записи. Запишите клавишу ещё раз."
           }
         }
       }
@@ -24720,6 +25663,88 @@
         }
       }
     },
+    "These conditions can never hold together, so this rule never runs." : {
+      "comment" : "Warning in the rule editor: the “While” conditions of a rule contradict each other, for example a variable is “on” and “off” at once.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Bedingungen können nie zugleich zutreffen, daher läuft diese Regel nie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces conditions ne peuvent jamais être remplies en même temps, donc cette règle ne s’exécute jamais."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ці умови ніколи не можуть виконуватися разом, тому це правило ніколи не спрацює."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te warunki nigdy nie mogą być spełnione jednocześnie, więc ta reguła nigdy się nie uruchomi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas condiciones nunca pueden cumplirse a la vez, así que esta regla nunca se ejecuta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти условия никогда не могут выполняться одновременно, поэтому это правило никогда не сработает."
+          }
+        }
+      }
+    },
+    "This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works." : {
+      "comment" : "Warning in the rule editor: a key combo without Command, Control or Option takes that key away from typing, but only while the rule's “While” conditions hold (a mode of the keyboard).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste hat kein ⌘, ⌃ oder ⌥: Solange die Bedingungen dieser Regel zutreffen, kannst du sie dort, wo die Regel gilt, nicht tippen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche n’a ni ⌘, ni ⌃, ni ⌥ : tant que les conditions de cette règle sont remplies, vous ne pourrez pas la taper là où la règle s’applique."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця клавіша не має ⌘, ⌃ чи ⌥: поки виконуються умови цього правила, ви не зможете друкувати її там, де працює правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz nie ma ⌘, ⌃ ani ⌥: dopóki warunki tej reguły są spełnione, nie wpiszesz go tam, gdzie reguła działa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla no lleva ⌘, ⌃ ni ⌥: mientras se cumplan las condiciones de esta regla, no podrás escribirla donde la regla funciona."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой клавиши нет ⌘, ⌃ или ⌥: пока выполняются условия этого правила, вы не сможете печатать её там, где правило работает."
+          }
+        }
+      }
+    },
     "This Mac has no display whose brightness macOS can change." : {
       "localizations" : {
         "de" : {
@@ -24797,6 +25822,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ця клавіша без ⌘, ⌃ чи ⌥: там, де діє правило, її не вдасться ввести."
+          }
+        }
+      }
+    },
+    "This name mixes letters of different alphabets." : {
+      "comment" : "Shown for approval beside a variable's name or value that mixes Latin, Cyrillic or Greek letters: one letter may look like another (a Cyrillic “а” for a Latin “a”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Name mischt Buchstaben verschiedener Alphabete."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce nom mélange des lettres de différents alphabets."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця назва поєднує літери різних абеток."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta nazwa miesza litery różnych alfabetów."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este nombre mezcla letras de distintos alfabetos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это имя смешивает буквы разных алфавитов."
           }
         }
       }
@@ -25867,6 +26933,88 @@
         }
       }
     },
+    "variable mode state flag set on off" : {
+      "comment" : "Search words for the Set variable action, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "variable modus zustand flag setzen ein aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "variable mode état drapeau définir activé désactivé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "змінна режим стан прапорець встановити увімкнути вимкнути"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zmienna tryb stan flaga ustaw włącz wyłącz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "variable modo estado marca establecer activar desactivar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "переменная режим состояние флаг установить включить выключить"
+          }
+        }
+      }
+    },
+    "variable mode state flag toggle switch on off" : {
+      "comment" : "Search words for the Switch variable on or off action, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "variable modus zustand flag umschalten schalter ein aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "variable mode état drapeau basculer interrupteur activé désactivé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "змінна режим стан прапорець перемкнути перемикач увімкнути вимкнути"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zmienna tryb stan flaga przełącz przełącznik włącz wyłącz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "variable modo estado marca alternar interruptor activar desactivar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "переменная режим состояние флаг переключить переключатель включить выключить"
+          }
+        }
+      }
+    },
     "Volume" : {
       "localizations" : {
         "de" : {
@@ -26026,6 +27174,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очікування — від %1$@ до %2$@ с"
+          }
+        }
+      }
+    },
+    "When %1$@ in %2$@ while %4$@, do %3$@" : {
+      "comment" : "The rule sentence of a rule with conditions. %1$@ is the trigger (e.g. “4-finger tap”), %2$@ the apps (e.g. “any app”), %3$@ the actions (e.g. “Quit app, then Open Mail”), %4$@ the conditions (e.g. ““navigation” is “on””). Keep every placeholder.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn %1$@ in %2$@, solange %4$@, dann %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand %1$@ dans %2$@, tant que %4$@ : %3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли %1$@ у %2$@, поки %4$@, виконати: %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedy %1$@ w %2$@, dopóki %4$@, wykonaj: %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando %1$@ en %2$@, mientras %4$@, hacer: %3$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда %1$@ в %2$@, пока %4$@, выполнить: %3$@"
           }
         }
       }
@@ -29508,6 +30697,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "зменшити звести щипок"
+          }
+        }
+      }
+    },
+    "“%1$@” is not “%2$@”" : {
+      "comment" : "A condition of a rule: a variable (a switch that rules set and test) is not this value, e.g. “navigation” is not “on”. %1$@ is the variable's name, %2$@ the value. Use the quotation marks of your language. Reads after “while” in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ ist nicht „%2$@“"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » n’est pas « %2$@ »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» не дорівнює «%2$@»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@” nie jest „%2$@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» no es «%2$@»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» не равно «%2$@»"
+          }
+        }
+      }
+    },
+    "“%1$@” is “%2$@”" : {
+      "comment" : "A condition of a rule: a variable (a switch that rules set and test) is this value, e.g. “navigation” is “on”. %1$@ is the variable's name, %2$@ the value. Use the quotation marks of your language. Reads after “while” in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ ist „%2$@“"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » est « %2$@ »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» дорівнює «%2$@»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@” jest „%2$@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» es «%2$@»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» равно «%2$@»"
+          }
+        }
+      }
+    },
+    "“%1$@” looks like “%2$@”, which another rule uses, but they are two different variables. Check the letters." : {
+      "comment" : "Warning in the rule editor: two variable names look the same but differ in a letter (for example a Cyrillic letter in a Latin word), so they are two variables. %1$@ is the name in this rule, %2$@ the other one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ sieht aus wie „%2$@“, das eine andere Regel verwendet, ist aber eine andere Variable. Die Buchstaben prüfen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » ressemble à « %2$@ », qu’utilise une autre règle, mais ce sont deux variables différentes. Vérifiez les lettres."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» схоже на «%2$@», яку використовує інше правило, але це дві різні змінні. Перевірте літери."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@” wygląda jak „%2$@”, której używa inna reguła, ale to dwie różne zmienne. Sprawdź litery."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» se parece a «%2$@», que usa otra regla, pero son dos variables distintas. Revisa las letras."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» похоже на «%2$@», которую использует другое правило, но это две разные переменные. Проверьте буквы."
           }
         }
       }

@@ -322,7 +322,7 @@ final class SlideTests: XCTestCase {
         XCTAssertFalse(Rule(name: "x", trigger: swipe(4, .up), actions: [.adjustLevel(level: .volume)]).isWellFormed)
         let index = RuleIndex(rules: [good, Rule(name: "x", trigger: slide(5, .vertical), actions: [.hideFrontApp])], excludedApps: [])
         XCTAssertEqual(index.activeTriggers, [slide(4, .horizontal)], "a rule that is not well formed arms nothing")
-        XCTAssertEqual(index.match(slide(4, .horizontal), frontBundleID: nil)?.name, "v")
+        XCTAssertEqual(index.match(slide(4, .horizontal), in: .front(nil))?.name, "v")
     }
 
     /// Edge-slide rules read, write and fingerprint exactly as before (ADR-0034, the pinned v1 encoding); a slide

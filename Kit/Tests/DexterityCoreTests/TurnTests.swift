@@ -332,7 +332,7 @@ final class TurnTests: XCTestCase {
         XCTAssertFalse(Rule(name: "x", trigger: rotate(2, .clockwise), actions: [.adjustLevel(level: .volume)]).isWellFormed)
         let index = RuleIndex(rules: [good, Rule(name: "x", trigger: turn(5), actions: [.hideFrontApp])], excludedApps: [])
         XCTAssertEqual(index.activeTriggers, [turn(2)], "a rule that is not well formed arms nothing")
-        XCTAssertEqual(index.match(turn(2), frontBundleID: nil)?.name, "v")
+        XCTAssertEqual(index.match(turn(2), in: .front(nil))?.name, "v")
     }
 
     /// A turn encodes to atoms no older rule had; the older encodings are the ones pinned in `SlideTests` (edge slides,

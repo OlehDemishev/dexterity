@@ -5,6 +5,10 @@ import Foundation
 public enum ApprovalDisplay {
     public enum Kind: String, Hashable, Sendable {
         case shell, appleScript, link, keys
+        /// The rule's conditions (#108, ADR-0053): a variable is, or is not, a value. The names and values come from a file.
+        case conditions
+        /// A variable that the rule sets or switches (#108, ADR-0053).
+        case variable
     }
 
     /// One action as the window shows it.
@@ -18,10 +22,35 @@ public enum ApprovalDisplay {
         public var characters: Int
         /// The original text held characters that are invisible or change the reading direction.
         public var hasHiddenCharacters: Bool
+        /// A name or value mixes letters of Latin, Cyrillic or Greek (#108): a look-alike letter passes for another. Said like hidden
+        /// characters are (`mixesAlphabetsNote`).
+        public var mixesAlphabets: Bool = false
     }
 
-    /// The actions of `rule` that need an approval, in order.
+    /// The short sentence shown beside an item with `mixesAlphabets`.
+    public static var mixesAlphabetsNote: String {
+        Loc.string("This name mixes letters of different alphabets.", comment: "Shown for approval beside a variable's name or value that mixes Latin, Cyrillic or Greek letters: one letter may look like another (a Cyrillic “а” for a Latin “a”).")
+    }
+
+    /// What a waiting rule does and when, in order: its conditions (all in one item, one per line), then the actions that need an
+    /// approval and the ones that change a variable. Every name and value goes through `VisibleText`.
     public static func items(_ rule: Rule) -> [Item] {
+        var list: [Item] = []
+        // Each condition is an item of its own, and its name and its value are made visible one by one, before they are put into the
+        // sentence: nothing a name holds can pass for the end of the quotation or for another condition.
+        for condition in rule.conditions {
+            let name = Self.oneLine(condition.variable)
+            let value = Self.oneLine(condition.value)
+            let shown = RuleCondition(variable: name.text, isNegated: condition.isNegated, value: value.text)
+            list.append(Item(kind: .conditions, text: shown.phrase, lines: 1,
+                             characters: condition.variable.unicodeScalars.count + condition.value.unicodeScalars.count,
+                             hasHiddenCharacters: name.markedHidden || value.markedHidden,
+                             mixesAlphabets: VariableRules.mixesAlphabets(condition.variable) || VariableRules.mixesAlphabets(condition.value)))
+        }
+        return list + actionItems(rule)
+    }
+
+    private static func actionItems(_ rule: Rule) -> [Item] {
         rule.actions.compactMap { action -> Item? in
             switch action {
             case .runShell(let command): return item(.shell, command)
@@ -31,6 +60,23 @@ public enum ApprovalDisplay {
                 // The symbols as the editor shows them, then the key names, so "⌘Q" cannot pass for another key.
                 let names = combo.modifiers.sorted().map(\.rawValue) + [combo.key]
                 return item(.keys, combo.title + "   (" + names.joined(separator: " + ") + ")")
+            case .pressKeys(let combos):
+                // Every combination, in order, as symbols and then as key names.
+                let lines = combos.enumerated().map { index, combo -> String in
+                    let names = combo.modifiers.sorted().map(\.rawValue) + [combo.key]
+                    return "\(index + 1). " + combo.title + "   (" + names.joined(separator: " + ") + ")"
+                }
+                return item(.keys, lines.joined(separator: "\n"))
+            case .setVariable(let name, let value):
+                let n = Self.oneLine(name), v = Self.oneLine(value)
+                return Item(kind: .variable, text: Action.setVariable(name: n.text, value: v.text).title, lines: 1,
+                            characters: name.unicodeScalars.count + value.unicodeScalars.count, hasHiddenCharacters: n.markedHidden || v.markedHidden,
+                            mixesAlphabets: VariableRules.mixesAlphabets(name) || VariableRules.mixesAlphabets(value))
+            case .toggleVariable(let name):
+                let n = Self.oneLine(name)
+                return Item(kind: .variable, text: Action.toggleVariable(name: n.text).title, lines: 1,
+                            characters: name.unicodeScalars.count, hasHiddenCharacters: n.markedHidden,
+                            mixesAlphabets: VariableRules.mixesAlphabets(name))
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
                  .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows:
                 return nil
@@ -39,6 +85,33 @@ public enum ApprovalDisplay {
                 return nil
             }
         }
+    }
+
+    /// A name or value of a variable made safe to put between quotation marks in one line: `VisibleText`, then no line break (the
+    /// mark "↵" stays) and every quotation mark shown as its code point, so nothing in it can end the quotation or start another
+    /// item. A file can no longer hold such a name (`VariableRules.isValid`); this is the second layer.
+    static func oneLine(_ text: String) -> VisibleText.Result {
+        var result = VisibleText.make(text)
+        var out = ""
+        let scalars = Array(result.text.unicodeScalars).filter { $0 != "\n" }
+        func isLetter(_ scalar: Unicode.Scalar) -> Bool {
+            [.uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .otherLetter].contains(scalar.properties.generalCategory)
+        }
+        for (index, scalar) in scalars.enumerated() {
+            let category = scalar.properties.generalCategory
+            let isQuote = category == .initialPunctuation || category == .finalPunctuation || scalar == "\"" || scalar == "'" || scalar == "`"
+            // The three apostrophes a name may hold, between two letters, are shown as they are (and need no note).
+            let apostrophe = VariableRules.apostrophes.contains(scalar) && index > 0 && index + 1 < scalars.count
+                && isLetter(scalars[index - 1]) && isLetter(scalars[index + 1])
+            if isQuote && !apostrophe {
+                out += "⟨U+" + String(scalar.value, radix: 16, uppercase: true) + "⟩"
+                result.markedHidden = true
+            } else {
+                out.unicodeScalars.append(scalar)
+            }
+        }
+        result.text = out
+        return result
     }
 
     private static func item(_ kind: Kind, _ text: String) -> Item {

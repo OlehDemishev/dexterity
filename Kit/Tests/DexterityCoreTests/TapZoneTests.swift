@@ -249,13 +249,13 @@ final class TapZoneTests: XCTestCase {
             Rule(name: "upper", trigger: tap4(.upper), actions: [.quitFrontApp]),
             Rule(name: "top left", trigger: tap4(.topLeft), actions: [.closeFrontWindow])
         ], excludedApps: [])
-        XCTAssertEqual(index.match(tap4(.topLeft), frontBundleID: nil)?.name, "top left")
-        XCTAssertEqual(index.match(tap4(.topRight), frontBundleID: nil)?.name, "upper", "no top-right rule")
-        XCTAssertEqual(index.match(tap4(.upper), frontBundleID: nil)?.name, "upper")
-        XCTAssertEqual(index.match(tap4(.bottomLeft), frontBundleID: nil)?.name, "whole", "no lower rules")
-        XCTAssertEqual(index.match(tap4(.lower), frontBundleID: nil)?.name, "whole")
-        XCTAssertEqual(index.match(tap4(nil), frontBundleID: nil)?.name, "whole")
-        XCTAssertNil(index.match(.trackpadTap(fingers: 3, zone: .topLeft), frontBundleID: nil))
+        XCTAssertEqual(index.match(tap4(.topLeft), in: .front(nil))?.name, "top left")
+        XCTAssertEqual(index.match(tap4(.topRight), in: .front(nil))?.name, "upper", "no top-right rule")
+        XCTAssertEqual(index.match(tap4(.upper), in: .front(nil))?.name, "upper")
+        XCTAssertEqual(index.match(tap4(.bottomLeft), in: .front(nil))?.name, "whole", "no lower rules")
+        XCTAssertEqual(index.match(tap4(.lower), in: .front(nil))?.name, "whole")
+        XCTAssertEqual(index.match(tap4(nil), in: .front(nil))?.name, "whole")
+        XCTAssertNil(index.match(.trackpadTap(fingers: 3, zone: .topLeft), in: .front(nil)))
     }
 
     func testAppFiltersApplyAtEveryLevel() {
@@ -265,13 +265,13 @@ final class TapZoneTests: XCTestCase {
             Rule(name: "top left not in Notes", trigger: tap4(.topLeft), exceptApps: ["com.apple.Notes"], actions: [.closeFrontWindow]),
             Rule(name: "top left off", enabled: false, trigger: tap4(.topRight), actions: [.closeFrontWindow])
         ], excludedApps: ["com.game"])
-        XCTAssertEqual(index.match(tap4(.topLeft), frontBundleID: "com.apple.Safari")?.name, "top left not in Notes")
-        XCTAssertEqual(index.match(tap4(.topLeft), frontBundleID: "com.apple.Notes")?.name, "whole", "quarter filtered, part not in Notes")
-        XCTAssertEqual(index.match(tap4(.topRight), frontBundleID: "com.apple.Safari")?.name, "upper in Safari", "disabled quarter skipped")
-        XCTAssertEqual(index.match(tap4(.topRight), frontBundleID: "com.apple.Mail")?.name, "whole")
-        XCTAssertNil(index.match(tap4(.topRight), frontBundleID: "com.apple.finder"), "every level filtered out")
-        XCTAssertNil(index.match(tap4(.topLeft), frontBundleID: "com.game"), "excluded app: nothing")
-        XCTAssertEqual(index.match(tap4(.topLeft), frontBundleID: "com.apple.finder")?.name, "top left not in Notes")
+        XCTAssertEqual(index.match(tap4(.topLeft), in: .front("com.apple.Safari"))?.name, "top left not in Notes")
+        XCTAssertEqual(index.match(tap4(.topLeft), in: .front("com.apple.Notes"))?.name, "whole", "quarter filtered, part not in Notes")
+        XCTAssertEqual(index.match(tap4(.topRight), in: .front("com.apple.Safari"))?.name, "upper in Safari", "disabled quarter skipped")
+        XCTAssertEqual(index.match(tap4(.topRight), in: .front("com.apple.Mail"))?.name, "whole")
+        XCTAssertNil(index.match(tap4(.topRight), in: .front("com.apple.finder")), "every level filtered out")
+        XCTAssertNil(index.match(tap4(.topLeft), in: .front("com.game")), "excluded app: nothing")
+        XCTAssertEqual(index.match(tap4(.topLeft), in: .front("com.apple.finder"))?.name, "top left not in Notes")
     }
 
     func testAppSpecificRuleWinsWithinALevelButNotAcrossLevels() {
@@ -280,8 +280,8 @@ final class TapZoneTests: XCTestCase {
             Rule(name: "upper in Safari", trigger: tap4(.upper), onlyInApps: ["com.apple.Safari"], actions: [.hideFrontApp]),
             Rule(name: "whole in Safari", trigger: tap4(nil), onlyInApps: ["com.apple.Safari"], actions: [.closeFrontWindow])
         ], excludedApps: [])
-        XCTAssertEqual(index.match(tap4(.upper), frontBundleID: "com.apple.Safari")?.name, "upper in Safari")
-        XCTAssertEqual(index.match(tap4(.upper), frontBundleID: "com.apple.Mail")?.name, "upper")
+        XCTAssertEqual(index.match(tap4(.upper), in: .front("com.apple.Safari"))?.name, "upper in Safari")
+        XCTAssertEqual(index.match(tap4(.upper), in: .front("com.apple.Mail"))?.name, "upper")
 
         // Across levels the zone decides, not app-specificity: an any-app upper rule beats a Safari-only
         // whole-trackpad rule while Safari is in front.
@@ -289,9 +289,9 @@ final class TapZoneTests: XCTestCase {
             Rule(name: "upper", trigger: tap4(.upper), actions: [.quitFrontApp]),
             Rule(name: "whole in Safari", trigger: tap4(nil), onlyInApps: ["com.apple.Safari"], actions: [.closeFrontWindow])
         ], excludedApps: [])
-        XCTAssertEqual(acrossLevels.match(tap4(.upper), frontBundleID: "com.apple.Safari")?.name, "upper")
-        XCTAssertEqual(acrossLevels.match(tap4(.topLeft), frontBundleID: "com.apple.Safari")?.name, "upper")
-        XCTAssertEqual(acrossLevels.match(tap4(.lower), frontBundleID: "com.apple.Safari")?.name, "whole in Safari")
+        XCTAssertEqual(acrossLevels.match(tap4(.upper), in: .front("com.apple.Safari"))?.name, "upper")
+        XCTAssertEqual(acrossLevels.match(tap4(.topLeft), in: .front("com.apple.Safari"))?.name, "upper")
+        XCTAssertEqual(acrossLevels.match(tap4(.lower), in: .front("com.apple.Safari"))?.name, "whole in Safari")
     }
 
     func testActiveTriggersKeepZones() {

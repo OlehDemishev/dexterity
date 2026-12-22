@@ -19,6 +19,7 @@ final class SecurityAuditTests: XCTestCase {
         case setGestureCheck, saveGestureCheck
         case listShapes, startShapeRecording, cancelShapeRecording, saveShape, deleteShape
         case listKeyRemaps, refreshKeyboards, saveKeyRemaps, getHyperSuper, saveHyperSuper, getKeyPresses, saveKeyPresses, getLayers, saveLayers
+        case getVariables, turnAllVariablesOff
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -65,6 +66,8 @@ final class SecurityAuditTests: XCTestCase {
         case .saveKeyPresses: return .saveKeyPresses
         case .getLayers: return .getLayers
         case .saveLayers: return .saveLayers
+        case .getVariables: return .getVariables
+        case .turnAllVariablesOff: return .turnAllVariablesOff
         }
     }
 
@@ -107,7 +110,10 @@ final class SecurityAuditTests: XCTestCase {
             .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps(remaps: [KeyRemap(fromUsage: 0x39, toUsage: 0x29)]),
             .getHyperSuper, .saveHyperSuper(settings: HyperSuperSettings()),
             .getKeyPresses, .saveKeyPresses(settings: KeyPressSettings()),
-            .getLayers, .saveLayers(settings: LayerSettings())
+            .getLayers, .saveLayers(settings: LayerSettings()),
+            .getVariables, .turnAllVariablesOff,
+            .runActions(actions: [.setVariable(name: "mode", value: "on")]), .runActions(actions: [.toggleVariable(name: "mode")]),
+            .runActions(actions: [.pressKeys(combos: [KeyCombo(key: "a", modifiers: [])])])
         ]
     }
 
@@ -124,12 +130,15 @@ final class SecurityAuditTests: XCTestCase {
     private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck,
                                          .listShapes, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
                                          .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper,
-                                         .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers]
+                                         .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers,
+                                         .getVariables, .turnAllVariablesOff]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).
     private func isUIOnly(_ command: Command) -> Bool {
         if case .startTouchRecording(_, .some) = command { return true }
+        // Setting a variable from outside is refused, as the UI-only commands are (ADR-0053 point 9).
+        if case .runActions(let actions) = command, actions.contains(where: \.changesVariable) { return true }
         return uiOnly.contains(caseName(command))
     }
 
@@ -178,7 +187,8 @@ final class SecurityAuditTests: XCTestCase {
         for command in everyCommand {
             switch command {
             case .runActions(let actions):
-                XCTAssertEqual(command.risk == .execute, actions.contains(where: \.executesCode), command.summary)
+                // Several keys in one go count as code (ADR-0053 point 1): they can type a command into Terminal.
+                XCTAssertEqual(command.risk == .execute, actions.contains(where: { $0.executesCode || $0.isKeySequence }), command.summary)
             case .upsertRule(let rule, _):
                 XCTAssertEqual(command.risk == .execute, rule.executesCode, command.summary)
             case .approveRules:

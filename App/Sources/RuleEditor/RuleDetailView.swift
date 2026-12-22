@@ -36,6 +36,10 @@ struct RuleDetailView: View {
                     AppScopeEditor(ruleID: ruleID, draft: binding)
                 }
 
+                Section("While") {
+                    ConditionListEditor(ruleID: ruleID, draft: binding)
+                }
+
                 Section("Do") {
                     ActionListEditor(ruleID: ruleID, draft: binding)
                 }

@@ -14,6 +14,8 @@ public enum FireOutcome: Hashable, Sendable {
     case appExcluded
     /// Rules exist for it, but each is limited to other apps than the one in front.
     case onlyInOtherApps
+    /// Rules exist for it in the app in front, but their conditions do not hold now (#108, ADR-0053): a variable is not what they ask.
+    case conditionsNotMet
     /// No rule is on for it, e.g. a tap in a zone no rule uses.
     case noRule
     /// The rule waits for an approval in the Rules window (ADR-0034).
@@ -165,6 +167,8 @@ public enum TouchVerdict: Hashable, Sendable {
             return Loc.format("%@: recognized, but Dexterity leaves the app in front alone (it is in the excluded apps).", gesture, comment: "Touch Visualizer: the app in front is in the list of apps Dexterity ignores (excludedApps in config.json).")
         case .onlyInOtherApps:
             return Loc.format("%@: recognized, but its rules work only in other apps than the one in front.", gesture, comment: "Touch Visualizer: the gesture's rules are limited to other apps.")
+        case .conditionsNotMet:
+            return Loc.format("%@: recognized, but the conditions of its rules do not hold now.", gesture, comment: "Touch Visualizer: the gesture's rules in the app in front each ask that a variable is, or is not, a value (“while navigation is on”), and that is not so now.")
         case .noRule:
             return Loc.format("%@: recognized, but no rule uses it.", gesture, comment: "Touch Visualizer: the gesture was recognized, but there is no rule for it.")
         case .waitsForApproval(let rule):

@@ -15,6 +15,11 @@ public protocol ActionHandler: AnyObject {
 final class ActionExecutor {
     private let queue = DispatchQueue(label: "app.dexterity.actions", qos: .userInitiated)
     private var handlers: [ActionHandler] = []
+    /// Posts the keys of "Press several keys". The default posts nothing, so a test never posts a real key; the engine sets the real
+    /// one only for `EngineDependencies.live`. Set once, before the first action runs.
+    var keySender: KeySending = NoKeySending()
+    /// True once no more keys of a sequence may be posted: Pause, sleep, the keyboard module stopping, Quit. Set once.
+    var shouldStopKeys: () -> Bool = { false }
 
     func setHandlers(_ newHandlers: [ActionHandler]) {
         queue.async { self.handlers = newHandlers }
@@ -29,6 +34,15 @@ final class ActionExecutor {
                 }
                 // Follows a finger (ADR-0036): only `Slider` runs it, never as a one-off.
                 if action.isContinuous { continue }
+                // A variable changed where the rule was decided (ADR-0053 point 3); it is never run from this queue.
+                if action.changesVariable { continue }
+                if case .pressKeys(let combos) = action {
+                    // A sequence that was cut short (Pause, sleep, Quit, a key that cannot be posted) ends the rest of this rule's actions
+                    // too: what comes after the keys was meant to follow all of them.
+                    let posted = KeySequence.press(combos, with: self.keySender, shouldStop: self.shouldStopKeys)
+                    if posted < min(combos.count, VariableRules.maxPressedKeys) { return }
+                    continue
+                }
                 guard let handler = self.handlers.first(where: { $0.handles(action) }) else {
                     dexLog("Dexterity: no handler for action \(action.title)")
                     continue
@@ -168,13 +182,49 @@ final class HUDActionHandler: ActionHandler {
 
 // MARK: - Helpers
 
+/// Presses one key combination: down and up, both posted or neither. False if nothing was posted.
+protocol KeySending {
+    func press(_ combo: KeyCombo) -> Bool
+}
+
+/// Posts nothing. The default of `EngineDependencies`, so no test or probe posts a real key.
+struct NoKeySending: KeySending {
+    func press(_ combo: KeyCombo) -> Bool { false }
+}
+
+/// The real keys, through `KeySender`: marked as Dexterity's own, down and up in one go.
+struct SystemKeySending: KeySending {
+    func press(_ combo: KeyCombo) -> Bool { KeySender.send(combo) }
+}
+
+/// "Press several keys" (#108, ADR-0053): each combination one after the other, in order, each key down and up before the next, so
+/// nothing is left down at any moment, however the sequence ends. It stops before the next key when `shouldStop` says so (Pause, sleep,
+/// the keyboard module stopping, Quit), and when a key cannot be posted: a part of a sequence is never followed by the rest. Runs on the
+/// action queue; every key goes through `KeySender.send`, the same way as "Send shortcut", with the flags of the combination set on
+/// both of its events, so the modifiers the user may still hold from the shortcut that started the rule are not carried further than
+/// they are for "Send shortcut".
+enum KeySequence {
+    /// How many keys were posted.
+    @discardableResult
+    static func press(_ combos: [KeyCombo], with sender: KeySending, shouldStop: () -> Bool) -> Int {
+        var posted = 0
+        for combo in combos.prefix(VariableRules.maxPressedKeys) {
+            if shouldStop() { break }
+            guard sender.press(combo) else { break }
+            posted += 1
+        }
+        return posted
+    }
+}
+
 enum KeySender {
-    static func send(_ combo: KeyCombo) {
+    @discardableResult
+    static func send(_ combo: KeyCombo) -> Bool {
         guard let code = KeyCodes.code(for: combo.key) else {
             dexLog("Dexterity: unknown key \(combo.key)")
-            return
+            return false
         }
-        press(keyCode: code, flags: combo.cgFlags)
+        return press(keyCode: code, flags: combo.cgFlags)
     }
 
     /// The flags a key carries on a real keyboard with nothing held: Fn for the function keys, Fn and the

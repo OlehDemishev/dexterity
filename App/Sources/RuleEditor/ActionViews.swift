@@ -43,6 +43,8 @@ private struct ActionRow: View {
     @Binding var action: Action
     let move: (Int) -> Void
     let remove: () -> Void
+    /// "Set variable": whether the user chose "Another value". Its own state: derived from the text, typing "on" would jump to On.
+    @State private var valueChoice: VariableValueChoice?
 
     var body: some View {
         let kind = action.kind
@@ -50,7 +52,7 @@ private struct ActionRow: View {
             HStack {
                 Label(kind.title, systemImage: kind.symbol)
                 Spacer()
-                ActionParameterInline(ruleID: ruleID, actionID: item.id, action: $action)
+                ActionParameterInline(ruleID: ruleID, actionID: item.id, action: $action, valueChoice: $valueChoice)
                 Button { move(-1) } label: {
                     Label("Move Up", systemImage: "chevron.up").labelStyle(.iconOnly)
                 }
@@ -68,7 +70,7 @@ private struct ActionRow: View {
             }
             .buttonStyle(.borderless)
 
-            ActionParameterBlock(ruleID: ruleID, actionID: item.id, action: $action)
+            ActionParameterBlock(ruleID: ruleID, actionID: item.id, action: $action, valueChoice: $valueChoice)
         }
         .padding(.vertical, 2)
     }
@@ -80,6 +82,7 @@ private struct ActionParameterInline: View {
     let ruleID: UUID
     let actionID: UUID
     @Binding var action: Action
+    @Binding var valueChoice: VariableValueChoice?
 
     @State private var showAppPicker = false
 
@@ -180,7 +183,24 @@ private struct ActionParameterInline: View {
             .labelsHidden()
             .fixedSize()
 
-        case .url, .text, .shellCommand, .appleScript, .none:
+        case .variableValue:
+            // On, Off, or a value of one's own, which is typed under the action (#108).
+            Picker("Set to", selection: Binding(
+                get: { (valueChoice ?? VariableValueChoice(value: action.variableValue ?? VariableRules.on)).kind },
+                set: { kind in
+                    var choice = valueChoice ?? VariableValueChoice(value: action.variableValue ?? VariableRules.on)
+                    action = action.withVariableValue(choice.pick(kind, current: action.variableValue ?? ""))
+                    valueChoice = choice
+                }
+            )) {
+                Text("On", comment: "A variable is set to on (the action “Set variable”).").tag(VariableValueChoice.Kind.on)
+                Text("Off", comment: "A variable is set to off (the action “Set variable”).").tag(VariableValueChoice.Kind.off)
+                Text("Another value", comment: "A variable is set to a value of the user's own, typed next to it (the action “Set variable”).").tag(VariableValueChoice.Kind.other)
+            }
+            .labelsHidden()
+            .fixedSize()
+
+        case .keyComboList, .variableName, .url, .text, .shellCommand, .appleScript, .none:
             EmptyView()
         }
     }
@@ -192,6 +212,7 @@ private struct ActionParameterBlock: View {
     let ruleID: UUID
     let actionID: UUID
     @Binding var action: Action
+    @Binding var valueChoice: VariableValueChoice?
 
     private var text: Binding<String> {
         Binding(get: { action.textParameter ?? "" }, set: { action = action.withTextParameter($0) })
@@ -222,6 +243,27 @@ private struct ActionParameterBlock: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        case .keyComboList:
+            PressKeysList(ruleID: ruleID, actionID: actionID, action: $action)
+        case .variableValue:
+            VariableNameField(ruleID: ruleID, name: Binding(
+                get: { action.variableName ?? "" }, set: { action = action.withVariableName($0) }))
+            if (valueChoice ?? VariableValueChoice(value: action.variableValue ?? "")).kind == .other {
+                TextField("Value", text: Binding(
+                    get: { action.variableValue ?? "" },
+                    set: { text in
+                        // Typing keeps "Another value" chosen, whatever the text is, until On or Off is picked.
+                        var choice = valueChoice ?? VariableValueChoice(value: text)
+                        choice.edited()
+                        valueChoice = choice
+                        action = action.withVariableValue(text)
+                    }),
+                          prompt: Text("Value", comment: "Prompt of a condition's value field in the rule editor."))
+                    .labelsHidden()
+            }
+        case .variableName:
+            VariableNameField(ruleID: ruleID, name: Binding(
+                get: { action.variableName ?? "" }, set: { action = action.withVariableName($0) }))
         case .keyCombo:
             let target = RuleEditorSession.RecordingTarget.keys(ruleID: ruleID, actionID: actionID)
             if editor.isRecording(target) {
@@ -274,5 +316,60 @@ private struct ActionPicker: View {
         }
         .padding(10)
         .frame(width: 300, height: 380)
+    }
+}
+
+/// The keys of "Press several keys" (#108, ADR-0053): each one recorded on its own, in the order they are pressed, at most 32.
+private struct PressKeysList: View {
+    @EnvironmentObject var editor: RuleEditorModel
+    let ruleID: UUID
+    let actionID: UUID
+    @Binding var action: Action
+
+    var body: some View {
+        let combos = action.keyCombos ?? []
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Array(combos.enumerated()), id: \.offset) { index, combo in
+                let target = RuleEditorSession.RecordingTarget.keyInSequence(ruleID: ruleID, actionID: actionID, index: index, keys: combos)
+                HStack {
+                    Text(verbatim: "\(index + 1).").foregroundStyle(.secondary).monospacedDigit()
+                    if editor.isRecording(target) {
+                        RecordingStatus(prompt: String(localized: "Press the keys to send.", comment: "While recording the keys of a Press keys action."))
+                    } else {
+                        Group {
+                            if combo.key.isEmpty { Text("Not set") } else { Text(combo.title) }
+                        }
+                        .font(.body.monospaced())
+                        .foregroundStyle(combo.key.isEmpty ? .secondary : .primary)
+                        Spacer()
+                        Button("Record") { editor.startRecording(target) }
+                            .buttonStyle(.bordered)
+                            .help("Press the keys this action should press")
+                        Button(role: .destructive) {
+                            // A key being recorded belongs to the list as it was: end it before the list changes.
+                            editor.cancelRecording(silently: true)
+                            var list = combos
+                            list.remove(at: index)
+                            action = action.withKeyCombos(list)
+                        } label: {
+                            Label("Remove key", systemImage: "minus.circle").labelStyle(.iconOnly)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Remove")
+                    }
+                }
+            }
+            // One notice for the action, whatever list it was recorded for.
+            if let notice = editor.notice(for: .keyInSequence(ruleID: ruleID, actionID: actionID, index: 0, keys: combos)) {
+                Label(notice, systemImage: "info.circle").foregroundStyle(.secondary)
+            }
+            if combos.count < VariableRules.maxPressedKeys {
+                Button("Add Key") {
+                    editor.cancelRecording(silently: true)
+                    action = action.withKeyCombos(combos + [KeyCombo(key: "", modifiers: [])])
+                }
+                .help(Text("Add another key to press after these, up to 32", comment: "Help tag of Add Key in the action Press several keys."))
+            }
+        }
     }
 }

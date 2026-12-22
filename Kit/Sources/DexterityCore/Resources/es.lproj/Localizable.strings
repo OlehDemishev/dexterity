@@ -4,8 +4,12 @@
 <dict>
 	<key>%1$@ (%2$lld connected)</key>
 	<string>%1$@ (%2$lld conectados)</string>
+	<key>%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +</key>
+	<string>%1$@ (U+%2$@) no está permitido aquí. Usa solo letras, dígitos, espacios sencillos, apóstrofos dentro de una palabra y - _ . : / +</string>
 	<key>%1$@ (device %2$@)</key>
 	<string>%1$@ (dispositivo %2$@)</string>
+	<key>%1$@ and %2$@</key>
+	<string>%1$@ y %2$@</string>
 	<key>%1$@ and %2$@ pressed together</key>
 	<string>%1$@ y %2$@ pulsadas a la vez</string>
 	<key>%1$@ or %2$@</key>
@@ -68,6 +72,8 @@
 	<string>%@: reconocido, pero sus reglas solo funcionan en otras apps distintas de la que está en primer plano.</string>
 	<key>%@: recognized, but no rule uses it.</key>
 	<string>%@: reconocido, pero ninguna regla lo usa.</string>
+	<key>%@: recognized, but the conditions of its rules do not hold now.</key>
+	<string>%@: reconocido, pero las condiciones de sus reglas no se cumplen ahora.</string>
 	<key>%@: recognized.</key>
 	<string>%@: reconocido.</string>
 	<key>%@: recorded as the trigger of a rule.</key>
@@ -102,6 +108,8 @@
 	<string>Tocó un segundo dedo, así que no fue un deslizamiento por un borde.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>Una secuencia puede tener como máximo cuatro teclas después de la tecla líder, así que esta nunca se ejecuta. Quita algunas.</string>
+	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
+	<string>El nombre y el valor de una variable deben tener de 1 a 40 caracteres, y «Pulsar varias teclas» de 1 a 32 teclas. No se guardó ni se ejecutó nada.</string>
 	<key>Accessibility Settings…</key>
 	<string>Ajustes de accesibilidad…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -184,6 +192,8 @@
 	<string>Clics</string>
 	<key>Close window</key>
 	<string>Cerrar la ventana</string>
+	<key>Condition %1$lld: %2$@.</key>
+	<string>Condición %1$lld: %2$@.</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>No se ha podido cambiar «Abrir al iniciar sesión»: %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -214,6 +224,8 @@
 	<string>Dexterity no puede asegurar que la tecla Comando se suelte de nuevo, así que no cambia de app.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity no pudo saber si el trackpad estaba pulsado, así que no se tomó por un dibujo.</string>
+	<key>Dexterity is paused or the Mac is asleep, so nothing was done.</key>
+	<string>Dexterity está en pausa o el Mac está en reposo, así que no se hizo nada.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity está en pausa: los toques se muestran y se reconocen, pero no se ejecuta ninguna regla.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -260,8 +272,12 @@
 	<string>Deslizar por un borde</string>
 	<key>Enter a link to open</key>
 	<string>Introducir el enlace que se abrirá</string>
+	<key>Enter a name of 1 to %lld characters for the variable</key>
+	<string>Introduce un nombre de variable de 1 a %lld caracteres</string>
 	<key>Enter a shell command</key>
 	<string>Introducir un comando de shell</string>
+	<key>Enter a value of 1 to %lld characters</key>
+	<string>Introduce un valor de 1 a %lld caracteres</string>
 	<key>Enter an AppleScript</key>
 	<string>Introducir un AppleScript</string>
 	<key>Enter the text to show</key>
@@ -362,6 +378,8 @@
 	<string>Mission Control</string>
 	<key>Mission Control opens</key>
 	<string>se abre Mission Control</string>
+	<key>Modes</key>
+	<string>Modos</string>
 	<key>Mouse</key>
 	<string>Ratón</string>
 	<key>Move window</key>
@@ -378,6 +396,10 @@
 	<string>Ningún dedo se apoyó en la franja junto a un borde que usa una regla.</string>
 	<key>No module “%@”</key>
 	<string>No hay ningún módulo «%@»</string>
+	<key>No rule has a condition on “%@”, so setting it changes nothing.</key>
+	<string>Ninguna regla tiene una condición sobre «%@», así que establecerla no cambia nada.</string>
+	<key>No rule sets or switches “%@”, so it stays off and this condition never holds.</key>
+	<string>Ninguna regla establece ni cambia «%@», así que se queda en «off» y esta condición nunca se cumple.</string>
 	<key>No sequence for that key</key>
 	<string>No hay secuencia para esa tecla</string>
 	<key>No such rule</key>
@@ -424,14 +446,24 @@
 	<string>Pellizca sin cuidado, dejando que los dedos giren un poco.</string>
 	<key>Press %@</key>
 	<string>Pulsar %@</string>
+	<key>Press %@ in turn</key>
+	<string>Pulsar %@ en orden</string>
+	<key>Press at most %lld keys</key>
+	<string>Pulsa como máximo %lld teclas</string>
 	<key>Press keys</key>
 	<string>Pulsar teclas</string>
+	<key>Press several keys</key>
+	<string>Pulsar varias teclas</string>
 	<key>Quit app</key>
 	<string>Salir de la app</string>
+	<key>Record every key to press</key>
+	<string>Graba cada tecla que se debe pulsar</string>
 	<key>Record the keys to press</key>
 	<string>Grabar las teclas que se pulsarán</string>
 	<key>Recording cancelled.</key>
 	<string>Grabación cancelada.</string>
+	<key>Remove the spaces before and after the text</key>
+	<string>Elimina los espacios antes y después del texto</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Deja los dedos quietos un momento, menos de medio segundo, y luego desliza hacia arriba.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>
@@ -480,6 +512,10 @@
 	<string>Clic secundario</string>
 	<key>Sequence: %1$@, then %2$@</key>
 	<string>Secuencia: %1$@, luego %2$@</string>
+	<key>Set variable</key>
+	<string>Establecer variable</string>
+	<key>Set “%1$@” to “%2$@”</key>
+	<string>Establecer «%1$@» en «%2$@»</string>
 	<key>Shapes</key>
 	<string>Formas</string>
 	<key>Show Desktop</key>
@@ -526,10 +562,14 @@
 	<string>Deslizamientos</string>
 	<key>Switch apps</key>
 	<string>Cambiar de app</string>
+	<key>Switch variable on or off</key>
+	<string>Activar o desactivar variable</string>
 	<key>Switch windows</key>
 	<string>Cambiar de ventana</string>
 	<key>Switch windows with a 5-finger slide left and right</key>
 	<string>Cambiar de ventana deslizando 5 dedos a izquierda y derecha</string>
+	<key>Switch “%@” on or off</key>
+	<string>Activar o desactivar «%@»</string>
 	<key>Switches apps, not windows, with the app switcher of macOS. Dexterity holds the Command key for the whole gesture. If Dexterity is stopped by force in the middle of it, Command can stay pressed until you press it or start Dexterity again.</key>
 	<string>Cambia entre apps, no entre ventanas, con el selector de apps de macOS. Dexterity mantiene pulsada la tecla Comando durante todo el gesto. Si Dexterity se detiene a la fuerza a mitad del gesto, Comando puede quedarse pulsada hasta que la pulses o vuelvas a abrir Dexterity.</string>
 	<key>Switching apps is off while Secure Input is on, for example in a password field.</key>
@@ -670,6 +710,8 @@
 	<string>La capa en «%@» está desactivada: una de tus reasignaciones de teclas ya cambia esta tecla.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>El líder de la regla «%1$@» nunca empieza: su tecla, %2$@, ya es la tecla de Hyper, de Super, de una tecla de toque y mantener o de una capa.</string>
+	<key>The list of keys changed while recording. Record the key again.</key>
+	<string>La lista de teclas cambió durante la grabación. Vuelve a grabar la tecla.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>El dedo más cercano se apoyó a %1$.0f mm de un borde que usa una regla; deslizar desde el borde empieza a %2$.0f mm como máximo.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
@@ -716,16 +758,22 @@
 	<string>No existe la forma «%@», así que esta regla nunca se ejecuta.</string>
 	<key>There is no sound output.</key>
 	<string>No hay ninguna salida de sonido.</string>
+	<key>These conditions can never hold together, so this rule never runs.</key>
+	<string>Estas condiciones nunca pueden cumplirse a la vez, así que esta regla nunca se ejecuta.</string>
 	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
 	<string>Estas teclas no se pueden usar aquí (una tecla de modificación, Bloq Mayús, Fn o una tecla desconocida), así que la regla nunca se ejecuta. Elige otras teclas.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Este Mac no tiene ninguna pantalla cuyo brillo pueda cambiar macOS.</string>
+	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
+	<string>Esta tecla no lleva ⌘, ⌃ ni ⌥: mientras se cumplan las condiciones de esta regla, no podrás escribirla donde la regla funciona.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Esta tecla no tiene ⌘, ⌃ ni ⌥: donde funcione la regla, ya no se podrá escribir esa tecla.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Esta tecla líder sirve para escribir: donde funcione la regla, ya no se podrá escribir. Usa una tecla de función como F13, o una tecla con ⌘ o ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
 	<string>Esta tecla líder ya es la tecla de Hyper, de Super, de una tecla de toque y mantener o de una capa, así que la regla nunca empieza. Elige otra tecla o añade una tecla de modificación.</string>
+	<key>This name mixes letters of different alphabets.</key>
+	<string>Este nombre mezcla letras de distintos alfabetos.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Esta regla ejecuta código con los permisos del usuario. Usar solo código de confianza.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
@@ -792,6 +840,8 @@
 	<string>Esperar %@ s</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Esperar entre %1$@ y %2$@ segundos</string>
+	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
+	<string>Cuando %1$@ en %2$@, mientras %4$@, hacer: %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ en %2$@: %3$@</string>
 	<key>Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.</key>
@@ -870,6 +920,8 @@
 	<string>clic</string>
 	<key>close exit front</key>
 	<string>cerrar salir activa delante</string>
+	<key>conditions: only allowed as {"trigger": {"conditional": {"trigger": …, "conditions": […]}}}</key>
+	<string>conditions: solo permitido como {"trigger": {"conditional": {"trigger": …, "conditions": […]}}}</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json: activeProfile no es un nombre de perfil válido, así que se usan las reglas de «%1$@». El nombre no puede estar vacío, tener espacios al principio o al final, contener /, \ ni : ni empezar por un punto; la longitud máxima es de %2$lld bytes.</string>
 	<key>delay pause seconds</key>
@@ -898,6 +950,8 @@
 	<string>tecla doble dos veces pulsación modificador Comando Mayúsculas Opción Control</string>
 	<key>key shortcut combo</key>
 	<string>tecla atajo combinación</string>
+	<key>keys sequence macro type several in order</key>
+	<string>teclas secuencia macro escribir varias orden</string>
 	<key>keys together chord same time simultaneous</key>
 	<string>teclas juntas a la vez simultáneo acorde</string>
 	<key>kill terminate front</key>
@@ -990,6 +1044,10 @@
 	<string>parte superior</string>
 	<key>url web website browser</key>
 	<string>url web sitio navegador</string>
+	<key>variable mode state flag set on off</key>
+	<string>variable modo estado marca establecer activar desactivar</string>
+	<key>variable mode state flag toggle switch on off</key>
+	<string>variable modo estado marca alternar interruptor activar desactivar</string>
 	<key>window windows switch switcher alt tab cycle list</key>
 	<string>ventana ventanas cambiar conmutador tab lista</string>
 	<key>windows move aside to show the desktop</key>
@@ -998,6 +1056,12 @@
 	<string>ampliar acercar separar</string>
 	<key>zoom out squeeze</key>
 	<string>reducir alejar juntar</string>
+	<key>“%1$@” is not “%2$@”</key>
+	<string>«%1$@» no es «%2$@»</string>
+	<key>“%1$@” is “%2$@”</key>
+	<string>«%1$@» es «%2$@»</string>
+	<key>“%1$@” looks like “%2$@”, which another rule uses, but they are two different variables. Check the letters.</key>
+	<string>«%1$@» se parece a «%2$@», que usa otra regla, pero son dos variables distintas. Revisa las letras.</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>«%@» tiene el mismo activador en las mismas apps. Solo se ejecutará una de las reglas.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>

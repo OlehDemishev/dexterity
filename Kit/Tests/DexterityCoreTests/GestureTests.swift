@@ -265,23 +265,23 @@ final class RuleIndexTests: XCTestCase {
         let global = Rule(name: "global", trigger: tap4, actions: [.quitFrontApp])
         let safari = Rule(name: "safari", trigger: tap4, onlyInApps: ["com.apple.Safari"], actions: [.closeFrontWindow])
         let index = RuleIndex(rules: [global, safari], excludedApps: [])
-        XCTAssertEqual(index.match(tap4, frontBundleID: "com.apple.Safari")?.name, "safari")
-        XCTAssertEqual(index.match(tap4, frontBundleID: "com.apple.Notes")?.name, "global")
+        XCTAssertEqual(index.match(tap4, in: .front("com.apple.Safari"))?.name, "safari")
+        XCTAssertEqual(index.match(tap4, in: .front("com.apple.Notes"))?.name, "global")
     }
 
     func testDisabledRulesAreNotArmed() {
         let off = Rule(name: "off", enabled: false, trigger: tap4, actions: [.quitFrontApp])
         let index = RuleIndex(rules: [off], excludedApps: [])
-        XCTAssertNil(index.match(tap4, frontBundleID: nil))
+        XCTAssertNil(index.match(tap4, in: .front(nil)))
         XCTAssertTrue(index.activeTriggers.isEmpty)
     }
 
     func testExclusions() {
         let rule = Rule(name: "r", trigger: tap4, exceptApps: ["com.apple.finder"], actions: [.quitFrontApp])
         let index = RuleIndex(rules: [rule], excludedApps: ["com.game"])
-        XCTAssertNil(index.match(tap4, frontBundleID: "com.apple.finder"))
-        XCTAssertNil(index.match(tap4, frontBundleID: "com.game"))
-        XCTAssertNotNil(index.match(tap4, frontBundleID: "com.apple.Notes"))
+        XCTAssertNil(index.match(tap4, in: .front("com.apple.finder")))
+        XCTAssertNil(index.match(tap4, in: .front("com.game")))
+        XCTAssertNotNil(index.match(tap4, in: .front("com.apple.Notes")))
     }
 
     func testActiveTriggersPerModule() {

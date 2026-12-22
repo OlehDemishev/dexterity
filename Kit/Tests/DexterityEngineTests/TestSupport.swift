@@ -269,7 +269,9 @@ final class EngineHarness {
         /// The app switcher's Command key (#90): never a real key.
         switcherKeys: SwitcherKeyBackend = NoSwitcherKeys(),
         /// Keyboard product names for the Key Remaps sheet (ADR-0049): never this Mac's IORegistry.
-        keyboardProductNames: KeyboardProductReading = NoKeyboardProductNames()
+        keyboardProductNames: KeyboardProductReading = NoKeyboardProductNames(),
+        /// The keys of "Press several keys" (#108): never a real key.
+        keySender: KeySending = NoKeySending()
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -299,7 +301,8 @@ final class EngineHarness {
             switcherKeys: switcherKeys,
             sliderTiming: sliderTiming,
             monotonicNow: monotonicNow ?? { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 },
-            haptics: haptics
+            haptics: haptics,
+            keySender: keySender
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

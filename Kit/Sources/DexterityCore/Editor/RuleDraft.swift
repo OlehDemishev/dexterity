@@ -29,6 +29,17 @@ public struct DraftAction: Identifiable, Hashable, Sendable {
     }
 }
 
+/// One condition in a draft ("While"), with an identity of its own so the list can edit it in place (#108, ADR-0053).
+public struct DraftCondition: Identifiable, Hashable, Sendable {
+    public var id: UUID
+    public var condition: RuleCondition
+
+    public init(id: UUID = UUID(), condition: RuleCondition) {
+        self.id = id
+        self.condition = condition
+    }
+}
+
 /// A rule being edited (#6, ADR-0017): "When <trigger> in <apps> do <actions>".
 ///
 /// Unlike `Rule` it may be incomplete (no trigger yet, no actions, empty parameters); `problems` says why it
@@ -47,6 +58,8 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
     /// The click rule keeps back the normal click (#56, `Rule.suppressClick`). Kept while another trigger is
     /// chosen, so choosing the click again loses nothing; saved only for a click.
     public var suppressClick: Bool
+    /// "While" (#108, ADR-0053): every one must hold for the rule to run. Edited in place; none is ever dropped or changed by saving.
+    public var conditions: [DraftCondition]
 
     public init(
         id: UUID = UUID(),
@@ -57,8 +70,10 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         apps: [String] = [],
         actions: [DraftAction] = [],
         allowExternalRun: Bool = false,
-        suppressClick: Bool = false
+        suppressClick: Bool = false,
+        conditions: [DraftCondition] = []
     ) {
+        self.conditions = conditions
         self.id = id
         self.name = name
         self.enabled = enabled
@@ -102,7 +117,10 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
                 DraftAction(id: Self.actionID(rule: rule.id, index: index), action: action)
             },
             allowExternalRun: rule.allowExternalRun,
-            suppressClick: rule.suppressClick
+            suppressClick: rule.suppressClick,
+            conditions: rule.conditions.enumerated().map { index, condition in
+                DraftCondition(id: Self.actionID(rule: rule.id, index: index + 0x4000), condition: condition)
+            }
         )
     }
 
@@ -149,6 +167,23 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         let item = DraftAction(action: kind.makeDefault())
         actions.append(item)
         return item.id
+    }
+
+    /// A new condition: `variable` is `on`. Starts with the name empty, so the editor asks for it before the rule can be saved.
+    @discardableResult
+    public mutating func addCondition(variable: String = "") -> UUID {
+        let item = DraftCondition(condition: RuleCondition(variable: variable))
+        conditions.append(item)
+        return item.id
+    }
+
+    public mutating func removeCondition(id: UUID) {
+        conditions.removeAll { $0.id == id }
+    }
+
+    public mutating func updateCondition(id: UUID, _ change: (RuleCondition) -> RuleCondition) {
+        guard let i = conditions.firstIndex(where: { $0.id == id }) else { return }
+        conditions[i].condition = change(conditions[i].condition)
     }
 
     public mutating func removeAction(id: UUID) {
@@ -215,7 +250,23 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
                 list.append(.action(id: item.id, position: index + 1, message: message))
             }
         }
+        for (index, item) in conditions.enumerated() {
+            if let message = Self.problem(in: item.condition) {
+                list.append(.condition(id: item.id, position: index + 1, message: message))
+            }
+        }
         return list
+    }
+
+    /// Why a condition cannot be saved, or nil.
+    public static func problem(in condition: RuleCondition) -> String? {
+        if let problem = ActionCatalog.variableProblem(name: condition.variable) { return problem }
+        return ActionCatalog.valueProblem(condition.value)
+    }
+
+    /// The conditions as saved: exactly as in the draft. A name or value with blanks at an end is a problem, never trimmed silently.
+    public var savedConditions: [RuleCondition] {
+        conditions.map(\.condition)
     }
 
     public var canSave: Bool { problems.isEmpty }
@@ -232,7 +283,8 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
             exceptApps: exceptApps,
             actions: actions.map(\.action.trimmedForSaving),
             allowExternalRun: allowExternalRun,
-            suppressClick: savesSuppressClick
+            suppressClick: savesSuppressClick,
+            conditions: savedConditions
         )
     }
 
@@ -266,6 +318,7 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         copy.name = effectiveName
         copy.actions = actions.map { DraftAction(id: Self.zeroID, action: $0.action.trimmedForSaving) }
         copy.suppressClick = savesSuppressClick
+        copy.conditions = savedConditions.map { DraftCondition(id: Self.zeroID, condition: $0) }
         if scope == .anyApp || (scope == .except && apps.isEmpty) {
             copy.scope = .anyApp
             copy.apps = []
@@ -282,6 +335,7 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         copy.name = Loc.format("%@ copy", effectiveName, comment: "Name of a duplicated rule, like Finder's “copy” suffix. %@ is the original name.")
         copy.enabled = false
         copy.actions = actions.map { DraftAction(action: $0.action) }
+        copy.conditions = conditions.map { DraftCondition(condition: $0.condition) }
         return copy
     }
 
@@ -300,6 +354,8 @@ public enum DraftProblem: Hashable, Sendable {
     case continuousNeedsOneLevel
     /// A level action or a window switch under a trigger that fires once.
     case levelNeedsContinuousTrigger
+    /// A condition's variable or value is missing or too long. `position` counts from 1.
+    case condition(id: UUID, position: Int, message: String)
     /// A one-finger click outside the corners asks to keep back the normal click (#56, ADR-0040).
     case oneFingerClickKept
 
@@ -311,6 +367,8 @@ public enum DraftProblem: Hashable, Sendable {
         case .continuousNeedsOneLevel: return Loc.string("A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows.", comment: "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume, the brightness or a list of windows follows the fingers while they move (a slide along an edge, a slide with 3-5 fingers, a turn). “Adjust level” and “Switch windows” are the names of the two actions that can do it: use the same words.")
         case .levelNeedsContinuousTrigger: return Loc.string("Adjust level and Switch windows work only with a gesture that follows the fingers.", comment: "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume, the brightness or a list of windows follows the fingers while they move (a slide along an edge, a slide with 3-5 fingers, a turn). “Adjust level” and “Switch windows” are the names of the two actions that can do it: use the same words.")
         case .oneFingerClickKept: return Loc.string("A click with one finger can replace the normal click only in a corner of the trackpad. Choose a corner, more fingers, or keep the normal click.", comment: "Why a rule cannot be saved: a 1-finger click rule that would stop the normal click anywhere but in a corner (people click with one finger all day).")
+        case .condition(_, let position, let message):
+            return Loc.format("Condition %1$lld: %2$@.", position, message, comment: "Why a rule cannot be saved: a problem with one condition of the “While” list. %1$lld is the condition's number in the list, %2$@ the problem, e.g. “Enter a name of 1 to 40 characters for the variable”.")
         case .action(_, let position, let message):
             return Loc.format("Action %1$lld: %2$@.", position, message, comment: "Why a rule cannot be saved: a problem with one action. %1$lld is the action's number in the list, %2$@ the problem, e.g. “Enter a link to open”.")
         }

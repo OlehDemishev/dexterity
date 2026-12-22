@@ -106,9 +106,10 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
         private enum NameKey: String, CodingKey { case name }
 
         init(from decoder: Decoder) throws {
-            json = try? RawJSON(from: decoder)
+            let raw = try? RawJSON(from: decoder)
+            json = raw
             name = try? decoder.container(keyedBy: NameKey.self).decodeIfPresent(String.self, forKey: .name)
-            result = Result { try Rule(from: decoder) }
+            result = Result { try Rule(decoding: decoder, raw: raw) }
         }
     }
 
@@ -138,6 +139,9 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
         guard let error = error as? DecodingError else { return Loc.string("unreadable", comment: "Why a rule could not be read: no more detail is known. Lower case, may follow a key path and a colon.") }
         var path: [CodingKey]
         let what: String
+        if case .dataCorrupted(let c) = error, c.debugDescription == Rule.conditionsBesideTheTrigger {
+            return Loc.string("conditions: only allowed as {\"trigger\": {\"conditional\": {\"trigger\": …, \"conditions\": […]}}}", comment: "Why a rule could not be read: the word “conditions” (or “condition”, “conditional”) is a key somewhere in the rule where it would be ignored and the rule would run without its conditions. Lower case. Keep the JSON in braces exactly as it is.")
+        }
         switch error {
         case .keyNotFound(let key, let c):
             path = c.codingPath + [key]

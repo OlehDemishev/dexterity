@@ -697,7 +697,7 @@ final class BorderZoneTests: XCTestCase {
                             let quarter: TapZone = upper ? (right ? .topRight : .topLeft) : (right ? .bottomRight : .bottomLeft)
                             let part: TapZone = upper ? .upper : .lower
                             let matchedBefore = zone == nil || zone == quarter || zone == part
-                            let matched = index.match(tap, frontBundleID: "front.app")?.name == "the rule"
+                            let matched = index.match(tap, in: .front("front.app"))?.name == "the rule"
                             if matched != matchedBefore {
                                 return XCTFail("(\(x), \(y)) on \(device?.kind.rawValue ?? "unknown"), rule \(zone?.rawValue ?? "whole"), "
                                                + "others \(other): fired \(tap), matched \(matched), before \(matchedBefore)")
@@ -732,12 +732,12 @@ final class BorderZoneTests: XCTestCase {
         let whole = Rule(name: "whole", trigger: .trackpadTap(fingers: 1), actions: [.hideFrontApp])
         let index = RuleIndex(rules: [whole, edge, corner], excludedApps: [])
         let tap = Trigger.trackpadTap(fingers: 1, zone: .topLeftCorner)
-        XCTAssertEqual(index.match(tap, frontBundleID: "a.only")?.name, "corner")
-        XCTAssertEqual(index.match(tap, frontBundleID: "b.other")?.name, "edge", "the corner rule is for another app: its edge")
-        XCTAssertEqual(index.match(.trackpadTap(fingers: 1, zone: .topEdge), frontBundleID: nil)?.name, "whole")
+        XCTAssertEqual(index.match(tap, in: .front("a.only"))?.name, "corner")
+        XCTAssertEqual(index.match(tap, in: .front("b.other"))?.name, "edge", "the corner rule is for another app: its edge")
+        XCTAssertEqual(index.match(.trackpadTap(fingers: 1, zone: .topEdge), in: .front(nil))?.name, "whole")
         let onlyCorner = RuleIndex(rules: [corner], excludedApps: [])
-        XCTAssertEqual(onlyCorner.unmatched(tap, frontBundleID: "b.other"), .onlyInOtherApps)
-        XCTAssertEqual(onlyCorner.unmatched(.trackpadTap(fingers: 1, zone: .bottomEdge), frontBundleID: nil), .noRule)
+        XCTAssertEqual(onlyCorner.unmatched(tap, in: .front("b.other")), .onlyInOtherApps)
+        XCTAssertEqual(onlyCorner.unmatched(.trackpadTap(fingers: 1, zone: .bottomEdge), in: .front(nil)), .noRule)
     }
 
     func testAZonedDoubleTapRuleArmsAZonedTapRecognizer() {

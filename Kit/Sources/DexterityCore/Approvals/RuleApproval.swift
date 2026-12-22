@@ -11,6 +11,9 @@ extension Action {
         switch self {
         case .runShell, .runAppleScript, .sendShortcut:
             return true
+        case .pressKeys:
+            // Several key presses in one go: as much as "Send shortcut", and more (ADR-0053).
+            return true
         case .middleClick:
             // It clicks in whatever app is in front; a middle click pastes the selection in some terminals,
             // where a line with a return runs a command (#56, ADR-0040). Like pressing keys.
@@ -18,7 +21,9 @@ extension Action {
         case .openURL:
             return executesCode
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows:
+             .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows,
+             .setVariable, .toggleVariable:
+            // A variable changes what other rules do, but it runs no code and presses no key (ADR-0053 point 2).
             // A window switch runs no code and presses no key of the file's: it does what the user picks on screen
             // (ADR-0044).
             return false
@@ -100,7 +105,36 @@ public struct RuleFingerprint: Hashable, Sendable, CustomStringConvertible {
         for action in rule.actions { w.action(action) }
         w.atom("allowExternalRun")
         w.atom(rule.allowExternalRun ? "true" : "false")
+        // Conditions only when there are any, after everything else, so no rule that exists today changes its fingerprint (ADR-0053
+        // point 7). In a canonical order (a set: the order of a file means nothing), each as length-counted atoms.
+        if !rule.conditions.isEmpty {
+            w.atom("conditions")
+            var unique = Set<Triple>()
+            for condition in rule.conditions {
+                unique.insert(Triple(variable: VariableRules.canonical(condition.variable), negated: condition.isNegated, value: VariableRules.canonical(condition.value)))
+            }
+            let list = unique.sorted(by: Triple.precedes)
+            w.number(list.count)
+            for item in list {
+                w.atom(item.variable)
+                w.atom(item.negated ? "isNot" : "is")
+                w.atom(item.value)
+            }
+        }
         return w.data
+    }
+}
+
+private struct Triple: Hashable {
+    var variable: String
+    var negated: Bool
+    var value: String
+
+    /// The canonical order: by name, then "is" before "is not", then by value.
+    static func precedes(_ a: Triple, _ b: Triple) -> Bool {
+        if a.variable != b.variable { return a.variable < b.variable }
+        if a.negated != b.negated { return !a.negated }
+        return a.value < b.value
     }
 }
 
@@ -206,6 +240,11 @@ private struct CanonicalWriter {
         case .adjustLevel(let level): atom("adjustLevel"); atom(level.rawValue)
         case .middleClick: atom("middleClick")
         case .switchWindows(let style, let pick): atom("switchWindows"); atom(style.rawValue); atom(pick.rawValue)
+        case .pressKeys(let combos):
+            atom("pressKeys"); number(combos.count)
+            for combo in combos { self.combo(combo) }
+        case .setVariable(let name, let value): atom("setVariable"); atom(VariableRules.canonical(name)); atom(VariableRules.canonical(value))
+        case .toggleVariable(let name): atom("toggleVariable"); atom(VariableRules.canonical(name))
         }
     }
 }

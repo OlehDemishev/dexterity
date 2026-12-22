@@ -1,14 +1,15 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-E done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
+**Stage:** Step 3 — Keyboard: A-G done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
 **Updated:** 2026-12-22
 
 **Now:**
-- #108: complex rules (a combination becomes a sequence of keys, conditions, variables)
+- #132: a gesture whose rule does not apply now still takes the touch (before the next beta)
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
+- #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
 - #109-#114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
@@ -20,7 +21,21 @@
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
 
+## 2026-12-22 — Complex rules (branch `feat/complex-rules`)
+
+Done: #108 (ADR-0053, approved by Oleh). Action "Press several keys" (up to 32, in order, needs approval); variables that rules
+set or toggle (in memory, all off after a start and after Pause, listed in the menu with "Turn All Off"); conditions on variables
+for every kind of rule, written so that older versions skip such a rule instead of running it without its condition.
+Checked: `./scripts/check.sh` green. Four rounds of review by an independent Claude Opus 5.6 (not the author; Gemini's quota is out; loop brake after 3,
+Oleh approved a 4th): a variable name could imitate other conditions in the approval list, misplaced conditions were ignored, a
+recorded key in the wrong row, a crash while recording; all fixed with tests, the editor's in `AppCheck`. Run on both versions: rule
+files without conditions read, written, matched and fingerprinted as on main; v0.1.0-beta.237 leaves conditional rules unread and
+unchanged.
+Left: nothing tried on a real Mac; #132 (gestures) before the next beta; Gemini has not read it (#129).
 ## 2026-12-22 — A crash while a shortcut is recorded (branch `fix/recording-crash`)
+
+(Merged on the local check of c7da61c, no CI runner for two hours: ADR-0023, exception. The older Xcode of CI then could not start
+`AppCheck`; the missing search path is set in `feat/complex-rules`.)
 
 Done: #134, in v0.1.0-beta.195 and .237. Removing an action (or losing its rule) while its key was recorded cancelled the recording
 from inside its own cancel, without end, and Dexterity quit. The recording now ends before the command is sent; a command nested

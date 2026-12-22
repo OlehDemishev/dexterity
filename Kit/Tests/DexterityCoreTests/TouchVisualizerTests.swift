@@ -428,10 +428,10 @@ final class UnarmedReasonTests: XCTestCase {
         let onlyMail = Rule(name: "Mail", trigger: .trackpadTap(fingers: 4, zone: .upper), onlyInApps: ["com.apple.mail"], actions: [.hideFrontApp])
         let index = RuleIndex(rules: [onlyMail], excludedApps: ["com.apple.Terminal"])
         let tap = Trigger.trackpadTap(fingers: 4, zone: .topLeft)
-        XCTAssertNil(index.match(tap, frontBundleID: "com.apple.Safari"))
-        XCTAssertEqual(index.unmatched(tap, frontBundleID: "com.apple.Safari"), .onlyInOtherApps)
-        XCTAssertEqual(index.unmatched(tap, frontBundleID: "com.apple.Terminal"), .appExcluded)
-        XCTAssertEqual(index.unmatched(.trackpadTap(fingers: 4, zone: .bottomLeft), frontBundleID: "com.apple.Safari"), .noRule)
+        XCTAssertNil(index.match(tap, in: .front("com.apple.Safari")))
+        XCTAssertEqual(index.unmatched(tap, in: .front("com.apple.Safari")), .onlyInOtherApps)
+        XCTAssertEqual(index.unmatched(tap, in: .front("com.apple.Terminal")), .appExcluded)
+        XCTAssertEqual(index.unmatched(.trackpadTap(fingers: 4, zone: .bottomLeft), in: .front("com.apple.Safari")), .noRule)
     }
 }
 

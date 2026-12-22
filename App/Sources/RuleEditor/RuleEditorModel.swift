@@ -6,7 +6,10 @@ import DexterityCore
 /// The rule editor's view model (#6). Thin: the logic lives in `RuleEditorSession` and `RuleDraft`
 /// (DexterityCore). Every change to saved rules is a command sent through `AppModel.run` (ADR-0003).
 final class RuleEditorModel: ObservableObject {
-    @Published private(set) var session: RuleEditorSession
+    @Published private(set) var session: RuleEditorSession {
+        // Any change of a draft, also one that came from outside: a recording of a key in a list that is not the list now ends.
+        didSet { endStaleRecording() }
+    }
     /// The selected rule. Selecting one clears the other selections: one thing is selected at a time.
     @Published var selection: UUID? {
         didSet {
@@ -260,6 +263,19 @@ final class RuleEditorModel: ObservableObject {
         NSWorkspace.shared.open(url)
     }
 
+    /// The variable names the editor offers for a condition or an action of this draft: every name the saved rules use, and the ones
+    /// this draft already uses itself (#108).
+    func variableNames(for ruleID: UUID) -> [String] {
+        var names = Set(VariableNames.offered(in: session.rules))
+        if let draft = session.draft(for: ruleID) {
+            for item in draft.conditions where !item.condition.variable.isEmpty { names.insert(item.condition.variable) }
+            for item in draft.actions {
+                if let name = item.action.variableName, !name.isEmpty { names.insert(name) }
+            }
+        }
+        return names.sorted()
+    }
+
     func sentence(_ draft: RuleDraft) -> RuleSentence {
         let catalog = apps.catalog
         return RuleSentence(draft, shapes: app.shapes) { catalog.displayName(for: $0) }
@@ -433,7 +449,18 @@ final class RuleEditorModel: ObservableObject {
     }
 
     func notice(for target: RuleEditorSession.RecordingTarget) -> String? {
-        notice?.target == target ? notice?.message : nil
+        guard let notice, notice.target.isForSameAction(as: target) else { return nil }
+        return notice.message
+    }
+
+    /// A key of a Press several keys action was being recorded for a list that changed (an edit, a reload, a revert): end the recording and
+    /// say so, under the action.
+    private func endStaleRecording() {
+        // Entering again is safe: `cancelRecording` clears `recording` before its command goes out, and the command's refresh of the
+        // rules (which sets `session`) finds nothing recording (#134).
+        guard let target = recording, target.isStale(in: session.draft(for: target.ruleID)) else { return }
+        cancelRecording(silently: true)
+        notice = (target, RuleEditorSession.RecordingNotice.keysChanged.message)
     }
 
     private func recordingFinished(_ outcome: TriggerRecordingOutcome) {
@@ -456,7 +483,7 @@ final class RuleEditorModel: ObservableObject {
     private func cancelRecordingIfPointless() {
         guard let target = recording else { return }
         guard let draft = session.draft(for: target.ruleID) else { return cancelRecording(silently: true) }
-        if case .keys(_, let actionID) = target, !draft.actions.contains(where: { $0.id == actionID }) {
+        if let actionID = target.actionID, !draft.actions.contains(where: { $0.id == actionID }) {
             cancelRecording(silently: true)
         }
     }

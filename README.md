@@ -394,6 +394,33 @@ one before (0.5 to 5 s, Settings → Keyboard → Leader sequences). Escape, a k
 leaves it and types nothing. The editor warns about a leader you type with, a leader that is also a shortcut, and a sequence that
 hides a longer one. Keys are picked from lists, never recorded.
 
+## Complex rules: several keys, conditions, variables
+
+Three additions to rules (ADR-0053), for what Karabiner calls complex modifications:
+
+- **Press several keys** (an action): up to 32 key combinations, pressed one after the other, each one down and up. Like Press keys, a
+  rule with it waits for your approval when it was added or changed outside Dexterity.
+- **Variables**: a named switch with a text value, `off` until something sets it. The actions **Set variable** (On, Off or a value of your
+  own) and **Switch variable on or off** change one at the moment the rule runs, so the very next key already sees it. They run no code and
+  press no key, so they need no approval.
+- **While**: conditions of a rule, in the rule editor between In and Do. Each says a variable is, or is not, a value, and all must hold;
+  they work for every trigger, gestures and clicks too. A rule whose conditions do not hold does not exist for that event: no key is
+  taken, none waits, no click is kept back, and the next rule for the same trigger is tried. For one trigger, rules for particular apps come
+  first, then rules with conditions, then the file's order. A slide looks at its conditions once, when it starts.
+
+Names and values have 1 to 40 characters: letters of any script (with up to 2 marks on a letter), digits, single spaces inside, `- _ . : / +` and an apostrophe between two letters (`don't`, `п’ять`), nothing else (a name is shown in quotation marks when a rule waits for approval, so none may end the quotation or look like it). A name that mixes Latin, Cyrillic or Greek letters is marked there. The word `conditions` is read in one place only, `trigger.conditional.conditions`: anywhere else in a rule, at any depth, the rule is unreadable. A variable is set by your rules or by you, never from a link, script, the command line or an agent. `conditions` written beside the trigger instead of inside it make a rule unreadable (it would run without them).
+
+A mode, for example H J K L as arrows while "navigation" is on: one rule on ⌃⌥N with **Switch variable on or off** "navigation", four
+rules on H, J, K and L with the condition "navigation is on" that press the arrow keys. Variables live in memory only: they are all off
+after a start and after your Pause (the gesture check and recording a drawing hold rules back but keep them). While one is on, the menu lists it with **Turn All Off**, so a mode you forgot always has a way out. A
+reload of the rules keeps a variable that a rule still mentions. The editor warns about a plain key taken while its conditions hold, a
+condition on a variable that no rule sets, and a variable that is set but never tested.
+
+In the rules file a rule with conditions has its trigger written as `{"conditional": {"trigger": …, "conditions": [{"variable": "navigation",
+"is": "on"}]}}` (or `"isNot"`), which versions before this one cannot read: they leave the rule off and keep it, instead of running it
+without its conditions. A condition this version cannot read makes the rule unreadable too. Rules without conditions are written as before.
+Not included: conditions by keyboard or input source, arithmetic, "or" between conditions (use two rules), a time limit on a variable.
+
 ## Not there yet
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:

@@ -7,6 +7,8 @@ public struct RuleSentence: Hashable, Sendable {
     public var trigger: String
     public var apps: String
     public var actions: String
+    /// The conditions of the rule (“navigation” is “on”), or nil for a rule without (#108, ADR-0053).
+    public var conditions: String?
 
     public init(_ draft: RuleDraft, shapes: ShapeLibrary = .readyMade, appName: (String) -> String = { $0 }) {
         let missing = Loc.string("…", comment: "Stands for a part of the rule sentence that is not chosen yet (no trigger, no app, no action).")
@@ -36,6 +38,8 @@ public struct RuleSentence: Hashable, Sendable {
             return item.action.title
         }
         actions = titles.isEmpty ? missing : Self.then(titles)
+        let wanted = draft.conditions.map(\.condition)
+        conditions = wanted.isEmpty ? nil : RuleCondition.phrase(of: wanted)
     }
 
     /// The whole sentence: "When 4-finger tap in any app, do Quit app".
@@ -46,7 +50,10 @@ public struct RuleSentence: Hashable, Sendable {
     /// The sentence in pieces, so the editor can set the three values in bold: argument 0 is the trigger,
     /// 1 the apps, 2 the actions.
     public var segments: [Loc.Segment] {
-        Loc.segments("When %1$@ in %2$@, do %3$@", [trigger, apps, actions], comment: "The rule sentence. %1$@ is the trigger (e.g. “4-finger tap”), %2$@ the apps (e.g. “any app” or “Safari or Mail”), %3$@ the actions (e.g. “Quit app, then Open Mail”). Titles inside keep their capital letters, so a form like “%1$@ in %2$@: %3$@” may read better than a literal translation.")
+        if let conditions {
+            return Loc.segments("When %1$@ in %2$@ while %4$@, do %3$@", [trigger, apps, actions, conditions], comment: "The rule sentence of a rule with conditions. %1$@ is the trigger (e.g. “4-finger tap”), %2$@ the apps (e.g. “any app”), %3$@ the actions (e.g. “Quit app, then Open Mail”), %4$@ the conditions (e.g. ““navigation” is “on””). Keep every placeholder.")
+        }
+        return Loc.segments("When %1$@ in %2$@, do %3$@", [trigger, apps, actions], comment: "The rule sentence. %1$@ is the trigger (e.g. “4-finger tap”), %2$@ the apps (e.g. “any app” or “Safari or Mail”), %3$@ the actions (e.g. “Quit app, then Open Mail”). Titles inside keep their capital letters, so a form like “%1$@ in %2$@: %3$@” may read better than a literal translation.")
     }
 
     /// "A", "A or B", "A, B or C".
