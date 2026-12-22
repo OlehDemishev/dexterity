@@ -674,10 +674,14 @@
 	<string>Der nächste Finger setzte %1$.0f mm von einem Rand auf, den eine Regel nutzt; Streichen vom Rand beginnt höchstens %2$.0f mm davon entfernt.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Die anderen Finger hatten %1$.2f s geruht, als dieser Finger aufsetzte; Tippen neben ruhenden Fingern braucht zuerst %2$.2f s Ruhe.</string>
+	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
+	<string>Die Regel „%@“ besteht aus dieser Leader-Taste und einer weiteren, gleichzeitig gedrückten Taste. Zuerst gedrückt startet der Leader diese Folge, daher läuft jene Regel nur, wenn ihre andere Taste zuerst kommt.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Regeldatei wurde auf dem Volume geändert, daher wurde nichts gelöscht. Die Liste zeigt jetzt den aktuellen Stand der Datei. Bitte prüfen und erneut versuchen.</string>
 	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
 	<string>Die Folgen-Regel „%@“ beginnt mit denselben Tasten. Wo beide gelten, läuft dieser Kurzbefehl und jene Folge startet nie.</string>
+	<key>The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.</key>
+	<string>Die Folgen-Regel „%@“ hat eine dieser beiden Tasten als Leader. Zuerst gedrückt startet diese Taste die Folge, drücke daher die andere zuerst.</string>
 	<key>The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works.</key>
 	<string>Die Folgen-Regel „%@“ hat diese Taste als Leader. Der Leader hat Vorrang, daher läuft dieses doppelte Drücken nie, wo jene Folge gilt.</string>
 	<key>The shape this rule uses was deleted, so the rule never runs. Choose another shape.</key>

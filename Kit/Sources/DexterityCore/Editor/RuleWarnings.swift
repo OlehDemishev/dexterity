@@ -49,8 +49,8 @@ public enum RuleWarning: Hashable, Sendable {
     /// A leader sequence whose leader is a key that types (a letter, a digit, a symbol, with no modifier but Shift or Option): that key
     /// could not be typed any more where the rule works (#107, ADR-0052).
     case sequenceLeaderTypes
-    /// Another enabled rule is a shortcut on the very key combination this sequence begins with: the leader is taken first, so that rule
-    /// never runs where this one works.
+    /// Another enabled rule is a shortcut on the very key combination this sequence begins with: the shortcut wins, so this sequence
+    /// never starts where both work (ADR-0052 part 2 point 1).
     case sequenceLeaderIsShortcut(ruleID: UUID, ruleName: String)
     /// The draft is a keyboard shortcut and a leader sequence begins with the very same combination: the shortcut runs and the
     /// sequence never starts where both work.
@@ -59,6 +59,9 @@ public enum RuleWarning: Hashable, Sendable {
     /// double press never runs. And the other way round for `doublePressIsASequenceLeader`.
     case sequenceLeaderIsDoublePress(ruleID: UUID, ruleName: String)
     case doublePressIsASequenceLeader(ruleID: UUID, ruleName: String)
+    /// A plain leader that is also one of the two keys of a chord: pressed first it starts the sequence, so the chord runs only when its
+    /// other key comes first. `draftIsTheChord` says which one the draft is; the name is the other rule's.
+    case sequenceLeaderIsInChord(ruleID: UUID, ruleName: String, draftIsTheChord: Bool)
     /// Why a leader sequence can never run: no keys, more than four, Escape (it leaves the mode), or keys that cannot be used.
     case sequenceUnusable(SequenceUnusable)
     /// Two sequences with the same leader where one is the start of the other, in some of the same apps: the shorter runs at once, so the
@@ -119,6 +122,10 @@ public enum RuleWarning: Hashable, Sendable {
             return Loc.format("The double press rule “%@” is on this leader key. The leader is taken first, so that double press never runs where this sequence works.", name, comment: "Warning in the rule editor for a leader sequence with a plain leader key. %@ is the name of a rule that is a double press of the same key, which never runs. Use the quotation marks of your language.")
         case .doublePressIsASequenceLeader(_, let name):
             return Loc.format("The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works.", name, comment: "Warning in the rule editor for a double press of a key. %@ is the name of a leader sequence rule whose plain leader is that key; the leader wins. Use the quotation marks of your language.")
+        case .sequenceLeaderIsInChord(_, let name, let draftIsTheChord):
+            return draftIsTheChord
+                ? Loc.format("The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.", name, comment: "Warning in the rule editor for a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.")
+                : Loc.format("The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.", name, comment: "Warning in the rule editor for a leader sequence with a plain leader key. %@ is the name of a rule on two keys pressed together, one of them this leader. Use the quotation marks of your language.")
         case .sequenceUnusable(let reason):
             switch reason {
             case .noKeys:
@@ -183,6 +190,7 @@ public enum RuleWarnings {
                 switch rule.kind {
                 case .shortcut: list.append(.sequenceLeaderIsShortcut(ruleID: rule.rule.id, ruleName: rule.rule.name))
                 case .doublePress: list.append(.sequenceLeaderIsDoublePress(ruleID: rule.rule.id, ruleName: rule.rule.name))
+                case .chord: list.append(.sequenceLeaderIsInChord(ruleID: rule.rule.id, ruleName: rule.rule.name, draftIsTheChord: false))
                 case .shadows(let draftIsTheLonger): list.append(.sequenceShadowed(ruleID: rule.rule.id, ruleName: rule.rule.name, draftIsTheLonger: draftIsTheLonger))
                 }
             }
@@ -198,6 +206,8 @@ public enum RuleWarnings {
                     list.append(.shortcutIsASequenceLeader(ruleID: other.id, ruleName: other.name))
                 case .keyDoublePress(let key) where leader.modifiers.isEmpty && KeyCodes.code(for: key) == leader.code:
                     list.append(.doublePressIsASequenceLeader(ruleID: other.id, ruleName: other.name))
+                case .keyChord(let keys) where leader.modifiers.isEmpty && keys.contains(where: { KeyCodes.code(for: $0) == leader.code }):
+                    list.append(.sequenceLeaderIsInChord(ruleID: other.id, ruleName: other.name, draftIsTheChord: true))
                 default: break
                 }
             }
@@ -255,6 +265,9 @@ public enum RuleWarnings {
                 found.append((rule, .shortcut))
             } else if case .keyDoublePress(let key) = rule.trigger.canonical, leader.modifiers.isEmpty, KeyCodes.code(for: key) == leader.code {
                 found.append((rule, .doublePress))
+            } else if case .keyChord(let chord) = rule.trigger.canonical, leader.modifiers.isEmpty,
+                      chord.contains(where: { KeyCodes.code(for: $0) == leader.code }) {
+                found.append((rule, .chord))
             } else if let (other, otherKeys) = rule.trigger.sequenceParts, other == leader, otherKeys != keys {
                 if otherKeys.count < keys.count, keys.starts(with: otherKeys) { found.append((rule, .shadows(draftIsTheLonger: true))) }
                 if keys.count < otherKeys.count, otherKeys.starts(with: keys) { found.append((rule, .shadows(draftIsTheLonger: false))) }
@@ -441,5 +454,6 @@ public struct AppScope: Hashable, Sendable {
 enum SequenceNeighbour {
     case shortcut
     case doublePress
+    case chord
     case shadows(draftIsTheLonger: Bool)
 }

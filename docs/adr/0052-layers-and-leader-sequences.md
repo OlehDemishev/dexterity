@@ -96,8 +96,8 @@ What the code does, where the design left a choice:
   nothing and ends it. Hyper made from Caps Lock works: the leader's modifiers are the flags Hyper holds while its key is down plus
   the event's own. A leader that is the deciding key of an earlier chord or tap-hold is taken by that recognizer first. Double presses
   and their modifier watchers see the leader as a typed key only if no mode starts. `swallowsKey` keeps its priority; the window
-  switcher's Escape goes to the mode first (the mode swallows it). With no sequence rule in the apps in front the tap stays on its
-  key-down-only path, and no key waits for a sequence.
+  switcher's Escape goes to the mode first (the mode swallows it). With no enabled sequence rule at all the tap stays
+  on its key-down-only path; with one, for whatever app, the engine is armed, but where the rule cannot run no key is taken or waits.
 - **What a leader meets first** (round 2 of the review of #128): (1) a combination that an enabled, approved shortcut rule which can run
   in the front app already uses (exactly the same key and modifiers) is **not** taken for a leader, as point 1 says: the shortcut runs
   and no sequence starts. The arbiter asks the session's one `canFire` snapshot for that shortcut, so a shortcut for another app, a

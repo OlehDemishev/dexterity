@@ -267,7 +267,7 @@
 	<key>Enter the text to show</key>
 	<string>Wpisz tekst do pokazania</string>
 	<key>Escape cannot be a key of a sequence: it leaves the sequence. Choose another key.</key>
-	<string>Escape nie może być klawiszem sekwencji: kończy ona sekwencję. Wybierz inny klawisz.</string>
+	<string>Escape nie może być klawiszem sekwencji: kończy on sekwencję. Wybierz inny klawisz.</string>
 	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
 	<string>Sam klawisz Escape nie może być leaderem: Escape kończy sekwencję. Wybierz inny klawisz albo dodaj klawisz modyfikujący.</string>
 	<key>Every keyboard</key>
@@ -674,10 +674,14 @@
 	<string>Najbliższy palec dotknął %1$.0f mm od krawędzi używanej przez regułę; przesunięcie od krawędzi zaczyna się najwyżej %2$.0f mm od niej.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Pozostałe palce spoczywały %1$.2f s, gdy ten palec dotknął; najpierw potrzeba %2$.2f s spoczynku.</string>
+	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
+	<string>Reguła „%@” to ten klawisz leadera naciśnięty razem z innym klawiszem. Naciśnięty jako pierwszy, leader zaczyna tę sekwencję, więc tamta reguła działa tylko wtedy, gdy najpierw naciśniesz jej drugi klawisz.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik reguł zmienił się na dysku, więc nic nie usunięto. Lista pokazuje teraz plik w obecnej postaci. Sprawdź ją i spróbuj ponownie.</string>
 	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
 	<string>Reguła sekwencji „%@” zaczyna się od tych samych klawiszy. Tam, gdzie działają obie, uruchamia się ten skrót, a tamta sekwencja nigdy się nie zaczyna.</string>
+	<key>The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.</key>
+	<string>Reguła sekwencji „%@” ma jeden z tych dwóch klawiszy jako leadera. Naciśnięty jako pierwszy, zaczyna sekwencję, więc najpierw naciśnij drugi z nich.</string>
 	<key>The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works.</key>
 	<string>Reguła sekwencji „%@” ma ten klawisz jako leadera. Leader jest obsługiwany pierwszy, więc to podwójne naciśnięcie nigdy się nie uruchomi tam, gdzie działa tamta sekwencja.</string>
 	<key>The shape this rule uses was deleted, so the rule never runs. Choose another shape.</key>

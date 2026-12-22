@@ -674,10 +674,14 @@
 	<string>Найближчий палець торкнувся за %1$.0f мм від краю, який використовує правило; проведення від краю починається не далі ніж за %2$.0f мм від нього.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Інші пальці лежали %1$.2f с, коли торкнувся цей; спершу потрібно %2$.2f с спокою.</string>
+	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
+	<string>Правило «%@» — це ця клавіша-лідер разом з іншою клавішею. Натиснутий першим, лідер починає цю послідовність, тож те правило спрацьовує лише тоді, коли першою натиснуто іншу його клавішу.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл правил змінився на диску, тому нічого не видалено. Тепер список відображає актуальний вміст файлу. Перевірте список і спробуйте ще раз.</string>
 	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
 	<string>Правило-послідовність «%@» починається з тих самих клавіш. Там, де діють обидва, спрацьовує ця комбінація, а та послідовність ніколи не починається.</string>
+	<key>The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.</key>
+	<string>Правило-послідовність «%@» має одну з цих двох клавіш лідером. Натиснута першою, вона починає послідовність, тож спершу натискайте іншу.</string>
 	<key>The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works.</key>
 	<string>Правило-послідовність «%@» має цю клавішу як лідер. Лідер обробляється першим, тож це подвійне натискання ніколи не спрацює там, де діє та послідовність.</string>
 	<key>The shape this rule uses was deleted, so the rule never runs. Choose another shape.</key>

@@ -674,10 +674,14 @@
 	<string>Le doigt le plus proche s’est posé à %1$.0f mm d’un bord utilisé par une règle ; un balayage depuis le bord commence à %2$.0f mm au plus.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Les autres doigts étaient posés depuis %1$.2f s quand ce doigt s’est posé ; il faut d’abord %2$.2f s de repos.</string>
+	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
+	<string>La règle « %@ » associe cette touche leader à une autre touche pressée en même temps. Pressé en premier, le leader démarre cette séquence : cette règle ne s’exécute donc que si son autre touche est pressée d’abord.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des règles a changé sur le disque, rien n’a donc été supprimé. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
 	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
 	<string>La règle de séquence « %@ » commence par les mêmes touches. Là où les deux s’appliquent, ce raccourci s’exécute et cette séquence ne démarre jamais.</string>
+	<key>The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.</key>
+	<string>La règle de séquence « %@ » a l’une de ces deux touches pour leader. Pressée en premier, cette touche démarre la séquence : pressez donc l’autre d’abord.</string>
 	<key>The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works.</key>
 	<string>La règle de séquence « %@ » a cette touche pour leader. Le leader est pris en compte en premier : ce double appui ne s’exécute donc jamais là où cette séquence s’applique.</string>
 	<key>The shape this rule uses was deleted, so the rule never runs. Choose another shape.</key>

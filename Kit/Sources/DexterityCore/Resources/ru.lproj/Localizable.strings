@@ -674,10 +674,14 @@
 	<string>Ближайший палец коснулся в %1$.0f мм от края, который использует правило; смахивание от края начинается не дальше %2$.0f мм от него.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Остальные пальцы лежали %1$.2f с, когда коснулся этот; сначала нужно %2$.2f с покоя.</string>
+	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
+	<string>Правило «%@» — это эта клавиша-лидер вместе с другой клавишей. Нажатый первым, лидер начинает эту последовательность, поэтому то правило срабатывает, только если первой нажата другая его клавиша.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте еще раз.</string>
 	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
 	<string>Правило-последовательность «%@» начинается с тех же клавиш. Там, где действуют оба, срабатывает это сочетание, а та последовательность никогда не начинается.</string>
+	<key>The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.</key>
+	<string>Правило-последовательность «%@» имеет одну из этих двух клавиш лидером. Нажатая первой, она начинает последовательность, поэтому сначала нажимайте другую.</string>
 	<key>The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works.</key>
 	<string>Правило-последовательность «%@» имеет эту клавишу лидером. Лидер обрабатывается первым, поэтому это двойное нажатие никогда не сработает там, где действует та последовательность.</string>
 	<key>The shape this rule uses was deleted, so the rule never runs. Choose another shape.</key>

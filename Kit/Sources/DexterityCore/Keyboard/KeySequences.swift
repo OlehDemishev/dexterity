@@ -56,7 +56,6 @@ public enum SequenceLimits {
     public static let timeoutRange: ClosedRange<Double> = 0.5...5.0
     public static let defaultTimeout = 2.0
     public static let maxKeys = 4
-    /// More sequences than this are not armed (the first, in a fixed order): a mistake in a file must not slow every key.
     /// How many rows the hint shows; the others are counted.
     public static let hintRows = 10
 

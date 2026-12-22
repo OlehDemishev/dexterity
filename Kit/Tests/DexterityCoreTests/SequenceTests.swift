@@ -652,6 +652,19 @@ final class SequenceWarningTests: XCTestCase {
         XCTAssertFalse(RuleWarnings.check(draft(doublePress.trigger), against: [withModifier]).contains { if case .doublePressIsASequenceLeader = $0 { return true } else { return false } })
     }
 
+    func testAChordWithThePlainLeaderIsWarnedOnBothSides() {
+        let chord = rule("Pair", .chord("j", "f13"))
+        let sequence = rule("Sequence", seq("f13", [], ["l"]))
+        XCTAssertTrue(RuleWarnings.check(draft(sequence.trigger), against: [chord]).contains(.sequenceLeaderIsInChord(ruleID: chord.id, ruleName: "Pair", draftIsTheChord: false)))
+        XCTAssertTrue(RuleWarnings.check(draft(chord.trigger), against: [sequence]).contains(.sequenceLeaderIsInChord(ruleID: sequence.id, ruleName: "Sequence", draftIsTheChord: true)))
+        func warned(_ trigger: Trigger, _ rules: [Rule]) -> Bool { RuleWarnings.check(draft(trigger), against: rules).contains { if case .sequenceLeaderIsInChord = $0 { return true } else { return false } } }
+        XCTAssertFalse(warned(chord.trigger, [rule("Mod", seq("f13", [.cmd], ["l"]))]), "a leader with a modifier is another combination")
+        XCTAssertFalse(warned(.chord("j", "k"), [sequence]), "the leader is none of its keys")
+        XCTAssertFalse(warned(.chord("j", "l"), [sequence]), "a key after the leader does not matter")
+        XCTAssertNotEqual(RuleWarning.sequenceLeaderIsInChord(ruleID: UUID(), ruleName: "X", draftIsTheChord: true).message,
+                          RuleWarning.sequenceLeaderIsInChord(ruleID: UUID(), ruleName: "X", draftIsTheChord: false).message)
+    }
+
     func testTheRealReasonAnUnusableSequenceNeverRunsIsGiven() {
         func reason(_ trigger: Trigger) -> [RuleWarning] { RuleWarnings.check(draft(trigger), against: []).filter { if case .sequenceUnusable = $0 { return true } else { return false } } }
         XCTAssertEqual(reason(.keySequence(leader: KeyCombo(key: "escape", modifiers: []), keys: ["l"])), [.sequenceUnusable(.escapeLeader)])

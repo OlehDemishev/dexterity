@@ -35940,7 +35940,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escape nie może być klawiszem sekwencji: kończy ona sekwencję. Wybierz inny klawisz."
+            "value" : "Escape nie może być klawiszem sekwencji: kończy on sekwencję. Wybierz inny klawisz."
           }
         },
         "es" : {
@@ -35953,6 +35953,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escape не может быть клавишей последовательности: он выходит из последовательности. Выберите другую клавишу."
+          }
+        }
+      }
+    },
+    "The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first." : {
+      "comment" : "Warning in the rule editor for a leader sequence with a plain leader key. %@ is the name of a rule on two keys pressed together, one of them this leader. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ besteht aus dieser Leader-Taste und einer weiteren, gleichzeitig gedrückten Taste. Zuerst gedrückt startet der Leader diese Folge, daher läuft jene Regel nur, wenn ihre andere Taste zuerst kommt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » associe cette touche leader à une autre touche pressée en même temps. Pressé en premier, le leader démarre cette séquence : cette règle ne s’exécute donc que si son autre touche est pressée d’abord."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» — це ця клавіша-лідер разом з іншою клавішею. Натиснутий першим, лідер починає цю послідовність, тож те правило спрацьовує лише тоді, коли першою натиснуто іншу його клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” to ten klawisz leadera naciśnięty razem z innym klawiszem. Naciśnięty jako pierwszy, leader zaczyna tę sekwencję, więc tamta reguła działa tylko wtedy, gdy najpierw naciśniesz jej drugi klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla «%@» combina esta tecla líder con otra tecla pulsada a la vez. Si se pulsa primero, la tecla líder empieza esta secuencia, así que esa regla solo se ejecuta cuando su otra tecla se pulsa antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» — это эта клавиша-лидер вместе с другой клавишей. Нажатый первым, лидер начинает эту последовательность, поэтому то правило срабатывает, только если первой нажата другая его клавиша."
+          }
+        }
+      }
+    },
+    "The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first." : {
+      "comment" : "Warning in the rule editor for a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Folgen-Regel „%@“ hat eine dieser beiden Tasten als Leader. Zuerst gedrückt startet diese Taste die Folge, drücke daher die andere zuerst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle de séquence « %@ » a l’une de ces deux touches pour leader. Pressée en premier, cette touche démarre la séquence : pressez donc l’autre d’abord."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило-послідовність «%@» має одну з цих двох клавіш лідером. Натиснута першою, вона починає послідовність, тож спершу натискайте іншу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła sekwencji „%@” ma jeden z tych dwóch klawiszy jako leadera. Naciśnięty jako pierwszy, zaczyna sekwencję, więc najpierw naciśnij drugi z nich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla de secuencia «%@» tiene una de estas dos teclas como tecla líder. Si se pulsa primero, esa tecla empieza la secuencia, así que pulsa antes la otra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило-последовательность «%@» имеет одну из этих двух клавиш лидером. Нажатая первой, она начинает последовательность, поэтому сначала нажимайте другую."
           }
         }
       }
