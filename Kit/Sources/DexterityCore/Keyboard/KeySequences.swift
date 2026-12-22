@@ -57,7 +57,6 @@ public enum SequenceLimits {
     public static let defaultTimeout = 2.0
     public static let maxKeys = 4
     /// More sequences than this are not armed (the first, in a fixed order): a mistake in a file must not slow every key.
-    public static let maxEntries = 64
     /// How many rows the hint shows; the others are counted.
     public static let hintRows = 10
 
@@ -190,6 +189,18 @@ extension Trigger {
         return (SequenceLeader(code: code, modifiers: modifiers), codes)
     }
 
+    /// Why a leader sequence cannot be used, for the editor: nil if it can (or this is no sequence).
+    public var sequenceUnusable: SequenceUnusable? {
+        guard case .keySequence(let leader, let keys) = self, sequenceParts == nil else { return nil }
+        if keys.isEmpty { return .noKeys }
+        if keys.count > SequenceLimits.maxKeys { return .tooManyKeys }
+        let escape = KeyCodes.name(for: KeyCodes.escapeCode)
+        func isEscape(_ name: String) -> Bool { KeyCodes.code(for: name).map { KeyCodes.name(for: $0) == escape } ?? false }
+        if isEscape(leader.key), ModifierKeys(leader.modifiers).isEmpty { return .escapeLeader }
+        if keys.contains(where: isEscape) { return .escapeKey }
+        return .otherKeys
+    }
+
     var sequenceCanonical: Trigger? {
         guard case .keySequence(let leader, let keys) = self else { return nil }
         func name(_ text: String) -> String { KeyCodes.code(for: text).map { KeyCodes.name(for: $0) } ?? text.lowercased() }
@@ -221,7 +232,7 @@ extension Trigger {
 
     /// The leader as the rule editor pickers offer it: a function key from F13 to F20 types nothing and is the usual plain leader.
     public static let sequenceLeaderChoices: [String] = {
-        var keys = (13...20).map { "f\($0)" }
+        var keys = (13...20).compactMap { KeyCodes.code(for: "f\($0)").map { KeyCodes.name(for: $0) } }
         keys += KeyPressSettings.tapHoldKeys.filter { $0 != "escape" }
         return keys
     }()
@@ -280,7 +291,7 @@ extension KeyFlags {
 extension KeyPressSettings {
     /// The sequences of the rules, for the key engine, in a fixed order (leader, modifiers, keys): only triggers that can be used, and
     /// not a plain leader that a key of Hyper, Super, tap-hold or a layer already is (`keyHolders`: their key codes; a leader that is
-    /// the same key could never start). The first `SequenceLimits.maxEntries`.
+    /// the same key could never start). All of them: nothing needs a limit (only the first key of a leader is looked at per press).
     public func sequenceSet(triggers: Set<Trigger>, keyHolders: Set<UInt16> = []) -> SequenceSet {
         var entries: [SequenceEntry] = []
         var seen = Set<Trigger>()
@@ -291,8 +302,15 @@ extension KeyPressSettings {
         }
         func order(_ entry: SequenceEntry) -> [Int] { [Int(entry.leader.code), entry.leader.modifiers.rawValue] + entry.keys.map(Int.init) }
         entries.sort { order($0).lexicographicallyPrecedes(order($1)) }
-        return SequenceSet(entries: Array(entries.prefix(SequenceLimits.maxEntries)), timeout: sequenceTimeout)
+        return SequenceSet(entries: entries, timeout: sequenceTimeout)
     }
+}
+
+/// Why a leader sequence can never run (the editor says which).
+public enum SequenceUnusable: Hashable, Sendable {
+    case noKeys, tooManyKeys, escapeLeader, escapeKey
+    /// A modifier key, Caps Lock, Fn or an unknown key as the leader or one of the keys.
+    case otherKeys
 }
 
 /// A leader sequence that cannot start, said in Settings → Keyboard (#107): its leader, with no modifier, is a key that Hyper, Super,

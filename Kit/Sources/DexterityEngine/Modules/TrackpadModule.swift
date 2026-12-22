@@ -1017,6 +1017,18 @@ final class KeyboardModule: KeyTapModule {
         return input.performSync { engine.heldCount }
     }
 
+    /// How many times the key engine's timer ran (tests: a timer that re-arms at once forever is a busy loop). Waits for the input thread.
+    var keyTimerFires: Int {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return 0 }
+        return input.performSync { engine.timerFires }
+    }
+
+    /// How many ends of the key engine found anything to let go of or to forget (tests). Waits for the input thread.
+    var keyEndsWithWork: Int {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return 0 }
+        return input.performSync { engine.endsWithWork }
+    }
+
     func endKeys() {
         guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
         input.perform { engine.endAll() }

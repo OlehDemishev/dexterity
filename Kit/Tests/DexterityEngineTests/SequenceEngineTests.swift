@@ -32,10 +32,10 @@ final class SequenceEngineTests: XCTestCase {
         super.tearDown()
     }
 
-    private func start() {
+    private func start(watchInterval: TimeInterval = 0.02) {
         let secure = self.secure
         module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: poster,
-                                secureInputIsOn: { secure.value }, now: KeyTest.now, watchInterval: 0.02,
+                                secureInputIsOn: { secure.value }, now: KeyTest.now, watchInterval: watchInterval,
                                 modifierFlags: { [keyboard = tap.keyboard] in keyboard.flags })
         poster.keyboard = tap.keyboard
         h = EngineHarness(keyboardModule: module)
@@ -184,6 +184,100 @@ final class SequenceEngineTests: XCTestCase {
         enter()
         XCTAssertEqual(h.engine.execute(.deleteRule(id: rule.id), from: .ui), .ok)
         assertEnded("rules reloaded")
+    }
+
+    // MARK: - Review round 2 (#128)
+
+    func testTheHintShowsTheNameOfTheRuleThatWouldRunNowWhenTheFrontAppChanges() {
+        start()
+        addRule(["l"], name: "Safari rule", only: [front])
+        addRule(["l"], name: "Terminal rule", only: ["test.other"])
+        enter()
+        func names() -> [String] {
+            if case .open(_, _, let rows, _)? = hints.last { return rows.compactMap(\.name) }
+            return []
+        }
+        settle("the first rule's name") { names() == ["Safari rule"] }
+        h.engine.frontApp.bundleID.set("test.other")
+        settle("the other rule's name, though the keys that can follow are the same") { names() == ["Terminal rule"] }
+    }
+
+    func testEveryEndAlsoClosesTheNoMatchNotice() {
+        start()
+        addRule(["l"])
+        enter()
+        XCTAssertEqual(tap.deliver(.down(a, at: now())), .swallow)
+        settle("the notice") { hints.all.contains { $0.content == .noMatch } }
+        XCTAssertEqual(hints.last, .noMatch, "the notice stays until the panel closes itself or an end comes")
+        XCTAssertEqual(h.engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        h.engine.inputThread.performSync {}
+        settle("closed by the end") { hints.last == .closed }
+    }
+
+    func testAnEndFoundByAKeyCountsAsAnEndWithWorkEvenWithNothingHeld() {
+        start(watchInterval: 30)
+        addRule(["l"])
+        enter()
+        XCTAssertEqual(module.keyEndsWithWork, 0)
+        h.engine.frontApp.bundleID.set(Bundle.main.bundleIdentifier)
+        XCTAssertEqual(tap.deliver(.down(l, at: now())), .pass)
+        XCTAssertEqual(module.keyEndsWithWork, 1, "the key ended the mode before the watch could")
+        assertEnded("found by a key")
+    }
+
+    func testTheTimerNeverRunsAwayAfterTheModeEnded() {
+        start(watchInterval: 0.25)
+        XCTAssertEqual(h.engine.execute(.saveKeyPresses(settings: KeyPressSettings(sequenceTimeout: 0.5)), from: .ui), .ok)
+        h.engine.frontApp.bundleID.set(front)
+        addRule(["l"])
+        enter()
+        settle("closed by the timer", timeout: 3) { hints.last == .closed }
+        Thread.sleep(forTimeInterval: 1.0)
+        XCTAssertLessThan(module.keyTimerFires, 30, "a timer that fires again and again at the same time is a busy loop")
+    }
+
+    func testACombinationAShortcutRuleUsesIsNotTakenForALeaderWhereThatShortcutRuns() {
+        start()
+        addRule(["l"])
+        let shortcut = Rule(name: "Shortcut", trigger: .keyboardShortcut(combo: KeyCombo(key: "f13", modifiers: [])), onlyInApps: ["test.other"], actions: [.hideFrontApp])
+        XCTAssertEqual(h.engine.execute(.upsertRule(rule: shortcut), from: .ui), .ok)
+        h.engine.frontApp.bundleID.set(front)
+        // The shortcut is for another app: here the key is the leader.
+        XCTAssertEqual(tap.deliver(.down(f13, at: now())), .swallow)
+        settle("hint opened") { isOpen() }
+        _ = tap.deliver(.up(f13, at: now()))
+        _ = h.engine.execute(.setPaused(paused: true), from: .ui); _ = h.engine.execute(.setPaused(paused: false), from: .ui)
+        h.engine.inputThread.performSync {}
+        settle("closed") { hints.last == .closed }
+        // In the app the shortcut is for, the shortcut keeps its key.
+        h.engine.frontApp.bundleID.set("test.other")
+        let before = hints.all.count
+        XCTAssertNotEqual(tap.deliver(.down(f13, at: now())), .swallow, "not taken for a leader")
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertEqual(hints.all.count, before, "no hint")
+    }
+
+    func testAPlainLeaderThatIsTheKeyOfHyperTapHoldOrALayerStartsNoMode() throws {
+        for which in 0..<3 {
+            if h != nil { tearDown() }
+            tap = ArmedFakeKeyTap()
+            poster = FakeKeyPoster()
+            start()
+            switch which {
+            case 0: XCTAssertEqual(h.engine.execute(.saveHyperSuper(settings: HyperSuperSettings(hyper: HyperSettings(enabled: true, key: .f13))), from: .ui), .ok)
+            case 1: XCTAssertEqual(h.engine.execute(.saveKeyPresses(settings: KeyPressSettings(tapHold: [TapHoldKey(key: "f13", modifiers: [.cmd])])), from: .ui), .ok)
+            default:
+                XCTAssertEqual(h.engine.execute(.saveLayers(settings: LayerSettings(layers: [Layer(key: "f13", remaps: [LayerRemap(from: "h", to: "left")])])), from: .ui), .ok)
+            }
+            h.engine.frontApp.bundleID.set(front)
+            addRule(["l"])
+            _ = tap.deliver(.down(f13, at: now()))
+            Thread.sleep(forTimeInterval: 0.1)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            XCTAssertEqual(hints.all, [], "the key belongs to Hyper, tap-hold or a layer (case \(which)): no mode, no hint")
+            guard case .keyPresses(let state) = h.engine.execute(.getKeyPresses, from: .ui) else { return XCTFail() }
+            XCTAssertEqual(state.sequenceProblems.count, 1, "and Settings says why (case \(which))")
+        }
     }
 
     // MARK: - Every end

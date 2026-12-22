@@ -75,7 +75,7 @@ What the code does, where the design left a choice:
 
 - **The mode lives in `KeyArbiter`** (`SequenceMode`, pure, no engine): `Trigger.keySequence(leader:keys:)` (1 to 4 keys, canonical
   names, lenient decoding, fingerprinted with the leader's key and modifiers), armed by `SequenceSet` (built by the keyboard module
-  from the rules; fixed order, 64 sequences at most). Starting it swallows the leader. While it is on every key down is swallowed
+  from the rules; fixed order, no limit on how many). Starting it swallows the leader. While it is on every key down is swallowed
   and matched, **its up too, also after the mode ended** (fate `.swallowed`, like any key the arbiter took); repeats are swallowed and
   neither count nor extend the time; modifier changes go on and never end it; keys that were down before keep their fate. Letters
   ignore the leader's modifiers (Hyper held through the sequence) and Shift; a newly held ⌃, ⌥ or ⌘ makes the key a shortcut, which
@@ -98,6 +98,20 @@ What the code does, where the design left a choice:
   and their modifier watchers see the leader as a typed key only if no mode starts. `swallowsKey` keeps its priority; the window
   switcher's Escape goes to the mode first (the mode swallows it). With no sequence rule in the apps in front the tap stays on its
   key-down-only path, and no key waits for a sequence.
+- **What a leader meets first** (round 2 of the review of #128): (1) a combination that an enabled, approved shortcut rule which can run
+  in the front app already uses (exactly the same key and modifiers) is **not** taken for a leader, as point 1 says: the shortcut runs
+  and no sequence starts. The arbiter asks the session's one `canFire` snapshot for that shortcut, so a shortcut for another app, a
+  rule that is off, one that waits for approval, or a paused Dexterity does not stop the leader; no lookup outside the session.
+  The editor warns on both rules and says which works (the shortcut). (2) While a layer is held and maps the leader's physical key,
+  the layer wins and no sequence starts (as for chords and double presses, part 1 point 5); inside a mode that is already on, keys
+  are matched by the physical key whatever a layer maps. (3) A plain leader wins over a double press of the same key (the leader
+  is looked at before recognizers); the editor warns on both. (4) A leader that waited behind another key and is decided late starts
+  its time when it is decided, not when it was pressed: typing it late would type a key the user meant as a leader, and a mode
+  already over would swallow it for nothing.
+- **A key taken from typing** (the mode's leader and keys, a layer's mapped key, a consumed press) first lets go of a typed press of
+  that key whose up never came (`closeTypedPress`, one helper); a modifier change inside the mode never overwrites an open fate.
+- **Key names**: F13 to F20 are read by name (`f13`) but saved, compared and fingerprinted as `keycode:105` etc., exactly as before
+  they had names, so no saved rule stops matching and no approval is asked again (`FunctionKeyNamesTests` pins main's fingerprints).
 - **The hint** (`App/Sources/SequenceHint.swift`): the arbiter publishes its step (`sequenceStep`), `KeyEngine.publishSequence`
   turns it into `SequenceHintContent` (leader, typed so far, up to 10 rows of key and **rule name**, and a count of the rest) and
   `SequenceHintFeed` numbers it (a generation only grows) and delivers the newest to main; the panel drops anything not newer than what

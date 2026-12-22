@@ -23,6 +23,10 @@ extension Trigger {
     /// index and the recognizers compare triggers, so every trigger that comes from a file goes through this.
     public var canonical: Trigger {
         if let keys = keyPressCanonical { return keys }
+        // A shortcut on F13 to F20 written by name (`f13`) is the key `keycode:105`, the name every file had before they had one.
+        if case .keyboardShortcut(let combo) = self, let code = KeyCodes.readOnlyCode(named: combo.key) {
+            return .keyboardShortcut(combo: KeyCombo(key: "keycode:\(code)", modifiers: combo.modifiers))
+        }
         guard case .trackpadShape(let shape, let fingers, let modifiers?) = self, modifiers.isEmpty else { return self }
         return .trackpadShape(shape: shape, fingers: fingers, modifiers: nil)
     }

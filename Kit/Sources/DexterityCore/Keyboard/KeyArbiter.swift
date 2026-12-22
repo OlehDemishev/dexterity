@@ -439,6 +439,15 @@ public struct KeyArbiter {
             validateSequence(at: head.time, canWait: canWait)
             // A modifier change is never part of a sequence: it goes on and never ends it.
             if mode != nil, head.kind == .flagsChanged, head.isDown == true {
+                // Never an open fate overwritten (a holder's hold would be orphaned): a key that holds modifiers is counted as
+                // everywhere, any other open press is closed first.
+                if holds.contains(where: { $0.code == head.code && !$0.flags.isEmpty }) {
+                    dropWaiting()
+                    remembered = [:]
+                    extraDowns[head.code, default: 0] += 1
+                    continue
+                }
+                out += closeOpenPress(head)
                 typed(head, out: &out)
                 continue
             }
@@ -466,17 +475,20 @@ public struct KeyArbiter {
             // A leader sequence is on: this key is matched, never typed (its up is stopped too). Or this key is a leader and starts one.
             if head.kind == .down, !head.isRepeat {
                 if mode != nil {
-                    sequenceKey(head)
+                    sequenceKey(head, out: &out)
                     continue
                 }
-                if canWait, queueOrdinary.first != true, startSequence(with: head) { continue }
+                // While a layer is held and maps this physical key, the layer wins: no sequence starts (as for chords and double
+                // presses, ADR-0052 part 1 point 5). Inside a mode that is already on, keys are matched by the physical key.
+                if canWait, queueOrdinary.first != true, layerKey(for: head.code) == nil,
+                   startSequence(with: head, now: now, out: &out) { continue }
             }
             // A layer is on (its key is down): the key it maps is turned into the other key, at once, in its place in the queue. What
             // else the key had (a stale "typed" record) changes nothing but where its old up goes.
             if canWait, head.kind == .down, !head.isRepeat, let key = layerKey(for: head.code) {
                 dropWaiting()
                 remembered = [:]
-                if case .passed? = fates[head.code] { out.append(carrying(KeyEvent(code: head.code, kind: .up, flags: head.flags, time: head.time))) }
+                out += closeTypedPress(head)
                 fates[head.code] = .mapped(key)
                 // The target is put down by every key that turns into it, and let go by every one: it may come up early while another
                 // key still maps to it (harmless), a repeat puts it down again, and whatever is down is in `held`.
@@ -550,9 +562,10 @@ public struct KeyArbiter {
     /// runs its rule and leaves; any other key leaves with a notice. The key is never typed: its fate is `.swallowed` (up and repeats too).
     /// Letters ignore the modifiers still held from the leader (Hyper held through the whole sequence) and Shift; Control, Option or
     /// Command newly held make a key a shortcut, which matches nothing.
-    private mutating func sequenceKey(_ head: KeyEvent) {
+    private mutating func sequenceKey(_ head: KeyEvent, out: inout [KeyEvent]) {
         dropWaiting()
         remembered = [:]
+        out += closeTypedPress(head)
         fates[head.code] = .swallowed
         sequenceTookHook?(head)
         guard var current = mode else { return }
@@ -569,7 +582,7 @@ public struct KeyArbiter {
             endSequence()
         } else if !next.isEmpty {
             current.typed.append(head.code)
-            current.lastTime = head.time
+            current.lastTime = max(current.lastTime, head.time)
             mode = current
             sequenceStep = step(for: current)
         } else {
@@ -579,14 +592,22 @@ public struct KeyArbiter {
     }
 
     /// `head` is a leader of a sequence that a rule can run now: the key is swallowed (its up too) and the mode starts.
-    private mutating func startSequence(with head: KeyEvent) -> Bool {
+    /// A leader that waited behind another key and is decided late (`now`) starts its time when it is decided, not when it was pressed:
+    /// the other choice (typing it late) would type a key the user meant as a leader, and a mode already over would swallow it for
+    /// nothing. Its hint opens only now, so the first key has its full time.
+    private mutating func startSequence(with head: KeyEvent, now: TimeInterval, out: inout [KeyEvent]) -> Bool {
         guard !sequences.entries.isEmpty else { return false }
         let modifiers = head.flags.union(heldModifierFlags).modifierKeys
         let leader = SequenceLeader(code: head.code, modifiers: modifiers)
-        let started = SequenceMode(leader: leader, typed: [], lastTime: head.time)
+        let started = SequenceMode(leader: leader, typed: [], lastTime: max(head.time, now))
         guard !sequenceCandidates(started).isEmpty else { return false }
+        // ADR-0052 part 2 point 1: a combination a rule already uses as a shortcut is not taken for a leader. `canFire` is the session's
+        // one snapshot (enabled, approved, in the front app, not paused): where that shortcut cannot run, the leader starts.
+        let shortcut = Trigger.keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: head.code), modifiers: modifiers.modifiers)).canonical
+        if canFire(shortcut) { return false }
         dropWaiting()
         remembered = [:]
+        out += closeTypedPress(head)
         fates[head.code] = .swallowed
         sequenceTookHook?(head)
         mode = started
@@ -645,6 +666,16 @@ public struct KeyArbiter {
         if case .passed = fate { return [] }
         extraDowns[down.code] = nil
         return decideUp(KeyEvent(code: down.code, kind: .up, flags: down.flags, time: down.time))
+    }
+
+    /// The one place for a key that is about to be TAKEN from typing (a layer maps it, a leader or a sequence key swallows it, a
+    /// recognizer consumes it): the press of it that went on as typed and whose up never came is let go with an up first, or the
+    /// app would hold the key down for good. (`closeOpenPress` settles every other kind of open press.) The fate is cleared.
+    private mutating func closeTypedPress(_ down: KeyEvent) -> [KeyEvent] {
+        // Only a key: a modifier typed and never let go is not made up with an up of the wrong kind.
+        guard down.kind == .down, case .passed? = fates[down.code] else { return [] }
+        fates[down.code] = nil
+        return [carrying(KeyEvent(code: down.code, kind: .up, flags: down.flags, time: down.time))]
     }
 
     /// What a layer that is on turns `code` into: the first hold whose layer has an entry for it.
@@ -707,7 +738,7 @@ public struct KeyArbiter {
             case true?:
                 // A consumed press of a key that is still open (another keyboard, an up that never came): the old press closes first,
                 // a hold is released properly, never overwritten.
-                if !event.isRepeat { before += closeOpenPress(event) }
+                if !event.isRepeat { before += closeOpenPress(event) + closeTypedPress(event) }
                 if !open.contains(event.code) { open.append(event.code) }
             case false?:
                 if open.contains(event.code) {

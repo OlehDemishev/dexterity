@@ -169,7 +169,7 @@ final class KeyModelTests: XCTestCase {
         /// Whether a rule can run the triggers of recognizers and watchers now: it flips between events and timer ticks (another app
         /// comes to the front, a rule is switched off), as the engine's snapshot does. A trigger may come out only while it is true.
         var canFireNow = true
-        arbiter.canFire = { _ in canFireNow }
+        arbiter.canFire = { trigger in if case .keyboardShortcut = trigger { return false }; return canFireNow }
         var world = KeyWorld()
         /// Where the generator is; `now` is when the world sees what is decided (the timer at a deadline, or an event).
         var cursor: TimeInterval = 0
@@ -197,12 +197,16 @@ final class KeyModelTests: XCTestCase {
         // Key codes whose press the leader mode took (a leader or a key after it) and whose up has not come: that up is swallowed, even
         // after the mode ended, until an end forgets the fates or the key is pressed again.
         var takenCodes: Set<UInt16> = []
+        var takenNow: Set<UInt16> = []
+        // Keys down in the app that the arbiter forgot with an end or never saw (a blind gap): it cannot let those go, nobody can.
+        var unknownDown: Set<UInt16> = []
         var plainOrder: [String] = []
         /// Layers: what the armed layers can turn keys into; which presses reached the world as themselves or as a mapped key; the
         /// mapped keys that hold each target now; and every press with when it came down and up (to see why a press left no trace).
         arbiter.sequenceTookHook = { event in
             plainPending.remove(Self.identity(event))
             takenCodes.insert(event.code)
+            takenNow.insert(event.code)
         }
         var armedTargets = Self.layerTargets(firstSet.recognizers)
         var typedAsItself: Set<String> = []
@@ -388,13 +392,29 @@ final class KeyModelTests: XCTestCase {
             let upOfTaken = event.kind == .up && takenCodes.contains(event.code)
             if event.kind == .down, !event.isRepeat { takenCodes.remove(event.code) }
             let repeatOfTaken = event.kind == .down && event.isRepeat && takenCodes.contains(event.code)
+            takenNow = []
+            let wasUnknown = unknownDown.contains(event.code)
+            if event.kind == .up { unknownDown.remove(event.code) }
             let decision = call { arbiter.handle(event, canWait: canWait) }
             if !preMode, arbiter.isInSequence { Self.modesStarted += 1 }
             if upOfTaken {
-                if decision != .swallow { failures.append("the up of key \(event.code), which a leader mode took, was not swallowed: \(decision)") }
+                // Swallowed, or a flush of keys that waited before it (their own posts), never the up itself.
+                var letGo = false
+                switch decision {
+                case .pass: letGo = true
+                case .swallow: break
+                case .replace(let events), .passAfter(let events, _): letGo = events.contains { $0.code == event.code && $0.kind == .up }
+                }
+                if letGo { failures.append("the up of key \(event.code), which a leader mode took, was not swallowed: \(decision)") }
                 takenCodes.remove(event.code)
             }
-            if repeatOfTaken, decision != .swallow { failures.append("a repeat of key \(event.code), which a leader mode took, was not swallowed: \(decision)") }
+            var repeatLetThrough = false
+            switch decision {
+            case .pass: repeatLetThrough = true
+            case .swallow: break
+            case .replace(let events), .passAfter(let events, _): repeatLetThrough = events.contains { $0.code == event.code && $0.kind == .down && $0.isRepeat }
+            }
+            if repeatOfTaken, repeatLetThrough { failures.append("a repeat of key \(event.code), which a leader mode took, was not swallowed: \(decision)") }
             if event.kind == .flagsChanged, modeHolds, !arbiter.isInSequence { failures.append("a modifier change ended a leader sequence") }
             if modeHolds, event.kind == .down, !event.isRepeat {
                 // A key that matches nothing leaves the mode and adds a miss; Escape leaves it with none. Either way the key is swallowed.
@@ -442,6 +462,12 @@ final class KeyModelTests: XCTestCase {
                 carried.flags.formUnion(flags)
                 receive(events + [carried], isTimer: false)
             }
+            // A press the arbiter forgot (an end, a blind gap) stays down in the app until something lets it go: only then is it known again.
+            unknownDown.formIntersection(world.down)
+            // A key the mode took in this call is not down in the app: an older typed press of it (its up was lost) was let go first.
+            if event.kind == .down, !event.isRepeat, takenNow.contains(event.code), !wasUnknown, world.down.contains(event.code) {
+                failures.append("key \(event.code) is down in the app although the leader mode took its press: the old press was not let go")
+            }
             // A press of a plain key that is not typed yet is waiting in the arbiter, nowhere else: none is taken for a recognizer.
             if plainPending.count > arbiter.waitingCount { failures.append("a key of no recognizer disappeared: \(plainPending.count) press(es) pending, \(arbiter.waitingCount) waiting") }
         }
@@ -466,6 +492,10 @@ final class KeyModelTests: XCTestCase {
             if arbiter.isInSequence, random.chance(60) {
                 key = [21, 22, 23, 9, 21, 23, 53][random.int(7)]
             }
+            // ... and often a key that was typed before and whose up was lost: pressed again inside the mode, it must be let go first.
+            if arbiter.isInSequence, random.chance(35), let stale = [UInt16(21), 22, 23, 17, 18].filter({ world.down.contains($0) && !physical.contains($0) }).first {
+                key = stale
+            }
             if random.chance(8) {
                 // A blind gap (lock screen, Secure Input, a disabled tap): the user presses and lets go of keys and modifiers that
                 // reach the system and the world but never the arbiter; then events resume, with an end or without one.
@@ -476,6 +506,7 @@ final class KeyModelTests: XCTestCase {
                     plainPending = []
                     ending = true
                     takenCodes = []
+                    unknownDown.formUnion(world.down)
                     receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                     ending = false
                 }
@@ -495,11 +526,13 @@ final class KeyModelTests: XCTestCase {
                         : (wasDown ? .up(code, at: time, flags: physicalFlags()) : .down(code, at: time, flags: physicalFlags()))
                     world.receive([event])
                 }
+                unknownDown.formUnion(world.down)
                 if random.chance(50) {
                     trace.append("endAll after the gap")
                     plainPending = []
                     ending = true
                     takenCodes = []
+                    unknownDown.formUnion(world.down)
                     receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                     ending = false
                 }
@@ -615,6 +648,7 @@ final class KeyModelTests: XCTestCase {
                 let waitingBefore = arbiter.waitingCount
                 ending = true
                 takenCodes = []
+                    unknownDown.formUnion(world.down)
                     receive(call { arbiter.endAll(flags: systemFlags()) }, isTimer: false)
                 ending = false
                 if !arbiter.heldCodes.isEmpty { failures.append("held after endAll") }
@@ -629,6 +663,7 @@ final class KeyModelTests: XCTestCase {
                 plainPending = []
                 ending = true
                 takenCodes = []
+                    unknownDown.formUnion(world.down)
                 let posts = call { arbiter.configure(chosen.recognizers, watchers: chosen.watchers, sequences: chosen.sequences, flags: systemFlags()) }
                 if arbiter.isInSequence { failures.append("a leader sequence is still on after a new armed set") }
                 armedTargets = Self.layerTargets(chosen.recognizers)

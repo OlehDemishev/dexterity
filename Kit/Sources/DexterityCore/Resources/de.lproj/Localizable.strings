@@ -100,6 +100,8 @@
 	<string>Ein ruhender Finger hat sich mehr als %@ des Trackpads bewegt; ruhende Finger müssen stillhalten.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Ein zweiter Finger hat berührt, daher war es kein Streichen am Rand.</string>
+	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
+	<string>Eine Folge kann nach dem Leader höchstens vier Tasten haben, daher läuft diese nie. Entferne einige.</string>
 	<key>Accessibility Settings…</key>
 	<string>Bedienungshilfen-Einstellungen …</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -264,6 +266,10 @@
 	<string>AppleScript eingeben</string>
 	<key>Enter the text to show</key>
 	<string>Anzuzeigenden Text eingeben</string>
+	<key>Escape cannot be a key of a sequence: it leaves the sequence. Choose another key.</key>
+	<string>Esc kann keine Taste einer Folge sein: Esc beendet die Folge. Wähle eine andere Taste.</string>
+	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
+	<string>Esc allein kann nicht der Leader sein: Esc beendet eine Folge. Wähle eine andere Taste oder füge eine Sondertaste hinzu.</string>
 	<key>Every keyboard</key>
 	<string>Jede Tastatur</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
@@ -570,6 +576,8 @@
 	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert, wie beim Zusammen- oder Auseinanderziehen; Drehen erlaubt %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert; Zusammen- oder Auseinanderziehen braucht %2$@.</string>
+	<key>The double press rule “%@” is on this leader key. The leader is taken first, so that double press never runs where this sequence works.</key>
+	<string>Die Regel „%@“ (doppeltes Drücken) liegt auf dieser Leader-Taste. Der Leader hat Vorrang, daher läuft das doppelte Drücken nie, wo diese Folge gilt.</string>
 	<key>The drawing had more points than a shape may have.</key>
 	<string>Die Zeichnung hatte mehr Punkte, als eine Form haben darf.</string>
 	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
@@ -668,14 +676,18 @@
 	<string>Die anderen Finger hatten %1$.2f s geruht, als dieser Finger aufsetzte; Tippen neben ruhenden Fingern braucht zuerst %2$.2f s Ruhe.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Regeldatei wurde auf dem Volume geändert, daher wurde nichts gelöscht. Die Liste zeigt jetzt den aktuellen Stand der Datei. Bitte prüfen und erneut versuchen.</string>
+	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
+	<string>Die Folgen-Regel „%@“ beginnt mit denselben Tasten. Wo beide gelten, läuft dieser Kurzbefehl und jene Folge startet nie.</string>
+	<key>The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works.</key>
+	<string>Die Folgen-Regel „%@“ hat diese Taste als Leader. Der Leader hat Vorrang, daher läuft dieses doppelte Drücken nie, wo jene Folge gilt.</string>
 	<key>The shape this rule uses was deleted, so the rule never runs. Choose another shape.</key>
 	<string>Die Form dieser Regel wurde gelöscht, daher wird die Regel nie ausgeführt. Eine andere Form wählen.</string>
 	<key>The shape “%1$@” looks like “%2$@” (%4$@), which the rule “%3$@” uses with the same fingers or keys. A drawing of either may be too close to tell apart, and then neither runs.</key>
 	<string>Die Form „%1$@“ ähnelt „%2$@“ (%4$@), die von der Regel „%3$@“ mit denselben Fingern oder Tasten verwendet wird. Eine Zeichnung von beiden ist womöglich nicht zu unterscheiden, dann wird keine ausgeführt.</string>
 	<key>The shapes file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Formen-Datei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen und erneut versuchen.</string>
-	<key>The shortcut rule “%@” uses the same keys as this leader. The leader is taken first, so that rule never runs where this one works.</key>
-	<string>Die Regel „%@“ (ein Tastaturkurzbefehl) nutzt dieselben Tasten wie dieser Leader. Er hat Vorrang, daher läuft sie nie, wo diese Regel gilt.</string>
+	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
+	<string>Die Kurzbefehl-Regel „%@“ nutzt dieselben Tasten wie dieser Leader. Wo beide gelten, läuft dieser Kurzbefehl und diese Folge startet nie.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>Das Streichen wich um %1$.0f° von der Geraden ab: zwischen geradem Streichen (bis %2$.0f°) und diagonalem (ab %3$.0f°), daher zählt keines von beiden.</string>
 	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
@@ -714,6 +726,8 @@
 	<string>Diese Regel führt Code mit den Rechten des Benutzers aus. Nur vertrauenswürdigen Code verwenden.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
 	<string>Diese Regel läuft immer, wenn so viele Finger gleichzeitig aufsetzen und %.1f s stillhalten, auch wenn du nur die Hand auf das Trackpad legst.</string>
+	<key>This sequence has no key after the leader, so it never runs. Add a key.</key>
+	<string>Diese Folge hat nach dem Leader keine Taste und läuft daher nie. Füge eine Taste hinzu.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>Diese Form kann nicht gesichert werden: Sie braucht einen Namen und ein bis drei Zeichnungen.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers.</key>

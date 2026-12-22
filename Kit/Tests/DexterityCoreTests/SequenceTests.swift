@@ -37,8 +37,13 @@ final class SequenceTests: XCTestCase {
     }
 
     private func make(timeout: TimeInterval = 1.0, _ triggers: [Trigger] = [a, b, c], recognizers: [any KeyRecognizer] = []) -> Run {
-        Run(arbiter: KeyArbiter(recognizers: recognizers, sequences: set(timeout: timeout, triggers)))
+        var run = Run(arbiter: KeyArbiter(recognizers: recognizers, sequences: set(timeout: timeout, triggers)))
+        run.arbiter.canFire = Self.noShortcuts
+        return run
     }
+
+    /// Every rule can run except a keyboard shortcut (no shortcut rule exists unless a test makes one).
+    static let noShortcuts: (Trigger) -> Bool = { if case .keyboardShortcut = $0 { return false } else { return true } }
 
     private let allFour: KeyFlags = [.control, .option, .shift, .command]
 
@@ -46,9 +51,9 @@ final class SequenceTests: XCTestCase {
 
     func testTheSequenceIsCanonicalAndLenient() {
         let loose = Trigger.keySequence(leader: KeyCombo(key: "F13", modifiers: [.cmd, .ctrl]), keys: ["L", "R"])
-        XCTAssertEqual(loose.canonical, .keySequence(leader: KeyCombo(key: "f13", modifiers: [.ctrl, .cmd]), keys: ["l", "r"]))
+        XCTAssertEqual(loose.canonical, .keySequence(leader: KeyCombo(key: "keycode:105", modifiers: [.ctrl, .cmd]), keys: ["l", "r"]))
         XCTAssertEqual(Trigger.sequence(leader: KeyCombo(key: "keycode:105", modifiers: []), keys: ["keycode:37"]),
-                       .keySequence(leader: KeyCombo(key: "f13", modifiers: []), keys: ["l"]), "the names a code has are used")
+                       .keySequence(leader: KeyCombo(key: "keycode:105", modifiers: []), keys: ["l"]), "the names a code has are used")
         let json = #"{"keySequence":{"leader":{"key":"W","modifiers":["cmd","ctrl"]},"keys":["L"]}}"#
         XCTAssertEqual(try JSONDecoder().decode(Trigger.self, from: Data(json.utf8)).canonical,
                        .keySequence(leader: KeyCombo(key: "w", modifiers: [.ctrl, .cmd]), keys: ["l"]))
@@ -218,6 +223,7 @@ final class SequenceTests: XCTestCase {
         let layer = Layer(key: "space", tap: .nothing, remaps: [LayerRemap(from: "h", to: "left"), LayerRemap(from: "j", to: "left")])
         let recognizers = LayerSettings(layers: [layer], holdTime: 0.2, decision: .onRelease).recognizers()
         var r = Run(arbiter: KeyArbiter(recognizers: recognizers, sequences: set(timeout: 3)))
+        r.arbiter.canFire = Self.noShortcuts
         let space: UInt16 = 49, h: UInt16 = 4, j: UInt16 = 38
         _ = r.send(.down(space, at: 1.00)); _ = r.send(.down(j, at: 1.03)); _ = r.send(.up(j, at: 1.06))
         _ = r.send(.down(h, at: 1.10))
@@ -230,6 +236,124 @@ final class SequenceTests: XCTestCase {
         _ = r.send(.up(h, at: 1.4)); _ = r.send(.up(leader, at: 1.45)); _ = r.send(.up(space, at: 1.5))
         _ = r.arbiter.endAll()
         XCTAssertEqual(r.world.down, [])
+    }
+
+    // MARK: Review round 2 (#128)
+
+    /// Waits for a made-up key (30) for 0.8 s whatever else is pressed, then lets it go as typed.
+    private struct Stall: KeyRecognizer {
+        var id: String { "test-stall" }
+        var maxWait: TimeInterval { 0.8 }
+        func evaluate(_ window: [KeyEvent]) -> KeyVerdict {
+            guard let first = window.first, first.code == 30, first.isDown == true else { return .no }
+            return .maybe
+        }
+    }
+
+    func testACombinationAShortcutRuleUsesIsNotTakenForALeader() {
+        var r = make()
+        let shortcut = Trigger.keyboardShortcut(combo: KeyCombo(key: "t", modifiers: []))
+        r.arbiter.canFire = { $0 == shortcut || $0.isKeySequence }
+        XCTAssertEqual(r.send(.down(leader, at: 1.0)), .pass, "the shortcut runs, no sequence starts")
+        XCTAssertFalse(r.arbiter.isInSequence)
+        _ = r.send(.up(leader, at: 1.05))
+        // Where that shortcut cannot run (another app, not approved, off) the same key is the leader.
+        r.arbiter.canFire = { $0.isKeySequence }
+        _ = r.send(.down(leader, at: 2.0))
+        XCTAssertTrue(r.arbiter.isInSequence)
+        // Only the exact combination: a shortcut with another modifier is another key.
+        _ = r.arbiter.endAll()
+        let other = Trigger.keyboardShortcut(combo: KeyCombo(key: "t", modifiers: [.cmd]))
+        r.arbiter.canFire = { $0 == other || $0.isKeySequence }
+        _ = r.send(.down(leader, at: 3.0))
+        XCTAssertTrue(r.arbiter.isInSequence)
+    }
+
+    func testATypedKeyWhoseUpWasLostIsLetGoWhenTheModeTakesItsNextPress() {
+        var r = make()
+        XCTAssertEqual(r.send(.down(one, at: 0.5)), .pass, "typed outside the mode; its up is lost")
+        _ = r.send(.down(leader, at: 1.0))
+        XCTAssertEqual(r.send(.down(one, at: 1.1)), .replace([.up(one, at: 1.1)]), "the old press is let go, the new one is the mode's")
+        XCTAssertFalse(r.world.down.contains(one), "nothing stays down in the app")
+        XCTAssertEqual(r.send(.up(one, at: 1.2)), .swallow)
+    }
+
+    func testALeaderWhoseUpWasLostIsLetGoWhenItStartsTheModeAgain() {
+        var r = make()
+        // The leader went on as typed where no rule could run (so it is a typed press whose up is lost), then a rule can run.
+        XCTAssertEqual(r.send(.down(leader, at: 0.5), canWait: false), .pass)
+        guard case .replace(let posts) = r.send(.down(leader, at: 1.0)) else { return XCTFail("the old press was not let go") }
+        XCTAssertEqual(posts.map(\.code), [leader])
+        XCTAssertEqual(posts.first?.kind, .up)
+        XCTAssertTrue(r.arbiter.isInSequence)
+        XCTAssertFalse(r.world.down.contains(leader))
+    }
+
+    func testATypedKeyHeldOnAnotherKeyboardIsLetGoWhenTheModeTakesTheSameKey() {
+        var r = make()
+        XCTAssertEqual(r.send(.down(one, at: 0.5)), .pass)
+        _ = r.send(.down(leader, at: 1.0))
+        _ = r.send(.down(one, at: 1.1))
+        XCTAssertEqual(r.send(.up(one, at: 1.3)), .swallow, "the other keyboard's up: already let go")
+        XCTAssertEqual(r.world.down, [], "the leader was swallowed; the key is not down in the app")
+    }
+
+    func testAModifierChangeInTheModeNeverOverwritesAnOpenHolderPress() {
+        let hyper: ModifierKeys = [.ctrl, .opt, .shift, .cmd]
+        var r = make(recognizers: [HeldModifiersRecognizer(code: 61, modifiers: hyper, tap: .nothing, holdTime: 0.2)])
+        _ = r.send(.down(61, at: 1.0))
+        _ = r.send(.down(hyperLeader, at: 1.3, flags: allFour))
+        XCTAssertTrue(r.arbiter.isInSequence)
+        XCTAssertFalse(r.arbiter.heldModifierFlags.isEmpty, "the holder holds the four modifiers")
+        // The same key arrives again as a modifier change (another keyboard): counted like any second press, never overwritten.
+        let change = KeyEvent(code: 61, kind: .flagsChanged, flags: KeyFlags(rawValue: KeyFlags.deviceBit(forModifierCode: 61)!), time: 1.4)
+        _ = r.send(change)
+        XCTAssertTrue(r.arbiter.isInSequence, "a modifier change never ends the mode")
+        _ = r.send(.up(61, at: 1.5))
+        XCTAssertFalse(r.arbiter.heldModifierFlags.isEmpty, "one of two presses is still down")
+        _ = r.send(.up(61, at: 1.55))
+        XCTAssertTrue(r.arbiter.heldModifierFlags.isEmpty, "the last up lets go: the holder is not orphaned")
+        _ = r.arbiter.endAll()
+    }
+
+    func testALeaderThatWaitedBehindAnotherKeyStartsItsTimeWhenItIsDecided() {
+        var r = make(timeout: 0.5, recognizers: [Stall()])
+        XCTAssertEqual(r.send(.down(30, at: 0.0)), .swallow, "waits")
+        XCTAssertEqual(r.send(.down(leader, at: 0.1)), .swallow, "queued behind it")
+        _ = r.timeUp(0.8)
+        XCTAssertTrue(r.arbiter.isInSequence, "decided at 0.8: the mode is not over before it began")
+        XCTAssertEqual(r.arbiter.deadline, 1.3, "its 0.5 s run from when it was decided")
+        _ = r.send(.up(leader, at: 0.85))
+        XCTAssertEqual(r.send(.down(one, at: 1.0)), .swallow)
+        XCTAssertEqual(r.fired, [Self.a])
+    }
+
+    func testWhileALayerMapsTheLeadersKeyTheLayerWinsAndNoModeStarts() {
+        let layer = Layer(key: "space", tap: .nothing, remaps: [LayerRemap(from: "keycode:17", to: "left")])
+        let recognizers = LayerSettings(layers: [layer], holdTime: 0.2, decision: .onRelease).recognizers()
+        var r = Run(arbiter: KeyArbiter(recognizers: recognizers, sequences: set(timeout: 3)))
+        r.arbiter.canFire = Self.noShortcuts
+        let space: UInt16 = 49
+        _ = r.send(.down(space, at: 1.00)); _ = r.send(.down(one, at: 1.03)); _ = r.send(.up(one, at: 1.06))
+        guard case .replace(let posts) = r.send(.down(leader, at: 1.1)) else { return XCTFail("not mapped") }
+        XCTAssertEqual(posts.map(\.code), [123])
+        XCTAssertFalse(r.arbiter.isInSequence, "the layer maps this key: no sequence")
+        _ = r.send(.up(leader, at: 1.2)); _ = r.send(.up(space, at: 1.3))
+        // The layer is off again: the same key starts the mode.
+        _ = r.send(.down(leader, at: 2.0))
+        XCTAssertTrue(r.arbiter.isInSequence)
+    }
+
+    func testInsideTheModeKeysAreMatchedByThePhysicalKeyWhateverALayerMaps() {
+        let layer = Layer(key: "space", tap: .nothing, remaps: [LayerRemap(from: "keycode:21", to: "left"), LayerRemap(from: "keycode:24", to: "right")])
+        let recognizers = LayerSettings(layers: [layer], holdTime: 0.2, decision: .onRelease).recognizers()
+        var r = Run(arbiter: KeyArbiter(recognizers: recognizers, sequences: set(timeout: 3)))
+        r.arbiter.canFire = Self.noShortcuts
+        _ = r.send(.down(49, at: 1.00)); _ = r.send(.down(24, at: 1.03)); _ = r.send(.up(24, at: 1.06))
+        _ = r.send(.down(leader, at: 1.1))
+        XCTAssertTrue(r.arbiter.isInSequence, "the layer maps keys 21 and 24, not the leader")
+        XCTAssertEqual(r.send(.down(one, at: 1.2)), .swallow)
+        XCTAssertEqual(r.fired, [Self.a], "key 21 matched as itself, not as the key the layer would make of it")
     }
 
     func testRepeatsOfAKeyTheModeTookOutliveTheMode() {
@@ -289,7 +413,7 @@ final class SequenceTests: XCTestCase {
     func testWhereTheShorterCannotRunTheLongerCan() {
         let long = Trigger.keySequence(leader: KeyCombo(key: "keycode:17", modifiers: []), keys: ["keycode:21", "keycode:22"]).canonical
         var r = make([Self.a, long])
-        r.arbiter.canFire = { $0 != Self.a }
+        r.arbiter.canFire = { $0 != Self.a && Self.noShortcuts($0) }
         _ = r.send(.down(leader, at: 1.0)); _ = r.send(.up(leader, at: 1.02))
         XCTAssertEqual(r.arbiter.sequenceStep?.options, [.init(code: one, trigger: nil, below: 1)])
         _ = r.send(.down(one, at: 1.1)); _ = r.send(.up(one, at: 1.12))
@@ -415,7 +539,7 @@ final class SequenceTests: XCTestCase {
         var r = make()
         _ = r.send(.down(leader, at: 1.0))
         XCTAssertEqual(r.arbiter.sequenceStep?.options.count, 2)
-        r.arbiter.canFire = { $0 != Self.b }
+        r.arbiter.canFire = { $0 != Self.b && Self.noShortcuts($0) }
         _ = r.timeUp(1.1)
         XCTAssertEqual(r.arbiter.sequenceStep?.options.map(\.code), [one])
     }
@@ -499,12 +623,58 @@ final class SequenceWarningTests: XCTestCase {
         XCTAssertFalse(RuleWarnings.check(draft(seq("f13", [], ["l"])), against: [], keyHolders: [107]).contains(.sequenceLeaderIsHolder))
         XCTAssertFalse(RuleWarnings.check(draft(seq("f13", [.cmd], ["l"])), against: [], keyHolders: [105]).contains(.sequenceLeaderIsHolder))
         let problems = KeyPressSettings.sequenceProblems(rules: [rule("R", seq("f13", [], ["l"]))], keyHolders: [105])
-        XCTAssertEqual(problems, [SequenceProblem(ruleName: "R", key: "f13")])
+        XCTAssertEqual(problems, [SequenceProblem(ruleName: "R", key: "keycode:105")])
         XCTAssertFalse(problems[0].message.isEmpty)
     }
 
+    func testBothSidesOfAShortcutAndASequenceLeaderAreWarned() {
+        let shortcut = rule("Shortcut", .keyboardShortcut(combo: KeyCombo(key: "w", modifiers: [.cmd])))
+        let sequence = rule("Sequence", seq("w", [.cmd], ["l"]))
+        XCTAssertTrue(RuleWarnings.check(draft(sequence.trigger), against: [shortcut]).contains(.sequenceLeaderIsShortcut(ruleID: shortcut.id, ruleName: "Shortcut")))
+        XCTAssertTrue(RuleWarnings.check(draft(shortcut.trigger), against: [sequence]).contains(.shortcutIsASequenceLeader(ruleID: sequence.id, ruleName: "Sequence")))
+        XCTAssertTrue(RuleWarning.sequenceLeaderIsShortcut(ruleID: UUID(), ruleName: "X").message.contains("shortcut runs"), "which one works")
+        XCTAssertTrue(RuleWarning.shortcutIsASequenceLeader(ruleID: UUID(), ruleName: "X").message.contains("shortcut runs"))
+        // Rules for different apps do not clash.
+        var elsewhere = sequence
+        elsewhere.onlyInApps = ["some.other.app"]
+        var here = draft(shortcut.trigger)
+        here.scope = .onlyIn
+        here.apps = ["test.front"]
+        XCTAssertFalse(RuleWarnings.check(here, against: [elsewhere]).contains { if case .shortcutIsASequenceLeader = $0 { return true } else { return false } })
+    }
+
+    func testADoublePressOnAPlainLeaderIsWarnedOnBothSides() {
+        let doublePress = rule("Double", .doublePress("f13"))
+        let sequence = rule("Sequence", seq("f13", [], ["l"]))
+        XCTAssertTrue(RuleWarnings.check(draft(sequence.trigger), against: [doublePress]).contains(.sequenceLeaderIsDoublePress(ruleID: doublePress.id, ruleName: "Double")))
+        XCTAssertTrue(RuleWarnings.check(draft(doublePress.trigger), against: [sequence]).contains(.doublePressIsASequenceLeader(ruleID: sequence.id, ruleName: "Sequence")))
+        let withModifier = rule("Mod", seq("f13", [.cmd], ["l"]))
+        XCTAssertFalse(RuleWarnings.check(draft(doublePress.trigger), against: [withModifier]).contains { if case .doublePressIsASequenceLeader = $0 { return true } else { return false } })
+    }
+
+    func testTheRealReasonAnUnusableSequenceNeverRunsIsGiven() {
+        func reason(_ trigger: Trigger) -> [RuleWarning] { RuleWarnings.check(draft(trigger), against: []).filter { if case .sequenceUnusable = $0 { return true } else { return false } } }
+        XCTAssertEqual(reason(.keySequence(leader: KeyCombo(key: "escape", modifiers: []), keys: ["l"])), [.sequenceUnusable(.escapeLeader)])
+        XCTAssertEqual(reason(.keySequence(leader: KeyCombo(key: "f13", modifiers: []), keys: ["l", "escape"])), [.sequenceUnusable(.escapeKey)])
+        XCTAssertEqual(reason(.keySequence(leader: KeyCombo(key: "f13", modifiers: []), keys: [])), [.sequenceUnusable(.noKeys)])
+        XCTAssertEqual(reason(.keySequence(leader: KeyCombo(key: "f13", modifiers: []), keys: ["a", "b", "c", "d", "e"])), [.sequenceUnusable(.tooManyKeys)])
+        XCTAssertEqual(reason(.keySequence(leader: KeyCombo(key: "capslock", modifiers: []), keys: ["l"])), [.sequenceUnusable(.otherKeys)])
+        XCTAssertEqual(reason(seq("f13", [], ["l"])), [], "a usable one has no such warning")
+        let texts = Set([SequenceUnusable.noKeys, .tooManyKeys, .escapeLeader, .escapeKey, .otherKeys].map { RuleWarning.sequenceUnusable($0).message })
+        XCTAssertEqual(texts.count, 5, "five reasons, five different texts")
+        XCTAssertFalse(RuleWarnings.check(draft(.keySequence(leader: KeyCombo(key: "escape", modifiers: []), keys: ["l"])), against: []).contains(.keyPressUnusable))
+    }
+
+    func testEverySequenceRuleIsArmedWhateverTheirNumber() {
+        let triggers = Set((0..<120).map { Trigger.sequence(leader: KeyCombo(key: "f13", modifiers: []), keys: ["keycode:\($0 % 20 + 100)", "keycode:\($0 / 20 + 120)"]) })
+        let set = KeyPressSettings().sequenceSet(triggers: triggers)
+        XCTAssertEqual(set.entries.count, triggers.filter { $0.sequenceParts != nil }.count, "none is dropped silently")
+        XCTAssertGreaterThan(set.entries.count, 64)
+    }
+
     func testEveryWarningHasAMessage() {
-        for warning in [RuleWarning.sequenceLeaderTypes, .sequenceLeaderIsHolder, .sequenceLeaderIsShortcut(ruleID: UUID(), ruleName: "X"),
+        for warning in [RuleWarning.sequenceLeaderTypes, .sequenceLeaderIsHolder, .sequenceLeaderIsShortcut(ruleID: UUID(), ruleName: "X"), .shortcutIsASequenceLeader(ruleID: UUID(), ruleName: "X"),
+                        .sequenceLeaderIsDoublePress(ruleID: UUID(), ruleName: "X"), .doublePressIsASequenceLeader(ruleID: UUID(), ruleName: "X"),
                         .sequenceShadowed(ruleID: UUID(), ruleName: "X", draftIsTheLonger: true),
                         .sequenceShadowed(ruleID: UUID(), ruleName: "X", draftIsTheLonger: false)] {
             XCTAssertFalse(warning.message.isEmpty)

@@ -100,6 +100,8 @@
 	<string>Un dedo apoyado se movió más del %@ del trackpad; los dedos apoyados deben quedarse quietos.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Tocó un segundo dedo, así que no fue un deslizamiento por un borde.</string>
+	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
+	<string>Una secuencia puede tener como máximo cuatro teclas después de la tecla líder, así que esta nunca se ejecuta. Quita algunas.</string>
 	<key>Accessibility Settings…</key>
 	<string>Ajustes de accesibilidad…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -264,6 +266,10 @@
 	<string>Introducir un AppleScript</string>
 	<key>Enter the text to show</key>
 	<string>Introducir el texto que se mostrará</string>
+	<key>Escape cannot be a key of a sequence: it leaves the sequence. Choose another key.</key>
+	<string>Esc no puede ser una tecla de una secuencia: sale de la secuencia. Elige otra tecla.</string>
+	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
+	<string>Esc sola no puede ser la tecla líder: Esc sale de una secuencia. Elige otra tecla o añade una tecla de modificación.</string>
 	<key>Every keyboard</key>
 	<string>Todos los teclados</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
@@ -570,6 +576,8 @@
 	<string>La distancia entre los dedos cambió un %1$@, como al juntar o separar los dedos; un giro admite un %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
 	<string>La distancia entre los dedos cambió un %1$@; juntar o separar los dedos necesita un %2$@.</string>
+	<key>The double press rule “%@” is on this leader key. The leader is taken first, so that double press never runs where this sequence works.</key>
+	<string>La regla de doble pulsación «%@» está en esta tecla líder. La tecla líder se atiende primero, así que esa doble pulsación nunca se ejecuta donde funciona esta secuencia.</string>
 	<key>The drawing had more points than a shape may have.</key>
 	<string>El dibujo tenía más puntos de los que puede tener una forma.</string>
 	<key>The drawing is between %1$@ (%2$@) and %3$@ (%4$@), too close to tell apart.</key>
@@ -668,14 +676,18 @@
 	<string>Los otros dedos llevaban %1$.2f s apoyados cuando este dedo tocó; primero se necesitan %2$.2f s de reposo.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>El archivo de reglas ha cambiado en el disco, así que no se ha eliminado nada. La lista muestra ahora el archivo tal como está. Revisarlo y volver a intentarlo.</string>
+	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
+	<string>La regla de secuencia «%@» empieza con las mismas teclas. Donde funcionan las dos, se ejecuta este atajo y esa secuencia nunca empieza.</string>
+	<key>The sequence rule “%@” has this key as its leader. The leader is taken first, so this double press never runs where that sequence works.</key>
+	<string>La regla de secuencia «%@» tiene esta tecla como tecla líder. La tecla líder se atiende primero, así que esta doble pulsación nunca se ejecuta donde funciona esa secuencia.</string>
 	<key>The shape this rule uses was deleted, so the rule never runs. Choose another shape.</key>
 	<string>La forma de esta regla se eliminó, así que la regla nunca se ejecuta. Elegir otra forma.</string>
 	<key>The shape “%1$@” looks like “%2$@” (%4$@), which the rule “%3$@” uses with the same fingers or keys. A drawing of either may be too close to tell apart, and then neither runs.</key>
 	<string>La forma «%1$@» se parece a «%2$@» (%4$@), que usa la regla «%3$@» con los mismos dedos o teclas. Un dibujo de cualquiera de las dos puede ser demasiado parecido para distinguirlas, y entonces no se ejecuta ninguna.</string>
 	<key>The shapes file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>El archivo de formas cambió en el disco, así que no se guardó nada. La lista muestra ahora el archivo tal como está. Revisarlo e intentarlo de nuevo.</string>
-	<key>The shortcut rule “%@” uses the same keys as this leader. The leader is taken first, so that rule never runs where this one works.</key>
-	<string>La regla «%@» (un atajo de teclado) usa las mismas teclas que esta tecla líder. La tecla líder se atiende primero, así que esa regla nunca se ejecuta donde funciona esta.</string>
+	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
+	<string>La regla de atajo «%@» usa las mismas teclas que esta tecla líder. Donde funcionan las dos, se ejecuta ese atajo y esta secuencia nunca empieza.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>El deslizamiento se desvió %1$.0f° de la línea recta: entre uno recto (hasta %2$.0f°) y uno diagonal (desde %3$.0f°), así que ninguno cuenta.</string>
 	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
@@ -714,6 +726,8 @@
 	<string>Esta regla ejecuta código con los permisos del usuario. Usar solo código de confianza.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
 	<string>Esta regla se ejecuta siempre que tantos dedos se apoyen a la vez y se queden quietos %.1f s, también cuando solo apoyas la mano en el trackpad.</string>
+	<key>This sequence has no key after the leader, so it never runs. Add a key.</key>
+	<string>Esta secuencia no tiene ninguna tecla después de la tecla líder, así que nunca se ejecuta. Añade una tecla.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>No se puede guardar esta forma: necesita un nombre y de uno a tres dibujos.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers.</key>

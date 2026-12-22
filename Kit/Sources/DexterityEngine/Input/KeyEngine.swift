@@ -75,8 +75,10 @@ final class KeyEngine {
     /// How many times an end found anything to let go of or to forget (tests read it; never shown).
     private(set) var endsWithWork = 0
     /// What the hint panel was last told (so only a change is published), and how many misses it has seen.
-    private var shownStep: SequenceStep?
+    private var shown: SequenceHintContent = .closed
     private var shownMisses = 0
+    /// How many times the timer ran (tests cap it: a timer that re-arms at the same time forever is a busy loop, not a wait).
+    private(set) var timerFires = 0
 
     init(poster: KeyPosting, environment: Environment) {
         self.poster = poster
@@ -115,8 +117,9 @@ final class KeyEngine {
         // may not wait only while paused, asleep, recording a trigger, Dexterity in front or the app switcher holds Command.)
         var ended: [KeyEvent] = []
         if !mayWait, !arbiter.isIdle {
+            let wasInSequence = arbiter.isInSequence
             ended = arbiter.endAll(flags: environment.modifierFlags())
-            if !ended.isEmpty { endsWithWork += 1 }
+            if !ended.isEmpty || wasInSequence { endsWithWork += 1 }
         }
         // A key that stays ordinary here is not a candidate for the recognizers; what waits before it keeps its own fate.
         let ordinary = mayWait && event.kind == .down && !event.isRepeat && environment.staysOrdinary(event)
@@ -126,7 +129,7 @@ final class KeyEngine {
         defer { arbiter.canFire = Self.noRuleCanRun }
         let decision = arbiter.handle(event, canWait: mayWait, ordinaryDown: ordinary)
         runTriggers(session)
-        publishSequence(session)
+        publishSequence(session, closing: !mayWait)
         reschedule()
         guard !ended.isEmpty else { return decision }
         // The event no longer carries the modifiers the ends just let go.
@@ -151,6 +154,7 @@ final class KeyEngine {
     /// The timer. Secure Input on, or nothing may wait any more: an end. Otherwise what is due goes on as typed.
     func timerFired() {
         timer = nil
+        timerFires += 1
         if !needsWatch {
             nextWatch = nil
             return
@@ -190,23 +194,26 @@ final class KeyEngine {
 
     /// Tells the hint panel what the leader sequence looks like now, only when it changed: opened or a step further (the keys that can
     /// follow, with the names of their rules from `session`), closed by any end, or a short notice for a key that matched nothing.
-    private func publishSequence(_ session: KeyTriggerSession?) {
+    private func publishSequence(_ session: KeyTriggerSession?, closing: Bool = false) {
         let step = arbiter.sequenceStep
         let misses = arbiter.sequenceMisses
-        defer {
-            shownStep = step
-            shownMisses = misses
-        }
+        defer { shownMisses = misses }
+        let content: SequenceHintContent
         if misses != shownMisses, step == nil {
-            environment.sequenceHint(.noMatch)
+            content = .noMatch
+        } else if let step {
+            // What is compared is what the panel shows (the rule names too), not only the step: another rule can take the same keys
+            // when the front app changes, or a rule can be renamed.
+            content = .make(step: step, name: session?.ruleName ?? { _ in nil })
+        } else if shown == .noMatch, session != nil, !closing {
+            // The notice closes itself in the panel; only an end (no session, or keys that may not wait) closes it sooner.
             return
-        }
-        guard step != shownStep else { return }
-        if let step {
-            environment.sequenceHint(.make(step: step, name: session?.ruleName ?? { _ in nil }))
         } else {
-            environment.sequenceHint(.closed)
+            content = .closed
         }
+        guard content != shown || (content == .noMatch && misses != shownMisses) else { return }
+        shown = content
+        environment.sequenceHint(content)
     }
 
     /// What the arbiter's `canFire` is between calls: no rule can run, and nothing of a session is kept.

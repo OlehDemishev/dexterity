@@ -406,7 +406,11 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   mode can stop needs a case in `SequenceEngineTests`**; `KeyModelTests` has sequence rules next to everything else (always ends, a key
   outside the mode is never swallowed, nothing stays down). A key that matches nothing is never shown, logged or stored: only
   `sequenceMisses` (a count) and the neutral notice (a test scans the files for `dexLog`/`print`). The hint publishes with a
-  generation that only grows; the panel drops older ones; it draws only and takes no click or focus.
+  generation that only grows; the panel drops older ones; it draws only and takes no click or focus. **A key taken from typing
+  (leader, mode key, layer-mapped key, consumed press) goes through `closeTypedPress` first**, so a typed press whose up was lost is
+  let go and never overwritten: the next feature that takes a key must use it too. A leader never starts where a shortcut rule on
+  the same combination can run (`canFire` of that shortcut) nor where a held layer maps its key. F13 to F20 are read by name but
+  their saved name stays `keycode:NN` (`KeyCodes.name(for:)` never returns `f13`): changing that would break saved rules and approvals.
 - **Layers (#107, ADR-0052).** A layer key is held like a tap-hold key; the keys it maps are NOT a recognizer's: the arbiter turns them
   in `drain` the moment they are the head of the queue while a hold with a layer exists (`layerKey(for:)`, `canWait` only: fail
   open), so a mapped key never waits, and a key that waited behind the layer key is mapped after the layer is on. Never turn a

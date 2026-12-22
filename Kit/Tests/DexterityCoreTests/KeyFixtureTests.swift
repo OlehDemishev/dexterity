@@ -57,6 +57,7 @@ final class KeyFixtureTests: XCTestCase {
             let sequences = (header["sequences"] as? Bool) == true
                 ? KeyPressSettings(sequenceTimeout: 1.0).sequenceSet(triggers: [SequenceTests.a, SequenceTests.b]) : SequenceSet.none
             var arbiter = KeyArbiter(recognizers: try recognizers(try XCTUnwrap(header["recognizers"] as? [String])), sequences: sequences)
+            arbiter.canFire = SequenceTests.noShortcuts
             var world = KeyWorld()
             for (index, line) in lines.dropFirst().enumerated() {
                 let row = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any], "\(name) line \(index + 2)")
