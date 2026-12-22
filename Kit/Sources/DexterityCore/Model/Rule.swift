@@ -54,6 +54,13 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
     /// Lenient decoding for hand-written and AI-written JSON: id, name, enabled may be omitted.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        // `conditions` beside the trigger would be ignored (every key this version does not know is), and the rule would run without
+        // them. They belong inside the trigger: refuse, and say so (`UnreadableRule.reason`).
+        let everyKey = try decoder.container(keyedBy: AnyCodingKey.self).allKeys.map(\.stringValue)
+        if everyKey.contains("conditions") || everyKey.contains("condition") {
+            throw DecodingError.dataCorrupted(DecodingError.Context(
+                codingPath: decoder.codingPath, debugDescription: Self.conditionsBesideTheTrigger))
+        }
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Untitled"
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
@@ -82,6 +89,9 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         try c.encode(allowExternalRun, forKey: .allowExternalRun)
         if suppressClick { try c.encode(true, forKey: .suppressClick) }
     }
+
+    /// The fixed description of the error above: `UnreadableRule` tells it from every other one by this text.
+    static let conditionsBesideTheTrigger = "conditions beside the trigger"
 
     public var isAppSpecific: Bool {
         !(onlyInApps ?? []).isEmpty
@@ -141,6 +151,13 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+
+struct AnyCodingKey: CodingKey {
+    var stringValue: String
+    var intValue: Int? { nil }
+    init?(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { nil }
+}
 
 /// A rule's trigger as the file has it: the trigger itself, or `{"conditional": {"trigger": …, "conditions": […]}}` (#108, ADR-0053).
 /// Older versions know no `conditional` trigger, so they cannot read such a rule and keep it unchanged instead of running it

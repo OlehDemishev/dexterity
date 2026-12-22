@@ -386,6 +386,9 @@ public final class Engine {
             guard rule.isWellFormed else {
                 return .failed(message: DraftProblem.levelNeedsContinuousTrigger.message)
             }
+            if rule.actions.contains(where: \.isKeySequence), paused.value || asleep.value {
+                return .failed(message: Loc.string("Dexterity is paused or the Mac is asleep, so the rule did not press its keys.", comment: "Error when a rule that presses several keys was run by name (a link, a script) while Pause is on or the Mac sleeps: the keys are not pressed."))
+            }
             guard transport.mayRun(rule) else {
                 return .denied(reason: transport == .url
                     ? "Rule “\(name)” is not allowed to run from links"
@@ -470,7 +473,13 @@ public final class Engine {
             userPaused = value
             // Pause ends a recording of a shape (ADR-0046).
             if value { endShapeRecording() }
+            // The user's Pause, and only it (ADR-0053 point 8), turns every variable off, going in and coming out. Going in: the flag
+            // first, then the clear, and `runActions` looks at the flag under the store's lock, so a rule decided just before cannot
+            // set one afterwards. Coming out: cleared while still held, so whatever happened meanwhile (a rule run by name) is gone.
+            // A step of the gesture check or a drawing being recorded hold the rules back too but keep the variables.
+            if !value, variables.clear() { variablesDidChange() }
             applyPause(paused: value)
+            if value, variables.clear() { variablesDidChange() }
             return .ok
 
         case .reloadConfig:
@@ -612,8 +621,6 @@ public final class Engine {
     private func applyPause(paused pausing: Bool) {
         paused.set(userPaused || gestureCheckHoldsRules || recordingShape)
         if pausing {
-            // Pause turns every variable off: a mode is never carried over a pause (ADR-0053 point 8).
-            if variables.clear() { variablesDidChange() }
             slider.endAll()
             trackpad?.dropWaitingTaps()
             keyboard?.endKeys()
@@ -1509,7 +1516,7 @@ public final class Engine {
             executor.run(actions)
             return
         }
-        if variables.apply(actions) { variablesDidChange() }
+        if variables.apply(actions, while: { !paused.value }) { variablesDidChange() }
         let rest = actions.filter { !$0.changesVariable }
         if !rest.isEmpty { executor.run(rest) }
     }

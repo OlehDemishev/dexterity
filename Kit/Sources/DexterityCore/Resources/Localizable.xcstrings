@@ -15843,6 +15843,47 @@
         }
       }
     },
+    "conditions: they belong inside the trigger, as {\"conditional\": {\"trigger\": …, \"conditions\": […]}}" : {
+      "comment" : "Why a rule could not be read: the file has a “conditions” key beside the trigger, where it would be ignored and the rule would run without them. Lower case. Keep the JSON in braces exactly as it is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions: gehören in den Auslöser, als {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions : elles vont dans le déclencheur, sous la forme {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions: вони мають бути всередині тригера, у вигляді {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions: należą do wyzwalacza, w postaci {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions: van dentro del disparador, como {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditions: должны быть внутри триггера, в виде {\"conditional\": {\"trigger\": …, \"conditions\": […]}}"
+          }
+        }
+      }
+    },
     "Could not change Open at Login: %@" : {
       "comment" : "Error from the Open Dexterity at login switch. %@ is the system's error text.",
       "localizations" : {
@@ -16167,6 +16208,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dexterity не может гарантировать, что клавиша Command будет отпущена, поэтому приложения не переключаются."
+          }
+        }
+      }
+    },
+    "Dexterity is paused or the Mac is asleep, so the rule did not press its keys." : {
+      "comment" : "Error when a rule that presses several keys was run by name (a link, a script) while Pause is on or the Mac sleeps: the keys are not pressed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ist pausiert oder der Mac ist im Ruhezustand, daher hat die Regel ihre Tasten nicht gedrückt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity est en pause ou le Mac est en veille, donc la règle n’a pas appuyé sur ses touches."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity призупинено або Mac у режимі сну, тому правило не натиснуло свої клавіші."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity jest wstrzymany lub Mac śpi, więc reguła nie nacisnęła swoich klawiszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity está en pausa o el Mac está en reposo, así que la regla no pulsó sus teclas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity приостановлен или Mac спит, поэтому правило не нажало свои клавиши."
           }
         }
       }
@@ -18782,43 +18864,43 @@
         }
       }
     },
-    "No rule sets or switches “%@”, so this condition never holds, unless it asks for “off”." : {
+    "No rule sets or switches “%@”, so it stays off and this condition never holds." : {
       "comment" : "Warning in the rule editor: a condition tests a variable (a named switch) that no rule ever sets, so it stays off. %@ is the variable's name. Use the quotation marks of your language. “off” is the value a variable has before anything sets it: keep it as it is.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Regel setzt oder schaltet „%@“, daher trifft diese Bedingung nie zu, außer sie fragt nach „off“."
+            "value" : "Keine Regel setzt oder schaltet „%@“, daher bleibt es auf „off“ und diese Bedingung trifft nie zu."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune règle ne définit ni ne bascule « %@ », donc cette condition n’est jamais remplie, sauf si elle demande « off »."
+            "value" : "Aucune règle ne définit ni ne bascule « %@ », donc elle reste sur « off » et cette condition n’est jamais remplie."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Жодне правило не встановлює й не перемикає «%@», тому ця умова ніколи не виконується, хіба що вона питає про «off»."
+            "value" : "Жодне правило не встановлює й не перемикає «%@», тому вона лишається в «off», і ця умова ніколи не виконується."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Żadna reguła nie ustawia ani nie przełącza „%@”, więc ten warunek nigdy nie jest spełniony, chyba że dotyczy „off”."
+            "value" : "Żadna reguła nie ustawia ani nie przełącza „%@”, więc zostaje na „off” i ten warunek nigdy nie jest spełniony."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ninguna regla establece ni cambia «%@», así que esta condición nunca se cumple, salvo que pida «off»."
+            "value" : "Ninguna regla establece ni cambia «%@», así que se queda en «off» y esta condición nunca se cumple."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ни одно правило не устанавливает и не переключает «%@», поэтому это условие никогда не выполняется, если только оно не спрашивает «off»."
+            "value" : "Ни одно правило не устанавливает и не переключает «%@», поэтому она остаётся в «off» и это условие никогда не выполняется."
           }
         }
       }
@@ -23599,6 +23681,47 @@
         }
       }
     },
+    "The list of keys changed while recording. Record the key again." : {
+      "comment" : "Rules window: a key of a Press several keys action was being recorded while another key was added or removed, so the recorded key was not put anywhere.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Tastenliste hat sich während der Aufnahme geändert. Die Taste erneut aufnehmen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste des touches a changé pendant l’enregistrement. Enregistrez la touche à nouveau."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список клавіш змінився під час запису. Запишіть клавішу ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista klawiszy zmieniła się podczas nagrywania. Nagraj klawisz jeszcze raz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista de teclas cambió durante la grabación. Vuelve a grabar la tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список клавиш изменился во время записи. Запишите клавишу ещё раз."
+          }
+        }
+      }
+    },
     "The Trackpad & Magic Mouse module is not running, so no touches are read." : {
       "comment" : "Touch Visualizer: the trackpad module is on but did not start.",
       "localizations" : {
@@ -26683,6 +26806,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "USB-клавиатура %@"
+          }
+        }
+      }
+    },
+    "Use only letters, digits, single spaces and - _ . : / +" : {
+      "comment" : "Why a rule cannot be saved: the name or value of a variable holds a character that is not allowed (quotation marks, other punctuation, invisible characters, two spaces in a row). The characters after “and” are shown as they are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Buchstaben, Ziffern, einzelne Leerzeichen und - _ . : / + verwenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez uniquement des lettres, des chiffres, des espaces simples et - _ . : / +"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовуйте лише літери, цифри, одинарні пробіли та - _ . : / +"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj tylko liter, cyfr, pojedynczych spacji oraz - _ . : / +"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa solo letras, dígitos, espacios sencillos y - _ . : / +"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используйте только буквы, цифры, одиночные пробелы и - _ . : / +"
           }
         }
       }

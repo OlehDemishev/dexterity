@@ -12,9 +12,33 @@ public enum VariableRules {
     /// Press keys: at most this many key combinations in one action.
     public static let maxPressedKeys = 32
 
-    /// Whether `text` can be a variable's name or value: 1 to 40 characters, not only blanks.
+    /// The punctuation a name or value may hold besides letters, digits and single spaces.
+    public static let allowedPunctuation: Set<Unicode.Scalar> = ["-", "_", ".", ":", "/", "+"]
+
+    /// Whether `text` can be a variable's name or value: 1 to 40 characters of letters (any script, with their marks), digits, single
+    /// spaces between others, and `- _ . : / +`. No quotation marks, no control, format or line-break characters, no blank at either
+    /// end: a name is shown inside quotation marks in the approval list and the sentence, so nothing in it may end the quotation
+    /// or hide (ADR-0053). Anything else is unreadable from a file and never saved.
     public static func isValid(_ text: String) -> Bool {
-        !text.isEmpty && text.count <= maxLength && !text.allSatisfy(\.isWhitespace)
+        guard !text.isEmpty, text.count <= maxLength else { return false }
+        var previousWasSpace = true  // so a space at the start fails
+        for scalar in text.unicodeScalars {
+            if scalar == " " {
+                if previousWasSpace { return false }
+                previousWasSpace = true
+                continue
+            }
+            previousWasSpace = false
+            if allowedPunctuation.contains(scalar) { continue }
+            switch scalar.properties.generalCategory {
+            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+                 .nonspacingMark, .spacingMark, .decimalNumber:
+                continue
+            default:
+                return false
+            }
+        }
+        return !previousWasSpace  // and none at the end
     }
 }
 
@@ -241,11 +265,14 @@ public final class VariableStore: @unchecked Sendable {
         return values
     }
 
-    /// Applies the variable actions of a rule, in order, as one step. True if a value changed.
+    /// Applies the variable actions of a rule, in order, as one step. True if a value changed. `allowed` is asked under the same lock
+    /// hold: a rule decided just before a Pause cannot set a variable after the Pause turned them all off, because the Pause sets
+    /// its flag first and clears second.
     @discardableResult
-    public func apply(_ actions: [Action]) -> Bool {
+    public func apply(_ actions: [Action], while allowed: () -> Bool = { true }) -> Bool {
         lock.lock()
         defer { lock.unlock() }
+        guard allowed() else { return false }
         return values.apply(actions)
     }
 

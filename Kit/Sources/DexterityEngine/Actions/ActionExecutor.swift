@@ -37,7 +37,10 @@ final class ActionExecutor {
                 // A variable changed where the rule was decided (ADR-0053 point 3); it is never run from this queue.
                 if action.changesVariable { continue }
                 if case .pressKeys(let combos) = action {
-                    KeySequence.press(combos, with: self.keySender, shouldStop: self.shouldStopKeys)
+                    // A sequence that was cut short (Pause, sleep, Quit, a key that cannot be posted) ends the rest of this rule's actions
+                    // too: what comes after the keys was meant to follow all of them.
+                    let posted = KeySequence.press(combos, with: self.keySender, shouldStop: self.shouldStopKeys)
+                    if posted < min(combos.count, VariableRules.maxPressedKeys) { return }
                     continue
                 }
                 guard let handler = self.handlers.first(where: { $0.handles(action) }) else {

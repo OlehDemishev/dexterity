@@ -40,7 +40,8 @@ private struct ConditionRow: View {
         HStack(spacing: 6) {
             TextField("Variable", text: $condition.variable, prompt: Text("Name of the variable", comment: "Prompt of a condition's variable field in the rule editor."))
                 .labelsHidden()
-                .frame(minWidth: 90)
+                .frame(minWidth: 90, maxWidth: .infinity)
+                .help(Text(verbatim: condition.variable))
             if !names.isEmpty {
                 Menu {
                     ForEach(names, id: \.self) { name in
@@ -61,7 +62,8 @@ private struct ConditionRow: View {
             .fixedSize()
             TextField("Value", text: $condition.value, prompt: Text("Value", comment: "Prompt of a condition's value field in the rule editor."))
                 .labelsHidden()
-                .frame(minWidth: 60)
+                .frame(minWidth: 60, maxWidth: .infinity)
+                .help(Text(verbatim: condition.value))
             Menu {
                 // The stored values: the same words in every language.
                 Button(VariableRules.on) { condition.value = VariableRules.on }
@@ -90,6 +92,7 @@ struct VariableNameField: View {
         HStack(spacing: 6) {
             TextField("Variable", text: $name, prompt: Text("Name of the variable", comment: "Prompt of a condition's variable field in the rule editor."))
                 .labelsHidden()
+                .help(Text(verbatim: name))
             let names = editor.variableNames(for: ruleID)
             if !names.isEmpty {
                 Menu {

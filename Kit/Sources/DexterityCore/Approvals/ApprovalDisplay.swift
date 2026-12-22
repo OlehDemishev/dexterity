@@ -28,9 +28,15 @@ public enum ApprovalDisplay {
     /// approval and the ones that change a variable. Every name and value goes through `VisibleText`.
     public static func items(_ rule: Rule) -> [Item] {
         var list: [Item] = []
-        if !rule.conditions.isEmpty {
-            let lines = rule.conditions.map(\.phrase)
-            list.append(item(.conditions, lines.joined(separator: "\n")))
+        // Each condition is an item of its own, and its name and its value are made visible one by one, before they are put into the
+        // sentence: nothing a name holds can pass for the end of the quotation or for another condition.
+        for condition in rule.conditions {
+            let name = Self.oneLine(condition.variable)
+            let value = Self.oneLine(condition.value)
+            let shown = RuleCondition(variable: name.text, isNegated: condition.isNegated, value: value.text)
+            list.append(Item(kind: .conditions, text: shown.phrase, lines: 1,
+                             characters: condition.variable.unicodeScalars.count + condition.value.unicodeScalars.count,
+                             hasHiddenCharacters: name.markedHidden || value.markedHidden))
         }
         return list + actionItems(rule)
     }
@@ -52,7 +58,14 @@ public enum ApprovalDisplay {
                     return "\(index + 1). " + combo.title + "   (" + names.joined(separator: " + ") + ")"
                 }
                 return item(.keys, lines.joined(separator: "\n"))
-            case .setVariable, .toggleVariable: return item(.variable, action.title)
+            case .setVariable(let name, let value):
+                let n = Self.oneLine(name), v = Self.oneLine(value)
+                return Item(kind: .variable, text: Action.setVariable(name: n.text, value: v.text).title, lines: 1,
+                            characters: name.unicodeScalars.count + value.unicodeScalars.count, hasHiddenCharacters: n.markedHidden || v.markedHidden)
+            case .toggleVariable(let name):
+                let n = Self.oneLine(name)
+                return Item(kind: .variable, text: Action.toggleVariable(name: n.text).title, lines: 1,
+                            characters: name.unicodeScalars.count, hasHiddenCharacters: n.markedHidden)
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
                  .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows:
                 return nil
@@ -61,6 +74,25 @@ public enum ApprovalDisplay {
                 return nil
             }
         }
+    }
+
+    /// A name or value of a variable made safe to put between quotation marks in one line: `VisibleText`, then no line break (the
+    /// mark "↵" stays) and every quotation mark shown as its code point, so nothing in it can end the quotation or start another
+    /// item. A file can no longer hold such a name (`VariableRules.isValid`); this is the second layer.
+    static func oneLine(_ text: String) -> VisibleText.Result {
+        var result = VisibleText.make(text)
+        var out = ""
+        for scalar in result.text.unicodeScalars where scalar != "\n" {
+            let category = scalar.properties.generalCategory
+            if category == .initialPunctuation || category == .finalPunctuation || scalar == "\"" || scalar == "'" || scalar == "`" {
+                out += "⟨U+" + String(scalar.value, radix: 16, uppercase: true) + "⟩"
+                result.markedHidden = true
+            } else {
+                out.unicodeScalars.append(scalar)
+            }
+        }
+        result.text = out
+        return result
     }
 
     private static func item(_ kind: Kind, _ text: String) -> Item {

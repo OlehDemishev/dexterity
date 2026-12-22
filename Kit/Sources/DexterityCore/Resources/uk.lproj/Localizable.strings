@@ -222,6 +222,8 @@
 	<string>Dexterity не може гарантувати, що клавішу Command буде відпущено, тому програми не перемикаються.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity не зміг визначити, чи було натиснуто трекпед, тож це не вважається малюнком.</string>
+	<key>Dexterity is paused or the Mac is asleep, so the rule did not press its keys.</key>
+	<string>Dexterity призупинено або Mac у режимі сну, тому правило не натиснуло свої клавіші.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity на паузі: дотики показуються й розпізнаються, але жодне правило не спрацьовує.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -394,8 +396,8 @@
 	<string>Немає модуля «%@»</string>
 	<key>No rule has a condition on “%@”, so setting it changes nothing.</key>
 	<string>Жодне правило не має умови щодо «%@», тому її встановлення нічого не змінює.</string>
-	<key>No rule sets or switches “%@”, so this condition never holds, unless it asks for “off”.</key>
-	<string>Жодне правило не встановлює й не перемикає «%@», тому ця умова ніколи не виконується, хіба що вона питає про «off».</string>
+	<key>No rule sets or switches “%@”, so it stays off and this condition never holds.</key>
+	<string>Жодне правило не встановлює й не перемикає «%@», тому вона лишається в «off», і ця умова ніколи не виконується.</string>
 	<key>No sequence for that key</key>
 	<string>Для цієї клавіші немає послідовності</string>
 	<key>No such rule</key>
@@ -706,6 +708,8 @@
 	<string>Шар на «%@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>Лідер правила «%1$@» ніколи не запускається: його клавіша %2$@ уже є клавішею Hyper, Super, клавішею з дотиком і утриманням або шару.</string>
+	<key>The list of keys changed while recording. Record the key again.</key>
+	<string>Список клавіш змінився під час запису. Запишіть клавішу ще раз.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Найближчий палець торкнувся за %1$.0f мм від краю, який використовує правило; проведення від краю починається не далі ніж за %2$.0f мм від нього.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
@@ -822,6 +826,8 @@
 	<string>Оновлення вимкнено: адреса оновлень незахищена.</string>
 	<key>Updates could not start: %@</key>
 	<string>Не вдалося запустити оновлення: %@</string>
+	<key>Use only letters, digits, single spaces and - _ . : / +</key>
+	<string>Використовуйте лише літери, цифри, одинарні пробіли та - _ . : / +</string>
 	<key>Use trackpad for dragging</key>
 	<string>Використовувати трекпад для перетягування</string>
 	<key>Volume</key>
@@ -912,6 +918,8 @@
 	<string>клацання клік</string>
 	<key>close exit front</key>
 	<string>закрити вийти вихід активна передня</string>
+	<key>conditions: they belong inside the trigger, as {"conditional": {"trigger": …, "conditions": […]}}</key>
+	<string>conditions: вони мають бути всередині тригера, у вигляді {"conditional": {"trigger": …, "conditions": […]}}</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json: activeProfile — неприпустима назва профілю, тому використано правила «%1$@». Назва не може бути порожньою, мати пробіли на початку чи в кінці, містити /, \ або : чи починатися з крапки; найбільша довжина — %2$lld Б.</string>
 	<key>delay pause seconds</key>

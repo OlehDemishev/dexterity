@@ -450,7 +450,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   keyboards, blind gaps, canFire flipping): every press of a mapped key reaches the world once, as itself or as its key, and none stays down.
   Fixtures: `layer-*`. The files do not log (`LayerEngineTests` scans them).
 - **Complex rules (#108, ADR-0053).** A rule whose conditions do not hold does not exist: a new place that asks "is there a rule for this
-  trigger?" must take the `RuleContext` (never the bare bundle id) from the same snapshot as the decision that follows. A variable is
+  trigger?" must take the `RuleContext` (never the bare bundle id) from the same snapshot as the decision that follows. `VariableRules.isValid` is the one charset of names and values (letters, digits, single inner spaces, `- _ . : / +`): quotation marks and invisible characters
+  in a name once let a name pass for two conditions in the approval list; `ApprovalDisplay` also escapes each part alone (`oneLine`). Every clash warning goes through
+  `AppScope.overlaps` (apps and conditions). A variable is
   changed only by `Engine.runActions` (or `turnAllVariablesOff` / Pause / start / a reload's pruning), never from the action queue and never
   by a second thread-local copy; the input thread only reads `snapshot()`. Names and values are the user's words: never in `dexLog`, the
   status (`variablesOn` counts, `variablesRevision` counts changes), `lastEvent`, a problem report or a recording; the menu shows them through

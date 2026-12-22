@@ -43,6 +43,8 @@ private struct ActionRow: View {
     @Binding var action: Action
     let move: (Int) -> Void
     let remove: () -> Void
+    /// "Set variable": whether the user chose "Another value". Its own state: derived from the text, typing "on" would jump to On.
+    @State private var customValue: Bool?
 
     var body: some View {
         let kind = action.kind
@@ -50,7 +52,7 @@ private struct ActionRow: View {
             HStack {
                 Label(kind.title, systemImage: kind.symbol)
                 Spacer()
-                ActionParameterInline(ruleID: ruleID, actionID: item.id, action: $action)
+                ActionParameterInline(ruleID: ruleID, actionID: item.id, action: $action, customValue: $customValue)
                 Button { move(-1) } label: {
                     Label("Move Up", systemImage: "chevron.up").labelStyle(.iconOnly)
                 }
@@ -68,7 +70,7 @@ private struct ActionRow: View {
             }
             .buttonStyle(.borderless)
 
-            ActionParameterBlock(ruleID: ruleID, actionID: item.id, action: $action)
+            ActionParameterBlock(ruleID: ruleID, actionID: item.id, action: $action, customValue: customValue)
         }
         .padding(.vertical, 2)
     }
@@ -80,6 +82,7 @@ private struct ActionParameterInline: View {
     let ruleID: UUID
     let actionID: UUID
     @Binding var action: Action
+    @Binding var customValue: Bool?
 
     @State private var showAppPicker = false
 
@@ -183,12 +186,15 @@ private struct ActionParameterInline: View {
         case .variableValue:
             // On, Off, or a value of one's own, which is typed under the action (#108).
             Picker("Set to", selection: Binding(
-                get: { VariableChoice(value: action.variableValue ?? VariableRules.on) },
+                get: { VariableChoice.effective(custom: customValue, value: action.variableValue ?? VariableRules.on) },
                 set: { choice in
                     switch choice {
-                    case .on: action = action.withVariableValue(VariableRules.on)
-                    case .off: action = action.withVariableValue(VariableRules.off)
-                    case .other: if VariableChoice(value: action.variableValue ?? "") != .other { action = action.withVariableValue("") }
+                    case .on: customValue = false; action = action.withVariableValue(VariableRules.on)
+                    case .off: customValue = false; action = action.withVariableValue(VariableRules.off)
+                    case .other:
+                        customValue = true
+                        // Starts empty, to be typed; a value that is already there is kept.
+                        if VariableChoice(value: action.variableValue ?? "") != .other { action = action.withVariableValue("") }
                     }
                 }
             )) {
@@ -216,6 +222,11 @@ private enum VariableChoice: Hashable {
         default: self = .other
         }
     }
+
+    /// The choice the picker shows: what the user chose, and only until they have chosen, what the text says.
+    static func effective(custom: Bool?, value: String) -> VariableChoice {
+        custom == true ? .other : VariableChoice(value: value)
+    }
 }
 
 /// Parameters that need room of their own, under the action's line: links, text, scripts, recording.
@@ -224,6 +235,7 @@ private struct ActionParameterBlock: View {
     let ruleID: UUID
     let actionID: UUID
     @Binding var action: Action
+    let customValue: Bool?
 
     private var text: Binding<String> {
         Binding(get: { action.textParameter ?? "" }, set: { action = action.withTextParameter($0) })
@@ -259,7 +271,7 @@ private struct ActionParameterBlock: View {
         case .variableValue:
             VariableNameField(ruleID: ruleID, name: Binding(
                 get: { action.variableName ?? "" }, set: { action = action.withVariableName($0) }))
-            if VariableChoice(value: action.variableValue ?? "") == .other {
+            if VariableChoice.effective(custom: customValue, value: action.variableValue ?? "") == .other {
                 TextField("Value", text: Binding(get: { action.variableValue ?? "" }, set: { action = action.withVariableValue($0) }),
                           prompt: Text("Value", comment: "Prompt of a condition's value field in the rule editor."))
                     .labelsHidden()
@@ -333,7 +345,7 @@ private struct PressKeysList: View {
         let combos = action.keyCombos ?? []
         VStack(alignment: .leading, spacing: 4) {
             ForEach(Array(combos.enumerated()), id: \.offset) { index, combo in
-                let target = RuleEditorSession.RecordingTarget.keyInSequence(ruleID: ruleID, actionID: actionID, index: index)
+                let target = RuleEditorSession.RecordingTarget.keyInSequence(ruleID: ruleID, actionID: actionID, index: index, keys: combos)
                 HStack {
                     Text(verbatim: "\(index + 1).").foregroundStyle(.secondary).monospacedDigit()
                     if editor.isRecording(target) {
@@ -349,6 +361,8 @@ private struct PressKeysList: View {
                             .buttonStyle(.bordered)
                             .help("Press the keys this action should press")
                         Button(role: .destructive) {
+                            // A key being recorded belongs to the list as it was: end it before the list changes.
+                            editor.cancelRecording(silently: true)
                             var list = combos
                             list.remove(at: index)
                             action = action.withKeyCombos(list)
@@ -365,6 +379,7 @@ private struct PressKeysList: View {
             }
             if combos.count < VariableRules.maxPressedKeys {
                 Button("Add Key") {
+                    editor.cancelRecording(silently: true)
                     action = action.withKeyCombos(combos + [KeyCombo(key: "", modifiers: [])])
                 }
                 .help(Text("Add another key to press after these, up to 32", comment: "Help tag of Add Key in the action Press several keys."))

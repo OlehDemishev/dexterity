@@ -137,6 +137,84 @@ final class ComplexRulesEngineTests: XCTestCase {
         XCTAssertEqual(second.engine.variables.snapshot(), VariableValues(), "after a start, all off")
     }
 
+    func testAfterPauseNoVariableIsOnWhateverAThreadThatFiresAllTheTimeDoes() throws {
+        let flip = Rule(name: "Flip", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav), .setVariable(name: "other", value: "on")])
+        try start([flip])
+        let stop = Atomic(false)
+        let keyboard = try XCTUnwrap(h.keyboard.context)
+        let firing = Thread {
+            while !stop.value { _ = keyboard.fire(self.shortcut("n", [.ctrl]), reportUnmatched: false) }
+        }
+        firing.start()
+        defer { stop.set(true) }
+        for round in 0..<150 {
+            XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+            XCTAssertEqual(engine.variables.snapshot(), VariableValues(), "round \(round): off at the moment Pause returns")
+            Thread.sleep(forTimeInterval: 0.002)
+            XCTAssertEqual(engine.variables.snapshot(), VariableValues(), "round \(round): and still off while paused: a rule decided before Pause set nothing after it")
+            XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
+            XCTAssertEqual(engine.variables.snapshot().value(of: "other") == "on" || engine.variables.snapshot().isEmpty, true)
+            Thread.sleep(forTimeInterval: 0.001)
+        }
+        stop.set(true)
+        _ = drainActions()
+    }
+
+    func testARuleThatReachesItsVariableActionsAfterPauseSetsNothing() throws {
+        // The deterministic form of the race: the decision is made before Pause, the actions are applied after it. A rule run by name
+        // gets to that point while paused, which `fire` never does; the store refuses under its own lock.
+        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav), .setVariable(name: "x", value: "on")])])
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.runRule(name: "Mode"), from: .ui), .ok)
+        XCTAssertEqual(variables(), [], "nothing set while Pause is on")
+        XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.runRule(name: "Mode"), from: .ui), .ok)
+        XCTAssertEqual(variables().count, 2, "and after the Pause, they work again")
+        _ = drainActions()
+    }
+
+    func testResumingClearsWhatHappenedWhilePaused() throws {
+        try start([Rule(name: "Keys", trigger: shortcut("k"), actions: [.hideFrontApp])])
+        engine.variables.apply([.setVariable(name: "before", value: "on")])
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        // Something sets one while paused (a store written by another path): resuming turns it off too.
+        engine.variables.apply([.setVariable(name: "meanwhile", value: "on")])
+        XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
+        XCTAssertEqual(variables(), [])
+    }
+
+    func testTheGestureCheckAndTheDrawingRecorderKeepTheVariables() throws {
+        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav)])])
+        engine.variables.apply([.setVariable(name: nav, value: "on")])
+        XCTAssertEqual(engine.execute(.startShapeRecording, from: .ui), .ok, "holds the rules back")
+        XCTAssertEqual(variables().map(\.name), [nav], "ADR-0053 point 8 names only a start and the user's Pause")
+        XCTAssertEqual(engine.execute(.cancelShapeRecording, from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.setTouchVisualizer(active: true), from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.setGestureCheck(arm: [.trackpadHold(fingers: 3)], holdRules: true), from: .ui), .ok)
+        XCTAssertEqual(variables().map(\.name), [nav])
+        XCTAssertEqual(engine.execute(.setGestureCheck(arm: [], holdRules: false), from: .ui), .ok)
+        XCTAssertEqual(variables().map(\.name), [nav])
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        XCTAssertEqual(variables(), [], "the user's Pause does")
+    }
+
+    func testAVariableCannotBeSetFromALinkAScriptTheCommandLineOrAnAgent() throws {
+        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav)])])
+        for action in [Action.setVariable(name: nav, value: "on"), .toggleVariable(name: nav)] {
+            for transport in [Transport.url, .http, .cli, .mcp] {
+                XCTAssertEqual(transport.decision(for: .runActions(actions: [.hideFrontApp, action])), .deny, "\(transport)")
+                guard case .denied = engine.execute(.runActions(actions: [action]), from: transport, confirmed: true) else { return XCTFail("\(transport)") }
+            }
+            XCTAssertEqual(Transport.ui.decision(for: .runActions(actions: [action])), .allow)
+        }
+        XCTAssertEqual(variables(), [])
+        // Running an allowed rule by name, which sets one, stays as it is.
+        XCTAssertEqual(Transport.url.decision(for: .runRule(name: "Mode")), .allow)
+        XCTAssertEqual(Transport.cli.decision(for: .runRule(name: "Mode")), .allow)
+        XCTAssertEqual(engine.execute(.runRule(name: "Mode"), from: .cli), .ok)
+        XCTAssertEqual(variables().map(\.name), [nav])
+    }
+
     func testTurnAllOffClearsEverythingAndIsForTheAppsWindowsOnly() throws {
         try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav)])])
         engine.variables.apply([.setVariable(name: "a", value: "on"), .setVariable(name: "b", value: "x")])
@@ -355,6 +433,52 @@ final class ComplexRulesEngineTests: XCTestCase {
         XCTAssertEqual(KeySequence.press(combos("a", "b"), with: quit, shouldStop: { true }), 0)
     }
 
+    func testACutShortSequenceEndsTheRestOfThatRulesActions() {
+        let executor = ActionExecutor()
+        let handler = RecordingActionHandler()
+        executor.setHandlers([handler])
+        let sender = RecordingSender()
+        executor.keySender = sender
+        let stopAfterOne = Atomic(false)
+        sender.onPress = { count in if count == 1 { stopAfterOne.set(true) } }
+        executor.shouldStopKeys = { stopAfterOne.value }
+        let sentinel = handler.expectation(for: .quitFrontApp, in: self)
+        executor.run([.pressKeys(combos: combos("a", "b", "c")), .hideFrontApp])
+        executor.run([.quitFrontApp])
+        wait(for: [sentinel], timeout: 5)
+        XCTAssertEqual(sender.combos.count, 1)
+        XCTAssertEqual(handler.performed, [.quitFrontApp], "hide never ran: what follows the keys follows all of them; the next rule is not affected")
+        // A whole sequence lets the rest run.
+        stopAfterOne.set(false)
+        sender.onPress = nil
+        let done = handler.expectation(for: .hideFrontApp, in: self)
+        executor.run([.pressKeys(combos: combos("a", "b")), .hideFrontApp])
+        wait(for: [done], timeout: 5)
+        // So does a key that cannot be posted end it.
+        final class Failing: KeySending { func press(_ combo: KeyCombo) -> Bool { false } }
+        executor.keySender = Failing()
+        executor.shouldStopKeys = { false }
+        let after = handler.expectation(for: .openApp(bundleID: "x"), in: self)
+        executor.run([.pressKeys(combos: combos("a")), .hideFrontApp])
+        executor.run([.openApp(bundleID: "x")])
+        wait(for: [after], timeout: 5)
+        XCTAssertEqual(handler.performed.filter { $0 == .hideFrontApp }.count, 1, "only the complete sequence's hide ran")
+    }
+
+    func testRunningARuleByNameThatPressesKeysDoesNotSayOkWhilePaused() throws {
+        let rule = Rule(name: "Keys", trigger: shortcut("n", [.ctrl]), actions: [.pressKeys(combos: combos("a"))])
+        let sender = RecordingSender()
+        try start([rule], keySender: sender)
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        guard case .failed = engine.execute(.runRule(name: "Keys"), from: .ui) else { return XCTFail("said ok") }
+        _ = drainActions()
+        XCTAssertEqual(sender.combos, [])
+        XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.runRule(name: "Keys"), from: .ui), .ok)
+        _ = drainActions()
+        XCTAssertEqual(sender.combos, combos("a"))
+    }
+
     func testTheSequenceStopsOnAKeyThatCannotBePostedAndNeverPostsMoreThan32() {
         final class Failing: KeySending {
             var posted: [String] = []
@@ -376,7 +500,7 @@ final class ComplexRulesEngineTests: XCTestCase {
         XCTAssertEqual(Command.runActions(actions: [.pressKeys(combos: combos("a"))]).risk, .execute)
         XCTAssertEqual(Command.runActions(actions: [.toggleVariable(name: "a")]).risk, .modify)
         XCTAssertEqual(Transport.http.decision(for: .runActions(actions: [.pressKeys(combos: combos("a"))])), .deny)
-        XCTAssertEqual(Transport.mcp.decision(for: .runActions(actions: [.toggleVariable(name: "a")])), .confirm)
+        XCTAssertEqual(Transport.mcp.decision(for: .runActions(actions: [.toggleVariable(name: "a")])), .deny, "a variable is set by a rule or by the user (ADR-0053 point 9)")
     }
 
     // MARK: - Nothing about a variable is logged

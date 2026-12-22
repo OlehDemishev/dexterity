@@ -137,6 +137,8 @@ final class SecurityAuditTests: XCTestCase {
     /// the gesture check (an ordinary one stays open to every transport, as before).
     private func isUIOnly(_ command: Command) -> Bool {
         if case .startTouchRecording(_, .some) = command { return true }
+        // Setting a variable from outside is refused, as the UI-only commands are (ADR-0053 point 9).
+        if case .runActions(let actions) = command, actions.contains(where: \.changesVariable) { return true }
         return uiOnly.contains(caseName(command))
     }
 

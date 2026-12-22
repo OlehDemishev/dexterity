@@ -408,9 +408,11 @@ Three additions to rules (ADR-0053), for what Karabiner calls complex modificati
   taken, none waits, no click is kept back, and the next rule for the same trigger is tried. For one trigger, rules for particular apps come
   first, then rules with conditions, then the file's order. A slide looks at its conditions once, when it starts.
 
+Names and values have 1 to 40 characters: letters of any script, digits, single spaces inside, and `- _ . : / +`, nothing else (a name is shown in quotation marks when a rule waits for approval, so none may end the quotation). A variable is set by your rules or by you, never from a link, script, the command line or an agent. `conditions` written beside the trigger instead of inside it make a rule unreadable (it would run without them).
+
 A mode, for example H J K L as arrows while "navigation" is on: one rule on ⌃⌥N with **Switch variable on or off** "navigation", four
 rules on H, J, K and L with the condition "navigation is on" that press the arrow keys. Variables live in memory only: they are all off
-after a start and after Pause. While one is on, the menu lists it with **Turn All Off**, so a mode you forgot always has a way out. A
+after a start and after your Pause (the gesture check and recording a drawing hold rules back but keep them). While one is on, the menu lists it with **Turn All Off**, so a mode you forgot always has a way out. A
 reload of the rules keeps a variable that a rule still mentions. The editor warns about a plain key taken while its conditions hold, a
 condition on a variable that no rule sets, and a variable that is set but never tested.
 

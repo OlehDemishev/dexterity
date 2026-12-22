@@ -222,6 +222,8 @@
 	<string>Dexterity ne peut pas garantir que la touche Commande sera relâchée, donc il ne change pas d’app.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity n’a pas pu savoir si le trackpad était enfoncé : ce n’est donc pas pris pour un dessin.</string>
+	<key>Dexterity is paused or the Mac is asleep, so the rule did not press its keys.</key>
+	<string>Dexterity est en pause ou le Mac est en veille, donc la règle n’a pas appuyé sur ses touches.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity est en pause : les contacts sont affichés et reconnus, mais aucune règle ne s’exécute.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -394,8 +396,8 @@
 	<string>Aucun module « %@ »</string>
 	<key>No rule has a condition on “%@”, so setting it changes nothing.</key>
 	<string>Aucune règle n’a de condition sur « %@ », donc la définir ne change rien.</string>
-	<key>No rule sets or switches “%@”, so this condition never holds, unless it asks for “off”.</key>
-	<string>Aucune règle ne définit ni ne bascule « %@ », donc cette condition n’est jamais remplie, sauf si elle demande « off ».</string>
+	<key>No rule sets or switches “%@”, so it stays off and this condition never holds.</key>
+	<string>Aucune règle ne définit ni ne bascule « %@ », donc elle reste sur « off » et cette condition n’est jamais remplie.</string>
 	<key>No sequence for that key</key>
 	<string>Aucune séquence pour cette touche</string>
 	<key>No such rule</key>
@@ -706,6 +708,8 @@
 	<string>La couche sur « %@ » est désactivée : une de vos réaffectations de touches modifie déjà cette touche.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>Le leader de la règle « %1$@ » ne démarre jamais : sa touche, %2$@, est déjà la touche de Hyper, de Super, d’une touche appui court/long ou d’une couche.</string>
+	<key>The list of keys changed while recording. Record the key again.</key>
+	<string>La liste des touches a changé pendant l’enregistrement. Enregistrez la touche à nouveau.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Le doigt le plus proche s’est posé à %1$.0f mm d’un bord utilisé par une règle ; un balayage depuis le bord commence à %2$.0f mm au plus.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
@@ -822,6 +826,8 @@
 	<string>Mises à jour désactivées : l’adresse de mise à jour n’est pas sécurisée.</string>
 	<key>Updates could not start: %@</key>
 	<string>Impossible de lancer les mises à jour : %@</string>
+	<key>Use only letters, digits, single spaces and - _ . : / +</key>
+	<string>Utilisez uniquement des lettres, des chiffres, des espaces simples et - _ . : / +</string>
 	<key>Use trackpad for dragging</key>
 	<string>Utiliser le trackpad pour faire glisser</string>
 	<key>Volume</key>
@@ -912,6 +918,8 @@
 	<string>clic cliquer</string>
 	<key>close exit front</key>
 	<string>fermer sortir quitter avant active</string>
+	<key>conditions: they belong inside the trigger, as {"conditional": {"trigger": …, "conditions": […]}}</key>
+	<string>conditions : elles vont dans le déclencheur, sous la forme {"conditional": {"trigger": …, "conditions": […]}}</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json : activeProfile n’est pas un nom de profil valide, les règles de « %1$@ » sont donc utilisées. Un nom ne doit pas être vide, avoir d’espace au début ou à la fin, contenir /, \ ou :, ni commencer par un point, et fait au plus %2$lld octets.</string>
 	<key>delay pause seconds</key>

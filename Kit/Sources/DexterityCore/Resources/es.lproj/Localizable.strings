@@ -222,6 +222,8 @@
 	<string>Dexterity no puede asegurar que la tecla Comando se suelte de nuevo, así que no cambia de app.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity no pudo saber si el trackpad estaba pulsado, así que no se tomó por un dibujo.</string>
+	<key>Dexterity is paused or the Mac is asleep, so the rule did not press its keys.</key>
+	<string>Dexterity está en pausa o el Mac está en reposo, así que la regla no pulsó sus teclas.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity está en pausa: los toques se muestran y se reconocen, pero no se ejecuta ninguna regla.</string>
 	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
@@ -394,8 +396,8 @@
 	<string>No hay ningún módulo «%@»</string>
 	<key>No rule has a condition on “%@”, so setting it changes nothing.</key>
 	<string>Ninguna regla tiene una condición sobre «%@», así que establecerla no cambia nada.</string>
-	<key>No rule sets or switches “%@”, so this condition never holds, unless it asks for “off”.</key>
-	<string>Ninguna regla establece ni cambia «%@», así que esta condición nunca se cumple, salvo que pida «off».</string>
+	<key>No rule sets or switches “%@”, so it stays off and this condition never holds.</key>
+	<string>Ninguna regla establece ni cambia «%@», así que se queda en «off» y esta condición nunca se cumple.</string>
 	<key>No sequence for that key</key>
 	<string>No hay secuencia para esa tecla</string>
 	<key>No such rule</key>
@@ -706,6 +708,8 @@
 	<string>La capa en «%@» está desactivada: una de tus reasignaciones de teclas ya cambia esta tecla.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>El líder de la regla «%1$@» nunca empieza: su tecla, %2$@, ya es la tecla de Hyper, de Super, una tecla de toque y mantener o una capa.</string>
+	<key>The list of keys changed while recording. Record the key again.</key>
+	<string>La lista de teclas cambió durante la grabación. Vuelve a grabar la tecla.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>El dedo más cercano se apoyó a %1$.0f mm de un borde que usa una regla; deslizar desde el borde empieza a %2$.0f mm como máximo.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
@@ -822,6 +826,8 @@
 	<string>Actualizaciones desactivadas: la dirección de actualización no es segura.</string>
 	<key>Updates could not start: %@</key>
 	<string>No se han podido iniciar las actualizaciones: %@</string>
+	<key>Use only letters, digits, single spaces and - _ . : / +</key>
+	<string>Usa solo letras, dígitos, espacios sencillos y - _ . : / +</string>
 	<key>Use trackpad for dragging</key>
 	<string>Usar el trackpad para arrastrar</string>
 	<key>Volume</key>
@@ -912,6 +918,8 @@
 	<string>clic</string>
 	<key>close exit front</key>
 	<string>cerrar salir activa delante</string>
+	<key>conditions: they belong inside the trigger, as {"conditional": {"trigger": …, "conditions": […]}}</key>
+	<string>conditions: van dentro del disparador, como {"conditional": {"trigger": …, "conditions": […]}}</string>
 	<key>config.json: activeProfile is not a valid profile name, so the rules of “%1$@” are used. A name is not empty, has no spaces at either end, no /, \ or :, does not start with a dot and is at most %2$lld bytes long.</key>
 	<string>config.json: activeProfile no es un nombre de perfil válido, así que se usan las reglas de «%1$@». El nombre no puede estar vacío, tener espacios al principio o al final, contener /, \ ni : ni empezar por un punto; la longitud máxima es de %2$lld bytes.</string>
 	<key>delay pause seconds</key>

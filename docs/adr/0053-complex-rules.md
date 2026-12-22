@@ -55,3 +55,4 @@ Four facts decide the design:
 - New tests: a file with a conditional rule read by the decoder of beta.237 is unreadable and saved back unchanged; the next key after
   `setVariable` with the action queue blocked; Pause; every trigger kind with conditions that do not hold (nothing waits, nothing is
   swallowed); fingerprints of all existing rules unchanged.
+- A gesture whose rules' conditions do not hold may still claim the touch in the gesture arbiter, so a lower gesture does not run meanwhile. That is a separate issue, not part of #108.

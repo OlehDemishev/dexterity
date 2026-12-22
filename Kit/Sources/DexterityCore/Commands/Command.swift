@@ -339,6 +339,9 @@ public enum Transport: String, Codable, Sendable {
         // AI agent, not even with a confirmation, which the program asking could click itself. Live finger
         // positions go to the app's Touch Visualizer window only (ADR-0037).
         if command.isUIOnly { return self == .ui ? .allow : .deny }
+        // A variable is set by a rule the user wrote, or by the user: not from a link, a script, a local program or an agent
+        // (ADR-0053 point 9). Running an allowed rule by name, which may set one, stays as it is.
+        if case .runActions(let actions) = command, actions.contains(where: \.changesVariable) { return self == .ui ? .allow : .deny }
         switch self {
         case .ui, .cli:
             // The user at the keyboard, or a socket readable only by the user.

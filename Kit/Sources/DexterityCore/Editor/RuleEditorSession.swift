@@ -173,11 +173,13 @@ public struct RuleEditorSession: Sendable {
         /// The keys of a "Press keys" action.
         case keys(ruleID: UUID, actionID: UUID)
         /// One key of a "Press several keys" action (#108): the one at `index`, or a new one at the end when `index` is the count.
-        case keyInSequence(ruleID: UUID, actionID: UUID, index: Int)
+        /// `keys` are the keys of the action when the recording began: a recording is applied only to the list it was started for, so
+        /// a key removed or added meanwhile never lands in another place.
+        case keyInSequence(ruleID: UUID, actionID: UUID, index: Int, keys: [KeyCombo])
 
         public var ruleID: UUID {
             switch self {
-            case .trigger(let id), .keys(let id, _), .keyInSequence(let id, _, _): return id
+            case .trigger(let id), .keys(let id, _), .keyInSequence(let id, _, _, _): return id
             }
         }
 
@@ -185,7 +187,7 @@ public struct RuleEditorSession: Sendable {
         public var actionID: UUID? {
             switch self {
             case .trigger: return nil
-            case .keys(_, let id), .keyInSequence(_, let id, _): return id
+            case .keys(_, let id), .keyInSequence(_, let id, _, _): return id
             }
         }
     }
@@ -196,11 +198,14 @@ public struct RuleEditorSession: Sendable {
         case cancelled
         case timedOut(seconds: Int)
         case notAKeyCombo
+        /// The keys of a Press several keys action changed while one was being recorded: nothing was put anywhere.
+        case keysChanged
 
         public var message: String {
             switch self {
             case .cancelled: return Loc.string("Recording cancelled.", comment: "After recording a trigger was cancelled (Esc, or the Cancel button).")
             case .timedOut(let seconds): return Loc.format("Nothing was recorded in %lld seconds. Try again.", seconds, comment: "Recording a trigger timed out. %lld is the number of seconds (10).")
+            case .keysChanged: return Loc.string("The list of keys changed while recording. Record the key again.", comment: "Rules window: a key of a Press several keys action was being recorded while another key was added or removed, so the recorded key was not put anywhere.")
             case .notAKeyCombo: return Loc.string("That was a gesture. Record a key combo to press.", comment: "Recording the keys of a Press keys action caught a trackpad gesture instead.")
             }
         }
@@ -229,20 +234,24 @@ public struct RuleEditorSession: Sendable {
                 guard case .keyboardShortcut(let combo) = trigger else { return .notAKeyCombo }
                 updateDraft(ruleID) { draft in draft.updateAction(id: actionID) { $0.withKeyCombo(combo) } }
                 return nil
-            case .keyInSequence(let ruleID, let actionID, let index):
+            case .keyInSequence(let ruleID, let actionID, let index, let keys):
                 guard case .keyboardShortcut(let combo) = trigger else { return .notAKeyCombo }
+                var notice: RecordingNotice?
                 updateDraft(ruleID) { draft in
-                    draft.updateAction(id: actionID) { action in
-                        var combos = action.keyCombos ?? []
-                        if combos.indices.contains(index) {
-                            combos[index] = combo
-                        } else if combos.count < VariableRules.maxPressedKeys {
-                            combos.append(combo)
-                        }
-                        return action.withKeyCombos(combos)
+                    guard let action = draft.actions.first(where: { $0.id == actionID })?.action else { return }
+                    var combos = action.keyCombos ?? []
+                    guard combos == keys else {
+                        notice = .keysChanged
+                        return
                     }
+                    if combos.indices.contains(index) {
+                        combos[index] = combo
+                    } else if combos.count < VariableRules.maxPressedKeys {
+                        combos.append(combo)
+                    }
+                    draft.updateAction(id: actionID) { $0.withKeyCombos(combos) }
                 }
-                return nil
+                return notice
             }
         }
     }

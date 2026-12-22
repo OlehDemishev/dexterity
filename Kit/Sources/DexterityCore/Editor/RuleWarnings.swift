@@ -96,7 +96,7 @@ public enum RuleWarning: Hashable, Sendable {
         case .plainKeyWhile:
             return Loc.string("This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.", comment: "Warning in the rule editor: a key combo without Command, Control or Option takes that key away from typing, but only while the rule's “While” conditions hold (a mode of the keyboard).")
         case .variableNeverSet(let variable):
-            return Loc.format("No rule sets or switches “%@”, so this condition never holds, unless it asks for “off”.", variable, comment: "Warning in the rule editor: a condition tests a variable (a named switch) that no rule ever sets, so it stays off. %@ is the variable's name. Use the quotation marks of your language. “off” is the value a variable has before anything sets it: keep it as it is.")
+            return Loc.format("No rule sets or switches “%@”, so it stays off and this condition never holds.", variable, comment: "Warning in the rule editor: a condition tests a variable (a named switch) that no rule ever sets, so it stays off. %@ is the variable's name. Use the quotation marks of your language. “off” is the value a variable has before anything sets it: keep it as it is.")
         case .variableNeverTested(let variable):
             return Loc.format("No rule has a condition on “%@”, so setting it changes nothing.", variable, comment: "Warning in the rule editor: this rule sets or switches a variable (a named switch) that no rule tests in its “While” conditions. %@ is the variable's name. Use the quotation marks of your language.")
         case .conditionsNeverHold:
@@ -188,9 +188,9 @@ public enum RuleWarnings {
         // "Only in" with no app yet works nowhere: nothing to collide with until an app is chosen.
         let worksSomewhere = !(draft.scope == .onlyIn && draft.apps.isEmpty)
         if let trigger = draft.trigger, worksSomewhere {
-            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
             // Two rules with the same trigger meet only while their conditions can hold together (ADR-0053 point 5).
-            for rule in conflicting(trigger: trigger, scope: scope, excluding: draft.id, in: rules, conditions: draft.savedConditions) {
+            for rule in conflicting(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
                 list.append(.sameTrigger(ruleID: rule.id, ruleName: rule.name))
             }
             if case .keyboardShortcut(let combo) = trigger, isPlainKey(combo) {
@@ -202,7 +202,7 @@ public enum RuleWarnings {
             if let reason = trigger.sequenceUnusable { list.append(.sequenceUnusable(reason)) } else { list.append(.keyPressUnusable) }
         }
         if let trigger = draft.trigger, draft.enabled, worksSomewhere, let (leader, keys) = trigger.sequenceParts {
-            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
             if trigger.sequenceLeaderTypes { list.append(.sequenceLeaderTypes) }
             if leader.modifiers.isEmpty, keyHolders.contains(leader.code) { list.append(.sequenceLeaderIsHolder) }
             for rule in sequenceNeighbours(leader: leader, keys: keys, scope: scope, excluding: draft.id, in: rules) {
@@ -216,9 +216,9 @@ public enum RuleWarnings {
         }
         // The other side: a shortcut or a double press that a sequence's leader takes (or wins over).
         if let trigger = draft.trigger, draft.enabled, worksSomewhere {
-            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
             for other in rules where other.id != draft.id && other.enabled && other.isWellFormed
-                && AppScope(only: other.onlyInApps, except: other.exceptApps).overlaps(scope) {
+                && AppScope(rule: other).overlaps(scope) {
                 guard let (leader, _) = other.trigger.sequenceParts else { continue }
                 switch trigger.canonical {
                 case .keyboardShortcut(let combo) where KeyCodes.code(for: combo.key) == leader.code && ModifierKeys(combo.modifiers) == leader.modifiers:
@@ -247,7 +247,7 @@ public enum RuleWarnings {
             list.append(.holdRunsOnRestingHand(seconds: holdDuration))
         }
         if let trigger = draft.trigger, draft.enabled, worksSomewhere {
-            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
             for rule in takenOver(trigger: trigger, scope: scope, excluding: draft.id, in: rules) {
                 list.append(.followedInstead(ruleID: rule.id, ruleName: rule.name, draftIsTheSlide: trigger.isSlide))
             }
@@ -265,7 +265,7 @@ public enum RuleWarnings {
             list.append(.shapeDoesNotExist(id: shape))
         }
         if let trigger = draft.trigger, draft.enabled, worksSomewhere {
-            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps)
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
             list += shapesLookingAlike(trigger: trigger, scope: scope, excluding: draft.id, in: rules, shapes: shapes)
         }
         if draft.executesCode { list.append(.runsCode) }
@@ -278,7 +278,7 @@ public enum RuleWarnings {
         -> [(rule: Rule, kind: SequenceNeighbour)] {
         var found: [(rule: Rule, kind: SequenceNeighbour)] = []
         for rule in rules where rule.id != excluding && rule.enabled && rule.isWellFormed
-            && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope) {
+            && AppScope(rule: rule).overlaps(scope) {
             if case .keyboardShortcut(let combo) = rule.trigger.canonical, KeyCodes.code(for: combo.key) == leader.code,
                ModifierKeys(combo.modifiers) == leader.modifiers {
                 found.append((rule, .shortcut))
@@ -314,7 +314,7 @@ public enum RuleWarnings {
         }
         return rules.filter { rule in
             rule.id != excluding && rule.enabled && rule.isWellFormed && others.contains(rule.trigger)
-                && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
+                && AppScope(rule: rule).overlaps(scope)
         }
     }
 
@@ -336,7 +336,7 @@ public enum RuleWarnings {
         }
         return rules.filter { rule in
             rule.id != excluding && rule.enabled && rule.isWellFormed && others.contains(rule.trigger)
-                && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
+                && AppScope(rule: rule).overlaps(scope)
         }
     }
 
@@ -357,7 +357,7 @@ public enum RuleWarnings {
         }
         return rules.filter { rule in
             rule.id != excluding && rule.enabled && rule.isWellFormed && others.contains(rule.trigger)
-                && AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope)
+                && AppScope(rule: rule).overlaps(scope)
         }
     }
 
@@ -389,7 +389,7 @@ public enum RuleWarnings {
         }
         return rules.filter { rule in
             guard rule.id != excluding, rule.enabled, rule.isWellFormed,
-                  AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope) else { return false }
+                  AppScope(rule: rule).overlaps(scope) else { return false }
             if wantsShapes {
                 guard let (shape, way) = rule.trigger.shapeAndWay else { return false }
                 return way.fingers == fingers && shapes.exists(shape)
@@ -410,7 +410,7 @@ public enum RuleWarnings {
             guard rule.id != excluding, rule.enabled, rule.isWellFormed,
                   let (other, otherWay) = rule.trigger.shapeAndWay, otherWay == way,
                   !seen.contains(other), shapes.exists(other),
-                  AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope),
+                  AppScope(rule: rule).overlaps(scope),
                   let alike = shapes.similarity(shape, other), alike >= ShapeSettings().minScore else { continue }
             // Marked as seen only now: an earlier rule whose apps do not overlap must not hide a later one that does.
             seen.insert(other)
@@ -425,12 +425,10 @@ public enum RuleWarnings {
 
     /// Enabled rules other than `excluding` with exactly this trigger whose apps overlap `scope` and whose conditions can hold at
     /// the same time as `conditions` (none: always).
-    public static func conflicting(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule],
-                                   conditions: [RuleCondition] = []) -> [Rule] {
+    public static func conflicting(trigger: Trigger, scope: AppScope, excluding: UUID?, in rules: [Rule]) -> [Rule] {
         rules.filter { rule in
             guard rule.id != excluding, rule.enabled, rule.trigger.canonical == trigger.canonical else { return false }
-            guard AppScope(only: rule.onlyInApps, except: rule.exceptApps).overlaps(scope) else { return false }
-            return ConditionCompatibility.canHoldTogether(rule.conditions, conditions)
+            return AppScope(rule: rule).overlaps(scope)
         }
     }
 
@@ -480,14 +478,28 @@ public struct AppScope: Hashable, Sendable {
     /// nil: every app.
     public var only: Set<String>?
     public var except: Set<String>
+    /// The conditions of the rule (#108): two scopes meet only while their conditions can hold at the same time too. So every clash
+    /// warning asks the one question "can these two rules apply together?" (apps and conditions) by asking `overlaps`.
+    public var conditions: [RuleCondition]
 
-    public init(only: [String]?, except: [String]?) {
+    /// The scope of a saved rule: its apps and its conditions.
+    public init(rule: Rule) {
+        self.init(only: rule.onlyInApps, except: rule.exceptApps, conditions: rule.conditions)
+    }
+
+    public init(only: [String]?, except: [String]?, conditions: [RuleCondition] = []) {
+        self.conditions = conditions
         if let only, !only.isEmpty { self.only = Set(only.map { $0.lowercased() }) } else { self.only = nil }
         self.except = Set((except ?? []).map { $0.lowercased() })
     }
 
     /// Whether some app is in both scopes.
     public func overlaps(_ other: AppScope) -> Bool {
+        guard ConditionCompatibility.canHoldTogether(conditions, other.conditions) else { return false }
+        return appsOverlap(other)
+    }
+
+    private func appsOverlap(_ other: AppScope) -> Bool {
         switch (only, other.only) {
         case (nil, nil):
             // Two "all apps except a few" always share the rest.
