@@ -1,0 +1,74 @@
+#if DEBUG
+import Foundation
+import DexterityCore
+
+/// An engine for command-line checks of the app's own code (`Tools/AppCheck`, #134): the real engine with one fake keyboard module
+/// that records keys when told to, a config folder of its own in the temp directory, an approval store in memory, a login item
+/// that does nothing and no hidutil, no key tap, no devices. It posts no key, needs no permission, and reads and writes nothing of
+/// the real configuration, the keychain or any defaults domain. Debug builds only: the shipped app has no engine that calls itself trusted.
+public final class EngineForChecks {
+    public let engine: Engine
+    public let root: URL
+    private let module: CheckKeyboardModule
+
+    public init() {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("DexterityAppCheck-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let module = CheckKeyboardModule()
+        self.module = module
+        engine = Engine(store: ConfigFolderStore(root: root), dependencies: EngineDependencies(
+            makeModules: { [module] },
+            makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
+            isAccessibilityTrusted: { true },
+            requestAccessibility: {},
+            loginItem: CheckLoginItem(),
+            triggerRecordingTimeout: 60,
+            systemPreferences: CheckPreferences(),
+            ruleApprovals: InMemoryRuleApprovalStore()
+        ), autoEnableLaunchAtLogin: false)
+    }
+
+    /// The user presses `trigger` while a trigger is recorded: what the keyboard module would report. Takes effect as it would from
+    /// the input thread: the engine reports the outcome on main, a moment later.
+    @discardableResult
+    public func press(_ trigger: Trigger) -> Bool { module.press(trigger) }
+
+    /// Stops the engine and removes the folder.
+    public func tearDown() {
+        engine.stop()
+        try? FileManager.default.removeItem(at: root)
+    }
+}
+
+/// The Mac's trackpad settings are not read: the checks give the same result on every machine.
+private struct CheckPreferences: SystemPreferencesReading {
+    func values(domain: String, keys: [String]) -> [String: PreferenceValue]? { nil }
+}
+
+private final class CheckLoginItem: LoginItemControlling {
+    var state: LaunchAtLoginState = .disabled
+    func register() throws {}
+    func unregister() throws {}
+}
+
+/// A keyboard module with no tap: running, and a way to report a key the way a tap does.
+private final class CheckKeyboardModule: KeyTapModule {
+    let id = "keyboard"
+    let title = "Keyboard"
+    let requiredPermissions: [Permission] = []
+    private(set) var isRunning = false
+    private var context: ModuleContext?
+    var tapActive: Bool { true }
+
+    func start(context: ModuleContext) -> Bool {
+        self.context = context
+        isRunning = true
+        return true
+    }
+
+    func stop() { isRunning = false }
+    func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {}
+
+    func press(_ trigger: Trigger) -> Bool { context?.fire(trigger, reportUnmatched: false) ?? false }
+}
+#endif

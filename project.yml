@@ -100,3 +100,30 @@ targets:
         PRODUCT_NAME: PanelCheck
         GENERATE_INFOPLIST_FILE: YES
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+  # A command-line check of the app's own models (#134): the real RuleEditorModel on an AppModel with an engine of fakes.
+  AppCheck:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Tools/AppCheck
+      - path: App/Sources
+        excludes:
+          - DexterityApp.swift
+      - path: App/Resources
+        excludes:
+          - Info.plist
+          - Dexterity.entitlements
+          - DexterityNoTeam.entitlements
+    dependencies:
+      - package: DexterityKit
+        product: DexterityCore
+      - package: DexterityKit
+        product: DexterityEngine
+      - package: Sparkle
+        product: Sparkle
+    settings:
+      base:
+        PRODUCT_NAME: AppCheck
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES

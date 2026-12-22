@@ -52,6 +52,26 @@ for lang in en de; do
   echo "$panel_out" | tail -1
 done
 
+echo "==> App models: the real rule editor on an engine of fakes (#134)"
+# AppCheck drives the app's own RuleEditorModel and AppModel, with an engine of fakes in a temp folder: no window, no key, no permission,
+# nothing of the real configuration, keychain or defaults. A command sent from inside itself shows up as a failure with a message.
+xcodebuild -project Dexterity.xcodeproj -scheme AppCheck -configuration Debug \
+  -destination 'platform=macOS' -derivedDataPath build/DerivedData -clonedSourcePackagesDirPath build/SourcePackages \
+  CODE_SIGNING_ALLOWED=NO build -quiet
+app_err=$(mktemp)
+app_exit=0
+app_out=$(build/DerivedData/Build/Products/Debug/AppCheck 2>"$app_err") || app_exit=$?
+if [ "$app_exit" -ne 0 ]; then
+  # A crash prints no summary: say so, with what it wrote to stderr.
+  echo "AppCheck failed (exit $app_exit)" >&2
+  echo "$app_out" | grep -E "FAIL|^     - |AppCheck:" >&2 || true
+  tail -20 "$app_err" >&2
+  rm -f "$app_err"
+  exit 1
+fi
+rm -f "$app_err"
+echo "$app_out" | tail -1
+
 echo "==> Translations: the app's catalog against its code (#41)"
 python3 scripts/tests/app_catalog_test.py build/DerivedData
 APP=build/DerivedData/Build/Products/Debug/Dexterity.app
