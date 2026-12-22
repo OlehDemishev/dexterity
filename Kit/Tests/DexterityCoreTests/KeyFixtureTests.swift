@@ -12,6 +12,8 @@ final class KeyFixtureTests: XCTestCase {
             case "tap-hold-press": return TapHoldRecognizer(code: 4, modifiers: [.cmd], holdTime: 0.2, decision: .onPress)
             case "chord": return ChordRecognizer(first: 6, second: 7, window: 0.05, trigger: .chord("j", "k"))
             case "double-press-key": return DoublePressRecognizer(code: 8, window: 0.3, trigger: .doublePress("escape"))
+            case "layer": return KeyFixtureTests.layer(tap: .escape)
+            case "layer-itself": return KeyFixtureTests.layer(tap: .itself)
             case "hyper": return KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: [])))
             case "hyper-nothing": return KeyTest.hyper(tap: .nothing)
             case "hyper-itself": return KeyTest.hyper(tap: .itself)
@@ -19,6 +21,12 @@ final class KeyFixtureTests: XCTestCase {
             default: throw NSError(domain: "KeyFixtureTests", code: 1, userInfo: [NSLocalizedDescriptionKey: "unknown recognizer \(name)"])
             }
         }
+    }
+
+    /// A layer on the made-up key 12: key 13 becomes the left arrow (123), key 14 becomes Command-down-arrow (125 with Command).
+    private static func layer(tap: LayerTap) -> LayerRecognizer {
+        LayerRecognizer(code: 12, remaps: [13: LayerKey(code: 123), 14: LayerKey(code: 125, modifiers: [.cmd])], tap: tap,
+                        holdTime: 0.2, decision: .onRelease)
     }
 
     private func tokens(_ events: [KeyEvent]) -> String {

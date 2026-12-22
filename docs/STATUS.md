@@ -5,9 +5,10 @@
 **Updated:** 2026-12-22
 
 **Now:**
-- #107: layers and leader sequences, on the key engine
+- #107, second part: leader sequences with a hint (ADR-0052 part 2, approved), in their own PR
 
 **Next:**
+- #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #108-#114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
@@ -18,6 +19,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-22 — Keyboard layers (branch `feat/layers`)
+
+Done: #107, first part (ADR-0052, approved by Oleh): up to 8 layers in Settings → Keyboard. While a layer's key is held, the keys
+it maps become other keys (H J K L = arrows, digits = F-keys), with modifiers if wanted; tapped alone it does nothing, types
+itself or gives Escape. A new press of a key whose old press is still open closes the old one first, so a lost key-up heals.
+Checked: `./scripts/check.sh` green; Gemini review of source and tests, three passes: a target left down with two keyboards, keys
+swallowed after a password field, Caps Lock turned into F18 by a layer with no working remap, all fixed with tests that fail
+without the fix; `KeyModelTests` with layers, two keyboards and ups that never arrive.
+Left: nothing tried on a real Mac; the new settings not looked at in German; #127 (Hyper has the lost key-up weakness, also in
+v0.1.0-beta.237).
 
 ## 2026-12-22 — Tap-hold, double press, keys together (branch `feat/tap-hold`)
 

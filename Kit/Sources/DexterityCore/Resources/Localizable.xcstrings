@@ -33310,7 +33310,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переназначення клавіш вимкнено: Dexterity не зміг прочитати клавіші, які переназначили інші програми, і не замінюватиме їх."
+            "value" : "Перепризначення клавіш вимкнено: Dexterity не зміг прочитати клавіші, які перепризначили інші програми, і не замінюватиме їх."
           }
         },
         "pl" : {
@@ -33351,7 +33351,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося застосувати переназначення клавіш."
+            "value" : "Не вдалося застосувати перепризначення клавіш."
           }
         },
         "pl" : {
@@ -33392,7 +33392,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Інша програма вже переназначає ці клавіші, тому Dexterity їх не чіпав: %@"
+            "value" : "Інша програма вже перепризначає ці клавіші, тому Dexterity їх не чіпав: %@"
           }
         },
         "pl" : {
@@ -33556,7 +33556,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переназначення клавіш вимкнено на деяких клавіатурах: Dexterity не може відрізнити їх від інших клавіатур з іншими переназначеннями."
+            "value" : "Перепризначення клавіш вимкнено на деяких клавіатурах: Dexterity не може відрізнити їх від інших клавіатур з іншими перепризначеннями."
           }
         },
         "pl" : {
@@ -34388,7 +34388,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque/mantener en «%@» está desactivado: es una tecla modificadora."
+            "value" : "Toque/mantener en «%@» está desactivado: es una tecla de modificación."
           }
         },
         "ru" : {
@@ -34458,7 +34458,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дотик/утримання для «%@» вимкнено: одне з ваших переназначень клавіш уже змінює цю клавішу."
+            "value" : "Дотик/утримання для «%@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу."
           }
         },
         "pl" : {
@@ -34593,7 +34593,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estas teclas no se pueden usar aquí (una tecla modificadora, Bloq Mayús, Fn o una tecla desconocida), así que la regla nunca se ejecuta. Elige otras teclas."
+            "value" : "Estas teclas no se pueden usar aquí (una tecla de modificación, Bloq Mayús, Fn o una tecla desconocida), así que la regla nunca se ejecuta. Elige otras teclas."
           }
         },
         "ru" : {
@@ -34641,6 +34641,498 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нажатие/удержание для «%@» выключено: другая запись уже относится к этой клавише."
+          }
+        }
+      }
+    },
+    "The layer on “%@” is off: Dexterity does not know this key." : {
+      "comment" : "Layers: shown when the key chosen for a layer is none Dexterity knows. %@ is the key as it was written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ebene auf „%@“ ist aus: Dexterity kennt diese Taste nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La couche sur « %@ » est désactivée : Dexterity ne connaît pas cette touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шар на «%@» вимкнено: Dexterity не знає цієї клавіші."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warstwa na „%@” jest wyłączona: Dexterity nie zna tego klawisza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La capa en «%@» está desactivada: Dexterity no conoce esta tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слой на «%@» выключен: Dexterity не знает этой клавиши."
+          }
+        }
+      }
+    },
+    "The layer on “%@” is off: it is a modifier key." : {
+      "comment" : "Layers: shown when the key chosen for a layer is a modifier key or Fn, which cannot hold a layer. %@ is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ebene auf „%@“ ist aus: Das ist eine Sondertaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La couche sur « %@ » est désactivée : c’est une touche de modification."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шар на «%@» вимкнено: це клавіша-модифікатор."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warstwa na „%@” jest wyłączona: to klawisz modyfikujący."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La capa en «%@» está desactivada: es una tecla de modificación."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слой на «%@» выключен: это клавиша-модификатор."
+          }
+        }
+      }
+    },
+    "The layer on “%@” is off: one of your key remaps already changes this key." : {
+      "comment" : "Layers: shown when a key remap of the user's changes the key of the layer. %@ is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ebene auf „%@“ ist aus: Eine deiner Neuzuordnungen ändert diese Taste bereits."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La couche sur « %@ » est désactivée : une de vos réaffectations de touches modifie déjà cette touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шар на «%@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warstwa na „%@” jest wyłączona: jedno z twoich przypisań klawiszy już zmienia ten klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La capa en «%@» está desactivada: una de tus reasignaciones de teclas ya cambia esta tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слой на «%@» выключен: одно из ваших переназначений клавиш уже меняет эту клавишу."
+          }
+        }
+      }
+    },
+    "The layer on “%@” is off: Hyper or Super uses this key." : {
+      "comment" : "Layers: shown when the Hyper key or the Super key is the same key as the layer's. %@ is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ebene auf „%@“ ist aus: Hyper oder Super verwendet diese Taste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La couche sur « %@ » est désactivée : Hyper ou Super utilise cette touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шар на «%@» вимкнено: цю клавішу використовує Hyper або Super."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warstwa na „%@” jest wyłączona: ten klawisz jest używany przez Hyper lub Super."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La capa en «%@» está desactivada: Hyper o Super usa esta tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слой на «%@» выключен: эту клавишу использует Hyper или Super."
+          }
+        }
+      }
+    },
+    "The layer on “%@” is off: a tap-hold key is on this key." : {
+      "comment" : "Layers: shown when a tap-hold key is the same key as the layer's. %@ is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ebene auf „%@“ ist aus: Diese Taste ist schon eine Taste mit Tippen und Halten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La couche sur « %@ » est désactivée : cette touche est déjà une touche appui court/long."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шар на «%@» вимкнено: ця клавіша вже має дотик і утримання."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warstwa na „%@” jest wyłączona: ten klawisz ma już stuknięcie i przytrzymanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La capa en «%@» está desactivada: esta tecla ya es una tecla de toque y mantener."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слой на «%@» выключен: эта клавиша уже с нажатием и удержанием."
+          }
+        }
+      }
+    },
+    "The layer on “%@” is off: another layer is already on this key." : {
+      "comment" : "Layers: shown when two layers are on the same key. Only the first is used. %@ is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ebene auf „%@“ ist aus: Auf dieser Taste liegt schon eine andere Ebene."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La couche sur « %@ » est désactivée : une autre couche est déjà sur cette touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шар на «%@» вимкнено: на цій клавіші вже є інший шар."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warstwa na „%@” jest wyłączona: na tym klawiszu jest już inna warstwa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La capa en «%@» está desactivada: ya hay otra capa en esta tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слой на «%@» выключен: на этой клавише уже есть другой слой."
+          }
+        }
+      }
+    },
+    "The layer on “%@” is off: it has no remap that works." : {
+      "comment" : "Layers: shown when a layer has no remap that can be used. %@ is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ebene auf „%@“ ist aus: Sie hat keine Neuzuordnung, die funktioniert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La couche sur « %@ » est désactivée : elle n’a aucune réaffectation utilisable."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шар на «%@» вимкнено: у ньому немає жодного придатного перепризначення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warstwa na „%@” jest wyłączona: nie ma żadnego działającego przypisania."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La capa en «%@» está desactivada: no tiene ninguna reasignación que funcione."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слой на «%@» выключен: в нём нет ни одного работающего переназначения."
+          }
+        }
+      }
+    },
+    "In the layer on “%1$@”, the remap of “%2$@” is off: Dexterity does not know one of its keys." : {
+      "comment" : "Layers: shown when a remap of a layer names a key Dexterity does not know. %1$@ is the layer's key, %2$@ the key that is remapped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Dexterity kennt eine ihrer Tasten nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : Dexterity ne connaît pas l’une de ses touches."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У шарі на «%1$@» перепризначення «%2$@» вимкнено: Dexterity не знає однієї з його клавіш."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: Dexterity nie zna jednego z jego klawiszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la capa en «%1$@», la reasignación de «%2$@» está desactivada: Dexterity no conoce una de sus teclas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В слое на «%1$@» переназначение «%2$@» выключено: Dexterity не знает одной из его клавиш."
+          }
+        }
+      }
+    },
+    "In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key." : {
+      "comment" : "Layers: shown when the key a remap turns into another is the key of Hyper, Super, a tap-hold key or a layer. %1$@ is the layer's key, %2$@ the key that is remapped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Hyper, Super, eine Taste mit Tippen und Halten oder eine Ebene verwendet diese Taste schon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : Hyper, Super, une touche appui court/long ou une couche utilise déjà cette touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У шарі на «%1$@» перепризначення «%2$@» вимкнено: Hyper, Super, клавіша з дотиком і утриманням або шар уже використовує цю клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: Hyper, Super, klawisz stuknięcia i przytrzymania lub warstwa już używa tego klawisza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la capa en «%1$@», la reasignación de «%2$@» está desactivada: Hyper, Super, una tecla de toque y mantener o una capa ya usa esta tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В слое на «%1$@» переназначение «%2$@» выключено: Hyper, Super, клавиша с нажатием и удержанием или слой уже используют эту клавишу."
+          }
+        }
+      }
+    },
+    "In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key." : {
+      "comment" : "Layers: shown when a key remap of the user's changes the key a layer remaps. %1$@ is the layer's key, %2$@ the key that is remapped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Eine deiner Neuzuordnungen ändert diese Taste bereits."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : une de vos réaffectations de touches modifie déjà cette touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У шарі на «%1$@» перепризначення «%2$@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: jedno z twoich przypisań klawiszy już zmienia ten klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la capa en «%1$@», la reasignación de «%2$@» está desactivada: una de tus reasignaciones de teclas ya cambia esta tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В слое на «%1$@» переназначение «%2$@» выключено: одно из ваших переназначений клавиш уже меняет эту клавишу."
+          }
+        }
+      }
+    },
+    "In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key." : {
+      "comment" : "Layers: shown when two remaps of a layer are for the same key. Only the first is used. %1$@ is the layer's key, %2$@ the key that is remapped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Eine andere Neuzuordnung gilt schon für diese Taste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : une autre réaffectation concerne déjà cette touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У шарі на «%1$@» перепризначення «%2$@» вимкнено: інше перепризначення вже стосується цієї клавіші."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: inne przypisanie dotyczy już tego klawisza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la capa en «%1$@», la reasignación de «%2$@» está desactivada: otra reasignación ya afecta a esta tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В слое на «%1$@» переназначение «%2$@» выключено: другое переназначение уже задано для этой клавиши."
+          }
+        }
+      }
+    },
+    "Could not save the layer settings." : {
+      "comment" : "Error when saving the layers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen für die Ebenen konnten nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages des couches."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти налаштування шарів."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać ustawień warstw."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar los ajustes de las capas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки слоёв."
           }
         }
       }

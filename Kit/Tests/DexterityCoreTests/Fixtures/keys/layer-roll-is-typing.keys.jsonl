@@ -1,0 +1,5 @@
+{"recognizers":["layer-itself"]}
+{"t":1.00,"e":"down","k":12,"expect":"swallow"}
+{"t":1.03,"e":"down","k":4,"expect":"swallow"}
+{"t":1.06,"e":"up","k":12,"expect":"replace 12d 4d 12u"}
+{"t":1.10,"e":"up","k":4,"expect":"pass"}

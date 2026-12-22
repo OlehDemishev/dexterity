@@ -18,7 +18,7 @@ final class SecurityAuditTests: XCTestCase {
         case deleteUnreadableRule, listWaitingRules, approveRules, listSystemLevels, setTouchVisualizer
         case setGestureCheck, saveGestureCheck
         case listShapes, startShapeRecording, cancelShapeRecording, saveShape, deleteShape
-        case listKeyRemaps, refreshKeyboards, saveKeyRemaps, getHyperSuper, saveHyperSuper, getKeyPresses, saveKeyPresses
+        case listKeyRemaps, refreshKeyboards, saveKeyRemaps, getHyperSuper, saveHyperSuper, getKeyPresses, saveKeyPresses, getLayers, saveLayers
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -63,6 +63,8 @@ final class SecurityAuditTests: XCTestCase {
         case .saveHyperSuper: return .saveHyperSuper
         case .getKeyPresses: return .getKeyPresses
         case .saveKeyPresses: return .saveKeyPresses
+        case .getLayers: return .getLayers
+        case .saveLayers: return .saveLayers
         }
     }
 
@@ -104,7 +106,8 @@ final class SecurityAuditTests: XCTestCase {
             .deleteShape(id: UUID().uuidString),
             .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps(remaps: [KeyRemap(fromUsage: 0x39, toUsage: 0x29)]),
             .getHyperSuper, .saveHyperSuper(settings: HyperSuperSettings()),
-            .getKeyPresses, .saveKeyPresses(settings: KeyPressSettings())
+            .getKeyPresses, .saveKeyPresses(settings: KeyPressSettings()),
+            .getLayers, .saveLayers(settings: LayerSettings())
         ]
     }
 
@@ -121,7 +124,7 @@ final class SecurityAuditTests: XCTestCase {
     private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck,
                                          .listShapes, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
                                          .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper,
-                                         .getKeyPresses, .saveKeyPresses]
+                                         .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).

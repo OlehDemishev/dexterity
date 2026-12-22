@@ -1,0 +1,7 @@
+{"recognizers":["layer"]}
+{"t":1.00,"e":"down","k":12,"expect":"swallow"}
+{"t":1.05,"e":"down","k":13,"expect":"swallow"}
+{"t":1.20,"e":"timeUp","expect":"post 123d"}
+{"t":1.30,"e":"up","k":12,"expect":"swallow"}
+{"t":1.35,"e":"repeat","k":13,"expect":"replace 123d"}
+{"t":1.40,"e":"up","k":13,"expect":"replace 123u"}

@@ -1,17 +1,19 @@
 import SwiftUI
 import DexterityCore
 
-/// Settings → Keyboard (#105, #106): the Hyper key and the Super key (`saveHyperSuper`), tap-hold keys and key timing (`saveKeyPresses`).
+/// Settings → Keyboard (#105, #106, #107): the Hyper key and the Super key (`saveHyperSuper`), tap-hold keys and key timing
+/// (`saveKeyPresses`), layers (`saveLayers`).
 struct KeyboardTab: View {
     @EnvironmentObject var model: AppModel
     @StateObject private var apps = InstalledApps()
 
     var body: some View {
-        HyperSuperForm(model: model.hyperSuper, keyPresses: model.keyPresses)
+        HyperSuperForm(model: model.hyperSuper, keyPresses: model.keyPresses, layers: model.layers)
             .environmentObject(apps)
             .onAppear {
                 model.hyperSuper.open()
                 model.keyPresses.open()
+                model.layers.open()
                 apps.scan(extraBundleIDs: model.hyperSuper.settings.super.ordinaryApps)
             }
     }
@@ -20,6 +22,7 @@ struct KeyboardTab: View {
 private struct HyperSuperForm: View {
     @ObservedObject var model: HyperSuperModel
     @ObservedObject var keyPresses: KeyPressModel
+    @ObservedObject var layers: LayerModel
     @EnvironmentObject var app: AppModel
     @EnvironmentObject var apps: InstalledApps
     @State private var showPicker = false
@@ -32,7 +35,8 @@ private struct HyperSuperForm: View {
             hyperSection
             superSection
             KeyPressSections(model: keyPresses)
-            if let text = app.status.keyRemapProblem, hyper.enabled || superKey.enabled {
+            LayerSections(model: layers)
+            if let text = app.status.keyRemapProblem, hyper.enabled || superKey.enabled || layers.settings.layers.contains(where: { $0.key == "capslock" }) {
                 Section {
                     Label(text, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.orange)

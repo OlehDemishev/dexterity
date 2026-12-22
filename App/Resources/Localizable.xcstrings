@@ -17811,7 +17811,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tecla espera un momento antes de escribirse, para ver si sigue una segunda pulsación. Una tecla modificadora nunca espera."
+            "value" : "La tecla espera un momento antes de escribirse, para ver si sigue una segunda pulsación. Una tecla de modificación nunca espera."
           }
         },
         "ru" : {
@@ -17982,6 +17982,457 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неизвестная клавиша «%@»"
+          }
+        }
+      }
+    },
+    "Add Layer" : {
+      "comment" : "Settings → Keyboard → Layers: button that adds a layer, a key that, held, turns other keys into keys of your choice.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ebene hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une couche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати шар"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj warstwę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir capa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить слой"
+          }
+        }
+      }
+    },
+    "Layers" : {
+      "comment" : "Settings → Keyboard: heading of the section of layers: while a key is held, other keys turn into other keys (for example H J K L into the arrow keys).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ebenen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couches"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шари"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warstwy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слои"
+          }
+        }
+      }
+    },
+    "Layer hold time: %.2f s" : {
+      "comment" : "Settings → Keyboard → Layers: how long a layer key must be held before the layer is on. %.2f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haltezeit der Ebene: %.2f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée d’appui de la couche : %.2f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час утримання шару: %.2f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas przytrzymania warstwy: %.2f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de pulsación de la capa: %.2f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время удержания слоя: %.2f с"
+          }
+        }
+      }
+    },
+    "A held layer key turns the layer on when" : {
+      "comment" : "Settings → Keyboard → Layers: picker for when a held layer key turns its layer on before the hold time is up.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine gehaltene Ebenentaste schaltet die Ebene ein, wenn"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une touche de couche maintenue active la couche quand"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримувана клавіша шару вмикає шар, коли"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymany klawisz warstwy włącza warstwę, gdy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tecla de capa mantenida activa la capa cuando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживаемая клавиша слоя включает слой, когда"
+          }
+        }
+      }
+    },
+    "While a layer key is held, the keys below turn into the keys you choose. Tapped alone, the layer key does what you set. A layer key waits a moment before it is typed." : {
+      "comment" : "Settings → Keyboard → Layers: what a layer does, and that its key is typed a moment late.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange eine Ebenentaste gehalten wird, werden die Tasten unten zu den gewählten Tasten. Einzeln angetippt, macht die Ebenentaste, was eingestellt ist. Eine Ebenentaste wartet einen Moment, bevor sie getippt wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant qu’une touche de couche est maintenue, les touches ci-dessous deviennent celles que vous choisissez. Pressée seule, la touche de couche fait ce qui est réglé. Une touche de couche attend un instant avant d’être tapée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки клавішу шару утримують, клавіші нижче перетворюються на вибрані. Натиснута окремо, клавіша шару робить те, що налаштовано. Клавіша шару трохи чекає, перш ніж її буде надруковано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopóki klawisz warstwy jest przytrzymany, poniższe klawisze zamieniają się w wybrane. Stuknięty osobno, klawisz warstwy robi to, co ustawiono. Klawisz warstwy chwilę czeka, zanim zostanie wpisany."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras se mantiene pulsada una tecla de capa, las teclas de abajo se convierten en las que elijas. Pulsada sola, la tecla de capa hace lo que se haya configurado. Una tecla de capa espera un momento antes de escribirse."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока клавиша слоя удерживается, клавиши ниже превращаются в выбранные. Нажатая отдельно, клавиша слоя делает то, что задано. Клавиша слоя немного ждёт, прежде чем напечататься."
+          }
+        }
+      }
+    },
+    "Layer on %@" : {
+      "comment" : "Settings → Keyboard → Layers: heading of one layer. %@ is the key that holds it, as a menu shows it (a letter, ⇪, Space).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ebene auf %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couche sur %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шар на %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warstwa na %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capa en %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слой на %@"
+          }
+        }
+      }
+    },
+    "Does nothing" : {
+      "comment" : "Settings → Keyboard → Layers: what a layer key does when it is pressed and let go alone: nothing.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tut nichts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne fait rien"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не робить"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie robi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hace nada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не делает"
+          }
+        }
+      }
+    },
+    "Types the key" : {
+      "comment" : "Settings → Keyboard → Layers: what a layer key does when it is pressed and let go alone: it is typed as it is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippt die Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tape la touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Друкує клавішу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisuje klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe la tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Печатает клавишу"
+          }
+        }
+      }
+    },
+    "Presses Escape" : {
+      "comment" : "Settings → Keyboard → Layers: what a layer key does when it is pressed and let go alone: it presses Escape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drückt esc"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuie sur échap"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натискає Escape"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciska Escape"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa esc"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажимает Escape"
+          }
+        }
+      }
+    },
+    "Tapped alone" : {
+      "comment" : "Settings → Keyboard → Layers: picker for what a layer key does when it is pressed and let go alone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzeln angetippt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressée seule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натиснута окремо"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknięty osobno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsada sola"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажата отдельно"
+          }
+        }
+      }
+    },
+    "Key to remap" : {
+      "comment" : "Settings → Keyboard → Layers: picker for the key that turns into another key while the layer is on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste zum Zuordnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche à réaffecter"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша для перепризначення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz do przypisania"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla a reasignar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша для переназначения"
           }
         }
       }
