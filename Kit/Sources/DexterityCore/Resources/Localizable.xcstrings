@@ -33310,7 +33310,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переназначення клавіш вимкнено: Dexterity не зміг прочитати клавіші, які переназначили інші програми, і не замінюватиме їх."
+            "value" : "Перепризначення клавіш вимкнено: Dexterity не зміг прочитати клавіші, які перепризначили інші програми, і не замінюватиме їх."
           }
         },
         "pl" : {
@@ -33351,7 +33351,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося застосувати переназначення клавіш."
+            "value" : "Не вдалося застосувати перепризначення клавіш."
           }
         },
         "pl" : {
@@ -33392,7 +33392,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Інша програма вже переназначає ці клавіші, тому Dexterity їх не чіпав: %@"
+            "value" : "Інша програма вже перепризначає ці клавіші, тому Dexterity їх не чіпав: %@"
           }
         },
         "pl" : {
@@ -33556,7 +33556,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переназначення клавіш вимкнено на деяких клавіатурах: Dexterity не може відрізнити їх від інших клавіатур з іншими переназначеннями."
+            "value" : "Перепризначення клавіш вимкнено на деяких клавіатурах: Dexterity не може відрізнити їх від інших клавіатур з іншими перепризначеннями."
           }
         },
         "pl" : {
@@ -34458,7 +34458,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дотик/утримання для «%@» вимкнено: одне з ваших переназначень клавіш уже змінює цю клавішу."
+            "value" : "Дотик/утримання для «%@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу."
           }
         },
         "pl" : {
@@ -34733,7 +34733,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Ebene auf „%@“ ist aus: Eine deiner Tastenumbelegungen ändert diese Taste bereits."
+            "value" : "Die Ebene auf „%@“ ist aus: Eine deiner Neuzuordnungen ändert diese Taste bereits."
           }
         },
         "fr" : {
@@ -34745,13 +34745,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Шар на «%@» вимкнено: одне з ваших переназначень клавіш уже змінює цю клавішу."
+            "value" : "Шар на «%@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warstwa na „%@” jest wyłączona: jedno z Twoich przemapowań klawiszy już zmienia ten klawisz."
+            "value" : "Warstwa na „%@” jest wyłączona: jedno z twoich przypisań klawiszy już zmienia ten klawisz."
           }
         },
         "es" : {
@@ -34897,7 +34897,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Ebene auf „%@“ ist aus: Sie hat keine Zuordnung, die funktioniert."
+            "value" : "Die Ebene auf „%@“ ist aus: Sie hat keine Neuzuordnung, die funktioniert."
           }
         },
         "fr" : {
@@ -34938,7 +34938,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In der Ebene auf „%1$@“ ist die Zuordnung von „%2$@“ aus: Dexterity kennt eine ihrer Tasten nicht."
+            "value" : "In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Dexterity kennt eine ihrer Tasten nicht."
           }
         },
         "fr" : {
@@ -34979,7 +34979,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In der Ebene auf „%1$@“ ist die Zuordnung von „%2$@“ aus: Hyper, Super, eine Taste mit Tippen und Halten oder eine Ebene verwendet diese Taste schon."
+            "value" : "In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Hyper, Super, eine Taste mit Tippen und Halten oder eine Ebene verwendet diese Taste schon."
           }
         },
         "fr" : {
@@ -35020,7 +35020,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In der Ebene auf „%1$@“ ist die Zuordnung von „%2$@“ aus: Eine deiner Tastenumbelegungen ändert diese Taste bereits."
+            "value" : "In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Eine deiner Neuzuordnungen ändert diese Taste bereits."
           }
         },
         "fr" : {
@@ -35032,13 +35032,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У шарі на «%1$@» перепризначення «%2$@» вимкнено: одне з ваших переназначень клавіш уже змінює цю клавішу."
+            "value" : "У шарі на «%1$@» перепризначення «%2$@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: jedno z Twoich przemapowań klawiszy już zmienia ten klawisz."
+            "value" : "W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: jedno z twoich przypisań klawiszy już zmienia ten klawisz."
           }
         },
         "es" : {
@@ -35061,7 +35061,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In der Ebene auf „%1$@“ ist die Zuordnung von „%2$@“ aus: Eine andere Zuordnung gilt schon für diese Taste."
+            "value" : "In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Eine andere Neuzuordnung gilt schon für diese Taste."
           }
         },
         "fr" : {
@@ -35085,7 +35085,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En la capa en «%1$@», la reasignación de «%2$@» está desactivada: otra reasignación ya es para esta tecla."
+            "value" : "En la capa en «%1$@», la reasignación de «%2$@» está desactivada: otra reasignación ya afecta a esta tecla."
           }
         },
         "ru" : {
@@ -35102,37 +35102,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Ebenen konnten nicht gesichert werden."
+            "value" : "Die Einstellungen für die Ebenen konnten nicht gesichert werden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’enregistrer les couches."
+            "value" : "Impossible d’enregistrer les réglages des couches."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося зберегти шари."
+            "value" : "Не вдалося зберегти налаштування шарів."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się zapisać warstw."
+            "value" : "Nie udało się zapisać ustawień warstw."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron guardar las capas."
+            "value" : "No se pudieron guardar los ajustes de las capas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось сохранить слои."
+            "value" : "Не удалось сохранить настройки слоёв."
           }
         }
       }

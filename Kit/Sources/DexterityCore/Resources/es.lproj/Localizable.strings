@@ -189,7 +189,7 @@
 	<key>Could not save the key remaps.</key>
 	<string>No se pudieron guardar las reasignaciones de teclas.</string>
 	<key>Could not save the layer settings.</key>
-	<string>No se pudieron guardar las capas.</string>
+	<string>No se pudieron guardar los ajustes de las capas.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>No se ha podido guardar el archivo de reglas, así que no se ha eliminado nada.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -285,7 +285,7 @@
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
 	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: Hyper, Super, una tecla de toque y mantener o una capa ya usa esta tecla.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
-	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: otra reasignación ya es para esta tecla.</string>
+	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: otra reasignación ya afecta a esta tecla.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
 	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: una de tus reasignaciones de teclas ya cambia esta tecla.</string>
 	<key>It went in a direction no rule uses.</key>

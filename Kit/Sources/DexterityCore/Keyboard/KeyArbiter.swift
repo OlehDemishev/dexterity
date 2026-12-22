@@ -144,6 +144,9 @@ public struct KeyArbiter {
     /// More downs of a holder's key while it holds (another keyboard sends the same key): swallowed and counted, so the LAST of
     /// their ups lets go. A key code has one hold and one fate whatever the keyboards do.
     private var extraDowns: [UInt16: Int] = [:]
+    /// Layers (#107): the keys a layer turns into each target key that is down, by the target's code (oldest first). A target stays
+    /// down until the LAST of them, and a key typed as that target, lets go; the target is posted down once, whoever comes second.
+    private var mappedOwners: [UInt16: [UInt16]] = [:]
     /// The modifier keys the user holds, from the real modifier changes seen (never from the system's state, which also has what
     /// Dexterity posted). Forgotten by every end: the tap may have been blind.
     private var userDown: Set<UInt16> = []
@@ -259,7 +262,7 @@ public struct KeyArbiter {
                 case .swallowed?, .replaced?: swallow = true
                 case .mapped(let key)?:
                     // The layer's key repeats as the key it was turned into (arrows keep going while the key is held).
-                    out += mappedEvents(key, kind: .down, isRepeat: true, time: event.time, real: event.flags)
+                    out += mappedEvents(key, source: event.code, kind: .down, isRepeat: true, time: event.time, real: event.flags)
                     return decision(out, current: event, passes: false)
                 }
             }
@@ -293,6 +296,7 @@ public struct KeyArbiter {
         remembered = [:]
         userDown = []
         extraDowns = [:]
+        mappedOwners = [:]
         for index in watchers.indices { watchers[index].reset() }
         let real = current ?? lastFlags
         var flags = real.union(pressedFlags)
@@ -401,22 +405,34 @@ public struct KeyArbiter {
                 if head.isDown == false { out += decideUp(head) } else { out.append(head) }
                 continue
             }
-            // Another keyboard's press of a key that holds already: counted, never a second hold or a second fate.
-            if head.kind == .down, !head.isRepeat, holds.contains(where: { $0.code == head.code }) {
+            // **A key code has one fate until its last up.** Another keyboard's press of a key that holds, or that a recognizer replaced or
+            // swallowed, or that a layer turned into another key, is counted and shows nothing (no second down, no repeat): it never gets a
+            // new fate, which would orphan the key the first press put down. The LAST up lets go. A count lives only as long as the fate
+            // (every end forgets both), and a key typed as it is (`.passed`) is not counted: its ups all go on, which is harmless.
+            if head.kind == .down, !head.isRepeat, holds.contains(where: { $0.code == head.code }) || Self.countsExtraDown(fates[head.code]) {
                 dropWaiting()
                 remembered = [:]
                 extraDowns[head.code, default: 0] += 1
                 continue
             }
             // A layer is on (its key is down): the key it maps is turned into the other key, at once, in its place in the queue.
-            if canWait, head.kind == .down, !head.isRepeat, let key = layerKey(for: head.code) {
-                dropWaiting()
-                remembered = [:]
-                fates[head.code] = .mapped(key)
-                let posts = mappedEvents(key, kind: .down, isRepeat: false, time: head.time, real: head.flags)
-                noteHeld(posts.filter { $0.kind != .flagsChanged })
-                out += posts
-                continue
+            if canWait, head.kind == .down, !head.isRepeat {
+                // A key that already has a fate (typed before the layer came on) is not turned: its up must go as its down did.
+                if fates[head.code] == nil, let key = layerKey(for: head.code) {
+                    dropWaiting()
+                    remembered = [:]
+                    fates[head.code] = .mapped(key)
+                    mappedOwners[key.code, default: []].append(head.code)
+                    // The target is put down once: not again while another mapped key holds it, nor while it is typed itself.
+                    var alreadyDown = mappedOwners[key.code, default: []].count > 1
+                    if case .passed? = fates[key.code] { alreadyDown = true }
+                    if !alreadyDown {
+                        let posts = mappedEvents(key, source: head.code, kind: .down, isRepeat: false, time: head.time, real: head.flags)
+                        noteHeld(posts.filter { $0.kind != .flagsChanged })
+                        out += posts
+                    }
+                    continue
+                }
             }
             if queue.count > Self.maxQueued {
                 typed(head, out: &out)
@@ -446,19 +462,35 @@ public struct KeyArbiter {
 
     /// An up goes the way its down went; an up with no known down (the key was down before the engine looked) goes on.
     private mutating func decideUp(_ event: KeyEvent, flags current: KeyFlags? = nil) -> [KeyEvent] {
-        // The up of another keyboard's press of a holder's key: only the last one lets go.
-        if event.kind == .up, let extra = extraDowns[event.code], extra > 0, holds.contains(where: { $0.code == event.code }) {
+        // The up of another keyboard's press of a key with a fate: only the last one lets go.
+        if event.kind == .up, let extra = extraDowns[event.code], extra > 0 {
             extraDowns[event.code] = extra == 1 ? nil : extra - 1
             return []
         }
         let fate = fates.removeValue(forKey: event.code)
         switch fate {
         case nil, .passed?:
+            // A key typed as the target of a mapped key: its up waits for the mapped key, which lets the target go (and the target is
+            // one Dexterity holds from now on, so an end lets it go too).
+            if let owners = mappedOwners[event.code], !owners.isEmpty {
+                noteHeld([KeyEvent(code: event.code, kind: .down, flags: event.flags, time: event.time)])
+                return []
+            }
             return [carrying(event)]
         case .swallowed?:
             return []
         case .mapped(let key)?:
-            let posts = mappedEvents(key, kind: .up, isRepeat: false, time: event.time, real: current ?? event.flags)
+            var owners = mappedOwners[key.code] ?? []
+            owners.removeAll { $0 == event.code }
+            mappedOwners[key.code] = owners.isEmpty ? nil : owners
+            // Another mapped key holds the target still: it stays down.
+            if !owners.isEmpty { return [] }
+            // The target is typed itself now: it is that key's to let go.
+            if case .passed? = fates[key.code] {
+                held.removeAll { $0.code == key.code }
+                return []
+            }
+            let posts = mappedEvents(key, source: event.code, kind: .up, isRepeat: false, time: event.time, real: current ?? event.flags)
             noteHeld(posts.filter { $0.kind != .flagsChanged })
             return posts
         case .replaced(let release)?:
@@ -481,19 +513,33 @@ public struct KeyArbiter {
     }
 
     /// What a layer that is on turns `code` into: the first hold whose layer has an entry for it.
+    private static func countsExtraDown(_ fate: Fate?) -> Bool {
+        switch fate {
+        case .mapped?, .replaced?, .swallowed?: return true
+        case .passed?, nil: return false
+        }
+    }
+
     private func layerKey(for code: UInt16) -> LayerKey? {
         for hold in holds { if let key = hold.layer[code] { return key } }
         return nil
     }
 
-    /// The key a layer turns a key into, as it goes out: its modifiers go down just before it and up just after it, **in the same
-    /// post**, so nothing about the modifiers is ever left down (a held modifier would be one more thing an end must let go).
-    /// `real`: the modifiers the keyboard shows; what Dexterity holds for the user is added. The key's own event carries them all.
-    private func mappedEvents(_ key: LayerKey, kind: KeyEvent.Kind, isRepeat: Bool, time: TimeInterval, real: KeyFlags) -> [KeyEvent] {
-        let base = real.union(pressedFlags).union(heldModifierFlags)
+    /// The key a layer turns a key into, as it goes out. The DOWN has the output's modifiers go down just before it and up just after
+    /// it, **in the same post**, so nothing about the modifiers is ever left down (a held modifier would be one more thing an end
+    /// must let go). The UP and the repeats are the key alone: an up with no modifier is what a real keyboard does all the time, and
+    /// a second ⌘ tap on every up could set off "double ⌘" hot keys of other apps; a repeat carries the modifiers in its flags.
+    /// `real`: the modifiers the keyboard shows; what Dexterity holds for the user is added. What the source key itself carried (Fn,
+    /// the keypad flag of an arrow) is taken off: the output's own flags are added where the event is made.
+    private func mappedEvents(_ key: LayerKey, source: UInt16, kind: KeyEvent.Kind, isRepeat: Bool, time: TimeInterval, real: KeyFlags) -> [KeyEvent] {
+        var own = KeyFlags.keyOwnFlags(of: source)
+        if userDown.contains(63) { own.subtract(.function) }
+        let base = real.subtracting(own).union(pressedFlags).union(heldModifierFlags)
         let wrap = HeldModifiersRecognizer.modifierEvents(key.modifiers, base: base, time: time)
         let flags = wrap.downs.last?.flags ?? base
-        return wrap.downs + [KeyEvent(code: key.code, kind: kind, isRepeat: isRepeat, flags: flags, time: time)] + wrap.ups
+        if kind == .up { return [KeyEvent(code: key.code, kind: .up, flags: base, time: time)] }
+        if isRepeat { return [KeyEvent(code: key.code, kind: .down, isRepeat: true, flags: flags, time: time)] }
+        return wrap.downs + [KeyEvent(code: key.code, kind: kind, flags: flags, time: time)] + wrap.ups
     }
 
     /// The key of a holder comes up: its modifiers go, except the ones another holder still holds and the ones the user holds himself

@@ -189,7 +189,7 @@
 	<key>Could not save the key remaps.</key>
 	<string>Не удалось сохранить переназначения клавиш.</string>
 	<key>Could not save the layer settings.</key>
-	<string>Не удалось сохранить слои.</string>
+	<string>Не удалось сохранить настройки слоёв.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не удалось сохранить файл правил, поэтому ничего не удалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>

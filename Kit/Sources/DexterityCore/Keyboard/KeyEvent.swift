@@ -12,6 +12,21 @@ public struct KeyFlags: OptionSet, Hashable, Sendable {
     public static let option = KeyFlags(rawValue: 0x8_0000)
     public static let command = KeyFlags(rawValue: 0x10_0000)
     public static let function = KeyFlags(rawValue: 0x80_0000)
+    /// Set by a keyboard on the keypad's keys and the arrows.
+    public static let numericPad = KeyFlags(rawValue: 0x20_0000)
+
+    /// The flags a key carries on a real keyboard with nothing held (#107): Fn for the function keys, the arrows and the navigation
+    /// keys, the keypad flag for the arrows and the keypad. A key a layer turns into another must not pass them on.
+    public static func keyOwnFlags(of code: UInt16) -> KeyFlags {
+        let arrows: Set<UInt16> = [123, 124, 125, 126]
+        let function: Set<UInt16> = [122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111, 105, 107, 113, 106, 64, 79, 80, 90,
+                                     115, 119, 116, 121, 117, 114]
+        let keypad: Set<UInt16> = [65, 67, 69, 71, 75, 78, 81, 82, 83, 84, 85, 86, 87, 88, 89, 91, 92]
+        var flags: KeyFlags = []
+        if arrows.contains(code) || function.contains(code) { flags.insert(.function) }
+        if arrows.contains(code) || keypad.contains(code) { flags.insert(.numericPad) }
+        return flags
+    }
 
     /// The bit that says a given modifier key (left or right, by key code) is down, or nil for a key that is no modifier.
     /// A modifier change carries no "down" or "up": it is read from this bit.

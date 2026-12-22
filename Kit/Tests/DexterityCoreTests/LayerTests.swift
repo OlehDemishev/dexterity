@@ -113,6 +113,10 @@ final class LayerTests: XCTestCase {
         var r = start(layer(decision: .onPress))
         _ = r.send(.down(space, at: 1.00))
         XCTAssertEqual(decided(r.send(.down(h, at: 1.04))), "replace 123d")
+        XCTAssertEqual(decided(r.send(.up(h, at: 1.08))), "replace 123u", "its up follows its down")
+        XCTAssertEqual(decided(r.send(.up(space, at: 1.12))), "swallow")
+        XCTAssertTrue(r.world.down.isEmpty)
+        XCTAssertTrue(r.arbiter.isIdle)
     }
 
     // MARK: The layer key tapped
@@ -170,8 +174,10 @@ final class LayerTests: XCTestCase {
         _ = r.send(.down(19, at: 1.03))
         let up = r.send(.up(19, at: 1.06))
         guard case .replace(let events) = up else { return XCTFail("\(up)") }
-        // Command goes down, the key goes down with it, Command comes up, and the same for the key's up: nothing stays down.
-        XCTAssertEqual(tokens(events), "55d 20d 55u 55d 20u 55u")
+        // Command goes down, the key goes down with it, Command comes up: nothing stays down. The key's up is the key alone, so one
+        // press shows one Command tap to other apps, never two (a "double Command" hot key must not be set off).
+        XCTAssertEqual(tokens(events), "55d 20d 55u 20u")
+        XCTAssertFalse(events[3].flags.contains(.command))
         XCTAssertTrue(events[1].flags.contains(.command))
         XCTAssertFalse(events[2].flags.contains(.command))
         XCTAssertTrue(r.world.down.isEmpty)
@@ -260,6 +266,13 @@ final class LayerTests: XCTestCase {
         XCTAssertEqual(decided(r.send(.up(h, at: 1.06))), "replace 123d 123u")
         // A tap-hold key pressed while the layer is on is not mapped (the layer maps no such key): it waits as ever.
         XCTAssertEqual(decided(r.send(.down(0, at: 1.10))), "swallow")
+        // It is a tap-hold key still: let go alone it types itself; the layer is not touched.
+        let tapped = r.send(.up(0, at: 1.14))
+        XCTAssertEqual(decided(tapped), "replace 0d 0u")
+        XCTAssertEqual(decided(r.send(.down(j, at: 1.20))), "replace 125d", "the layer is on still")
+        XCTAssertEqual(decided(r.send(.up(j, at: 1.24))), "replace 125u")
+        XCTAssertEqual(decided(r.send(.up(space, at: 1.30))), "swallow")
+        XCTAssertTrue(r.world.down.isEmpty)
     }
 
     // MARK: Settings

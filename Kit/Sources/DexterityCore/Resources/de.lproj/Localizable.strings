@@ -189,7 +189,7 @@
 	<key>Could not save the key remaps.</key>
 	<string>Die Neuzuordnungen konnten nicht gesichert werden.</string>
 	<key>Could not save the layer settings.</key>
-	<string>Die Ebenen konnten nicht gesichert werden.</string>
+	<string>Die Einstellungen für die Ebenen konnten nicht gesichert werden.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde nichts gelöscht.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -281,13 +281,13 @@
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
 	<string>Füge im Fenster „Regeln“ die vorgefertigte Regel „%@“ hinzu und schalte sie ein. Klicke im Browser mit drei Fingern auf einen Link: Öffnet er sich in einem neuen Tab, während normale Klicks bleiben, wie sie waren?</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Dexterity does not know one of its keys.</key>
-	<string>In der Ebene auf „%1$@“ ist die Zuordnung von „%2$@“ aus: Dexterity kennt eine ihrer Tasten nicht.</string>
+	<string>In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Dexterity kennt eine ihrer Tasten nicht.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
-	<string>In der Ebene auf „%1$@“ ist die Zuordnung von „%2$@“ aus: Hyper, Super, eine Taste mit Tippen und Halten oder eine Ebene verwendet diese Taste schon.</string>
+	<string>In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Hyper, Super, eine Taste mit Tippen und Halten oder eine Ebene verwendet diese Taste schon.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
-	<string>In der Ebene auf „%1$@“ ist die Zuordnung von „%2$@“ aus: Eine andere Zuordnung gilt schon für diese Taste.</string>
+	<string>In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Eine andere Neuzuordnung gilt schon für diese Taste.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
-	<string>In der Ebene auf „%1$@“ ist die Zuordnung von „%2$@“ aus: Eine deiner Tastenumbelegungen ändert diese Taste bereits.</string>
+	<string>In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Eine deiner Neuzuordnungen ändert diese Taste bereits.</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Die Geste ging in eine Richtung, die keine Regel verwendet.</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
@@ -643,11 +643,11 @@
 	<key>The layer on “%@” is off: another layer is already on this key.</key>
 	<string>Die Ebene auf „%@“ ist aus: Auf dieser Taste liegt schon eine andere Ebene.</string>
 	<key>The layer on “%@” is off: it has no remap that works.</key>
-	<string>Die Ebene auf „%@“ ist aus: Sie hat keine Zuordnung, die funktioniert.</string>
+	<string>Die Ebene auf „%@“ ist aus: Sie hat keine Neuzuordnung, die funktioniert.</string>
 	<key>The layer on “%@” is off: it is a modifier key.</key>
 	<string>Die Ebene auf „%@“ ist aus: Das ist eine Sondertaste.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
-	<string>Die Ebene auf „%@“ ist aus: Eine deiner Tastenumbelegungen ändert diese Taste bereits.</string>
+	<string>Die Ebene auf „%@“ ist aus: Eine deiner Neuzuordnungen ändert diese Taste bereits.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Der nächste Finger setzte %1$.0f mm von einem Rand auf, den eine Regel nutzt; Streichen vom Rand beginnt höchstens %2$.0f mm davon entfernt.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>

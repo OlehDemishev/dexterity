@@ -391,7 +391,7 @@ These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
 - Magic Mouse gestures (they need recordings from a real mouse). Edge sliders for other levels (keyboard
   backlight, external monitors over DDC).
-- Leader sequences (a design waits for approval, ADR-0052), snippets, layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
+- Leader sequences (designed, ADR-0052), snippets, layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
   Rectangle.

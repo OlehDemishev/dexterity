@@ -189,7 +189,7 @@
 	<key>Could not save the key remaps.</key>
 	<string>Nie udało się zapisać przypisań klawiszy.</string>
 	<key>Could not save the layer settings.</key>
-	<string>Nie udało się zapisać warstw.</string>
+	<string>Nie udało się zapisać ustawień warstw.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Nie udało się zachować pliku reguł, więc nic nie usunięto.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -287,7 +287,7 @@
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
 	<string>W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: inne przypisanie dotyczy już tego klawisza.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
-	<string>W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: jedno z Twoich przemapowań klawiszy już zmienia ten klawisz.</string>
+	<string>W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: jedno z twoich przypisań klawiszy już zmienia ten klawisz.</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Gest poszedł w kierunku, którego nie używa żadna reguła.</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
@@ -647,7 +647,7 @@
 	<key>The layer on “%@” is off: it is a modifier key.</key>
 	<string>Warstwa na „%@” jest wyłączona: to klawisz modyfikujący.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
-	<string>Warstwa na „%@” jest wyłączona: jedno z Twoich przemapowań klawiszy już zmienia ten klawisz.</string>
+	<string>Warstwa na „%@” jest wyłączona: jedno z twoich przypisań klawiszy już zmienia ten klawisz.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Najbliższy palec dotknął %1$.0f mm od krawędzi używanej przez regułę; przesunięcie od krawędzi zaczyna się najwyżej %2$.0f mm od niej.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>

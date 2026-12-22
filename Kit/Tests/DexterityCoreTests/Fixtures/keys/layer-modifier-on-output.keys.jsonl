@@ -1,5 +1,5 @@
 {"recognizers":["layer"]}
 {"t":1.00,"e":"down","k":12,"expect":"swallow"}
 {"t":1.03,"e":"down","k":14,"expect":"swallow"}
-{"t":1.06,"e":"up","k":14,"expect":"replace 55d 125d 55u 55d 125u 55u"}
+{"t":1.06,"e":"up","k":14,"expect":"replace 55d 125d 55u 125u"}
 {"t":1.10,"e":"up","k":12,"expect":"swallow"}

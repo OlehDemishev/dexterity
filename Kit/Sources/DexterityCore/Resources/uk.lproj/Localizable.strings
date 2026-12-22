@@ -117,7 +117,7 @@
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Змінити гучність крученням 3 пальцями</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
-	<string>Інша програма вже переназначає ці клавіші, тому Dexterity їх не чіпав: %@</string>
+	<string>Інша програма вже перепризначає ці клавіші, тому Dexterity їх не чіпав: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Торкнувся ще один палець під час малювання фігури, тож малювання скасовано.</string>
 	<key>Another remap already changes this key on the same keyboard.</key>
@@ -189,7 +189,7 @@
 	<key>Could not save the key remaps.</key>
 	<string>Не вдалося зберегти перепризначення клавіш.</string>
 	<key>Could not save the layer settings.</key>
-	<string>Не вдалося зберегти шари.</string>
+	<string>Не вдалося зберегти налаштування шарів.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не вдалося зберегти файл правил, тому нічого не видалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -287,7 +287,7 @@
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
 	<string>У шарі на «%1$@» перепризначення «%2$@» вимкнено: інше перепризначення вже стосується цієї клавіші.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
-	<string>У шарі на «%1$@» перепризначення «%2$@» вимкнено: одне з ваших переназначень клавіш уже змінює цю клавішу.</string>
+	<string>У шарі на «%1$@» перепризначення «%2$@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу.</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Жест пішов у напрямку, який не використовує жодне правило.</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
@@ -295,11 +295,11 @@
 	<key>Key 0x%@</key>
 	<string>Клавіша 0x%@</string>
 	<key>Key remaps are off on some keyboards: Dexterity cannot tell them from other keyboards that have different remaps.</key>
-	<string>Переназначення клавіш вимкнено на деяких клавіатурах: Dexterity не може відрізнити їх від інших клавіатур з іншими переназначеннями.</string>
+	<string>Перепризначення клавіш вимкнено на деяких клавіатурах: Dexterity не може відрізнити їх від інших клавіатур з іншими перепризначеннями.</string>
 	<key>Key remaps are off: Dexterity could not read the keys other apps have remapped, and will not replace them.</key>
-	<string>Переназначення клавіш вимкнено: Dexterity не зміг прочитати клавіші, які переназначили інші програми, і не замінюватиме їх.</string>
+	<string>Перепризначення клавіш вимкнено: Dexterity не зміг прочитати клавіші, які перепризначили інші програми, і не замінюватиме їх.</string>
 	<key>Key remaps could not be applied.</key>
-	<string>Не вдалося застосувати переназначення клавіш.</string>
+	<string>Не вдалося застосувати перепризначення клавіш.</string>
 	<key>Keyboard</key>
 	<string>Клавіатура</string>
 	<key>Keyboard %@</key>
@@ -537,7 +537,7 @@
 	<key>Tap-hold on “%@” is off: it is a modifier key.</key>
 	<string>Дотик/утримання для «%@» вимкнено: це клавіша-модифікатор.</string>
 	<key>Tap-hold on “%@” is off: one of your key remaps already changes this key.</key>
-	<string>Дотик/утримання для «%@» вимкнено: одне з ваших переназначень клавіш уже змінює цю клавішу.</string>
+	<string>Дотик/утримання для «%@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Дотики одним і двома пальцями</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
@@ -647,7 +647,7 @@
 	<key>The layer on “%@” is off: it is a modifier key.</key>
 	<string>Шар на «%@» вимкнено: це клавіша-модифікатор.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
-	<string>Шар на «%@» вимкнено: одне з ваших переназначень клавіш уже змінює цю клавішу.</string>
+	<string>Шар на «%@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Найближчий палець торкнувся за %1$.0f мм від краю, який використовує правило; проведення від краю починається не далі ніж за %2$.0f мм від нього.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>

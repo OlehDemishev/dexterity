@@ -210,7 +210,7 @@ is `KeyArbiter.canFire`, and a match's `triggers` are run from the same session 
 Layers (#107, ADR-0052): `KeyboardModule.rulesDidChange` arms `layers.recognizers()` after the tap-hold keys. A `LayerRecognizer` match carries
 `KeyMatch.layer`; `KeyArbiter` keeps it in its `holds` and, in `drain`, turns every key down the layer maps (before any recognizer
 sees it, no waiting), with `Fate.mapped` for its repeats and its up. Commands `getLayers` / `saveLayers` (app only). Leader sequences
-are NOT built: ADR-0052 part 2 is proposed and waits for the owner (the 1 s cap of ADR-0048 point 3 is too short for them).
+are not built yet: ADR-0052 part 2 (accepted) comes in its own PR (a sequence mode, because the 1 s cap of ADR-0048 point 3 is too short for a wait).
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter → Trigger →
@@ -397,8 +397,15 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   key anywhere else. The fate of a key code is kept until its up (`Fate.mapped`): the up and the repeats follow even if the layer
   key went up first; an end forgets every fate as ever. A mapped key is a key Dexterity holds (`held`), so **every end must let it
   go** (`endAll` posts one up; `LayerEngineTests` has a case for module stop, a changed setting, Pause, sleep, Secure Input, a
-  disabled tap, keys that may not wait, Quit, twice). Modifiers on the output are never held: they go down and up around the
-  key's own event in the same post (`mappedEvents`), so the end has only the key to let go. The tap of a layer key in a roll
+  disabled tap, keys that may not wait, Quit, twice, a conflicting save). **A code has one fate until its last up**: another keyboard's press
+  of a code that is mapped, replaced or swallowed is counted in `extraDowns`, shows nothing and never gets a new fate (it would orphan the
+  key the first press put down); the last up lets go; an end forgets counts and fates together, and the engine's watch ends everything
+  while a fate that is not "typed" exists (`hasPendingUps`), so a lost up cannot make a later press vanish. A TARGET is put down once and
+  let go by the LAST holder (`mappedOwners`: mapped keys, or the target typed itself, whose up is swallowed while a mapped key holds it and
+  which the engine then holds, so an end lets it go); two keys on one target and a target typed as well are all covered by `LayerReviewTests`.
+  Modifiers on the output go down and up around the key's DOWN in the same post (`mappedEvents`); the up and the repeats are the key
+  alone (one press = one Command tap to other apps), and the flags the SOURCE key carries on a real keyboard (Fn, keypad:
+  `KeyFlags.keyOwnFlags`) are taken off, the output's own are added where the event is made (`makeCGEvent`). The tap of a layer key in a roll
   consumes only the layer key's down (`tapped`): consuming more would reorder the ups of keys that came before. A layer key
   conflicts (a problem, off) with a user's key remap, Hyper, Super, a tap-hold key and another layer; a remap with Hyper, Super,
   tap-hold and layer keys and with a key the user remapped; the settings never fix it silently. `KeyEvent.makeCGEvent` adds the

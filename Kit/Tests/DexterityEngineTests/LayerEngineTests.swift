@@ -16,6 +16,7 @@ final class LayerEngineTests: XCTestCase {
     private var poster = FakeKeyPoster()
     private var hidutil = FakeHIDUtil()
     private let secure = Atomic(false)
+    private let accessibility = Atomic(true)
     private var module: KeyboardModule!
     private let front = "test.front"
     private let space: UInt16 = 49, hKey: UInt16 = 4, jKey: UInt16 = 38, left: UInt16 = 123, down: UInt16 = 125
@@ -34,7 +35,8 @@ final class LayerEngineTests: XCTestCase {
     private func start() {
         let secure = self.secure
         let boot = self.boot
-        module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: poster,
+        let accessibility = self.accessibility
+        module = KeyboardModule(tap: tap, permissionsGranted: { accessibility.value }, keyPosting: poster,
                                 secureInputIsOn: { secure.value }, now: KeyTest.now, watchInterval: 0.02,
                                 modifierFlags: { [keyboard = tap.keyboard] in keyboard.flags })
         poster.keyboard = tap.keyboard
@@ -45,6 +47,9 @@ final class LayerEngineTests: XCTestCase {
     }
 
     private func now() -> TimeInterval { KeyTest.now() }
+
+    /// Code AND direction (d down, u up): a key that stays down or comes up the wrong way must fail, never pass on its code alone.
+    private func t(_ events: [KeyEvent]) -> [String] { events.map { "\($0.code)\($0.isDown == true ? "d" : "u")" } }
 
     private var arrows: [LayerRemap] { [LayerRemap(from: "h", to: "left"), LayerRemap(from: "j", to: "down")] }
     private var onSpace: LayerSettings { LayerSettings(layers: [Layer(key: "space", tap: .escape, remaps: arrows)], holdTime: 0.1) }
@@ -68,9 +73,9 @@ final class LayerEngineTests: XCTestCase {
         XCTAssertEqual(tap.deliver(.down(space, at: now())), .swallow, file: file, line: line)
         XCTAssertEqual(tap.deliver(.down(hKey, at: now())), .swallow, "waits for H to come up", file: file, line: line)
         guard case .replace(let arrow)? = tap.deliver(.up(hKey, at: now())) else { return XCTFail("the layer did not turn on", file: file, line: line) }
-        XCTAssertEqual(arrow.map(\.code), [left, left], file: file, line: line)
+        XCTAssertEqual(t(arrow), ["123d", "123u"], file: file, line: line)
         guard case .replace(let pressed)? = tap.deliver(.down(jKey, at: now())) else { return XCTFail("J was not mapped", file: file, line: line) }
-        XCTAssertEqual(pressed.map(\.code), [down], file: file, line: line)
+        XCTAssertEqual(t(pressed), ["125d"], file: file, line: line)
     }
 
     private func assertLetGo(_ what: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -110,7 +115,7 @@ final class LayerEngineTests: XCTestCase {
         // The layer key is F18 to the engine: tapped, it does Escape.
         XCTAssertEqual(tap.deliver(.down(79, at: now())), .swallow)
         guard case .replace(let tapped)? = tap.deliver(.up(79, at: now())) else { return XCTFail() }
-        XCTAssertEqual(tapped.map(\.code), [53, 53])
+        XCTAssertEqual(t(tapped), ["53d", "53u"])
         save(LayerSettings())
         XCTAssertEqual(hidutil.mapping(of: keyboardService.registryID), [], "Dexterity's entry is gone")
     }
@@ -120,7 +125,7 @@ final class LayerEngineTests: XCTestCase {
         save(onSpace)
         holdDown()
         guard case .replace(let ups)? = tap.deliver(.up(jKey, at: now())) else { return XCTFail() }
-        XCTAssertEqual(ups.map(\.code), [down])
+        XCTAssertEqual(t(ups), ["125u"])
         XCTAssertEqual(tap.deliver(.up(space, at: now())), .swallow)
         XCTAssertEqual(tap.deliver(.down(jKey, at: now())), .pass, "the layer is off again")
         XCTAssertEqual(poster.codes, [], "inside the tap's callback nothing goes through the poster")
@@ -186,10 +191,10 @@ final class LayerEngineTests: XCTestCase {
         XCTAssertEqual(poster.codes, ["125d"])
         XCTAssertEqual(poster.threadNames, ["app.dexterity.input"])
         guard case .replace(let repeated)? = tap.deliver(.down(jKey, at: now(), isRepeat: true)) else { return XCTFail() }
-        XCTAssertEqual(repeated.map(\.code), [down])
+        XCTAssertEqual(t(repeated), ["125d"])
         XCTAssertTrue(repeated.allSatisfy(\.isRepeat))
         guard case .replace(let ups)? = tap.deliver(.up(jKey, at: now())) else { return XCTFail() }
-        XCTAssertEqual(ups.map(\.code), [down])
+        XCTAssertEqual(t(ups), ["125u"])
         XCTAssertEqual(tap.deliver(.up(space, at: now())), .swallow)
     }
 
@@ -296,7 +301,7 @@ final class LayerEngineTests: XCTestCase {
         h.engine.frontApp.bundleID.set(Bundle.main.bundleIdentifier)
         let decision = tap.deliver(.down(hKey, at: now()))
         guard case .replace(let events)? = decision else { return XCTFail("\(String(describing: decision))") }
-        XCTAssertEqual(events.map(\.code), [down, hKey], "the mapped key's up first, then the key as typed")
+        XCTAssertEqual(t(events), ["125u", "4d"], "the mapped key's up first, then the key as typed")
         XCTAssertEqual(poster.codes, [], "through the tap, in order with the event")
     }
 
@@ -306,6 +311,48 @@ final class LayerEngineTests: XCTestCase {
         XCTAssertEqual(tap.deliver(.down(space, at: now())), .swallow)
         h.engine.frontApp.bundleID.set(Bundle.main.bundleIdentifier)
         XCTAssertEqual(tap.deliver(.down(hKey, at: now())), .pass, "H goes on as typed; Space, which waited, is forgotten")
+        // Past the hold time nothing is typed later, and the layer key's up does not tap (no Escape): it goes on as typed.
+        Thread.sleep(forTimeInterval: 0.35)
+        XCTAssertEqual(poster.codes, [], "the waiting key is never typed later")
+        XCTAssertEqual(tap.deliver(.up(space, at: now())), .pass)
+        XCTAssertEqual(poster.codes, [])
+    }
+
+    // MARK: Conflicts and permissions while a mapped key is down
+
+    func testASaveThatTurnsTheActiveLayerOffLetsGoOfTheMappedKey() throws {
+        for conflict in 0..<3 {
+            tearDown()
+            tap = ArmedFakeKeyTap()
+            poster = FakeKeyPoster()
+            hidutil = FakeHIDUtil()
+            hidutil.services = [keyboardService]
+            start()
+            save(onSpace)
+            holdDown()
+            switch conflict {
+            case 0: XCTAssertEqual(h.engine.execute(.saveKeyRemaps(remaps: [KeyRemap(fromUsage: 0x2C, toUsage: 0x29)]), from: .ui), .ok)
+            case 1: XCTAssertEqual(h.engine.execute(.saveKeyPresses(settings: KeyPressSettings(tapHold: [TapHoldKey(key: "space", modifiers: [.cmd])])), from: .ui), .ok)
+            default: XCTAssertEqual(h.engine.execute(.saveHyperSuper(settings: HyperSuperSettings(hyper: HyperSettings(enabled: true, key: .f13))), from: .ui), .ok)
+            }
+            XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
+            if conflict < 2 { XCTAssertEqual(try state().problems.map(\.reason).count, 1, "the layer says why it is off (conflict \(conflict))") }
+            assertLetGo("conflicting save \(conflict)")
+        }
+    }
+
+    func testAccessibilityTakenAwayEndsAndTheModuleDoesNotComeBack() throws {
+        start()
+        save(onSpace)
+        holdDown()
+        // Nothing observes the permission itself while the module runs: macOS disables the tap when it is taken away (the end), and
+        // the module is checked at every start. Both are what happens here.
+        accessibility.set(false)
+        tap.disable()
+        assertLetGo("tap disabled by the permission going away")
+        XCTAssertEqual(h.engine.execute(.saveLayers(settings: LayerSettings(layers: [Layer(key: "space", remaps: arrows + [LayerRemap(from: "k", to: "up")])])), from: .ui), .ok)
+        XCTAssertFalse(tap.isArmed, "without the permission the keyboard module does not start again")
+        XCTAssertEqual(poster.codes, ["125u"], "and nothing more is posted")
     }
 
     func testEndingTwiceLetsGoOnce() {
@@ -325,9 +372,12 @@ final class LayerEngineTests: XCTestCase {
         XCTAssertEqual(tap.deliver(.down(space, at: now())), .swallow)
         XCTAssertEqual(tap.deliver(.down(hKey, at: now())), .swallow)
         guard case .replace(let first)? = tap.deliver(.up(hKey, at: now())) else { return XCTFail() }
-        XCTAssertEqual(first.map(\.code), [56, left, 56, 56, left, 56], "Shift goes down and up around each of the key's events")
+        XCTAssertEqual(t(first), ["56d", "123d", "56u", "123u"], "Shift goes down and up around the key's down; its up is the key alone")
+        XCTAssertTrue(first[1].flags.contains(.shift), "the key itself carries the modifier")
+        XCTAssertFalse(first[3].flags.contains(.shift))
         guard case .replace(let second)? = tap.deliver(.down(jKey, at: now())) else { return XCTFail() }
-        XCTAssertEqual(second.map(\.code), [55, down, 55])
+        XCTAssertEqual(t(second), ["55d", "125d", "55u"])
+        XCTAssertTrue(second[1].flags.contains(.command))
         XCTAssertEqual(tap.keyboard.flags.intersection([.shift, .command]), [], "no modifier is down in the system")
         h.engine.stop()
         XCTAssertEqual(poster.codes, ["125u"], "only the key is let go: nothing of the modifiers is held")

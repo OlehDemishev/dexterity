@@ -1,7 +1,7 @@
-# 0052. Layers, and leader sequences (proposed)
+# 0052. Layers, and leader sequences
 
-Status: Proposed, 2026-12-22 (#107). Part 1 (layers) is implemented in the branch `feat/layers` and needs the owner's approval to
-stay. Part 2 (leader sequences) is **not implemented**: it cannot be built inside ADR-0048 point 3, and needs a decision.
+Status: Accepted, 2026-12-22 (#107; approved by Oleh). Part 1 (layers) is implemented in PR #126. Part 2 (leader sequences) is
+to be built in its own PR after that one merges; nothing of it is in the code yet.
 
 ## Context
 
@@ -25,7 +25,7 @@ row is the F-keys), and leader sequences (a leader, then letters, runs a rule; a
    up is the mapped key's up. **The fate of a key code is kept until its up** (ADR-0048 point 4), so the up follows even if the layer
    key was let go first, and a key that was pressed before the layer turned on keeps its own fate. Keys the layer does not map go on
    as typed. A mapped key's modifiers go down just before it and up just after it **in the same post**, and every one of its events
-   carries them: no modifier is ever held for a layer, so there is nothing more for an end to let go of except the mapped key.
+   carries them: no modifier is ever held for a layer, so there is nothing more for an end to let go of except the mapped key. The up and the repeats are the key alone (one Command tap per press for other apps); the source key's own Fn and keypad flags are not passed on. The target of a mapped key is put down once and let go by the last key (mapped, or the target typed itself) that holds it; another keyboard's press of a code with a fate is counted and shows nothing, the last up lets go.
 4. **Every end releases the mapped keys** (ADR-0048 point 6): a mapped key that is down is a key Dexterity holds (`held`), so every
    end posts one up for it, from the input thread. After an end no fate is kept: an up that comes later goes on as typed.
 5. **Precedence is deliberate**: in the armed list, layer keys come after Hyper, Super, keys together, double presses and tap-hold
@@ -36,7 +36,7 @@ row is the F-keys), and leader sequences (a leader, then letters, runs a rule; a
 6. **Caps Lock** is F18 through the same hidutil entry as Hyper (ADR-0050 point 2), cleared with the others on every way off.
 7. **Privacy (ADR-0015)**: no logging in these files; a test scans them. Fixtures and model tests are hand-written and random.
 
-## Decision, part 2: leader sequences (proposed, not implemented)
+## Decision, part 2: leader sequences (accepted, to be built in its own PR)
 
 ### Why it cannot be built now
 
@@ -47,7 +47,7 @@ and is read inside that second. Nobody can use that. The per-key timeout of "1 s
 the arbiter's cap is on the first held key. Raising the cap changes a point of an accepted ADR for every recognizer, and
 re-posting a key later than 1 s hits the wrong app (ADR-0051 point 2): that is why it is a decision for the owner.
 
-### Proposal
+### Design
 
 1. **A sequence is a mode, not a wait.** The leader is a match that is taken at once (a key combination: the key and its modifiers,
    Hyper being ⌃⌥⇧⌘ — held with a key; a plain key may be the leader too). Taking it swallows the leader and **starts the mode**
@@ -75,4 +75,4 @@ re-posting a key later than 1 s hits the wrong app (ADR-0051 point 2): that is w
   real keyboard gives a key (Fn on the arrows) and the autorepeat flag of a repeat.
 - Tests: `LayerTests`, `LayerEngineTests` (every end), fixtures `layer-*`, and `KeyModelTests` arms layers with Hyper, Super,
   tap-hold, chords, double presses, two keyboards, blind gaps and canFire flipping.
-- Leader sequences wait for this decision. Nothing of them is in the code.
+- Leader sequences follow in their own PR. Nothing of them is in the code of PR #126.

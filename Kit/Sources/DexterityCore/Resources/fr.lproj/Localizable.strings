@@ -189,7 +189,7 @@
 	<key>Could not save the key remaps.</key>
 	<string>Impossible d’enregistrer les réaffectations de touches.</string>
 	<key>Could not save the layer settings.</key>
-	<string>Impossible d’enregistrer les couches.</string>
+	<string>Impossible d’enregistrer les réglages des couches.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Impossible d’enregistrer le fichier des règles, rien n’a donc été supprimé.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
