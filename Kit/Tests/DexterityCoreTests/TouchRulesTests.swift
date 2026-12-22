@@ -393,6 +393,37 @@ final class TouchRulesTests: XCTestCase {
         XCTAssertEqual(events, [], "no hold out of a touch that rested through a pause")
     }
 
+    /// The first touch after a pause (rule 5: a stale first frame, the button up), a click of that finger, and the app it
+    /// brings to the front: the replay knows as well that the button went down under this finger.
+    func testAClickAfterAStaleFirstFrameIsNoTapInTheAppItBringsToTheFront() {
+        let tap = Trigger.trackpadTap(fingers: 1)
+        let index = RuleIndex(rules: [Rule(name: "r", trigger: tap, onlyInApps: ["other.app"], actions: [.hideFrontApp])],
+                              excludedApps: [])
+        for clicks in [true, false] {
+            let changes = ContextChanges()
+            var app = Self.front
+            let sessions = TouchSessions(settings: GestureSettings())
+            sessions.configure(activeTriggers: [tap], settings: GestureSettings())
+            var fired: [Trigger] = []
+            func send(_ time: Double, pressed: Bool, down: Bool = true) {
+                let finger = TouchPoint(id: 1, x: 0.4, y: 0.4, size: 0.5, phase: .touching)
+                fired += sessions.processEvents(
+                    TouchFrame(timestamp: time, touches: down ? [finger] : [], pressed: pressed), shouldBegin: { _ in true },
+                    rules: { TouchRules(index: index, context: .front(app), changes: changes, generation: changes.value) })
+                    .compactMap(\.firedTrigger)
+            }
+            send(1, pressed: false)
+            send(100, pressed: clicks)
+            send(100.03, pressed: clicks)
+            app = "other.app"
+            changes.note()
+            send(100.06, pressed: clicks)
+            send(100.09, pressed: false)
+            send(100.1, pressed: false, down: false)
+            XCTAssertEqual(fired, clicks ? [] : [tap], "clicks: \(clicks)")
+        }
+    }
+
     func testAReplayedRestWaitsOnlyForWhatIsLeft() throws {
         var state = Changing(always: [tap], later: [hold])
         _ = state.frame(hand(3))

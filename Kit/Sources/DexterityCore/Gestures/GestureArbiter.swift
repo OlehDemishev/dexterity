@@ -192,6 +192,8 @@ public final class GestureArbiter {
     private var history: [TouchFrame] = []
     /// `history` has every frame of the touch.
     private var historyWhole = false
+    /// The stale first frame this touch began again after (rule 5): a replay must judge the button by it too.
+    private var staleFrame: TouchFrame?
     /// Longer than any tap may last at ~100 frames a second.
     private static let historyCapacity = 128
     /// The touch under way clicked, or had its rests interrupted: counts for recognizers put to use later too.
@@ -451,6 +453,7 @@ public final class GestureArbiter {
         recognizers.forEach { $0.begin(at: frame) }
         history.removeAll(keepingCapacity: true)
         historyWhole = touchRules?.changes != nil
+        staleFrame = nil
         applyFlags()
     }
 
@@ -467,6 +470,7 @@ public final class GestureArbiter {
             }
             if young, let first {
                 anchored.begin(at: first)
+                if let staleFrame { (anchored as? TapRecognizer)?.restarted(after: staleFrame) }
                 for old in history.dropFirst() { anchored.update(with: old) }
                 // What it would have recognized before the change happened under other rules.
                 switch anchored.state {
@@ -630,6 +634,7 @@ public final class GestureArbiter {
                 }
             } else if !sessionDecided, let first = onlyFrame, isStale(first, before: frame) {
                 beginRecognizers(at: frame, rules) // rule 5: the touch begins now
+                staleFrame = first
                 for case let tap as TapRecognizer in recognizers { tap.restarted(after: first) }
                 // The touch begins now, not at its stale first frame: is it still in time to be the second tap?
                 if waiting?.contested == true {
