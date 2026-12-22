@@ -236,6 +236,13 @@ applied by `Engine.runActions` on the thread that decided the rule (`VariableSto
 actions), then the rest go to the action queue; the executor skips them. "Press several keys" is run by `ActionExecutor` itself through
 `KeySequence` and `EngineDependencies.keySender` (default posts nothing).
 
+Abbreviations (#109, ADR-0054): `DexterityCore/Snippets` (Abbreviation, `AbbreviationMatcher` = the automaton whose whole state
+is a position, `TypedTextReader` = what forgets, Snippet/SnippetFile = snippets.json like shapes.json, SnippetRendering = variables,
+SnippetTransfer = CSV/JSON, SnippetDisplay = approval), `Trigger.typedText`, `RuleFingerprint(snippet:)`. Engine:
+`Input/TypingController` behind `TypedKeySink` in the key tap (+ `TypingKeyPosting` for the key engine's late keys),
+`Actions/SnippetClipboard`, `System/InputMethods` (+ layout translation for keys Dexterity posts itself). Commands `listSnippets`,
+`saveSnippet`, `deleteSnippet`, `setSnippetEnabled`, `approveSnippets`, `importSnippets` (app only). Defaults type and read nothing.
+
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter → Trigger →
 `Engine.fire` → RuleIndex snapshot → `runIfApproved` (ApprovalGate snapshot) → ActionExecutor (actions
@@ -341,6 +348,14 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   Tests use a fake reader; the default `EngineDependencies.keyboardProductNames` reads nothing. A keyboard connected after the apply gets no remaps
   until the next save or start. Tests use `FakeHIDUtil` (it holds the mapping); the default
   `EngineDependencies.hidutil` never runs it.
+- **Typing (#109, ADR-0054).** Nothing but the matcher's position is remembered of what is typed: no character, no key, in any
+  property, log, status, recording or report (a test walks the state with `Mirror`; files are scanned for `dexLog`/`print`).
+  No controller exists and no character is read while no abbreviation is armed. Every key that goes on must pass the matcher
+  exactly once, in the order the app gets it: a new way to post a key must go through `TypingController.goingOn`. While an
+  insertion runs every user key is taken and given back after it (wake event, through the tap proxy); every way it can stop
+  gives the keys back and needs a test in `SnippetEngineTests`; `SnippetModelTests` (random, `MODEL_SEED`) must stay green.
+  Typed text never holds Return; Dexterity's own events carry explicit flags. Tests use `FakeTypingSystem`/`FakeClipboard`;
+  no test posts a key or touches the clipboard.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).
 - TCC grants are tied to the signature: always sign local builds with the team certificate.

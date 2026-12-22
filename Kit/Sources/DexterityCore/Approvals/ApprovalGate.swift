@@ -34,6 +34,14 @@ public struct ApprovalGate: Sendable {
         return approved.contains(fingerprint)
     }
 
+    /// A snippet types into whatever app is in front: it runs only once what it does was approved (ADR-0054 point 8).
+    public func allows(_ snippet: Snippet) -> Bool { approved.contains(snippet.fingerprint) }
+
+    /// The snippets that wait for an approval, in file order.
+    public func waiting(in snippets: [Snippet]) -> [Snippet] {
+        snippets.filter { !allows($0) }
+    }
+
     /// The rules that wait for an approval, in file order.
     public func waiting(in rules: [Rule]) -> [Rule] {
         rules.filter { !allows($0) }

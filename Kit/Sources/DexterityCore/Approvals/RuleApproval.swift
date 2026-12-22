@@ -31,6 +31,10 @@ extension Action {
     }
 }
 
+extension Snippet {
+    public var fingerprint: RuleFingerprint { RuleFingerprint(snippet: self) }
+}
+
 extension Rule {
     /// The rule may run only once its fingerprint has been approved (ADR-0034). Window, app, HUD, delay and
     /// system actions, and links to web pages or new mails, never ask. A click rule that keeps back the normal
@@ -70,6 +74,23 @@ public struct RuleFingerprint: Hashable, Sendable, CustomStringConvertible {
 
     public init(rule: Rule) {
         let digest = SHA256.hash(data: Self.canonicalEncoding(of: rule))
+        value = Self.prefix + digest.map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// What is approved of a snippet (ADR-0054 point 8): its text, abbreviation, apps, way of inserting and options; not its
+    /// id, name or on/off. It begins with its own word, so it can never equal a rule's.
+    public init(snippet: Snippet) {
+        var w = CanonicalWriter()
+        w.atom("dexterity-snippet")
+        w.atom(String(Self.version))
+        w.atom(Abbreviation.canonical(snippet.abbreviation))
+        w.atom(snippet.text)
+        w.appList(snippet.onlyInApps)
+        w.appList(snippet.exceptApps)
+        w.atom(snippet.insert.rawValue)
+        w.atom(snippet.wordStart ? "true" : "false")
+        w.atom(snippet.exactCase ? "true" : "false")
+        let digest = SHA256.hash(data: w.data)
         value = Self.prefix + digest.map { String(format: "%02x", $0) }.joined()
     }
 
@@ -211,6 +232,10 @@ private struct CanonicalWriter {
                 number(keys.count); for key in keys { atom(key) }
             default: break
             }
+        case .typedText:
+            // The canonical spelling: composed characters, and the options as they act.
+            guard let typed = trigger.typedParts else { return }
+            atom("typedText"); atom(typed.text); atom(typed.wordStart ? "true" : "false"); atom(typed.exactCase ? "true" : "false")
         case .trackpadShape(let shape, let fingers, let modifiers):
             // The points of a shape are not in it, as a tap zone's size is not (ADR-0046): what the rule does is what is
             // approved. The keys are a set, written sorted, so the order of a file changes nothing.

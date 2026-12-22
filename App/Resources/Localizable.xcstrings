@@ -19830,6 +19830,170 @@
           }
         }
       }
+    },
+    "Abbreviation" : {
+      "comment" : "Rule editor: the field under the trigger “typing an abbreviation” that holds the short text the user types to run the rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürzel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abréviation"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abreviatura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сокращение"
+          }
+        }
+      }
+    },
+    "Only at the start of a word" : {
+      "comment" : "Rule editor: a checkbox of a typed abbreviation; on, it does not count in the middle of a word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur am Wortanfang"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement au début d’un mot"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише на початку слова"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko na początku słowa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo al principio de una palabra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только в начале слова"
+          }
+        }
+      }
+    },
+    "Exact capital and small letters" : {
+      "comment" : "Rule editor: a checkbox of a typed abbreviation; on, “Ab” and “ab” are different.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß-/Kleinschreibung beachten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respecter les majuscules et les minuscules"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Враховувати великі й малі літери"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozróżniaj wielkie i małe litery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distinguir mayúsculas y minúsculas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учитывать регистр букв"
+          }
+        }
+      }
+    },
+    "When you finish typing it, the abbreviation is deleted and the rule runs. It does not work in password fields or with input methods." : {
+      "comment" : "Rule editor: note under a typed abbreviation. Use the macOS term for input method.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobald du es fertig getippt hast, wird das Kürzel gelöscht und die Regel ausgeführt. In Passwortfeldern und mit Eingabemethoden funktioniert das nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dès que vous avez fini de la saisir, l’abréviation est effacée et la règle s’exécute. Cela ne fonctionne ni dans les champs de mot de passe ni avec les méthodes de saisie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щойно ви його наберете, скорочення видаляється, а правило виконується. Це не працює в полях паролів і з методами введення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy skończysz go pisać, skrót zostaje usunięty, a reguła się uruchamia. Nie działa to w polach haseł ani z metodami wprowadzania."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando terminas de escribirla, la abreviatura se borra y la regla se ejecuta. No funciona en campos de contraseña ni con métodos de entrada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как только вы его наберёте, сокращение удаляется и правило выполняется. Это не работает в полях паролей и с методами ввода."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

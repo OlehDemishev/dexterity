@@ -101,6 +101,10 @@ public enum Trigger: Codable, Hashable, Sendable {
     case trackpadSwipe(fingers: Int, direction: SwipeDirection)
     case trackpadPinch(fingers: Int, direction: PinchDirection)
     case keyboardShortcut(combo: KeyCombo)
+    /// An abbreviation is typed (#109, ADR-0054), {"typedText": {"text": ";pause"}}: the key that completes it is held
+    /// back, the characters before it are deleted and the rule runs. `wordStart` (only at the start of a word) is true when
+    /// left out, `exactCase` false.
+    case typedText(text: String, wordStart: Bool? = nil, exactCase: Bool? = nil)
     /// One finger lands on the edge strip and slides along it (#65). Continuous (ADR-0036): its rule has
     /// exactly one action that follows the finger (`Action.adjustLevel`). Up is more.
     case trackpadEdgeSlide(edge: TrackpadEdge)
@@ -193,6 +197,8 @@ public enum Trigger: Codable, Hashable, Sendable {
             }
         case .keyboardShortcut(let combo):
             return combo.title
+        case .typedText:
+            return typedTitle
         case .keyDoublePress, .keyChord, .keySequence:
             return keyPressTitle
         case .trackpadEdgeSlide(let edge):
@@ -271,7 +277,7 @@ public enum Trigger: Codable, Hashable, Sendable {
         case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
              .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate, .trackpadHold,
              .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread, .trackpadShape: return "trackpad"
-        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence: return "keyboard"
+        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText: return "keyboard"
         }
     }
 

@@ -87,6 +87,7 @@ extension Trigger {
         case .keyDoublePress: return doublePressKey != nil
         case .keyChord: return chordCodes != nil
         case .keySequence: return sequenceParts != nil
+        case .typedText(let text, _, _): return Abbreviation.isValid(text)
         default: return true
         }
     }

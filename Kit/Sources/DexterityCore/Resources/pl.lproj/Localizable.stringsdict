@@ -42,6 +42,26 @@
 			<string>%lld reguły zmieniło się po wyświetleniu i nadal czeka. Przejrzyj je ponownie.</string>
 		</dict>
 	</dict>
+	<key>%lld snippets changed after they were shown and still wait. Look at them again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld fragmenty zmieniły się po wyświetleniu i nadal czekają. Przejrzyj je ponownie.</string>
+			<key>many</key>
+			<string>%lld fragmentów zmieniło się po wyświetleniu i nadal czeka. Przejrzyj je ponownie.</string>
+			<key>one</key>
+			<string>%lld fragment zmienił się po wyświetleniu i nadal czeka. Przejrzyj go ponownie.</string>
+			<key>other</key>
+			<string>%lld fragmentu zmieniło się po wyświetleniu i nadal czeka. Przejrzyj je ponownie.</string>
+		</dict>
+	</dict>
 	<key>%lld-finger Force Click</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

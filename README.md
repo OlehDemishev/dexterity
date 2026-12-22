@@ -421,6 +421,19 @@ In the rules file a rule with conditions has its trigger written as `{"condition
 without its conditions. A condition this version cannot read makes the rule unreadable too. Rules without conditions are written as before.
 Not included: conditions by keyboard or input source, arithmetic, "or" between conditions (use two rules), a time limit on a variable.
 
+## Typing an abbreviation
+
+A rule's trigger can be **Typing an abbreviation** (rule editor → Keyboard): 2 to 32 characters without spaces, such as `;pause`. When
+you finish typing it, the last character is held back, the ones before it are deleted and the rule runs. By default it counts only at
+the start of a word and ignores capital letters. It needs the Keyboard module and the Accessibility permission. Snippets (texts that an
+abbreviation inserts) have their engine in place; the window that makes them comes in a later version.
+
+What Dexterity keeps of your typing: how far the last characters match an abbreviation, never the characters (ADR-0054). It forgets
+that when you switch apps, click, use the arrows, Tab, Return, Escape or a shortcut with ⌘ or ⌃, after 10 seconds, and while paused or
+asleep. Nothing is read when no abbreviation exists, in excluded apps, in password fields (Secure Input) or while an input method
+(Chinese, Japanese, …) is selected. It can go wrong where an app changes the text as you type (autocorrect), and in some remote
+desktops and games.
+
 ## Not there yet
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
