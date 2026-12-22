@@ -99,15 +99,32 @@ import Foundation
 ///    hold, a tap) leaves no drawing, and the fingers of a drawing cannot be those of another gesture of the same count
 ///    that is armed (rule 2 decides on the frame, and the drawing decides last). A click of the trackpad (`noteClick`)
 ///    cancels the drawing; `interruptRests` (Pause, sleep) drops it. It fires once, as a discrete trigger.
-/// 16. A rule that does not apply now takes no touch (#132, ADR-0053 point 4). When a touch begins (and when rule 5
-///    starts it over), `rules` is asked once: one snapshot of the app in front and the variables. The touch is read by
-///    the recognizers of exactly the armed triggers that have an applying rule, decided exactly as if the others had
-///    no rule at all: priorities, holds, edge swipes, diagonals, double taps and all. nil (the usual case: no rule has
-///    conditions or an app filter): every armed trigger, and nothing is worked out. The sets built for the
-///    combinations seen are kept (`maxKeptSets`), so a combination is built once; nothing is asked per frame. A rule
-///    that begins or stops applying during a touch counts from the next touch on (the engine still asks again when a
-///    gesture fires). A tap waiting for its second one (rule 9) is one only if the next touch's set still arms that
-///    double tap; if not, it fires as the single tap it was, at once.
+/// 16. A rule that does not apply now takes no touch (#132, ADR-0053 point 4). When a touch begins, `rules` is asked:
+///    one snapshot of the app in front and the variables. The touch is read by the recognizers of exactly the armed
+///    triggers that have an applying rule, decided as if the others had no rule at all: priorities, holds, edge swipes,
+///    diagonals, double taps. nil (the usual case: no rule has conditions or an app filter): every armed trigger, and
+///    nothing is worked out or compared. The sets built for the combinations seen are kept (`maxKeptSets`, the least
+///    recently used goes first), so a combination is built once.
+///
+///    The context may change while fingers are down (a finger resting on a Magic Mouse, a click into another app, the
+///    activation notification arriving after the landing). While a touch is undecided, each frame compares one number
+///    (`ContextChanges`); when it moved, the rules are asked again. If the same triggers apply, nothing happens.
+///    Otherwise the touch goes on with the other set. A decided touch (something fired or is followed) stays as it is.
+///    - Swipe, slide (3-5 fingers), pinch, spread, rotate and turn measure movement: each starts over at the frame of
+///      the change, with those fingers where they are then, as under rule 5.
+///    - Tap, hold, tap beside resting fingers, edge slide, swipe in from an edge and shape are about where and when the
+///      fingers landed, and the touch keeps its real beginning for them. While the touch is no older than a tap may
+///      last (`tapMaxDuration`), each reads it from its real first frame (the frames are kept for that long), exactly
+///      as if it had been armed all along; what it would have recognized before the change does not fire. Later, one
+///      that was armed before goes on with what it has seen (a hold its rest and its timer, a tap beside resting fingers
+///      its rest, an edge gesture only with the same edges, a shape its drawing), and a newly armed one takes no part
+///      (a resting hand becomes no hold and no tap), but for a tap beside resting fingers: its fingers rest from the
+///      change, and only a finger that lands later can tap.
+///    - A click (`noteClick`) and Pause or sleep (`interruptRests`) earlier in the touch count for the new set too.
+///    - A tap waiting for its second one (rule 9) stays; it is one only if the set in use still arms that double tap,
+///      else it fires as the single tap it was, at once.
+///    A click of the trackpad fails taps as always; it fails the other recognizers only if a click or Force Click rule
+///    applies (without one there would be no mouse tap to tell of it).
 /// Rules 5, 6, 9 and 12 live here, so live input, trigger recording and replayed recordings behave the same.
 ///
 /// Not thread-safe: call it from the input thread only (ADR-0006).
@@ -167,6 +184,19 @@ public final class GestureArbiter {
     private var library = ShapeLibrary.readyMade
     /// Bit i: `candidates[i]` has no applying rule in this touch. Written in place at each touch.
     private var dead: [UInt64] = []
+    /// `dead` of the set in use.
+    private var inUse: [UInt64] = []
+    /// The rules of the latest touch, nil when every armed trigger applied. Kept after the lift for the visualizer.
+    private(set) var touchRules: TouchRules?
+    /// The frames of the touch from its first, while it can still be replayed (rule 16). Empty without a counter.
+    private var history: [TouchFrame] = []
+    /// `history` has every frame of the touch.
+    private var historyWhole = false
+    /// Longer than any tap may last at ~100 frames a second.
+    private static let historyCapacity = 128
+    /// The touch under way clicked, or had its rests interrupted: counts for recognizers put to use later too.
+    private var touchClicked = false
+    private var restsInterrupted = false
     /// The sets built for the combinations seen, the latest used first.
     private var kept: [(dead: [UInt64], armed: Armed)] = []
     /// How many combinations of applying rules keep their recognizers; a ninth throws the longest unused away.
@@ -221,6 +251,9 @@ public final class GestureArbiter {
             }
         }
         dead = Array(repeating: 0, count: (candidates.count + 63) / 64)
+        inUse = dead
+        kept.reserveCapacity(Self.maxKeptSets)
+        history.reserveCapacity(Self.historyCapacity)
         return ended
     }
 
@@ -358,7 +391,10 @@ public final class GestureArbiter {
         all = armed
         candidates = []
         dead = []
+        inUse = []
         kept = []
+        touchRules = nil
+        history.removeAll(keepingCapacity: true)
         use(armed)
         waiting = nil
         sessionActive = false
@@ -368,20 +404,33 @@ public final class GestureArbiter {
         return ended
     }
 
-    /// Rule 16: the recognizers for the touch that begins now. Nothing is allocated unless a combination is new.
-    private func choose(_ rules: () -> TouchRules?) {
-        guard !candidates.isEmpty else { return }
-        guard let rules = rules() else { return use(all) }
+    /// Rule 16: the recognizers for the rules as they are now. True if that is another set than the one in use.
+    /// Nothing is allocated unless a combination is new.
+    @discardableResult
+    private func choose(_ rules: () -> TouchRules?) -> Bool {
+        guard !candidates.isEmpty else { return false }
+        touchRules = rules()
         var any = false
         for word in dead.indices { dead[word] = 0 }
-        for index in candidates.indices where !rules.applies(candidates[index]) {
-            dead[index / 64] |= 1 << (index % 64)
-            any = true
+        if let touchRules {
+            for index in candidates.indices where !touchRules.applies(candidates[index]) {
+                dead[index / 64] |= 1 << (index % 64)
+                any = true
+            }
         }
-        guard any else { return use(all) }
+        var changed = false
+        for word in dead.indices where inUse[word] != dead[word] {
+            inUse[word] = dead[word]
+            changed = true
+        }
+        guard any else {
+            use(all)
+            return changed
+        }
         for place in kept.indices where kept[place].dead == dead {
-            if place > 0 { kept.swapAt(0, place) }
-            return use(kept[0].armed)
+            if place > 0 { kept.insert(kept.remove(at: place), at: 0) }
+            use(kept[0].armed)
+            return changed
         }
         var alive = Set<Trigger>(minimumCapacity: candidates.count)
         for index in candidates.indices where dead[index / 64] & (1 << (index % 64)) == 0 {
@@ -393,6 +442,60 @@ public final class GestureArbiter {
         // A copy made now, so that writing `dead` at the next touch allocates nothing.
         kept.insert((dead.map { $0 }, armed), at: 0)
         use(armed)
+        return changed
+    }
+
+    /// A touch begins (or begins again, rule 5) with `frame`: the rules for it, and its recognizers from there.
+    private func beginRecognizers(at frame: TouchFrame, _ rules: () -> TouchRules?) {
+        choose(rules)
+        recognizers.forEach { $0.begin(at: frame) }
+        history.removeAll(keepingCapacity: true)
+        historyWhole = touchRules?.changes != nil
+        applyFlags()
+    }
+
+    /// Rule 16: the context changed while the touch is undecided. `frame` is not yet in `history`.
+    private func contextChanged(at frame: TouchFrame, _ rules: () -> TouchRules?) -> [GestureEvent] {
+        let before = recognizers
+        guard choose(rules) else { return [] }
+        let first = history.first
+        let young = historyWhole && first.map { frame.timestamp - $0.timestamp <= settings.tapMaxDuration } == true
+        for recognizer in recognizers {
+            guard let anchored = recognizer as? AnchoredRecognizer else {
+                recognizer.begin(at: frame)
+                continue
+            }
+            if young, let first {
+                anchored.begin(at: first)
+                for old in history.dropFirst() { anchored.update(with: old) }
+                // What it would have recognized before the change happened under other rules.
+                switch anchored.state {
+                case .recognized, .began: anchored.abandon()
+                case .possible, .failed: break
+                }
+            } else if !before.contains(where: { $0.id == anchored.id && anchored.takeOver($0) }) {
+                anchored.beginLate(at: frame)
+            }
+        }
+        applyFlags()
+        if let waiting, waiting.contested, !wantsDoubleTap(fingers: waiting.fingers, zone: waiting.tap.tapZone) {
+            return resolveContested()
+        }
+        return []
+    }
+
+    private func applyFlags() {
+        if touchClicked { failClicked() }
+        if restsInterrupted { failRests() }
+    }
+
+    private func remember(_ frame: TouchFrame) {
+        guard historyWhole else { return }
+        if history.count < Self.historyCapacity, frame.timestamp - (history.first ?? frame).timestamp <= settings.tapMaxDuration {
+            history.append(frame)
+        } else {
+            historyWhole = false
+        }
     }
 
     /// Forget the current touch session, e.g. when the device stream restarts and the last lift may
@@ -457,7 +560,13 @@ public final class GestureArbiter {
     /// fingers (#57).
     public func noteClick() {
         guard sessionActive, !waitingForLift else { return }
+        touchClicked = true
+        failClicked()
+    }
+
+    private func failClicked() {
         for case let tap as TapRecognizer in recognizers { tap.clicked() }
+        guard touchRules?.clickRulesApply ?? true else { return }
         for case let swipe as EdgeSwipeRecognizer in recognizers { swipe.clicked() }
         for case let rotate as RotateRecognizer in recognizers { rotate.clicked() }
         for case let turn as TurnRecognizer in recognizers { turn.clicked() }
@@ -508,8 +617,9 @@ public final class GestureArbiter {
             sessionActive = true
             sessionDecided = false
             onlyFrame = frame
-            choose(rules)
-            recognizers.forEach { $0.begin(at: frame) }
+            touchClicked = false
+            restsInterrupted = false
+            beginRecognizers(at: frame, rules)
             events += newTouchBegan(at: frame.timestamp)
         } else {
             if frame.timestamp < lastTimestamp {
@@ -519,17 +629,19 @@ public final class GestureArbiter {
                     return endContinuing()
                 }
             } else if !sessionDecided, let first = onlyFrame, isStale(first, before: frame) {
-                choose(rules) // rule 16: the touch begins now
-                recognizers.forEach { $0.begin(at: frame) } // rule 5
+                beginRecognizers(at: frame, rules) // rule 5: the touch begins now
                 for case let tap as TapRecognizer in recognizers { tap.restarted(after: first) }
                 // The touch begins now, not at its stale first frame: is it still in time to be the second tap?
                 if waiting?.contested == true {
                     waiting?.contested = false
                     events += newTouchBegan(at: frame.timestamp)
                 }
+            } else if !sessionDecided, continuing == nil, touchRules?.isOutdated == true {
+                events += contextChanged(at: frame, rules) // rule 16
             }
             onlyFrame = nil
         }
+        if !sessionDecided { remember(frame) }
         lastTimestamp = frame.timestamp
         if let active = continuing {
             active.recognizer.update(with: frame)
@@ -573,7 +685,7 @@ public final class GestureArbiter {
     private func holdTimerRequests() -> [GestureEvent] {
         var events: [GestureEvent] = []
         for case let hold as HoldRecognizer in recognizers {
-            guard let after = hold.takeTimerRequest() else { continue }
+            guard let after = hold.takeTimerRequest(at: lastTimestamp) else { continue }
             lastHoldToken += 1
             hold.token = lastHoldToken
             events.append(.holding(.trackpadHold(fingers: hold.fingers), token: lastHoldToken, after: after))
@@ -605,6 +717,11 @@ public final class GestureArbiter {
     /// Pause or sleep (rules 12 and 15): no hold, no tap beside resting fingers and no drawn shape of the touch under
     /// way fires, even after the condition ended. The touch goes on for everything else.
     public func interruptRests() {
+        if sessionActive { restsInterrupted = true }
+        failRests()
+    }
+
+    private func failRests() {
         for case let hold as HoldRecognizer in recognizers { hold.interrupt() }
         for case let tipTap as TipTapRecognizer in recognizers { tipTap.interrupt() }
         for case let shape as ShapeRecognizer in recognizers { shape.interrupt() }

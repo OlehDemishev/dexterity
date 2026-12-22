@@ -91,7 +91,7 @@ public struct EdgeSlideSettings: Hashable, Sendable {
 /// - After the start, `progress` is the travel along the edge since the start, in units of a whole level
 ///   (`fullRange`), up positive (after `invertY`). Where the finger is across the edge no longer matters.
 ///   A second finger, or another finger instead of it, ends it.
-public final class EdgeSlideRecognizer: ContinuousGestureRecognizer {
+public final class EdgeSlideRecognizer: ContinuousGestureRecognizer, AnchoredRecognizer {
     public let edges: Set<TrackpadEdge>
     public let device: TouchDevice?
     public var settings: GestureSettings
@@ -119,6 +119,20 @@ public final class EdgeSlideRecognizer: ContinuousGestureRecognizer {
 
     private func y(_ point: TouchPoint) -> Double {
         settings.invertY ? 1 - point.y : point.y
+    }
+
+    func takeOver(_ old: GestureRecognizer) -> Bool {
+        guard let old = old as? EdgeSlideRecognizer, old.edges == edges else { return false }
+        state = old.state
+        progress = old.progress
+        miss = old.miss
+        geometry = old.geometry
+        finger = old.finger
+        edge = old.edge
+        landing = old.landing
+        landedAt = old.landedAt
+        originY = old.originY
+        return true
     }
 
     public func begin(at frame: TouchFrame) {

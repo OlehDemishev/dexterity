@@ -101,8 +101,8 @@ public final class TouchDiagnostics {
         /// A slide began, went on or ended on this frame (`GestureEvent.began/changed/ended`), as the real session
         /// had it (ADR-0044).
         public var slide: SlideReadout?
-        /// What the real session asked as this touch began (GestureArbiter rule 16), on that frame only; nil when
-        /// every armed gesture could run.
+        /// The rules the real session has for the touch under way (GestureArbiter rule 16); nil when every armed
+        /// gesture can run.
         public var rules: TouchRules?
 
         public init(fired: (trigger: Trigger, outcome: FireOutcome)? = nil, refused: (trigger: Trigger, outcome: FireOutcome)? = nil,
@@ -140,6 +140,8 @@ public final class TouchDiagnostics {
         var lastFrame = TouchFrame(timestamp: 0, touches: [])
         /// The slide of this touch, from its start to how it ended (ADR-0044).
         var slide: SlideReadout?
+        /// The gesture of this touch that `ruled` recognized and no rule applied to, with why.
+        var dead: (trigger: Trigger, outcome: FireOutcome)?
         /// The shape drawn in this touch and what came of it (ADR-0046).
         var shape: ShapeReadout?
         /// What palm rejection did in this touch (ADR-0047). The flags stay to the end of the touch; the ids are the palms now.
@@ -149,12 +151,17 @@ public final class TouchDiagnostics {
     }
 
     private let check: TouchSessions
+    /// Armed with exactly the rules' gestures, as if each applied (#132): the real sessions leave out those that do
+    /// not apply now, and this says which of them the touch was. The check cannot: it arms gestures no rule uses, which
+    /// may take the touch first (a drawn circle read as a swipe), and not every gesture a rule may use.
+    private let ruled: TouchSessions
     private var settings: GestureSettings
     private var armed: Set<GestureKind> = []
+    private var ruledTriggers: Set<Trigger> = []
     private var checked: Set<Trigger> = TouchDiagnostics.checkedTriggers
     private var sessions: [Int: Session] = [:]
     /// Per device key: the session whose tap waits for a second one, and its finger count.
-    private var waitingSessions: [Int: (number: Int, fingers: Int)] = [:]
+    private var waitingSessions: [Int: (number: Int, fingers: Int, rules: TouchRules?)] = [:]
     /// Draw the corner and edge zones: a rule uses them (#55).
     public private(set) var borderZones = false
     /// A rule uses a single one-finger tap. Without one, a one-finger tap the check recognizes is ordinary
@@ -174,6 +181,7 @@ public final class TouchDiagnostics {
         sessionCount = sessionsBefore
         check = TouchSessions(settings: settings)
         check.configure(activeTriggers: Self.checkedTriggers, settings: settings)
+        ruled = TouchSessions(settings: settings)
     }
 
     /// The gestures the real sessions are armed for, to tell which reasons matter most. A change of the
@@ -189,6 +197,10 @@ public final class TouchDiagnostics {
     /// only those.
     public func configure(realTriggers: Set<Trigger>, checkTriggers: Set<Trigger>, settings: GestureSettings,
                           shapes: ShapeLibrary = .readyMade) {
+        if realTriggers != ruledTriggers || settings != self.settings || shapes != self.shapes {
+            ruledTriggers = realTriggers
+            ruled.configure(activeTriggers: realTriggers, settings: settings, shapes: shapes)
+        }
         let both = realTriggers.union(checkTriggers)
         armed = Set(both.compactMap(GestureKind.init))
         borderZones = both.contains { $0.tapZone?.precision == .border }
@@ -215,6 +227,7 @@ public final class TouchDiagnostics {
     @discardableResult
     public func setDevices(_ list: [TouchDevice]) -> TouchVisualizerUpdate? {
         check.setDevices(list)
+        ruled.setDevices(list)
         let present = Set(list.map(\.id))
         let gone = sessions.filter { $0.key != Self.unnamed && !present.contains($0.key) }
         sessions = sessions.filter { gone[$0.key] == nil }
@@ -237,7 +250,7 @@ public final class TouchDiagnostics {
         }
         session.fingers = max(session.fingers, frame.touches.count)
         session.lastFrame = frame
-        if let rules = real.rules { session.rules = rules }
+        session.rules = real.rules
         noteClick(frame, in: &session)
         // The real session fires once per session; its verdict is published once, below.
         var firedNow = false
@@ -275,6 +288,10 @@ public final class TouchDiagnostics {
                 }
             }
         }
+        for event in ruled.processEvents(frame, shouldBegin: { _ in true }) where session.dead == nil {
+            guard let trigger = event.firedTrigger, let outcome = session.rules?.whyNot(trigger) else { continue }
+            session.dead = (trigger, outcome)
+        }
         if let shape = shapeReadout(device: frame.device) { session.shape = shape }
         session.palm = Self.merged(session.palm, check.palmReadout(device: frame.device))
 
@@ -298,7 +315,7 @@ public final class TouchDiagnostics {
                 // rule for these fingers the module judges it; if it did not (no Accessibility), say nothing.
                 publish(session, .unarmed(click, nil))
             } else if session.waiting {
-                waitingSessions[key] = (session.number, session.fingers)
+                waitingSessions[key] = (session.number, session.fingers, session.rules)
             } else if session.fired == nil, let verdict = verdict(of: session, device: frame.device) {
                 publish(session, verdict)
             }
@@ -415,6 +432,7 @@ public final class TouchDiagnostics {
     /// the real sessions' do, so it does not explain a hold the real session dropped as one no rule uses.
     public func interruptRests() {
         check.interruptRests()
+        ruled.interruptRests()
     }
 
     /// A tap that waited for a second one fired when its wait ran out (the trackpad module's timer), with what
@@ -436,8 +454,9 @@ public final class TouchDiagnostics {
         guard let earlier = waitingSessions.removeValue(forKey: key) else { return }
         let verdict: TouchVerdict
         switch outcome {
-        case nil: verdict = .noSecondTap(trigger)
-        case .noRule?: verdict = .unarmed(trigger, nil)
+        // No second tap and the tap's own rule does not apply: that is the reason to say, if it has one.
+        case nil: verdict = earlier.rules?.whyNot(trigger).map { .handled(trigger, $0) } ?? .noSecondTap(trigger)
+        case .noRule?: verdict = unarmed(trigger, earlier.rules)
         case let outcome?: verdict = .handled(trigger, outcome)
         }
         latest = SessionVerdict(session: earlier.number, fingers: earlier.fingers, verdict: verdict)
@@ -472,6 +491,11 @@ public final class TouchDiagnostics {
     /// session did not arm it (#132): that is said here. Anything else is for the rules to explain on main.
     private func unarmed(_ trigger: Trigger, _ rules: TouchRules?) -> TouchVerdict {
         if let outcome = rules?.whyNot(trigger) { return .handled(trigger, outcome) }
+        // The check has no double taps: a tap that only double-tap rules use says why those do not apply.
+        if let rules, case .trackpadTap(let fingers, let zone) = trigger, !rules.index.hasRules(for: trigger),
+           let outcome = rules.whyNot(.trackpadDoubleTap(fingers: fingers, zone: zone)) {
+            return .handled(trigger, outcome)
+        }
         return .unarmed(trigger, nil)
     }
 
@@ -484,6 +508,7 @@ public final class TouchDiagnostics {
     /// At the lift, when the real session fired nothing. Nil for ordinary pointing: nothing to say.
     private func verdict(of session: Session, device: Int?) -> TouchVerdict? {
         if let refused = session.refused { return .handled(refused.trigger, refused.outcome) }
+        if let dead = session.dead { return .handled(dead.trigger, dead.outcome) }
         if let checked = session.checked {
             // A one-finger tap and no rule for it alone: tap to click, ordinary pointing (see `singleOneFingerTap`).
             if case .trackpadTap(1, _) = checked, !singleOneFingerTap { return nil }

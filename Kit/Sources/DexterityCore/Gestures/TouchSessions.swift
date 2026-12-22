@@ -196,6 +196,13 @@ public final class TouchSessions {
         return arbiters[id]?.recognizers ?? []
     }
 
+    /// The rules of the latest touch on a device (GestureArbiter rule 16), nil when every armed gesture applied. For the
+    /// touch visualizer, which may open in the middle of a touch.
+    public func touchRules(device: Int?) -> TouchRules? {
+        guard let id = device else { return unnamed.touchRules }
+        return arbiters[id]?.touchRules
+    }
+
     /// The device a frame came from, if it is present.
     public func device(_ id: Int?) -> TouchDevice? {
         id.flatMap { devices[$0] }

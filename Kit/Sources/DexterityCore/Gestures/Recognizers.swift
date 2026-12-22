@@ -41,6 +41,22 @@ public extension GestureRecognizer {
     var miss: GestureMiss? { nil }
 }
 
+/// A recognizer that reads where and when the fingers landed (GestureArbiter rule 16): when the rules of a touch change
+/// while it is undecided, it keeps the touch's real beginning instead of starting over at the frame of the change.
+protocol AnchoredRecognizer: GestureRecognizer {
+    /// Goes on with what `old`, the recognizer of this gesture in the set used until now, has seen of this touch. False:
+    /// `old` is no such thing (other edges, another kind).
+    func takeOver(_ old: GestureRecognizer) -> Bool
+    /// Newly armed in a touch too old to be replayed: what it does with the current frame as its first.
+    func beginLate(at frame: TouchFrame)
+}
+
+extension AnchoredRecognizer {
+    /// No part in this touch: nothing it could say now would be about how the fingers landed.
+    func beginLate(at frame: TouchFrame) { abandon() }
+    func takeOver(_ old: GestureRecognizer) -> Bool { false }
+}
+
 /// A recognizer whose gesture acts while it goes on (ADR-0036): possible → began → failed (over).
 public protocol ContinuousGestureRecognizer: GestureRecognizer {
     /// Travel since the start, in units of a level's whole range (1 = from 0 % to 100 %); positive is
@@ -92,6 +108,16 @@ final class SessionTracker {
     private(set) var lastCentroid = (x: 0.0, y: 0.0)
     private(set) var lastSpread = 0.0
     private(set) var lastTime: Double = 0
+
+    func copy(from other: SessionTracker) {
+        startTime = other.startTime
+        maxFingers = other.maxFingers
+        startCentroid = other.startCentroid
+        startSpread = other.startSpread
+        lastCentroid = other.lastCentroid
+        lastSpread = other.lastSpread
+        lastTime = other.lastTime
+    }
 
     func begin(at frame: TouchFrame) {
         startTime = frame.timestamp
@@ -150,7 +176,7 @@ final class SessionTracker {
 ///
 /// A physical click is never a tap, with any number of fingers (#56): a frame with a button down while a
 /// finger presses, or the mouse tap saying this touch clicked (`clicked()`), fails it.
-public final class TapRecognizer: GestureRecognizer {
+public final class TapRecognizer: AnchoredRecognizer {
     public let fingers: Int
     public let zonePrecision: TapZone.Precision
     public let device: TouchDevice?

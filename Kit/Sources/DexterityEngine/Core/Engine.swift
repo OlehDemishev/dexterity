@@ -68,11 +68,13 @@ public final class Engine {
     private let executor = ActionExecutor()
     /// The variables of rules (#108, ADR-0053): read on the input thread together with the app in front, written on the thread that
     /// decided a rule and from main. Memory only.
-    let variables = VariableStore()
+    let variables: VariableStore
     /// Quit has begun: a sequence of keys in the action queue posts no more.
     private let quitting = Atomic(false)
     /// Internal, not private, so tests can pretend another app is in front.
-    let frontApp = FrontAppTracker()
+    let frontApp: FrontAppTracker
+    /// Grows whenever the app in front or a variable changes (#132).
+    private let contextChanges: ContextChanges
     private let index = Atomic<RuleIndex>(.empty)
     /// No rule runs: the user's Pause, or a gesture check step that holds rules back. What the input thread reads.
     private let paused = Atomic<Bool>(false)
@@ -155,6 +157,10 @@ public final class Engine {
     /// Tests inject fake modules, handlers, permissions and the login item here.
     init(store: ConfigFolderStore, dependencies: EngineDependencies, autoEnableLaunchAtLogin: Bool = false) {
         self.store = store
+        let contextChanges = ContextChanges()
+        self.contextChanges = contextChanges
+        self.variables = VariableStore(changes: contextChanges)
+        self.frontApp = FrontAppTracker(changes: contextChanges)
         self.dependencies = dependencies
         self.hidRemaps = HIDRemapController(
             markerURL: store.hidRemapMarkerURL, hidutil: dependencies.hidutil, currentBoot: dependencies.bootSession,
@@ -971,7 +977,10 @@ public final class Engine {
         touchRulesAsked.set(touchRulesAsked.value + 1)
         let index = self.index.value
         guard index.limitsGestures else { return nil }
-        return TouchRules(index: index, context: ruleContext(), paused: paused.value)
+        // The number first: a change between the two reads makes the next frame ask again.
+        let generation = contextChanges.value
+        return TouchRules(index: index, context: ruleContext(), paused: paused.value, changes: contextChanges,
+                          generation: generation)
     }
 
     /// How often a touch has asked (tests: once per touch, never per frame). Written on the input thread only.

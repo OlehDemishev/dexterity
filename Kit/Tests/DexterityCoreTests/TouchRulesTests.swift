@@ -26,7 +26,8 @@ final class TouchRulesTests: XCTestCase {
     }()
 
     /// The rules of `armed`: those in `live` apply in `context`, each other one does not, for one of three reasons.
-    private func rules(_ armed: [Trigger], live: Set<Trigger>, _ random: inout Seeded) -> TouchRules {
+    private func rules(_ armed: [Trigger], live: Set<Trigger>, _ random: inout Seeded,
+                       changes: ContextChanges? = nil) -> TouchRules {
         let list = armed.map { trigger -> Rule in
             let actions: [Action] = trigger.isContinuous ? [.adjustLevel(level: .volume)] : [.hideFrontApp]
             var rule = Rule(name: "r", trigger: trigger, actions: actions)
@@ -42,7 +43,8 @@ final class TouchRulesTests: XCTestCase {
             }
             return rule
         }
-        return TouchRules(index: RuleIndex(rules: list, excludedApps: []), context: Self.context)
+        return TouchRules(index: RuleIndex(rules: list, excludedApps: []), context: Self.context, changes: changes,
+                          generation: changes?.value ?? 0)
     }
 
     /// Every trackpad gesture the recordings are replayed with, and zoned taps of every precision.
@@ -190,6 +192,240 @@ final class TouchRulesTests: XCTestCase {
         XCTAssertGreaterThan(mattered, 200, "leaving rules in would have given another result")
     }
 
+    // MARK: - The context changes while fingers are down
+
+    private enum Family { case moving, anchored, anchoredLate }
+
+    private func isMoving(_ trigger: Trigger) -> Bool {
+        switch trigger {
+        case .trackpadSwipe, .trackpadSlide, .trackpadPinch, .trackpadSpread, .trackpadRotate, .trackpadTurn: return true
+        default: return false
+        }
+    }
+
+    /// Rules change at a random frame of a recording. What measures movement must then report exactly what a fresh
+    /// arbiter reports that has only the rules that apply from that frame on; what is about where and when the fingers
+    /// landed must, early in a touch, be as if those rules had applied from its first frame, and later must never fire
+    /// where such an arbiter would not. A touch decided before the change stays as it was.
+    private func compareChanges(_ family: Family, seed: UInt64, rounds: Int) throws -> (compared: Int, mattered: Int) {
+        var random = Seeded(state: seed)
+        let settings = GestureSettings()
+        var compared = 0, mattered = 0
+        let all = try fixtures()
+        for round in 0..<rounds {
+            for (number, file) in all.enumerated() {
+                let device: TouchDevice? = [nil, RestTests.magicTrackpad, RestTests.builtIn][(number + round) % 3]
+                if device != nil, TouchRecordingTests.onlyOnItsOwnDevice.contains(file.name) { continue }
+                let frames = Array(stream(file.recording, device: device).prefix { _ in true })
+                let once = Array(frames.prefix(frames.count / 2))
+                // A stale gap (rule 5) starts a fresh arbiter over where one under way does not.
+                if zip(once, once.dropFirst()).contains(where: { $1.timestamp - $0.timestamp > 0.5 }) { continue }
+                let down = once.indices.dropFirst().filter { !once[$0].touches.isEmpty }
+                let early = down.filter { once[$0].timestamp - once[0].timestamp <= settings.tapMaxDuration }
+                let choices: [Int]
+                switch family {
+                case .moving: choices = Array(down)
+                case .anchored: choices = early
+                case .anchoredLate: choices = down.filter { !early.contains($0) }
+                }
+                guard let at = choices.randomElement(using: &random) else { continue }
+                let armed = universe(for: file.recording.header.expected).filter {
+                    if family == .moving { return isMoving($0) }
+                    // A tap beside resting fingers that is armed late rests from the change: it has its own test.
+                    if family == .anchoredLate, case .trackpadTipTap = $0 { return false }
+                    return !isMoving($0)
+                }.sorted { "\($0)" < "\($1)" }.filter { _ in random.chance(0.6) }
+                let first = Set(armed.filter { _ in random.chance(0.5) }), second = Set(armed.filter { _ in random.chance(0.5) })
+                let changes = ContextChanges()
+                var current = rules(armed, live: first, &random, changes: changes)
+                func arbiter(_ triggers: Set<Trigger>) -> GestureArbiter {
+                    let made = GestureArbiter(settings: settings, device: device)
+                    made.configure(activeTriggers: triggers, settings: settings)
+                    return made
+                }
+                let long = arbiter(Set(armed)), before = arbiter(first), after = arbiter(second)
+                var tookOver = false, afterDecided = false
+                for (index, frame) in once.enumerated() {
+                    if index == at {
+                        tookOver = !before.touchIsDecided && first != second
+                        changes.note()
+                        current = rules(armed, live: second, &random, changes: changes)
+                    }
+                    let got = plain(long.processEvents(frame, rules: { current }))
+                    let old = index < at || !tookOver ? plain(before.processEvents(frame)) : []
+                    let new = family != .moving || index >= at ? plain(after.processEvents(frame)) : []
+                    let label = "seed \(seed), \(file.name), round \(round), frame \(index), change at \(at)"
+                    if index < at || !tookOver {
+                        XCTAssertEqual(got, old, label)
+                        if got != old { return (compared, mattered) }
+                    } else if family == .anchoredLate {
+                        if !got.isEmpty, !afterDecided {
+                            XCTAssertEqual(got, new, "\(label): late in a touch nothing fires earlier or anew")
+                            if got != new { return (compared, mattered) }
+                        }
+                    } else if !afterDecided {
+                        XCTAssertEqual(got, new, label)
+                        if got != new { return (compared, mattered) }
+                        if !got.isEmpty { mattered += 1 }
+                    }
+                    // What the second rules would have done before they applied is not done: from then on the touch
+                    // that had them all along is no measure.
+                    // Late, it may also decide the touch after the change with a gesture that rightly takes no part here.
+                    if family != .moving, index < at || family == .anchoredLate, !new.isEmpty || after.touchIsDecided { afterDecided = true }
+                }
+                compared += 1
+            }
+        }
+        return (compared, mattered)
+    }
+
+    private func plain(_ events: [GestureEvent]) -> [GestureEvent] {
+        events.map { event in
+            switch event {
+            case .waiting(let trigger, _, let after): return .waiting(trigger, token: 0, after: after)
+            case .holding(let trigger, _, let after): return .holding(trigger, token: 0, after: after)
+            default: return event
+            }
+        }
+    }
+
+    private var seed: UInt64 { ProcessInfo.processInfo.environment["TOUCH_RULES_SEED"].flatMap(UInt64.init) ?? 132 }
+
+    func testMovementStartsOverAtAChangeAsInAFreshSession() throws {
+        let result = try compareChanges(.moving, seed: seed, rounds: 3)
+        print("changes, moving: \(result)")
+        XCTAssertGreaterThan(result.compared, 450)
+        XCTAssertGreaterThan(result.mattered, 300)
+    }
+
+    func testAnEarlyChangeIsAsIfTheRulesHadAppliedFromTheStart() throws {
+        let result = try compareChanges(.anchored, seed: seed, rounds: 3)
+        print("changes, anchored early: \(result)")
+        XCTAssertGreaterThan(result.compared, 450)
+        XCTAssertGreaterThan(result.mattered, 50)
+    }
+
+    func testALateChangeMakesNothingFireEarlierOrAnew() throws {
+        let result = try compareChanges(.anchoredLate, seed: seed, rounds: 3)
+        print("changes, anchored late: \(result)")
+        XCTAssertGreaterThan(result.compared, 250)
+    }
+
+    // MARK: - What a change keeps (rule 16)
+
+    /// One arbiter whose rules change on demand: `always` apply all along, `later` only once `apply()` was called.
+    private struct Changing {
+        let arbiter: GestureArbiter
+        let changes = ContextChanges()
+        let index: RuleIndex
+        var on = false
+        var time = 0.0
+
+        init(always: [Trigger], later: [Trigger]) {
+            func rule(_ trigger: Trigger, _ conditions: [RuleCondition]) -> Rule {
+                Rule(name: "r", trigger: trigger, actions: trigger.isContinuous ? [.adjustLevel(level: .volume)] : [.hideFrontApp],
+                     conditions: conditions)
+            }
+            index = RuleIndex(rules: always.map { rule($0, []) } + later.map { rule($0, [RuleCondition(variable: "on")]) },
+                              excludedApps: [])
+            arbiter = GestureArbiter(settings: GestureSettings())
+            arbiter.configure(activeTriggers: index.activeTriggers, settings: GestureSettings())
+        }
+
+        mutating func apply() {
+            on = true
+            changes.note()
+        }
+
+        mutating func frame(_ touches: [TouchPoint], after seconds: Double = 0.02) -> [GestureEvent] {
+            time += seconds
+            var values = VariableValues()
+            if on { values.set("on", to: "on") }
+            let rules = TouchRules(index: index, context: RuleContext(frontBundleID: nil, variables: values), changes: changes,
+                                   generation: changes.value)
+            return arbiter.processEvents(TouchFrame(timestamp: time, touches: touches), rules: { rules })
+        }
+    }
+
+    private func hand(_ count: Int, x: Double = 0.4, dx: Double = 0) -> [TouchPoint] {
+        (0..<count).map { TouchPoint(id: $0, x: x + Double($0) * 0.05 + dx, y: 0.5, phase: .touching) }
+    }
+
+    private func holdingAfter(_ events: [GestureEvent]) -> (token: Int, after: Double)? {
+        for case .holding(_, let token, let after) in events { return (token, after) }
+        return nil
+    }
+
+    func testWhatAGestureDidBeforeItsRulesAppliedDoesNotFire() {
+        let edge = Trigger.trackpadEdgeSwipe(edge: .left)
+        var state = Changing(always: [tap], later: [edge])
+        var events: [GestureEvent] = []
+        for step in 0...8 { events += state.frame(hand(2, x: 0.01, dx: Double(step) * 0.03)) }
+        state.apply()
+        events += state.frame(hand(2, x: 0.01, dx: 0.27))
+        events += state.frame([])
+        XCTAssertEqual(events, [], "the swipe in from the edge was made before its rule applied")
+    }
+
+    func testNothingIsReplayedOnceTheTouchIsOlderThanATapEvenWithoutFramesMeanwhile() {
+        var state = Changing(always: [tap], later: [hold])
+        _ = state.frame(hand(3))
+        _ = state.frame(hand(3))
+        state.apply()
+        var events = state.frame(hand(3), after: 5)
+        events += state.frame(hand(3), after: 1)
+        XCTAssertEqual(events, [])
+    }
+
+    func testAClickAndAPauseBeforeTheChangeStillCount() {
+        var clicked = Changing(always: [swipe], later: [tap])
+        _ = clicked.frame(hand(4))
+        clicked.arbiter.noteClick()
+        clicked.apply()
+        XCTAssertEqual(clicked.frame(hand(4)) + clicked.frame([]), [], "a touch that clicked is no tap")
+
+        var paused = Changing(always: [swipe], later: [hold])
+        _ = paused.frame(hand(3))
+        paused.arbiter.interruptRests()
+        paused.apply()
+        var events = paused.frame(hand(3))
+        events += paused.frame(hand(3), after: 1)
+        XCTAssertEqual(events, [], "no hold out of a touch that rested through a pause")
+    }
+
+    func testAReplayedRestWaitsOnlyForWhatIsLeft() throws {
+        var state = Changing(always: [tap], later: [hold])
+        _ = state.frame(hand(3))
+        _ = state.frame(hand(3), after: 0.1)
+        state.apply()
+        let request = try XCTUnwrap(holdingAfter(state.frame(hand(3), after: 0.1)))
+        XCTAssertEqual(request.after, HoldSettings().duration - 0.2, accuracy: 1e-9)
+        XCTAssertEqual(state.arbiter.holdTimeUp(token: request.token), [.fired(hold)])
+    }
+
+    func testAHoldTakenOverKeepsItsTimer() throws {
+        var state = Changing(always: [hold], later: [swipe])
+        let request = try XCTUnwrap(holdingAfter(state.frame(hand(3))))
+        _ = state.frame(hand(3), after: 0.4)
+        state.apply()
+        XCTAssertNil(holdingAfter(state.frame(hand(3))), "the timer under way still counts")
+        XCTAssertEqual(state.arbiter.holdTimeUp(token: request.token), [.fired(hold)])
+    }
+
+    /// The second tap is under way when the double-tap rule stops applying: the first fires as a single tap, at once.
+    func testAWaitingTapFiresWhenItsDoubleTapStopsApplyingUnderTheSecondTap() {
+        let single = Trigger.trackpadTap(fingers: 4), double = Trigger.trackpadDoubleTap(fingers: 4)
+        var state = Changing(always: [single], later: [double])
+        state.on = true
+        _ = state.frame(hand(4))
+        guard case .waiting? = state.frame([]).first else { return XCTFail("no wait") }
+        _ = state.frame(hand(4), after: 0.1)
+        state.on = false
+        state.changes.note()
+        XCTAssertEqual(state.frame(hand(4)), [.resolved(single)])
+        XCTAssertEqual(state.frame([]), [.fired(single)])
+    }
+
     // MARK: - The arbiter's kept sets
 
     private let tap = Trigger.trackpadTap(fingers: 4)
@@ -230,24 +466,81 @@ final class TouchRulesTests: XCTestCase {
         XCTAssertEqual(arbiter.setsBuilt, 3, "a new configuration forgets the kept sets")
     }
 
-    func testTheKeptSetsAreBounded() {
+    /// The least recently used set goes first, whatever order they were built in.
+    func testTheLeastRecentlyUsedSetIsThrownAway() {
         var random = Seeded(state: 2)
         let armed = (2...5).flatMap { n in [Trigger.trackpadTap(fingers: n), .trackpadSwipe(fingers: n, direction: .up)] }
         let arbiter = GestureArbiter(settings: GestureSettings())
         arbiter.configure(activeTriggers: Set(armed), settings: GestureSettings())
-        let many = (0...GestureArbiter.maxKeptSets).map { rules(armed, live: Set([armed[$0 % armed.count]]
-            + ($0 < armed.count ? [] : [armed[1], armed[2]])), &random) }
+        // Set i leaves out the i-th trigger (and the last one another): all different.
+        let many = (0...GestureArbiter.maxKeptSets).map { i in
+            rules(armed, live: Set(armed).subtracting(i < armed.count ? [armed[i]] : [armed[0], armed[1]]), &random)
+        }
         var asked = 0, time = 0.0
-        func run(_ i: Int) { touch(arbiter, at: time, many[i], asked: &asked); time += 2 }
-        for i in many.indices { run(i) }
-        XCTAssertEqual(arbiter.setsBuilt, many.count)
-        run(many.count - 1)
-        run(1)
-        XCTAssertEqual(arbiter.setsBuilt, many.count, "the latest ones are kept")
-        run(0)
-        XCTAssertEqual(arbiter.setsBuilt, many.count + 1, "the longest unused one went")
-        run(1)
-        XCTAssertEqual(arbiter.setsBuilt, many.count + 1, "used not long ago, so still there")
+        /// Whether the set had to be built.
+        func built(_ i: Int) -> Bool {
+            let before = arbiter.setsBuilt
+            touch(arbiter, at: time, many[i], asked: &asked)
+            time += 2
+            return arbiter.setsBuilt > before
+        }
+        let full = GestureArbiter.maxKeptSets
+        for i in 0..<full { XCTAssertTrue(built(i)) }
+        // Used again, out of order: 2, then 0. From the latest used: 0 2 7 6 5 4 3 1.
+        XCTAssertFalse(built(2))
+        XCTAssertFalse(built(0))
+        XCTAssertTrue(built(full), "a ninth: 1 goes")
+        for i in [3, 4, 5, 6, 7, 0, 2, full] { XCTAssertFalse(built(i), "\(i) was kept") }
+        XCTAssertTrue(built(1), "1 was the longest unused: it went, and now 3 goes")
+        for i in [4, 5, 6, 7, 0, 2, full] { XCTAssertFalse(built(i), "\(i) was kept") }
+        XCTAssertTrue(built(3))
+    }
+
+    /// The filtered sets are made with the known shapes, the user's own too.
+    func testAnOwnShapeStaysArmedBesideARuleThatDoesNotApply() throws {
+        var random = Seeded(state: 4)
+        let library = OwnTestShapes.library
+        let own = try XCTUnwrap(library.own.first)
+        let shape = Trigger.shape(own.id, way: ShapeWay(fingers: 3))
+        let arbiter = GestureArbiter(settings: GestureSettings())
+        arbiter.configure(activeTriggers: [shape, swipe], settings: GestureSettings(), shapes: library)
+        var asked = 0
+        touch(arbiter, at: 0, rules([shape, swipe], live: [shape], &random), asked: &asked)
+        XCTAssertEqual(arbiter.setsBuilt, 1)
+        XCTAssertEqual(arbiter.recognizers.map(\.id), ["shape.3.0"])
+        XCTAssertEqual((arbiter.recognizers.first as? ShapeRecognizer)?.shapeIDs, [own.id])
+    }
+
+    func testNothingIsComparedWithoutACounterAndASameSetChangesNothing() {
+        var random = Seeded(state: 5)
+        let armed = [tap, swipe, hold]
+        let arbiter = GestureArbiter(settings: GestureSettings())
+        arbiter.configure(activeTriggers: Set(armed), settings: GestureSettings())
+        let changes = ContextChanges()
+        var asked = 0
+        let fingers = (0..<3).map { TouchPoint(id: $0, x: 0.3 + Double($0) * 0.05, y: 0.5) }
+        var current = rules(armed, live: [swipe, tap], &random, changes: changes)
+        var time = 0.0
+        func frame(_ dx: Double) -> [Trigger] {
+            time += 0.01
+            let moved = fingers.map { var t = $0; t.x += dx; return t }
+            return arbiter.processEvents(TouchFrame(timestamp: time, touches: moved), rules: {
+                asked += 1
+                return current
+            }).compactMap(\.firedTrigger)
+        }
+        var fired = frame(0) + frame(0) + frame(0.04)
+        XCTAssertEqual(asked, 1)
+        // The counter moves, the same triggers apply: asked once, and the movement is not measured again.
+        changes.note()
+        current = rules(armed, live: [swipe, tap], &random, changes: changes)
+        fired += frame(0.05) + frame(0.09) + frame(0.12)
+        XCTAssertEqual(asked, 2)
+        XCTAssertEqual(fired, [swipe])
+        XCTAssertEqual(arbiter.setsBuilt, 1)
+        changes.note()
+        fired = frame(0.14) + frame(0.16)
+        XCTAssertEqual(asked, 2, "a decided touch is not asked again")
     }
 
     /// Rule 5 starts a touch over when it really begins: asked again then, not later.

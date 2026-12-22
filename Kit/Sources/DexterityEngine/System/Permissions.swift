@@ -1,4 +1,5 @@
 import AppKit
+import DexterityCore
 
 /// macOS permissions (TCC). They are tied to the app's code signature: sign every build with the
 /// Developer ID (ADR-0029), otherwise each rebuild looks like a new app and the grants disappear.
@@ -45,8 +46,11 @@ public enum Permissions {
 final class FrontAppTracker {
     let bundleID = Atomic<String?>(NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
     private var observer: NSObjectProtocol?
+    /// Counts every change of the app in front, after `bundleID` was written (#132).
+    private let changes: ContextChanges?
 
-    init() {
+    init(changes: ContextChanges? = nil) {
+        self.changes = changes
         observer = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification,
             object: nil,
@@ -65,6 +69,7 @@ final class FrontAppTracker {
         dispatchPrecondition(condition: .onQueue(.main))
         let old = self.bundleID.value
         self.bundleID.set(bundleID)
+        if bundleID != old { changes?.note() }
         onChange?(old, bundleID)
     }
 

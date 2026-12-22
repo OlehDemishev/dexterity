@@ -830,10 +830,9 @@ final class TrackpadModule: TouchSourceModule {
             }
             return fired.accepted
         }, mayWait: { context?.mayWaitForDoubleTap($0) ?? false },
-           rules: {
-            real.rules = armsForRecording ? nil : context?.touchRules()
-            return real.rules
-        })
+           rules: { armsForRecording ? nil : context?.touchRules() })
+        // The rules of this touch, also when the window opened in the middle of it.
+        real.rules = sessions.touchRules(device: frame.device)
         for event in events {
             switch event {
             case .fired(let trigger):
