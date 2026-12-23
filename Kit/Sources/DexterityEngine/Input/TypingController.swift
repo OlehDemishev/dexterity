@@ -164,6 +164,7 @@ protocol TypedKeySink: AnyObject {
 final class TypingController: TypedKeySink {
     static let watchdog: TimeInterval = 1.0
     static let maxHeld = 200
+    static let longStay: TimeInterval = 0.8
     /// More dates and times than this in one text are rendered on the main thread, not in the tap's callback.
     static let maxVariablesOnInput = 5
 
@@ -188,6 +189,8 @@ final class TypingController: TypedKeySink {
         var holding = true
         /// The panel of a picked snippet still stays for a second click.
         var panelStays = false
+        /// It would stay so long (a slow double-click setting) that a held key's one second could run out meanwhile.
+        var staysLong = false
         /// A picked snippet: a key-down was taken while its panel stayed (false), or Escape before the text could go (true).
         var keyTyped: ((_ escape: Bool) -> Void)?
     }
@@ -252,9 +255,9 @@ final class TypingController: TypedKeySink {
         waitingTyped.append(copy)
         if waitingTyped.count > Self.maxHeld {
             abort()
-        } else if event.type != .keyUp, pending?.panelStays == true {
-            // A key or a modifier: no second click is coming, so the panel need not stay. The one second runs from here, and with
-            // a slow double-click setting a panel that stayed on would use it up.
+        } else if pending?.panelStays == true, event.type == .keyDown || pending?.staysLong == true {
+            // A key: no second click is coming, so the panel need not stay. A modifier or a key let go may well come between the
+            // two clicks (⌘ of the shortcut that opened the panel), so it ends the stay only where that would use up the second.
             pending?.panelStays = false
             pending?.keyTyped?(false)
         }
@@ -301,6 +304,7 @@ final class TypingController: TypedKeySink {
                 if isRepeat { return false }
                 // Its up was lost: this is a new press.
                 takenKeys.remove(code)
+                if takenKeys.isEmpty, !hasTargets { onIdle?() }
             }
             return !completes(event, code: code, isRepeat: isRepeat)
         default:
@@ -385,7 +389,8 @@ final class TypingController: TypedKeySink {
         let token = tokens
         pending = Pending(token: token, key: nil, code: nil, delete: 0, target: .snippet(snippet), front: front,
                           allowed: allowed, startedAt: environment.now(), plan: nil, ready: false, released: false,
-                          holding: false, panelStays: panelStays > 0, keyTyped: keyTyped)
+                          holding: false, panelStays: panelStays > 0, staysLong: panelStays > Self.longStay,
+                          keyTyped: keyTyped)
         startWatchdog(after: panelStays + Self.watchdog)
         plan(snippet, token: token)
         return true

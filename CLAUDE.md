@@ -253,7 +253,7 @@ parsed off main, preview before save; SnippetMenuPanel: the "Show snippets" pane
 `insertSnippetFromMenu(id:session:afterClicks:)` (app only) → `KeyTapModule.insertSnippet` → `TypingController.insert`, the same way as
 after an abbreviation with nothing to delete. It begins at the choice (the user's keys are held from then), `snippetPanelClosed` starts
 the click check, `releaseSnippet` lets the text go `snippetMenuDelay` later; after a mouse choice the panel stays for a double click
-(at most 2 s; a key or a modifier meanwhile ends that stay). Held keys wait at most 1 s, counted from the first one (with none, from the
+(at most 2 s; a key typed meanwhile ends that stay, and with a stay over 0.8 s also a key let go). Held keys wait at most 1 s, counted from the first one (with none, from the
 panel closing) and never started again; with none held the insertion ends by itself 1 s after the panel should be gone. Escape between
 the choice and the text takes it back and is swallowed with its up. A composing input method selected at the choice: pasted, never typed. With no abbreviation armed a controller with no patterns exists for that one insertion only.
 

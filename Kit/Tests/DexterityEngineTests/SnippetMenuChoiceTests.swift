@@ -164,7 +164,7 @@ final class SnippetMenuChoiceTests: XCTestCase {
     func testAKeyWaitsOneSecondWithThePanelStayingTwo() { heldFromTheFirstKey(mouse: 2) }
     func testAKeyWaitsOneSecondWithAMainThreadThatIsLate() { heldFromTheFirstKey(mouse: 0.5, hang: 0.8) }
     func testAKeyWaitsOneSecondWithAMainThreadThatHangs() { heldFromTheFirstKey(mouse: 0.5, hang: 1.6) }
-    /// The panel closing, asked for by the modifier, does not start the second again.
+    /// A modifier does not close the panel, and the panel closing later does not start the second again.
     func testThePanelClosingDoesNotStartTheSecondAgain() { heldFromTheFirstKey(mouse: 0.6, shiftOnly: true) }
 
     func testWithNoKeyHeldItEndsASecondAfterThePanelShouldBeGone() {
@@ -229,16 +229,56 @@ final class SnippetMenuChoiceTests: XCTestCase {
         }
     }
 
-    /// A slow double-click setting: letting go of a modifier after the click does not use up the second.
-    func testAModifierAfterAMouseChoiceLetsTheTextGo() {
-        let session = open()
-        XCTAssertEqual(choose(hello.id, session, mouse: 1.5), .ok)
-        let shift = TypingKeys.event(56, down: false)
-        shift.type = .flagsChanged
-        t.deliver(shift)
-        finish()
-        XCTAssertEqual(t.world.text, hello.text)
-        XCTAssertEqual(huds, [])
+    /// A slow double-click setting: what is let go after the click does not use up the second.
+    func testAKeyLetGoAfterAMouseChoiceLetsTheTextGo() {
+        for modifier in [true, false] {
+            t.world.before = ""
+            let session = open()
+            XCTAssertEqual(choose(hello.id, session, mouse: 1.5), .ok)
+            t.deliver(letGo(modifier: modifier))
+            finish()
+            XCTAssertEqual(t.world.text, hello.text, "modifier: \(modifier)")
+            XCTAssertEqual(huds, [], "modifier: \(modifier)")
+        }
+    }
+
+    /// ⌘ of the shortcut that opened the panel comes up between the two clicks: the panel is still there for the second one.
+    func testAKeyLetGoBetweenTheClicksOfADoubleClickKeepsThePanel() {
+        for modifier in [true, false] {
+            t.world.before = ""
+            let session = open()
+            XCTAssertEqual(choose(hello.id, session, mouse: 0.5), .ok)
+            t.pump(0.05)
+            t.deliver(letGo(modifier: modifier))
+            t.pump(0.15)
+            XCTAssertNotEqual(states.last, .closed, "the second click would reach the app, modifier: \(modifier)")
+            t.pump(0.4)
+            finish()
+            XCTAssertEqual(t.world.text, hello.text, "modifier: \(modifier)")
+            XCTAssertEqual(huds, [], "modifier: \(modifier)")
+        }
+    }
+
+    private func letGo(modifier: Bool) -> CGEvent {
+        let event = TypingKeys.event(modifier ? 55 : 38, down: false)
+        if modifier { event.type = .flagsChanged }
+        return event
+    }
+
+    /// The up of the completing key was never seen, then its abbreviation goes: the key's next press ends the wait for it.
+    func testALostUpDoesNotKeepTheControllerOnceTheAbbreviationIsGone() {
+        let short = Snippet(abbreviation: ";pp", text: "PP"), code = TypingKeys.code(for: "p")
+        t.save(short)
+        t.keys(";p")
+        t.down(code, "p")
+        t.settle()
+        t.execute(.deleteSnippet(id: short.id))
+        t.front()
+        XCTAssertNotNil(t.onInput { [module = t.module] in module.typingController }, "it still waits for the up")
+        t.press(code, "p")
+        t.pump(0.02)
+        XCTAssertNil(t.onInput { [module = t.module] in module.typingController })
+        XCTAssertEqual(t.world.text, "PPp")
     }
 
     func testWithNoAbbreviationTheControllerGoesAfterTheUpOfEscape() {
