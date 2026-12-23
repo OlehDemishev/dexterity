@@ -68,6 +68,9 @@ func renderSnippetWindows(into directory: String, dark: Bool) -> Int32 {
     model.discard()
     if let first = model.list.snippets.first {
         model.request(.snippet(first.id))
+        model.draft?.abbreviation = "a"
+        draw("editor-saved-problem", SnippetEditorView(), NSSize(width: 479, height: 520))
+        model.draft?.abbreviation = first.abbreviation
         model.draft?.text = "edited here"
         var changed = model.list.snippets
         changed[0].text = "changed outside"

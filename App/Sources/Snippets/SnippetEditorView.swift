@@ -170,21 +170,24 @@ struct SnippetEditorView: View {
     }
 
     private func buttons(_ draft: Snippet) -> some View {
-        HStack {
-            if snippets.original != nil {
-                Button("Delete…", role: .destructive) { confirmDelete = true }
-            }
-            Spacer()
+        VStack(alignment: .leading, spacing: 8) {
+            // On a line of its own: beside three buttons a long sentence would have no room.
             if let problem = snippets.problem, snippets.isDirty, !draft.text.isEmpty {
                 WarningLabel.failure(problem.message)
                     .font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button("Revert") { snippets.useSaved() }
-                .disabled(!snippets.isDirty || snippets.original == nil)
-            Button("Save") { snippets.save() }
-                .keyboardShortcut("s", modifiers: .command)
-                .disabled(!snippets.canSave)
+            HStack {
+                if snippets.original != nil {
+                    Button("Delete…", role: .destructive) { confirmDelete = true }
+                }
+                Spacer()
+                Button("Revert") { snippets.useSaved() }
+                    .disabled(!snippets.isDirty || snippets.original == nil)
+                Button("Save") { snippets.save() }
+                    .keyboardShortcut("s", modifiers: .command)
+                    .disabled(!snippets.canSave)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
