@@ -98,8 +98,6 @@ private struct RuleList: View {
     @EnvironmentObject var editor: RuleEditorModel
     @State private var confirmDelete: UUID?
     @State private var confirmDeleteUnreadable: UnreadableRuleID?
-    @State private var showingKeyRemaps = false
-    @EnvironmentObject var model: AppModel
 
     /// One selection for both kinds of rows.
     private var selection: Binding<ListItem?> {
@@ -170,14 +168,14 @@ private struct RuleList: View {
                 .help("Add a rule")
                 .keyboardShortcut("n", modifiers: .command)
             }
-            // Simple remaps of keys (#103): not rules, but made here too.
+            // The keyboard (#149): what every key does, and from there the remaps of one keyboard (#103).
             ToolbarItem {
                 Button {
-                    showingKeyRemaps = true
+                    openWindow(id: KeyboardWindow.id)
                 } label: {
-                    Label(String(localized: "Key Remaps…", comment: "Toolbar button of the Rules window: opens the list of key remaps (one key acting as another)."), systemImage: "keyboard")
+                    Label(String(localized: "Keyboard…", comment: "Opens the Keyboard window, where a key is chosen on a drawn keyboard and given something to do."), systemImage: "keyboard")
                 }
-                .help(Text("Make one key act as another, for every keyboard or one of them.", comment: "Tooltip of the Key Remaps button in the Rules window."))
+                .help(Text("Click a key and choose what it does.", comment: "Tooltip of the Keyboard button in the Rules window."))
             }
             // Snippets (#109) have their own window.
             ToolbarItem {
@@ -210,9 +208,6 @@ private struct RuleList: View {
                 .disabled(readyMade.isEmpty)
                 .help(Text("Add one of Dexterity's ready-made rules that is not in your list. It is added switched off.", comment: "Tooltip of the Add Ready-Made Rule menu in the Rules window."))
             }
-        }
-        .sheet(isPresented: $showingKeyRemaps) {
-            KeyRemapSheet(model: model.keyRemaps)
         }
         .confirmDeleteRule(id: $confirmDelete)
         .confirmDeleteUnreadableRule(id: $confirmDeleteUnreadable)

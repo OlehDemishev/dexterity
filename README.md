@@ -334,9 +334,18 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 
 If Dexterity still shows up in **System Settings → General → Login Items**, remove it there.
 
+## Keyboard window
+
+**Keyboard…** (in the menu and in the Rules window's toolbar) shows a drawn Mac keyboard. Click a key and choose what it
+does: **As usual**, **Switches the language** (in turn, as the globe key does; a modifier only when pressed on its own, so its
+shortcuts keep working), **Works as another key**, or **Runs an action**. Changes are saved at once, as ordinary rules and key
+remaps. A key that is already set up in a way the window cannot show (a rule for some apps only, Hyper, a layer, and so on)
+says where it is set up. The Fn (Globe) key cannot be changed, and F1 to F12 work while Fn is held if macOS uses them for
+brightness and volume.
+
 ## Key remaps
 
-**Key Remaps…** in the Rules window's toolbar makes one key act as another (Caps Lock becomes Escape), with ready-made
+**One Keyboard Only…** in the Keyboard window makes one key act as another (Caps Lock becomes Escape), with ready-made
 choices such as swapping Command and Option on a PC keyboard. A remap can be for every keyboard, the built-in one, or one
 external keyboard; the list shows a USB keyboard's own product name ("MX Keys (USB)"), read only to draw the list and never kept,
 logged or saved. Bluetooth and built-in keyboards show their kind and numbers only, because over Bluetooth macOS gives the

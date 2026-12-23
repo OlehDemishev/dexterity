@@ -36,6 +36,17 @@ struct DexterityApp: App {
         }
         .defaultSize(width: 920, height: 620)
 
+        // The keyboard (#149): from the menu and the Rules window.
+        Window("Keyboard", id: KeyboardWindow.id) {
+            KeyboardWindow()
+                .environmentObject(model)
+                .environmentObject(model.keyboard)
+                .environmentObject(model.keyboard.editor)
+                .environmentObject(model.keyboard.editor.apps)
+                .environment(\.locale, Loc.locale)
+        }
+        .defaultSize(width: 760, height: 720)
+
         // Snippets (#109): from the menu and the Rules window.
         Window("Snippets", id: SnippetsWindow.id) {
             SnippetsWindow()

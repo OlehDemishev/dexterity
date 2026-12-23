@@ -2,23 +2,31 @@ import SwiftUI
 import DexterityCore
 import DexterityEngine
 
+enum SettingsTab: Hashable { case general, rules, modules, keyboard, gestures, permissions }
+
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        TabView {
+        TabView(selection: $model.settingsTab) {
             GeneralTab()
                 .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(SettingsTab.general)
             RulesTab()
                 .tabItem { Label("Rules", systemImage: "list.bullet") }
+                .tag(SettingsTab.rules)
             ModulesTab()
                 .tabItem { Label("Modules", systemImage: "square.grid.2x2") }
+                .tag(SettingsTab.modules)
             KeyboardTab()
                 .tabItem { Label("Keyboard", systemImage: "keyboard") }
+                .tag(SettingsTab.keyboard)
             GesturesTab()
                 .tabItem { Label("Gestures", systemImage: "hand.draw") }
+                .tag(SettingsTab.gestures)
             PermissionsTab()
                 .tabItem { Label("Permissions", systemImage: "lock.shield") }
+                .tag(SettingsTab.permissions)
         }
         .frame(width: 680, height: 480)
         .onAppear { NSApp.activate(ignoringOtherApps: true) }
