@@ -825,6 +825,185 @@
         }
       }
     },
+    "%lld rules use this key with others. They cannot be reached while it works as another key." : {
+      "comment" : "Keyboard window: note when a key works as another key and rules with shortcuts or sequences use it. The value is a number. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rule uses this key with others. It cannot be reached while the key works as another key."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rules use this key with others. They cannot be reached while it works as another key."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regel nutzt diese Taste mit anderen. Sie ist nicht erreichbar, solange die Taste wie eine andere wirkt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regeln nutzen diese Taste mit anderen. Sie sind nicht erreichbar, solange die Taste wie eine andere wirkt."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règle utilise cette touche avec d’autres. Elle est inaccessible tant que la touche agit comme une autre."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles utilisent cette touche avec d’autres. Elles sont inaccessibles tant que la touche agit comme une autre."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles utilisent cette touche avec d’autres. Elles sont inaccessibles tant que la touche agit comme une autre."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правило використовує цю клавішу разом з іншими. Воно недоступне, поки клавіша працює як інша."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила використовують цю клавішу разом з іншими. Вони недоступні, поки клавіша працює як інша."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правил використовують цю клавішу разом з іншими. Вони недоступні, поки клавіша працює як інша."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила використовують цю клавішу разом з іншими. Вони недоступні, поки клавіша працює як інша."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguła używa tego klawisza z innymi. Jest niedostępna, dopóki klawisz działa jak inny."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguły używają tego klawisza z innymi. Są niedostępne, dopóki klawisz działa jak inny."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguł używa tego klawisza z innymi. Są niedostępne, dopóki klawisz działa jak inny."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguły używa tego klawisza z innymi. Są niedostępne, dopóki klawisz działa jak inny."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld regla usa esta tecla con otras. No se puede activar mientras la tecla funcione como otra."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas usan esta tecla con otras. No se pueden activar mientras funcione como otra."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas usan esta tecla con otras. No se pueden activar mientras funcione como otra."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правило использует эту клавишу вместе с другими. Оно недоступно, пока клавиша работает как другая."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила используют эту клавишу вместе с другими. Они недоступны, пока клавиша работает как другая."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правил используют эту клавишу вместе с другими. Они недоступны, пока клавиша работает как другая."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила используют эту клавишу вместе с другими. Они недоступны, пока клавиша работает как другая."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld rules wait for your approval" : {
       "comment" : "Row at the top of the rule list. Plural.",
       "localizations" : {
@@ -1589,6 +1768,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додати дію…"
+          }
+        }
+      }
+    },
+    "Add an action, or choose “As usual” to remove what the key runs." : {
+      "comment" : "Keyboard window: why Save is off after the last action of a key was removed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge eine Aktion hinzu oder wähle „Wie gewohnt“, um zu entfernen, was die Taste ausführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez une action, ou choisissez « Comme d’habitude » pour retirer ce que la touche exécute."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте дію або виберіть «Як завжди», щоб прибрати те, що виконує клавіша."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj czynność albo wybierz „Jak zwykle”, aby usunąć to, co wykonuje klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una acción o elige «Como siempre» para quitar lo que ejecuta la tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте действие или выберите «Как обычно», чтобы убрать то, что выполняет клавиша."
           }
         }
       }
@@ -2961,6 +3181,47 @@
         }
       }
     },
+    "Caps Lock does nothing now." : {
+      "comment" : "Keyboard window: warning when Caps Lock is changed but nothing runs on it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Feststelltaste tut derzeit nichts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillage majuscules ne fait rien pour le moment."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock зараз нічого не робить."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock teraz nic nie robi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloq Mayús ahora no hace nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock сейчас ничего не делает."
+          }
+        }
+      }
+    },
     "Changed keys" : {
       "comment" : "Keyboard window: heading of the list of keys that are not as usual.",
       "localizations" : {
@@ -3043,43 +3304,43 @@
         }
       }
     },
-    "Changes are saved at once." : {
-      "comment" : "Keyboard window: note at the bottom.",
+    "Changes are saved at once; an action is saved with Save." : {
+      "comment" : "Keyboard window: note at the bottom. “Save” is the name of the button.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Änderungen werden sofort gesichert."
+            "value" : "Änderungen werden sofort gesichert; eine Aktion mit „Sichern“."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les modifications sont enregistrées immédiatement."
+            "value" : "Les modifications sont enregistrées immédiatement ; une action avec « Enregistrer »."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зміни зберігаються одразу."
+            "value" : "Зміни зберігаються одразу, а дія — кнопкою «Зберегти»."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmiany są zachowywane od razu."
+            "value" : "Zmiany są zachowywane od razu, a czynność przyciskiem „Zachowaj”."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los cambios se guardan al momento."
+            "value" : "Los cambios se guardan al momento; una acción, con «Guardar»."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изменения сохраняются сразу."
+            "value" : "Изменения сохраняются сразу, а действие — кнопкой «Сохранить»."
           }
         }
       }
@@ -3822,6 +4083,170 @@
         }
       }
     },
+    "Discard the action you have not saved?" : {
+      "comment" : "Keyboard window: title of the question before unsaved actions are dropped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die nicht gesicherte Aktion verwerfen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner l’action non enregistrée ?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкинути незбережену дію?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucić niezachowaną czynność?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar la acción sin guardar?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить несохранённое действие?"
+          }
+        }
+      }
+    },
+    "Does not switch or run anything in password fields." : {
+      "comment" : "Keyboard window: note for a key that switches the language or runs an action.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Passwortfeldern wechselt sie nichts und führt nichts aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les champs de mot de passe, elle ne change ni n’exécute rien."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У полях пароля нічого не перемикає і не виконує."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W polach hasła niczego nie przełącza ani nie wykonuje."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En los campos de contraseña no cambia ni ejecuta nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В полях пароля ничего не переключает и не выполняет."
+          }
+        }
+      }
+    },
+    "Does nothing in password fields and while Dexterity is paused." : {
+      "comment" : "Keyboard window: note for Caps Lock that switches the language or runs an action.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tut in Passwortfeldern und bei angehaltenem Dexterity nichts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne fait rien dans les champs de mot de passe ni quand Dexterity est en pause."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не робить у полях пароля та коли Dexterity призупинено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie robi w polach hasła ani gdy Dexterity jest wstrzymane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hace nada en los campos de contraseña ni con Dexterity en pausa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не делает в полях пароля и пока Dexterity на паузе."
+          }
+        }
+      }
+    },
+    "Does nothing now" : {
+      "comment" : "Keyboard window: the role of Caps Lock when it is changed but nothing runs on it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tut derzeit nichts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne fait rien pour le moment"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз нічого не робить"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz nic nie robi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no hace nada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас ничего не делает"
+          }
+        }
+      }
+    },
     "European" : {
       "comment" : "Keyboard window: the shape of a European (ISO) keyboard, with a tall Return key.",
       "localizations" : {
@@ -3900,47 +4325,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Полноразмерная клавиатура"
-          }
-        }
-      }
-    },
-    "In password fields the key types as usual." : {
-      "comment" : "Keyboard window: note for a key that switches the language or runs an action.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Passwortfeldern tippt die Taste wie gewohnt."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans les champs de mot de passe, la touche écrit comme d’habitude."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У полях пароля клавіша друкує як завжди."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W polach hasła klawisz pisze jak zwykle."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En los campos de contraseña la tecla escribe como siempre."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В полях пароля клавиша печатает как обычно."
           }
         }
       }
@@ -4232,6 +4616,47 @@
         }
       }
     },
+    "Not saved" : {
+      "comment" : "Keyboard window: a key has actions that were not saved.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gesichert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не збережено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niezachowane"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin guardar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сохранено"
+          }
+        }
+      }
+    },
     "One Keyboard Only…" : {
       "comment" : "Keyboard window: opens the key remaps, where a key can be changed on one keyboard only.",
       "localizations" : {
@@ -4291,13 +4716,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Увімкнено лише одну мову. Додайте ще одну в Системні параметри → Клавіатура → Введення тексту."
+            "value" : "Увімкнено лише одну мову. Додайте ще одну у Системних параметрах → Клавіатура → Введення тексту."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Włączony jest tylko jeden język. Dodaj kolejny w Ustawienia systemowe → Klawiatura → Wprowadzanie tekstu."
+            "value" : "Włączony jest tylko jeden język. Dodaj kolejny w Ustawieniach systemowych → Klawiatura → Wprowadzanie tekstu."
           }
         },
         "es" : {
@@ -4309,7 +4734,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включён только один язык. Добавьте ещё один в Системные настройки → Клавиатура → Ввод текста."
+            "value" : "Включён только один язык. Добавьте ещё один в Системных настройках → Клавиатура → Ввод текста."
           }
         }
       }
@@ -4514,7 +4939,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "При нажатии одна клавиша больше не делает того, что делала раньше."
+            "value" : "Сама по себе клавиша больше не делает того, что раньше."
           }
         }
       }
@@ -4597,6 +5022,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не включена: %@"
+          }
+        }
+      }
+    },
+    "Put Caps Lock Back to Usual" : {
+      "comment" : "Keyboard window: button for a Caps Lock that does nothing; its rule stays.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feststelltaste wie gewohnt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettre Verrouillage majuscules comme d’habitude"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернути Caps Lock як було"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć zwykłe działanie Caps Lock"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar Bloq Mayús como siempre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть Caps Lock как обычно"
           }
         }
       }
@@ -4970,6 +5436,47 @@
         }
       }
     },
+    "Start Again from What Is There Now" : {
+      "comment" : "Keyboard window: button that drops unsaved actions of a key changed elsewhere.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem aktuellen Stand neu beginnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommencer à partir de l’état actuel"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почати знову з поточного стану"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij od nowa od obecnego stanu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo desde lo que hay ahora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать заново с того, что есть сейчас"
+          }
+        }
+      }
+    },
     "Switches the language" : {
       "comment" : "Keyboard window: the key selects the next keyboard layout.",
       "localizations" : {
@@ -5029,13 +5536,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клавішу Fn (глобус) тут змінити не можна. Її дію задають у Системні параметри → Клавіатура."
+            "value" : "Клавішу Fn (глобус) тут змінити не можна. Її дію задають у Системних параметрах → Клавіатура."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klawisza Fn (globus) nie można tu zmienić. Jego działanie ustawia się w Ustawienia systemowe → Klawiatura."
+            "value" : "Klawisza Fn (globus) nie można tu zmienić. Jego działanie ustawia się w Ustawieniach systemowych → Klawiatura."
           }
         },
         "es" : {
@@ -14348,6 +14855,47 @@
         }
       }
     },
+    "This key was changed elsewhere. Your action is kept here and is not saved over that change." : {
+      "comment" : "Keyboard window: shown above unsaved actions of a key that was changed in another place.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste wurde an anderer Stelle geändert. Deine Aktion bleibt hier erhalten und überschreibt die Änderung nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche a été modifiée ailleurs. Votre action reste ici et ne remplace pas cette modification."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цю клавішу змінили в іншому місці. Ваша дія залишається тут і не записується поверх цієї зміни."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz zmieniono gdzie indziej. Twoja czynność zostaje tutaj i nie nadpisze tej zmiany."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla se ha cambiado en otro sitio. Tu acción se conserva aquí y no sobrescribe ese cambio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эту клавишу изменили в другом месте. Ваше действие остаётся здесь и не записывается поверх этого изменения."
+          }
+        }
+      }
+    },
     "This key was changed in another place in the meantime, so nothing was written. It is shown as it is now." : {
       "comment" : "Keyboard window: error when a rule or a remap changed elsewhere just before a click.",
       "localizations" : {
@@ -16107,6 +16655,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це також можна змінити в розділі «Системні параметри» → Загальні → Автозапуск."
+          }
+        }
+      }
+    },
+    "You type with this key: it no longer does what it did before." : {
+      "comment" : "Keyboard window: warning for a letter, a digit, Space, Return, Delete or Escape that is given something else to do.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dieser Taste schreibst du: Sie tut nicht mehr, was sie vorher tat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous tapez avec cette touche : elle ne fait plus ce qu’elle faisait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цією клавішею ви друкуєте: вона більше не робить того, що раніше."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tym klawiszem piszesz: nie robi już tego, co wcześniej."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribes con esta tecla: ya no hace lo que hacía."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этой клавишей вы печатаете: она больше не делает того, что раньше."
           }
         }
       }

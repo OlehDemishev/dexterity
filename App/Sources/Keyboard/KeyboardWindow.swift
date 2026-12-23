@@ -42,36 +42,49 @@ struct KeyboardWindow: View {
             KeyRemapSheet(model: app.keyRemaps)
         }
         .confirmationDialog(
-            Text("Remove what this key runs now?", comment: "Keyboard window: title of the question before a key's action is removed."),
+            confirmationTitle,
             isPresented: Binding(get: { model.confirmation != nil }, set: { if !$0 && model.confirmation != nil { model.cancelConfirmation() } }),
             titleVisibility: .visible
         ) {
-            Button(String(localized: "Remove Action", comment: "Keyboard window: button that confirms removing what a key runs."), role: .destructive) {
-                model.confirm()
+            if case .discardDraft? = model.confirmation {
+                Button(String(localized: "Discard", comment: "Keyboard window: button that drops actions that were not saved."), role: .destructive) {
+                    model.confirm()
+                }
+            } else {
+                Button(String(localized: "Remove Action", comment: "Keyboard window: button that confirms removing what a key runs."), role: .destructive) {
+                    model.confirm()
+                }
             }
         } message: {
-            Text(verbatim: model.confirmation.map { keyRoleText(.role(.action($0.rule))) } ?? "")
+            if case .removeRule(_, _, let rule)? = model.confirmation {
+                Text(verbatim: VisibleText.make(rule.name).text + "\n" + keyRoleText(.role(.action(rule))))
+            }
         }
     }
 
+    private var confirmationTitle: Text {
+        if case .discardDraft? = model.confirmation {
+            return Text("Discard the action you have not saved?", comment: "Keyboard window: title of the question before unsaved actions are dropped.")
+        }
+        return Text("Remove what this key runs now?", comment: "Keyboard window: title of the question before a key's action is removed.")
+    }
+
+    /// The first problem with the coloured sign, the others quiet.
     @ViewBuilder private var banners: some View {
-        if !model.moduleRunning {
+        let problems = model.problems
+        if !problems.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                KeyboardNoteRow(text: String(localized: "Changes are saved but do not work yet: the keyboard module is switched off, or Accessibility is not allowed.",
-                                             comment: "Keyboard window: warning while the keyboard module does not run."))
-                if !app.status.accessibilityGranted {
+                ForEach(Array(problems.enumerated()), id: \.offset) { index, text in
+                    if index == 0 {
+                        KeyboardNoteRow(text: text)
+                    } else {
+                        QuietLine(text: text)
+                    }
+                }
+                if !model.moduleRunning && !app.status.accessibilityGranted {
                     Button("Grant Accessibility…") { Permissions.requestAccessibility() }
                 }
             }
-        }
-        if let problem = app.status.keyRemapProblem {
-            KeyboardNoteRow(text: problem)
-        }
-        if let reason = app.status.approvalStoreProblem {
-            KeyboardNoteRow(text: reason)
-        }
-        if let error = model.error {
-            KeyboardNoteRow(text: error)
         }
     }
 
@@ -95,30 +108,39 @@ struct KeyboardWindow: View {
     }
 
     @ViewBuilder private var changedKeys: some View {
-        let changed = model.changedKeys
-        if !changed.isEmpty {
+        let listed = model.listedKeys
+        if !listed.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Changed keys", comment: "Keyboard window: heading of the list of keys that are not as usual.")
                     .font(.headline)
                 ChipsLayout(spacing: 6) {
-                    ForEach(changed, id: \.usage) { item in
+                    ForEach(listed, id: \.self) { usage in
                         Button {
-                            model.selection = item.usage
+                            model.selection = usage
                         } label: {
-                            Text(verbatim: KeyNames.name(of: item.usage) + " · " + keyRoleText(item.reading))
+                            Text(verbatim: chipText(usage))
                                 .lineLimit(1)
                                 .truncationMode(.tail)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
                                 .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
-                                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(model.selection == item.usage ? Color.accentColor : .clear, lineWidth: 2))
+                                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(model.selection == usage ? Color.accentColor : .clear, lineWidth: 2))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(model.selection == item.usage ? .isSelected : [])
+                        .accessibilityAddTraits(model.selection == usage ? .isSelected : [])
                     }
                 }
             }
         }
+    }
+
+    private func chipText(_ usage: UInt32) -> String {
+        var parts = [KeyNames.name(of: usage)]
+        if !model.reading(usage).isAsUsual { parts.append(model.roleText(usage)) }
+        if model.isUnsaved(usage) {
+            parts.append(String(localized: "Not saved", comment: "Keyboard window: a key has actions that were not saved."))
+        }
+        return parts.joined(separator: " · ")
     }
 
     private var footer: some View {
@@ -130,7 +152,7 @@ struct KeyboardWindow: View {
                 }
                 .help(Text("Make one key act as another on one keyboard only.", comment: "Tooltip of the One Keyboard Only button."))
                 Spacer()
-                Text("Changes are saved at once.", comment: "Keyboard window: note at the bottom.")
+                Text("Changes are saved at once; an action is saved with Save.", comment: "Keyboard window: note at the bottom. “Save” is the name of the button.")
                     .foregroundStyle(.secondary)
             }
             .padding(12)
@@ -156,17 +178,40 @@ struct KeyboardNoteRow: View {
     }
 }
 
+/// A line that is not a warning.
+private struct QuietLine: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .textSelection(.enabled)
+    }
+}
+
 private extension KeyNote {
     var text: String {
         switch self {
+        case .capsDoesNothing:
+            return String(localized: "Caps Lock does nothing now.", comment: "Keyboard window: warning when Caps Lock is changed but nothing runs on it.")
+        case .typingKey:
+            return String(localized: "You type with this key: it no longer does what it did before.", comment: "Keyboard window: warning for a letter, a digit, Space, Return, Delete or Escape that is given something else to do.")
+        case .oneLayout:
+            return String(localized: "Only one language is switched on. Add another in System Settings → Keyboard → Text Input.", comment: "Keyboard window: note for a key that switches the language when there is nothing to switch to. Use the macOS names of System Settings.")
         case .losesOwnFunction:
             return String(localized: "Pressed on its own, the key no longer does what it did before.", comment: "Keyboard window: note for a key that switches the language or runs an action.")
         case .functionKeys:
             return String(localized: "macOS uses this key for brightness, volume and so on: what you choose here works while Fn is held.", comment: "Keyboard window: note for F1 to F12.")
-        case .oneLayout:
-            return String(localized: "Only one language is switched on. Add another in System Settings → Keyboard → Text Input.", comment: "Keyboard window: note for a key that switches the language when there is nothing to switch to. Use the macOS names of System Settings.")
         case .passwordFields:
-            return String(localized: "In password fields the key types as usual.", comment: "Keyboard window: note for a key that switches the language or runs an action.")
+            return String(localized: "Does not switch or run anything in password fields.", comment: "Keyboard window: note for a key that switches the language or runs an action.")
+        case .capsIdle:
+            return String(localized: "Does nothing in password fields and while Dexterity is paused.", comment: "Keyboard window: note for Caps Lock that switches the language or runs an action.")
+        case .unreachableRules(let count):
+            return String(localized: "\(count) rules use this key with others. They cannot be reached while it works as another key.",
+                          comment: "Keyboard window: note when a key works as another key and rules with shortcuts or sequences use it. The value is a number. Plural.")
         }
     }
 }
@@ -185,18 +230,31 @@ private struct KeyPanel: View {
             Text(verbatim: KeyNames.name(of: usage))
                 .font(.title3.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
+            // The one warning first; a Caps Lock that does nothing is said before anything else.
+            if let warned = model.warnedNote {
+                KeyboardNoteRow(text: warned.text)
+                    .font(.callout)
+            }
             let reading = model.reading(usage)
             switch reading {
             case .elsewhere(let why, _, _):
                 Text(verbatim: why.message)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(buttonTitle(why.place)) { open(reading, why.place) }
+                HStack {
+                    Button(buttonTitle(why.place)) { open(reading, why.place) }
+                    if model.doesNothing(usage) {
+                        Button(String(localized: "Put Caps Lock Back to Usual", comment: "Keyboard window: button for a Caps Lock that does nothing; its rule stays.")) {
+                            model.releaseCapsLock()
+                        }
+                    }
+                }
+                // A draft made before the key was set up elsewhere stays in sight.
+                if model.actionDraft != nil { actionEditor }
             case .role:
                 choices
             }
-            ForEach(model.notes, id: \.self) { note in
-                KeyboardNoteRow(text: note.text)
-                    .font(.callout)
+            ForEach(model.notes.filter { $0 != model.warnedNote }, id: \.self) { note in
+                QuietLine(text: note.text)
             }
         }
     }
@@ -215,16 +273,32 @@ private struct KeyPanel: View {
                 .padding(.leading, 26)
         }
         row(.action, String(localized: "Runs an action", comment: "Keyboard window: a choice for a key."), nil)
-        if model.choice == .action, let id = model.actionDraft, editor.draft(id) != nil {
+        if model.choice == .action { actionEditor }
+    }
+
+    @ViewBuilder private var actionEditor: some View {
+        if let id = model.actionDraft, editor.draft(id) != nil {
             VStack(alignment: .leading, spacing: 8) {
+                if model.draftIsStale {
+                    QuietLine(text: String(localized: "This key was changed elsewhere. Your action is kept here and is not saved over that change.",
+                                           comment: "Keyboard window: shown above unsaved actions of a key that was changed in another place."))
+                    Button(String(localized: "Start Again from What Is There Now", comment: "Keyboard window: button that drops unsaved actions of a key changed elsewhere.")) {
+                        model.discardDraft()
+                    }
+                }
                 ActionListEditor(ruleID: id, draft: editor.binding(id))
                 if let problem = model.actionProblem {
-                    Text(verbatim: problem).font(.callout).foregroundStyle(.secondary)
+                    QuietLine(text: problem)
                 }
-                if model.needsSaveButton && model.hasUnsavedAction {
+                HStack {
                     Button("Save") { model.saveAction() }
                         .buttonStyle(.borderedProminent)
                         .disabled(!model.canSaveAction)
+                    if model.isUnsaved(usage) {
+                        Button(String(localized: "Discard", comment: "Keyboard window: button that drops actions that were not saved.")) {
+                            model.discardDraft()
+                        }
+                    }
                 }
             }
             .padding(.leading, 26)
@@ -233,6 +307,8 @@ private struct KeyPanel: View {
 
     private func row(_ choice: KeyboardWindowModel.Choice, _ title: String, _ detail: String?) -> some View {
         let on = model.choice == choice
+        // A role the plan would refuse is not offered, and the reason stands under it.
+        let refused = on ? nil : model.refusal(choice)
         return Button {
             model.choose(choice)
         } label: {
@@ -242,7 +318,7 @@ private struct KeyPanel: View {
                     .frame(width: 18)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: title)
-                    if let detail {
+                    if let detail = refused ?? detail {
                         Text(verbatim: detail)
                             .font(.callout)
                             .foregroundStyle(.secondary)
@@ -254,6 +330,7 @@ private struct KeyPanel: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(refused != nil)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }

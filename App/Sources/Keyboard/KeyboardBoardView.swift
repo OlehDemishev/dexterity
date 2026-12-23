@@ -20,7 +20,9 @@ func keyRoleText(_ reading: KeyReading) -> String {
 }
 
 /// The sign on a changed key, so that it is not told by its colour alone.
-private func keyRoleSign(_ reading: KeyReading) -> String? {
+private func keyRoleSign(_ reading: KeyReading, unsaved: Bool, doesNothing: Bool) -> String? {
+    if unsaved { return "pencil" }
+    if doesNothing { return "exclamationmark" }
     switch reading {
     case .elsewhere: return "ellipsis"
     case .role(.asUsual): return nil
@@ -41,7 +43,9 @@ struct KeyboardBoardView: View {
             let unit = min(proxy.size.width / board.width, proxy.size.height / board.height)
             ZStack(alignment: .topLeading) {
                 ForEach(board.keys) { key in
-                    KeyCap(key: key, unit: unit, reading: model.reading(key.usage), selected: model.selection == key.usage) {
+                    KeyCap(key: key, unit: unit, reading: model.reading(key.usage), unsaved: model.isUnsaved(key.usage),
+                           doesNothing: model.doesNothing(key.usage), roleText: model.roleText(key.usage),
+                           selected: model.selection == key.usage) {
                         model.selection = key.usage
                         focused = true
                     }
@@ -77,11 +81,14 @@ private struct KeyCap: View {
     let key: BoardKey
     let unit: CGFloat
     let reading: KeyReading
+    let unsaved: Bool
+    let doesNothing: Bool
+    let roleText: String
     let selected: Bool
     let select: () -> Void
 
     var body: some View {
-        let changed = !reading.isAsUsual
+        let changed = !reading.isAsUsual || unsaved
         let half = key.height < 1
         let radius = max(3, unit * 0.14)
         Button(action: select) {
@@ -96,7 +103,7 @@ private struct KeyCap: View {
                     .minimumScaleFactor(0.6)
                     .padding(.horizontal, 2)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                if let sign = keyRoleSign(reading) {
+                if let sign = keyRoleSign(reading, unsaved: unsaved, doesNothing: doesNothing) {
                     Image(systemName: sign)
                         .font(.system(size: max(6, unit * 0.22), weight: .bold))
                         .padding(half ? 1 : max(2, unit * 0.07))
@@ -117,7 +124,7 @@ private struct KeyCap: View {
         .accessibilityLabel(KeyNames.name(of: key.usage))
         .accessibilityValue(key.isFn
                             ? String(localized: "Cannot be changed", comment: "Keyboard window: VoiceOver value of the Fn key.")
-                            : keyRoleText(reading))
+                            : unsaved ? roleText + ", " + String(localized: "Not saved", comment: "Keyboard window: a key has actions that were not saved.") : roleText)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

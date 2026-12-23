@@ -23,7 +23,11 @@ the language, that is too much to look for. The owner did not find the keyboard 
    app filter or that is switched off, more than one rule, a remap for one keyboard only, a rule that waits for approval or cannot be read, or
    when Hyper, Super, tap-hold or a layer uses it. Then the window says where, with a button that opens that place, and offers no roles.
 4. **One role per key.** Changing it removes what the old role had made. Removing a rule that does anything but switch the language asks first.
-   If the second of two writes fails, the first one is taken back and the window says what happened.
+   If the second of two writes fails, the first one is taken back and the window says what happened. *As usual*, *switches the language*
+   and *another key* are written at once. **Actions are written only with a Save button**, of every kind: until then they are a draft of
+   that key, kept while the app runs (the key is marked), and never saved over a key that was changed elsewhere meanwhile. Nothing is
+   written or retried without a click. A role whose write would be refused is not offered, and the window says why. Only *next layout*
+   reads as *switches the language*; a switch to one particular layout is an action.
 5. **Fn (the globe) is drawn but cannot be chosen:** hidutil's keyboard page does not have it. F1 to F12 carry a note while macOS uses them
    for brightness, volume and so on (read-only from the system setting): then the role applies with Fn held.
 6. **The trigger list** has one Keyboard section, first in the list, and its search field is "Search triggers".
@@ -31,6 +35,10 @@ the language, that is too much to look for. The owner did not find the keyboard 
 ## Consequences
 
 - The reading and the plan of writes are pure and in DexterityCore, tested without a window.
-- A keyboard that has a real F18 key runs the Caps Lock rule with it too.
-- In password fields (Secure Input) remaps work, rules do not: there a key with a language or an action types as usual.
+- A keyboard that has a real F18 key runs the Caps Lock rule with it too. A rule on F18 while Caps Lock is not remapped to it is the
+  real key's: only Caps Lock's language and action, which need F18, are refused then.
+- In password fields (Secure Input) remaps work, rules do not. An ordinary key with a language or an action switches and runs nothing
+  there; Caps Lock, remapped to F18, **does nothing** there and while Dexterity is paused.
+- Caps Lock on F18 whose rule is gone, switched off, unreadable or waiting does nothing at all. The window says so as a warning and puts
+  it back to usual in one click; a switched-off or waiting rule is never deleted by that.
 - Double presses, chords, sequences, layers and tap-hold stay where they are.

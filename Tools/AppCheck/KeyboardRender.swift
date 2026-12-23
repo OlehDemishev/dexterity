@@ -60,10 +60,24 @@ func renderKeyboardViews(into directory: String, dark: Bool) -> Int32 {
     draw("keyboard-elsewhere", KeyboardWindow(), size)
     model.selection = 0x3E
     model.choose(.action)
-    harness.pump()
-    if let id = model.actionDraft { model.editor.update(id) { _ = $0.addAction(.runShell) } }
-    harness.pump()
+    harness.add(model, .runShell, "open ~/Documents")
     draw("keyboard-action", KeyboardWindow(), NSSize(width: 760, height: 980))
+    app.run(.upsertRule(rule: Rule(name: "Backup", trigger: .keyboardShortcut(combo: KeyCombo(key: "f5", modifiers: [])),
+                                   actions: [.hideFrontApp])), quiet: true)
+    harness.pump()
+    draw("keyboard-changed-elsewhere", KeyboardWindow(), NSSize(width: 760, height: 1060))
+    model.discardDraft()
+    model.selection = 0x04
+    model.choose(.language)
+    draw("keyboard-typing-key", KeyboardWindow(), size)
+    // Caps Lock whose rule is off.
+    model.selection = 0x39
+    model.choose(.language)
+    if let rule = app.rules.first(where: { $0.trigger == .keyboardShortcut(combo: KeyCombo(key: "keycode:79", modifiers: [])) }) {
+        app.run(.setRuleEnabled(id: rule.id, enabled: false), quiet: true)
+    }
+    harness.pump()
+    draw("keyboard-capslock-nothing", KeyboardWindow(), size)
     model.selection = 0x3A
     model.choose(.language)
     model.fullSize = true

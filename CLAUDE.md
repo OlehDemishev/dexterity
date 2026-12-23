@@ -388,8 +388,10 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   anything it cannot show exactly is "set up elsewhere" and never written. A new feature that uses a key (a setting or a
   trigger) must be added to that reading, or the window will write over it. Before a write the model reloads the config and
   writes only if the key still reads as shown. Two writes are one change: the second failing takes the first back. A rule
-  with an action is removed only after a yes. An action with typed text (command, script, URL) is written with a button,
-  never as it is typed.
+  with an action (or a name, or run from outside) is removed only after a yes. Actions are written only with Save; an unsaved
+  draft stays with its key and is never saved over a change from elsewhere. **Nothing writes or reloads without a click** (an
+  autosave once retried a failing write for ever and pruned every backup). Caps Lock on F18 without a working rule does nothing:
+  `KeyRoles.capsLockDoesNothing`.
 - **Typing (#109, ADR-0054).** Nothing but the matcher's position is remembered of what is typed: no character, no key, in any
   property, log, status, recording or report (a test walks the state with `Mirror`; files are scanned for `dexLog`/`print`).
   No controller exists and no character is read while no abbreviation is armed. Every key that goes on must pass the matcher
