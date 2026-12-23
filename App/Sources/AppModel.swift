@@ -47,6 +47,8 @@ final class AppModel: ObservableObject {
     /// The Snippets window's state, and its import and export (#109).
     private(set) lazy var snippets = SnippetsModel(app: self)
     private(set) lazy var snippetImport = SnippetImportModel(app: self)
+    /// The Shortcuts window's state (#113).
+    private(set) lazy var shortcuts = ShortcutsModel(app: self)
     /// The Key Remaps sheet's state (#103).
     private(set) lazy var keyRemaps = KeyRemapModel(app: self)
     /// Settings → Keyboard: Hyper and Super (#105).
