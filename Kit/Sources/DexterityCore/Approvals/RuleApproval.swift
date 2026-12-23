@@ -39,9 +39,10 @@ extension Rule {
     /// The rule may run only once its fingerprint has been approved (ADR-0034). Window, app, HUD, delay and
     /// system actions, and links to web pages or new mails, never ask. A click rule that keeps back the normal
     /// click asks too (#56, ADR-0040): it changes what the user's trackpad does, and a program could use one
-    /// to take clicking away.
+    /// to take clicking away. So does every rule that typing an abbreviation runs, whatever its actions (ADR-0054): it
+    /// makes Dexterity read what is typed and deletes some of it, which no file from outside may switch on.
     public var needsApproval: Bool {
-        actions.contains(where: \.needsApproval) || suppressesNormalClick
+        actions.contains(where: \.needsApproval) || suppressesNormalClick || trigger.typedParts != nil
     }
 
     /// What is approved: trigger, app filter, actions and `allowExternalRun`; for a click, also whether it

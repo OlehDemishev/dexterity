@@ -38554,6 +38554,211 @@
           }
         }
       }
+    },
+    "Only at the start of a word." : {
+      "comment" : "Shown for approval of a rule that typing an abbreviation runs: the abbreviation counts only when a word starts with it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur am Wortanfang."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo al principio de una palabra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement au début d’un mot."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko na początku słowa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только в начале слова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише на початку слова."
+          }
+        }
+      }
+    },
+    "Also inside a word." : {
+      "comment" : "Shown for approval of a rule that typing an abbreviation runs: the abbreviation also counts in the middle of a word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch innerhalb eines Wortes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También dentro de una palabra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussi à l’intérieur d’un mot."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Także wewnątrz słowa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Также внутри слова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Також усередині слова."
+          }
+        }
+      }
+    },
+    "Capital letters must match." : {
+      "comment" : "Shown for approval of a rule that typing an abbreviation runs: “A” and “a” are different.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß- und Kleinschreibung muss übereinstimmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mayúsculas deben coincidir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les majuscules doivent correspondre."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wielkość liter musi się zgadzać."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регистр букв должен совпадать."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регістр літер має збігатися."
+          }
+        }
+      }
+    },
+    "Capital letters do not matter." : {
+      "comment" : "Shown for approval of a rule that typing an abbreviation runs: “A” and “a” are the same.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß- und Kleinschreibung ist egal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mayúsculas no importan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les majuscules ne comptent pas."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wielkość liter nie ma znaczenia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регистр букв не важен."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регістр літер не важливий."
+          }
+        }
+      }
+    },
+    "This abbreviation mixes letters of different alphabets." : {
+      "comment" : "Shown for approval beside an abbreviation that mixes Latin, Cyrillic or Greek letters: one letter may look like another (a Cyrillic “а” for a Latin “a”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel mischt Buchstaben verschiedener Alphabete."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura mezcla letras de alfabetos distintos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation mélange des lettres d’alphabets différents."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót łączy litery różnych alfabetów."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом сокращении смешаны буквы разных алфавитов."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому скороченні змішано літери різних абеток."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

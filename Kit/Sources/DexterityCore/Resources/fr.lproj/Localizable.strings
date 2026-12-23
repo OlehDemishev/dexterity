@@ -134,6 +134,8 @@
 	<string>Régler le volume</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Régler le volume en tournant avec 3 doigts</string>
+	<key>Also inside a word.</key>
+	<string>Aussi à l’intérieur d’un mot.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
 	<string>Une abréviation compte de %1$lld à %2$lld caractères.</string>
 	<key>An abbreviation has no invisible or control characters.</key>
@@ -176,6 +178,10 @@
 	<string>Luminosité</string>
 	<key>Built-in trackpad</key>
 	<string>Trackpad intégré</string>
+	<key>Capital letters do not matter.</key>
+	<string>Les majuscules ne comptent pas.</string>
+	<key>Capital letters must match.</key>
+	<string>Les majuscules doivent correspondre.</string>
 	<key>Caps Lock</key>
 	<string>Verrouillage majuscules</string>
 	<key>Caps Lock becomes Control</key>
@@ -442,6 +448,8 @@
 	<string>Centre de notifications</string>
 	<key>Notification Center opens</key>
 	<string>le Centre de notifications s’ouvre</string>
+	<key>Only at the start of a word.</key>
+	<string>Uniquement au début d’un mot.</string>
 	<key>Only finished releases.</key>
 	<string>Uniquement les versions finales.</string>
 	<key>Only in</key>
@@ -802,6 +810,8 @@
 	<string>Ces touches ne peuvent pas être utilisées ici (une touche de modification, Verrouillage majuscules, Fn ou une touche inconnue) : la règle ne s’exécute donc jamais. Choisissez d’autres touches.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Ce Mac n’a aucun écran dont macOS peut régler la luminosité.</string>
+	<key>This abbreviation mixes letters of different alphabets.</key>
+	<string>Cette abréviation mélange des lettres d’alphabets différents.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Cette touche n’a ni ⌘, ni ⌃, ni ⌥ : tant que les conditions de cette règle sont remplies, vous ne pourrez pas la taper là où la règle s’applique.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>

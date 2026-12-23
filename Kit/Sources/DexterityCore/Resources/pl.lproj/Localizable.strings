@@ -134,6 +134,8 @@
 	<string>Zmień głośność</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Zmień głośność kręceniem 3 palcami</string>
+	<key>Also inside a word.</key>
+	<string>Także wewnątrz słowa.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
 	<string>Skrót ma od %1$lld do %2$lld znaków.</string>
 	<key>An abbreviation has no invisible or control characters.</key>
@@ -176,6 +178,10 @@
 	<string>Jasność</string>
 	<key>Built-in trackpad</key>
 	<string>Wbudowany gładzik</string>
+	<key>Capital letters do not matter.</key>
+	<string>Wielkość liter nie ma znaczenia.</string>
+	<key>Capital letters must match.</key>
+	<string>Wielkość liter musi się zgadzać.</string>
 	<key>Caps Lock</key>
 	<string>Caps Lock</string>
 	<key>Caps Lock becomes Control</key>
@@ -442,6 +448,8 @@
 	<string>Centrum powiadomień</string>
 	<key>Notification Center opens</key>
 	<string>otworzy się Centrum powiadomień</string>
+	<key>Only at the start of a word.</key>
+	<string>Tylko na początku słowa.</string>
 	<key>Only finished releases.</key>
 	<string>Tylko gotowe wersje.</string>
 	<key>Only in</key>
@@ -802,6 +810,8 @@
 	<string>Tych klawiszy nie można tu użyć (klawisz modyfikujący, Caps Lock, Fn lub nieznany klawisz), więc reguła nigdy się nie uruchomi. Wybierz inne klawisze.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Ten Mac nie ma wyświetlacza, którego jasność macOS może zmienić.</string>
+	<key>This abbreviation mixes letters of different alphabets.</key>
+	<string>Ten skrót łączy litery różnych alfabetów.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: dopóki warunki tej reguły są spełnione, nie wpiszesz go tam, gdzie reguła działa.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>

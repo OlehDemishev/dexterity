@@ -1,7 +1,7 @@
 import SwiftUI
 import DexterityCore
 
-// Rules that wait for the user's approval (ADR-0034, #38): rules that run commands or press keys and were
+// Rules that wait for the user's approval (ADR-0034, #38): rules that run commands, press keys or read typing and were
 // added or changed outside Dexterity. One list of all of them, each with the full text of what it would
 // run, nothing hidden (`ApprovalDisplay`), and Approve or Delete.
 
@@ -70,7 +70,7 @@ struct WaitingRulesDetail: View {
                 ContentUnavailableView {
                     Label("No Rules Wait for Approval", systemImage: "checkmark.shield")
                 } description: {
-                    Text("Every rule that runs commands or presses keys was approved.")
+                    Text("Every rule that runs commands, presses keys or is run by typing was approved.")
                 }
             } else {
                 VStack(spacing: 0) {
@@ -112,7 +112,7 @@ struct WaitingRulesDetail: View {
         ) { rules in
             Button("Approve All") { editor.approve(rules) }
         } message: { _ in
-            Text("They can then run commands and press keys whenever their trigger happens. Approve only rules you added yourself.")
+            Text("They can then run whenever their trigger happens: run commands, press keys, or read what you type to find their abbreviation. Approve only rules you added yourself.")
         }
     }
 
@@ -125,7 +125,7 @@ struct WaitingRulesDetail: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("These rules wait for your approval")
                     .font(.headline)
-                Text("They were added or changed outside Dexterity: by another app, a restored backup, a file from another Mac, or an update of Dexterity. They run commands or press keys, so they stay off until you approve them. Approve only rules you added yourself. If you do not know a rule, delete it.")
+                Text("They were added or changed outside Dexterity: by another app, a restored backup, a file from another Mac, or an update of Dexterity. They run commands, press keys or are run by typing, so they stay off until you approve them. Approve only rules you added yourself. If you do not know a rule, delete it.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -191,10 +191,13 @@ private struct ApprovalItemView: View {
                 Text(kind).font(.subheadline.weight(.semibold))
                 Spacer()
                 Group {
-                    if item.lines > 1 {
-                        Text("\(item.lines) lines", comment: "Size of a command shown for approval. Plural.")
+                    // The sentences about when it counts are Dexterity's own: their size says nothing.
+                    if item.kind != .typingOptions {
+                        if item.lines > 1 {
+                            Text("\(item.lines) lines", comment: "Size of a command shown for approval. Plural.")
+                        }
+                        Text("\(item.characters) characters", comment: "Size of a command shown for approval. Plural.")
                     }
-                    Text("\(item.characters) characters", comment: "Size of a command shown for approval. Plural.")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -212,7 +215,8 @@ private struct ApprovalItemView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if item.mixesAlphabets {
-                Label(ApprovalDisplay.mixesAlphabetsNote, systemImage: "textformat.abc")
+                Label(item.kind == .abbreviation ? ApprovalDisplay.abbreviationMixesAlphabetsNote : ApprovalDisplay.mixesAlphabetsNote,
+                      systemImage: "textformat.abc")
                     .font(.caption)
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -233,6 +237,8 @@ private struct ApprovalItemView: View {
         case .link: return String(localized: "Opens", comment: "Kind of action shown for approval: a file or a link that is not a web page.")
         case .keys: return String(localized: "Presses keys", comment: "Kind of action shown for approval.")
         case .conditions: return String(localized: "Only while", comment: "Kind of item shown for approval: the conditions of the rule (a variable is, or is not, a value); the rule runs only while all of them hold.")
+        case .abbreviation: return String(localized: "Typing this abbreviation", comment: "Kind of item shown for approval: the abbreviation that runs the rule when it is typed.")
+        case .typingOptions: return String(localized: "When it counts", comment: "Kind of item shown for approval: under which conditions the typed abbreviation runs the rule.")
         case .variable: return String(localized: "Changes a variable", comment: "Kind of action shown for approval: it sets or switches a variable (a named switch that other rules test).")
         }
     }

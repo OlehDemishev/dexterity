@@ -134,6 +134,8 @@
 	<string>Изменить громкость</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Изменить громкость кручением 3 пальцами</string>
+	<key>Also inside a word.</key>
+	<string>Также внутри слова.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
 	<string>В сокращении от %1$lld до %2$lld символов.</string>
 	<key>An abbreviation has no invisible or control characters.</key>
@@ -176,6 +178,10 @@
 	<string>Яркость</string>
 	<key>Built-in trackpad</key>
 	<string>Встроенный трекпад</string>
+	<key>Capital letters do not matter.</key>
+	<string>Регистр букв не важен.</string>
+	<key>Capital letters must match.</key>
+	<string>Регистр букв должен совпадать.</string>
 	<key>Caps Lock</key>
 	<string>Caps Lock</string>
 	<key>Caps Lock becomes Control</key>
@@ -442,6 +448,8 @@
 	<string>Центр уведомлений</string>
 	<key>Notification Center opens</key>
 	<string>откроется Центр уведомлений</string>
+	<key>Only at the start of a word.</key>
+	<string>Только в начале слова.</string>
 	<key>Only finished releases.</key>
 	<string>Только стабильные выпуски.</string>
 	<key>Only in</key>
@@ -802,6 +810,8 @@
 	<string>Эти клавиши здесь нельзя использовать (клавиша-модификатор, Caps Lock, Fn или неизвестная клавиша), поэтому правило никогда не сработает. Выберите другие клавиши.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>У этого Mac нет дисплея, яркость которого может менять macOS.</string>
+	<key>This abbreviation mixes letters of different alphabets.</key>
+	<string>В этом сокращении смешаны буквы разных алфавитов.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>У этой клавиши нет ⌘, ⌃ или ⌥: пока выполняются условия этого правила, вы не сможете печатать её там, где правило работает.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>

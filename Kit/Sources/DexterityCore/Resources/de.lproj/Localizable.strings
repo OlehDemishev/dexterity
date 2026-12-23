@@ -134,6 +134,8 @@
 	<string>Lautstärke ändern</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Lautstärke mit 3 Fingern drehen</string>
+	<key>Also inside a word.</key>
+	<string>Auch innerhalb eines Wortes.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
 	<string>Ein Kürzel hat %1$lld bis %2$lld Zeichen.</string>
 	<key>An abbreviation has no invisible or control characters.</key>
@@ -176,6 +178,10 @@
 	<string>Helligkeit</string>
 	<key>Built-in trackpad</key>
 	<string>Integriertes Trackpad</string>
+	<key>Capital letters do not matter.</key>
+	<string>Groß- und Kleinschreibung ist egal.</string>
+	<key>Capital letters must match.</key>
+	<string>Groß- und Kleinschreibung muss übereinstimmen.</string>
 	<key>Caps Lock</key>
 	<string>Feststelltaste</string>
 	<key>Caps Lock becomes Control</key>
@@ -442,6 +448,8 @@
 	<string>Mitteilungszentrale</string>
 	<key>Notification Center opens</key>
 	<string>die Mitteilungszentrale wird geöffnet</string>
+	<key>Only at the start of a word.</key>
+	<string>Nur am Wortanfang.</string>
 	<key>Only finished releases.</key>
 	<string>Nur fertige Versionen.</string>
 	<key>Only in</key>
@@ -802,6 +810,8 @@
 	<string>Diese Tasten können hier nicht verwendet werden (eine Sondertaste, die Feststelltaste, Fn oder eine unbekannte Taste). Die Regel läuft daher nie. Wähle andere Tasten.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Dieser Mac hat kein Display, dessen Helligkeit macOS ändern kann.</string>
+	<key>This abbreviation mixes letters of different alphabets.</key>
+	<string>Dieses Kürzel mischt Buchstaben verschiedener Alphabete.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Diese Taste hat kein ⌘, ⌃ oder ⌥: Solange die Bedingungen dieser Regel zutreffen, kannst du sie dort, wo die Regel gilt, nicht tippen.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>

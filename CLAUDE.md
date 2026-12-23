@@ -359,7 +359,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   the newest `SnippetClipboard.put`; every plan that pastes ends its own token exactly once, and a token that no longer
   stands is not pasted. Snippet fingerprints come from `Engine.snippetPrints` (once per changed snippet), never
   `snippet.fingerprint` in a loop on main. Dexterity's own events carry explicit flags. Tests use `FakeTypingSystem`/`FakeClipboard`;
-  no test posts a key or touches the clipboard.
+  no test posts a key or touches the clipboard. Every rule with a `typedText` trigger needs approval,
+  whatever its actions.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).
 - TCC grants are tied to the signature: always sign local builds with the team certificate.

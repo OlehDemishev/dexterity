@@ -134,6 +134,8 @@
 	<string>Змінити гучність</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Змінити гучність крученням 3 пальцями</string>
+	<key>Also inside a word.</key>
+	<string>Також усередині слова.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
 	<string>У скороченні від %1$lld до %2$lld символів.</string>
 	<key>An abbreviation has no invisible or control characters.</key>
@@ -176,6 +178,10 @@
 	<string>Яскравість</string>
 	<key>Built-in trackpad</key>
 	<string>Вбудований трекпед</string>
+	<key>Capital letters do not matter.</key>
+	<string>Регістр літер не важливий.</string>
+	<key>Capital letters must match.</key>
+	<string>Регістр літер має збігатися.</string>
 	<key>Caps Lock</key>
 	<string>Caps Lock</string>
 	<key>Caps Lock becomes Control</key>
@@ -442,6 +448,8 @@
 	<string>Центр сповіщень</string>
 	<key>Notification Center opens</key>
 	<string>відкривається Центр сповіщень</string>
+	<key>Only at the start of a word.</key>
+	<string>Лише на початку слова.</string>
 	<key>Only finished releases.</key>
 	<string>Лише готові випуски.</string>
 	<key>Only in</key>
@@ -802,6 +810,8 @@
 	<string>Ці клавіші тут не можна використати (клавіша-модифікатор, Caps Lock, Fn або невідома клавіша), тож правило ніколи не спрацює. Виберіть інші клавіші.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>У цього Mac немає дисплея, яскравість якого може змінювати macOS.</string>
+	<key>This abbreviation mixes letters of different alphabets.</key>
+	<string>У цьому скороченні змішано літери різних абеток.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Ця клавіша не має ⌘, ⌃ чи ⌥: поки виконуються умови цього правила, ви не зможете друкувати її там, де працює правило.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>

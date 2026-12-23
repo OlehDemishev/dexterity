@@ -311,7 +311,8 @@ no keys, no text, no app names and nothing from your screen; open it in any text
   choice in either place shows in the other. A problem report stays in English (see
   [Report a problem](#report-a-problem)); what you write in it can be in any language.
 - **Rules that run commands or press keys ask first.** A rule that runs a shell command, an AppleScript, a
-  link that is not a web page, or presses keys runs only after you approve it. Rules you save in the Rules
+  link that is not a web page, or presses keys runs only after you approve it, and so does every rule that
+  typing an abbreviation runs. Rules you save in the Rules
   window are approved by saving. Rules added or changed any other way (by another app, a restored backup, a
   rules file from another Mac, or the first start after the update that brought this) wait: the menu says
   so, and **Rules…** lists them with the full text of what they would run, with **Approve** and **Delete**.

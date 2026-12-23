@@ -316,3 +316,51 @@ final class TypingWakeTests: XCTestCase {
         XCTAssertEqual(insert(snippet) { $0.stands = false }.1, key)
     }
 }
+
+/// Every rule that typing runs asks, whatever it does (#109): a file from outside must not switch on the reading of typing.
+final class TypedRuleApprovalTests: XCTestCase {
+    private let rule = Rule(id: UUID(), name: "harmless", trigger: .typed(";x"), actions: [.showHUD(text: "hi")])
+
+    func testARuleWithATypedTriggerNeedsApprovalWhateverItDoes() {
+        XCTAssertTrue(rule.needsApproval)
+        var shortcut = rule
+        shortcut.trigger = .keyboardShortcut(combo: KeyCombo(key: "a", modifiers: [.cmd]))
+        XCTAssertFalse(shortcut.needsApproval)
+    }
+
+    func testFromOutsideItWaitsAndNothingIsRead() {
+        let t = TypingHarness()
+        defer { t.tearDown() }
+        XCTAssertEqual(t.h.engine.execute(.upsertRule(rule: rule, basedOn: nil), from: .cli), .ok)
+        XCTAssertEqual(t.h.engine.status.waitingRules, 1)
+        XCTAssertNil(t.tap.typing)
+        XCTAssertNil(t.module.typingController)
+        t.type(";x")
+        XCTAssertEqual(t.world.text, ";x")
+        // Approved as shown, it runs.
+        t.execute(.approveRules(fingerprints: [rule.fingerprint.value]))
+        XCTAssertNotNil(t.tap.typing)
+    }
+
+    func testSavedInTheEditorItIsApprovedByTheSave() {
+        let t = TypingHarness()
+        defer { t.tearDown() }
+        t.execute(.upsertRule(rule: rule, basedOn: nil))
+        XCTAssertEqual(t.h.engine.status.waitingRules, 0)
+        XCTAssertNotNil(t.tap.typing)
+    }
+
+    func testTheWaitingListShowsTheAbbreviationAndBothOptions() {
+        var typed = rule
+        typed.trigger = .typed("a\u{202E}b\"", wordStart: false, exactCase: true)
+        let items = ApprovalDisplay.items(typed)
+        XCTAssertEqual(items.map(\.kind), [.abbreviation, .typingOptions])
+        XCTAssertFalse(items[0].text.contains("\u{202E}"))
+        XCTAssertFalse(items[0].text.contains("\""))
+        XCTAssertTrue(items[0].hasHiddenCharacters)
+        Loc.$override.withValue("en") {
+            XCTAssertEqual(ApprovalDisplay.items(typed)[1].text, "Also inside a word.\nCapital letters must match.")
+            XCTAssertEqual(ApprovalDisplay.items(rule)[1].text, "Only at the start of a word.\nCapital letters do not matter.")
+        }
+    }
+}

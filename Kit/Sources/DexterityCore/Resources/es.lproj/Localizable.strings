@@ -134,6 +134,8 @@
 	<string>Ajustar el volumen</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Ajustar el volumen girando con 3 dedos</string>
+	<key>Also inside a word.</key>
+	<string>También dentro de una palabra.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
 	<string>Una abreviatura tiene entre %1$lld y %2$lld caracteres.</string>
 	<key>An abbreviation has no invisible or control characters.</key>
@@ -176,6 +178,10 @@
 	<string>Brillo</string>
 	<key>Built-in trackpad</key>
 	<string>Trackpad integrado</string>
+	<key>Capital letters do not matter.</key>
+	<string>Las mayúsculas no importan.</string>
+	<key>Capital letters must match.</key>
+	<string>Las mayúsculas deben coincidir.</string>
 	<key>Caps Lock</key>
 	<string>Bloq Mayús</string>
 	<key>Caps Lock becomes Control</key>
@@ -442,6 +448,8 @@
 	<string>Centro de notificaciones</string>
 	<key>Notification Center opens</key>
 	<string>se abre el Centro de notificaciones</string>
+	<key>Only at the start of a word.</key>
+	<string>Solo al principio de una palabra.</string>
 	<key>Only finished releases.</key>
 	<string>Solo versiones finales.</string>
 	<key>Only in</key>
@@ -802,6 +810,8 @@
 	<string>Estas teclas no se pueden usar aquí (una tecla de modificación, Bloq Mayús, Fn o una tecla desconocida), así que la regla nunca se ejecuta. Elige otras teclas.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Este Mac no tiene ninguna pantalla cuyo brillo pueda cambiar macOS.</string>
+	<key>This abbreviation mixes letters of different alphabets.</key>
+	<string>Esta abreviatura mezcla letras de alfabetos distintos.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Esta tecla no lleva ⌘, ⌃ ni ⌥: mientras se cumplan las condiciones de esta regla, no podrás escribirla donde la regla funciona.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
