@@ -42,6 +42,21 @@ characters, keeps a piece of everything the user types in memory. Facts that sha
 10. **Import** from CSV (name, abbreviation, text; the order is asked for) and JSON (Dexterity's own export), at most 5,000 snippets
     and 5 MB, nothing overwritten without asking. Export to JSON.
 
+## Additions (proposed 2026-12-23, not approved yet)
+
+Found while building and reviewing the first part. Where they differ from the points above, they replace them.
+
+1. **To point 8: every rule with a text trigger that comes from a file waits for approval**, whatever its actions. Such a rule switches on
+   the reading of typing, which a file from outside must not do. A rule saved in the editor is approved by saving, as ever.
+2. **To points 1 and 6: keys typed while a text is being inserted wait in memory**, for at most one second, and then go to the app in
+   their order. A watchdog gives them back if the insertion does not end. They are never written anywhere.
+3. **To point 6: a pasted text of several lines can run in a terminal.** Some shells run each pasted line at once, so "it cannot press
+   Return by itself" holds for typing only. The snippets window says so for every text it can happen to.
+4. **Known limit: inline completion.** Where an app shows a selected suggestion while typing (an address bar), the first Delete removes
+   the suggestion and a letter of the abbreviation stays. The window advises to begin an abbreviation with a sign, like `;addr`.
+5. **Known limit: another program that changes the clipboard** in the milliseconds between Dexterity's text and the paste: its text is
+   pasted. The gap cannot be closed.
+
 ## Consequences
 
 - The matcher sits behind the key engine: it sees the characters that really go on, after Hyper, layers and waiting keys, in order.
