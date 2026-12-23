@@ -348,6 +348,29 @@ final class SnippetMenuEngineTests: XCTestCase {
         XCTAssertEqual(t.world.text, ";addr ;hi 12 Main Street ")
     }
 
+    func testWhatWasTypedBeforeThePanelCountsNoMore() {
+        t.save(address)
+        t.type(";ad")
+        let menu = open()
+        XCTAssertEqual(t.h.engine.execute(.closeSnippetMenu(session: menu.session), from: .ui), .ok)
+        t.type("dr ")
+        XCTAssertEqual(t.world.text, ";addr ")
+    }
+
+    /// A reload that changes no abbreviation leaves the insertion under way: only the gate asked as the text goes stops it.
+    func testAReloadBetweenPreparingAndTheTextStopsIt() {
+        let lines = Snippet(name: "lines", abbreviation: ";ll", text: "one\ntwo")
+        t.save(lines)
+        let menu = open()
+        XCTAssertEqual(choose(lines.id, menu.session), .ok)
+        let end = Date().addingTimeInterval(2)
+        while t.system.wakes == 0, Date() < end { t.pump(0.002) }
+        t.execute(.reloadConfig)
+        t.settle()
+        XCTAssertEqual(t.world.text, "")
+        assertNothingHeld()
+    }
+
     func testAShortcutRuleDoesNotRunWhileOpenButTheOneThatShowsThePanelClosesIt() {
         t.save(address)
         let combo = KeyCombo(key: "j", modifiers: [.cmd])
