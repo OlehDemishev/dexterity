@@ -55,6 +55,8 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             GestureCheckModel/Panel: the guided gesture check (#79, ADR-0045) in its side
                             column; ends (saves, gives rules back) on Stop, the last step, close, Quit, restart
   RuleEditor/ConditionViews.swift  "While" (#108): conditions of a rule; MenuView lists the variables that are on with Turn All Off
+  Shortcuts/                Shortcuts window (#113): ShortcutsModel + view; reads `listShortcuts` when the window opens or comes
+                            to the front and when the rules change (no polling), holds nothing once closed
   Tools/AppCheck            command-line check of the app's models (see Commands); `AppModel.run` stops a command nested over 16 deep
   PanelSizing.swift         the ONE way the HUD, the leader hint and the window switcher measure themselves (#130): measure
                             `fittingSize` FIRST, then clear `sizingOptions` (the other order gives 0 x 0: a panel nobody sees);
@@ -144,6 +146,9 @@ Kit/                        Swift package
                             `ModifierDoublePressWatcher`: an observer, holds nothing back), TapHold (`TapHoldRecognizer` on
                             `HeldModifiersRecognizer`), KeyPressSettings (option `keyPresses`: tap-hold keys, hold time,
                             decision, the two windows; problems; `recognizers(triggers:)`, `watchers(triggers:)`);
+                            #113: SystemShortcuts (SystemShortcutMap: `AppleSymbolicHotKeys` → macOS's shortcuts, names and defaults
+                            by id, sources in its header; SystemShortcutNames: macOS's own names), ShortcutSheet (the rows of the
+                            Shortcuts window: keys, conflicts through `RuleWarnings` and `AppScope.overlaps`, search, filter)
                             #107 (ADR-0052): Layers (option `layers`: `LayerSettings`/`Layer`/`LayerRemap`/`LayerKey`, problems, `LayerRecognizer`
                             = the layer key, decided like tap-hold; a mapped key is turned by the arbiter itself, `KeyMatch.layer`)
     Shapes/                 drawn shapes (#61, ADR-0046): ShapeSettings (every number), ShapeGeometry (the path buffer,
@@ -194,7 +199,8 @@ Kit/                        Swift package
                             WindowList: WindowListing protocol (fake in tests, NoWindowList by default),
                             WindowListBuilder (CGWindowList order + AX titles matched by frame, per-app timeout),
                             LiveWindowList (AXRaise + activate, off main)
-    System/                 login item, permissions, other apps' preferences, crash logs (read-only),
+    System/                 login item, permissions, other apps' preferences (read-only; lists and dictionaries within
+                            limits since #113), crash logs (read-only),
                             RuleApprovalStore: keychain (team group, data protection keychain) + in-memory
                             default for tests; read on main only, at start and on every reload (ADR-0034); ApprovalWriter:
                             more than 20 writes at once go to one serial queue (#109), so a store is safe from any thread;
