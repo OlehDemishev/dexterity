@@ -116,7 +116,7 @@ private struct LayerSection: View {
                 .help("Remove")
             }
             ForEach(model.problems(of: layer.key).filter { $0.remapKey == nil }, id: \.self) { problem in
-                Label(problem.message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                WarningLabel(problem.message, symbol: "exclamationmark.triangle")
             }
             ForEach(layer.remaps) { remap in
                 LayerRemapRow(model: model, layerKey: layer.key, remap: remap)
@@ -223,7 +223,7 @@ private struct LayerRemapRow: View {
                 .help("Remove")
             }
             ForEach(model.problems(of: layerKey).filter { $0.remapKey?.lowercased() == remap.from.lowercased() }, id: \.self) { problem in
-                Label(problem.message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                WarningLabel(problem.message, symbol: "exclamationmark.triangle")
             }
         }
     }

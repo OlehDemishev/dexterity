@@ -24,6 +24,14 @@ final class AppModel: ObservableObject {
     private var shapesRevisionSeen: Int?
     @Published var message: String?
 
+    #if DEBUG
+    /// Shows a made-up status and module list, for the pictures of `AppCheck --render` (#146). Never in the shipped app.
+    func showForRender(_ edit: (inout EngineStatus) -> Void, modules: [ModuleInfo]? = nil) {
+        edit(&status)
+        if let modules { self.modules = modules }
+    }
+    #endif
+
     /// Told of every command before it runs (checks only; nothing is set in the app).
     var onCommand: ((Command) -> Void)?
     private var commandNesting = 0

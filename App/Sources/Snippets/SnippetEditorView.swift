@@ -23,7 +23,7 @@ struct SnippetEditorView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
-                    Image(systemName: "hand.raised.fill").foregroundStyle(.orange).accessibilityHidden(true)
+                    WarningSign(symbol: "hand.raised.fill")
                     Text("This snippet waits for your approval and is not inserted until then.")
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
@@ -142,8 +142,7 @@ struct SnippetEditorView: View {
     }
 
     private func warning(_ text: String) -> some View {
-        // Only the sign is orange: orange text on white has a contrast of 2.3 to 1.
-        Label { Text(verbatim: text) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+        WarningLabel(text)
             .font(.caption)
             .fixedSize(horizontal: false, vertical: true)
     }

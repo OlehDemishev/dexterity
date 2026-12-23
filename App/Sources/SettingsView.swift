@@ -27,7 +27,7 @@ struct SettingsView: View {
 
 // MARK: - General
 
-private struct GeneralTab: View {
+struct GeneralTab: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
@@ -40,9 +40,10 @@ private struct GeneralTab: View {
                 ))
                 switch state {
                 case .requiresApproval:
-                    Text("macOS needs your approval: turn Dexterity on in System Settings → General → Login Items.")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    WarningLabel {
+                        Text("macOS needs your approval: turn Dexterity on in System Settings → General → Login Items.")
+                    }
+                    .font(.caption)
                     Button("Open Login Items Settings") { model.openLoginItemsSettings() }
                 case .enabled, .disabled, .unavailable:
                     Text("You can also change this in System Settings → General → Login Items.")
@@ -108,7 +109,7 @@ private struct RulesTab: View {
 
 // MARK: - Modules (ADR-0002)
 
-private struct ModulesTab: View {
+struct ModulesTab: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
@@ -121,15 +122,14 @@ private struct ModulesTab: View {
                     ))
                     Spacer()
                     if module.enabled && !module.running {
-                        Group {
+                        WarningLabel {
                             if module.missingPermissions.isEmpty {
                                 Text("not running")
                             } else {
                                 Text("needs \(Loc.list(module.missingPermissions.map(permissionName)))")
                             }
                         }
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        .font(.caption)
                     }
                 }
             }
@@ -236,9 +236,10 @@ struct EdgeSlidersSection: View {
                             Text(level.title)
                             let info = levels.first { $0.level == level }
                             if let reason = info?.unavailable {
-                                Text(reason.message)
+                                WarningLabel(reason.message)
                                     .font(.caption)
-                                    .foregroundStyle(.orange)
+                                    // A form row writes its value in grey.
+                                    .foregroundStyle(Color.primary)
                                     .multilineTextAlignment(.trailing)
                             } else if let app = info?.pressesKeysFor {
                                 Text("\(app) changes the brightness of this display; the slide presses the brightness keys for it.", comment: "Settings → Gestures → Edge sliders: macOS cannot change the display's brightness, but another app does when the brightness keys are pressed, so the edge slide presses those keys. The value is the app's name, e.g. BetterDisplay.")

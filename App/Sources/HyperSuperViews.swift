@@ -19,7 +19,7 @@ struct KeyboardTab: View {
     }
 }
 
-private struct HyperSuperForm: View {
+struct HyperSuperForm: View {
     @ObservedObject var model: HyperSuperModel
     @ObservedObject var keyPresses: KeyPressModel
     @ObservedObject var layers: LayerModel
@@ -38,8 +38,7 @@ private struct HyperSuperForm: View {
             LayerSections(model: layers)
             if let text = app.status.keyRemapProblem, hyper.enabled || superKey.enabled || layers.settings.layers.contains(where: { $0.key == "capslock" }) {
                 Section {
-                    Label(text, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
+                    WarningLabel(text, symbol: "exclamationmark.triangle")
                 }
             }
         }
@@ -69,7 +68,7 @@ private struct HyperSuperForm: View {
                     Text("Pressed alone", comment: "Settings → Keyboard: picker for what the Hyper key or the Super key does when it is pressed and let go with no other key.")
                 }
                 ForEach(model.problems(of: .hyper), id: \.self) { problem in
-                    Label(problem.message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    WarningLabel(problem.message, symbol: "exclamationmark.triangle")
                 }
                 if hyper.key == .capsLock {
                     Text("Dexterity changes Caps Lock to a key nothing else uses while Hyper is on, and gives it back when Hyper is off or Dexterity quits.", comment: "Settings → Keyboard → Hyper: what happens to Caps Lock.")
@@ -115,7 +114,7 @@ private struct HyperSuperForm: View {
                 tapRow
                 appsRows
                 ForEach(model.problems(of: .super), id: \.self) { problem in
-                    Label(problem.message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    WarningLabel(problem.message, symbol: "exclamationmark.triangle")
                 }
                 if superKey.key == .capsLock {
                     Text("Dexterity changes Caps Lock to a key nothing else uses while Super is on, and gives it back when Super is off or Dexterity quits. In the apps listed below that key does nothing.", comment: "Settings → Keyboard → Super: what happens to Caps Lock.")

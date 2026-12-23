@@ -185,7 +185,7 @@ private struct TapHoldRow: View {
                 .help("Remove")
             }
             ForEach(model.problems(of: entry.key), id: \.self) { problem in
-                Label(problem.message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                WarningLabel(problem.message, symbol: "exclamationmark.triangle")
             }
         }
     }

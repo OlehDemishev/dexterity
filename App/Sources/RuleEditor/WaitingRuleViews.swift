@@ -11,9 +11,7 @@ struct WaitingListRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "hand.raised.fill")
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
+            WarningSign(symbol: "hand.raised.fill")
             Text("\(count) rules wait for your approval", comment: "Row at the top of the rule list. Plural.")
                 .font(.headline)
                 .fixedSize(horizontal: false, vertical: true)
@@ -118,10 +116,8 @@ struct WaitingRulesDetail: View {
 
     private var explanation: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "hand.raised.fill")
+            WarningSign(symbol: "hand.raised.fill")
                 .font(.title2)
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text("These rules wait for your approval")
                     .font(.headline)
@@ -209,22 +205,21 @@ private struct ApprovalItemView: View {
                 .accessibilityLabel(Text(kind))
             // Not yet measured counts as more: the line never claims that everything is in view.
             if (needed ?? .infinity) > Self.maxHeight + 1 {
-                Label("There is more below. Scroll in the box to read all of it.", systemImage: "arrow.down.to.line")
+                WarningLabel(symbol: "arrow.down.to.line") { Text("There is more below. Scroll in the box to read all of it.") }
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if item.mixesAlphabets {
-                Label(item.kind == .abbreviation ? ApprovalDisplay.abbreviationMixesAlphabetsNote : ApprovalDisplay.mixesAlphabetsNote,
-                      systemImage: "textformat.abc")
+                WarningLabel(item.kind == .abbreviation ? ApprovalDisplay.abbreviationMixesAlphabetsNote : ApprovalDisplay.mixesAlphabetsNote,
+                             symbol: "textformat.abc")
                     .font(.caption)
-                    .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if item.hasHiddenCharacters {
-                Label("It contains invisible characters, stacked marks, right-to-left text, or long runs of spaces, tabs or empty lines. They are shown as ⟨…⟩.", systemImage: "eye.trianglebadge.exclamationmark")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                WarningLabel(symbol: "eye.trianglebadge.exclamationmark") {
+                    Text("It contains invisible characters, stacked marks, right-to-left text, or long runs of spaces, tabs or empty lines. They are shown as ⟨…⟩.")
+                }
+                .font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -257,9 +252,7 @@ struct WaitingRuleDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
-                    Image(systemName: "hand.raised.fill")
-                        .foregroundStyle(.orange)
-                        .accessibilityHidden(true)
+                    WarningSign(symbol: "hand.raised.fill")
                     Text("This rule waits for your approval and does not run until then. It was added or changed outside Dexterity.")
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()

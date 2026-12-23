@@ -13,10 +13,11 @@ struct UnreadableSectionHeader: View {
         VStack(alignment: .leading, spacing: 2) {
             // Not a Label: a list tints its icon with the accent color.
             HStack(spacing: 4) {
-                Image(systemName: "exclamationmark.triangle")
+                WarningSign(symbol: "exclamationmark.triangle")
                 Text("Could not be read")
+                    // A list header writes its text in grey.
+                    .foregroundStyle(Color.primary)
             }
-            .foregroundStyle(.orange)
             (count == 1
                  ? Text("This rule is off. It stays in the rules file as it is.")
                  : Text("These rules are off. They stay in the rules file as they are."))
@@ -62,10 +63,8 @@ struct UnreadableRuleDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "exclamationmark.triangle")
+                WarningSign(symbol: "exclamationmark.triangle")
                     .font(.title2)
-                    .foregroundStyle(.orange)
-                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("This rule could not be read")
                         .font(.headline)

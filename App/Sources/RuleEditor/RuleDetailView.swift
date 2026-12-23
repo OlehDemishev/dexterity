@@ -160,10 +160,8 @@ private struct DraftMessages: View {
                 }
                 ForEach(warnings, id: \.self) { warning in
                     HStack(alignment: .firstTextBaseline) {
-                        Label {
+                        WarningLabel {
                             Text(warning.message)
-                        } icon: {
-                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                         }
                         .accessibilityLabel("Warning: \(warning.message)")
                         if let pane = warning.settingsPane {

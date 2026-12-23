@@ -140,14 +140,11 @@ struct OwnShapeSheet: View {
             .toggleStyle(.checkbox)
 
             if let alike = model.lookAlike {
-                Label {
+                WarningLabel(symbol: "exclamationmark.triangle") {
                     Text("This looks like “\(alike.name)” (\(Loc.percent(alike.percent))). A drawing of either may be taken for the other. You can still save it.",
                          comment: "New Shape sheet: the drawings look like a shape that is already known. The first value is that shape's name, the second how alike they are, e.g. “86%”. Use the quotation marks of your language.")
                         .fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle")
                 }
-                .foregroundStyle(.orange)
                 .font(.callout)
             }
 
