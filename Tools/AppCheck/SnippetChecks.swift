@@ -281,9 +281,23 @@ let snippetChecks: [Check] = [
         h.expect(h.snippetsModel.conflict == .changed, "no conflict: \(String(describing: h.snippetsModel.conflict))")
         h.expect(!h.snippetsModel.canSave && !h.snippetsModel.save(), "it can be saved over the outside change")
         h.expect(h.savedSnippets().map(\.text) == ["outside"], "the file was written over")
+        h.expect(h.snippetsModel.keptVersionWaits, "not said that a kept version waits")
         h.snippetsModel.keepMine()
         h.expect(h.snippetsModel.save(), "Keep Mine did not save")
         h.expect(h.savedSnippets().map(\.text) == ["edited"], "Keep Mine is not in the file")
+        h.expect(h.snippetsModel.isWaiting(other.id), "said that it waits, but it is approved")
+    },
+    Check(name: "snippets: one deleted outside and kept needs no approval, and none is announced") { h in
+        h.snippetsModel.open()
+        let made = h.makeSnippet("Address", ";addr", "mine")
+        h.snippetsModel.draft?.text = "edited"
+        h.writeOutside([])
+        h.expect(h.snippetsModel.conflict == .deleted, "the deletion is not said")
+        h.expect(!h.snippetsModel.keptVersionWaits, "said that a kept version waits")
+        h.snippetsModel.keepMine()
+        h.expect(h.snippetsModel.save(), "Keep Mine did not save")
+        h.expect(h.savedSnippets().map(\.text) == ["edited"], "Keep Mine is not in the file")
+        h.expect(!h.snippetsModel.isWaiting(made.id), "it waits, but that was not said")
     },
     Check(name: "snippets: a change made outside never hides a draft behind the waiting card") { h in
         h.snippetsModel.open()

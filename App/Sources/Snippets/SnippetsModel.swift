@@ -239,6 +239,10 @@ final class SnippetsModel: ObservableObject {
         }
     }
 
+    /// Keep Mine leads to a version that waits for approval: the one it replaces waits. A snippet that was deleted outside is
+    /// saved as a new one of the user's, and one Dexterity changed itself (an import) is approved.
+    var keptVersionWaits: Bool { conflict != nil && draft.map { isWaiting($0.id) } == true }
+
     /// Keeps the draft: the next save goes over what the file holds now (or adds it again).
     func keepMine() {
         guard let draft else { return }

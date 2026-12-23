@@ -69,8 +69,7 @@ struct SnippetEditorView: View {
                 case .deleted:
                     Text("This snippet was deleted outside this window.", comment: "Snippet editor: the snippets file changed while the snippet was edited.")
                 }
-                // Only where that is so: a version Dexterity saved itself (an import) stays approved.
-                if conflict == .deleted || snippets.draft.map({ snippets.isWaiting($0.id) }) == true {
+                if snippets.keptVersionWaits {
                     Text("A version you keep has to be approved once afterwards.", comment: "Snippet editor, in the box that asks which version of a snippet to keep after it was changed or deleted outside the window.")
                 }
                 HStack {
