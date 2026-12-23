@@ -37,11 +37,14 @@ protocol InputMethodWatching: AnyObject {
     /// Reports now and after every change of the input source.
     func start(changed: @escaping (InputSource) -> Void)
     func stop()
+    /// Whether an input method that composes is selected right now. Asks once, watches nothing. Main thread.
+    func composesNow() -> Bool
 }
 
 final class NoInputMethods: InputMethodWatching {
     func start(changed: @escaping (InputSource) -> Void) {}
     func stop() {}
+    func composesNow() -> Bool { false }
 }
 
 final class SystemInputMethods: InputMethodWatching {
@@ -61,6 +64,8 @@ final class SystemInputMethods: InputMethodWatching {
         if let observer { DistributedNotificationCenter.default().removeObserver(observer) }
         observer = nil
     }
+
+    func composesNow() -> Bool { Self.current().composes }
 
     private static func current() -> InputSource {
         var composes = true

@@ -1052,20 +1052,69 @@ final class KeyboardModule: KeyTapModule {
     private func armTyping(_ targets: [TypingTarget]) {
         guard !targets.isEmpty, let context else {
             typing?.end()
-            typing = nil
-            typingPosting?.typing = nil
-            tap.typing = nil
+            typing?.configure([])
+            // One that still owes the up of a key it took (Escape after a choice in the panel) stays until then.
+            retire(typing)
             return
         }
-        let controller = typing ?? TypingController(system: typingSystem, environment: context.typingEnvironment())
+        let controller = typing ?? makeTypingController(context)
         controller.configure(targets)
         typing = controller
         typingPosting?.typing = controller
         if tap.typing !== controller { tap.typing = controller }
     }
 
+    /// It retires itself once it has nothing left to do: the insertion over, and the up of every key it took seen.
+    private func makeTypingController(_ context: ModuleContext) -> TypingController {
+        let controller = TypingController(system: typingSystem, environment: context.typingEnvironment())
+        let input = context.inputThread
+        controller.onIdle = { [weak self, weak controller] in
+            // Later, not from inside the tap's callback: taking the controller away installs the tap again.
+            input.perform { self?.retire(controller) }
+        }
+        return controller
+    }
+
     /// The controller (tests, input thread work).
     var typingController: TypingController? { typing }
+
+    /// A snippet picked in the panel (ADR-0054 point 9) goes the same way as one an abbreviation inserts, and begins at
+    /// once: from here the user's keys are held. With no abbreviation armed a controller is made for this one insertion, with
+    /// no pattern, so it reads no character; it is gone again when the insertion is over. False: nothing began.
+    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval,
+                       keyTyped: @escaping (_ escape: Bool) -> Void = { _ in }, allowed: @escaping () -> Bool) -> Bool {
+        guard isRunning, let input = context?.inputThread else { return false }
+        return input.performSync { [weak self] in
+            guard let self, self.tap.isRunning, let context = self.context else { return false }
+            let controller = self.typing ?? self.makeTypingController(context)
+            if self.typing == nil {
+                self.typing = controller
+                self.typingPosting?.typing = controller
+                self.tap.typing = controller
+            }
+            return controller.insert(snippet, front: front, panelStays: panelStays, keyTyped: keyTyped, allowed: allowed)
+        }
+    }
+
+    func snippetPanelClosed() { onTyping { $0.panelClosed() } }
+    func releaseSnippet() { onTyping { $0.release() } }
+    func dropSnippet() { onTyping { $0.dropPicked() } }
+
+    private func onTyping(_ body: @escaping (TypingController) -> Void) {
+        guard isRunning, let input = context?.inputThread else { return }
+        input.perform { [weak self] in
+            if let typing = self?.typing { body(typing) }
+        }
+    }
+
+    /// Input thread. A controller that has no abbreviation and nothing under way goes: the tap looks at no character.
+    func retire(_ controller: TypingController?) {
+        guard let controller, controller === typing, !controller.hasTargets, !controller.isInserting,
+              !controller.owesUps else { return }
+        typing = nil
+        typingPosting?.typing = nil
+        tap.typing = nil
+    }
 
     /// How many keys the key engine holds down now (tests). Input thread work, waits for it.
     var heldKeyCount: Int {

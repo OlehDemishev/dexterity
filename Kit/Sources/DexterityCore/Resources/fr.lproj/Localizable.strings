@@ -548,6 +548,8 @@
 	<string>Formes</string>
 	<key>Show Desktop</key>
 	<string>Afficher le bureau</string>
+	<key>Show snippets</key>
+	<string>Afficher les extraits</string>
 	<key>Show text</key>
 	<string>Afficher un texte</string>
 	<key>Show “%@”</key>
@@ -558,6 +560,8 @@
 	<string>Glisser le long du bord droit</string>
 	<key>Smart zoom</key>
 	<string>Zoom intelligent</string>
+	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
+	<string>Les extraits ne sont pas insérés dans Dexterity ni dans une app que vous avez exclue.</string>
 	<key>Space</key>
 	<string>Espace</string>
 	<key>Square</key>
@@ -636,6 +640,8 @@
 	<string>Le module « Trackpad et Magic Mouse » est désactivé : aucun contact n’est lu. Activez-le dans Réglages → Modules.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>L’abréviation doit compter de %1$lld à %2$lld caractères sans espaces, ou être vide.</string>
+	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
+	<string>L’abréviation de « %@ » est le début de celle-ci et se déclenche en premier.</string>
 	<key>The built-in keyboard</key>
 	<string>Le clavier intégré</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
@@ -668,6 +674,8 @@
 	<string>Le dessin faisait %1$@ de la largeur du trackpad ; une forme demande au moins %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Le dessin était presque une ligne droite : c’est un balayage, pas une forme.</string>
+	<key>The file has more than %lld columns, the most that can be imported.</key>
+	<string>Le fichier compte plus de %lld colonnes, le maximum importable.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
 	<string>Le fichier contient plus de %lld extraits, le maximum pour l’importation.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
@@ -756,6 +764,8 @@
 	<string>Le doigt le plus proche s’est posé à %1$.0f mm d’un bord utilisé par une règle ; un balayage depuis le bord commence à %2$.0f mm au plus.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Les autres doigts étaient posés depuis %1$.2f s quand ce doigt s’est posé ; il faut d’abord %2$.2f s de repos.</string>
+	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
+	<string>La règle « %@ » a la même abréviation, et c’est la règle qui l’emporte.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>La règle « %@ » associe cette touche leader à une autre touche pressée en même temps. Pressé en premier, le leader démarre cette séquence : cette règle ne s’exécute donc que si son autre touche est pressée d’abord.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -774,10 +784,16 @@
 	<string>Le fichier des formes a changé sur le disque : rien n’a été enregistré. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-le et réessayez.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>La règle de raccourci « %@ » utilise les mêmes touches que ce leader. Là où les deux s’appliquent, ce raccourci s’exécute et cette séquence ne démarre jamais.</string>
+	<key>The snippet was not inserted.</key>
+	<string>L’extrait n’a pas été inséré.</string>
+	<key>The snippet was not inserted: a password field or Secure Input is active.</key>
+	<string>L’extrait n’a pas été inséré : un champ de mot de passe ou la saisie sécurisée est active.</string>
 	<key>The snippet was not inserted: the clipboard holds too much to be put back afterwards.</key>
 	<string>L’extrait n’a pas été inséré : le presse-papiers contient trop de données pour être rétabli ensuite.</string>
 	<key>The snippet was not inserted: with its variables the text is too long.</key>
 	<string>L’extrait n’a pas été inséré : avec ses variables, le texte est trop long.</string>
+	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
+	<string>L’extrait « %@ » a la même abréviation. Un seul des deux est inséré.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des extraits a été modifié sur le disque : rien n’a été enregistré. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -810,6 +826,12 @@
 	<string>Ces touches ne peuvent pas être utilisées ici (une touche de modification, Verrouillage majuscules, Fn ou une touche inconnue) : la règle ne s’exécute donc jamais. Choisissez d’autres touches.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Ce Mac n’a aucun écran dont macOS peut régler la luminosité.</string>
+	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>
+	<string>Cette abréviation se termine par celle de « %@ » : la taper insère celle-ci.</string>
+	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
+	<string>Cette abréviation est la fin de celle de « %@ » : taper celle-là insère celle-là, pas celle-ci.</string>
+	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Cette abréviation est le début de celle de « %@ », qui ne pourra donc jamais être tapée en entier.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Cette abréviation mélange des lettres d’alphabets différents.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
@@ -1064,6 +1086,8 @@
 	<string>glisser curseur suivre luminosité volume son écran</string>
 	<key>snap half maximize center left right resize</key>
 	<string>aligner moitié maximiser centrer gauche droite redimensionner</string>
+	<key>snippet text template phrase insert paste search</key>
+	<string>extrait texte modèle phrase insérer coller rechercher</string>
 	<key>spread pinch apart together follow brightness volume sound display</key>
 	<string>écarter pincer rapprocher curseur suivre luminosité volume son écran</string>
 	<key>terminal bash zsh script</key>

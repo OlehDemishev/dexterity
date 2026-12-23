@@ -51,8 +51,10 @@ final class FrontAppTracker {
     /// Counts every change of the app in front, after `bundleID` was written (#132).
     private let changes: ContextChanges?
 
-    init(changes: ContextChanges? = nil) {
+    /// `follows` false: only `activated` changes it, so a test does not depend on the apps used on the Mac meanwhile.
+    init(changes: ContextChanges? = nil, follows: Bool = true) {
         self.changes = changes
+        guard follows else { return }
         observer = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification,
             object: nil,

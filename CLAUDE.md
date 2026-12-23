@@ -18,6 +18,9 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
   German, fails on an empty or implausible size, #130; `--render DIR` draws them into PNGs off screen), `Tools/AppCheck` (the app's real `RuleEditorModel` on an `AppModel` with `EngineForChecks`: fakes, a temp folder, no window or key; a recursion shows as a failure; add a case in a file of that folder and its list to `allChecks`, #134), the app's string catalog
   against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
   Must be green before a PR is opened and before it is merged.
+- `./scripts/render-snippets.sh DIR [en de ru]` — after check.sh: draws the Snippets window and the import sheet
+  into PNGs off screen (AppCheck `--render`, made-up data), to look for cut-off text. The split view's list stays
+  empty there; it is drawn on its own (`sidebar-*.png`).
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
   so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`. Xcode makes the development
   provisioning profile the keychain group needs (ADR-0034). Without a team id, project.yml leaves the group
@@ -193,7 +196,8 @@ Kit/                        Swift package
                             LiveWindowList (AXRaise + activate, off main)
     System/                 login item, permissions, other apps' preferences, crash logs (read-only),
                             RuleApprovalStore: keychain (team group, data protection keychain) + in-memory
-                            default for tests; read on main only, at start and on every reload (ADR-0034);
+                            default for tests; read on main only, at start and on every reload (ADR-0034); ApprovalWriter:
+                            more than 20 writes at once go to one serial queue (#109), so a store is safe from any thread;
                             SystemLevelAccess: CoreAudio volume; SystemBrightness: DisplayServices (dlsym,
                             optional) or F14/F15 for BetterDisplay (ADR-0038)
   Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl, real fingers, replayed on every run
@@ -243,6 +247,15 @@ SnippetTransfer = CSV/JSON, SnippetDisplay = approval), `Trigger.typedText`, `Ru
 `Input/TypingController` behind `TypedKeySink` in the key tap (+ `TypingKeyPosting` for the key engine's late keys),
 `Actions/SnippetClipboard`, `System/InputMethods` (+ layout translation for keys Dexterity posts itself). Commands `listSnippets`,
 `saveSnippet`, `deleteSnippet`, `setSnippetEnabled`, `approveSnippets`, `importSnippets` (app only). Defaults type and read nothing.
+App: `App/Sources/Snippets` (SnippetsModel + window: a draft is never saved over an outside change; SnippetImportModel: size checked,
+parsed off main, preview before save; SnippetMenuPanel: the "Show snippets" panel, compiled by PanelCheck). The panel: action
+`Action.showSnippets` → `SnippetMenuActionHandler` → `Engine.showSnippetMenu` → `onSnippetMenu`; the choice comes back as
+`insertSnippetFromMenu(id:session:afterClicks:)` (app only) → `KeyTapModule.insertSnippet` → `TypingController.insert`, the same way as
+after an abbreviation with nothing to delete. It begins at the choice (the user's keys are held from then), `snippetPanelClosed` starts
+the click check, `releaseSnippet` lets the text go `snippetMenuDelay` later; after a mouse choice the panel stays for a double click
+(at most 2 s; a key typed meanwhile ends that stay, and with a stay over 0.8 s also a key let go). Held keys wait at most 1 s, counted from the first one (with none, from the
+panel closing) and never started again; with none held the insertion ends by itself 1 s after the panel should be gone. Escape between
+the choice and the text takes it back and is swallowed with its up. A composing input method selected at the choice: pasted, never typed. With no abbreviation armed a controller with no patterns exists for that one insertion only.
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter (keeps to the rules that apply, #132) → Trigger →
@@ -362,6 +375,12 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   `snippet.fingerprint` in a loop on main. Dexterity's own events carry explicit flags. Tests use `FakeTypingSystem`/`FakeClipboard`;
   no test posts a key or touches the clipboard. Every rule with a `typedText` trigger needs approval,
   whatever its actions.
+- **The snippets panel (#109) types into another app.** It inserts only into the app it was opened over, and only what it listed
+  then, unchanged, on and approved; all of it is asked again after the panel closed and once more as the text goes. **Every end
+  from outside goes through `Engine.closeSnippetMenu()`** (app switch, Pause, sleep, a reload or save, the module stopping, a
+  trigger or shape recording, Quit, the panel dismissed): it also drops a choice already made and gives the held keys back. A new way the engine can stop needs a call there and a
+  case in `SnippetMenuEngineTests`. While it is open no abbreviation, typed rule or shortcut rule runs (only "Show snippets",
+  which closes it) and the key engine holds nothing back.
 - **A rule that does not apply takes no touch (#132, GestureArbiter rule 16).** As a touch begins (and at a rule 5 restart)
   `TouchSessions` asks `rules`: `Engine.touchRules` → `TouchRules` (index + one `RuleContext` + `ContextChanges`), nil while
   no gesture rule has conditions or an app filter. The arbiter then uses the recognizers of exactly the triggers
@@ -394,6 +413,11 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   executor anywhere else, and never let a transport other than `ui` approve (`Command.isApproval`). On the
   input thread take the fingerprint from the index (`RuleIndex.fingerprint(of:)`), never `rule.fingerprint`.
   A waiting rule is read-only in the Rules window; saves send `basedOn` (`RuleEditorSession.madeFrom`).
+  Approvals under way (`Engine.underWay`) count in the gate as done, a revocation too: anything new that reads or changes
+  `storedApprovals` or `sessionApprovals` must know about them, and nothing writes the store on main while the queue has
+  work (`writesNow`), or a revocation overtakes its approval. Quit writes revocations first and waits for them up to 5 s,
+  for approvals 1 s in all; what is not
+  written is asked again (`ApprovalWriterEngineTests`).
 - **A key Dexterity holds down, or holds back, is as bad a bug as a stuck Command (#104, ADR-0048).** The key engine
   (`KeyArbiter`/`KeyEngine`) runs on the input thread only; nothing else posts its keys. Keys the engine holds are posted only
   through `KeyPosting` (tap proxy inside the callback, `KeySender` from the timer or an end): never post a held key from

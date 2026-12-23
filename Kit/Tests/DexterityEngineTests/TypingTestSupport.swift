@@ -10,7 +10,10 @@ final class FakeTypingSystem: TypingSystem {
     private var wakeCount = 0
     private var postedEvents: [CGEvent] = []
     let secure = Atomic(false)
+    /// A fixed answer, for clicks whose age does not matter; `click()` for one that gets older, as a real one does.
     let sinceClick = Atomic(TimeInterval.infinity)
+    private let clickedAt = Atomic<Date?>(nil)
+    func click() { clickedAt.set(Date()) }
 
     var wakes: Int { lock.lock(); defer { lock.unlock() }; return wakeCount }
     /// Events given back outside the tap (only when an insertion cannot go on).
@@ -25,7 +28,7 @@ final class FakeTypingSystem: TypingSystem {
 
     func characters(of event: CGEvent) -> String { TypingWorld.characters(of: event) }
     func secureInputIsOn() -> Bool { secure.value }
-    func secondsSinceClick() -> TimeInterval { sinceClick.value }
+    func secondsSinceClick() -> TimeInterval { min(sinceClick.value, clickedAt.value.map { Date().timeIntervalSince($0) } ?? .infinity) }
     func wake() { lock.lock(); wakeCount += 1; lock.unlock() }
     func post(_ event: CGEvent) { lock.lock(); postedEvents.append(event); lock.unlock() }
 }
@@ -75,6 +78,8 @@ final class FakeInputMethods: InputMethodWatching {
         changed(InputSource(composes: false, layout: nil))
     }
     func stop() { changed = nil }
+    var composing = false
+    func composesNow() -> Bool { composing }
 }
 
 /// The app in front: a text with a cursor, to which the events that reach it are applied in order.
@@ -160,11 +165,13 @@ final class TypingHarness {
     let h: EngineHarness
     static let front = "test.front"
 
-    init(root: URL? = nil, approvals: RuleApprovalStoring = InMemoryRuleApprovalStore()) {
+    init(root: URL? = nil, approvals: RuleApprovalStoring = InMemoryRuleApprovalStore(), watchInterval: TimeInterval = 0.05,
+         switcherKeys: SwitcherKeyBackend = NoSwitcherKeys()) {
         module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: poster,
-                                now: KeyTest.now, watchInterval: 0.05, typingSystem: system)
-        h = EngineHarness(root: root, keyboardModule: module, ruleApprovals: approvals, clipboard: clipboard,
-                          inputMethods: inputMethods)
+                                secureInputIsOn: { [system] in system.secure.value }, now: KeyTest.now,
+                                watchInterval: watchInterval, modifierFlags: { [] }, typingSystem: system)
+        h = EngineHarness(root: root, keyboardModule: module, ruleApprovals: approvals, switcherKeys: switcherKeys, clipboard: clipboard,
+                          inputMethods: inputMethods, secureInput: { [system] in system.secure.value })
         let world = self.world
         world.clipboard = { [clipboard] in clipboard.items.items.first?.first.map { String(decoding: $0.data, as: UTF8.self) } ?? "" }
         tap.eventPoster = { _, event in world.apply(event) }

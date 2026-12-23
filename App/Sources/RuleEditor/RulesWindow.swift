@@ -94,6 +94,7 @@ private enum ListItem: Hashable {
 
 /// The list of rules. Rows read "When … in … do …". Rules that could not be read come last, greyed out.
 private struct RuleList: View {
+    @Environment(\.openWindow) private var openWindow
     @EnvironmentObject var editor: RuleEditorModel
     @State private var confirmDelete: UUID?
     @State private var confirmDeleteUnreadable: UnreadableRuleID?
@@ -177,6 +178,15 @@ private struct RuleList: View {
                     Label(String(localized: "Key Remaps…", comment: "Toolbar button of the Rules window: opens the list of key remaps (one key acting as another)."), systemImage: "keyboard")
                 }
                 .help(Text("Make one key act as another, for every keyboard or one of them.", comment: "Tooltip of the Key Remaps button in the Rules window."))
+            }
+            // Snippets (#109) have their own window.
+            ToolbarItem {
+                Button {
+                    openWindow(id: SnippetsWindow.id)
+                } label: {
+                    Label(String(localized: "Snippets…", comment: "Opens the Snippets window: saved texts that typing an abbreviation inserts."), systemImage: "text.quote")
+                }
+                .help(Text("Texts that are inserted when you type their abbreviation.", comment: "Tooltip of the Snippets button in the Rules window."))
             }
             // Ready-made rules missing from the file, e.g. the middle click rules for an older file (#56).
             ToolbarItem {

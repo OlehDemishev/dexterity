@@ -85,6 +85,12 @@ struct TypingEnvironment {
 
 enum SnippetRefusal {
     case tooLong, clipboardTooLarge
+    /// Picked in the "Show snippets" panel and not inserted: the app in front changed, Pause, sleep, a change meanwhile.
+    case notInserted
+    /// The panel was asked for over Dexterity itself or an excluded app.
+    case notHere
+    /// A password field or Secure Input.
+    case secureInput
 
     var message: String {
         switch self {
@@ -92,6 +98,12 @@ enum SnippetRefusal {
             return Loc.string("The snippet was not inserted: with its variables the text is too long.", comment: "Shown on screen when a snippet (a text that typing an abbreviation inserts) could not be inserted.")
         case .clipboardTooLarge:
             return Loc.string("The snippet was not inserted: the clipboard holds too much to be put back afterwards.", comment: "Shown on screen when a snippet (a text that typing an abbreviation inserts) could not be inserted because pasting it would lose what is on the clipboard.")
+        case .notInserted:
+            return Loc.string("The snippet was not inserted.", comment: "Shown on screen when a snippet picked in the snippets panel was not inserted, for example because another app came to the front or Dexterity was paused.")
+        case .notHere:
+            return Loc.string("Snippets are not inserted into Dexterity or into an app you excluded.", comment: "Shown on screen when the snippets panel was asked for while Dexterity itself or an excluded app is in front.")
+        case .secureInput:
+            return Loc.string("The snippet was not inserted: a password field or Secure Input is active.", comment: "Shown on screen when a snippet was not inserted or the snippets panel was not opened because macOS protects what is typed (Secure Input). Use the macOS term for password fields.")
         }
     }
 }
@@ -152,21 +164,35 @@ protocol TypedKeySink: AnyObject {
 final class TypingController: TypedKeySink {
     static let watchdog: TimeInterval = 1.0
     static let maxHeld = 200
+    static let longStay: TimeInterval = 0.8
     /// More dates and times than this in one text are rendered on the main thread, not in the tap's callback.
     static let maxVariablesOnInput = 5
 
     private struct Pending {
         var token: Int
-        /// The key that completed the abbreviation: given back if nothing can be inserted.
-        var key: CGEvent
-        var code: UInt16
+        /// The key that completed the abbreviation: given back if nothing can be inserted. nil: the snippet was picked in
+        /// the panel, and no key waits for it.
+        var key: CGEvent?
+        var code: UInt16?
         var delete: Int
         var target: TypingTarget
         var front: String?
+        /// Asked once more as the text goes: the approval and every end of the panel (`insert`). Abbreviations: always.
+        var allowed: () -> Bool = { true }
         var startedAt: TimeInterval
         /// nil while the main thread prepares a paste.
         var plan: SnippetPlan?
         var ready: Bool
+        /// The text may go. An abbreviation's: at once. A picked snippet's: a moment after its panel is gone (`release`).
+        var released = true
+        /// The one-second limit on held keys is running. An abbreviation's: from its completing key.
+        var holding = true
+        /// The panel of a picked snippet still stays for a second click.
+        var panelStays = false
+        /// It would stay so long (a slow double-click setting) that a held key's one second could run out meanwhile.
+        var staysLong = false
+        /// A picked snippet: a key-down was taken while its panel stayed (false), or Escape before the text could go (true).
+        var keyTyped: ((_ escape: Bool) -> Void)?
     }
 
     private let system: TypingSystem
@@ -189,6 +215,11 @@ final class TypingController: TypedKeySink {
         self.environment = environment
     }
 
+    /// Called on the input thread when an insertion is over, however it ended.
+    var onIdle: (() -> Void)?
+    var hasTargets: Bool { !targets.isEmpty }
+    /// The up of a key whose down was taken is still to come.
+    var owesUps: Bool { !takenKeys.isEmpty }
     var isEmpty: Bool { reader.isEmpty }
     /// Tests: an insertion is under way.
     var isInserting: Bool { pending != nil }
@@ -219,27 +250,61 @@ final class TypingController: TypedKeySink {
     func takes(_ event: CGEvent) -> Bool {
         guard pending != nil else { return false }
         guard let copy = event.copy() else { return false }
+        if takesEscape(event) { return true }
+        startHolding()
         waitingTyped.append(copy)
-        if waitingTyped.count > Self.maxHeld { abort() }
+        if waitingTyped.count > Self.maxHeld {
+            abort()
+        } else if pending?.panelStays == true, event.type == .keyDown || pending?.staysLong == true {
+            // A key: no second click is coming, so the panel need not stay. A modifier or a key let go may well come between the
+            // two clicks (⌘ of the shortcut that opened the panel), so it ends the stay only where that would use up the second.
+            pending?.panelStays = false
+            pending?.keyTyped?(false)
+        }
         return true
+    }
+
+    /// Escape between the choice and the text takes the choice back. It is swallowed, with its up, and the rest of what
+    /// waited goes on.
+    private func takesEscape(_ event: CGEvent) -> Bool {
+        guard let insertion = pending, insertion.key == nil, !insertion.released, event.type == .keyDown,
+              event.flags.isDisjoint(with: [.maskCommand, .maskAlternate, .maskControl]),
+              event.getIntegerValueField(.keyboardEventKeycode) == Int64(kVK_Escape) else { return false }
+        takenKeys.insert(UInt16(kVK_Escape))
+        abort(silently: true)
+        insertion.keyTyped?(true)
+        return true
+    }
+
+    /// Keys wait at most `watchdog` seconds, counted from the first one (or, with none, from the panel closing). Nothing
+    /// that happens later starts the time again.
+    private func startHolding() {
+        guard pending?.holding == false else { return }
+        pending?.holding = true
+        startWatchdog()
     }
 
     func goingOn(_ event: CGEvent) -> Bool {
         if pending != nil {
             guard let copy = event.copy() else { return true }
+            startHolding()
             waitingDecided.append(copy)
             return false
         }
         let code = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
         switch event.type {
         case .keyUp:
-            return takenKeys.remove(code) == nil
+            guard takenKeys.remove(code) != nil else { return true }
+            // With no abbreviation the controller stayed only for this up.
+            if takenKeys.isEmpty, !hasTargets { onIdle?() }
+            return false
         case .keyDown:
             let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
             if takenKeys.contains(code) {
                 if isRepeat { return false }
                 // Its up was lost: this is a new press.
                 takenKeys.remove(code)
+                if takenKeys.isEmpty, !hasTargets { onIdle?() }
             }
             return !completes(event, code: code, isRepeat: isRepeat)
         default:
@@ -304,26 +369,72 @@ final class TypingController: TypedKeySink {
                           startedAt: now, plan: nil, ready: false)
         startWatchdog()
         switch target {
-        case .rule:
-            ready(token, nil)
-        case .snippet(let snippet):
-            // The length first: a long text is not even looked through here.
-            if snippet.insert == .paste || snippet.text.utf16.count > SnippetLimits.maxTypedLength
-                || SnippetTemplate.readsClipboard(snippet.text)
-                || SnippetTemplate.dateCount(snippet.text) > Self.maxVariablesOnInput {
-                prepare(snippet, token: token)
-                return
-            }
-            guard let rendered = SnippetTemplate.render(snippet.text, date: environment.date(), locale: environment.locale()) else {
-                environment.refused(.tooLong)
-                prepared(token, nil)
-                return
-            }
-            if SnippetTemplate.isTyped(rendered.text, insert: snippet.insert) {
-                ready(token, SnippetPlan(how: .type(rendered.text), cursorMoves: rendered.cursorMoves))
-            } else {
-                prepare(snippet, token: token)
-            }
+        case .rule: ready(token, nil)
+        case .snippet(let snippet): plan(snippet, token: token)
+        }
+    }
+
+    /// A snippet picked in the "Show snippets" panel (ADR-0054 point 9): inserted as after an abbreviation, with nothing to
+    /// delete and no key to give back, into `front` only. From here, the moment of the choice, to the wake event the user's
+    /// keys wait, as ever. The text goes only after `release`; `panelStays` is how long the panel is still there before that.
+    /// False: another insertion is under way.
+    ///
+    /// Held keys wait at most `watchdog` seconds from the first. With none held the insertion still ends by itself,
+    /// `watchdog` after the panel should be gone.
+    func insert(_ snippet: Snippet, front: String, panelStays: TimeInterval = 0,
+                keyTyped: @escaping (_ escape: Bool) -> Void = { _ in }, allowed: @escaping () -> Bool) -> Bool {
+        guard pending == nil else { return false }
+        forget()
+        tokens += 1
+        let token = tokens
+        pending = Pending(token: token, key: nil, code: nil, delete: 0, target: .snippet(snippet), front: front,
+                          allowed: allowed, startedAt: environment.now(), plan: nil, ready: false, released: false,
+                          holding: false, panelStays: panelStays > 0, staysLong: panelStays > Self.longStay,
+                          keyTyped: keyTyped)
+        startWatchdog(after: panelStays + Self.watchdog)
+        plan(snippet, token: token)
+        return true
+    }
+
+    /// The panel of the picked snippet is gone. A click from here on may move the cursor; one before it was on the panel, or
+    /// elsewhere, which the panel itself hears.
+    func panelClosed() {
+        guard pending?.released == false else { return }
+        pending?.panelStays = false
+        pending?.startedAt = environment.now()
+        startHolding()
+    }
+
+    /// The picked snippet's text may go: the keyboard is back at the app.
+    func release() {
+        guard pending?.released == false else { return }
+        pending?.released = true
+        if pending?.ready == true { system.wake() }
+    }
+
+    /// The picked snippet is not wanted any more: the keys are given back. The caller says why.
+    func dropPicked() {
+        guard let pending, pending.key == nil else { return }
+        abort(silently: true)
+    }
+
+    private func plan(_ snippet: Snippet, token: Int) {
+        // The length first: a long text is not even looked through here.
+        if snippet.insert == .paste || snippet.text.utf16.count > SnippetLimits.maxTypedLength
+            || SnippetTemplate.readsClipboard(snippet.text)
+            || SnippetTemplate.dateCount(snippet.text) > Self.maxVariablesOnInput {
+            prepare(snippet, token: token)
+            return
+        }
+        guard let rendered = SnippetTemplate.render(snippet.text, date: environment.date(), locale: environment.locale()) else {
+            environment.refused(.tooLong)
+            prepared(token, nil)
+            return
+        }
+        if SnippetTemplate.isTyped(rendered.text, insert: snippet.insert) {
+            ready(token, SnippetPlan(how: .type(rendered.text), cursorMoves: rendered.cursorMoves))
+        } else {
+            prepare(snippet, token: token)
         }
     }
 
@@ -353,14 +464,14 @@ final class TypingController: TypedKeySink {
         guard pending?.token == token else { return }
         pending?.plan = plan
         pending?.ready = true
-        system.wake()
+        if pending?.released == true { system.wake() }
     }
 
     func wake(post: (CGEvent) -> Void, replay: (CGEvent) -> Void) {
-        guard let insertion = pending, insertion.ready else { return }
+        guard let insertion = pending, insertion.ready, insertion.released else { return }
         pending = nil
         cancelTimer()
-        let fine = environment.mayMatch() && !system.secureInputIsOn() && environment.frontApp() == insertion.front
+        let fine = insertion.allowed() && environment.mayMatch() && !system.secureInputIsOn() && environment.frontApp() == insertion.front
             && system.secondsSinceClick() > environment.now() - insertion.startedAt
         var inserted = false
         if fine {
@@ -383,8 +494,13 @@ final class TypingController: TypedKeySink {
         }
         if let paste = insertion.plan?.pasteToken { environment.pasteEnded(paste, inserted) }
         if !inserted {
-            takenKeys.remove(insertion.code)
-            post(marked(insertion.key))
+            if let key = insertion.key, let code = insertion.code {
+                takenKeys.remove(code)
+                post(marked(key))
+            } else if insertion.plan != nil {
+                // Without a plan, why was said already (too long, the clipboard).
+                environment.refused(.notInserted)
+            }
         }
         let decided = waitingDecided, typed = waitingTyped
         waitingDecided = []
@@ -397,24 +513,30 @@ final class TypingController: TypedKeySink {
         }
         // One of these may complete another abbreviation: the rest then waits for that one, in the same order.
         for event in typed { replay(event) }
+        if pending == nil { onIdle?() }
     }
 
     /// The insertion cannot go on: the keys that waited go out as they were typed. The user's are not marked as Dexterity's,
     /// so they go through the key tap again like any key.
-    private func abort() {
+    private func abort(silently: Bool = false) {
         guard let insertion = pending else { return }
         pending = nil
         // What goes out here is not read.
         forget()
         cancelTimer()
-        takenKeys.remove(insertion.code)
+        if let code = insertion.code { takenKeys.remove(code) }
         if let paste = insertion.plan?.pasteToken { environment.pasteEnded(paste, false) }
         let decided = waitingDecided, typed = waitingTyped
         waitingDecided = []
         waitingTyped = []
-        system.post(marked(insertion.key))
+        if let key = insertion.key {
+            system.post(marked(key))
+        } else if !silently {
+            environment.refused(.notInserted)
+        }
         for event in decided { system.post(marked(event)) }
         for event in typed { system.post(event) }
+        onIdle?()
     }
 
     private func marked(_ event: CGEvent) -> CGEvent {
@@ -465,9 +587,9 @@ final class TypingController: TypedKeySink {
 
     // MARK: - Watchdog
 
-    private func startWatchdog() {
+    private func startWatchdog(after seconds: TimeInterval = TypingController.watchdog) {
         cancelTimer()
-        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + Self.watchdog, 0, 0, 0) { [weak self] _ in
+        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + seconds, 0, 0, 0) { [weak self] _ in
             self?.watchdogFired()
         }
         CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)

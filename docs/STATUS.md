@@ -1,25 +1,39 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-G done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
+**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
 **Updated:** 2026-12-23
 
 **Now:**
-- #109: text triggers and snippets (ADR-0054), core and engine first (`feat/snippets`, PR 139), then the windows; no beta between the two
+- #136, #137: small leftovers of complex rules (`fix/rule-leftovers`)
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
-- #110-#114 in the order of `docs/plan/step-3.md`
+- #110-#114 in the order of `docs/plan/step-3.md`; #113 first, because #110 waits for a decision
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
+- decide on ADR-0055 (keyboard layouts, PR 141) and ADR-0056 (switched-off rules, PR 140)
+- try snippets on a real Mac (list in PR 142) before the next beta
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — Snippets window, search panel, import and export (branch `feat/snippets-window`)
+
+Done: second part of #109 (ADR-0054). The snippets window (list, editor, preview, warnings, snippets that wait for approval), the
+action "Show snippets" with its search panel, import from CSV and JSON, export to JSON. Large imports write their approvals through a
+queue; Quit waits for it, revocations first. Tests no longer follow the apps used on the Mac meanwhile.
+Checked: `./scripts/check.sh` green. Two rounds and a last look by an independent Claude Opus 5.6 (not the author; Gemini's quota is
+out, #129): a crash when the CSV sheet closed, keys held too long, a missed click after a choice; all fixed with tests.
+Left: PR 139 was merged on a full local check, because CI got no runner (ADR-0023): CI has to pass on main before the next beta.
+Nothing tried on a real Mac (list in the pull request). Known limits: Escape held after a choice reaches the app if the keyboard
+module restarts meanwhile; Caps Lock tapped as Escape does not take a choice back; several texts completed by waiting keys each have
+their own second.
 
 ## 2026-12-23 — Text triggers and snippets, core and engine (branch `feat/snippets`)
 

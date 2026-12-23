@@ -10,13 +10,16 @@ import Foundation
 // `allChecks` below. A check gets a fresh `Harness`; `h.expect(condition, "what is wrong")` records a failure with a message.
 // A command that is sent from inside itself over and over shows up as a failure too (`Harness.finish`), not as a crashed process.
 
-let allChecks: [Check] = recordingChecks + complexRulesChecks
+let allChecks: [Check] = recordingChecks + complexRulesChecks + snippetChecks
 
 @MainActor
 func runAll() -> Int32 {
     _ = NSApplication.shared
     NSApplication.shared.setActivationPolicy(.prohibited)
-    let filter = CommandLine.arguments.dropFirst().first
+    // `-Key value` pairs are the defaults domain of the arguments (a language for --render), not a filter.
+    let arguments = Array(CommandLine.arguments.dropFirst())
+    if arguments.first == "--render", arguments.count > 1 { return renderSnippetWindows(into: arguments[1]) }
+    let filter = arguments.first
     var failed = 0, ran = 0
     for check in allChecks where filter == nil || check.name.contains(filter!) {
         ran += 1

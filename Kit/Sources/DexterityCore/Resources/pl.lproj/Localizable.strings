@@ -548,6 +548,8 @@
 	<string>Kształty</string>
 	<key>Show Desktop</key>
 	<string>Pokaż Biurko</string>
+	<key>Show snippets</key>
+	<string>Pokaż fragmenty</string>
 	<key>Show text</key>
 	<string>Pokaż tekst</string>
 	<key>Show “%@”</key>
@@ -558,6 +560,8 @@
 	<string>Przesunięcie wzdłuż prawej krawędzi</string>
 	<key>Smart zoom</key>
 	<string>Inteligentne powiększanie</string>
+	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
+	<string>Fragmenty nie są wstawiane do Dexterity ani do wykluczonej przez Ciebie aplikacji.</string>
 	<key>Space</key>
 	<string>Spacja</string>
 	<key>Square</key>
@@ -636,6 +640,8 @@
 	<string>Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Ustawienia → Moduły.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Skrót musi mieć od %1$lld do %2$lld znaków bez spacji albo być pusty.</string>
+	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
+	<string>Skrót „%@” jest początkiem tego i zadziała pierwszy.</string>
 	<key>The built-in keyboard</key>
 	<string>Wbudowana klawiatura</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
@@ -668,6 +674,8 @@
 	<string>Rysunek miał długość %1$@ szerokości gładzika; kształt wymaga co najmniej %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Rysunek był prawie prostą linią: to przesunięcie, a nie kształt.</string>
+	<key>The file has more than %lld columns, the most that can be imported.</key>
+	<string>Plik ma więcej niż %lld kolumn, a więcej nie można zaimportować.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
 	<string>Plik zawiera więcej niż %lld fragmentów, a tyle najwięcej można zaimportować.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
@@ -756,6 +764,8 @@
 	<string>Najbliższy palec dotknął %1$.0f mm od krawędzi używanej przez regułę; przesunięcie od krawędzi zaczyna się najwyżej %2$.0f mm od niej.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Pozostałe palce spoczywały %1$.2f s, gdy ten palec dotknął; najpierw potrzeba %2$.2f s spoczynku.</string>
+	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
+	<string>Reguła „%@” ma ten sam skrót i to ona ma pierwszeństwo.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Reguła „%@” to ten klawisz leadera naciśnięty razem z innym klawiszem. Naciśnięty jako pierwszy, leader zaczyna tę sekwencję, więc tamta reguła działa tylko wtedy, gdy najpierw naciśniesz jej drugi klawisz.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -774,10 +784,16 @@
 	<string>Plik kształtów został zmieniony na dysku, więc nic nie zachowano. Lista pokazuje teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>Reguła skrótu „%@” używa tych samych klawiszy co ten leader. Tam, gdzie działają obie, uruchamia się ten skrót, a ta sekwencja nigdy się nie zaczyna.</string>
+	<key>The snippet was not inserted.</key>
+	<string>Nie wstawiono fragmentu.</string>
+	<key>The snippet was not inserted: a password field or Secure Input is active.</key>
+	<string>Nie wstawiono fragmentu: aktywne jest pole hasła lub bezpieczne wprowadzanie.</string>
 	<key>The snippet was not inserted: the clipboard holds too much to be put back afterwards.</key>
 	<string>Nie wstawiono fragmentu: w schowku jest za dużo danych, aby je potem przywrócić.</string>
 	<key>The snippet was not inserted: with its variables the text is too long.</key>
 	<string>Nie wstawiono fragmentu: wraz ze zmiennymi tekst jest za długi.</string>
+	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
+	<string>Fragment „%@” ma ten sam skrót. Wstawiany jest tylko jeden z nich.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik fragmentów zmienił się na dysku, więc nic nie zapisano. Lista pokazuje teraz plik taki, jaki jest. Sprawdź ją i spróbuj ponownie.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -810,6 +826,12 @@
 	<string>Tych klawiszy nie można tu użyć (klawisz modyfikujący, Caps Lock, Fn lub nieznany klawisz), więc reguła nigdy się nie uruchomi. Wybierz inne klawisze.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Ten Mac nie ma wyświetlacza, którego jasność macOS może zmienić.</string>
+	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>
+	<string>Ten skrót kończy się skrótem „%@”: wpisanie go wstawia ten fragment.</string>
+	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
+	<string>Ten skrót jest końcówką skrótu „%@”: wpisanie tamtego wstawia tamten, nie ten.</string>
+	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Ten skrót jest początkiem skrótu „%@”, którego nie da się więc wpisać do końca.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Ten skrót łączy litery różnych alfabetów.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
@@ -1064,6 +1086,8 @@
 	<string>suwanie suwak podążać jasność głośność dźwięk wyświetlacz</string>
 	<key>snap half maximize center left right resize</key>
 	<string>przyciągnij połowa maksymalizuj wyśrodkuj lewo prawo rozmiar</string>
+	<key>snippet text template phrase insert paste search</key>
+	<string>fragment tekst szablon fraza wstaw wklej szukaj</string>
 	<key>spread pinch apart together follow brightness volume sound display</key>
 	<string>rozsuwanie zsuwanie rozsunąć suwak podążać jasność głośność dźwięk wyświetlacz</string>
 	<key>terminal bash zsh script</key>
