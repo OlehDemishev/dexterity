@@ -32,7 +32,22 @@ final class SnippetRestoreTests: XCTestCase {
 
     // MARK: - The restore has an owner
 
-    func testALatePasteIsUndoneWhileATypedClipboardSnippetFollows() {
+    func testAPasteGivenUpIsUndoneWhileATypedClipboardSnippetFollows() {
+        t.save(lines)
+        t.save(Snippet(abbreviation: ";clip", text: "<{clipboard}>"))
+        t.keys(";sig")
+        t.pump(0.05) // Its text is on the clipboard, the wake event not delivered.
+        XCTAssertEqual(t.clipboard.puts, ["a\nb"])
+        watchdog()
+        t.keys(" ;clip")
+        t.pump(0.05)
+        t.settle()
+        t.pump(1.0)
+        XCTAssertTrue(t.world.text.hasSuffix("<mine>"), t.world.text)
+        assertRestored()
+    }
+
+    func testAPasteGivenUpBeforeItIsPreparedNeverTouchesTheClipboardWhenAnotherFollows() {
         t.save(lines)
         t.save(Snippet(abbreviation: ";clip", text: "<{clipboard}>"))
         t.keys(";sig") // The main thread has not prepared it yet.
@@ -42,7 +57,9 @@ final class SnippetRestoreTests: XCTestCase {
         t.settle()
         t.pump(1.0)
         XCTAssertTrue(t.world.text.hasSuffix("<mine>"), t.world.text)
-        assertRestored()
+        XCTAssertEqual(t.clipboard.items, mine)
+        XCTAssertEqual(t.clipboard.puts, [])
+        XCTAssertEqual(t.clipboard.restores, 0)
     }
 
     func testAnOlderPasteNeverPutsTheOldClipboardUnderANewerOne() {
@@ -280,6 +297,26 @@ final class SnippetRestoreTests: XCTestCase {
         }
         XCTAssertEqual(t.world.text, "AAA\nBBB\n")
         XCTAssertFalse(t.isInserting)
+    }
+
+    /// An insertion given up while it waits for the paste before it never takes the clipboard from the next one.
+    func testAnInsertionGivenUpDuringTheWaitPutsNothing() {
+        for (abbreviation, text) in [(";p", "P\n"), (";a", "A\n"), (";b", "B\n")] {
+            t.save(Snippet(abbreviation: abbreviation, text: text))
+        }
+        t.type(";p")
+        t.keys(";a")
+        RunLoop.current.run(until: Date().addingTimeInterval(0.01))
+        XCTAssertTrue(t.isInserting, "it waits")
+        t.execute(.setPaused(paused: true))
+        t.execute(.setPaused(paused: false))
+        let before = t.world.text
+        t.keys(";b")
+        t.settle()
+        XCTAssertEqual(t.clipboard.puts, ["P\n", "B\n"])
+        XCTAssertEqual(t.world.text, before + "B\n")
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
+        XCTAssertEqual(t.clipboard.text(), "mine")
     }
 
     /// Swift takes U+037E (the Greek question mark) for a semicolon: a file that swaps them has another text all the same.

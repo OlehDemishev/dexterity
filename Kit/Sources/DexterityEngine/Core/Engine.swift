@@ -53,6 +53,8 @@ public final class Engine {
     private(set) var snippetPrints = SnippetFingerprints()
     private var snippetsRevision = 0
     private let clipboard: SnippetClipboard
+    /// Counts the texts asked for (`TypingEnvironment.prepare`); only the newest is prepared. Main thread.
+    private var preparations = 0
     private let inputMethods: InputMethodWatching
     private var watchesInputMethods = false
     /// An input method is selected (nothing typed is matched), and how often the input source changed.
@@ -1336,9 +1338,12 @@ public final class Engine {
         let clipboard = self.clipboard, input = inputThread
         environment.prepare = { [weak self] snippet, done in
             DispatchQueue.main.async {
+                self?.preparations += 1
+                let number = self?.preparations
                 // The end of the paste before came first on this queue, so the wait is known here.
-                DispatchQueue.main.asyncAfter(deadline: .now() + clipboard.waitBeforePut) { [weak self] in
-                    let plan = self?.prepare(snippet)
+                DispatchQueue.main.asyncAfter(deadline: .now() + clipboard.waitBeforePut) {
+                    // Two waits can end in either order: an insertion given up meanwhile must not take the clipboard.
+                    let plan = self?.preparations == number ? self?.prepare(snippet) : nil
                     input.perform { done(plan) }
                 }
             }
