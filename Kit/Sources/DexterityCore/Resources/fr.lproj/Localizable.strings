@@ -146,6 +146,8 @@
 	<string>Une autre app remappe déjà ces touches, Dexterity les a donc laissées telles quelles : %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Un autre doigt a touché pendant le dessin de la forme ; le dessin a été annulé.</string>
+	<key>Another macOS shortcut</key>
+	<string>Autre raccourci de macOS</string>
 	<key>Another remap already changes this key on the same keyboard.</key>
 	<string>Une autre réaffectation modifie déjà cette touche sur le même clavier.</string>
 	<key>Any app</key>
@@ -156,6 +158,8 @@
 	<string>App Exposé</string>
 	<key>App Exposé shows the app's windows</key>
 	<string>App Exposé affiche les fenêtres de l’app</string>
+	<key>Application windows</key>
+	<string>Fenêtres de l’application</string>
 	<key>Apps</key>
 	<string>Apps</string>
 	<key>Apps (Launchpad)</key>
@@ -164,6 +168,20 @@
 	<string>Apps (Launchpad) s’ouvre</string>
 	<key>Apps, with the macOS app switcher</key>
 	<string>Apps, avec le sélecteur d’apps de macOS</string>
+	<key>Arrange Bottom and Top</key>
+	<string>Organiser le bas et le haut</string>
+	<key>Arrange Left and Right</key>
+	<string>Organiser la gauche et la droite</string>
+	<key>Arrange Right and Left</key>
+	<string>Organiser la droite et la gauche</string>
+	<key>Arrange Top and Bottom</key>
+	<string>Organiser le haut et le bas</string>
+	<key>Arrange in Quarters</key>
+	<string>Organiser en quarts</string>
+	<key>Ask Siri about active window</key>
+	<string>Poser des questions à Siri concernant la fenêtre active</string>
+	<key>Ask Siri about selected area</key>
+	<string>Poser des questions à Siri concernant la zone sélectionnée</string>
 	<key>Beta</key>
 	<string>Bêta</string>
 	<key>Bluetooth keyboard %@</key>
@@ -178,6 +196,8 @@
 	<string>Luminosité</string>
 	<key>Built-in trackpad</key>
 	<string>Trackpad intégré</string>
+	<key>Cancel speech</key>
+	<string>Annuler l’énonciation</string>
 	<key>Capital letters do not matter.</key>
 	<string>Les majuscules ne comptent pas.</string>
 	<key>Capital letters must match.</key>
@@ -194,6 +214,8 @@
 	<string>Centrer</string>
 	<key>Center window</key>
 	<string>Centrer la fenêtre</string>
+	<key>Change the way Tab moves focus</key>
+	<string>Modifier la façon dont la touche Tabulation déplace la cible</string>
 	<key>Check mark</key>
 	<string>Coche</string>
 	<key>Choose an app to open</key>
@@ -214,6 +236,12 @@
 	<string>Fermer la fenêtre</string>
 	<key>Condition %1$lld: %2$@.</key>
 	<string>Condition %1$lld : %2$@.</string>
+	<key>Copy picture of screen to the clipboard</key>
+	<string>Copier l’image de l’écran dans le presse-papiers</string>
+	<key>Copy picture of selected area to the clipboard</key>
+	<string>Copier l’image de la zone sélectionnée dans le presse-papiers</string>
+	<key>Copy picture of the Touch Bar to the clipboard</key>
+	<string>Copier l’image de la Touch Bar dans le presse-papiers</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>Impossible de modifier « Ouvrir avec la session » : %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -240,6 +268,10 @@
 	<string>Impossible d’enregistrer le fichier des extraits : rien n’a été modifié. Le fichier ne peut pas dépasser 10 Mo.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Impossible d’enregistrer les réglages des touches à appui court/long.</string>
+	<key>Decrease contrast</key>
+	<string>Diminuer le contraste</string>
+	<key>Decrease display brightness</key>
+	<string>Réduire la luminosité de l’écran</string>
 	<key>Deleted shape</key>
 	<string>Forme supprimée</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -312,12 +344,22 @@
 	<string>Échap seule ne peut pas être le leader : Échap quitte une séquence. Choisissez une autre touche ou ajoutez une touche de modification.</string>
 	<key>Every keyboard</key>
 	<string>Tous les claviers</string>
+	<key>Fill</key>
+	<string>Remplir</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>« Clic forcé et retour haptique » est désactivé dans les réglages Trackpad : cette règle ne peut pas s’exécuter.</string>
 	<key>Force quit app</key>
 	<string>Forcer l’app à quitter</string>
+	<key>Full Screen Tile Left</key>
+	<string>Placer la vignette en plein écran à gauche</string>
+	<key>Full Screen Tile Right</key>
+	<string>Placer la vignette en plein écran à droite</string>
+	<key>Game Overlay</key>
+	<string>Incrustation dans les jeux</string>
 	<key>Hide app</key>
 	<string>Masquer l’app</string>
+	<key>Hide or show phrases</key>
+	<string>Afficher ou masquer les expressions</string>
 	<key>Hold</key>
 	<string>Maintien</string>
 	<key>Holds and taps beside resting fingers</key>
@@ -336,10 +378,18 @@
 	<string>Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : une autre réaffectation concerne déjà cette touche.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
 	<string>Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : une de vos réaffectations de touches modifie déjà cette touche.</string>
+	<key>Increase contrast</key>
+	<string>Augmenter le contraste</string>
+	<key>Increase display brightness</key>
+	<string>Augmenter la luminosité de l’écran</string>
+	<key>Invert colors</key>
+	<string>Inverser les couleurs</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Le geste est allé dans une direction qu’aucune règle n’utilise.</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
 	<string>Gardez le pointeur sur le dessin du trackpad dans cette fenêtre, puis touchez comme d’habitude.</string>
+	<key>Key %lld</key>
+	<string>Touche %lld</string>
 	<key>Key 0x%@</key>
 	<string>Touche 0x%@</string>
 	<key>Key remaps are off on some keyboards: Dexterity cannot tell them from other keyboards that have different remaps.</key>
@@ -354,6 +404,8 @@
 	<string>Clavier</string>
 	<key>Keyboard %@</key>
 	<string>Clavier %@</string>
+	<key>Keyboard Settings…</key>
+	<string>Réglages Clavier…</string>
 	<key>Keys pressed together</key>
 	<string>Touches pressées ensemble</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
@@ -396,6 +448,8 @@
 	<string>Clic du milieu en cliquant avec 3 doigts</string>
 	<key>Middle click with a 3-finger tap</key>
 	<string>Clic du milieu en touchant avec 3 doigts</string>
+	<key>Minimize</key>
+	<string>Minimiser</string>
 	<key>Minimize window</key>
 	<string>Placer la fenêtre dans le Dock</string>
 	<key>Mission Control</key>
@@ -406,6 +460,24 @@
 	<string>Modes</string>
 	<key>Mouse</key>
 	<string>Souris</string>
+	<key>Move focus to active or next window</key>
+	<string>Déplacer la cible sur la fenêtre active ou suivante</string>
+	<key>Move focus to next window</key>
+	<string>Déplacer la cible sur la fenêtre suivante</string>
+	<key>Move focus to status menus</key>
+	<string>Déplacer la cible sur le menu d’état</string>
+	<key>Move focus to the Dock</key>
+	<string>Déplacer la cible sur le Dock</string>
+	<key>Move focus to the floating window</key>
+	<string>Déplacer la cible sur la fenêtre flottante</string>
+	<key>Move focus to the menu bar</key>
+	<string>Déplacer la cible sur la barre des menus</string>
+	<key>Move focus to the window toolbar</key>
+	<string>Déplacer la cible sur la barre d’outils</string>
+	<key>Move left a Space</key>
+	<string>Déplacer d’un Space vers la gauche</string>
+	<key>Move right a Space</key>
+	<string>Déplacer d’un Space vers la droite</string>
 	<key>Move window</key>
 	<string>Déplacer la fenêtre</string>
 	<key>Multitouch device</key>
@@ -458,6 +530,8 @@
 	<string>Ouvrir %@</string>
 	<key>Open System Settings → Accessibility, then Pointer Control → Trackpad Options</key>
 	<string>Ouvrir Réglages Système → Accessibilité, puis Contrôle du pointeur → Options du trackpad</string>
+	<key>Open System Settings → Keyboard, then Keyboard Shortcuts…</key>
+	<string>Ouvrez Réglages Système → Clavier, puis « Raccourcis clavier… »</string>
 	<key>Open System Settings → Trackpad to turn the macOS gesture off</key>
 	<string>Ouvrir Réglages Système → Trackpad pour désactiver le geste de macOS</string>
 	<key>Open app</key>
@@ -468,6 +542,10 @@
 	<string>Facultatif : ajoutez une règle pour un clic forcé avec 1 doigt et faites un clic forcé avec un doigt. La règle s’exécute-t-elle ? Supprimez ensuite la règle.</string>
 	<key>Other</key>
 	<string>Autres</string>
+	<key>Pause or resume speech</key>
+	<string>Mettre en pause ou reprendre l’énonciation</string>
+	<key>Pause or resume transcription</key>
+	<string>Mettre en pause ou reprendre la transcription</string>
 	<key>Pinch</key>
 	<string>Pincer</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
@@ -482,6 +560,8 @@
 	<string>Appuyer sur des touches</string>
 	<key>Press several keys</key>
 	<string>Appuyer sur plusieurs touches</string>
+	<key>Quick Note</key>
+	<string>Note rapide</string>
 	<key>Quit app</key>
 	<string>Quitter l’app</string>
 	<key>Record every key to press</key>
@@ -506,6 +586,8 @@
 	<string>Posez la paume et les doigts sur le trackpad quelques secondes, puis levez-les.</string>
 	<key>Resting on a window picks it</key>
 	<string>S’arrêter un instant sur une fenêtre la choisit</string>
+	<key>Return to Previous Size</key>
+	<string>Rétablir la taille précédente</string>
 	<key>Right %@</key>
 	<string>%@ droite</string>
 	<key>Right half</key>
@@ -526,6 +608,14 @@
 	<string>Exécuter un AppleScript</string>
 	<key>Run shell command</key>
 	<string>Exécuter une commande shell</string>
+	<key>Save picture of screen as a file</key>
+	<string>Enregistrer l’image de l’écran dans un fichier</string>
+	<key>Save picture of selected area as a file</key>
+	<string>Enregistrer l’image de la zone sélectionnée</string>
+	<key>Save picture of the Touch Bar as a file</key>
+	<string>Enregistrer l’image de la Touch Bar dans un fichier</string>
+	<key>Screenshot and recording options</key>
+	<string>Options de capture d’écran et d’enregistrement</string>
 	<key>Scripts</key>
 	<string>Scripts</string>
 	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
@@ -538,6 +628,10 @@
 	<string>Faites défiler avec deux doigts, le second se posant un instant après le premier.</string>
 	<key>Secondary click</key>
 	<string>Clic secondaire</string>
+	<key>Select next source in Input menu</key>
+	<string>Sélectionner la méthode de saisie suivante</string>
+	<key>Select the previous input source</key>
+	<string>Sélectionner la méthode de saisie précédente</string>
 	<key>Sequence: %1$@, then %2$@</key>
 	<string>Séquence : %1$@, puis %2$@</string>
 	<key>Set variable</key>
@@ -546,14 +640,30 @@
 	<string>Définir « %1$@ » sur « %2$@ »</string>
 	<key>Shapes</key>
 	<string>Formes</string>
+	<key>Show Accessibility controls</key>
+	<string>Afficher les commandes d’Accessibilité</string>
+	<key>Show Apps</key>
+	<string>Afficher les apps</string>
 	<key>Show Desktop</key>
 	<string>Afficher le bureau</string>
+	<key>Show Finder search window</key>
+	<string>Afficher la fenêtre de recherche du Finder</string>
+	<key>Show Help menu</key>
+	<string>Afficher le menu d’aide</string>
+	<key>Show Notification Center</key>
+	<string>Afficher le centre de notifications</string>
+	<key>Show Spotlight search</key>
+	<string>Afficher la recherche Spotlight</string>
+	<key>Show contextual menu</key>
+	<string>Afficher le menu contextuel</string>
 	<key>Show snippets</key>
 	<string>Afficher les extraits</string>
 	<key>Show text</key>
 	<string>Afficher un texte</string>
 	<key>Show “%@”</key>
 	<string>Afficher « %@ »</string>
+	<key>Show/Hide Trackpad Handwriting</key>
+	<string>Afficher/Masquer l’écriture sur le trackpad</string>
 	<key>Slide along the left edge</key>
 	<string>Glisser le long du bord gauche</string>
 	<key>Slide along the right edge</key>
@@ -594,6 +704,10 @@
 	<string>Balayages</string>
 	<key>Switch apps</key>
 	<string>Changer d’app</string>
+	<key>Switch between transcribing computer audio and microphone</key>
+	<string>Basculer entre la transcription de l’audio de l’ordinateur et celle du micro</string>
+	<key>Switch to Desktop %lld</key>
+	<string>Passer au Bureau %lld</string>
 	<key>Switch variable on or off</key>
 	<string>Activer ou désactiver une variable</string>
 	<key>Switch windows</key>
@@ -766,8 +880,12 @@
 	<string>Les autres doigts étaient posés depuis %1$.2f s quand ce doigt s’est posé ; il faut d’abord %2$.2f s de repos.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
 	<string>La règle « %@ » a la même abréviation, et c’est la règle qui l’emporte.</string>
+	<key>The rule “%@” has the same abbreviation.</key>
+	<string>La règle « %@ » a la même abréviation.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>La règle « %@ » associe cette touche leader à une autre touche pressée en même temps. Pressé en premier, le leader démarre cette séquence : cette règle ne s’exécute donc que si son autre touche est pressée d’abord.</string>
+	<key>The rule “%@” uses the same keys.</key>
+	<string>La règle « %@ » utilise les mêmes touches.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des règles a changé sur le disque, rien n’a donc été supprimé. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
 	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
@@ -860,6 +978,24 @@
 	<string>Ce contact n’indique pas si les doigts se sont posés ni si le trackpad a été cliqué : ce ne peut donc pas être un toucher avec un ou deux doigts.</string>
 	<key>Three-finger drag</key>
 	<string>Faire glisser avec 3 doigts</string>
+	<key>Tile Bottom Half</key>
+	<string>Occuper la moitié inférieure de l’écran</string>
+	<key>Tile Bottom Left Quarter</key>
+	<string>Occuper le quart gauche inférieur de l’écran</string>
+	<key>Tile Bottom Right Quarter</key>
+	<string>Occuper le quart droit inférieur de l’écran</string>
+	<key>Tile Left Half</key>
+	<string>Occuper la moitié gauche de l’écran</string>
+	<key>Tile Right Half</key>
+	<string>Occuper la moitié droite de l’écran</string>
+	<key>Tile Top Half</key>
+	<string>Occuper la moitié supérieure de l’écran</string>
+	<key>Tile Top Left Quarter</key>
+	<string>Occuper le quart gauche supérieur de l’écran</string>
+	<key>Tile Top Right Quarter</key>
+	<string>Occuper le quart droit supérieur de l’écran</string>
+	<key>Toggle visibility</key>
+	<string>Activer ou désactiver la visibilité</string>
 	<key>Top half</key>
 	<string>Moitié supérieure</string>
 	<key>Top left quarter</key>
@@ -874,10 +1010,44 @@
 	<string>Triangle</string>
 	<key>Try new features early. You also get every newer stable release.</key>
 	<string>Essayez les nouveautés en avant-première. Les versions stables plus récentes sont aussi proposées.</string>
+	<key>Turn Do Not Disturb on/off</key>
+	<string>Activer ou désactiver Ne pas déranger</string>
+	<key>Turn Dock hiding on/off</key>
+	<string>Activer ou désactiver le masquage du Dock</string>
+	<key>Turn Live Captions on or off</key>
+	<string>Activer ou désactiver les sous-titres en direct</string>
+	<key>Turn Live Speech on or off</key>
+	<string>Activer ou désactiver Parole en direct</string>
+	<key>Turn Presenter Overlay (large) on or off</key>
+	<string>Activer ou désactiver l’incrustation de l’intervenant (grande)</string>
+	<key>Turn Presenter Overlay (small) on or off</key>
+	<string>Activer ou désactiver l’incrustation de l’intervenant (petite)</string>
+	<key>Turn Stage Manager on/off</key>
+	<string>Activer ou désactiver Stage Manager</string>
+	<key>Turn VoiceOver on or off</key>
+	<string>Activer ou désactiver VoiceOver</string>
 	<key>Turn display off</key>
 	<string>Éteindre l’écran</string>
+	<key>Turn focus following on or off</key>
+	<string>Activer ou désactiver le suivi d’une cible</string>
+	<key>Turn image smoothing on or off</key>
+	<string>Activer ou désactiver le lissage des images</string>
+	<key>Turn keep onscreen on or off</key>
+	<string>Activer ou désactiver « Garder à l’écran »</string>
+	<key>Turn keyboard access on or off</key>
+	<string>Activer ou désactiver l’accès au clavier</string>
+	<key>Turn speak item under the pointer on or off</key>
+	<string>Activer ou désactiver l’énonciation de l’élément sous le pointeur</string>
+	<key>Turn speak selection on or off</key>
+	<string>Activer ou désactiver l’énonciation de la sélection</string>
 	<key>Turn the fingers in place, as if turning a knob, as far as feels natural.</key>
 	<string>Faites tourner les doigts sur place, comme pour tourner un bouton, aussi loin que cela vous semble naturel.</string>
+	<key>Turn type to speak on or off</key>
+	<string>Activer ou désactiver « Écrire pour parler »</string>
+	<key>Turn typing feedback on or off</key>
+	<string>Activer ou désactiver l’énonciation de la saisie</string>
+	<key>Turn zoom on or off</key>
+	<string>Activer ou désactiver le zoom</string>
 	<key>Twist two fingers a little, about 10 to 15 degrees, then lift them.</key>
 	<string>Tournez légèrement deux doigts, de 10 à 15 degrés environ, puis levez-les.</string>
 	<key>Two-finger swipe in from an edge</key>
@@ -976,8 +1146,14 @@
 	<string>Avec cette règle activée, appuyez sur le trackpad avec trois doigts et maintenez-le enfoncé. Avec la souris, choisissez Pause dans le menu de Dexterity, puis relâchez. Tous les boutons fonctionnent-ils encore ensuite ? Désactivez ensuite Pause.</string>
 	<key>Zigzag</key>
 	<string>Zigzag</string>
+	<key>Zoom</key>
+	<string>Réduire/agrandir</string>
+	<key>Zoom in</key>
+	<string>Zoom avant</string>
 	<key>Zoom in or out</key>
 	<string>Zoom avant ou arrière</string>
+	<key>Zoom out</key>
+	<string>Zoom arrière</string>
 	<key>any app</key>
 	<string>toutes les apps</string>
 	<key>any app except %@</key>
@@ -1058,6 +1234,8 @@
 	<string>macOS passe au bureau suivant ou à l’app en plein écran suivante</string>
 	<key>macOS right-clicks</key>
 	<string>macOS effectue un clic secondaire</string>
+	<key>macOS uses the same keys: %@.</key>
+	<string>macOS utilise les mêmes touches : %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>macOS utilise ce geste pour « %1$@ ». Les deux se produisent : %2$@, et cette règle s’exécute.</string>
 	<key>missing</key>

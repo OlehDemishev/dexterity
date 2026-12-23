@@ -22,6 +22,7 @@ final class SecurityAuditTests: XCTestCase {
         case getVariables, turnAllVariablesOff
         case listSnippets, saveSnippet, deleteSnippet, setSnippetEnabled, approveSnippets, importSnippets
         case insertSnippetFromMenu, closeSnippetMenu
+        case listShortcuts
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -78,6 +79,7 @@ final class SecurityAuditTests: XCTestCase {
         case .importSnippets: return .importSnippets
         case .insertSnippetFromMenu: return .insertSnippetFromMenu
         case .closeSnippetMenu: return .closeSnippetMenu
+        case .listShortcuts: return .listShortcuts
         }
     }
 
@@ -121,7 +123,7 @@ final class SecurityAuditTests: XCTestCase {
             .getHyperSuper, .saveHyperSuper(settings: HyperSuperSettings()),
             .getKeyPresses, .saveKeyPresses(settings: KeyPressSettings()),
             .getLayers, .saveLayers(settings: LayerSettings()),
-            .getVariables, .listSnippets, .saveSnippet(snippet: Snippet(text: "x")), .deleteSnippet(id: "x"), .setSnippetEnabled(id: "x", enabled: true),
+            .getVariables, .listShortcuts, .listSnippets, .saveSnippet(snippet: Snippet(text: "x")), .deleteSnippet(id: "x"), .setSnippetEnabled(id: "x", enabled: true),
          .approveSnippets(fingerprints: []), .importSnippets(snippets: []),
             .insertSnippetFromMenu(id: "x", session: 1), .closeSnippetMenu(session: 1),
          .turnAllVariablesOff,
@@ -146,7 +148,8 @@ final class SecurityAuditTests: XCTestCase {
                                          .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers,
                                          .getVariables, .turnAllVariablesOff,
                                          .listSnippets, .saveSnippet, .deleteSnippet, .setSnippetEnabled, .approveSnippets, .importSnippets,
-                                         .insertSnippetFromMenu, .closeSnippetMenu]
+                                         .insertSnippetFromMenu, .closeSnippetMenu,
+                                         .listShortcuts]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).

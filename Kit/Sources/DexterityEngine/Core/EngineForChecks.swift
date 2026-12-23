@@ -10,6 +10,13 @@ public final class EngineForChecks {
     public let engine: Engine
     public let root: URL
     private let module: CheckKeyboardModule
+    private let preferences = CheckPreferences()
+
+    /// What the engine reads as `AppleSymbolicHotKeys` (#113); nil: the Mac has no such preference.
+    public var symbolicHotKeys: PreferenceValue? {
+        get { preferences.symbolicHotKeys }
+        set { preferences.symbolicHotKeys = newValue }
+    }
 
     public init() {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("DexterityAppCheck-\(UUID().uuidString)", isDirectory: true)
@@ -23,7 +30,7 @@ public final class EngineForChecks {
             requestAccessibility: {},
             loginItem: CheckLoginItem(),
             triggerRecordingTimeout: 60,
-            systemPreferences: CheckPreferences(),
+            systemPreferences: preferences,
             ruleApprovals: InMemoryRuleApprovalStore(),
             followsFrontApp: false
         ), autoEnableLaunchAtLogin: false)
@@ -42,8 +49,13 @@ public final class EngineForChecks {
 }
 
 /// The Mac's trackpad settings are not read: the checks give the same result on every machine.
-private struct CheckPreferences: SystemPreferencesReading {
-    func values(domain: String, keys: [String]) -> [String: PreferenceValue]? { nil }
+private final class CheckPreferences: SystemPreferencesReading {
+    var symbolicHotKeys: PreferenceValue?
+
+    func values(domain: String, keys: [String]) -> [String: PreferenceValue]? {
+        guard domain == SystemShortcutMap.domain, let symbolicHotKeys else { return nil }
+        return [SystemShortcutMap.key: symbolicHotKeys]
+    }
 }
 
 private final class CheckLoginItem: LoginItemControlling {
