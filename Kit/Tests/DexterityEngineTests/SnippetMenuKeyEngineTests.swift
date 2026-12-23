@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 import DexterityCore
 @testable import DexterityEngine
@@ -99,6 +100,21 @@ final class SnippetMenuKeyEngineTests: XCTestCase {
         XCTAssertEqual(t.world.text, " haj")
         XCTAssertEqual(held, 0)
         XCTAssertTrue(isOpen)
+    }
+
+    /// An app that comes to the front on this Mac during a test changes nothing in it; the real engine follows it.
+    func testOnlyTheRealEngineFollowsTheAppsUsedOnThisMac() {
+        let real = FrontAppTracker(), before = t.h.engine.frontApp.activations.value
+        open()
+        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didActivateApplicationNotification, object: nil,
+                                                   userInfo: [NSWorkspace.applicationUserInfoKey: NSRunningApplication.current])
+        t.pump(0.05)
+        XCTAssertTrue(isOpen)
+        XCTAssertEqual(t.h.engine.frontApp.activations.value, before)
+        XCTAssertGreaterThan(real.activations.value, 0)
+        let app = EngineDependencies(makeModules: { [] }, makeActionHandlers: { _ in [] }, isAccessibilityTrusted: { false },
+                                     requestAccessibility: {}, loginItem: FakeLoginItem())
+        XCTAssertTrue(app.followsFrontApp, "what the app itself uses")
     }
 
     /// The control: the same presses do run the rules once it is closed.

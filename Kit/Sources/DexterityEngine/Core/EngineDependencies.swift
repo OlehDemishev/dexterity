@@ -70,6 +70,10 @@ struct EngineDependencies {
     /// How long after the snippets panel closed the text goes, so the keyboard is back at the app. Tests make it short.
     var snippetMenuDelay: TimeInterval = 0.15
 
+    /// Whether the app in front is followed as it changes on this Mac. Tests say no and call `frontApp.activated`: an app that
+    /// came to the front during a test ended the snippets panel, a slide or a touch under way.
+    var followsFrontApp = true
+
     static let live = EngineDependencies(
         makeModules: { [
             TrackpadModule(modifiers: SystemModifierFlags(), mouseTap: MouseEventTap(), pressureTap: PressureEventTap()),

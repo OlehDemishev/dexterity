@@ -209,7 +209,7 @@ public final class Engine {
         let contextChanges = ContextChanges()
         self.contextChanges = contextChanges
         self.variables = VariableStore(changes: contextChanges)
-        self.frontApp = FrontAppTracker(changes: contextChanges)
+        self.frontApp = FrontAppTracker(changes: contextChanges, follows: dependencies.followsFrontApp)
         self.dependencies = dependencies
         self.hidRemaps = HIDRemapController(
             markerURL: store.hidRemapMarkerURL, hidutil: dependencies.hidutil, currentBoot: dependencies.bootSession,

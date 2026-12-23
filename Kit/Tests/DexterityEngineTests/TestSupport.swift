@@ -313,7 +313,8 @@ final class EngineHarness {
             clipboard: clipboard,
             inputMethods: inputMethods,
             secureInputIsOn: secureInput,
-            snippetMenuDelay: 0.02
+            snippetMenuDelay: 0.02,
+            followsFrontApp: false
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 
