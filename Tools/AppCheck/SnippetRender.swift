@@ -34,7 +34,7 @@ func renderSnippetWindows(into directory: String, dark: Bool) -> Int32 {
             host.layoutSubtreeIfNeeded()
             harness.pump(0.1)
         }
-        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
+        guard let rep = pictureRep(size) else { return }
         host.cacheDisplay(in: host.bounds, to: rep)
         if let png = rep.representation(using: .png, properties: [:]) {
             try? png.write(to: URL(fileURLWithPath: directory).appendingPathComponent("\(name)-\(language)\(dark ? "-dark" : "").png"))
@@ -110,4 +110,12 @@ func renderSnippetWindows(into directory: String, dark: Bool) -> Int32 {
     harness.wait { !importer.isWorking }
     draw("import-error", SnippetImportSheet(), NSSize(width: 620, height: 600))
     return 0
+}
+
+/// Two pixels per point whatever display is there: with the display asleep the view's own bitmap has only one.
+func pictureRep(_ size: NSSize) -> NSBitmapImageRep? {
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * 2), pixelsHigh: Int(size.height * 2), bitsPerSample: 8,
+                               samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+    rep?.size = size
+    return rep
 }

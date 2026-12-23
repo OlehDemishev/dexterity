@@ -5,7 +5,7 @@
 **Updated:** 2026-12-23
 
 **Now:**
-- #113: one searchable list of all shortcuts, with conflicts (`feat/shortcut-list`)
+- #113: one searchable list of all shortcuts, with conflicts (`feat/shortcut-list`), built; waits for Oleh's look at the pictures
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
@@ -14,6 +14,7 @@
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
+- look at the pictures of the Keyboard Shortcuts window (#113) before it is merged
 - decide on ADR-0055 (keyboard layouts, PR 141) and ADR-0056 (switched-off rules, PR 140)
 - try snippets on a real Mac (list in PR 142) before the next beta
 - #65: try brightness on the MacBook Air (its own display)
@@ -22,6 +23,18 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — One list of all keyboard shortcuts (branch `feat/shortcut-list`)
+
+Done: second criterion of #113. The window "Keyboard Shortcuts" lists rules with a keyboard trigger and macOS's own shortcuts (its
+settings are only read), with search, a filter and what clashes marked: equal keys, macOS's shortcuts with fn, sequences, double
+presses, keys pressed together, abbreviations and snippets. `render-snippets.sh` draws the windows light and dark.
+Checked: `./scripts/check.sh` green; pictures in English, German and Russian. Reviewed by an independent Claude Opus 5.6 (not the
+author; Gemini's quota is out, #129): shortcuts macOS has on by default were missing, a list of thousands of rules was slow, some clashes
+were not marked; fixed with tests.
+Left: the first criterion (hold Command to see the front app's menu shortcuts). Which macOS shortcuts are on by default was compared with
+one Mac only. The rule editor does not warn about two abbreviations that differ only in capitals or in "start of a word". Not opened in a
+running app yet.
 
 ## 2026-12-23 — Leftovers of complex rules (branch `fix/rule-leftovers`)
 

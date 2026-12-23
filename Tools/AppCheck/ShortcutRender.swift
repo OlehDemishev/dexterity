@@ -58,7 +58,7 @@ func renderShortcutsWindow(into directory: String, dark: Bool) -> Int32 {
             host.layoutSubtreeIfNeeded()
             harness.pump(0.1)
         }
-        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
+        guard let rep = pictureRep(size) else { return }
         host.cacheDisplay(in: host.bounds, to: rep)
         if let png = rep.representation(using: .png, properties: [:]) {
             try? png.write(to: URL(fileURLWithPath: directory).appendingPathComponent("\(name)-\(language)\(dark ? "-dark" : "").png"))
