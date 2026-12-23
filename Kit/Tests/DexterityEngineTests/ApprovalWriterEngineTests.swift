@@ -178,6 +178,29 @@ final class ApprovalWriterEngineTests: XCTestCase {
         XCTAssertEqual(store.calls.filter(\.main).count, 0)
     }
 
+    /// The store could not be read while they were approved: once it can, they are written once each, off main, and that is
+    /// no problem to tell while it goes on.
+    func testWhatWasHeldForTheSessionIsWrittenOnceAndQuietly() {
+        store.inner.unreadableReason = "locked"
+        execute(.reloadConfig)
+        let many = snippets(30)
+        execute(.importSnippets(snippets: many))
+        XCTAssertEqual(h.engine.status.approvalStoreProblem, "locked")
+        XCTAssertEqual(store.calls.count, 0)
+        store.inner.unreadableReason = nil
+        store.block()
+        execute(.reloadConfig)
+        execute(.reloadConfig)
+        XCTAssertNil(h.engine.status.approvalStoreProblem)
+        XCTAssertEqual(list().waiting, [])
+        store.release()
+        wait { store.inner.stored == prints(many) }
+        pump()
+        XCTAssertEqual(store.calls.count, 30, "written twice")
+        XCTAssertFalse(store.calls.contains { $0.main })
+        XCTAssertNil(h.engine.status.approvalStoreProblem)
+    }
+
     func testQuitWritesOnForALimitedTime() {
         store.delay = 0.01
         let many = snippets(1000)
