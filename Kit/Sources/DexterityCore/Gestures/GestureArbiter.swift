@@ -484,6 +484,8 @@ public final class GestureArbiter {
                 }
             } else if !before.contains(where: { $0.id == anchored.id && anchored.takeOver($0) }) {
                 anchored.beginLate(at: frame)
+                // Fingers that lifted count too: a touch that already had more than rest is no tap beside them.
+                if let tipTap = anchored as? TipTapRecognizer, mostFingers > tipTap.resting { tipTap.abandon() }
             }
         }
         applyFlags()

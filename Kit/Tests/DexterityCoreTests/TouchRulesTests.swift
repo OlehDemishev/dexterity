@@ -348,13 +348,13 @@ final class TouchRulesTests: XCTestCase {
             changes.note()
         }
 
-        mutating func frame(_ touches: [TouchPoint], after seconds: Double = 0.02) -> [GestureEvent] {
+        mutating func frame(_ touches: [TouchPoint], after seconds: Double = 0.02, pressed: Bool? = nil) -> [GestureEvent] {
             time += seconds
             var values = VariableValues()
             if on { values.set("on", to: "on") }
             let rules = TouchRules(index: index, context: RuleContext(frontBundleID: nil, variables: values), changes: changes,
                                    generation: changes.value)
-            return arbiter.processEvents(TouchFrame(timestamp: time, touches: touches), rules: { rules })
+            return arbiter.processEvents(TouchFrame(timestamp: time, touches: touches, pressed: pressed), rules: { rules })
         }
     }
 
@@ -448,6 +448,31 @@ final class TouchRulesTests: XCTestCase {
             for step in 0..<20 { events += state.frame(hand(2, dx: 0.04 + Double(step) * 0.015)) }
             events += state.frame([])
             XCTAssertEqual(events, wanted, "\(before) fingers first")
+        }
+    }
+
+    /// Fingers that lifted count for a tap beside resting fingers armed late too, as with the rule applying all along: of
+    /// three or two, one rests on and a finger taps beside it: nothing. With only one all along that is the gesture.
+    func testATapBesideRestingFingersArmedLateKnowsTheFingersThatLifted() {
+        let tipTap = Trigger.trackpadTipTap(resting: 1, side: .left), other = Trigger.trackpadTap(fingers: 5)
+        for (most, wanted) in [(3, []), (2, []), (1, [GestureEvent.fired(tipTap)])] {
+            for late in [false, true] {
+                var state = Changing(always: late ? [other] : [other, tipTap], later: late ? [tipTap] : [])
+                var events: [GestureEvent] = []
+                func send(_ touches: [TouchPoint], frames: Int) {
+                    for _ in 0..<frames { events += state.frame(touches, pressed: false) }
+                }
+                let resting = hand(1, x: 0.6)
+                // Longer than a tap may last, so nothing is replayed: the late way.
+                send(hand(most, x: 0.6), frames: 30)
+                send(resting, frames: 1)
+                if late { state.apply() }
+                send(resting, frames: 20)
+                send(resting + [TouchPoint(id: 9, x: 0.4, y: 0.5, phase: .touching)], frames: 3)
+                send(resting, frames: 2)
+                send([], frames: 1)
+                XCTAssertEqual(events, wanted, "\(most) fingers first, armed late: \(late)")
+            }
         }
     }
 
