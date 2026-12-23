@@ -444,8 +444,9 @@ final class LocalizedTextTests: XCTestCase {
             XCTAssertEqual(TriggerCatalog.search("касание 3").map(\.trigger), [.trackpadTap(fingers: 3)] + tapsBeside3)
         }
         Loc.$override.withValue("pl") {
-            // Every trackpad trigger; the keyboard ones (#106) are about keys, not the trackpad.
-            XCTAssertEqual(TriggerCatalog.search("gładzik").count, TriggerCatalog.entries.filter { !$0.trigger.isKeyPress }.count)
+            // Every trackpad trigger; the keyboard ones (#106, #109) are about keys, not the trackpad.
+            XCTAssertEqual(TriggerCatalog.search("gładzik").count,
+                           TriggerCatalog.entries.filter { $0.trigger.sourceModuleID == "trackpad" }.count)
         }
     }
 

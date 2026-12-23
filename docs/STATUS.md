@@ -5,7 +5,7 @@
 **Updated:** 2026-12-23
 
 **Now:**
-- #109: text triggers and snippets (ADR-0054), core and engine first (`feat/snippets`), then the windows
+- #109: text triggers and snippets (ADR-0054), core and engine first (`feat/snippets`, PR 139), then the windows; no beta between the two
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
@@ -20,6 +20,20 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — Text triggers and snippets, core and engine (branch `feat/snippets`)
+
+Done: first part of #109 (ADR-0054). Typing an abbreviation runs a rule or puts in a snippet, typed or pasted, with date, time,
+clipboard and cursor. Only how far an abbreviation matches is remembered, never what was typed; without abbreviations no character is
+read. Snippets live in `snippets.json`; one from outside waits for approval, and so does every rule that typing runs. The rule editor
+has the text trigger; the snippets window, search panel, import and export come in the second part.
+Checked: `./scripts/check.sh` green. Two rounds of review by an independent Claude Opus 5.6 (not the author; Gemini's quota is out,
+#129): a lost clipboard, work in the key tap, an approval kept by an equivalent spelling (U+037E for a semicolon), two pastes in one
+go; all fixed with tests that fail without the fix.
+Left: nothing tried on a real Mac (typing into real apps, pasting and the clipboard coming back, input methods). Known limits: an
+inline completion can leave a letter of the abbreviation (begin it with a sign, `;addr`); some terminals run each pasted line; a
+program that writes the clipboard in the moment before the paste. An import approves each snippet with its own keychain write: to be
+measured before the import window ships.
 
 ## 2026-12-23 — Gestures whose rule does not apply (branch `fix/gesture-claims`)
 

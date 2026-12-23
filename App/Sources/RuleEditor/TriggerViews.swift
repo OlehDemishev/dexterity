@@ -82,6 +82,11 @@ struct TriggerField: View {
                 ShapeOptions(trigger: $trigger, shape: shape, way: way)
             }
 
+            // An abbreviation that is typed (#109, ADR-0054): the text and its two options. Typed here, never recorded.
+            if let typed = trigger, let parts = typed.typedParts {
+                TypedOptions(trigger: $trigger, typed: typed, parts: parts)
+            }
+
             // A key pressed twice, or two keys pressed together (#106, ADR-0051): which keys. Picked from the list, never recorded.
             if let keys = trigger, keys.isKeyPress {
                 KeyPressOptions(trigger: $trigger, keys: keys)
@@ -216,6 +221,31 @@ private struct ShapeOptions: View {
         )) { label }
         // The last key stays on: one finger with no keys is only pointing.
         .disabled(way.keys == key)
+    }
+}
+
+/// The abbreviation of a "typing" trigger (#109, ADR-0054) and its two options.
+private struct TypedOptions: View {
+    @Binding var trigger: Trigger?
+    let typed: Trigger
+    let parts: Trigger.TypedParts
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            TextField(text: Binding(get: { parts.text }, set: { trigger = typed.withTyped(text: $0) })) {
+                Text("Abbreviation", comment: "Rule editor: the field under the trigger “typing an abbreviation” that holds the short text the user types to run the rule.")
+            }
+            .frame(maxWidth: 260)
+            .autocorrectionDisabled()
+            Toggle(isOn: Binding(get: { parts.wordStart }, set: { trigger = typed.withTyped(wordStart: $0) })) {
+                Text("Only at the start of a word", comment: "Rule editor: a checkbox of a typed abbreviation; on, it does not count in the middle of a word.")
+            }
+            Toggle(isOn: Binding(get: { parts.exactCase }, set: { trigger = typed.withTyped(exactCase: $0) })) {
+                Text("Exact capital and small letters", comment: "Rule editor: a checkbox of a typed abbreviation; on, “Ab” and “ab” are different.")
+            }
+            Text("When you finish typing it, the abbreviation is deleted and the rule runs. It does not work in password fields or with input methods.", comment: "Rule editor: note under a typed abbreviation. Use the macOS term for input method.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
     }
 }
 

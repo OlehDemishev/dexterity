@@ -34,6 +34,22 @@
 			<string>%lld rules changed after they were shown and still wait. Look at them again.</string>
 		</dict>
 	</dict>
+	<key>%lld snippets changed after they were shown and still wait. Look at them again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld snippet changed after it was shown and still waits. Look at it again.</string>
+			<key>other</key>
+			<string>%lld snippets changed after they were shown and still wait. Look at them again.</string>
+		</dict>
+	</dict>
 	<key>%lld-finger hold</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

@@ -4862,47 +4862,6 @@
         }
       }
     },
-    "Every rule that runs commands or presses keys was approved." : {
-      "comment" : "Shown when the list of waiting rules is empty.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jede Regel, die Befehle ausführt oder Tasten drückt, ist freigegeben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas las reglas que ejecutan comandos o pulsan teclas están aprobadas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les règles qui exécutent des commandes ou appuient sur des touches sont approuvées."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wszystkie reguły, które uruchamiają polecenia lub naciskają klawisze, są zatwierdzone."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Все правила, которые выполняют команды или нажимают клавиши, одобрены."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Усі правила, що виконують команди або натискають клавіші, схвалено."
-          }
-        }
-      }
-    },
     "Files" : {
       "comment" : "Section in Settings → Rules.",
       "localizations" : {
@@ -12130,88 +12089,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ці правила чекають на ваше схвалення"
-          }
-        }
-      }
-    },
-    "They can then run commands and press keys whenever their trigger happens. Approve only rules you added yourself." : {
-      "comment" : "Message of the Approve All confirmation.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sie können dann bei jedem Auslöser Befehle ausführen und Tasten drücken. Nur selbst hinzugefügte Regeln freigeben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podrán ejecutar comandos y pulsar teclas cada vez que ocurra su activador. Conviene aprobar solo las reglas que se hayan añadido personalmente."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elles pourront alors exécuter des commandes et appuyer sur des touches à chaque déclenchement. N’approuvez que les règles que vous avez ajoutées vous-même."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Będą wtedy mogły uruchamiać polecenia i naciskać klawisze przy każdym wyzwalaczu. Zatwierdzaj tylko reguły dodane samodzielnie."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "После этого они смогут выполнять команды и нажимать клавиши всякий раз, когда срабатывает их триггер. Одобряйте только правила, которые Вы добавили сами."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тоді вони зможуть виконувати команди й натискати клавіші щоразу, коли спрацює їхній тригер. Схвалюйте лише правила, які ви додали самі."
-          }
-        }
-      }
-    },
-    "They were added or changed outside Dexterity: by another app, a restored backup, a file from another Mac, or an update of Dexterity. They run commands or press keys, so they stay off until you approve them. Approve only rules you added yourself. If you do not know a rule, delete it." : {
-      "comment" : "Explanation above the list of waiting rules, for someone who does not know why it appears.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sie wurden außerhalb von Dexterity hinzugefügt oder geändert: von einer anderen App, durch ein wiederhergestelltes Backup, eine Datei von einem anderen Mac oder ein Update von Dexterity. Sie führen Befehle aus oder drücken Tasten und bleiben daher aus, bis sie freigegeben werden. Nur selbst hinzugefügte Regeln freigeben. Unbekannte Regeln besser löschen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se añadieron o cambiaron fuera de Dexterity: desde otra app, una copia de seguridad restaurada, un archivo de otro Mac o una actualización de Dexterity. Ejecutan comandos o pulsan teclas, así que siguen desactivadas hasta que se aprueben. Conviene aprobar solo las reglas que se hayan añadido personalmente. Si una regla no resulta conocida, es mejor eliminarla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elles ont été ajoutées ou modifiées en dehors de Dexterity : par une autre app, une sauvegarde restaurée, un fichier venant d’un autre Mac ou une mise à jour de Dexterity. Elles exécutent des commandes ou appuient sur des touches, elles restent donc désactivées jusqu’à votre approbation. N’approuvez que les règles que vous avez ajoutées vous-même. Si vous ne reconnaissez pas une règle, supprimez-la."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zostały dodane lub zmienione poza Dexterity: przez inną aplikację, przywróconą kopię zapasową, plik z innego Maca lub aktualizację Dexterity. Uruchamiają polecenia lub naciskają klawisze, więc pozostają wyłączone do czasu zatwierdzenia. Zatwierdzaj tylko reguły dodane samodzielnie. Nieznaną regułę lepiej usunąć."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Они были добавлены или изменены вне Dexterity: другим приложением, восстановленной резервной копией, файлом с другого Mac или обновлением Dexterity. Они выполняют команды или нажимают клавиши, поэтому остаются выключенными, пока Вы их не одобрите. Одобряйте только правила, которые Вы добавили сами. Если правило Вам незнакомо, удалите его."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Їх додано або змінено поза Dexterity: іншою програмою, відновленою резервною копією, файлом з іншого Mac або оновленням Dexterity. Вони виконують команди або натискають клавіші, тому залишаються вимкненими, доки ви їх не схвалите. Схвалюйте лише правила, які ви додали самі. Якщо правило вам незнайоме, видаліть його."
           }
         }
       }
@@ -19827,6 +19704,375 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не показано: %lld"
+          }
+        }
+      }
+    },
+    "Abbreviation" : {
+      "comment" : "Rule editor: the field under the trigger “typing an abbreviation” that holds the short text the user types to run the rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürzel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abréviation"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abreviatura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сокращение"
+          }
+        }
+      }
+    },
+    "Only at the start of a word" : {
+      "comment" : "Rule editor: a checkbox of a typed abbreviation; on, it does not count in the middle of a word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur am Wortanfang"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement au début d’un mot"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише на початку слова"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko na początku słowa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo al principio de una palabra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только в начале слова"
+          }
+        }
+      }
+    },
+    "Exact capital and small letters" : {
+      "comment" : "Rule editor: a checkbox of a typed abbreviation; on, “Ab” and “ab” are different.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß-/Kleinschreibung beachten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respecter les majuscules et les minuscules"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Враховувати великі й малі літери"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozróżniaj wielkie i małe litery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distinguir mayúsculas y minúsculas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учитывать регистр букв"
+          }
+        }
+      }
+    },
+    "When you finish typing it, the abbreviation is deleted and the rule runs. It does not work in password fields or with input methods." : {
+      "comment" : "Rule editor: note under a typed abbreviation. Use the macOS term for input method.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobald du es fertig getippt hast, wird das Kürzel gelöscht und die Regel ausgeführt. In Passwortfeldern und mit Eingabemethoden funktioniert das nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dès que vous avez fini de la saisir, l’abréviation est effacée et la règle s’exécute. Cela ne fonctionne ni dans les champs de mot de passe ni avec les méthodes de saisie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щойно ви його наберете, скорочення видаляється, а правило виконується. Це не працює в полях паролів і з методами введення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy skończysz go pisać, skrót zostaje usunięty, a reguła się uruchamia. Nie działa to w polach haseł ani z metodami wprowadzania."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando terminas de escribirla, la abreviatura se borra y la regla se ejecuta. No funciona en campos de contraseña ni con métodos de entrada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как только вы его наберёте, сокращение удаляется и правило выполняется. Это не работает в полях паролей и с методами ввода."
+          }
+        }
+      }
+    },
+    "Every rule that runs commands, presses keys or is run by typing was approved." : {
+      "comment" : "Shown when the list of waiting rules is empty.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Regel, die Befehle ausführt, Tasten drückt oder durch Tippen ausgelöst wird, ist freigegeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las reglas que ejecutan comandos, pulsan teclas o se activan al escribir están aprobadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les règles qui exécutent des commandes, appuient sur des touches ou se déclenchent à la saisie sont approuvées."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie reguły, które uruchamiają polecenia, naciskają klawisze lub są wyzwalane pisaniem, są zatwierdzone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все правила, которые выполняют команды, нажимают клавиши или запускаются набором текста, одобрены."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі правила, що виконують команди, натискають клавіші або запускаються набором тексту, схвалено."
+          }
+        }
+      }
+    },
+    "They can then run whenever their trigger happens: run commands, press keys, or read what you type to find their abbreviation. Approve only rules you added yourself." : {
+      "comment" : "Message of the Approve All confirmation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie können dann bei jedem Auslöser ausgeführt werden: Befehle ausführen, Tasten drücken oder das Getippte lesen, um ihr Kürzel zu finden. Nur selbst hinzugefügte Regeln freigeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrán ejecutarse cada vez que ocurra su activador: ejecutar comandos, pulsar teclas o leer lo que se escribe para encontrar su abreviatura. Conviene aprobar solo las reglas que se hayan añadido personalmente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles pourront alors s’exécuter à chaque déclenchement : exécuter des commandes, appuyer sur des touches ou lire ce que vous tapez pour trouver leur abréviation. N’approuvez que les règles que vous avez ajoutées vous-même."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Będą wtedy mogły działać przy każdym wyzwalaczu: uruchamiać polecenia, naciskać klawisze lub czytać to, co piszesz, aby znaleźć swój skrót. Zatwierdzaj tylko reguły dodane samodzielnie."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После этого они смогут срабатывать при каждом триггере: выполнять команды, нажимать клавиши или читать набираемый текст, чтобы найти своё сокращение. Одобряйте только правила, добавленные вами."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після цього вони зможуть спрацьовувати за кожним тригером: виконувати команди, натискати клавіші або читати те, що ви набираєте, щоб знайти своє скорочення. Схвалюйте лише правила, додані вами."
+          }
+        }
+      }
+    },
+    "They were added or changed outside Dexterity: by another app, a restored backup, a file from another Mac, or an update of Dexterity. They run commands, press keys or are run by typing, so they stay off until you approve them. Approve only rules you added yourself. If you do not know a rule, delete it." : {
+      "comment" : "Explanation above the list of waiting rules, for someone who does not know why it appears.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie wurden außerhalb von Dexterity hinzugefügt oder geändert: von einer anderen App, durch ein wiederhergestelltes Backup, eine Datei von einem anderen Mac oder ein Update von Dexterity. Sie führen Befehle aus, drücken Tasten oder werden durch Tippen ausgelöst und bleiben daher aus, bis sie freigegeben werden. Nur selbst hinzugefügte Regeln freigeben. Unbekannte Regeln besser löschen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se añadieron o cambiaron fuera de Dexterity: desde otra app, una copia de seguridad restaurada, un archivo de otro Mac o una actualización de Dexterity. Ejecutan comandos, pulsan teclas o se activan al escribir, así que siguen desactivadas hasta que se aprueben. Conviene aprobar solo las reglas que se hayan añadido personalmente. Si una regla no resulta conocida, es mejor eliminarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles ont été ajoutées ou modifiées en dehors de Dexterity : par une autre app, une sauvegarde restaurée, un fichier venant d’un autre Mac ou une mise à jour de Dexterity. Elles exécutent des commandes, appuient sur des touches ou se déclenchent à la saisie, elles restent donc désactivées jusqu’à votre approbation. N’approuvez que les règles que vous avez ajoutées vous-même. Si vous ne reconnaissez pas une règle, supprimez-la."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostały dodane lub zmienione poza Dexterity: przez inną aplikację, przywróconą kopię zapasową, plik z innego Maca lub aktualizację Dexterity. Uruchamiają polecenia, naciskają klawisze lub są wyzwalane pisaniem, więc pozostają wyłączone do czasu zatwierdzenia. Zatwierdzaj tylko reguły dodane samodzielnie. Nieznaną regułę lepiej usunąć."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Они были добавлены или изменены вне Dexterity: другим приложением, восстановленной резервной копией, файлом с другого Mac или обновлением Dexterity. Они выполняют команды, нажимают клавиши или запускаются набором текста, поэтому остаются выключенными, пока Вы их не одобрите. Одобряйте только правила, которые Вы добавили сами. Если правило Вам незнакомо, удалите его."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Їх додано або змінено поза Dexterity: іншою програмою, відновленою резервною копією, файлом з іншого Mac або оновленням Dexterity. Вони виконують команди, натискають клавіші або запускаються набором тексту, тому залишаються вимкненими, доки ви їх не схвалите. Схвалюйте лише правила, які ви додали самі. Якщо правило вам незнайоме, видаліть його."
+          }
+        }
+      }
+    },
+    "Typing this abbreviation" : {
+      "comment" : "Kind of item shown for approval: the abbreviation that runs the rule when it is typed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingabe dieses Kürzels"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al escribir esta abreviatura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie de cette abréviation"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisanie tego skrótu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Набор этого сокращения"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Набір цього скорочення"
+          }
+        }
+      }
+    },
+    "When it counts" : {
+      "comment" : "Kind of item shown for approval: under which conditions the typed abbreviation runs the rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wann es zählt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuándo cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand elle compte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedy się liczy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда срабатывает"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли спрацьовує"
           }
         }
       }

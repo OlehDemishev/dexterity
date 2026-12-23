@@ -311,7 +311,8 @@ no keys, no text, no app names and nothing from your screen; open it in any text
   choice in either place shows in the other. A problem report stays in English (see
   [Report a problem](#report-a-problem)); what you write in it can be in any language.
 - **Rules that run commands or press keys ask first.** A rule that runs a shell command, an AppleScript, a
-  link that is not a web page, or presses keys runs only after you approve it. Rules you save in the Rules
+  link that is not a web page, or presses keys runs only after you approve it, and so does every rule that
+  typing an abbreviation runs. Rules you save in the Rules
   window are approved by saving. Rules added or changed any other way (by another app, a restored backup, a
   rules file from another Mac, or the first start after the update that brought this) wait: the menu says
   so, and **Rules…** lists them with the full text of what they would run, with **Approve** and **Delete**.
@@ -420,6 +421,23 @@ In the rules file a rule with conditions has its trigger written as `{"condition
 "is": "on"}]}}` (or `"isNot"`), which versions before this one cannot read: they leave the rule off and keep it, instead of running it
 without its conditions. A condition this version cannot read makes the rule unreadable too. Rules without conditions are written as before.
 Not included: conditions by keyboard or input source, arithmetic, "or" between conditions (use two rules), a time limit on a variable.
+
+## Typing an abbreviation
+
+A rule's trigger can be **Typing an abbreviation** (rule editor → Keyboard): 2 to 32 characters without spaces, such as `;pause`. When
+you finish typing it, the last character is held back, the ones before it are deleted and the rule runs. By default it counts only at
+the start of a word and ignores capital letters. It needs the Keyboard module and the Accessibility permission. Snippets (texts that an
+abbreviation inserts) have their engine in place; the window that makes them comes in a later version.
+
+What Dexterity keeps of your typing: how far the last characters match an abbreviation, never the characters (ADR-0054). It forgets
+that when you switch apps, click, use the arrows, Tab, Return, Escape or a shortcut with ⌘ or ⌃, after 10 seconds, and while paused or
+asleep. Nothing is read when no abbreviation exists, in excluded apps, in password fields (Secure Input) or while an input method
+(Chinese, Japanese, …) is selected. It can go wrong where an app changes the text as you type (autocorrect), and in some remote
+desktops and games.
+
+A snippet of several lines or of more than 200 characters is pasted rather than typed (one set to be typed: of more than
+2,000 characters), and the clipboard is put back a moment
+later. Pasting is no protection in a terminal: some shells run every pasted line at once.
 
 ## Not there yet
 

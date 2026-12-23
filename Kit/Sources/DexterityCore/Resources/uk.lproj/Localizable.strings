@@ -108,6 +108,12 @@
 	<string>Торкнувся другий палець, тож це не було ковзання вздовж краю.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>Послідовність може мати щонайбільше чотири клавіші після лідера, тож ця ніколи не спрацює. Приберіть кілька.</string>
+	<key>A snippet needs a text.</key>
+	<string>Фрагменту потрібен текст.</string>
+	<key>A snippet's name has at most %lld characters, on one line.</key>
+	<string>Назва фрагмента має щонайбільше %lld символів і вміщується в один рядок.</string>
+	<key>A snippet's text has at most %lld characters.</key>
+	<string>Текст фрагмента має щонайбільше %lld символів.</string>
 	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
 	<string>Назва й значення змінної мають містити від 1 до 40 символів, а «Натиснути кілька клавіш» — від 1 до 32 клавіш. Нічого не збережено й не виконано.</string>
 	<key>Accessibility Settings…</key>
@@ -128,6 +134,14 @@
 	<string>Змінити гучність</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Змінити гучність крученням 3 пальцями</string>
+	<key>Also inside a word.</key>
+	<string>Також усередині слова.</string>
+	<key>An abbreviation has %1$lld to %2$lld characters.</key>
+	<string>У скороченні від %1$lld до %2$lld символів.</string>
+	<key>An abbreviation has no invisible or control characters.</key>
+	<string>У скороченні немає невидимих і керівних символів.</string>
+	<key>An abbreviation has no spaces.</key>
+	<string>У скороченні немає пробілів.</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
 	<string>Інша програма вже перепризначає ці клавіші, тому Dexterity їх не чіпав: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
@@ -164,6 +178,10 @@
 	<string>Яскравість</string>
 	<key>Built-in trackpad</key>
 	<string>Вбудований трекпед</string>
+	<key>Capital letters do not matter.</key>
+	<string>Регістр літер не важливий.</string>
+	<key>Capital letters must match.</key>
+	<string>Регістр літер має збігатися.</string>
 	<key>Caps Lock</key>
 	<string>Caps Lock</string>
 	<key>Caps Lock becomes Control</key>
@@ -184,6 +202,8 @@
 	<string>Виберіть принаймні одну програму або виберіть «Будь-яка програма».</string>
 	<key>Choose or record a trigger.</key>
 	<string>Виберіть або запишіть тригер.</string>
+	<key>Choose which column holds the text.</key>
+	<string>Виберіть, у якому стовпці текст.</string>
 	<key>Circle</key>
 	<string>Коло</string>
 	<key>Click</key>
@@ -216,6 +236,8 @@
 	<string>Не вдалося зберегти файл фігур, тож нічого не видалено.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
 	<string>Не вдалося зберегти файл фігур, тож фігуру не збережено.</string>
+	<key>Could not save the snippets file, so nothing was changed. The file holds at most 10 MB.</key>
+	<string>Не вдалося зберегти файл фрагментів, тому нічого не змінено. Файл вміщує щонайбільше 10 МБ.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Не вдалося зберегти налаштування клавіш із дотиком і утриманням.</string>
 	<key>Deleted shape</key>
@@ -238,6 +260,8 @@
 	<string>Dexterity використовує щонайбільше %lld перепризначень.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
 	<string>Dexterity використовує щонайбільше %lld ваших фігур. Спершу видаліть одну.</string>
+	<key>Dexterity uses at most %lld snippets. Delete some first.</key>
+	<string>Dexterity використовує щонайбільше %lld фрагментів. Спочатку видаліть деякі.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity було призупинено або Mac перейшов у режим сну, поки пальці лежали.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
@@ -406,6 +430,8 @@
 	<string>Такого правила немає</string>
 	<key>No such shape</key>
 	<string>Такої фігури немає.</string>
+	<key>No such snippet</key>
+	<string>Такого фрагмента немає</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
 	<string>Жоден під’єднаний трекпад не має Force Touch, тому правило не спрацює, доки такий не буде під’єднано.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
@@ -422,6 +448,8 @@
 	<string>Центр сповіщень</string>
 	<key>Notification Center opens</key>
 	<string>відкривається Центр сповіщень</string>
+	<key>Only at the start of a word.</key>
+	<string>Лише на початку слова.</string>
 	<key>Only finished releases.</key>
 	<string>Лише готові випуски.</string>
 	<key>Only in</key>
@@ -606,6 +634,8 @@
 	<string>Модуль «Трекпед і Magic Mouse» не працює, тому дотики не зчитуються.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Модуль «Трекпед і Magic Mouse» вимкнено, тому дотики не зчитуються. Увімкніть його в «Параметри → Модулі».</string>
+	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
+	<string>Скорочення має містити від %1$lld до %2$lld символів без пробілів або бути порожнім.</string>
 	<key>The built-in keyboard</key>
 	<string>Вбудована клавіатура</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
@@ -638,8 +668,18 @@
 	<string>Малюнок мав довжину %1$@ ширини трекпеда; для фігури потрібно щонайменше %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Малюнок був майже прямою лінією: це проведення, а не фігура.</string>
+	<key>The file holds more than %lld snippets, the most that can be imported.</key>
+	<string>У файлі понад %lld фрагментів — це більше, ніж можна імпортувати.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Файл більший за %lld МБ — найбільший розмір, який читає Dexterity</string>
+	<key>The file is larger than %lld MB, the most that can be imported.</key>
+	<string>Файл більший за %lld МБ — це найбільше, що можна імпортувати.</string>
+	<key>The file is not a correct CSV file: a quotation mark does not end its field.</key>
+	<string>Це некоректний файл CSV: лапки не закривають своє поле.</string>
+	<key>The file is not a snippets file exported by Dexterity.</key>
+	<string>Це не файл фрагментів, експортований із Dexterity.</string>
+	<key>The file is not text in UTF-8. Save it as UTF-8 and import it again.</key>
+	<string>Файл не є текстом у кодуванні UTF-8. Збережіть його в UTF-8 та імпортуйте знову.</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
 	<string>Палець торкнувся за %1$.0f мм від краю; ковзання вздовж краю починається не далі ніж за %2$.0f мм від нього.</string>
 	<key>The finger landed outside the strips along the left and right edges.</key>
@@ -734,6 +774,12 @@
 	<string>Файл фігур змінено на диску, тож нічого не збережено. Тепер список показує файл таким, який він є. Перевірте його й спробуйте ще раз.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>Правило-комбінація «%@» використовує ті самі клавіші, що й цей лідер. Там, де діють обидва, спрацьовує ця комбінація, а ця послідовність ніколи не починається.</string>
+	<key>The snippet was not inserted: the clipboard holds too much to be put back afterwards.</key>
+	<string>Фрагмент не вставлено: у буфері обміну забагато даних, щоб потім їх повернути.</string>
+	<key>The snippet was not inserted: with its variables the text is too long.</key>
+	<string>Фрагмент не вставлено: разом зі змінними текст задовгий.</string>
+	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
+	<string>Файл фрагментів змінився на диску, тому нічого не збережено. Тепер список показує файл таким, як він є. Перевірте його й спробуйте ще раз.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>Проведення відхилилося від прямої на %1$.0f°: між прямим (до %2$.0f°) і діагональним (від %3$.0f°), тож не зараховано жодне.</string>
 	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
@@ -764,6 +810,8 @@
 	<string>Ці клавіші тут не можна використати (клавіша-модифікатор, Caps Lock, Fn або невідома клавіша), тож правило ніколи не спрацює. Виберіть інші клавіші.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>У цього Mac немає дисплея, яскравість якого може змінювати macOS.</string>
+	<key>This abbreviation mixes letters of different alphabets.</key>
+	<string>У цьому скороченні змішано літери різних абеток.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Ця клавіша не має ⌘, ⌃ чи ⌥: поки виконуються умови цього правила, ви не зможете друкувати її там, де працює правило.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
@@ -782,6 +830,8 @@
 	<string>Ця послідовність не має жодної клавіші після лідера, тож ніколи не спрацює. Додайте клавішу.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>Цю фігуру не можна зберегти: потрібні назва та від одного до трьох малюнків.</string>
+	<key>This snippet cannot be saved: its identifier is not usable.</key>
+	<string>Цей фрагмент не можна зберегти: його ідентифікатор непридатний.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers.</key>
 	<string>Цей дотик не повідомляє, чи пальці притискались і чи було натиснуто трекпед, тож це не може бути дотик поруч із нерухомими пальцями.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
@@ -818,6 +868,10 @@
 	<string>Проведення двома пальцями від правого краю</string>
 	<key>Two-finger swipe in from the top edge</key>
 	<string>Проведення двома пальцями від верхнього краю</string>
+	<key>Typing an abbreviation</key>
+	<string>Введення скорочення</string>
+	<key>Typing “%@”</key>
+	<string>Введення «%@»</string>
 	<key>USB keyboard %@</key>
 	<string>USB-клавіатура %@</string>
 	<key>Untitled</key>
@@ -844,6 +898,8 @@
 	<string>Коли %1$@ у %2$@, поки %4$@, виконати: %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ в %2$@: %3$@</string>
+	<key>Where the rule “%@” works, its shorter abbreviation fires first, so this longer one is never typed to the end there.</key>
+	<string>Там, де діє правило «%@», його коротше скорочення спрацьовує першим, тому це довше там ніколи не вдається набрати до кінця.</string>
 	<key>Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.</key>
 	<string>Там, де діє правило «%@», його коротша послідовність спрацьовує першою й одразу, тож ця довша там ніколи не спрацює.</string>
 	<key>Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.</key>
@@ -854,6 +910,8 @@
 	<string>Там, де діє правило розведення «%@», це зведення чи розведення ніколи не спрацьовує: розведення займає ті самі пальці.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Там, де діє правило кручення «%@», це обертання ніколи не спрацьовує: кручення займає ті самі пальці.</string>
+	<key>Where this rule works, the longer abbreviation of “%@” never fires: this one fires first.</key>
+	<string>Там, де діє це правило, довше скорочення правила «%@» ніколи не спрацьовує: це спрацьовує першим.</string>
 	<key>Where this rule works, the longer sequence of “%@” never runs: this one runs at once.</key>
 	<string>Там, де діє це правило, довша послідовність правила «%@» ніколи не спрацює: ця спрацьовує одразу.</string>
 	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
@@ -1034,6 +1092,8 @@
 	<string>трекпед</string>
 	<key>turn knob follow clockwise brightness volume sound display</key>
 	<string>кручення повернути регулятор слідувати годинниковою яскравість гучність звук дисплей</string>
+	<key>typing typed text abbreviation snippet expand word</key>
+	<string>введення набір текст скорочення фрагмент заміна слово</string>
 	<key>unknown or invalid value</key>
 	<string>невідоме або неправильне значення</string>
 	<key>unreadable</key>

@@ -46,6 +46,8 @@ public enum Permissions {
 final class FrontAppTracker {
     let bundleID = Atomic<String?>(NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
     private var observer: NSObjectProtocol?
+    /// Grows with every app that comes to the front, so that going away and back is seen.
+    let activations = Counter()
     /// Counts every change of the app in front, after `bundleID` was written (#132).
     private let changes: ContextChanges?
 
@@ -69,6 +71,7 @@ final class FrontAppTracker {
         dispatchPrecondition(condition: .onQueue(.main))
         let old = self.bundleID.value
         self.bundleID.set(bundleID)
+        activations.increment()
         if bundleID != old { changes?.note() }
         onChange?(old, bundleID)
     }

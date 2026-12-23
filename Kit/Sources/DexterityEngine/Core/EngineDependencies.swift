@@ -61,13 +61,17 @@ struct EngineDependencies {
     var haptics: HapticPlaying = NoHaptics()
     /// The keys of "Press several keys" (#108, ADR-0053). The default posts nothing, so a test never posts a real key; `live` does.
     var keySender: KeySending = NoKeySending()
+    /// The clipboard a snippet is pasted through (ADR-0054). The default reads and writes nothing; `live` uses the real one.
+    var clipboard: ClipboardAccess = NoClipboard()
+    /// Whether an input method is selected (ADR-0054 point 2). The default never says so.
+    var inputMethods: InputMethodWatching = NoInputMethods()
 
     static let live = EngineDependencies(
         makeModules: { [
             TrackpadModule(modifiers: SystemModifierFlags(), mouseTap: MouseEventTap(), pressureTap: PressureEventTap()),
             // The key engine posts real keys and reads Secure Input only here (ADR-0048); every other KeyboardModule posts nothing.
             KeyboardModule(keyPosting: SystemKeyPosting(), secureInputIsOn: { SecureInput.isOn },
-                         modifierFlags: { SessionModifierFlags.read() }),
+                         modifierFlags: { SessionModifierFlags.read() }, typingSystem: SystemTypingSystem()),
             WindowsModule()
         ] },
         makeActionHandlers: { showHUD in
@@ -94,7 +98,9 @@ struct EngineDependencies {
         switcherKeys: SystemSwitcherKeys(),
         ownUI: OwnUIMonitor(),
         haptics: TrackpadHaptics(),
-        keySender: SystemKeySending()
+        keySender: SystemKeySending(),
+        clipboard: SystemClipboard(),
+        inputMethods: SystemInputMethods()
     )
 }
 

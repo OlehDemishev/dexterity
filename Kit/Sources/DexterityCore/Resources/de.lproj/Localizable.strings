@@ -108,6 +108,12 @@
 	<string>Ein zweiter Finger hat berührt, daher war es kein Streichen am Rand.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>Eine Folge kann nach dem Leader höchstens vier Tasten haben, daher läuft diese nie. Entferne einige.</string>
+	<key>A snippet needs a text.</key>
+	<string>Ein Textbaustein braucht einen Text.</string>
+	<key>A snippet's name has at most %lld characters, on one line.</key>
+	<string>Der Name eines Textbausteins hat höchstens %lld Zeichen und steht in einer Zeile.</string>
+	<key>A snippet's text has at most %lld characters.</key>
+	<string>Der Text eines Textbausteins hat höchstens %lld Zeichen.</string>
 	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
 	<string>Der Name und der Wert einer Variable müssen 1 bis 40 Zeichen haben, und „Mehrere Tasten drücken“ 1 bis 32 Tasten. Nichts wurde gesichert oder ausgeführt.</string>
 	<key>Accessibility Settings…</key>
@@ -128,6 +134,14 @@
 	<string>Lautstärke ändern</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Lautstärke mit 3 Fingern drehen</string>
+	<key>Also inside a word.</key>
+	<string>Auch innerhalb eines Wortes.</string>
+	<key>An abbreviation has %1$lld to %2$lld characters.</key>
+	<string>Ein Kürzel hat %1$lld bis %2$lld Zeichen.</string>
+	<key>An abbreviation has no invisible or control characters.</key>
+	<string>Ein Kürzel enthält keine unsichtbaren Zeichen und keine Steuerzeichen.</string>
+	<key>An abbreviation has no spaces.</key>
+	<string>Ein Kürzel enthält keine Leerzeichen.</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
 	<string>Eine andere App belegt diese Tasten bereits um, deshalb hat Dexterity sie unverändert gelassen: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
@@ -164,6 +178,10 @@
 	<string>Helligkeit</string>
 	<key>Built-in trackpad</key>
 	<string>Integriertes Trackpad</string>
+	<key>Capital letters do not matter.</key>
+	<string>Groß- und Kleinschreibung ist egal.</string>
+	<key>Capital letters must match.</key>
+	<string>Groß- und Kleinschreibung muss übereinstimmen.</string>
 	<key>Caps Lock</key>
 	<string>Feststelltaste</string>
 	<key>Caps Lock becomes Control</key>
@@ -184,6 +202,8 @@
 	<string>Mindestens eine App auswählen oder „Jede App“ wählen.</string>
 	<key>Choose or record a trigger.</key>
 	<string>Einen Auslöser auswählen oder aufnehmen.</string>
+	<key>Choose which column holds the text.</key>
+	<string>Wähle aus, welche Spalte den Text enthält.</string>
 	<key>Circle</key>
 	<string>Kreis</string>
 	<key>Click</key>
@@ -216,6 +236,8 @@
 	<string>Die Formen-Datei konnte nicht gesichert werden, daher wurde nichts gelöscht.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
 	<string>Die Formen-Datei konnte nicht gesichert werden, daher wurde die Form nicht gesichert.</string>
+	<key>Could not save the snippets file, so nothing was changed. The file holds at most 10 MB.</key>
+	<string>Die Textbausteindatei konnte nicht gesichert werden, daher wurde nichts geändert. Die Datei fasst höchstens 10 MB.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Die Einstellungen für Tippen-und-Halten konnten nicht gesichert werden.</string>
 	<key>Deleted shape</key>
@@ -238,6 +260,8 @@
 	<string>Dexterity verwendet höchstens %lld Neuzuordnungen.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
 	<string>Dexterity verwendet höchstens %lld eigene Formen. Zuerst eine löschen.</string>
+	<key>Dexterity uses at most %lld snippets. Delete some first.</key>
+	<string>Dexterity verwendet höchstens %lld Textbausteine. Lösche zuerst einige.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Finger ruhten.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
@@ -406,6 +430,8 @@
 	<string>Diese Regel gibt es nicht</string>
 	<key>No such shape</key>
 	<string>Diese Form gibt es nicht.</string>
+	<key>No such snippet</key>
+	<string>Kein solcher Textbaustein</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
 	<string>Kein verbundenes Trackpad hat Force Touch, deshalb kann diese Regel erst ausgeführt werden, wenn eines verbunden ist.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
@@ -422,6 +448,8 @@
 	<string>Mitteilungszentrale</string>
 	<key>Notification Center opens</key>
 	<string>die Mitteilungszentrale wird geöffnet</string>
+	<key>Only at the start of a word.</key>
+	<string>Nur am Wortanfang.</string>
 	<key>Only finished releases.</key>
 	<string>Nur fertige Versionen.</string>
 	<key>Only in</key>
@@ -606,6 +634,8 @@
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ läuft nicht, daher werden keine Berührungen gelesen.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten.</string>
+	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
+	<string>Das Kürzel muss %1$lld bis %2$lld Zeichen ohne Leerzeichen haben oder leer sein.</string>
 	<key>The built-in keyboard</key>
 	<string>Die integrierte Tastatur</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
@@ -638,8 +668,18 @@
 	<string>Die Zeichnung war %1$@ der Trackpad-Breite lang; eine Form braucht mindestens %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Die Zeichnung war fast eine gerade Linie: das ist ein Streichen, keine Form.</string>
+	<key>The file holds more than %lld snippets, the most that can be imported.</key>
+	<string>Die Datei enthält mehr als %lld Textbausteine, das Maximum für den Import.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>Die Datei ist größer als %lld MB, das Maximum, das Dexterity liest</string>
+	<key>The file is larger than %lld MB, the most that can be imported.</key>
+	<string>Die Datei ist größer als %lld MB, das Maximum für den Import.</string>
+	<key>The file is not a correct CSV file: a quotation mark does not end its field.</key>
+	<string>Die Datei ist keine korrekte CSV-Datei: Ein Anführungszeichen beendet sein Feld nicht.</string>
+	<key>The file is not a snippets file exported by Dexterity.</key>
+	<string>Die Datei ist keine von Dexterity exportierte Textbausteindatei.</string>
+	<key>The file is not text in UTF-8. Save it as UTF-8 and import it again.</key>
+	<string>Die Datei ist kein Text in UTF-8. Sichere sie als UTF-8 und importiere sie erneut.</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
 	<string>Der Finger setzte %1$.0f mm vom Rand entfernt auf; Streichen am Rand beginnt höchstens %2$.0f mm davon entfernt.</string>
 	<key>The finger landed outside the strips along the left and right edges.</key>
@@ -734,6 +774,12 @@
 	<string>Die Formen-Datei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen und erneut versuchen.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>Die Kurzbefehl-Regel „%@“ nutzt dieselben Tasten wie dieser Leader. Wo beide gelten, läuft dieser Kurzbefehl und diese Folge startet nie.</string>
+	<key>The snippet was not inserted: the clipboard holds too much to be put back afterwards.</key>
+	<string>Der Textbaustein wurde nicht eingefügt: Die Zwischenablage enthält zu viel, um es danach wiederherzustellen.</string>
+	<key>The snippet was not inserted: with its variables the text is too long.</key>
+	<string>Der Textbaustein wurde nicht eingefügt: Mit seinen Variablen ist der Text zu lang.</string>
+	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
+	<string>Die Textbausteindatei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>Das Streichen wich um %1$.0f° von der Geraden ab: zwischen geradem Streichen (bis %2$.0f°) und diagonalem (ab %3$.0f°), daher zählt keines von beiden.</string>
 	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
@@ -764,6 +810,8 @@
 	<string>Diese Tasten können hier nicht verwendet werden (eine Sondertaste, die Feststelltaste, Fn oder eine unbekannte Taste). Die Regel läuft daher nie. Wähle andere Tasten.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Dieser Mac hat kein Display, dessen Helligkeit macOS ändern kann.</string>
+	<key>This abbreviation mixes letters of different alphabets.</key>
+	<string>Dieses Kürzel mischt Buchstaben verschiedener Alphabete.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Diese Taste hat kein ⌘, ⌃ oder ⌥: Solange die Bedingungen dieser Regel zutreffen, kannst du sie dort, wo die Regel gilt, nicht tippen.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
@@ -782,6 +830,8 @@
 	<string>Diese Folge hat nach dem Leader keine Taste und läuft daher nie. Füge eine Taste hinzu.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>Diese Form kann nicht gesichert werden: Sie braucht einen Namen und ein bis drei Zeichnungen.</string>
+	<key>This snippet cannot be saved: its identifier is not usable.</key>
+	<string>Dieser Textbaustein kann nicht gesichert werden: Seine Kennung ist nicht verwendbar.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers.</key>
 	<string>Diese Berührung sagt nicht, ob die Finger aufgedrückt haben oder das Trackpad geklickt wurde, daher kann sie kein Tippen neben ruhenden Fingern sein.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
@@ -818,6 +868,10 @@
 	<string>Streichen mit zwei Fingern vom rechten Rand nach innen</string>
 	<key>Two-finger swipe in from the top edge</key>
 	<string>Streichen mit zwei Fingern vom oberen Rand nach innen</string>
+	<key>Typing an abbreviation</key>
+	<string>Eingabe eines Kürzels</string>
+	<key>Typing “%@”</key>
+	<string>Eingabe von „%@“</string>
 	<key>USB keyboard %@</key>
 	<string>USB-Tastatur %@</string>
 	<key>Untitled</key>
@@ -844,6 +898,8 @@
 	<string>Wenn %1$@ in %2$@, solange %4$@, dann %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ in %2$@: %3$@</string>
+	<key>Where the rule “%@” works, its shorter abbreviation fires first, so this longer one is never typed to the end there.</key>
+	<string>Wo die Regel „%@“ gilt, löst ihr kürzeres Kürzel zuerst aus, sodass dieses längere dort nie zu Ende getippt wird.</string>
 	<key>Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.</key>
 	<string>Wo die Regel „%@“ gilt, läuft ihre kürzere Folge sofort und zuerst, daher läuft diese längere dort nie.</string>
 	<key>Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.</key>
@@ -854,6 +910,8 @@
 	<string>Wo die Spreizen-Regel „%@“ gilt, wird dieses Zusammen-/Auseinanderziehen nie ausgeführt: Das Spreizen belegt dieselben Finger.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Wo die Regler-Regel „%@“ gilt, wird dieses Drehen nie ausgeführt: Der Regler belegt dieselben Finger.</string>
+	<key>Where this rule works, the longer abbreviation of “%@” never fires: this one fires first.</key>
+	<string>Wo diese Regel gilt, löst das längere Kürzel von „%@“ nie aus: Dieses hier löst zuerst aus.</string>
 	<key>Where this rule works, the longer sequence of “%@” never runs: this one runs at once.</key>
 	<string>Wo diese Regel gilt, läuft die längere Folge von „%@“ nie: Diese läuft sofort.</string>
 	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
@@ -1034,6 +1092,8 @@
 	<string>trackpad</string>
 	<key>turn knob follow clockwise brightness volume sound display</key>
 	<string>drehen Regler Drehregler folgen Uhrzeigersinn Helligkeit Lautstärke Ton Display</string>
+	<key>typing typed text abbreviation snippet expand word</key>
+	<string>tippen eingabe text kürzel textbaustein ersetzen wort</string>
 	<key>unknown or invalid value</key>
 	<string>unbekannter oder ungültiger Wert</string>
 	<key>unreadable</key>

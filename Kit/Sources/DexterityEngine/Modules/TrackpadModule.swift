@@ -910,6 +910,11 @@ final class KeyboardModule: KeyTapModule {
     private let recognizers: (RuleIndex) -> [any KeyRecognizer]
     private let watchInterval: TimeInterval
     private let modifierFlags: () -> KeyFlags?
+    private let typingSystem: TypingSystem
+    /// Matching and inserting (ADR-0054); nil while no abbreviation is armed.
+    private var typing: TypingController?
+    private(set) var typingPosting: TypingKeyPosting?
+    private var snippets: [Snippet] = []
     private var context: ModuleContext?
     private var appliedRemaps = false
     private var keyEngine: KeyEngine?
@@ -931,6 +936,7 @@ final class KeyboardModule: KeyTapModule {
          now: @escaping () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 },
          watchInterval: TimeInterval = KeyEngine.defaultWatchInterval,
          modifierFlags: @escaping () -> KeyFlags? = { nil },
+         typingSystem: TypingSystem = NoTypingSystem(),
          recognizers: @escaping (RuleIndex) -> [any KeyRecognizer] = { _ in [] }) {
         self.watchInterval = watchInterval
         self.modifierFlags = modifierFlags
@@ -940,6 +946,7 @@ final class KeyboardModule: KeyTapModule {
         self.secureInputIsOn = secureInputIsOn
         self.now = now
         self.recognizers = recognizers
+        self.typingSystem = typingSystem
     }
 
     func start(context: ModuleContext) -> Bool {
@@ -974,11 +981,14 @@ final class KeyboardModule: KeyTapModule {
                 event.code == code && superSettings.staysOrdinary(in: context?.frontBundleID())
             }
         }
-        let engine = KeyEngine(poster: keyPosting, environment: environment)
+        let posting = TypingKeyPosting(keyPosting)
+        typingPosting = posting
+        let engine = KeyEngine(poster: posting, environment: environment)
         engine.repeatGuard = carriedRepeatGuard
         keyEngine = engine
         // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
         tap.onDisabled = { [weak engine] in engine?.endAll() }
+        engine.onEnd = { [weak self] in self?.typing?.forget() }
         let input = context.inputThread
         let tap = self.tap
         let started = input.performSync { tap.start(on: CFRunLoopGetCurrent()) }
@@ -1016,13 +1026,46 @@ final class KeyboardModule: KeyTapModule {
         for layer in layers.layers { if let code = LayerSettings.holderCode(for: layer.key) { keyHolders.insert(code) } }
         let sequences = keyPresses.sequenceSet(triggers: triggers, keyHolders: keyHolders)
         let tap = self.tap
+        // Abbreviations (ADR-0054): the rules' first, in the file's order, then the snippets'. A rule that waits for an
+        // approval is not in the index, a snippet that waits not in `snippets`.
+        var seen = Set<Trigger>()
+        var targets: [TypingTarget] = []
+        for rule in index.rules where rule.enabled && rule.isWellFormed {
+            let trigger = rule.trigger.matchKey
+            if trigger.typedParts != nil, seen.insert(trigger).inserted { targets.append(.rule(trigger)) }
+        }
+        targets += snippets.map(TypingTarget.snippet)
         input.performSync {
+            self.armTyping(targets)
             engine.configure(armed, watchers: watchers, sequences: sequences)
             tap.onKeyEvent = engine.isArmed ? { [weak engine] event in engine?.handle(event) ?? .pass } : nil
         }
         // Changing what the tap listens to installs it again; if that failed, the status shows it.
         if !tap.isRunning { context?.statusChanged() }
     }
+
+    func snippetsDidChange(_ snippets: [Snippet]) {
+        self.snippets = snippets
+    }
+
+    /// Input thread. Without an abbreviation there is no controller, and the tap looks at no character.
+    private func armTyping(_ targets: [TypingTarget]) {
+        guard !targets.isEmpty, let context else {
+            typing?.end()
+            typing = nil
+            typingPosting?.typing = nil
+            tap.typing = nil
+            return
+        }
+        let controller = typing ?? TypingController(system: typingSystem, environment: context.typingEnvironment())
+        controller.configure(targets)
+        typing = controller
+        typingPosting?.typing = controller
+        if tap.typing !== controller { tap.typing = controller }
+    }
+
+    /// The controller (tests, input thread work).
+    var typingController: TypingController? { typing }
 
     /// How many keys the key engine holds down now (tests). Input thread work, waits for it.
     var heldKeyCount: Int {
@@ -1044,7 +1087,10 @@ final class KeyboardModule: KeyTapModule {
 
     func endKeys() {
         guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
-        input.perform { engine.endAll() }
+        input.perform { [weak self, engine] in
+            engine.endAll()
+            self?.typing?.end()
+        }
     }
 
     func stop() {
@@ -1056,8 +1102,13 @@ final class KeyboardModule: KeyTapModule {
                 engine?.endAll()
                 self.carriedRepeatGuard = engine?.repeatGuard ?? []
                 engine?.close()
+                // After the engine's ups, so they go out with what waited.
+                self.typing?.end()
+                self.typing = nil
+                self.typingPosting = nil
                 // Stopped first: clearing `onKeyEvent` on a running tap would install it again.
                 tap.stop()
+                tap.typing = nil
                 tap.onKeyEvent = nil
                 tap.onDisabled = nil
                 tap.swallowsKey = nil

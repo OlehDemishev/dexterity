@@ -48,6 +48,22 @@ public final class Engine {
     /// The known drawn shapes: the ready-made ones and the own ones in use. The modules have the same value.
     public private(set) var shapes = ShapeLibrary.readyMade
     private var shapesRevision = 0
+    /// The snippets as snippets.json holds them (ADR-0054). Main thread.
+    public private(set) var snippetFile = SnippetFile()
+    private(set) var snippetPrints = SnippetFingerprints()
+    private var snippetsRevision = 0
+    private let clipboard: SnippetClipboard
+    /// Counts the texts asked for (`TypingEnvironment.prepare`); only the newest is prepared. Main thread.
+    private var preparations = 0
+    private let inputMethods: InputMethodWatching
+    private var watchesInputMethods = false
+    /// An input method is selected (nothing typed is matched), and how often the input source changed.
+    private let inputSource = Atomic(InputSource(composes: false, layout: nil))
+    private let inputSourceChanges = Counter()
+    /// Grows with every rule that runs: it may move the cursor or change the text, so what was typed counts no more.
+    private let ruleRuns = Counter()
+    /// Apps where Dexterity does nothing, as the input thread reads them.
+    private let excludedApps = Atomic<Set<String>>([])
     /// Counts up when the user's key remaps or the keyboards read last change (#103). Main thread.
     private var keyRemapsRevision = 0
     /// The keyboards `refreshKeyboards` read last, by vendor and product; nil until it has, or if hidutil failed.
@@ -170,6 +186,8 @@ public final class Engine {
         self.loginItem = dependencies.loginItem
         self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
         self.approvalStore = dependencies.ruleApprovals
+        self.clipboard = SnippetClipboard(dependencies.clipboard)
+        self.inputMethods = dependencies.inputMethods
         let appKeys = AppSwitcherKeys(
             backend: dependencies.switcherKeys, markerURL: store.appSwitcherMarkerURL,
             isAccessibilityTrusted: dependencies.isAccessibilityTrusted, timing: dependencies.sliderTiming,
@@ -298,6 +316,9 @@ public final class Engine {
         slider.waitForLevels()
         slider.waitForWindows()
         modules.filter(\.isRunning).forEach { $0.stop() }
+        // What a snippet was pasted over comes back before Quit.
+        clipboard.restoreNow()
+        watchInputMethods(false)
         // A click tap kept for a swallowed press's up goes now: the input thread is about to end (#56).
         trackpad?.releaseMouseTap()
         dependencies.ownUI.stop()
@@ -342,6 +363,29 @@ public final class Engine {
 
         case .listRules:
             return .rules(ruleFile.rules)
+
+        case .listSnippets:
+            let gate = self.gate.value
+            return .snippets(SnippetList(snippets: snippetFile.snippets,
+                                         waiting: waitingSnippets(gate).map {
+                                             WaitingSnippet(snippet: $0, fingerprint: snippetPrints.of($0))
+                                         },
+                                         unreadable: snippetFile.unreadable.count, unused: snippetFile.unusedCount))
+
+        case .saveSnippet(let snippet, let basedOn):
+            return saveSnippet(snippet, basedOn: basedOn)
+
+        case .deleteSnippet(let id):
+            return deleteSnippet(id)
+
+        case .setSnippetEnabled(let id, let enabled):
+            return setSnippetEnabled(id, enabled: enabled)
+
+        case .approveSnippets(let fingerprints):
+            return approveSnippets(fingerprints)
+
+        case .importSnippets(let snippets):
+            return importSnippets(snippets)
 
         case .getVariables:
             return .variables(variables.snapshot().active.map { ActiveVariable(name: $0.name, value: $0.value) })
@@ -960,8 +1004,11 @@ public final class Engine {
                       self.runIfApproved(rule, fingerprint: index.fingerprint(of: rule), gate: gate) else { return }
                 DispatchQueue.main.async { [weak self] in
                     guard let self else { return }
-                    self.status.lastEvent = "\(trigger.title) → \(rule.name)"
-                    self.publish()
+                    // Nothing about typing reaches the status (ADR-0054): not even that an abbreviation was typed.
+                    if trigger.typedParts == nil {
+                        self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+                        self.publish()
+                    }
                     if self.settings.showHUD { self.onRuleFired?(rule) }
                 }
             })
@@ -1129,6 +1176,219 @@ public final class Engine {
         rebuildShapes()
         refreshStatus()
         return true
+    }
+
+    // MARK: - Snippets (ADR-0054)
+
+    /// Main thread. The file was changed on disk and not reloaded yet: saving over it would undo the change.
+    private func snippetsChangedOnDisk() -> Bool {
+        guard store.hasChangedOnDisk(store.snippetsURL) else { return false }
+        reload()
+        return true
+    }
+
+    private static var snippetsChangedMessage: String {
+        Loc.string("The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving or deleting a snippet (a text that typing an abbreviation inserts).")
+    }
+
+    /// Writes snippets.json; false, with everything as it was, if it could not be written.
+    private func writeSnippets(_ file: SnippetFile) -> Bool {
+        guard store.save(file) else { return false }
+        snippetFile = file
+        snippetsRevision += 1
+        snippetPrints.keep(only: file.snippets)
+        return true
+    }
+
+    private static var snippetsNotSavedMessage: String {
+        Loc.string("Could not save the snippets file, so nothing was changed. The file holds at most 10 MB.", comment: "Error when saving, deleting or importing snippets.")
+    }
+
+    private func saveSnippet(_ snippet: Snippet, basedOn: String?) -> CommandResult {
+        var snippet = snippet
+        snippet.name = OwnShape.clean(name: snippet.name)
+        snippet.abbreviation = Abbreviation.canonical(snippet.abbreviation)
+        if let problem = snippet.problem { return .failed(message: problem.message) }
+        guard !snippetsChangedOnDisk() else { return .failed(message: Self.snippetsChangedMessage) }
+        var file = snippetFile
+        let old = file.snippets.first { $0.id == snippet.id }
+        if let index = file.snippets.firstIndex(where: { $0.id == snippet.id }) {
+            file.snippets[index] = snippet
+        } else {
+            guard file.snippets.count < SnippetLimits.maxSnippets else { return .failed(message: Self.tooManySnippetsMessage) }
+            file.snippets.append(snippet)
+        }
+        let before = snippetFile.snippets
+        let gate = self.gate.value
+        guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
+        defer { publishRules() }
+        let oldPrint = old.map { snippetPrints.of($0) }
+        let fingerprint = snippetPrints.of(snippet)
+        if !gate.approved.contains(fingerprint), userWrote(snippet, basedOn: basedOn, old: old, in: before, gate: gate) {
+            approve([fingerprint])
+        }
+        if let oldPrint, oldPrint != fingerprint { revokeUnlessStillUsed([oldPrint]) }
+        return .ok
+    }
+
+    /// The same rule as for a rule's save (`userWrote`): nothing that came from outside is approved by a save.
+    private func userWrote(_ snippet: Snippet, basedOn: String?, old: Snippet?, in snippets: [Snippet], gate: ApprovalGate) -> Bool {
+        let fingerprint = snippetPrints.of(snippet)
+        guard !snippets.contains(where: { snippetPrints.of($0) == fingerprint && !gate.allows(fingerprint) }) else { return false }
+        guard let basedOn else { return old == nil }
+        guard let source = snippets.first(where: { snippetPrints.of($0).value == basedOn }),
+              gate.allows(snippetPrints.of(source)) else { return false }
+        if let old { return old.fingerprint.value == basedOn }
+        return true
+    }
+
+    private static var noSuchSnippetMessage: String {
+        Loc.string("No such snippet", comment: "Error: the snippet to change or delete is no longer in the snippets file.")
+    }
+
+    private static var tooManySnippetsMessage: String {
+        Loc.format("Dexterity uses at most %lld snippets. Delete some first.", SnippetLimits.maxSnippets, comment: "Error when saving or importing snippets. %lld is a number (5000).")
+    }
+
+    private func deleteSnippet(_ id: String) -> CommandResult {
+        guard !snippetsChangedOnDisk() else { return .failed(message: Self.snippetsChangedMessage) }
+        var file = snippetFile
+        let removed = file.snippets.filter { $0.id == id }
+        guard !removed.isEmpty else { return .failed(message: Self.noSuchSnippetMessage) }
+        file.snippets.removeAll { $0.id == id }
+        guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
+        revokeUnlessStillUsed(removed.map { $0.fingerprint })
+        publishRules()
+        return .ok
+    }
+
+    private func setSnippetEnabled(_ id: String, enabled: Bool) -> CommandResult {
+        guard !snippetsChangedOnDisk() else { return .failed(message: Self.snippetsChangedMessage) }
+        var file = snippetFile
+        guard let index = file.snippets.firstIndex(where: { $0.id == id }) else { return .failed(message: Self.noSuchSnippetMessage) }
+        // Never an approval: on or off, the snippet does the same thing.
+        file.snippets[index].enabled = enabled
+        guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
+        publishRules()
+        return .ok
+    }
+
+    private func approveSnippets(_ values: [String]) -> CommandResult {
+        let waiting = Set(waitingSnippets(gate.value).map { snippetPrints.of($0) })
+        let shown = Set(values)
+        let matched = Set(shown.compactMap(RuleFingerprint.init(storedValue:))).filter(waiting.contains)
+        if !matched.isEmpty {
+            approve(Array(matched))
+            snippetsRevision += 1
+            publishRules()
+        }
+        let changed = shown.count - matched.count
+        guard changed == 0 else {
+            return .failed(message: Loc.format("%lld snippets changed after they were shown and still wait. Look at them again.", changed, comment: "After clicking Approve: some snippets in the list were changed (by another app or in the file) before the click. Plural."))
+        }
+        return .ok
+    }
+
+    private func importSnippets(_ imported: [Snippet]) -> CommandResult {
+        guard imported.count <= SnippetLimits.maxSnippets else { return .failed(message: Self.tooManySnippetsMessage) }
+        if let problem = imported.lazy.compactMap(\.problem).first { return .failed(message: problem.message) }
+        guard !snippetsChangedOnDisk() else { return .failed(message: Self.snippetsChangedMessage) }
+        var file = snippetFile
+        var places = Dictionary(file.snippets.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var replaced: [RuleFingerprint] = []
+        for snippet in imported {
+            if let index = places[snippet.id] {
+                replaced.append(snippetPrints.of(file.snippets[index]))
+                file.snippets[index] = snippet
+            } else {
+                places[snippet.id] = file.snippets.count
+                file.snippets.append(snippet)
+            }
+        }
+        guard file.snippets.count <= SnippetLimits.maxSnippets else { return .failed(message: Self.tooManySnippetsMessage) }
+        guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
+        let gate = self.gate.value
+        approve(imported.map { snippetPrints.of($0) }.filter { !gate.approved.contains($0) })
+        revokeUnlessStillUsed(replaced)
+        publishRules()
+        return .ok
+    }
+
+    private func waitingSnippets(_ gate: ApprovalGate) -> [Snippet] {
+        snippetFile.used.filter { !gate.allows(snippetPrints.of($0)) }
+    }
+
+    // MARK: - Abbreviations (ADR-0054)
+
+    /// Any thread: what matching and inserting needs. Snapshots only.
+    private func typingEnvironment() -> TypingEnvironment {
+        var environment = TypingEnvironment()
+        environment.mayMatch = { [weak self] in
+            guard let self, self.keysMayWait() else { return false }
+            return !self.excludedApps.value.contains(self.frontApp.bundleID.value ?? "")
+        }
+        environment.frontApp = { [weak self] in self?.frontApp.bundleID.value }
+        let activations = frontApp.activations, ruleRuns = self.ruleRuns, sources = inputSourceChanges
+        environment.generation = { activations.value &+ ruleRuns.value &+ sources.value }
+        environment.inputMethodIsOn = { [inputSource] in inputSource.value.composes }
+        environment.translate = { [inputSource] code, flags in
+            inputSource.value.layout.map { KeyboardLayout.characters(layout: $0, code: code, flags: flags) }
+        }
+        environment.session = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
+        let clipboard = self.clipboard, input = inputThread
+        environment.prepare = { [weak self] snippet, done in
+            DispatchQueue.main.async {
+                self?.preparations += 1
+                let number = self?.preparations
+                // The end of the paste before came first on this queue, so the wait is known here.
+                DispatchQueue.main.asyncAfter(deadline: .now() + clipboard.waitBeforePut) {
+                    // Two waits can end in either order: an insertion given up meanwhile must not take the clipboard.
+                    let plan = self?.preparations == number ? self?.prepare(snippet) : nil
+                    input.perform { done(plan) }
+                }
+            }
+        }
+        environment.pasteEnded = { token, posted in
+            DispatchQueue.main.async { clipboard.end(token, posted: posted) }
+        }
+        environment.pasteStands = { token in clipboard.stands(token) }
+        environment.refused = { [weak self] refusal in
+            DispatchQueue.main.async { self?.onShowHUD?(refusal.message) }
+        }
+        return environment
+    }
+
+    /// Main thread: the text with its variables, on the clipboard if it is pasted.
+    private func prepare(_ snippet: Snippet) -> SnippetPlan? {
+        guard let rendered = SnippetTemplate.render(snippet.text, date: Date(), locale: Loc.locale,
+                                                    clipboard: { self.clipboard.userText() }) else {
+            onShowHUD?(SnippetRefusal.tooLong.message)
+            return nil
+        }
+        if SnippetTemplate.isTyped(rendered.text, insert: snippet.insert) {
+            return SnippetPlan(how: .type(rendered.text), cursorMoves: rendered.cursorMoves)
+        }
+        guard let token = clipboard.put(rendered.text) else {
+            onShowHUD?(SnippetRefusal.clipboardTooLarge.message)
+            return nil
+        }
+        return SnippetPlan(how: .paste(keyCode: clipboard.pasteKeyCode(), token: token), cursorMoves: rendered.cursorMoves)
+    }
+
+    /// Main thread. The input source is watched only while something typed is matched.
+    private func watchInputMethods(_ wanted: Bool) {
+        guard wanted != watchesInputMethods else { return }
+        watchesInputMethods = wanted
+        if wanted {
+            inputMethods.start { [weak self] source in
+                guard let self else { return }
+                self.inputSource.set(source)
+                self.inputSourceChanges.increment()
+            }
+        } else {
+            inputMethods.stop()
+            inputSource.set(InputSource(composes: false, layout: nil))
+        }
     }
 
     // MARK: - Key remaps (#103)
@@ -1421,6 +1681,10 @@ public final class Engine {
         ruleFile = store.loadRules(profile: settings.activeProfile)
         shapeFile = store.loadShapes()
         rebuildShapes()
+        let snippetsBefore = snippetFile
+        snippetFile = store.loadSnippets()
+        if snippetFile != snippetsBefore { snippetsRevision += 1 }
+        snippetPrints.keep(only: snippetFile.snippets)
         let remapsBefore = keyRemapList()
         for module in modules {
             moduleSettings[module.id] = store.loadModuleSettings(id: module.id)
@@ -1512,11 +1776,25 @@ public final class Engine {
         status.waitingRules = gate.waiting(in: ruleFile.rules).count
         let newIndex = RuleIndex(rules: ruleFile.rules.filter(gate.allows), excludedApps: settings.excludedApps)
         index.set(newIndex)
+        excludedApps.set(newIndex.excludedApps)
+        // Snippets typing can insert: on, with an abbreviation, approved. A waiting one is as if it did not exist.
+        var waiting = 0
+        var snippets: [Snippet] = []
+        for snippet in snippetFile.used {
+            if !gate.allows(snippetPrints.of(snippet)) {
+                waiting += 1
+            } else if snippet.isArmable {
+                snippets.append(snippet)
+            }
+        }
+        status.waitingSnippets = waiting
+        watchInputMethods(!snippets.isEmpty || newIndex.activeTriggers.contains { $0.typedParts != nil })
         // A variable no rule mentions any more is forgotten; one a rule still mentions keeps its value (ADR-0053 point 8). Every rule
         // of the file counts, also one that is off or waits: it may be switched on again.
         if variables.keep(only: VariableNames.mentioned(in: ruleFile.rules)) { variablesDidChange() }
-        for module in modules where module.isRunning {
-            module.rulesDidChange(newIndex, settings: settings)
+        for module in modules {
+            module.snippetsDidChange(snippets)
+            if module.isRunning { module.rulesDidChange(newIndex, settings: settings) }
         }
     }
 
@@ -1528,6 +1806,7 @@ public final class Engine {
     /// without one) instead of the action queue; without a slide (`slideOn` .none) it does nothing.
     private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?, slideOn: Int?? = .none, gate snapshot: ApprovalGate? = nil) -> Bool {
         guard (snapshot ?? gate.value).allows(rule, fingerprint: fingerprint) else { return false }
+        ruleRuns.increment()
         if rule.trigger.isContinuous {
             guard case .some(let device) = slideOn, let followed = rule.followedTarget else { return false }
             let target: Slider.Target
@@ -1549,6 +1828,7 @@ public final class Engine {
 
     /// Changes the variables the actions name, then queues the others. Any thread.
     private func runActions(_ actions: [Action]) {
+        ruleRuns.increment()
         guard actions.contains(where: \.changesVariable) else {
             executor.run(actions)
             return
@@ -1717,7 +1997,7 @@ public final class Engine {
     /// Rules that disappear from the file by an outside edit keep theirs: nothing here runs then. Updates
     /// the gate; the caller publishes (`publishRules`).
     private func revokeUnlessStillUsed(_ fingerprints: [RuleFingerprint]) {
-        let inUse = Set(ruleFile.rules.map(\.fingerprint))
+        let inUse = Set(ruleFile.rules.map(\.fingerprint)).union(snippetFile.snippets.map { snippetPrints.of($0) })
         let unused = Set(fingerprints.filter { !inUse.contains($0) })
         guard !unused.isEmpty else { return }
         retryUnreadableStore()
@@ -1783,8 +2063,11 @@ public final class Engine {
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.sequenceHint = { [weak self] content in self?.sequenceHintFeed.post(content) }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
+        context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }
         context.touchRules = { [weak self] in self?.touchRules() }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
+        let gate = self.gate.value
+        module.snippetsDidChange(snippetFile.used.filter { $0.isArmable && gate.allows(snippetPrints.of($0)) })
         if !module.start(context: context) {
             dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
         }
@@ -1923,6 +2206,7 @@ public final class Engine {
         status.shapesRevision = shapesRevision
         status.keyRemapsRevision = keyRemapsRevision
         status.variablesOn = variables.snapshot().active.count
+        status.snippetsRevision = snippetsRevision
         status.accessibilityGranted = dependencies.isAccessibilityTrusted()
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         // Trackpad settings, read on main, here only (start, reload, every refresh), never per event.
