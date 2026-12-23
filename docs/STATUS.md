@@ -5,7 +5,7 @@
 **Updated:** 2026-12-23
 
 **Now:**
-- #109: text triggers and snippets (ADR-0054), core and engine first (`feat/snippets`, PR 139), then the windows; no beta between the two
+- #109: text triggers and snippets (ADR-0054): core and engine (`feat/snippets`, PR 139), then the windows (`feat/snippets-window`); no beta between the two
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
@@ -20,6 +20,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — Snippets window, search panel, import and export (branch `feat/snippets-window`)
+
+Done: second part of #109 (ADR-0054). The snippets window (list, editor, preview, warnings, snippets that wait for approval), the
+action "Show snippets" with its search panel, import from CSV and JSON, export to JSON. Large imports write their approvals through a
+queue; Quit waits for it, revocations first. Tests no longer follow the apps used on the Mac meanwhile.
+Checked: `./scripts/check.sh` green. Two rounds and a last look by an independent Claude Opus 5.6 (not the author; Gemini's quota is
+out, #129): a crash when the CSV sheet closed, keys held too long, a missed click after a choice; all fixed with tests.
+Left: nothing tried on a real Mac (list in the pull request). Known limits: Escape held after a choice reaches the app if the keyboard
+module restarts meanwhile; Caps Lock tapped as Escape does not take a choice back; several texts completed by waiting keys each have
+their own second.
 
 ## 2026-12-23 — Text triggers and snippets, core and engine (branch `feat/snippets`)
 
