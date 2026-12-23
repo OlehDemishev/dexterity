@@ -31,6 +31,8 @@ final class ApprovalWriter {
     /// The place of the next one in `waiting`: nothing is shifted per item.
     private var next = 0
     private var working = false
+    /// The one in the store call now.
+    private var current: Operation?
     private var done: [Done] = []
     private var reportScheduled = false
 
@@ -51,21 +53,24 @@ final class ApprovalWriter {
         queue.async { [self] in work() }
     }
 
-    /// Quit: writes on for at most `limit`, then forgets what is left and returns how many that were. An operation
+    /// Quit: writes on, approvals for at most `limit` in all and revocations for at most `revocations`, then forgets what is left and returns how many that were. An operation
     /// already in the store call is not interrupted. Only the latest operation of each fingerprint decides what the
     /// store holds at the end, so the rest is dropped, and **revocations go first**: an approval that is not written
     /// only means the user is asked again after the next start, a revocation that is not written leaves an approval
     /// of something that was deleted or changed.
-    func finish(within limit: TimeInterval) -> Int {
-        let deadline = Date().addingTimeInterval(limit)
+    func finish(within limit: TimeInterval, revocations: TimeInterval) -> Int {
+        let start = Date()
         condition.lock()
         defer { condition.unlock() }
         var latest: [RuleFingerprint: Operation] = [:]
         for operation in waiting[next...] { latest[operation.fingerprint] = operation }
         let kept = latest.values.sorted { $0.ticket < $1.ticket }
-        waiting = kept.filter { !$0.approve } + kept.filter(\.approve)
+        let revoked = kept.filter { !$0.approve }
+        waiting = revoked + kept.filter(\.approve)
         next = 0
-        while working, condition.wait(until: deadline) {}
+        let last = start.addingTimeInterval(max(limit, revocations))
+        while working, next < revoked.count || current?.approve == false, condition.wait(until: last) {}
+        while working, condition.wait(until: start.addingTimeInterval(limit)) {}
         let left = waiting.count - next
         waiting = []
         next = 0
@@ -85,6 +90,7 @@ final class ApprovalWriter {
             }
             let operation = waiting[next]
             next += 1
+            current = operation
             condition.unlock()
 
             var failure: String?
@@ -99,6 +105,8 @@ final class ApprovalWriter {
             }
 
             condition.lock()
+            current = nil
+            condition.broadcast()
             done.append(Done(operation: operation, failure: failure))
             if !reportScheduled {
                 reportScheduled = true

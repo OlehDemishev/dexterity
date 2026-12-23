@@ -18,16 +18,26 @@ private final class SlowStore: RuleApprovalStoring {
 
     /// Writes off main wait until `release`. Writes on main never do, or the test would hang instead of failing.
     func block() { condition.lock(); blocked = true; condition.unlock() }
-    func release() { condition.lock(); blocked = false; condition.broadcast(); condition.unlock() }
+    func release() { condition.lock(); blocked = false; _passes = Int.max; condition.broadcast(); condition.unlock() }
+
+    /// Writes off main stop after this many calls in all.
+    var passes: Int {
+        get { condition.lock(); defer { condition.unlock() }; return _passes }
+        set { condition.lock(); defer { condition.unlock() }; _passes = newValue; condition.broadcast() }
+    }
+    private var _passes = Int.max
 
     private func enter(_ approve: Bool, _ fingerprint: RuleFingerprint) {
         condition.lock()
         _calls.append((approve, fingerprint, Thread.isMainThread))
-        let delay = _delay
-        while blocked, !Thread.isMainThread { condition.wait() }
+        let delay = _delay, place = _calls.count
+        while blocked || place > _passes, !Thread.isMainThread { condition.wait() }
         condition.unlock()
         if delay > 0 { Thread.sleep(forTimeInterval: delay) }
     }
+
+    /// Unblocks, but still stops after `passes` calls.
+    func releaseUpToPasses() { condition.lock(); blocked = false; condition.broadcast(); condition.unlock() }
 
     func load() -> RuleApprovals { inner.load() }
     func approve(_ fingerprint: RuleFingerprint) throws { enter(true, fingerprint); try inner.approve(fingerprint) }
@@ -215,6 +225,49 @@ final class ApprovalWriterEngineTests: XCTestCase {
         XCTAssertLessThan(written, 1000)
         pump()
         XCTAssertLessThanOrEqual(store.inner.stored.count, written + 1, "it writes on after Quit")
+    }
+
+    /// Many revocations take longer than the second approvals get: Quit waits for them.
+    func testQuitGivesRevocationsLongerThanApprovals() {
+        let old = snippets(150, text: "old")
+        execute(.importSnippets(snippets: old))
+        wait { store.inner.stored == prints(old) }
+        pump()
+        store.delay = 0.012
+        execute(.importSnippets(snippets: snippets(150, text: "new")))
+        let start = Date()
+        h.engine.stop()
+        XCTAssertTrue(store.inner.stored.isDisjoint(with: prints(old)), "a withdrawn approval is left in the store")
+        XCTAssertLessThan(Date().timeIntervalSince(start), Engine.revocationQuitLimit + 0.5)
+    }
+
+    func testQuitDoesNotWaitForRevocationsForever() {
+        let old = snippets(150, text: "old")
+        execute(.importSnippets(snippets: old))
+        wait { store.inner.stored == prints(old) }
+        pump()
+        store.delay = 0.1
+        execute(.importSnippets(snippets: snippets(150, text: "new")))
+        let start = Date()
+        h.engine.stop()
+        let took = Date().timeIntervalSince(start)
+        XCTAssertGreaterThan(took, Engine.revocationQuitLimit - 0.3)
+        XCTAssertLessThan(took, Engine.revocationQuitLimit + 0.5)
+    }
+
+    /// The report of an earlier operation of a fingerprint must not settle a later one that is still under way.
+    func testAnEarlierReportDoesNotSettleALaterOperation() {
+        store.block()
+        let many = snippets(30)
+        execute(.importSnippets(snippets: many))
+        execute(.deleteSnippet(id: many[0].id))
+        // The approvals go through, the revocation behind them does not yet.
+        store.passes = 30
+        store.releaseUpToPasses()
+        wait { store.inner.stored == prints(many) }
+        pump()
+        writeOutside(many)
+        XCTAssertEqual(list().waiting.map(\.snippet.id), [many[0].id], "a deleted snippet came back allowed")
     }
 
     func testQuitWritesRevocationsFirst() {

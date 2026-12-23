@@ -157,8 +157,10 @@ protocol KeyTapModule: DexterityModule {
     func endKeys()
     /// Begins inserting a snippet picked in the "Show snippets" panel into `front` (ADR-0054 point 9): the user's keys are
     /// held from now on. The text waits for `releaseSnippet`; `panelStays` is how long the panel is still there. `allowed`
-    /// is asked again as the text goes. False: nothing began. Main thread.
-    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval, allowed: @escaping () -> Bool) -> Bool
+    /// is asked again as the text goes. `keyTyped` is called on the input thread for a key taken while the panel stays
+    /// (false) and for Escape before the text could go (true). False: nothing began. Main thread.
+    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval,
+                       keyTyped: @escaping (_ escape: Bool) -> Void, allowed: @escaping () -> Bool) -> Bool
     func snippetPanelClosed()
     func releaseSnippet()
     /// The held keys are given back and nothing is inserted.
@@ -167,7 +169,8 @@ protocol KeyTapModule: DexterityModule {
 
 extension KeyTapModule {
     func endKeys() {}
-    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval, allowed: @escaping () -> Bool) -> Bool { false }
+    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval,
+                       keyTyped: @escaping (_ escape: Bool) -> Void, allowed: @escaping () -> Bool) -> Bool { false }
     func snippetPanelClosed() {}
     func releaseSnippet() {}
     func dropSnippet() {}

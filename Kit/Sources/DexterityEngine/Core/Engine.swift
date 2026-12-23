@@ -68,6 +68,8 @@ public final class Engine {
         let shown: RuleFingerprint
         let front: String
         let cancels: Int
+        /// The panel was taken away and the release is on its way.
+        var left = false
     }
     /// While set, keys typed belong to the panel: no abbreviation, no shortcut rule, nothing waits. Any thread.
     private let snippetMenuOpen = Atomic(false)
@@ -166,8 +168,10 @@ public final class Engine {
     private let approvalWriter: ApprovalWriter
     /// Up to this many approvals are written at once on main, as ever; more go to the writer's queue.
     static let approvalsWrittenAtOnce = 20
-    /// How long Quit waits for the writer.
+    /// How long Quit waits for the writer: approvals 1 s in all (one not written is asked again), revocations up to 5 s
+    /// (one not written leaves an approval of something deleted or changed).
     static let approvalQuitLimit: TimeInterval = 1
+    static let revocationQuitLimit: TimeInterval = 5
     /// The last approval the store refused to write, if any.
     private var approvalWriteProblem: String?
 
@@ -356,7 +360,7 @@ public final class Engine {
         clipboard.restoreNow()
         // Approvals still being written get a moment more (#109). What is not written then waits for approval after the
         // next start: fail closed. Revocations are written first (`ApprovalWriter.finish`).
-        let unwritten = approvalWriter.finish(within: Self.approvalQuitLimit)
+        let unwritten = approvalWriter.finish(within: Self.approvalQuitLimit, revocations: Self.revocationQuitLimit)
         if unwritten > 0 { dexLog("Dexterity: \(unwritten) approval changes were not written before Quit") }
         watchInputMethods(false)
         // A click tap kept for a swallowed press's up goes now: the input thread is about to end (#56).
@@ -1457,7 +1461,11 @@ public final class Engine {
             if inputMethods.composesNow() { snippet.insert = .paste }
             let gate = self.gate, counter = snippetCancels
             let allowed = { counter.value == choice.cancels && gate.value.allows(shown) }
-            if keyboard?.insertSnippet(snippet, front: menu.front, panelStays: panelStays, allowed: allowed) != true {
+            let keyTyped: (Bool) -> Void = { [weak self] escape in
+                DispatchQueue.main.async { self?.pickedKeyTyped(escape: escape, session: session) }
+            }
+            if keyboard?.insertSnippet(snippet, front: menu.front, panelStays: panelStays, keyTyped: keyTyped,
+                                       allowed: allowed) != true {
                 refusal = .notInserted
             }
         } else if refusal == nil {
@@ -1479,6 +1487,17 @@ public final class Engine {
         return .ok
     }
 
+    /// A key was taken after the choice. Escape takes the choice back; any other means no second click is coming, so the
+    /// panel goes now.
+    private func pickedKeyTyped(escape: Bool, session: Int) {
+        guard picked?.session == session else { return }
+        if escape {
+            closeSnippetMenu()
+        } else {
+            leavePanel()
+        }
+    }
+
     /// Still there, on, meant for this app, approved, and doing what the panel showed. Main thread.
     private func insertable(_ choice: PickedSnippet) -> Snippet? {
         menuSnippets(front: choice.front).first { $0.id == choice.id && snippetPrints.of($0) == choice.shown }
@@ -1486,6 +1505,8 @@ public final class Engine {
 
     /// The panel of the picked snippet goes; a moment later, when the keyboard is back at the app, the text may go.
     private func leavePanel() {
+        guard picked?.left == false else { return }
+        picked?.left = true
         closeSnippetMenu(cancel: false)
         keyboard?.snippetPanelClosed()
         let session = picked?.session

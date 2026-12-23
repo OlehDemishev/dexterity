@@ -1070,7 +1070,8 @@ final class KeyboardModule: KeyTapModule {
     /// A snippet picked in the panel (ADR-0054 point 9) goes the same way as one an abbreviation inserts, and begins at
     /// once: from here the user's keys are held. With no abbreviation armed a controller is made for this one insertion, with
     /// no pattern, so it reads no character; it is gone again when the insertion is over. False: nothing began.
-    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval, allowed: @escaping () -> Bool) -> Bool {
+    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval,
+                       keyTyped: @escaping (_ escape: Bool) -> Void = { _ in }, allowed: @escaping () -> Bool) -> Bool {
         guard isRunning, let input = context?.inputThread else { return false }
         return input.performSync { [weak self] in
             guard let self, self.tap.isRunning, let context = self.context else { return false }
@@ -1084,7 +1085,7 @@ final class KeyboardModule: KeyTapModule {
                 self.typingPosting?.typing = controller
                 self.tap.typing = controller
             }
-            return controller.insert(snippet, front: front, panelStays: panelStays, allowed: allowed)
+            return controller.insert(snippet, front: front, panelStays: panelStays, keyTyped: keyTyped, allowed: allowed)
         }
     }
 
@@ -1101,7 +1102,8 @@ final class KeyboardModule: KeyTapModule {
 
     /// Input thread. A controller that has no abbreviation and nothing under way goes: the tap looks at no character.
     func retire(_ controller: TypingController?) {
-        guard let controller, controller === typing, !controller.hasTargets, !controller.isInserting else { return }
+        guard let controller, controller === typing, !controller.hasTargets, !controller.isInserting,
+              !controller.owesUps else { return }
         typing = nil
         typingPosting?.typing = nil
         tap.typing = nil
