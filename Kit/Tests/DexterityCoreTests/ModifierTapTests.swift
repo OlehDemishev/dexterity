@@ -58,8 +58,14 @@ final class ModifierTapTests: XCTestCase {
         // A key that was down already when the modifier went down.
         XCTAssertFalse(fires([.down(8, at: 0.9), down(at: 1), up(at: 1.1)]))
         XCTAssertTrue(fires([.down(8, at: 0.5), .up(8, at: 0.6), down(at: 1), up(at: 1.1)]))
-        // Its up was lost (a blind interval): after a while it is not believed to be down.
-        XCTAssertTrue(fires([.down(8, at: 1), down(at: 4), up(at: 4.1)]))
+        // Down longer ago than the memory and never seen up: the keyboard says which it is, a lost up or a key still held.
+        XCTAssertFalse(fires([.down(8, at: 1), down(at: 4), up(at: 4.1)]), "not asked anyone: still down")
+        var healed = watcher()
+        var last: TimeInterval?
+        for event in [KeyEvent.down(8, at: 1), down(at: 4), up(at: 4.1)] {
+            last = healed.see(event, dexterityHolds: false) { _ in false }
+        }
+        XCTAssertNotNil(last, "its up was lost (a blind interval)")
     }
 
     func testAnotherModifierCancels() {

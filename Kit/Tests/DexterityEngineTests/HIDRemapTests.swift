@@ -226,6 +226,7 @@ final class FakeKeyTap: KeyTapping {
     var swallowsKey: (() -> Bool)?
     var onKeyEvent: ((KeyEvent) -> KeyDecision)?
     var onDisabled: (() -> Void)?
+    var onDelayedKey: (() -> Void)?
     private(set) var isRunning = false
     func start(on runLoop: CFRunLoop) -> Bool {
         isRunning = true

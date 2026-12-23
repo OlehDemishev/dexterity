@@ -139,6 +139,8 @@ public struct KeyArbiter {
     /// Asked once, when everything else of a modifier pressed alone matched: whether the mouse was quiet since it went down
     /// (`downAt`) and nothing else forbids it. The engine sets it; the default says no, so nothing fires that nobody checked.
     public var modifierTapMayFire: (_ downAt: TimeInterval) -> Bool = { _ in false }
+    /// Whether the keyboard says a key is down (`ModifierTapWatcher.see`). The default says it is, so nothing fires unchecked.
+    public var modifierTapKeyIsDown: (_ code: UInt16) -> Bool = { _ in true }
     /// Whether a rule can run this trigger now (the engine: not paused, a rule that applies in the app in front). A recognizer
     /// that exists for a trigger (`KeyRecognizer.trigger`) takes no part while this says no, so a key waits and is taken for a
     /// rule only when the rule would run. Snapshots only; the default says yes (tests).
@@ -192,6 +194,12 @@ public struct KeyArbiter {
         self.watchers = watchers
         self.sequences = sequences
         taps = modifierTaps
+    }
+
+    /// No modifier press under way counts (#110): keys are being held back and played again, so their times are not the user's.
+    /// Nothing else is touched.
+    public mutating func spoilModifierTaps() {
+        for index in taps.indices { taps[index].spoil() }
     }
 
     public var isArmed: Bool { !recognizers.isEmpty || !watchers.isEmpty || !taps.isEmpty || !sequences.entries.isEmpty }
@@ -306,7 +314,8 @@ public struct KeyArbiter {
         let dexterityHolds = !holds.isEmpty || !held.isEmpty || mode != nil
         for index in taps.indices {
             if canWait, canFire(taps[index].trigger) {
-                if let downAt = taps[index].see(event, dexterityHolds: dexterityHolds), modifierTapMayFire(downAt) {
+                if let downAt = taps[index].see(event, dexterityHolds: dexterityHolds, isStillDown: modifierTapKeyIsDown),
+                   modifierTapMayFire(downAt) {
                     fired.append(taps[index].trigger)
                 }
             } else {

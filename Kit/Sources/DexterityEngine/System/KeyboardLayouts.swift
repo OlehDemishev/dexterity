@@ -28,6 +28,10 @@ final class NoKeyboardLayouts: KeyboardLayoutSwitching {
 /// The real ones, through Text Input Sources (`EngineDependencies.live` only).
 final class SystemKeyboardLayouts: NSObject, KeyboardLayoutSwitching {
     private var changed: (() -> Void)?
+    /// The read itself; a test replaces it to see what is asked for.
+    var createList: (CFDictionary, Bool) -> [TISInputSource] = {
+        TISCreateInputSourceList($0, $1)?.takeRetainedValue() as? [TISInputSource] ?? []
+    }
 
     func layouts() -> [KeyboardLayoutInfo] {
         dispatchPrecondition(condition: .onQueue(.main))
@@ -73,7 +77,7 @@ final class SystemKeyboardLayouts: NSObject, KeyboardLayoutSwitching {
     private func sources() -> [TISInputSource] {
         let filter = [kTISPropertyInputSourceCategory as String: kTISCategoryKeyboardInputSource as String,
                       kTISPropertyInputSourceIsSelectCapable as String: true] as CFDictionary
-        return TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource] ?? []
+        return createList(filter, false)
     }
 
     private static func string(_ source: TISInputSource, _ key: CFString) -> String? {
@@ -106,6 +110,10 @@ final class LayoutSwitcher {
     private let backend: KeyboardLayoutSwitching
     private(set) var history = KeyboardLayoutHistory()
     private(set) var isWatching = false
+    /// Numbers the switches asked for, so only the newest one is read again.
+    private var requests = 0
+    /// How "one main turn later" is scheduled; a test may replace it.
+    var later: (@escaping () -> Void) -> Void = { DispatchQueue.main.async(execute: $0) }
 
     init(_ backend: KeyboardLayoutSwitching) {
         self.backend = backend
@@ -130,8 +138,15 @@ final class LayoutSwitcher {
         }
     }
 
-    /// Switches. nil: done, or there was nothing to do (only one layout, or the chosen one is selected).
-    func perform(_ target: KeyboardLayoutTarget) -> Problem? {
+    /// Switches. `report` is told what went wrong, if anything; nothing is said when it is done or there was nothing to do
+    /// (only one layout, or the chosen one is selected).
+    ///
+    /// The switch is read back at once. It is not known how late TIS or an input method that composes can show the new source,
+    /// so a mismatch is read once more on the next main turn before it is called a failure; nothing is polled. Something slower
+    /// than that still gets the notice although it switches.
+    func perform(_ target: KeyboardLayoutTarget, report: @escaping (Problem) -> Void) {
+        requests += 1
+        let request = requests
         let list = backend.layouts()
         let current = backend.currentID()
         // A change the notification has not told yet (or never did) is noticed here.
@@ -139,19 +154,26 @@ final class LayoutSwitcher {
         let wanted: String
         switch target {
         case .chosen(let id):
-            guard list.contains(where: { $0.id == id }) else { return .notAvailable }
+            guard list.contains(where: { $0.id == id }) else { return report(.notAvailable) }
             wanted = id
         case .next:
-            guard let next = KeyboardLayoutHistory.next(after: current, in: list) else { return nil }
+            guard let next = KeyboardLayoutHistory.next(after: current, in: list) else { return }
             wanted = next
         case .previous:
-            guard let previous = history.previous else { return .noPrevious }
-            guard list.contains(where: { $0.id == previous }) else { return .notAvailable }
+            guard let previous = history.previous else { return report(.noPrevious) }
+            guard list.contains(where: { $0.id == previous }) else { return report(.notAvailable) }
             wanted = previous
         }
-        if wanted == current { return nil }
-        guard backend.select(id: wanted), backend.currentID() == wanted else { return .failed }
-        if isWatching { history.note(wanted) }
-        return nil
+        if wanted == current { return }
+        guard backend.select(id: wanted) else { return report(.failed) }
+        if backend.currentID() == wanted {
+            if isWatching { history.note(wanted) }
+            return
+        }
+        later { [weak self] in
+            guard let self, self.requests == request else { return }
+            guard self.backend.currentID() == wanted else { return report(.failed) }
+            if self.isWatching { self.history.note(wanted) }
+        }
     }
 }

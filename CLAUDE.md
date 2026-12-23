@@ -495,7 +495,10 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
 - **A modifier pressed alone (#110, ADR-0055).** An observer like the double press: it returns no decision, holds nothing back, is reset
   by every end and while keys may not wait, and is fed only while its rule can run. A false press is worse than a missed one: anything
   unknown means no (mouse state, Secure Input). It does not wait for a double press. A new trigger of this kind must not ask the mouse
-  at every event, only at the up. **Which layouts are used is private**: an action's title, a rule's default name, the status, `lastEvent`
+  at every event, only at the up. What else the up asks: the last key-down in `.hidSystemState` (another tool's tap may swallow the
+  letter of a shortcut), the keys' real state for those down longer than 2 s, and the events' own times (`KeyEvent.eventTime`: arrivals
+  that disagree with them by more than 0.1 s mean a stalled thread). Keys held back for a snippet insertion spoil the press
+  (`KeyTapping.onDelayedKey`): anything new that holds keys and plays them later must call it. **Which layouts are used is private**: an action's title, a rule's default name, the status, `lastEvent`
   (a layout rule shows its trigger only), logs and reports never hold a layout's name or id; names are read for the screen only. Tests use
   `FakeKeyboardLayouts`/`FakePointerActivity`; no test switches this Mac's layout.
 - **Leader sequences (#107, ADR-0052 part 2): a mode that will not end is a dead keyboard.** The mode (`KeyArbiter.mode`) swallows the

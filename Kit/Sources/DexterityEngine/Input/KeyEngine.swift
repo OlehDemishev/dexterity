@@ -91,7 +91,11 @@ final class KeyEngine {
         self.environment = environment
         arbiter.canFire = Self.noRuleCanRun
         arbiter.modifierTapMayFire = { environment.mayTapModifier(downAt: $0) }
+        arbiter.modifierTapKeyIsDown = { environment.pointerActivity.isKeyDown($0) }
     }
+
+    /// Keys are held back or played again (a snippet being inserted): no modifier press under way counts (#110).
+    func spoilModifierTaps() { arbiter.spoilModifierTaps() }
 
     var isArmed: Bool { arbiter.isArmed }
     var isIdle: Bool { arbiter.isIdle }

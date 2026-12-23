@@ -531,7 +531,7 @@ public final class Engine {
 
         case .runActions(let actions):
             guard actions.allSatisfy(\.canBeStored) else {
-                return .failed(message: Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32."))
+                return .failed(message: Self.cannotBeStoredMessage(actions))
             }
             if paused.value || asleep.value, actions.contains(where: { $0.isKeySequence || $0.changesVariable || $0.isLayoutSwitch }) {
                 return .failed(message: Self.pausedMessage)
@@ -1001,6 +1001,14 @@ public final class Engine {
             if self.settings.showHUD { self.onRuleFired?(rule) }
         }
         return Fired(accepted: true, outcome: .ran(rule: rule.name))
+    }
+
+    /// Why actions that came from outside cannot be saved or run (`Action.canBeStored`).
+    private static func cannotBeStoredMessage(_ actions: [Action]) -> String {
+        if actions.contains(where: { $0.isLayoutSwitch && !$0.canBeStored }) {
+            return Loc.string("A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a Switch keyboard layout action whose layout (input source) identifier is empty or too long.")
+        }
+        return Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32.")
     }
 
     /// What the menu says happened. A rule that switches layouts is not named: which layouts are used is never in the status
@@ -1630,11 +1638,15 @@ public final class Engine {
     }
 
     /// The action "Switch keyboard layout". Fail open (ADR-0055 point 7): nothing is switched while Dexterity is paused or the
-    /// Mac sleeps, while Secure Input is on, or while one of Dexterity's own windows is in front. Main thread.
+    /// Mac sleeps, while Secure Input is on (the user is told), or while one of Dexterity's own windows is in front. Main thread.
     private func switchLayout(_ target: KeyboardLayoutTarget) {
-        guard !quitting.value, !paused.value, !asleep.value, !dependencies.secureInputIsOn() else { return }
+        guard !quitting.value, !paused.value, !asleep.value else { return }
         if let front = frontApp.bundleID.value, front == ownBundleID { return }
-        if let problem = layoutSwitcher.perform(target) { onShowHUD?(problem.message) }
+        guard !dependencies.secureInputIsOn() else {
+            onShowHUD?(Loc.string("The keyboard layout is not switched while macOS protects the keyboard (Secure Input).", comment: "Short on-screen notice: a rule wanted to switch the keyboard layout (input source), but macOS has Secure Input on, for example in a password field. Secure Input is the macOS term."))
+            return
+        }
+        layoutSwitcher.perform(target) { [weak self] problem in self?.onShowHUD?(problem.message) }
     }
 
     /// Main thread. The input source is watched only while something typed is matched.
@@ -2249,7 +2261,7 @@ public final class Engine {
     /// withdrawn unless another rule still has it.
     private func upsertRule(_ rule: Rule, basedOn: String?, from transport: Transport) -> CommandResult {
         guard rule.canBeStored else {
-            return .failed(message: Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32."))
+            return .failed(message: Self.cannotBeStoredMessage(rule.actions))
         }
         let before = ruleFile.rules
         let old = before.first { $0.id == rule.id }

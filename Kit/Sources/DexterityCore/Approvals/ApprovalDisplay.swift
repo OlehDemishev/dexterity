@@ -11,6 +11,8 @@ public enum ApprovalDisplay {
         case variable
         /// The abbreviation a rule's trigger is typed as (ADR-0054), and when it counts.
         case abbreviation, typingOptions
+        /// The keyboard layout a rule switches to (#110): it needs no approval, but the waiting rule does it too.
+        case layout
     }
 
     /// One action as the window shows it.
@@ -102,8 +104,14 @@ public enum ApprovalDisplay {
                             characters: name.unicodeScalars.count, hasHiddenCharacters: n.markedHidden,
                             mixesAlphabets: VariableRules.mixesAlphabets(name))
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows, .showSnippets, .switchLayout:
+                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows, .showSnippets:
                 return nil
+            case .switchLayout(let target):
+                // The identifier as it stands in the file, in one line; next and previous as the editor says them.
+                guard case .chosen(let id) = target else { return item(.layout, action.title) }
+                let shown = Self.oneLine(id)
+                return Item(kind: .layout, text: shown.text, lines: 1, characters: id.unicodeScalars.count,
+                            hasHiddenCharacters: shown.markedHidden)
             case .middleClick:
                 // No text to show: the rule sentence above names it (#56).
                 return nil

@@ -911,7 +911,7 @@ final class KeyboardModule: KeyTapModule {
     private let watchInterval: TimeInterval
     private let modifierFlags: () -> KeyFlags?
     private let typingSystem: TypingSystem
-    private let pointerActivity: PointerActivityReading
+    let pointerActivity: PointerActivityReading
     /// Matching and inserting (ADR-0054); nil while no abbreviation is armed.
     private var typing: TypingController?
     private(set) var typingPosting: TypingKeyPosting?
@@ -993,6 +993,7 @@ final class KeyboardModule: KeyTapModule {
         keyEngine = engine
         // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
         tap.onDisabled = { [weak engine] in engine?.endAll() }
+        tap.onDelayedKey = { [weak engine] in engine?.spoilModifierTaps() }
         engine.onEnd = { [weak self] in self?.typing?.forget() }
         let input = context.inputThread
         let tap = self.tap
@@ -1166,6 +1167,7 @@ final class KeyboardModule: KeyTapModule {
                 tap.typing = nil
                 tap.onKeyEvent = nil
                 tap.onDisabled = nil
+                tap.onDelayedKey = nil
                 tap.swallowsKey = nil
             }
         }

@@ -69,15 +69,20 @@ public enum ModifierTapKey: String, Codable, CaseIterable, Hashable, Sendable {
 /// repeat, nor a key already down when it went down), no other modifier down (at the down and at the up, either side of the same
 /// one included) and nothing Dexterity holds for the user. The mouse is not seen here: the caller asks about it once, at the up.
 /// It does not wait for a second press.
-public struct ModifierTapWatcher: Equatable, Sendable {
-    /// A key that went down longer ago than this and was never seen up is not believed to be down any more (its up was lost in a
-    /// blind interval). A key still held repeats, and a repeat is an event of its own.
+public struct ModifierTapWatcher: Sendable {
+    /// A key seen going down (or repeating) within this time and not up is held: no press is alone. An older one may have lost
+    /// its up in a blind interval, or may still be held and no longer repeat (only the newest key repeats): then the keyboard's
+    /// state is asked, at the modifier's up (`see`).
     public static let heldKeyMemory: TimeInterval = 2
+
+    /// How far the time between down and up, as the events say it, may differ from the time between their arrivals. Delivery
+    /// jitter is a few milliseconds; more means the thread stalled and the arrivals say nothing about the press.
+    public static let timeAgreement: TimeInterval = 0.1
 
     public let key: ModifierTapKey
     public let limit: TimeInterval
     public let trigger: Trigger
-    private var pressedAt: TimeInterval?
+    private var pressedAt: (arrival: TimeInterval, event: TimeInterval?)?
     /// The key was seen going down and not yet up. A second down then is another keyboard's same key (or a lost up): the press is
     /// spoiled until an up, so a key held on one keyboard can never be taken for a quick press of the other.
     private var isDownSeen = false
@@ -99,9 +104,18 @@ public struct ModifierTapWatcher: Equatable, Sendable {
         keysDown = [:]
     }
 
+    /// The press in progress never counts: its events were held back or played again (a snippet being inserted), so their
+    /// times say nothing (#110). Which keys are down is still remembered.
+    public mutating func spoil() {
+        pressedAt = nil
+    }
+
     /// What this event adds up to: when the key comes up and the press counts, the time it went down, else nil.
     /// `dexterityHolds`: Hyper, Super, a tap-hold key, a layer or a leader sequence is on: nothing is pressed alone.
-    public mutating func see(_ event: KeyEvent, dexterityHolds: Bool) -> TimeInterval? {
+    /// `isStillDown`: asked at the up, once, only about keys that went down longer than `heldKeyMemory` before the modifier and
+    /// were never seen up. A key held that long may have stopped repeating (another key was tapped), so the keyboard's state is
+    /// the only way to tell it from a lost up. Unknown means still down.
+    public mutating func see(_ event: KeyEvent, dexterityHolds: Bool, isStillDown: (UInt16) -> Bool = { _ in true }) -> TimeInterval? {
         if event.kind != .flagsChanged {
             keysDown[event.code] = event.kind == .down ? event.time : nil
             pressedAt = nil
@@ -119,12 +133,23 @@ public struct ModifierTapWatcher: Equatable, Sendable {
         }
         if down {
             let held = keysDown.values.contains { event.time - $0 < Self.heldKeyMemory }
-            pressedAt = held ? nil : event.time
+            pressedAt = held ? nil : (event.time, event.eventTime)
             return nil
         }
         guard let at = pressedAt else { return nil }
         pressedAt = nil
-        return event.time - at <= limit + 1e-9 ? at : nil
+        guard event.time - at.arrival <= limit + 1e-9 else { return nil }
+        if let start = at.event, let end = event.eventTime,
+           abs((event.time - at.arrival) - (end - start)) > Self.timeAgreement {
+            return nil
+        }
+        // Whatever is still remembered is older than the memory: a younger key would have stopped the press at its down.
+        for code in keysDown.keys {
+            guard !isStillDown(code) else { return nil }
+            keysDown[code] = nil
+        }
+        // The earlier of the two, so that a click made while the down was on its way is not missed.
+        return min(at.arrival, at.event ?? at.arrival)
     }
 
     /// No other modifier is down: not another kind, not Fn, not the same kind on the other side. Caps Lock being on is no key held.

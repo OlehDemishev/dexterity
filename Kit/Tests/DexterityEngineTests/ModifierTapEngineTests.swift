@@ -278,6 +278,8 @@ final class FakePointerActivity: PointerActivityReading, @unchecked Sendable {
     }
     var asked: Int { lock.lock(); defer { lock.unlock() }; return count }
 
+    func isKeyDown(_ code: UInt16) -> Bool { true }
+
     func secondsSinceActivity() -> TimeInterval? {
         lock.lock(); defer { lock.unlock() }
         count += 1
@@ -294,6 +296,8 @@ final class FakeKeyboardLayouts: KeyboardLayoutSwitching {
     var refuses = false
     /// Says yes and changes nothing.
     var ignores = false
+    /// Says yes and changes one main turn later, as a slow input source would.
+    var late = false
     private var changed: (() -> Void)?
     var isObserved: Bool { changed != nil }
 
@@ -304,7 +308,12 @@ final class FakeKeyboardLayouts: KeyboardLayoutSwitching {
         XCTAssertTrue(Thread.isMainThread)
         guard !refuses else { return false }
         selections.append(id)
-        if !ignores {
+        if late {
+            DispatchQueue.main.async {
+                self.current = id
+                self.changed?()
+            }
+        } else if !ignores {
             current = id
             changed?()
         }

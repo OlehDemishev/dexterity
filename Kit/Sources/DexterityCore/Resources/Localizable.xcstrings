@@ -15546,7 +15546,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tecla modificadora pulsada sola"
+            "value" : "Tecla de modificación pulsada sola"
           }
         },
         "ru" : {
@@ -15587,7 +15587,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "modificadora sola un toque izquierda derecha comando opción control mayúsculas"
+            "value" : "tecla de modificación modificadora sola un toque izquierda derecha comando opción control mayúsculas"
           }
         },
         "ru" : {
@@ -44814,13 +44814,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "disposition clavier méthode de saisie langue changer"
+            "value" : "disposition clavier source de saisie méthode langue changer"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "розкладка клавіатури джерело вводу мова змінити"
+            "value" : "розкладка клавіатури джерело вводу введення джерела мова змінити"
           }
         },
         "pl" : {
@@ -44884,6 +44884,47 @@
         }
       }
     },
+    "A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run." : {
+      "comment" : "Error when a rule or a list of actions comes from a script or the command line with a Switch keyboard layout action whose layout (input source) identifier is empty or too long.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kennung einer Tastaturbelegung muss 1 bis 255 Zeichen haben. Es wurde nichts gesichert oder ausgeführt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El identificador de una distribución de teclado debe tener entre 1 y 255 caracteres. No se ha guardado ni ejecutado nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’identifiant d’une disposition de clavier doit comporter de 1 à 255 caractères. Rien n’a été enregistré ni exécuté."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identyfikator układu klawiatury musi mieć od 1 do 255 znaków. Nic nie zostało zachowane ani uruchomione."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идентификатор раскладки клавиатуры должен содержать от 1 до 255 символов. Ничего не сохранено и не выполнено."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ідентифікатор розкладки клавіатури має містити від 1 до 255 символів. Нічого не збережено й не виконано."
+          }
+        }
+      }
+    },
     "That keyboard layout is not switched on in System Settings." : {
       "comment" : "Short on-screen notice: a rule wanted a keyboard layout (input source) that is not switched on. Use the macOS terms.",
       "localizations" : {
@@ -44921,6 +44962,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эта раскладка клавиатуры не включена в Системных настройках."
+          }
+        }
+      }
+    },
+    "The keyboard layout is not switched while macOS protects the keyboard (Secure Input)." : {
+      "comment" : "Short on-screen notice: a rule wanted to switch the keyboard layout (input source), but macOS has Secure Input on, for example in a password field. Secure Input is the macOS term.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Tastaturbelegung wird nicht gewechselt, solange macOS die Tastatur schützt („Sichere Eingabe“)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distribución de teclado no se cambia mientras macOS protege el teclado (entrada segura)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La disposition de clavier n’est pas changée tant que macOS protège le clavier (saisie sécurisée)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ klawiatury nie jest przełączany, gdy macOS chroni klawiaturę (bezpieczne wprowadzanie)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладка клавиатуры не переключается, пока macOS защищает клавиатуру (защищённый ввод)."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладка клавіатури не перемикається, поки macOS захищає клавіатуру (захищений ввід)."
           }
         }
       }

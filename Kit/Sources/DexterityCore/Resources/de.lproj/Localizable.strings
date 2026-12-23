@@ -98,6 +98,8 @@
 	<string>Eine Geste, die den Fingern folgt, braucht genau eine Aktion: „Stufe ändern“ oder „Fenster wechseln“.</string>
 	<key>A key cannot become itself.</key>
 	<string>Eine Taste kann nicht zu sich selbst werden.</string>
+	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
+	<string>Die Kennung einer Tastaturbelegung muss 1 bis 255 Zeichen haben. Es wurde nichts gesichert oder ausgeführt.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Sondertaste allein gedrückt</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -930,6 +932,8 @@
 	<string>Die Finger waren zu nah beieinander, um ihren Abstand zu messen, daher war es kein Spreizen.</string>
 	<key>The keyboard layout did not change.</key>
 	<string>Die Tastaturbelegung wurde nicht gewechselt.</string>
+	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
+	<string>Die Tastaturbelegung wird nicht gewechselt, solange macOS die Tastatur schützt („Sichere Eingabe“).</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Datei mit den Tastatureinstellungen wurde auf dem Datenträger geändert, deshalb wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen Sie sie und versuchen Sie es erneut.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>

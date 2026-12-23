@@ -98,6 +98,8 @@
 	<string>Un geste qui suit les doigts exige exactement une action : « Régler un niveau » ou « Changer de fenêtre ».</string>
 	<key>A key cannot become itself.</key>
 	<string>Une touche ne peut pas devenir elle-même.</string>
+	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
+	<string>L’identifiant d’une disposition de clavier doit comporter de 1 à 255 caractères. Rien n’a été enregistré ni exécuté.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Touche de modification appuyée seule</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -930,6 +932,8 @@
 	<string>Les doigts étaient trop proches pour mesurer leur écart : ce n’était donc pas un écartement.</string>
 	<key>The keyboard layout did not change.</key>
 	<string>La disposition de clavier n’a pas changé.</string>
+	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
+	<string>La disposition de clavier n’est pas changée tant que macOS protège le clavier (saisie sécurisée).</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des réglages du clavier a changé sur le disque : rien n’a été enregistré. La liste montre maintenant le fichier tel qu’il est. Vérifiez-le et réessayez.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -1323,7 +1327,7 @@
 	<key>key shortcut combo</key>
 	<string>touche raccourci combinaison</string>
 	<key>keyboard layout input source language change</key>
-	<string>disposition clavier méthode de saisie langue changer</string>
+	<string>disposition clavier source de saisie méthode langue changer</string>
 	<key>keys sequence macro type several in order</key>
 	<string>touches séquence macro taper plusieurs ordre</string>
 	<key>keys together chord same time simultaneous</key>

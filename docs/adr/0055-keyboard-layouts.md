@@ -50,11 +50,14 @@ indicator near the text cursor. Facts that shape the design:
   trick is not used: it would take the focus away in the middle of typing.
 - A switch reaches keys typed after it. A key pressed in the same few milliseconds can still come in the old layout.
 - Some apps never tell where their text cursor is. There the label is at the field or at the pointer.
+- A one-finger shape drawn with a modifier held that the finger begins and ends within the time limit can also run that modifier's
+  rule: the key tap sees no finger.
 
 ## To check on a real Mac before the pull request is merged
 
 Nothing of this was tried yet: switching between two plain layouts in a native app, a browser and an Electron app; ⌘-click, ⌘-drag and
-⌘-scroll not counting as a press; the label's place in those apps; macOS's own per-document switching beside point 5.
+⌘-scroll not counting as a press; a ⌘ shortcut whose letter another tool with its own event tap swallows (it must not count
+either); the label's place in those apps; macOS's own per-document switching beside point 5.
 
 ## Consequences
 
