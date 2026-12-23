@@ -430,10 +430,11 @@ the start of a word and ignores capital letters. It needs the Keyboard module an
 
 ## All shortcuts
 
-**Shortcuts…** (menu, or the Rules window) lists every keyboard shortcut in one place: your rules with a keyboard trigger (also
+**Keyboard Shortcuts…** (menu, or the Rules window) lists every keyboard shortcut in one place: your rules with a keyboard trigger (also
 switched-off ones and ones that wait for approval) and macOS's own shortcuts. Search by name, key or app, and filter to
 Dexterity's, macOS's or conflicts only. A shortcut is marked when macOS or another of your rules uses the same keys where both can
-apply. A click on a rule opens it in the Rules window. macOS's settings are only read; its shortcuts are changed in System
+apply, also when a sequence, a double press or an abbreviation gets in the way of another, or an abbreviation clashes with one
+of your snippets (snippets themselves are not listed). A row shows five reasons at most and says how many more there are. A click on a rule opens it in the Rules window. macOS's settings are only read; its shortcuts are changed in System
 Settings → Keyboard. A macOS shortcut Dexterity does not know is listed as "Another macOS shortcut".
 
 ## Snippets

@@ -149,7 +149,9 @@ Kit/                        Swift package
                             decision, the two windows; problems; `recognizers(triggers:)`, `watchers(triggers:)`);
                             #113: SystemShortcuts (SystemShortcutMap: `AppleSymbolicHotKeys` → macOS's shortcuts, names and defaults
                             by id, sources in its header; SystemShortcutNames: macOS's own names), ShortcutSheet (the rows of the
-                            Shortcuts window: keys, conflicts through `RuleWarnings` and `AppScope.overlaps`, search, filter)
+                            Shortcuts window, titled "Keyboard Shortcuts": keys, search, filter), ShortcutConflicts (what is marked:
+                            rules grouped once, so thousands stay fast; compared with `AppScope.overlaps`, `RuleWarnings.leaderClaims` /
+                            `properStarts`, `SnippetAbbreviationClash.find`; five sentences per row, then "and N more")
                             #107 (ADR-0052): Layers (option `layers`: `LayerSettings`/`Layer`/`LayerRemap`/`LayerKey`, problems, `LayerRecognizer`
                             = the layer key, decided like tap-hold; a mapped key is turned by the arbiter itself, `KeyMatch.layer`)
     Shapes/                 drawn shapes (#61, ADR-0046): ShapeSettings (every number), ShapeGeometry (the path buffer,
