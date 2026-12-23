@@ -56,7 +56,7 @@ public struct ContinuousSettings: Hashable, Sendable {
 ///   and right positive (after `invertY`), so the travel before the start changes nothing.
 /// - Only the fingers end it: fewer of them ends it as `.lifted`, more, or another finger in the place of one
 ///   (the centre would jump, and the level with it), as `.interrupted`.
-public final class SlideRecognizer: ContinuousGestureRecognizer {
+public final class SlideRecognizer: ContinuousGestureRecognizer, MovementRecognizer {
     public let fingers: Int
     public let axis: SlideAxis
     /// A diagonal swipe of this finger count is armed: the circle is split into eight, as the swipe does.

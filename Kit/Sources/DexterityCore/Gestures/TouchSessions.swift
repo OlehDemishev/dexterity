@@ -100,22 +100,25 @@ public final class TouchSessions {
         processEvents(frame, shouldBegin: { _ in true }).compactMap(\.firedTrigger)
     }
 
-    /// Feeds a frame to its device's session; `shouldBegin` as in `GestureArbiter.processEvents`.
+    /// Feeds a frame to its device's session; `shouldBegin`, `mayWait` and `rules` as in `GestureArbiter.processEvents`.
     public func processEvents(_ frame: TouchFrame, shouldBegin: (Trigger) -> Bool,
-                              mayWait: (Trigger) -> Bool = { _ in true }) -> [GestureEvent] {
+                              mayWait: (Trigger) -> Bool = { _ in true },
+                              rules: () -> TouchRules? = { nil }) -> [GestureEvent] {
         guard let id = frame.device else {
-            return feed(unnamed, unnamedPalm, frame, shouldBegin: shouldBegin, mayWait: mayWait)
+            return feed(unnamed, unnamedPalm, frame, shouldBegin: shouldBegin, mayWait: mayWait, rules: rules)
         }
         guard let arbiter = arbiters[id], let filter = palmFilters[id] else { return [] }
-        return feed(arbiter, filter, frame, shouldBegin: shouldBegin, mayWait: mayWait)
+        return feed(arbiter, filter, frame, shouldBegin: shouldBegin, mayWait: mayWait, rules: rules)
     }
 
     /// One frame into one session, through its palm filter (ADR-0047). Palm rejection off: straight to the arbiter, as
     /// before. On: a contact that is a palm is left out of the frame; a finger that became one ends the touch's gestures
     /// first (`GestureArbiter.abandonTouch`).
     private func feed(_ arbiter: GestureArbiter, _ filter: PalmFilter, _ frame: TouchFrame,
-                      shouldBegin: (Trigger) -> Bool, mayWait: (Trigger) -> Bool) -> [GestureEvent] {
-        guard filter.isOn else { return arbiter.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait) }
+                      shouldBegin: (Trigger) -> Bool, mayWait: (Trigger) -> Bool, rules: () -> TouchRules?) -> [GestureEvent] {
+        guard filter.isOn else {
+            return arbiter.processEvents(frame, shouldBegin: shouldBegin, mayWait: mayWait, rules: rules)
+        }
         let result = filter.filter(frame, decided: arbiter.touchIsDecided)
         var events: [GestureEvent] = []
         switch result.action {
@@ -123,7 +126,7 @@ public final class TouchSessions {
         case .restart: events = arbiter.restartTouch()
         case .abandon: events = arbiter.abandonTouch()
         }
-        return events + arbiter.processEvents(result.frame, shouldBegin: shouldBegin, mayWait: mayWait)
+        return events + arbiter.processEvents(result.frame, shouldBegin: shouldBegin, mayWait: mayWait, rules: rules)
     }
 
     /// What palm rejection did to the touch under way on a device: its palms, a contact left out, a finger that became one
@@ -191,6 +194,13 @@ public final class TouchSessions {
     func recognizers(of device: Int?) -> [GestureRecognizer] {
         guard let id = device else { return unnamed.recognizers }
         return arbiters[id]?.recognizers ?? []
+    }
+
+    /// The rules of the latest touch on a device (GestureArbiter rule 16), nil when every armed gesture applied. For the
+    /// touch visualizer, which may open in the middle of a touch.
+    public func touchRules(device: Int?) -> TouchRules? {
+        guard let id = device else { return unnamed.touchRules }
+        return arbiters[id]?.touchRules
     }
 
     /// The device a frame came from, if it is present.

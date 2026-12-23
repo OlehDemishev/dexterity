@@ -87,7 +87,7 @@ extension TouchPoint {
 /// - **Never**: with a mouse button down (`TouchFrame.pressed`) or a click of the trackpad (`clicked()`), with a
 ///   contact larger than a finger where sizes are reported (a palm), or after the arbiter interrupted it
 ///   (Pause, sleep: `interrupt()`).
-public final class HoldRecognizer: GestureRecognizer {
+public final class HoldRecognizer: AnchoredRecognizer {
     public let fingers: Int
     public let device: TouchDevice?
     public var settings: GestureSettings
@@ -198,11 +198,26 @@ public final class HoldRecognizer: GestureRecognizer {
     }
 
     /// The rest began on the last frame: how long until the hold fires, once; nil otherwise. The arbiter starts
-    /// a timer with it.
-    func takeTimerRequest() -> Double? {
+    /// a timer with it. `time` is the last frame's: a rest replayed after the rules changed (rule 16) began earlier,
+    /// and only what is left of its time is waited for.
+    func takeTimerRequest(at time: Double) -> Double? {
         guard timerWanted, state == .possible else { return nil }
         timerWanted = false
-        return settings.hold.duration
+        return max(0, settings.hold.duration - max(0, time - (restingSince ?? time)))
+    }
+
+    func takeOver(_ old: GestureRecognizer) -> Bool {
+        guard let old = old as? HoldRecognizer else { return false }
+        state = old.state
+        miss = old.miss
+        scale = old.scale
+        firstTime = old.firstTime
+        maxFingers = old.maxFingers
+        anchors = old.anchors
+        restingSince = old.restingSince
+        timerWanted = old.timerWanted
+        token = old.token
+        return true
     }
 
     /// The timer of this rest ran out (GestureArbiter rule 12): the fingers have rested the whole time, since no
@@ -271,7 +286,7 @@ public final class HoldRecognizer: GestureRecognizer {
 ///   to the side of that finger and at most `maxSideAngle` above or below level with it.
 /// - A resting finger that lifts before the tapping one, or with it, makes it none (the same reason whether it
 ///   lifts a frame before or all lift at once).
-public final class TipTapRecognizer: GestureRecognizer {
+public final class TipTapRecognizer: AnchoredRecognizer {
     public let resting: Int
     public var sides: Set<TipTapSide>
     public let device: TouchDevice?
@@ -495,6 +510,23 @@ public final class TipTapRecognizer: GestureRecognizer {
             fail(.otherDirection)
         }
     }
+
+    func takeOver(_ old: GestureRecognizer) -> Bool {
+        guard let old = old as? TipTapRecognizer else { return false }
+        state = old.state
+        miss = old.miss
+        scale = old.scale
+        maxFingers = old.maxFingers
+        rest = old.rest
+        restSince = old.restSince
+        tapper = old.tapper
+        phaseUnknown = old.phaseUnknown
+        buttonKnown = old.buttonKnown
+        return true
+    }
+
+    /// Armed late in an old touch: the fingers rest from now, and only a finger that lands later can tap.
+    func beginLate(at frame: TouchFrame) { begin(at: frame) }
 
     /// Pause or sleep while the fingers rest: nothing of this touch fires after it.
     public func interrupt() {

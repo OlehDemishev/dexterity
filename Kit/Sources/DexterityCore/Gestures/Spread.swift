@@ -25,7 +25,7 @@ import Foundation
 /// - Only the fingers end it: fewer of them ends it as `.lifted`; more, or another finger in the place of one
 ///   (the spread would jump), as `.interrupted`.
 /// - It holds nothing: no pointer, no key. A frame does arithmetic over at most five fingers and allocates nothing.
-public final class SpreadRecognizer: ContinuousGestureRecognizer {
+public final class SpreadRecognizer: ContinuousGestureRecognizer, MovementRecognizer {
     public let fingers: Int
     public let device: TouchDevice?
     public var settings: GestureSettings

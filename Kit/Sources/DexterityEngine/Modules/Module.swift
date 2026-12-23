@@ -72,6 +72,9 @@ public final class ModuleContext {
     /// recorded, Dexterity not in front, the app switcher not holding Command. Input thread; snapshots only. The engine sets
     /// it; without one nothing ever waits (fail open).
     var keysMayWait: () -> Bool = { false }
+    /// Which gestures the rules can run now (#132), asked once as a touch begins; nil when every armed one can. Input
+    /// thread; snapshots only. The engine sets it; without one every armed gesture can.
+    var touchRules: () -> TouchRules? = { nil }
     /// The bundle ID of the app in front, as the engine's snapshot has it (nil: unknown). Input thread; snapshots only.
     var frontBundleID: () -> String? = { nil }
     /// A snapshot of what decides whether a rule can run a key trigger, and the way to run it from that same snapshot (#106, ADR-0051).

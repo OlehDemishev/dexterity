@@ -88,7 +88,7 @@ extension TouchDevice {
 ///   (in millimetres where the device reports its size), without the fingers' spread changing as much as a
 ///   pinch, and with no third finger.
 /// - A click of the trackpad during the touch (`clicked()`) makes it none.
-public final class EdgeSwipeRecognizer: GestureRecognizer {
+public final class EdgeSwipeRecognizer: AnchoredRecognizer {
     /// An edge swipe is made with two fingers (ADR-0041).
     public static let fingers = 2
     public let edges: Set<SwipeEdge>
@@ -125,6 +125,20 @@ public final class EdgeSwipeRecognizer: GestureRecognizer {
 
     private func y(_ point: TouchPoint) -> Double {
         settings.invertY ? 1 - point.y : point.y
+    }
+
+    func takeOver(_ old: GestureRecognizer) -> Bool {
+        guard let old = old as? EdgeSwipeRecognizer, old.edges == edges else { return false }
+        state = old.state
+        miss = old.miss
+        tracker.copy(from: old.tracker)
+        border = old.border
+        scale = old.scale
+        landings = old.landings
+        firstLanding = old.firstLanding
+        landedAt = old.landedAt
+        candidates = old.candidates
+        return true
     }
 
     public func begin(at frame: TouchFrame) {

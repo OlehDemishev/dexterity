@@ -17,7 +17,7 @@ import Foundation
 ///   nothing and is no reference.
 /// - Only the fingers end it: fewer of them ends it as `.lifted`, more, or another finger in the place of one
 ///   (the angle would jump), as `.interrupted`.
-public final class TurnRecognizer: ContinuousGestureRecognizer {
+public final class TurnRecognizer: ContinuousGestureRecognizer, MovementRecognizer {
     public let fingers: Int
     public let device: TouchDevice?
     public var settings: GestureSettings
