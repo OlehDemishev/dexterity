@@ -7,7 +7,7 @@ public enum SnippetTemplate {
     /// The longest text that is inserted, variables included.
     public static let maxRenderedLength = 100_000
     /// The most presses of the Left arrow that put the cursor at `{cursor}`; further back it stays at the end.
-    public static let maxCursorMoves = 1_000
+    public static let maxCursorMoves = 200
 
     public struct Rendered: Hashable, Sendable {
         public var text: String

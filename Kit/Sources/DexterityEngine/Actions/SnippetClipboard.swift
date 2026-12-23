@@ -46,6 +46,9 @@ final class SnippetClipboard {
     private let access: ClipboardAccess
     /// How long after ⌘V the old contents come back: the app must have read the clipboard by then.
     var restoreDelay: TimeInterval = 0.75
+    /// How long after ⌘V the next text waits: until then the app may still have to read the one before.
+    var readTime: TimeInterval = 0.2
+    private var lastPaste: TimeInterval?
     /// What was there before Dexterity's text, and the change count of that text.
     private var kept: (contents: ClipboardContents, count: Int)?
     private var restoreWork: DispatchWorkItem?
@@ -98,10 +101,22 @@ final class SnippetClipboard {
     /// A newer `put` owns the restore instead.
     func end(_ token: Int, posted: Bool) {
         guard owner.value == token else { return }
-        if posted { restoreLater() } else { restoreNow() }
+        if posted {
+            lastPaste = ProcessInfo.processInfo.systemUptime
+            restoreLater()
+        } else {
+            restoreNow()
+        }
     }
 
     func pasteKeyCode() -> UInt16 { access.pasteKeyCode() }
+
+    /// Seconds until another text may be put: two abbreviations in one go must not change the first text under the app that
+    /// is about to paste it. The keys wait meanwhile, well within the watchdog.
+    var waitBeforePut: TimeInterval {
+        guard let lastPaste else { return 0 }
+        return max(0, lastPaste + readTime - ProcessInfo.processInfo.systemUptime)
+    }
 
     private func restoreLater() {
         restoreWork?.cancel()

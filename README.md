@@ -435,7 +435,8 @@ asleep. Nothing is read when no abbreviation exists, in excluded apps, in passwo
 (Chinese, Japanese, …) is selected. It can go wrong where an app changes the text as you type (autocorrect), and in some remote
 desktops and games.
 
-A snippet of several lines, or longer than 2,000 characters, is pasted rather than typed, and the clipboard is put back a moment
+A snippet of several lines or of more than 200 characters is pasted rather than typed (one set to be typed: of more than
+2,000 characters), and the clipboard is put back a moment
 later. Pasting is no protection in a terminal: some shells run every pasted line at once.
 
 ## Not there yet

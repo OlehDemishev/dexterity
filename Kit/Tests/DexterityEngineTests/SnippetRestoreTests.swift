@@ -250,6 +250,38 @@ final class SnippetRestoreTests: XCTestCase {
         XCTAssertFalse(store.stored.contains(gone.fingerprint))
     }
 
+    /// Two pasted snippets typed in one go, in an app that reads the clipboard a moment after ⌘V: each gets its own text.
+    func testTheSecondPasteWaitsUntilTheAppHasReadTheFirst() {
+        t.save(Snippet(abbreviation: ";a", text: "AAA\n"))
+        t.save(Snippet(abbreviation: ";b", text: "BBB\n"))
+        let lock = NSLock()
+        var queue: [CGEvent] = []
+        t.tap.eventPoster = { _, event in
+            lock.lock()
+            queue.append(event.copy()!)
+            lock.unlock()
+        }
+        t.keys(";a;b")
+        let end = Date().addingTimeInterval(0.6)
+        var due = Date()
+        while Date() < end {
+            if t.system.takeWake() {
+                t.wake()
+                due = Date().addingTimeInterval(0.05)
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.001))
+            if Date() >= due {
+                lock.lock()
+                let events = queue
+                queue = []
+                lock.unlock()
+                events.forEach(t.world.apply)
+            }
+        }
+        XCTAssertEqual(t.world.text, "AAA\nBBB\n")
+        XCTAssertFalse(t.isInserting)
+    }
+
     /// Swift takes U+037E (the Greek question mark) for a semicolon: a file that swaps them has another text all the same.
     func testATextChangedToAnEquivalentSpellingWaitsAgain() throws {
         let approved = Snippet(abbreviation: ";run", text: "cd x\u{37E} ls")

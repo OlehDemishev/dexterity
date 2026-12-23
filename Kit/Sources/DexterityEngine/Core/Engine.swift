@@ -1335,9 +1335,12 @@ public final class Engine {
         environment.session = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         let clipboard = self.clipboard, input = inputThread
         environment.prepare = { [weak self] snippet, done in
-            DispatchQueue.main.async { [weak self] in
-                let plan = self?.prepare(snippet)
-                input.perform { done(plan) }
+            DispatchQueue.main.async {
+                // The end of the paste before came first on this queue, so the wait is known here.
+                DispatchQueue.main.asyncAfter(deadline: .now() + clipboard.waitBeforePut) { [weak self] in
+                    let plan = self?.prepare(snippet)
+                    input.perform { done(plan) }
+                }
             }
         }
         environment.pasteEnded = { token, posted in
