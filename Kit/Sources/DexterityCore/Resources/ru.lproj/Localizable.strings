@@ -286,6 +286,8 @@
 	<string>Не удалось сохранить переназначения клавиш.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Не удалось сохранить настройки слоёв.</string>
+	<key>Could not save the module's settings, so nothing was changed.</key>
+	<string>Не удалось сохранить настройки модуля, поэтому ничего не изменено.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не удалось сохранить файл правил, поэтому ничего не удалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>

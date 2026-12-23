@@ -286,6 +286,8 @@
 	<string>Не вдалося зберегти перепризначення клавіш.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Не вдалося зберегти налаштування шарів.</string>
+	<key>Could not save the module's settings, so nothing was changed.</key>
+	<string>Не вдалося зберегти параметри модуля, тому нічого не змінено.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не вдалося зберегти файл правил, тому нічого не видалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>

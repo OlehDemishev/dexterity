@@ -160,11 +160,119 @@ final class KeyRolesTests: XCTestCase {
         XCTAssertEqual(new.id, rule.id)
         XCTAssertEqual(new.name, "My key")
         XCTAssertEqual(basedOn, rule.fingerprint.value)
-        XCTAssertTrue(KeyRoles.asksFirst(from: .action(rule), to: .asUsual))
-        XCTAssertTrue(KeyRoles.asksFirst(from: .action(rule), to: .language))
-        XCTAssertTrue(KeyRoles.asksFirst(from: .action(rule), to: .otherKey(escape)))
-        XCTAssertFalse(KeyRoles.asksFirst(from: .action(rule), to: .action([next])))
-        XCTAssertFalse(KeyRoles.asksFirst(from: .language, to: .asUsual))
+        XCTAssertTrue(KeyRoles.asksFirst(for: rightCommand, to: .asUsual, in: sources))
+        XCTAssertTrue(KeyRoles.asksFirst(for: rightCommand, to: .language, in: sources))
+        XCTAssertTrue(KeyRoles.asksFirst(for: rightCommand, to: .otherKey(escape), in: sources))
+        XCTAssertFalse(KeyRoles.asksFirst(for: rightCommand, to: .action([next]), in: sources))
+    }
+
+    func testALanguageRuleIsDeletedWithoutAQuestionOnlyWhenNothingOfTheUsersIsInIt() {
+        let made = apply(steps(rightCommand, .language, KeyRoleSources()).map(\.write), to: KeyRoleSources())
+        XCTAssertFalse(KeyRoles.asksFirst(for: rightCommand, to: .asUsual, in: made))
+        var named = made
+        named.rules[0].name = "My language key"
+        XCTAssertTrue(KeyRoles.asksFirst(for: rightCommand, to: .asUsual, in: named))
+        XCTAssertTrue(KeyRoles.asksFirst(for: rightCommand, to: .otherKey(escape), in: named))
+        XCTAssertFalse(KeyRoles.asksFirst(for: rightCommand, to: .action([.hideFrontApp]), in: named))
+        var external = made
+        external.rules[0].allowExternalRun = true
+        XCTAssertTrue(KeyRoles.asksFirst(for: rightCommand, to: .asUsual, in: external))
+    }
+
+    func testSwitchingToOneLayoutIsAnActionAndNotTheLanguageRole() {
+        let chosen = Action.switchLayout(target: .chosen(id: "com.example.layout.german"))
+        let after = apply(steps(rightCommand, .action([chosen]), KeyRoleSources()).map(\.write), to: KeyRoleSources())
+        guard case .role(.action(let rule)) = reading(rightCommand, after) else { return XCTFail("\(reading(rightCommand, after))") }
+        XCTAssertEqual(rule.actions, [chosen])
+    }
+
+    /// From every role to every other one, the steps taken back in the reverse order leave what was there.
+    func testEveryPairOfRolesCanBeUndone() {
+        let choices: [KeyRoleChoice] = [.asUsual, .language, .otherKey(escape), .otherKey(letterA), .action([.hideFrontApp]),
+                                        .action([.quitFrontApp])]
+        for usage in [rightCommand, caps, 0x16, 0x3E] {
+            for from in choices {
+                let start = apply(steps(usage, from, KeyRoleSources()).map(\.write), to: KeyRoleSources())
+                for to in choices {
+                    let plan = steps(usage, to, start)
+                    let after = apply(plan.map(\.write), to: start)
+                    for done in 0...plan.count {
+                        let writes = plan.prefix(done).map(\.write) + plan.prefix(done).reversed().map(\.undo)
+                        let back = apply(writes, to: start)
+                        XCTAssertEqual(Set(back.rules.map(\.fingerprint.value)), Set(start.rules.map(\.fingerprint.value)), "\(usage) \(from) → \(to)")
+                        XCTAssertEqual(back.rules.count, start.rules.count, "\(usage) \(from) → \(to)")
+                        XCTAssertEqual(back.remaps, start.remaps, "\(usage) \(from) → \(to)")
+                    }
+                    switch reading(usage, after) {
+                    case .role(let role):
+                        switch (to, role) {
+                        case (.asUsual, .asUsual), (.language, .language): break
+                        case (.otherKey(let wanted), .otherKey(let got)): XCTAssertEqual(got, wanted)
+                        case (.otherKey(let wanted), .asUsual): XCTAssertEqual(wanted, usage)
+                        case (.action(let actions), .action(let rule)): XCTAssertEqual(rule.actions, actions)
+                        default: XCTFail("\(usage) \(from) → \(to) reads \(role)")
+                        }
+                    case .elsewhere(let why, _, _): XCTFail("\(usage) \(from) → \(to): \(why)")
+                    }
+                }
+            }
+        }
+    }
+
+    func testRulesThatCanNoLongerBeReachedAreCounted() {
+        let rules = [Rule(name: "", trigger: .keyboardShortcut(combo: KeyCombo(key: "a", modifiers: [.cmd])), actions: [next]),
+                     Rule(name: "", trigger: .keySequence(leader: KeyCombo(key: "space", modifiers: [.ctrl]), keys: ["a"]), actions: [next]),
+                     Rule(name: "", trigger: .keyboardShortcut(combo: KeyCombo(key: "s", modifiers: [.cmd])), actions: [next])]
+        XCTAssertEqual(KeyRoles.unreachableRules(of: letterA, in: KeyRoleSources(rules: rules)), 2)
+        XCTAssertEqual(KeyRoles.unreachableRules(of: rightCommand, in: KeyRoleSources(rules: rules)), 0)
+    }
+
+    func testAListOfRemapsTheEngineRefusesOffersNoRoleThatWritesIt() {
+        let sources = KeyRoleSources(remaps: [KeyRemap(fromUsage: letterA, toUsage: letterA)])
+        for choice: KeyRoleChoice in [.language, .action([.hideFrontApp])] {
+            guard case .failure(.remaps(.sameKey)) = KeyRoles.plan(for: caps, to: choice, in: sources) else { return XCTFail("\(choice)") }
+        }
+        XCTAssertEqual(steps(rightCommand, .language, sources).count, 1, "a role that writes no remap is offered")
+    }
+
+    func testCapsLockAndItsRuleAreListedOnce() {
+        let after = apply(steps(caps, .language, KeyRoleSources()).map(\.write), to: KeyRoleSources())
+        XCTAssertEqual(KeyRoles.changedKeys(in: after).map(\.usage), [caps])
+    }
+
+    /// Every key of every board, by usage and macOS key code. Written out by hand: a wrong number is a rule for another key.
+    func testTheCodeOfEveryKeyOfTheBoard() {
+        let table: [UInt32: UInt16] = [
+            // a ... z
+            0x04: 0, 0x05: 11, 0x06: 8, 0x07: 2, 0x08: 14, 0x09: 3, 0x0A: 5, 0x0B: 4, 0x0C: 34, 0x0D: 38, 0x0E: 40, 0x0F: 37, 0x10: 46,
+            0x11: 45, 0x12: 31, 0x13: 35, 0x14: 12, 0x15: 15, 0x16: 1, 0x17: 17, 0x18: 32, 0x19: 9, 0x1A: 13, 0x1B: 7, 0x1C: 16, 0x1D: 6,
+            // 1 ... 0
+            0x1E: 18, 0x1F: 19, 0x20: 20, 0x21: 21, 0x22: 23, 0x23: 22, 0x24: 26, 0x25: 28, 0x26: 25, 0x27: 29,
+            // Return, Escape, Delete, Tab, Space, - = [ ] \ ; ' ` , . /, Caps Lock
+            0x28: 36, 0x29: 53, 0x2A: 51, 0x2B: 48, 0x2C: 49, 0x2D: 27, 0x2E: 24, 0x2F: 33, 0x30: 30, 0x31: 42, 0x33: 41, 0x34: 39,
+            0x35: 50, 0x36: 43, 0x37: 47, 0x38: 44, 0x39: 57,
+            // F1 ... F12
+            0x3A: 122, 0x3B: 120, 0x3C: 99, 0x3D: 118, 0x3E: 96, 0x3F: 97, 0x40: 98, 0x41: 100, 0x42: 101, 0x43: 109, 0x44: 103, 0x45: 111,
+            // Home, Page Up, Forward Delete, End, Page Down, arrows
+            0x4A: 115, 0x4B: 116, 0x4C: 117, 0x4D: 119, 0x4E: 121, 0x4F: 124, 0x50: 123, 0x51: 125, 0x52: 126,
+            // The number pad: Clear / * - + Enter 1 ... 9 0 .
+            0x53: 71, 0x54: 75, 0x55: 67, 0x56: 78, 0x57: 69, 0x58: 76, 0x59: 83, 0x5A: 84, 0x5B: 85, 0x5C: 86, 0x5D: 87, 0x5E: 88,
+            0x5F: 89, 0x60: 91, 0x61: 92, 0x62: 82, 0x63: 65, 0x67: 81,
+            // The ISO key (§), F13 ... F19
+            0x64: 10, 0x68: 105, 0x69: 107, 0x6A: 113, 0x6B: 106, 0x6C: 64, 0x6D: 79, 0x6E: 80,
+            // Left and right Control, Shift, Option, Command
+            0xE0: 59, 0xE1: 56, 0xE2: 58, 0xE3: 55, 0xE4: 62, 0xE5: 60, 0xE6: 61, 0xE7: 54
+        ]
+        var onBoards: Set<UInt32> = []
+        for form in KeyboardForm.allCases {
+            for full in [false, true] {
+                for key in KeyboardBoard.make(form: form, fullSize: full).keys where !key.isFn {
+                    onBoards.insert(key.usage)
+                    XCTAssertEqual(KeyNames.code(of: key.usage), table[key.usage], "usage \(String(key.usage, radix: 16))")
+                }
+            }
+        }
+        XCTAssertEqual(onBoards.subtracting(table.keys), [], "a key of a board without a line in the table")
     }
 
     func testAnActionThenAnotherKeyRemapsFirstAndDeletesLast() {
@@ -258,10 +366,16 @@ final class KeyRolesTests: XCTestCase {
 
     func testCapsLockNeverTakesF18FromAnotherUser() {
         let rule = Rule(name: "", trigger: .keyboardShortcut(combo: KeyCombo(key: "f18", modifiers: [])), actions: [.hideFrontApp])
-        assertElsewhere(caps, .f18Taken, KeyRoleSources(rules: [rule]))
+        // Only the roles that need F18 are refused.
+        let real = KeyRoleSources(rules: [rule])
+        XCTAssertEqual(reading(caps, real), .role(.asUsual))
+        for choice: KeyRoleChoice in [.language, .action([.hideFrontApp])] {
+            guard case .failure(.f18Taken) = KeyRoles.plan(for: caps, to: choice, in: real) else { return XCTFail("\(choice)") }
+        }
+        XCTAssertEqual(steps(caps, .otherKey(escape), real).count, 1)
         // Another key remapped to F18 does not change Caps Lock as it is, only what it may become.
         let remapped = KeyRoleSources(remaps: [KeyRemap(fromUsage: letterA, toUsage: f18)])
-        guard case .failure(.elsewhere) = KeyRoles.plan(for: caps, to: .language, in: remapped) else { return XCTFail() }
+        guard case .failure(.f18Taken) = KeyRoles.plan(for: caps, to: .language, in: remapped) else { return XCTFail() }
     }
 
     func testARemapNeverSwitchesOffHyperOrALayer() {

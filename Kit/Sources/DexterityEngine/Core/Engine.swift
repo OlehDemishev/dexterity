@@ -587,8 +587,10 @@ public final class Engine {
             }
             var settings = moduleSettings[moduleID] ?? ModuleSettings()
             settings.enabled = enabled
+            guard store.save(settings, id: moduleID) else {
+                return .failed(message: Loc.string("Could not save the module's settings, so nothing was changed.", comment: "Error when switching a module on or off and its settings file cannot be written."))
+            }
             moduleSettings[moduleID] = settings
-            store.save(settings, id: moduleID)
             if enabled && !module.isRunning {
                 startModule(module)
                 module.rulesDidChange(index.value, settings: self.settings)
@@ -1710,8 +1712,10 @@ public final class Engine {
         guard list == KeyRemapList(settings: settings) else {
             return .failed(message: Loc.string("Could not save the key remaps.", comment: "Error when saving key remaps."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the key remaps.", comment: "Error when saving key remaps."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
         keyRemapsRevision += 1
         // The module reads its settings at start: stopping it clears the old remaps, starting it applies the new ones.
         if module.isRunning {
@@ -1750,8 +1754,10 @@ public final class Engine {
         guard HyperSuperSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the Hyper and Super settings.", comment: "Error when saving the Hyper and Super key settings."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the Hyper and Super settings.", comment: "Error when saving the Hyper and Super key settings."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1813,8 +1819,10 @@ public final class Engine {
         guard KeyPressSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1859,8 +1867,10 @@ public final class Engine {
         guard LayerSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the layer settings.", comment: "Error when saving the layers."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the layer settings.", comment: "Error when saving the layers."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)

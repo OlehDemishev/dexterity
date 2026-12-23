@@ -15188,6 +15188,47 @@
         }
       }
     },
+    "Could not save the module's settings, so nothing was changed." : {
+      "comment" : "Error when switching a module on or off and its settings file cannot be written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen des Moduls konnten nicht gesichert werden, daher wurde nichts geändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages du module, rien n’a donc été modifié."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти параметри модуля, тому нічого не змінено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować ustawień modułu, więc nic nie zmieniono."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido guardar los ajustes del módulo, así que no se ha cambiado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки модуля, поэтому ничего не изменено."
+          }
+        }
+      }
+    },
     "Delete" : {
       "comment" : "The Delete (backspace) key, as macOS names it.",
       "localizations" : {

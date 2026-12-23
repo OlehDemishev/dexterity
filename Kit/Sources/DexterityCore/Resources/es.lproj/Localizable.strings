@@ -286,6 +286,8 @@
 	<string>No se pudieron guardar las reasignaciones de teclas.</string>
 	<key>Could not save the layer settings.</key>
 	<string>No se pudieron guardar los ajustes de las capas.</string>
+	<key>Could not save the module's settings, so nothing was changed.</key>
+	<string>No se han podido guardar los ajustes del módulo, así que no se ha cambiado nada.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>No se ha podido guardar el archivo de reglas, así que no se ha eliminado nada.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
