@@ -288,7 +288,10 @@ public final class ConfigFolderStore {
                 json = ConfigMigrations.migrate(json)
                 data = try JSONSerialization.data(withJSONObject: json)
             }
-            return try JSONDecoder().decode(T.self, from: data)
+            let decoder = JSONDecoder()
+            // A rules file keeps the text of a rule no value can hold (#137).
+            decoder.userInfo[.ruleFileSource] = data
+            return try decoder.decode(T.self, from: data)
         } catch {
             guard let broken = moveAside(url) else {
                 // Not moved, so writing the defaults would destroy the user's file: leave it, and refuse to
@@ -384,7 +387,7 @@ public final class ConfigFolderStore {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
             lastOwnWrite = now()
-            let data = try encoder.encode(value)
+            let data = try (value as? RuleFile)?.fileData(using: encoder) ?? encoder.encode(value)
             try data.write(to: url, options: .atomic)
             knownContents[url] = data
             return true

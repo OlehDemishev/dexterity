@@ -174,6 +174,31 @@ final class UnreadableRuleTests: XCTestCase {
         XCTAssertEqual(decoded.unreadableRulesAsSaved.map(\.position), [1])
     }
 
+    /// Without the file's text for certain, such a rule is left out as before, and says so (#137).
+    func testTheTextOfARuleIsNotGuessed() throws {
+        let huge = #"{"name": "Huge", "x": 1e999}"#
+        for (text, told) in [(file([huge]), true), (file([huge], extra: #""rules": [], "#), false)] {
+            let decoder = JSONDecoder()
+            decoder.userInfo[.ruleFileSource] = Data(text.utf8)
+            // Whichever of two "rules" keys Foundation reads.
+            for kept in try decoder.decode(RuleFile.self, from: Data(text.utf8)).unreadableRules {
+                XCTAssertEqual(kept.text, told ? huge : nil, text)
+                XCTAssertEqual(kept.reason.contains("left out"), !told, kept.reason)
+            }
+        }
+        XCTAssertNil(RuleElementTexts.read(Data(file([huge]).utf16.flatMap { [UInt8($0 & 0xFF), UInt8($0 >> 8)] })))
+    }
+
+    /// A text is written only by `fileData`: a plain encoder fails rather than leave the rule out.
+    func testAKeptTextIsNeverSilentlyDropped() throws {
+        let kept = UnreadableRule(position: 0, name: nil, reason: "r", json: nil, text: "1e999")
+        let file = RuleFile(profile: "default", rules: [], unreadableRules: [kept])
+        XCTAssertThrowsError(try JSONEncoder().encode(file))
+        XCTAssertTrue(String(decoding: try file.fileData(using: JSONEncoder()), as: UTF8.self).contains(#""rules":[1e999]"#))
+        XCTAssertEqual(file.unreadableRulesAsSaved, [kept])
+        XCTAssertEqual(try JSONDecoder().decode(UnreadableRule.self, from: JSONEncoder().encode(kept)), kept)
+    }
+
     // MARK: - Whole-file failures stay as they were (ADR-0004)
 
     func testAFileWithoutUsableStructureStillFailsAsAWhole() {

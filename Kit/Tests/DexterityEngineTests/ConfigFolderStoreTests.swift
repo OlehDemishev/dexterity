@@ -162,12 +162,51 @@ final class ConfigFolderStoreTests: XCTestCase {
         XCTAssertEqual(store.errors, [])
         XCTAssertEqual(try backups(prefix: "broken-"), [])
 
-        // Saving leaves out the rule it cannot write; the backup taken first still has it.
+        // Saving writes the rule it cannot hold as a value back as its text (#137).
         store.save(loaded)
-        XCTAssertEqual(try savedRuleNames(), ["Mine", "Future"])
+        let saved = try String(contentsOf: store.ruleFileURL("default"), encoding: .utf8)
+        XCTAssertTrue(saved.contains(#"{"name": "Huge", "actions": [{"delay": {"seconds": 1e400}}]}"#), saved)
+        XCTAssertEqual(store.loadRules(profile: "default").unreadableRules.map(\.name), ["Huge", "Future"])
         let backup = try backups(prefix: "default-")
         XCTAssertEqual(backup.count, 1)
         XCTAssertEqual(try String(contentsOf: store.backupsDirectory.appendingPathComponent(backup[0]), encoding: .utf8), text)
+    }
+
+    /// A number too large in a key this version does not know (#137): the rule is unreadable, and it is kept byte for byte
+    /// through saves, among rules that work, until the user deletes it.
+    func testARuleWithAHugeNumberInAnUnknownKeyIsKeptAsWritten() throws {
+        let huge = """
+        {"name":   "Far [a] \\" }, {",
+           "trigger": {"trackpadTap": {"fingers": 4}},
+           "x": {"deep": [1, -1e999, "]}"]}, "actions": [{"hideFrontApp": {}}]}
+        """
+        let good = #"{"name": "Good", "trigger": {"trackpadTap": {"fingers": 3}}, "actions": [{"hideFrontApp": {}}]}"#
+        try writeText(#"{"schemaVersion": 1, "profile": "default", "r\u0075les": [\#(huge), \#(good)], "note": 1e999}"#,
+                      to: store.ruleFileURL("default"))
+        store.beginLoad()
+        var loaded = store.loadRules(profile: "default")
+        XCTAssertEqual(loaded.rules.map(\.name), ["Good"])
+        XCTAssertEqual(loaded.unreadableRules.count, 1)
+        XCTAssertEqual(store.errors, [])
+
+        for added in ["One", "Two"] {
+            loaded.rules.append(Rule(name: added, trigger: .trackpadTap(fingers: 2), actions: [.hideFrontApp]))
+            XCTAssertTrue(store.save(loaded))
+            let text = try String(contentsOf: store.ruleFileURL("default"), encoding: .utf8)
+            XCTAssertTrue(text.contains(huge), text)
+            loaded = store.loadRules(profile: "default")
+            XCTAssertEqual(loaded.unreadableRules.count, 1)
+        }
+        XCTAssertEqual(loaded.rules.map(\.name), ["Good", "One", "Two"])
+        XCTAssertEqual(store.errors, [])
+        XCTAssertEqual(try backups(prefix: "broken-"), [])
+
+        let kept = try XCTUnwrap(loaded.unreadableRules.first)
+        XCTAssertEqual(UnreadableRuleDisplay.json(kept)?.text, huge)
+        XCTAssertFalse(kept.reason.contains("left out"), kept.reason)
+        XCTAssertTrue(loaded.removeUnreadableRule(kept.id))
+        XCTAssertTrue(store.save(loaded))
+        XCTAssertEqual(store.loadRules(profile: "default").unreadableRules, [])
     }
 
     func testNewerSchemaVersionIsReadAsIsAndKept() throws {
