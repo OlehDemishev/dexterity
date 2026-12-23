@@ -88,6 +88,30 @@ struct MenuView: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }
+            if (model.status.waitingSnippets ?? 0) > 0 {
+                // By number only: the texts are shown in the Snippets window (ADR-0054 point 8).
+                Button {
+                    model.snippets.request(.waiting)
+                    openSnippets()
+                } label: {
+                    Text("\(model.status.waitingSnippets ?? 0) snippets wait for your approval. Review…",
+                         comment: "Link in the menu when snippets wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.")
+                }
+                .buttonStyle(.link)
+                .font(.caption).foregroundStyle(.orange)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            Button("Snippets…") { openSnippets() }
+                .buttonStyle(.link)
+                .font(.caption)
+            Button {
+                openShortcuts()
+            } label: {
+                Text("Keyboard Shortcuts…", comment: "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list.")
+            }
+            .buttonStyle(.link)
+            .font(.caption)
             Button("Touch Visualizer…") { openTouchVisualizer() }
                 .buttonStyle(.link)
                 .font(.caption)
@@ -150,6 +174,16 @@ struct MenuView: View {
 
     private func openRules() {
         openWindow(id: RulesWindow.id)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func openSnippets() {
+        openWindow(id: SnippetsWindow.id)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func openShortcuts() {
+        openWindow(id: ShortcutsWindow.id)
         NSApp.activate(ignoringOtherApps: true)
     }
 

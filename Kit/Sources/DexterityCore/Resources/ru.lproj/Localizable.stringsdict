@@ -42,6 +42,26 @@
 			<string>%lld правила изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
 		</dict>
 	</dict>
+	<key>%lld snippets changed after they were shown and still wait. Look at them again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld фрагмента изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+			<key>many</key>
+			<string>%lld фрагментов изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+			<key>one</key>
+			<string>%lld фрагмент изменился после просмотра и по-прежнему ожидает одобрения. Проверьте его еще раз.</string>
+			<key>other</key>
+			<string>%lld фрагмента изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+		</dict>
+	</dict>
 	<key>%lld-finger Force Click</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1880,6 +1900,26 @@
 			<string>Касание началось с %lld пальца; скольжение вдоль края начинается одним пальцем.</string>
 			<key>other</key>
 			<string>Касание началось с %lld пальца; скольжение вдоль края начинается одним пальцем.</string>
+		</dict>
+	</dict>
+	<key>and %lld more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>и ещё %lld</string>
+			<key>many</key>
+			<string>и ещё %lld</string>
+			<key>one</key>
+			<string>и ещё %lld</string>
+			<key>other</key>
+			<string>и ещё %lld</string>
 		</dict>
 	</dict>
 </dict>

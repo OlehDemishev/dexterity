@@ -26,6 +26,8 @@ struct EngineDependencies {
     var crashScanDelays: [TimeInterval] = CrashReportScan.defaultDelays
     /// This Mac and the running app, for problem reports.
     var systemInfo: () -> SystemInfo = { SystemInfo() }
+    /// Which of macOS's keyboard shortcuts exist by default (#113). 0 (tests): only those every version has.
+    var macOSMajorVersion: () -> Int = { 0 }
     /// The clock for the crash report mark.
     var now: () -> Date = Date.init
     /// Runs hidutil for key remaps (ADR-0008). The default never runs it and reports failure, so a test
@@ -61,13 +63,25 @@ struct EngineDependencies {
     var haptics: HapticPlaying = NoHaptics()
     /// The keys of "Press several keys" (#108, ADR-0053). The default posts nothing, so a test never posts a real key; `live` does.
     var keySender: KeySending = NoKeySending()
+    /// The clipboard a snippet is pasted through (ADR-0054). The default reads and writes nothing; `live` uses the real one.
+    var clipboard: ClipboardAccess = NoClipboard()
+    /// Whether an input method is selected (ADR-0054 point 2). The default never says so.
+    var inputMethods: InputMethodWatching = NoInputMethods()
+    /// Whether a password field or Secure Input is active (ADR-0054 point 9). The default says no; `live` asks macOS.
+    var secureInputIsOn: () -> Bool = { false }
+    /// How long after the snippets panel closed the text goes, so the keyboard is back at the app. Tests make it short.
+    var snippetMenuDelay: TimeInterval = 0.15
+
+    /// Whether the app in front is followed as it changes on this Mac. Tests say no and call `frontApp.activated`: an app that
+    /// came to the front during a test ended the snippets panel, a slide or a touch under way.
+    var followsFrontApp = true
 
     static let live = EngineDependencies(
         makeModules: { [
             TrackpadModule(modifiers: SystemModifierFlags(), mouseTap: MouseEventTap(), pressureTap: PressureEventTap()),
             // The key engine posts real keys and reads Secure Input only here (ADR-0048); every other KeyboardModule posts nothing.
             KeyboardModule(keyPosting: SystemKeyPosting(), secureInputIsOn: { SecureInput.isOn },
-                         modifierFlags: { SessionModifierFlags.read() }),
+                         modifierFlags: { SessionModifierFlags.read() }, typingSystem: SystemTypingSystem()),
             WindowsModule()
         ] },
         makeActionHandlers: { showHUD in
@@ -85,6 +99,7 @@ struct EngineDependencies {
         loginItem: SystemLoginItem(),
         crashLogs: DiagnosticReportsReader(),
         systemInfo: { SystemInfo.current() },
+        macOSMajorVersion: { ProcessInfo.processInfo.operatingSystemVersion.majorVersion },
         hidutil: SystemHIDUtil(),
         keyboardProductNames: IORegistryKeyboardProductNames(),
         ruleApprovals: KeychainRuleApprovalStore(),
@@ -94,7 +109,10 @@ struct EngineDependencies {
         switcherKeys: SystemSwitcherKeys(),
         ownUI: OwnUIMonitor(),
         haptics: TrackpadHaptics(),
-        keySender: SystemKeySending()
+        keySender: SystemKeySending(),
+        clipboard: SystemClipboard(),
+        inputMethods: SystemInputMethods(),
+        secureInputIsOn: { SecureInput.isOn }
     )
 }
 
@@ -144,10 +162,25 @@ protocol KeyTapModule: DexterityModule {
     /// the work runs on the input thread, after the flag that stops new waits. Stopping the module and a changed armed set
     /// end it by themselves.
     func endKeys()
+    /// Begins inserting a snippet picked in the "Show snippets" panel into `front` (ADR-0054 point 9): the user's keys are
+    /// held from now on. The text waits for `releaseSnippet`; `panelStays` is how long the panel is still there. `allowed`
+    /// is asked again as the text goes. `keyTyped` is called on the input thread for a key taken while the panel stays
+    /// (false) and for Escape before the text could go (true). False: nothing began. Main thread.
+    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval,
+                       keyTyped: @escaping (_ escape: Bool) -> Void, allowed: @escaping () -> Bool) -> Bool
+    func snippetPanelClosed()
+    func releaseSnippet()
+    /// The held keys are given back and nothing is inserted.
+    func dropSnippet()
 }
 
 extension KeyTapModule {
     func endKeys() {}
+    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval,
+                       keyTyped: @escaping (_ escape: Bool) -> Void, allowed: @escaping () -> Bool) -> Bool { false }
+    func snippetPanelClosed() {}
+    func releaseSnippet() {}
+    func dropSnippet() {}
 }
 
 /// Never runs hidutil; every run fails. The default outside `EngineDependencies.live`.

@@ -38,6 +38,24 @@
 			<string>%lld règles ont été modifiées après avoir été affichées et attendent toujours. Vérifiez-les de nouveau.</string>
 		</dict>
 	</dict>
+	<key>%lld snippets changed after they were shown and still wait. Look at them again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld extraits ont été modifiés après avoir été affichés et attendent toujours. Vérifiez-les de nouveau.</string>
+			<key>one</key>
+			<string>%lld extrait a été modifié après avoir été affiché et attend toujours. Vérifiez-le de nouveau.</string>
+			<key>other</key>
+			<string>%lld extraits ont été modifiés après avoir été affichés et attendent toujours. Vérifiez-les de nouveau.</string>
+		</dict>
+	</dict>
 	<key>%lld-finger Force Click</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1692,6 +1710,24 @@
 			<string>Le contact a commencé avec %lld doigt ; un glissement sur un bord commence avec un seul doigt.</string>
 			<key>other</key>
 			<string>Le contact a commencé avec %lld doigts ; un glissement sur un bord commence avec un seul doigt.</string>
+		</dict>
+	</dict>
+	<key>and %lld more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>et %lld autres</string>
+			<key>one</key>
+			<string>et %lld autre</string>
+			<key>other</key>
+			<string>et %lld autres</string>
 		</dict>
 	</dict>
 </dict>

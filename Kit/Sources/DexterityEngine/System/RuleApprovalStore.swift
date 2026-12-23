@@ -4,7 +4,9 @@ import Security
 
 /// Where approved rule fingerprints are kept (ADR-0034). `KeychainRuleApprovalStore` is the real one;
 /// `InMemoryRuleApprovalStore` is the default outside `EngineDependencies.live`, so a test never touches
-/// the real keychain. The engine reads it on main only, at start and on every reload (ADR-0006).
+/// the real keychain. The engine reads it on main, at start and on every reload (ADR-0006). It writes a few approvals
+/// there too and many through `ApprovalWriter`'s queue (#109), so every implementation must be safe to call from both at
+/// once: the in-memory one locks, the keychain one keeps nothing that changes and the keychain calls are thread-safe.
 protocol RuleApprovalStoring: AnyObject {
     /// All approvals, or why they cannot be read. Never throws: unreadable approves nothing.
     func load() -> RuleApprovals

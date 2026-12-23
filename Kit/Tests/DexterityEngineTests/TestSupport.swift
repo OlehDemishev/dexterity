@@ -273,7 +273,12 @@ final class EngineHarness {
         /// Keyboard product names for the Key Remaps sheet (ADR-0049): never this Mac's IORegistry.
         keyboardProductNames: KeyboardProductReading = NoKeyboardProductNames(),
         /// The keys of "Press several keys" (#108): never a real key.
-        keySender: KeySending = NoKeySending()
+        keySender: KeySending = NoKeySending(),
+        /// The clipboard a snippet is pasted through (#109): never this Mac's.
+        clipboard: ClipboardAccess = NoClipboard(),
+        inputMethods: InputMethodWatching = NoInputMethods(),
+        /// Secure Input (#109): never asked of this Mac.
+        secureInput: @escaping () -> Bool = { false }
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -304,7 +309,12 @@ final class EngineHarness {
             sliderTiming: sliderTiming,
             monotonicNow: monotonicNow ?? { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 },
             haptics: haptics,
-            keySender: keySender
+            keySender: keySender,
+            clipboard: clipboard,
+            inputMethods: inputMethods,
+            secureInputIsOn: secureInput,
+            snippetMenuDelay: 0.02,
+            followsFrontApp: false
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

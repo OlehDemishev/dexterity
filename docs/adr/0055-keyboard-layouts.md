@@ -1,6 +1,6 @@
 # 0055. Keyboard layouts: a modifier pressed alone, a layout per app, a label at the text cursor
 
-Status: Proposed, 2026-12-23 (#110)
+Status: Accepted, 2026-12-23 (#110; approved by Oleh)
 
 ## Context
 

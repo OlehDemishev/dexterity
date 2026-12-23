@@ -81,6 +81,9 @@ public enum RuleWarning: Hashable, Sendable {
     case sequenceShadowed(ruleID: UUID, ruleName: String, draftIsTheLonger: Bool)
     /// The leader is a plain key that Hyper, Super, a tap-hold key or a layer already uses: the rule never starts.
     case sequenceLeaderIsHolder
+    /// One rule's abbreviation is the start of another's (#109, ADR-0054 point 4): the shorter one fires the moment it is
+    /// typed, so the longer never runs where both work. `draftIsTheLonger` says which one the draft is.
+    case abbreviationShadowed(ruleID: UUID, ruleName: String, draftIsTheLonger: Bool)
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
@@ -166,6 +169,10 @@ public enum RuleWarning: Hashable, Sendable {
             return draftIsTheLonger
                 ? Loc.format("Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.", name, comment: "Warning in the rule editor for a leader sequence. %@ is the name of another rule whose sequence is the first part of this one. Use the quotation marks of your language.")
                 : Loc.format("Where this rule works, the longer sequence of “%@” never runs: this one runs at once.", name, comment: "Warning in the rule editor for a leader sequence. %@ is the name of another rule whose sequence begins with this one. Use the quotation marks of your language.")
+        case .abbreviationShadowed(_, let name, let draftIsTheLonger):
+            return draftIsTheLonger
+                ? Loc.format("Where the rule “%@” works, its shorter abbreviation fires first, so this longer one is never typed to the end there.", name, comment: "Warning in the rule editor for a rule that runs when an abbreviation is typed. %@ is the name of another rule whose abbreviation is the first part of this one. Use the quotation marks of your language.")
+                : Loc.format("Where this rule works, the longer abbreviation of “%@” never fires: this one fires first.", name, comment: "Warning in the rule editor for a rule that runs when an abbreviation is typed. %@ is the name of another rule whose abbreviation begins with this one. Use the quotation marks of your language.")
         case .sequenceLeaderIsHolder:
             return Loc.string("This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.", comment: "Warning in the rule editor for a leader sequence whose first key (with no modifier) is already used by Hyper, Super, a tap-hold key or a layer in Settings → Keyboard.")
         case .shapeDoesNotExist(let id) where OwnShape.isID(id):
@@ -217,6 +224,20 @@ public enum RuleWarnings {
                 case .doublePress: list.append(.sequenceLeaderIsDoublePress(ruleID: rule.rule.id, ruleName: rule.rule.name))
                 case .chord: list.append(.sequenceLeaderIsInChord(ruleID: rule.rule.id, ruleName: rule.rule.name, draftIsTheChord: false))
                 case .shadows(let draftIsTheLonger): list.append(.sequenceShadowed(ruleID: rule.rule.id, ruleName: rule.rule.name, draftIsTheLonger: draftIsTheLonger))
+                }
+            }
+        }
+        if let parts = draft.trigger?.typedParts, draft.enabled, worksSomewhere {
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
+            for other in rules where other.id != draft.id && other.enabled && other.isWellFormed && AppScope(rule: other).overlaps(scope) {
+                guard let theirs = other.trigger.typedParts, Abbreviation.isValid(parts.text) else { continue }
+                // Compared without case unless both keep it.
+                let exact = parts.exactCase && theirs.exactCase
+                let mine = exact ? parts.text : parts.text.lowercased(), their = exact ? theirs.text : theirs.text.lowercased()
+                if mine != their, mine.hasPrefix(their) {
+                    list.append(.abbreviationShadowed(ruleID: other.id, ruleName: other.name, draftIsTheLonger: true))
+                } else if mine != their, their.hasPrefix(mine) {
+                    list.append(.abbreviationShadowed(ruleID: other.id, ruleName: other.name, draftIsTheLonger: false))
                 }
             }
         }
@@ -283,22 +304,37 @@ public enum RuleWarnings {
     static func sequenceNeighbours(leader: SequenceLeader, keys: [UInt16], scope: AppScope, excluding: UUID?, in rules: [Rule])
         -> [(rule: Rule, kind: SequenceNeighbour)] {
         var found: [(rule: Rule, kind: SequenceNeighbour)] = []
+        let starts = properStarts(of: keys)
         for rule in rules where rule.id != excluding && rule.enabled && rule.isWellFormed
             && AppScope(rule: rule).overlaps(scope) {
-            if case .keyboardShortcut(let combo) = rule.trigger.canonical, KeyCodes.code(for: combo.key) == leader.code,
-               ModifierKeys(combo.modifiers) == leader.modifiers {
-                found.append((rule, .shortcut))
-            } else if case .keyDoublePress(let key) = rule.trigger.canonical, leader.modifiers.isEmpty, KeyCodes.code(for: key) == leader.code {
-                found.append((rule, .doublePress))
-            } else if case .keyChord(let chord) = rule.trigger.canonical, leader.modifiers.isEmpty,
-                      chord.contains(where: { KeyCodes.code(for: $0) == leader.code }) {
-                found.append((rule, .chord))
-            } else if let (other, otherKeys) = rule.trigger.sequenceParts, other == leader, otherKeys != keys {
-                if otherKeys.count < keys.count, keys.starts(with: otherKeys) { found.append((rule, .shadows(draftIsTheLonger: true))) }
-                if keys.count < otherKeys.count, otherKeys.starts(with: keys) { found.append((rule, .shadows(draftIsTheLonger: false))) }
+            if let claim = leaderClaims(rule).first(where: { $0.leader == leader }) {
+                found.append((rule, claim.kind))
+            } else if let (other, otherKeys) = rule.trigger.sequenceParts, other == leader {
+                if starts.contains(otherKeys) { found.append((rule, .shadows(draftIsTheLonger: true))) }
+                if properStarts(of: otherKeys).contains(keys) { found.append((rule, .shadows(draftIsTheLonger: false))) }
             }
         }
         return found
+    }
+
+    /// The leaders a rule that is no sequence meets (#107): the key combination of a shortcut, the plain key of a double press,
+    /// each plain key of two keys pressed together. The list of the Shortcuts window (#113) asks the same.
+    static func leaderClaims(_ rule: Rule) -> [(leader: SequenceLeader, kind: SequenceNeighbour)] {
+        switch rule.trigger.canonical {
+        case .keyboardShortcut(let combo):
+            return KeyCodes.code(for: combo.key).map { [(SequenceLeader(code: $0, modifiers: ModifierKeys(combo.modifiers)), .shortcut)] } ?? []
+        case .keyDoublePress(let key):
+            return KeyCodes.code(for: key).map { [(SequenceLeader(code: $0, modifiers: []), .doublePress)] } ?? []
+        case .keyChord(let keys):
+            return keys.compactMap { KeyCodes.code(for: $0) }.map { (SequenceLeader(code: $0, modifiers: []), .chord) }
+        default:
+            return []
+        }
+    }
+
+    /// The shorter sequences that are the start of `keys`: they run first, so `keys` never gets typed to its end.
+    static func properStarts(of keys: [UInt16]) -> [[UInt16]] {
+        keys.indices.dropFirst().map { Array(keys[..<$0]) }
     }
 
     /// The other enabled rules a slide and a swipe take from each other (ADR-0044): for a slide, the swipes of the same
