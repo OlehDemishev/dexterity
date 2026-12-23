@@ -18,6 +18,9 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
   German, fails on an empty or implausible size, #130; `--render DIR` draws them into PNGs off screen), `Tools/AppCheck` (the app's real `RuleEditorModel` on an `AppModel` with `EngineForChecks`: fakes, a temp folder, no window or key; a recursion shows as a failure; add a case in a file of that folder and its list to `allChecks`, #134), the app's string catalog
   against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
   Must be green before a PR is opened and before it is merged.
+- `./scripts/render-snippets.sh DIR [en de ru]` — after check.sh: draws the Snippets window and the import sheet
+  into PNGs off screen (AppCheck `--render`, made-up data), to look for cut-off text. The split view's list stays
+  empty there; it is drawn on its own (`sidebar-*.png`).
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
   so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`. Xcode makes the development
   provisioning profile the keychain group needs (ADR-0034). Without a team id, project.yml leaves the group

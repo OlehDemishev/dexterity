@@ -16,7 +16,10 @@ let allChecks: [Check] = recordingChecks + complexRulesChecks + snippetChecks
 func runAll() -> Int32 {
     _ = NSApplication.shared
     NSApplication.shared.setActivationPolicy(.prohibited)
-    let filter = CommandLine.arguments.dropFirst().first
+    // `-Key value` pairs are the defaults domain of the arguments (a language for --render), not a filter.
+    let arguments = Array(CommandLine.arguments.dropFirst())
+    if arguments.first == "--render", arguments.count > 1 { return renderSnippetWindows(into: arguments[1]) }
+    let filter = arguments.first
     var failed = 0, ran = 0
     for check in allChecks where filter == nil || check.name.contains(filter!) {
         ran += 1

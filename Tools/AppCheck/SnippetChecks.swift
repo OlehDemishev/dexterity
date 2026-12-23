@@ -70,6 +70,17 @@ let snippetChecks: [Check] = [
         h.expect(h.snippetsModel.save(), "Keep Mine did not save")
         h.expect(h.savedSnippets().map(\.text) == ["edited"], "Keep Mine is not in the file")
     },
+    Check(name: "snippets: a change made outside never hides a draft behind the waiting card") { h in
+        h.snippetsModel.open()
+        var other = h.makeSnippet("Address", ";addr", "mine")
+        h.snippetsModel.draft?.text = "edited"
+        other.text = "outside"
+        h.writeOutside([other])
+        h.expect(h.snippetsModel.isWaiting(other.id), "it does not wait")
+        h.expect(!h.snippetsModel.showsWaiting, "the unsaved text is hidden")
+        h.snippetsModel.useSaved()
+        h.expect(h.snippetsModel.showsWaiting, "the waiting card is not shown")
+    },
     Check(name: "snippets: a change just before Save is seen") { h in
         h.snippetsModel.open()
         var other = h.makeSnippet("Address", ";addr", "mine")

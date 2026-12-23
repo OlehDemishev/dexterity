@@ -32,6 +32,9 @@ struct SnippetImportSheet: View {
         }
     }
 
+    /// Four columns fit the sheet; more scroll.
+    private static let columnWidth: CGFloat = 140
+
     private var columns: some View {
         VStack(alignment: .leading, spacing: 6) {
             ScrollView(.horizontal) {
@@ -45,7 +48,7 @@ struct SnippetImportSheet: View {
                                 }
                             }
                             .labelsHidden()
-                            .frame(width: 160)
+                            .frame(width: Self.columnWidth)
                         }
                     }
                     ForEach(Array(importer.csv.prefix(SnippetImportModel.previewRows).enumerated()), id: \.offset) { number, row in
@@ -55,7 +58,7 @@ struct SnippetImportSheet: View {
                                     .font(.caption.monospaced())
                                     .lineLimit(1)
                                     .truncationMode(.tail)
-                                    .frame(width: 160, alignment: .leading)
+                                    .frame(width: Self.columnWidth, alignment: .leading)
                                     .opacity(number == 0 && importer.skipFirstRow ? 0.4 : 1)
                             }
                         }
@@ -63,6 +66,7 @@ struct SnippetImportSheet: View {
                 }
                 .padding(.bottom, 6)
             }
+            .scrollIndicators(.visible)
             Toggle("The first row holds the column names", isOn: Binding(
                 get: { importer.skipFirstRow }, set: { importer.setSkipFirstRow($0) }))
         }

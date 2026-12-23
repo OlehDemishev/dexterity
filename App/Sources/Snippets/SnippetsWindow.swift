@@ -73,7 +73,7 @@ struct SnippetsWindow: View {
 }
 
 /// The left side: search, the row of waiting snippets, the list, and how many entries are not used.
-private struct SnippetSidebar: View {
+struct SnippetSidebar: View {
     @EnvironmentObject var snippets: SnippetsModel
     @EnvironmentObject var importer: SnippetImportModel
 

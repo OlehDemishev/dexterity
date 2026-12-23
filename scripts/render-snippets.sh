@@ -1,0 +1,21 @@
+#!/bin/bash
+# Draws the Snippets window and the import sheet into PNGs, off screen, in the given languages (default: en de ru), for a
+# look at cut-off text. After the app and AppCheck were built (scripts/check.sh does).
+#
+#   scripts/render-snippets.sh OUTPUT_DIR [language...]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=$(mkdir -p "$1" && cd "$1" && pwd)
+shift
+languages=("$@")
+[ ${#languages[@]} -gt 0 ] || languages=(en de ru)
+products=build/DerivedData/Build/Products/Debug
+# A command-line tool reads its translations from the folder it stands in: a copy of it next to the built app's.
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+cp "$products/AppCheck" "$stage/"
+cp -R "$products/Dexterity.app/Contents/Resources/"*.lproj "$stage/"
+cp -R "$products/"*.bundle "$stage/"
+for language in "${languages[@]}"; do
+  DYLD_FRAMEWORK_PATH="$products:$products/PackageFrameworks" "$stage/AppCheck" --render "$out" -AppleLanguages "($language)" 2>/dev/null
+done

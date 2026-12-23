@@ -119,6 +119,13 @@ final class SnippetsModel: ObservableObject {
         return snippet
     }
 
+    /// The read-only card of a waiting snippet takes the editor's place, but never over changes that are not saved: the
+    /// user's text stays in sight, with what happened to the file.
+    var showsWaiting: Bool {
+        guard let draft else { return false }
+        return isWaiting(draft.id) && !isDirty
+    }
+
     var problem: SnippetProblem? { cleaned?.problem }
 
     var canSave: Bool { isDirty && problem == nil && conflict == nil }
@@ -261,7 +268,7 @@ final class SnippetsModel: ObservableObject {
     /// The name, else the abbreviation, else the start of the text, with nothing hidden in it.
     static func title(_ snippet: Snippet) -> String {
         for text in [snippet.name, snippet.abbreviation, snippet.text] where !text.isEmpty {
-            return SnippetMenu.preview(text, length: 60)
+            return SnippetMenu.preview(text, length: SnippetLimits.maxNameLength)
         }
         return String(localized: "New snippet", comment: "Title of a snippet that has no name, abbreviation or text yet.")
     }

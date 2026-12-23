@@ -11,7 +11,7 @@ struct SnippetEditorView: View {
 
     var body: some View {
         if let draft = snippets.draft {
-            if snippets.isWaiting(draft.id) {
+            if snippets.showsWaiting {
                 waiting(draft)
             } else {
                 editor(draft)
@@ -47,7 +47,6 @@ struct SnippetEditorView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     banners
                     fields(draft)
-                    SnippetAdvice(snippet: draft)
                 }
                 .padding(16)
             }
@@ -99,6 +98,13 @@ struct SnippetEditorView: View {
                     .autocorrectionDisabled()
             }
         }
+        // Each warning next to what it is about, so it is seen without scrolling to the end.
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(snippets.clashes.enumerated()), id: \.offset) { _, found in
+                warning(found.clash.message(isRule: found.isRule))
+            }
+            note(Text("Begin an abbreviation with a sign, as in ;addr. An app that selects a suggestion as you type can use the first Delete on the suggestion.", comment: "Under the snippet editor. “;addr” is an example of an abbreviation; keep it."))
+        }
         HStack {
             Text("Text", comment: "Snippet editor: the text that is inserted.")
             Spacer()
@@ -106,7 +112,13 @@ struct SnippetEditorView: View {
         }
         PlainTextEditor(text: field.text, insertion: insertion,
                         label: String(localized: "Text", comment: "Snippet editor: the text that is inserted."))
-            .frame(minHeight: 140)
+            .frame(minHeight: 100, idealHeight: 120)
+        VStack(alignment: .leading, spacing: 6) {
+            if SnippetApprovalDisplay(draft).mayRunLines {
+                warning(String(localized: "Some terminals run each pasted line at once.", comment: "Snippet editor and import: the text has several lines, or takes the clipboard, which may hold several."))
+            }
+            note(Text("Snippets are kept as plain text on this Mac, also in the backups folder. Do not keep passwords here.", comment: "Under the snippet editor. “backups” is a folder of Dexterity's settings."))
+        }
         Picker("Insert by", selection: field.insert) {
             Text("Automatic", comment: "Snippet editor, how the text is inserted: Dexterity chooses between typing and pasting.").tag(SnippetInsertion.automatic)
             Text("Typing", comment: "Snippet editor, how the text is inserted: as if typed on the keyboard.").tag(SnippetInsertion.type)
@@ -118,6 +130,19 @@ struct SnippetEditorView: View {
         Toggle("Enabled", isOn: field.enabled)
         SnippetApps(title: String(localized: "Only in these apps", comment: "Snippet editor: heading of the apps in which alone the snippet is inserted. None: every app."), ids: field.onlyInApps)
         SnippetApps(title: String(localized: "Never in these apps", comment: "Snippet editor: heading of the apps in which the snippet is not inserted."), ids: field.exceptApps)
+    }
+
+    private func note(_ text: Text) -> some View {
+        text.font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func warning(_ text: String) -> some View {
+        Label { Text(verbatim: text) } icon: { Image(systemName: "exclamationmark.triangle.fill") }
+            .font(.caption)
+            .foregroundStyle(.orange)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var variableMenu: some View {
@@ -192,33 +217,6 @@ private struct VariableHelp: View {
             Text(verbatim: code).font(.callout.monospaced()).textSelection(.enabled)
             text.font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
-    }
-}
-
-/// What gets in the way of this abbreviation, and the sentences the user should know before saving a text.
-private struct SnippetAdvice: View {
-    @EnvironmentObject var snippets: SnippetsModel
-    let snippet: Snippet
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(snippets.clashes.enumerated()), id: \.offset) { _, found in
-                warning(found.clash.message(isRule: found.isRule))
-            }
-            if SnippetApprovalDisplay(snippet).mayRunLines {
-                warning(String(localized: "Some terminals run each pasted line at once.", comment: "Snippet editor and import: the text has several lines, or takes the clipboard, which may hold several."))
-            }
-            Text("Snippets are kept as plain text on this Mac, also in the backups folder. Do not keep passwords here.", comment: "Under the snippet editor. “backups” is a folder of Dexterity's settings.")
-            Text("Begin an abbreviation with a sign, as in ;addr. An app that selects a suggestion as you type can use the first Delete on the suggestion.", comment: "Under the snippet editor. “;addr” is an example of an abbreviation; keep it.")
-        }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func warning(_ text: String) -> some View {
-        Label { Text(verbatim: text) } icon: { Image(systemName: "exclamationmark.triangle.fill") }
-            .foregroundStyle(.orange)
     }
 }
 
