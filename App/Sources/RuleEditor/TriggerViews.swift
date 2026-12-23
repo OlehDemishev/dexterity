@@ -270,6 +270,14 @@ private struct KeyPressOptions: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             switch keys.canonical {
+            case .modifierTap(let key):
+                Picker(selection: Binding(get: { key }, set: { trigger = keys.withModifierTapKey($0) })) {
+                    ForEach(ModifierTapKey.allCases, id: \.self) { Text($0.title).tag($0) }
+                } label: {
+                    Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
+                }
+                Text("The key works as usual. The rule runs when it is pressed and let go quickly, with no other key, click or scroll in between.", comment: "Rule editor: note under a trigger of a modifier key pressed alone.")
+                    .font(.caption).foregroundStyle(.secondary)
             case .keyDoublePress(let key):
                 Picker(selection: Binding(get: { key }, set: { trigger = keys.withDoublePressKey($0) })) {
                     ForEach(Trigger.doublePressChoices(including: key), id: \.self) { name in

@@ -278,7 +278,9 @@ final class EngineHarness {
         clipboard: ClipboardAccess = NoClipboard(),
         inputMethods: InputMethodWatching = NoInputMethods(),
         /// Secure Input (#109): never asked of this Mac.
-        secureInput: @escaping () -> Bool = { false }
+        secureInput: @escaping () -> Bool = { false },
+        /// The keyboard layouts (#110): never this Mac's.
+        keyboardLayouts: KeyboardLayoutSwitching = NoKeyboardLayouts()
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -313,6 +315,7 @@ final class EngineHarness {
             clipboard: clipboard,
             inputMethods: inputMethods,
             secureInputIsOn: secureInput,
+            keyboardLayouts: keyboardLayouts,
             snippetMenuDelay: 0.02,
             followsFrontApp: false
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)

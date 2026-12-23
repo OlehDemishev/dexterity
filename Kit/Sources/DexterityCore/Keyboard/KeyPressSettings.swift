@@ -13,6 +13,8 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
     public static let doublePressWindowRange: ClosedRange<Double> = 0.15...0.6
     public static let defaultDoublePressWindow = 0.3
     public static let maxKeys = 24
+    public static let modifierTapLimitRange: ClosedRange<Double> = 0.15...0.6
+    public static let defaultModifierTapLimit = 0.3
 
     public var tapHold: [TapHoldKey]
     /// How long a tap-hold key held alone waits before it acts as its modifiers (seconds).
@@ -24,10 +26,14 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
     public var doublePressWindow: Double
     /// How long a leader sequence waits for the next key (seconds, #107, ADR-0052): from the leader and from every key after it.
     public var sequenceTimeout: Double
+    /// The longest a modifier pressed alone may be held (seconds, #110, ADR-0055).
+    public var modifierTapLimit: Double
 
     public init(tapHold: [TapHoldKey] = [], holdTime: Double = defaultHoldTime, decision: TapHoldDecision = .onRelease,
                 chordWindow: Double = defaultChordWindow, doublePressWindow: Double = defaultDoublePressWindow,
-                sequenceTimeout: Double = SequenceLimits.defaultTimeout) {
+                sequenceTimeout: Double = SequenceLimits.defaultTimeout,
+                modifierTapLimit: Double = defaultModifierTapLimit) {
+        self.modifierTapLimit = Self.clamp(modifierTapLimit, Self.modifierTapLimitRange, Self.defaultModifierTapLimit)
         self.sequenceTimeout = SequenceLimits.clamped(sequenceTimeout)
         self.tapHold = Array(Self.cleaned(tapHold).prefix(Self.maxKeys))
         self.holdTime = Self.clampedHoldTime(holdTime)
@@ -80,7 +86,7 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
     /// The hold time of one key: its own, or the default.
     public func holdTime(of key: TapHoldKey) -> Double { key.holdTime ?? holdTime }
 
-    private enum CodingKeys: String, CodingKey { case tapHold, holdTime, decision, chordWindow, doublePressWindow, sequenceTimeout }
+    private enum CodingKeys: String, CodingKey { case tapHold, holdTime, decision, chordWindow, doublePressWindow, sequenceTimeout, modifierTapLimit }
 
     /// One entry that is read, or nothing: a bad entry never costs the others.
     private struct Slot: Decodable {
@@ -96,7 +102,8 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
                   decision: (try? c.decodeIfPresent(TapHoldDecision.self, forKey: .decision)) ?? .onRelease,
                   chordWindow: (try? c.decodeIfPresent(Double.self, forKey: .chordWindow)) ?? Self.defaultChordWindow,
                   doublePressWindow: (try? c.decodeIfPresent(Double.self, forKey: .doublePressWindow)) ?? Self.defaultDoublePressWindow,
-                  sequenceTimeout: (try? c.decodeIfPresent(Double.self, forKey: .sequenceTimeout)) ?? SequenceLimits.defaultTimeout)
+                  sequenceTimeout: (try? c.decodeIfPresent(Double.self, forKey: .sequenceTimeout)) ?? SequenceLimits.defaultTimeout,
+                  modifierTapLimit: (try? c.decodeIfPresent(Double.self, forKey: .modifierTapLimit)) ?? Self.defaultModifierTapLimit)
     }
 
     public init(settings: ModuleSettings) {
@@ -236,6 +243,14 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
             list.append(TapHoldRecognizer(code: code, modifiers: entry.modifiers, holdTime: holdTime(of: entry), decision: decision))
         }
         return list
+    }
+
+    /// The observers of modifiers pressed alone (#110, ADR-0055), one per key that has a rule, in the order of the keys.
+    public func modifierTaps(triggers: Set<Trigger>) -> [ModifierTapWatcher] {
+        ModifierTapKey.allCases.compactMap { key in
+            let trigger = Trigger.modifierTap(key: key)
+            return triggers.contains(trigger) ? ModifierTapWatcher(key: key, limit: modifierTapLimit, trigger: trigger) : nil
+        }
     }
 
     /// The watchers for the double presses of modifier keys, one per modifier that has a rule.

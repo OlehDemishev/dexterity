@@ -54,6 +54,9 @@ final class KeyEngine {
         /// closed, a key that matched nothing). Newest only on the way to main, with a number that only grows (`SequenceHintFeed`). The
         /// default shows nothing.
         var sequenceHint: (SequenceHintContent) -> Void = { _ in }
+        /// How long ago the mouse was last used (#110, ADR-0055), asked once when a modifier pressed alone otherwise counts. The
+        /// default knows nothing, so nothing fires.
+        var pointerActivity: PointerActivityReading = NoPointerActivity()
     }
 
     /// What a rule's trigger can do for one event of the key tap (#106). `canFire`: a rule would run it now. `fire`: runs that same
@@ -77,6 +80,9 @@ final class KeyEngine {
     /// What the hint panel was last told (so only a change is published), and how many misses it has seen.
     private var shown: SequenceHintContent = .closed
     private var shownMisses = 0
+    /// Seconds before the modifier went down that still count as "with it": the tap's callback comes a moment after the key.
+    static let pointerMargin: TimeInterval = 0.05
+
     /// How many times the timer ran (tests cap it: a timer that re-arms at the same time forever is a busy loop, not a wait).
     private(set) var timerFires = 0
 
@@ -84,6 +90,7 @@ final class KeyEngine {
         self.poster = poster
         self.environment = environment
         arbiter.canFire = Self.noRuleCanRun
+        arbiter.modifierTapMayFire = { environment.mayTapModifier(downAt: $0) }
     }
 
     var isArmed: Bool { arbiter.isArmed }
@@ -102,10 +109,12 @@ final class KeyEngine {
     /// are compared in order, because order is precedence, so a recognizer's id must change when its parameters change. True if
     /// the set changed.
     @discardableResult
-    func configure(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = [], sequences: SequenceSet = .none) -> Bool {
-        guard recognizers.map(\.id) + watchers.map(\.id) + sequences.ids != arbiter.recognizerIDs else { return false }
+    func configure(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = [], sequences: SequenceSet = .none,
+                   modifierTaps: [ModifierTapWatcher] = []) -> Bool {
+        guard recognizers.map(\.id) + watchers.map(\.id) + modifierTaps.map(\.id) + sequences.ids != arbiter.recognizerIDs else { return false }
         let wasInSequence = arbiter.isInSequence
-        let posts = arbiter.configure(recognizers, watchers: watchers, sequences: sequences, flags: environment.modifierFlags())
+        let posts = arbiter.configure(recognizers, watchers: watchers, sequences: sequences, modifierTaps: modifierTaps,
+                                      flags: environment.modifierFlags())
         if !posts.isEmpty || wasInSequence { endsWithWork += 1 }
         poster.post(posts)
         publishSequence(nil)
@@ -268,6 +277,18 @@ final class KeyEngine {
             CFRunLoopTimerInvalidate(timer)
         }
         timer = nil
+    }
+}
+
+extension KeyEngine.Environment {
+    /// Whether a modifier that went down at `downAt` may still count as pressed alone, as far as this thread can know: no click,
+    /// other button, drag or scroll since (nor a button still down), and no Secure Input (macOS then hides the letters typed
+    /// with it, so ⌘V would look like ⌘ alone). Unknown means no.
+    func mayTapModifier(downAt: TimeInterval) -> Bool {
+        guard !secureInputIsOn() else { return false }
+        let elapsed = max(0, now() - downAt)
+        guard let quiet = pointerActivity.secondsSinceActivity(), quiet.isFinite else { return false }
+        return quiet > elapsed + KeyEngine.pointerMargin
     }
 }
 

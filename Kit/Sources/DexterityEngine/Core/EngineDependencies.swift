@@ -69,6 +69,9 @@ struct EngineDependencies {
     var inputMethods: InputMethodWatching = NoInputMethods()
     /// Whether a password field or Secure Input is active (ADR-0054 point 9). The default says no; `live` asks macOS.
     var secureInputIsOn: () -> Bool = { false }
+    /// The keyboard layouts and the switch between them (#110, ADR-0055). The default lists none and switches nothing; only `live`
+    /// touches the system.
+    var keyboardLayouts: KeyboardLayoutSwitching = NoKeyboardLayouts()
     /// How long after the snippets panel closed the text goes, so the keyboard is back at the app. Tests make it short.
     var snippetMenuDelay: TimeInterval = 0.15
 
@@ -81,7 +84,8 @@ struct EngineDependencies {
             TrackpadModule(modifiers: SystemModifierFlags(), mouseTap: MouseEventTap(), pressureTap: PressureEventTap()),
             // The key engine posts real keys and reads Secure Input only here (ADR-0048); every other KeyboardModule posts nothing.
             KeyboardModule(keyPosting: SystemKeyPosting(), secureInputIsOn: { SecureInput.isOn },
-                         modifierFlags: { SessionModifierFlags.read() }, typingSystem: SystemTypingSystem()),
+                         modifierFlags: { SessionModifierFlags.read() }, typingSystem: SystemTypingSystem(),
+                         pointerActivity: SystemPointerActivity()),
             WindowsModule()
         ] },
         makeActionHandlers: { showHUD in
@@ -112,7 +116,8 @@ struct EngineDependencies {
         keySender: SystemKeySending(),
         clipboard: SystemClipboard(),
         inputMethods: SystemInputMethods(),
-        secureInputIsOn: { SecureInput.isOn }
+        secureInputIsOn: { SecureInput.isOn },
+        keyboardLayouts: SystemKeyboardLayouts()
     )
 }
 

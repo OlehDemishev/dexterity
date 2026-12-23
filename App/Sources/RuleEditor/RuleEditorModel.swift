@@ -52,6 +52,8 @@ final class RuleEditorModel: ObservableObject {
     /// The macOS trackpad gestures that are on (#7). Read when the Rules window opens or becomes active,
     /// because that is when the user may come back from Trackpad settings. Never polled.
     @Published private(set) var systemGestures: [SystemGestureUse] = []
+    /// The keyboard layouts switched on (#110), for the action's picker and the rule sentence. Read with the system gestures.
+    @Published private(set) var layouts: [KeyboardLayoutInfo] = []
     /// The Rules window is in front and the app is active. See `windowActivityChanged`.
     private var windowActive = true
 
@@ -149,6 +151,14 @@ final class RuleEditorModel: ObservableObject {
         apps.scan(extraBundleIDs: AppCatalog.bundleIDs(in: session.rules))
         // Trackpad settings may have changed since the window was last open (#7).
         refreshSystemGestures()
+        refreshLayouts()
+    }
+
+    /// Reads the switched-on layouts again through the engine (`listKeyboardLayouts`): the user may have added one.
+    func refreshLayouts() {
+        if case .keyboardLayouts(let list) = app.engine.execute(.listKeyboardLayouts, from: .ui), list != layouts {
+            layouts = list
+        }
     }
 
     // MARK: - Rules that could not be read (#26)
@@ -282,7 +292,7 @@ final class RuleEditorModel: ObservableObject {
 
     func sentence(_ draft: RuleDraft) -> RuleSentence {
         let catalog = apps.catalog
-        return RuleSentence(draft, shapes: app.shapes) { catalog.displayName(for: $0) }
+        return RuleSentence(draft, shapes: app.shapes, layouts: layouts) { catalog.displayName(for: $0) }
     }
 
     // MARK: - Commands
@@ -440,7 +450,10 @@ final class RuleEditorModel: ObservableObject {
     func windowActivityChanged(active: Bool) {
         windowActive = active
         // Back from Trackpad settings, perhaps: read the gestures again.
-        if active { refreshSystemGestures() }
+        if active {
+            refreshSystemGestures()
+            refreshLayouts()
+        }
         guard !active, recording != nil else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self, !self.windowActive, self.recording != nil else { return }

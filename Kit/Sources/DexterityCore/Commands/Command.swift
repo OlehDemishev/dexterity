@@ -125,6 +125,11 @@ public enum Command: Codable, Hashable, Sendable {
     /// Sets every variable `off`: the way out of a mode with the mouse (ADR-0053 point 8). The app's windows only.
     case turnAllVariablesOff
 
+    // Keyboard layouts (#110, ADR-0055)
+    /// The keyboard layouts switched on now, as `CommandResult.keyboardLayouts`, for the rule editor. The app's windows only:
+    /// which layouts someone uses is theirs.
+    case listKeyboardLayouts
+
     // Problem reports (#10, ADR-0015)
     /// The report "Report a Problem…" shows: this Mac, the modules that are on and the crash from the
     /// previous run if it was not shown yet. Answered with `CommandResult.problemReport`.
@@ -170,7 +175,7 @@ public enum Command: Codable, Hashable, Sendable {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers,
-             .getVariables, .listSnippets, .listShortcuts:
+             .getVariables, .listSnippets, .listShortcuts, .listKeyboardLayouts:
             return .read
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
@@ -186,8 +191,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .runActions(let actions):
             // Up to 32 keys typed in one go can start a program in Terminal as well as code can (ADR-0053 point 1).
             if actions.contains(where: { $0.executesCode || $0.isKeySequence }) { return .execute }
-            // A variable changes what other rules do: more than running one's own rule.
-            return actions.contains(where: \.changesVariable) ? .modify : .run
+            // A variable changes what other rules do, a layout what every key types: more than running one's own rule.
+            return actions.contains(where: { $0.changesVariable || $0.isLayoutSwitch }) ? .modify : .run
         case .turnAllVariablesOff:
             return .modify
         case .upsertRule(let rule, _):
@@ -250,6 +255,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .importSnippets(let snippets): return "Import \(snippets.count) snippet(s)"
         case .insertSnippetFromMenu: return "Insert a snippet"
         case .closeSnippetMenu: return "Close the snippets panel"
+        case .listKeyboardLayouts: return "Read which keyboard layouts are switched on"
         case .getVariables: return "Read which variables (modes) are on"
         case .turnAllVariablesOff: return "Turn all variables (modes) off"
         case .getLayers: return "Read the layer settings"
@@ -328,7 +334,13 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList }
+
+    /// The user's keyboard layouts (ADR-0055 point 9).
+    public var isLayoutList: Bool {
+        if case .listKeyboardLayouts = self { return true }
+        return false
+    }
 
     /// The list of shortcuts says which rules the user has and how macOS is set up (#113).
     public var isShortcutList: Bool {
@@ -610,6 +622,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case systemGestures([SystemGestureUse])
     /// `listShortcuts` (#113).
     case shortcuts([ShortcutRow])
+    /// `listKeyboardLayouts` (#110): the layouts switched on, in macOS's order.
+    case keyboardLayouts([KeyboardLayoutInfo])
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
     case systemLevels([SystemLevelInfo])
     case recordingSaved(path: String)

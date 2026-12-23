@@ -80,6 +80,18 @@ extension Trigger {
         return (min(a, b), max(a, b))
     }
 
+    /// The key of "a modifier pressed alone", else nil.
+    public var modifierTapKey: ModifierTapKey? {
+        if case .modifierTap(let key) = self { return key }
+        return nil
+    }
+
+    /// The same "pressed alone" of another key. Other triggers are returned unchanged.
+    public func withModifierTapKey(_ key: ModifierTapKey) -> Trigger {
+        guard case .modifierTap = self else { return self }
+        return .modifierTap(key: key)
+    }
+
     /// Whether the keys of a double press or keys-together trigger can be used; true for every other trigger. One that cannot
     /// (a hand-edited file) is kept, but never armed and its rule never runs.
     public var hasUsableKeys: Bool {
@@ -143,7 +155,7 @@ extension Trigger {
     /// A double press of a key, or keys together (#106): the editor's pickers sit beside it.
     public var isKeyPress: Bool {
         switch self {
-        case .keyDoublePress, .keyChord, .keySequence: return true
+        case .keyDoublePress, .keyChord, .keySequence, .modifierTap: return true
         default: return false
         }
     }

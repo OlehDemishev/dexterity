@@ -80,6 +80,9 @@ public final class Engine {
     private var preparations = 0
     private let inputMethods: InputMethodWatching
     private var watchesInputMethods = false
+    /// The action "Switch keyboard layout" (#110, ADR-0055), and the layout selected before the present one while a rule needs it.
+    /// Main thread.
+    let layoutSwitcher: LayoutSwitcher
     /// An input method is selected (nothing typed is matched), and how often the input source changed.
     private let inputSource = Atomic(InputSource(composes: false, layout: nil))
     private let inputSourceChanges = Counter()
@@ -222,6 +225,7 @@ public final class Engine {
         self.approvalWriter = ApprovalWriter(store: dependencies.ruleApprovals)
         self.clipboard = SnippetClipboard(dependencies.clipboard)
         self.inputMethods = dependencies.inputMethods
+        self.layoutSwitcher = LayoutSwitcher(dependencies.keyboardLayouts)
         let appKeys = AppSwitcherKeys(
             backend: dependencies.switcherKeys, markerURL: store.appSwitcherMarkerURL,
             isAccessibilityTrusted: dependencies.isAccessibilityTrusted, timing: dependencies.sliderTiming,
@@ -363,6 +367,7 @@ public final class Engine {
         let unwritten = approvalWriter.finish(within: Self.approvalQuitLimit, revocations: Self.revocationQuitLimit)
         if unwritten > 0 { dexLog("Dexterity: \(unwritten) approval changes were not written before Quit") }
         watchInputMethods(false)
+        layoutSwitcher.watch(false)
         // A click tap kept for a swallowed press's up goes now: the input thread is about to end (#56).
         trackpad?.releaseMouseTap()
         dependencies.ownUI.stop()
@@ -489,6 +494,9 @@ public final class Engine {
             // Read now: the output or the displays may have changed. Nothing is written.
             return .systemLevels(SystemLevel.allCases.map { SystemLevelInfo(level: $0, reading: dependencies.levels.read($0)) })
 
+        case .listKeyboardLayouts:
+            return .keyboardLayouts(layoutSwitcher.layouts())
+
         case .runRule(let name):
             guard let rule = ruleFile.rules.first(where: { $0.name == name }) else {
                 return .failed(message: "No rule named “\(name)”")
@@ -507,7 +515,7 @@ public final class Engine {
             // Permission first; then, while paused or asleep, a rule that would only press keys or change variables does nothing and
             // does not say ok.
             if gate.value.allows(rule, fingerprint: rule.fingerprint), paused.value || asleep.value,
-               rule.actions.contains(where: \.isKeySequence) || rule.actions.allSatisfy(\.changesVariable) {
+               rule.actions.contains(where: \.isKeySequence) || rule.actions.allSatisfy({ $0.changesVariable || $0.isLayoutSwitch }) {
                 return .failed(message: Self.pausedMessage)
             }
             guard runIfApproved(rule, fingerprint: rule.fingerprint) else {
@@ -519,7 +527,7 @@ public final class Engine {
             guard actions.allSatisfy(\.canBeStored) else {
                 return .failed(message: Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32."))
             }
-            if paused.value || asleep.value, actions.contains(where: { $0.isKeySequence || $0.changesVariable }) {
+            if paused.value || asleep.value, actions.contains(where: { $0.isKeySequence || $0.changesVariable || $0.isLayoutSwitch }) {
                 return .failed(message: Self.pausedMessage)
             }
             runActions(actions)
@@ -579,6 +587,7 @@ public final class Engine {
             cancelTriggerRecordingIfNothingListens()
             endShapeRecordingIfNothingListens()
             updateActionHandlers()
+            updateLayoutWatch()
             refreshStatus()
             return .ok
 
@@ -981,11 +990,17 @@ public final class Engine {
         playRuleHaptic(for: trigger)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+            self.status.lastEvent = Self.eventText(trigger, rule)
             self.publish()
             if self.settings.showHUD { self.onRuleFired?(rule) }
         }
         return Fired(accepted: true, outcome: .ran(rule: rule.name))
+    }
+
+    /// What the menu says happened. A rule that switches layouts is not named: which layouts are used is never in the status
+    /// (ADR-0055 point 9), and a rule's name may well be a layout's.
+    private static func eventText(_ trigger: Trigger, _ rule: Rule) -> String {
+        rule.actions.contains(where: \.isLayoutSwitch) ? trigger.title : "\(trigger.title) → \(rule.name)"
     }
 
     /// The user's choice of haptic feedback, as the input thread reads it (ADR-0047). Set on every rebuild of the index.
@@ -1033,7 +1048,7 @@ public final class Engine {
         playRuleHaptic(for: trigger)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+            self.status.lastEvent = Self.eventText(trigger, rule)
             self.publish()
         }
         var switchesWindows = false
@@ -1078,7 +1093,7 @@ public final class Engine {
                     guard let self else { return }
                     // Nothing about typing reaches the status (ADR-0054): not even that an abbreviation was typed.
                     if trigger.typedParts == nil {
-                        self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+                        self.status.lastEvent = Self.eventText(trigger, rule)
                         self.publish()
                     }
                     if self.settings.showHUD { self.onRuleFired?(rule) }
@@ -1148,7 +1163,7 @@ public final class Engine {
         }
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+            self.status.lastEvent = Self.eventText(trigger, rule)
             self.publish()
             if self.settings.showHUD { self.onRuleFired?(rule) }
         }
@@ -1596,6 +1611,26 @@ public final class Engine {
         return SnippetPlan(how: .paste(keyCode: clipboard.pasteKeyCode(), token: token), cursorMoves: rendered.cursorMoves)
     }
 
+    // MARK: - Keyboard layouts (#110, ADR-0055)
+
+    /// "Previous" needs the changes of the input source: watched only while a rule that is on asks for it and the module of its
+    /// trigger runs. Main thread.
+    private func updateLayoutWatch() {
+        let needed = index.value.rules.contains { rule in
+            rule.enabled && rule.isWellFormed && rule.actions.contains(.switchLayout(target: .previous))
+                && modules.contains { $0.id == rule.trigger.sourceModuleID && $0.isRunning }
+        }
+        layoutSwitcher.watch(needed)
+    }
+
+    /// The action "Switch keyboard layout". Fail open (ADR-0055 point 7): nothing is switched while Dexterity is paused or the
+    /// Mac sleeps, while Secure Input is on, or while one of Dexterity's own windows is in front. Main thread.
+    private func switchLayout(_ target: KeyboardLayoutTarget) {
+        guard !quitting.value, !paused.value, !asleep.value, !dependencies.secureInputIsOn() else { return }
+        if let front = frontApp.bundleID.value, front == ownBundleID { return }
+        if let problem = layoutSwitcher.perform(target) { onShowHUD?(problem.message) }
+    }
+
     /// Main thread. The input source is watched only while something typed is matched.
     private func watchInputMethods(_ wanted: Bool) {
         guard wanted != watchesInputMethods else { return }
@@ -2012,6 +2047,7 @@ public final class Engine {
         }
         status.waitingSnippets = waiting
         watchInputMethods(!snippets.isEmpty || newIndex.activeTriggers.contains { $0.typedParts != nil })
+        updateLayoutWatch()
         // A variable no rule mentions any more is forgotten; one a rule still mentions keeps its value (ADR-0053 point 8). Every rule
         // of the file counts, also one that is off or waits: it may be switched on again.
         if variables.keep(only: VariableNames.mentioned(in: ruleFile.rules)) { variablesDidChange() }
@@ -2416,6 +2452,10 @@ public final class Engine {
         var handlers: [ActionHandler] = [SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
+        handlers.append(LayoutActionHandler { [weak self] target in
+            // Waited for, so the actions that follow in the same rule see the new layout.
+            onMain { self?.switchLayout(target) }
+        })
         handlers += dependencies.makeActionHandlers { [weak self] text in self?.onShowHUD?(text) }
         for module in modules where module.isRunning {
             handlers += module.actionHandlers

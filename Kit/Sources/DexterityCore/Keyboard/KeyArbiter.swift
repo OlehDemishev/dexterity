@@ -134,6 +134,11 @@ public struct KeyArbiter {
     private var recognizers: [any KeyRecognizer] = []
     /// Watchers see every real event and hold nothing back (a double press of a modifier key, #106, ADR-0051).
     private var watchers: [ModifierDoublePressWatcher] = []
+    /// Observers of a modifier pressed alone (#110, ADR-0055). Like the watchers: they see real events and hold nothing back.
+    private var taps: [ModifierTapWatcher] = []
+    /// Asked once, when everything else of a modifier pressed alone matched: whether the mouse was quiet since it went down
+    /// (`downAt`) and nothing else forbids it. The engine sets it; the default says no, so nothing fires that nobody checked.
+    public var modifierTapMayFire: (_ downAt: TimeInterval) -> Bool = { _ in false }
     /// Whether a rule can run this trigger now (the engine: not paused, a rule that applies in the app in front). A recognizer
     /// that exists for a trigger (`KeyRecognizer.trigger`) takes no part while this says no, so a key waits and is taken for a
     /// rule only when the rule would run. Snapshots only; the default says yes (tests).
@@ -181,13 +186,15 @@ public struct KeyArbiter {
     /// from a key that was lost. Never set in the app.
     var sequenceTookHook: ((KeyEvent) -> Void)?
 
-    public init(recognizers: [any KeyRecognizer] = [], watchers: [ModifierDoublePressWatcher] = [], sequences: SequenceSet = .none) {
+    public init(recognizers: [any KeyRecognizer] = [], watchers: [ModifierDoublePressWatcher] = [], sequences: SequenceSet = .none,
+                modifierTaps: [ModifierTapWatcher] = []) {
         self.recognizers = recognizers
         self.watchers = watchers
         self.sequences = sequences
+        taps = modifierTaps
     }
 
-    public var isArmed: Bool { !recognizers.isEmpty || !watchers.isEmpty || !sequences.entries.isEmpty }
+    public var isArmed: Bool { !recognizers.isEmpty || !watchers.isEmpty || !taps.isEmpty || !sequences.entries.isEmpty }
     /// Whether a leader sequence is on: the keys that follow are being matched, not typed.
     public var isInSequence: Bool { mode != nil }
 
@@ -241,7 +248,7 @@ public struct KeyArbiter {
     public var hasPendingUps: Bool {
         fates.values.contains { if case .passed = $0 { return false } else { return true } }
     }
-    public var recognizerIDs: [String] { recognizers.map(\.id) + watchers.map(\.id) + sequences.ids }
+    public var recognizerIDs: [String] { recognizers.map(\.id) + watchers.map(\.id) + taps.map(\.id) + sequences.ids }
 
     /// When `timeUp(now:)` has work: the earliest time a recognizer still waiting runs out of time, or a leader sequence runs out of
     /// time for its next key. nil: nothing waits.
@@ -254,10 +261,12 @@ public struct KeyArbiter {
 
     /// Replaces the armed set. Ends everything first (`endAll(flags:)`): what to post is returned.
     public mutating func configure(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = [],
-                                   sequences: SequenceSet = .none, flags: KeyFlags? = nil) -> [KeyEvent] {
+                                   sequences: SequenceSet = .none, modifierTaps: [ModifierTapWatcher] = [],
+                                   flags: KeyFlags? = nil) -> [KeyEvent] {
         let posts = endAll(flags: flags)
         self.recognizers = recognizers
         self.watchers = watchers
+        taps = modifierTaps
         self.sequences = sequences
         // Nothing armed: the key tap goes back to key-downs only and no longer sees repeats or ups, so a guard could never end by them.
         if !isArmed { repeatGuard = [] }
@@ -290,6 +299,18 @@ public struct KeyArbiter {
                 fired += watchers[index].see(event)
             } else {
                 watchers[index].reset()
+            }
+        }
+        // A modifier pressed alone: seen in the same way. Whatever Dexterity holds for the user (Hyper, Super, tap-hold, a layer,
+        // a leader sequence) means the key is not alone. The mouse is asked about last, and only when all else matched.
+        let dexterityHolds = !holds.isEmpty || !held.isEmpty || mode != nil
+        for index in taps.indices {
+            if canWait, canFire(taps[index].trigger) {
+                if let downAt = taps[index].see(event, dexterityHolds: dexterityHolds), modifierTapMayFire(downAt) {
+                    fired.append(taps[index].trigger)
+                }
+            } else {
+                taps[index].reset()
             }
         }
         // A leader sequence whose time is up, or that no rule can finish any more, or that may not go on, is over before this event is
@@ -346,6 +367,7 @@ public struct KeyArbiter {
         remembered = [:]
         userDown = []
         for index in watchers.indices { watchers[index].reset() }
+        for index in taps.indices { taps[index].reset() }
         let real = current ?? lastFlags
         var flags = real.union(pressedFlags)
         for event in waiting {

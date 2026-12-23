@@ -251,7 +251,7 @@ public final class GestureArbiter {
         let ended = replace(with: armed)
         candidates = activeTriggers.filter {
             switch $0 {
-            case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .trackpadClick, .trackpadForceClick: return false
+            case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .modifierTap, .trackpadClick, .trackpadForceClick: return false
             default: return true
             }
         }
@@ -326,7 +326,7 @@ public final class GestureArbiter {
             case .trackpadTipTap(let resting, let side):
                 guard armsRests, TipTapSettings.restingCounts.contains(resting) else { continue }
                 tipTaps[resting, default: []].insert(side)
-            case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText:
+            case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap:
                 break
             case .trackpadClick, .trackpadForceClick:
                 // Clicks come from the mouse tap, not from a recognizer (#56, ADR-0040).

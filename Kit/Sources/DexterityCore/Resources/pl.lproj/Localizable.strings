@@ -98,6 +98,8 @@
 	<string>Gest podążający za palcami wymaga dokładnie jednej akcji: „Zmień poziom” lub „Przełącz okno”.</string>
 	<key>A key cannot become itself.</key>
 	<string>Klawisz nie może zmienić się w siebie samego.</string>
+	<key>A modifier key pressed alone</key>
+	<string>Klawisz modyfikujący naciśnięty osobno</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Nieruchomy palec uniósł się przed palcem, który stukał.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -222,6 +224,8 @@
 	<string>Przełącz tryb działania klawisza Tab</string>
 	<key>Check mark</key>
 	<string>Ptaszek</string>
+	<key>Choose a keyboard layout</key>
+	<string>Wybierz układ klawiatury</string>
 	<key>Choose an app to open</key>
 	<string>Wybierz aplikację do otwarcia</string>
 	<key>Choose at least one app, or choose Any app.</key>
@@ -430,6 +434,22 @@
 	<string>Sekwencja leadera %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>Lewy %@</string>
+	<key>Left Command</key>
+	<string>Lewy Command</string>
+	<key>Left Command pressed alone</key>
+	<string>Lewy Command naciśnięty osobno</string>
+	<key>Left Control</key>
+	<string>Lewy Control</string>
+	<key>Left Control pressed alone</key>
+	<string>Lewy Control naciśnięty osobno</string>
+	<key>Left Option</key>
+	<string>Lewy Option</string>
+	<key>Left Option pressed alone</key>
+	<string>Lewy Option naciśnięty osobno</string>
+	<key>Left Shift</key>
+	<string>Lewy Shift</string>
+	<key>Left Shift pressed alone</key>
+	<string>Lewy Shift naciśnięty osobno</string>
 	<key>Left half</key>
 	<string>Lewa połowa</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -612,6 +632,22 @@
 	<string>Powróć do poprzedniej wielkości</string>
 	<key>Right %@</key>
 	<string>Prawy %@</string>
+	<key>Right Command</key>
+	<string>Prawy Command</string>
+	<key>Right Command pressed alone</key>
+	<string>Prawy Command naciśnięty osobno</string>
+	<key>Right Control</key>
+	<string>Prawy Control</string>
+	<key>Right Control pressed alone</key>
+	<string>Prawy Control naciśnięty osobno</string>
+	<key>Right Option</key>
+	<string>Prawy Option</string>
+	<key>Right Option pressed alone</key>
+	<string>Prawy Option naciśnięty osobno</string>
+	<key>Right Shift</key>
+	<string>Prawy Shift</string>
+	<key>Right Shift pressed alone</key>
+	<string>Prawy Shift naciśnięty osobno</string>
 	<key>Right half</key>
 	<string>Prawa połowa</string>
 	<key>Rotate</key>
@@ -734,8 +770,16 @@
 	<string>Przełącz aplikację</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Przełącz między transkrybowaniem dźwięku z komputera a mikrofonu</string>
+	<key>Switch keyboard layout</key>
+	<string>Zmień układ klawiatury</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Przełącz na Biurko %lld</string>
+	<key>Switch to the next keyboard layout</key>
+	<string>Przełącz na następny układ klawiatury</string>
+	<key>Switch to the previous keyboard layout</key>
+	<string>Przełącz na poprzedni układ klawiatury</string>
+	<key>Switch to “%@”</key>
+	<string>Przełącz na „%@”</string>
 	<key>Switch variable on or off</key>
 	<string>Włącz lub wyłącz zmienną</string>
 	<key>Switch windows</key>
@@ -772,6 +816,8 @@
 	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: jedno z Twoich przemapowań klawiszy już zmienia ten klawisz.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Stuknięcia jednym i dwoma palcami</string>
+	<key>That keyboard layout is not switched on in System Settings.</key>
+	<string>Ten układ klawiatury nie jest włączony w Ustawieniach systemowych.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Tej reguły nie ma już w pliku reguł w pokazanej postaci, więc nic nie usunięto. Sprawdź listę i spróbuj ponownie.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -880,6 +926,8 @@
 	<string>Palce obróciły się o %1$.0f°; obracanie wymaga %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Palce były zbyt blisko siebie, by zmierzyć odległość między nimi, więc nie było to rozsuwanie.</string>
+	<key>The keyboard layout did not change.</key>
+	<string>Układ klawiatury się nie zmienił.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik ustawień klawiatury zmienił się na dysku, więc nic nie zapisano. Lista pokazuje teraz plik w obecnej postaci. Sprawdź go i spróbuj ponownie.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -918,8 +966,12 @@
 	<string>Reguła „%@” ma ten sam skrót.</string>
 	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
 	<string>Reguła „%@” ma ten sam skrót. Gdy wielkość liter się zgadza, działa fragment.</string>
+	<key>The rule “%@” is a double press of the same key. Both run: this one right after the first press, that one after the second.</key>
+	<string>Reguła „%@” to podwójne naciśnięcie tego samego klawisza. Uruchomią się obie: ta zaraz po pierwszym naciśnięciu, tamta po drugim.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Reguła „%@” to ten klawisz leadera naciśnięty razem z innym klawiszem. Naciśnięty jako pierwszy, leader zaczyna tę sekwencję, więc tamta reguła działa tylko wtedy, gdy najpierw naciśniesz jej drugi klawisz.</string>
+	<key>The rule “%@” runs when this key is pressed alone. Both run: that one right after the first press, this one after the second.</key>
+	<string>Reguła „%@” uruchamia się po naciśnięciu tego klawisza osobno. Uruchomią się obie: tamta zaraz po pierwszym naciśnięciu, ta po drugim.</string>
 	<key>The rule “%@” uses the same keys.</key>
 	<string>Reguła „%@” używa tych samych klawiszy.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -976,6 +1028,8 @@
 	<string>Gładzik został kliknięty, więc to nie było przesunięcie od krawędzi.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Gładzik został kliknięty, więc to nie było stuknięcie.</string>
+	<key>There is no previous keyboard layout yet.</key>
+	<string>Nie ma jeszcze poprzedniego układu klawiatury.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
 	<string>Nie ma kształtu „%@”, więc ta reguła nigdy się nie uruchamia.</string>
 	<key>There is no sound output.</key>
@@ -1266,6 +1320,8 @@
 	<string>klawisz podwójne dwa razy naciśnięcie modyfikator Polecenie Shift Option Control</string>
 	<key>key shortcut combo</key>
 	<string>klawisz skrót kombinacja</string>
+	<key>keyboard layout input source language change</key>
+	<string>układ klawiatury źródło wprowadzania język zmiana</string>
 	<key>keys sequence macro type several in order</key>
 	<string>klawisze sekwencja makro wpisz kilka kolejność</string>
 	<key>keys together chord same time simultaneous</key>
@@ -1306,6 +1362,8 @@
 	<string>brak wartości</string>
 	<key>mission control lock sleep display</key>
 	<string>mission control zablokuj uśpij ekran monitor</string>
+	<key>modifier alone single tap left right command option control shift</key>
+	<string>modyfikator osobno pojedyncze naciśnięcie lewy prawy command option control shift</string>
 	<key>mouse button wheel third tab</key>
 	<string>mysz przycisk kółko trzeci karta</string>
 	<key>press button force middle</key>
