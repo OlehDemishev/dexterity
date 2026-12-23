@@ -155,7 +155,13 @@ public struct RuleEditorSession: Sendable {
             } else if let base = edit.base, edit.draft.sameContent(as: base) {
                 // No changes of ours: follow the file.
                 if let current {
-                    edits[id] = Edit(draft: RuleDraft(rule: current), base: current)
+                    // Actions keep their identity by position, as in a draft of a rule never edited here: a notice or
+                    // a text field stays with its action, also for a rule made in this session.
+                    var followed = RuleDraft(rule: current)
+                    for (index, action) in zip(followed.actions.indices, edit.draft.actions) {
+                        followed.actions[index].id = action.id
+                    }
+                    edits[id] = Edit(draft: followed, base: current)
                 } else {
                     edits[id] = nil
                 }

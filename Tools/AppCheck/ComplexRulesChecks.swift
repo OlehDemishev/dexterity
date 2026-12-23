@@ -36,6 +36,14 @@ extension Harness {
         resetCommands()
     }
 
+    /// The saved rule changes without the editor having made the change.
+    func changeFromOutside(_ id: UUID, _ change: (inout Rule) -> Void) {
+        guard var rule = app.rules.first(where: { $0.id == id }) else { return expect(false, "rule not found") }
+        change(&rule)
+        app.run(.upsertRule(rule: rule, basedOn: nil))
+        pump()
+    }
+
     /// The recording ended once, the editor and the engine agree, the notice stands under the action, and a key pressed now is not taken.
     func expectEndedByAChange(_ rule: (id: UUID, actionID: UUID), listBefore: [KeyCombo], _ what: String) {
         pump()
@@ -188,5 +196,24 @@ let complexRulesChecks: [Check] = [
         h.app.setPaused(false)
         h.pump()
         h.expect(h.app.status.variablesOn == 0, "resuming brought a variable back")
+    },
+    Check(name: "keys: a rule made in this session is renamed outside: the recording goes on (#136)") { h in
+        let rule = h.savedKeysRule([a, b])
+        h.recordKey(rule, at: 1)
+        h.changeFromOutside(rule.id) { $0.name = "Renamed" }
+        h.expect(h.editor.recording != nil && h.engineRecording, "the recording ended though the actions did not change")
+        h.press(z)
+        h.pump(0.2)
+        h.expect(h.combos(rule.id) == [a, z], "the key is not in row 2: \(h.combos(rule.id).map(\.key))")
+    },
+    Check(name: "keys: a rule made in this session changes outside: the notice stands where the editor looks (#137)") { h in
+        let rule = h.savedKeysRule([a, b, c])
+        h.recordKey(rule, at: 1)
+        h.changeFromOutside(rule.id) { $0.actions = [.pressKeys(combos: [c, b])] }
+        // What the view asks for: the action as the draft has it now, not as it was when the recording began.
+        guard let shownID = h.editor.binding(rule.id).wrappedValue.actions.first?.id else { return h.expect(false, "no action") }
+        let shown = h.editor.notice(for: .keyInSequence(ruleID: rule.id, actionID: shownID, index: 0, keys: h.combos(rule.id)))
+        h.expect(shown == RuleEditorSession.RecordingNotice.keysChanged.message, "the notice is not shown: \(String(describing: shown))")
+        h.expect(h.editor.recording == nil && !h.engineRecording, "still recording")
     }
 ]
