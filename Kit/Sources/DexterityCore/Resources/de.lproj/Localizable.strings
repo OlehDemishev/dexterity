@@ -548,6 +548,8 @@
 	<string>Formen</string>
 	<key>Show Desktop</key>
 	<string>Schreibtisch anzeigen</string>
+	<key>Show snippets</key>
+	<string>Textbausteine anzeigen</string>
 	<key>Show text</key>
 	<string>Text anzeigen</string>
 	<key>Show “%@”</key>
@@ -636,6 +638,8 @@
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Das Kürzel muss %1$lld bis %2$lld Zeichen ohne Leerzeichen haben oder leer sein.</string>
+	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
+	<string>Das Kürzel von „%@“ ist der Anfang von diesem und löst zuerst aus.</string>
 	<key>The built-in keyboard</key>
 	<string>Die integrierte Tastatur</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
@@ -756,6 +760,8 @@
 	<string>Der nächste Finger setzte %1$.0f mm von einem Rand auf, den eine Regel nutzt; Streichen vom Rand beginnt höchstens %2$.0f mm davon entfernt.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Die anderen Finger hatten %1$.2f s geruht, als dieser Finger aufsetzte; Tippen neben ruhenden Fingern braucht zuerst %2$.2f s Ruhe.</string>
+	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
+	<string>Die Regel „%@“ hat dasselbe Kürzel, und die Regel hat Vorrang.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Die Regel „%@“ besteht aus dieser Leader-Taste und einer weiteren, gleichzeitig gedrückten Taste. Zuerst gedrückt startet der Leader diese Folge, daher läuft jene Regel nur, wenn ihre andere Taste zuerst kommt.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -774,10 +780,16 @@
 	<string>Die Formen-Datei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen und erneut versuchen.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>Die Kurzbefehl-Regel „%@“ nutzt dieselben Tasten wie dieser Leader. Wo beide gelten, läuft dieser Kurzbefehl und diese Folge startet nie.</string>
+	<key>The snippet was not inserted.</key>
+	<string>Der Textbaustein wurde nicht eingefügt.</string>
+	<key>The snippet was not inserted: a password field or Secure Input is active.</key>
+	<string>Der Textbaustein wurde nicht eingefügt: Ein Passwortfeld oder die sichere Tastatureingabe ist aktiv.</string>
 	<key>The snippet was not inserted: the clipboard holds too much to be put back afterwards.</key>
 	<string>Der Textbaustein wurde nicht eingefügt: Die Zwischenablage enthält zu viel, um es danach wiederherzustellen.</string>
 	<key>The snippet was not inserted: with its variables the text is too long.</key>
 	<string>Der Textbaustein wurde nicht eingefügt: Mit seinen Variablen ist der Text zu lang.</string>
+	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
+	<string>Der Textbaustein „%@“ hat dasselbe Kürzel. Nur einer von beiden wird eingefügt.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Textbausteindatei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -810,6 +822,12 @@
 	<string>Diese Tasten können hier nicht verwendet werden (eine Sondertaste, die Feststelltaste, Fn oder eine unbekannte Taste). Die Regel läuft daher nie. Wähle andere Tasten.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Dieser Mac hat kein Display, dessen Helligkeit macOS ändern kann.</string>
+	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>
+	<string>Dieses Kürzel endet mit dem Kürzel von „%@“: Wer dieses tippt, fügt dieses ein.</string>
+	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
+	<string>Dieses Kürzel ist das Ende des Kürzels von „%@“: Wer jenes tippt, fügt jenes ein, nicht dieses.</string>
+	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Dieses Kürzel ist der Anfang des Kürzels von „%@“, das sich dann nie zu Ende tippen lässt.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Dieses Kürzel mischt Buchstaben verschiedener Alphabete.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
@@ -1064,6 +1082,8 @@
 	<string>schieben gleiten Regler folgen Helligkeit Lautstärke Ton Display</string>
 	<key>snap half maximize center left right resize</key>
 	<string>einrasten hälfte maximieren zentrieren links rechts größe anordnen</string>
+	<key>snippet text template phrase insert paste search</key>
+	<string>textbaustein text vorlage phrase einfügen einsetzen suchen</string>
 	<key>spread pinch apart together follow brightness volume sound display</key>
 	<string>spreizen auseinander zusammen ziehen Regler folgen Helligkeit Lautstärke Ton Display</string>
 	<key>terminal bash zsh script</key>

@@ -38759,6 +38759,416 @@
           }
         }
       }
+    },
+    "Show snippets" : {
+      "comment" : "Error when a rule with an edge slide was asked to run by name (a link, a script). %@ is the rule's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textbausteine anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les extraits"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати фрагменти"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż fragmenty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar fragmentos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать фрагменты"
+          }
+        }
+      }
+    },
+    "snippet text template phrase insert paste search" : {
+      "comment" : "Search words for the Show snippets action, separated by spaces. Not shown. Add the words people use for saved texts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "textbaustein text vorlage phrase einfügen einsetzen suchen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "extrait texte modèle phrase insérer coller rechercher"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "фрагмент текст шаблон фраза вставити пошук"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fragment tekst szablon fraza wstaw wklej szukaj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fragmento texto plantilla frase insertar pegar buscar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "фрагмент текст шаблон фраза вставить поиск"
+          }
+        }
+      }
+    },
+    "The abbreviation of “%@” is the start of this one and fires first." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Kürzel von „%@“ ist der Anfang von diesem und löst zuerst aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’abréviation de « %@ » est le début de celle-ci et se déclenche en premier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення «%@» — це початок цього, тож воно спрацює першим."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót „%@” jest początkiem tego i zadziała pierwszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La abreviatura de «%@» es el principio de esta y se activa primero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сокращение «%@» — начало этого и сработает первым."
+          }
+        }
+      }
+    },
+    "The rule “%@” has the same abbreviation, and the rule wins." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of a rule that runs when the same abbreviation is typed. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ hat dasselbe Kürzel, und die Regel hat Vorrang."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » a la même abréviation, et c’est la règle qui l’emporte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» має таке саме скорочення, і перевагу має правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” ma ten sam skrót i to ona ma pierwszeństwo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla «%@» tiene la misma abreviatura, y gana la regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У правила «%@» такое же сокращение, и правило имеет приоритет."
+          }
+        }
+      }
+    },
+    "The snippet was not inserted." : {
+      "comment" : "Shown on screen when a snippet picked in the snippets panel was not inserted, for example because another app came to the front or Dexterity was paused.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Textbaustein wurde nicht eingefügt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait n’a pas été inséré."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wstawiono fragmentu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha insertado el fragmento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлен."
+          }
+        }
+      }
+    },
+    "The snippet was not inserted: a password field or Secure Input is active." : {
+      "comment" : "Shown on screen when a snippet was not inserted or the snippets panel was not opened because macOS protects what is typed (Secure Input). Use the macOS term for password fields.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Textbaustein wurde nicht eingefügt: Ein Passwortfeld oder die sichere Tastatureingabe ist aktiv."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait n’a pas été inséré : un champ de mot de passe ou la saisie sécurisée est active."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлено: активне поле пароля або безпечне введення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wstawiono fragmentu: aktywne jest pole hasła lub bezpieczne wprowadzanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha insertado el fragmento: hay un campo de contraseña o la entrada segura está activa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлен: активно поле пароля или безопасный ввод."
+          }
+        }
+      }
+    },
+    "The snippet “%@” has the same abbreviation. Only one of them is inserted." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of another snippet. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Textbaustein „%@“ hat dasselbe Kürzel. Nur einer von beiden wird eingefügt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait « %@ » a la même abréviation. Un seul des deux est inséré."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент «%@» має таке саме скорочення. Вставляється лише один із них."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment „%@” ma ten sam skrót. Wstawiany jest tylko jeden z nich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El fragmento «%@» tiene la misma abreviatura. Solo se inserta uno de los dos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У фрагмента «%@» такое же сокращение. Вставляется только один из них."
+          }
+        }
+      }
+    },
+    "This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel endet mit dem Kürzel von „%@“: Wer dieses tippt, fügt dieses ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation se termine par celle de « %@ » : la taper insère celle-ci."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення закінчується скороченням «%@»: набір цього вставляє саме його."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót kończy się skrótem „%@”: wpisanie go wstawia ten fragment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura termina con la de «%@»: al escribirla se inserta esta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение оканчивается сокращением «%@»: при наборе этого вставится оно."
+          }
+        }
+      }
+    },
+    "This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist das Ende des Kürzels von „%@“: Wer jenes tippt, fügt jenes ein, nicht dieses."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation est la fin de celle de « %@ » : taper celle-là insère celle-là, pas celle-ci."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — кінець скорочення «%@»: набір того вставляє те, а не це."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest końcówką skrótu „%@”: wpisanie tamtego wstawia tamten, nie ten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura es el final de la de «%@»: al escribir aquella se inserta aquella, no esta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — конец сокращения «%@»: при наборе того вставится то, а не это."
+          }
+        }
+      }
+    },
+    "This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist der Anfang des Kürzels von „%@“, das sich dann nie zu Ende tippen lässt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation est le début de celle de « %@ », qui ne pourra donc jamais être tapée en entier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — початок скорочення «%@», тож те ніколи не вдасться набрати до кінця."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest początkiem skrótu „%@”, którego nie da się więc wpisać do końca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura es el principio de la de «%@», que así nunca se podrá escribir entera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — начало сокращения «%@», поэтому то никогда не удастся набрать целиком."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

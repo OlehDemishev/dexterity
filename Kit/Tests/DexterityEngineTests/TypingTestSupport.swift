@@ -164,7 +164,7 @@ final class TypingHarness {
         module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: poster,
                                 now: KeyTest.now, watchInterval: 0.05, typingSystem: system)
         h = EngineHarness(root: root, keyboardModule: module, ruleApprovals: approvals, clipboard: clipboard,
-                          inputMethods: inputMethods)
+                          inputMethods: inputMethods, secureInput: { [system] in system.secure.value })
         let world = self.world
         world.clipboard = { [clipboard] in clipboard.items.items.first?.first.map { String(decoding: $0.data, as: UTF8.self) } ?? "" }
         tap.eventPoster = { _, event in world.apply(event) }

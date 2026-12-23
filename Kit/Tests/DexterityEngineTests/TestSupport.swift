@@ -276,7 +276,9 @@ final class EngineHarness {
         keySender: KeySending = NoKeySending(),
         /// The clipboard a snippet is pasted through (#109): never this Mac's.
         clipboard: ClipboardAccess = NoClipboard(),
-        inputMethods: InputMethodWatching = NoInputMethods()
+        inputMethods: InputMethodWatching = NoInputMethods(),
+        /// Secure Input (#109): never asked of this Mac.
+        secureInput: @escaping () -> Bool = { false }
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -309,7 +311,9 @@ final class EngineHarness {
             haptics: haptics,
             keySender: keySender,
             clipboard: clipboard,
-            inputMethods: inputMethods
+            inputMethods: inputMethods,
+            secureInputIsOn: secureInput,
+            snippetMenuDelay: 0.02
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

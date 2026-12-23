@@ -548,6 +548,8 @@
 	<string>Фигуры</string>
 	<key>Show Desktop</key>
 	<string>Показ Рабочего стола</string>
+	<key>Show snippets</key>
+	<string>Показать фрагменты</string>
 	<key>Show text</key>
 	<string>Показать текст</string>
 	<key>Show “%@”</key>
@@ -636,6 +638,8 @@
 	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули».</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Сокращение должно содержать от %1$lld до %2$lld символов без пробелов или быть пустым.</string>
+	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
+	<string>Сокращение «%@» — начало этого и сработает первым.</string>
 	<key>The built-in keyboard</key>
 	<string>Встроенная клавиатура</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
@@ -756,6 +760,8 @@
 	<string>Ближайший палец коснулся в %1$.0f мм от края, который использует правило; смахивание от края начинается не дальше %2$.0f мм от него.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Остальные пальцы лежали %1$.2f с, когда коснулся этот; сначала нужно %2$.2f с покоя.</string>
+	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
+	<string>У правила «%@» такое же сокращение, и правило имеет приоритет.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Правило «%@» — это эта клавиша-лидер вместе с другой клавишей. Нажатый первым, лидер начинает эту последовательность, поэтому то правило срабатывает, только если первой нажата другая его клавиша.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -774,10 +780,16 @@
 	<string>Файл фигур изменён на диске, поэтому ничего не сохранено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте ещё раз.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>Правило-сочетание «%@» использует те же клавиши, что и этот лидер. Там, где действуют оба, срабатывает это сочетание, а эта последовательность никогда не начинается.</string>
+	<key>The snippet was not inserted.</key>
+	<string>Фрагмент не вставлен.</string>
+	<key>The snippet was not inserted: a password field or Secure Input is active.</key>
+	<string>Фрагмент не вставлен: активно поле пароля или безопасный ввод.</string>
 	<key>The snippet was not inserted: the clipboard holds too much to be put back afterwards.</key>
 	<string>Фрагмент не вставлен: в буфере обмена слишком много данных, чтобы потом их вернуть.</string>
 	<key>The snippet was not inserted: with its variables the text is too long.</key>
 	<string>Фрагмент не вставлен: вместе с переменными текст слишком длинный.</string>
+	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
+	<string>У фрагмента «%@» такое же сокращение. Вставляется только один из них.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл фрагментов изменился на диске, поэтому ничего не сохранено. Теперь список показывает файл как есть. Проверьте его и повторите попытку.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -810,6 +822,12 @@
 	<string>Эти клавиши здесь нельзя использовать (клавиша-модификатор, Caps Lock, Fn или неизвестная клавиша), поэтому правило никогда не сработает. Выберите другие клавиши.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>У этого Mac нет дисплея, яркость которого может менять macOS.</string>
+	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>
+	<string>Это сокращение оканчивается сокращением «%@»: при наборе этого вставится оно.</string>
+	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
+	<string>Это сокращение — конец сокращения «%@»: при наборе того вставится то, а не это.</string>
+	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Это сокращение — начало сокращения «%@», поэтому то никогда не удастся набрать целиком.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>В этом сокращении смешаны буквы разных алфавитов.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
@@ -1064,6 +1082,8 @@
 	<string>скольжение ползунок следовать яркость громкость звук дисплей</string>
 	<key>snap half maximize center left right resize</key>
 	<string>половина развернуть центр влево вправо налево направо размер</string>
+	<key>snippet text template phrase insert paste search</key>
+	<string>фрагмент текст шаблон фраза вставить поиск</string>
 	<key>spread pinch apart together follow brightness volume sound display</key>
 	<string>разведение сведение развести пальцы регулятор следовать яркость громкость звук дисплей</string>
 	<key>terminal bash zsh script</key>
