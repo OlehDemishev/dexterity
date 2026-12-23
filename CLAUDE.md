@@ -193,7 +193,8 @@ Kit/                        Swift package
                             LiveWindowList (AXRaise + activate, off main)
     System/                 login item, permissions, other apps' preferences, crash logs (read-only),
                             RuleApprovalStore: keychain (team group, data protection keychain) + in-memory
-                            default for tests; read on main only, at start and on every reload (ADR-0034);
+                            default for tests; read on main only, at start and on every reload (ADR-0034); ApprovalWriter:
+                            more than 20 writes at once go to one serial queue (#109), so a store is safe from any thread;
                             SystemLevelAccess: CoreAudio volume; SystemBrightness: DisplayServices (dlsym,
                             optional) or F14/F15 for BetterDisplay (ADR-0038)
   Tests/DexterityCoreTests/ unit tests + Fixtures/touches/*.jsonl, real fingers, replayed on every run
@@ -405,6 +406,10 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   executor anywhere else, and never let a transport other than `ui` approve (`Command.isApproval`). On the
   input thread take the fingerprint from the index (`RuleIndex.fingerprint(of:)`), never `rule.fingerprint`.
   A waiting rule is read-only in the Rules window; saves send `basedOn` (`RuleEditorSession.madeFrom`).
+  Approvals under way (`Engine.underWay`) count in the gate as done, a revocation too: anything new that reads or changes
+  `storedApprovals` or `sessionApprovals` must know about them, and nothing writes the store on main while the queue has
+  work (`writesNow`), or a revocation overtakes its approval. Quit waits about 1 s, revocations first; what is not
+  written is asked again (`ApprovalWriterEngineTests`).
 - **A key Dexterity holds down, or holds back, is as bad a bug as a stuck Command (#104, ADR-0048).** The key engine
   (`KeyArbiter`/`KeyEngine`) runs on the input thread only; nothing else posts its keys. Keys the engine holds are posted only
   through `KeyPosting` (tap proxy inside the callback, `KeySender` from the timer or an end): never post a held key from

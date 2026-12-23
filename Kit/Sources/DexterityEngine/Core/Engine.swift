@@ -150,6 +150,14 @@ public final class Engine {
     private var storedApprovals: RuleApprovals = .loaded([])
     /// Approved by the user while the store could not keep it: lasts until Dexterity quits.
     private var sessionApprovals: Set<RuleFingerprint> = []
+    /// Fingerprints whose latest write or withdrawal is in the writer's queue (#109). Main thread.
+    private var underWay: [RuleFingerprint: (approve: Bool, ticket: Int)] = [:]
+    private var approvalTickets = 0
+    private let approvalWriter: ApprovalWriter
+    /// Up to this many approvals are written at once on main, as ever; more go to the writer's queue.
+    static let approvalsWrittenAtOnce = 20
+    /// How long Quit waits for the writer.
+    static let approvalQuitLimit: TimeInterval = 1
     /// The last approval the store refused to write, if any.
     private var approvalWriteProblem: String?
 
@@ -197,6 +205,7 @@ public final class Engine {
         self.loginItem = dependencies.loginItem
         self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
         self.approvalStore = dependencies.ruleApprovals
+        self.approvalWriter = ApprovalWriter(store: dependencies.ruleApprovals)
         self.clipboard = SnippetClipboard(dependencies.clipboard)
         self.inputMethods = dependencies.inputMethods
         let appKeys = AppSwitcherKeys(
@@ -234,6 +243,7 @@ public final class Engine {
     // MARK: - Lifecycle
 
     public func start() {
+        approvalWriter.report = { [weak self] batch in self?.approvalsWritten(batch) }
         guard !started else { return }
         started = true
         quitting.set(false)
@@ -334,6 +344,10 @@ public final class Engine {
         modules.filter(\.isRunning).forEach { $0.stop() }
         // What a snippet was pasted over comes back before Quit.
         clipboard.restoreNow()
+        // Approvals still being written get a moment more (#109). What is not written then waits for approval after the
+        // next start: fail closed. Revocations are written first (`ApprovalWriter.finish`).
+        let unwritten = approvalWriter.finish(within: Self.approvalQuitLimit)
+        if unwritten > 0 { dexLog("Dexterity: \(unwritten) approval changes were not written before Quit") }
         watchInputMethods(false)
         // A click tap kept for a swallowed press's up goes now: the input thread is about to end (#56).
         trackpad?.releaseMouseTap()
@@ -1975,7 +1989,8 @@ public final class Engine {
     }
 
     /// Reads the store (main thread). Unreadable: every such rule waits, and the status says why.
-    /// Readable again: what was approved this session is written to it now.
+    /// Readable again: what was approved this session is written to it now. What is being written meanwhile still counts
+    /// as it was asked (`updateGate`), whatever this read caught of it.
     private func loadApprovals() {
         storedApprovals = approvalStore.load()
         if case .unreadable(let reason) = storedApprovals {
@@ -1985,34 +2000,111 @@ public final class Engine {
         updateGate()
     }
 
+    /// Whether this many may be written right here: few, and nothing under way that they could overtake.
+    private func writesNow(_ count: Int) -> Bool { underWay.isEmpty && count <= Self.approvalsWrittenAtOnce }
+
+    /// Hands operations to the writer's queue; from now on they count as done (`updateGate`).
+    private func queueApprovals(_ fingerprints: [RuleFingerprint], approve: Bool) {
+        approvalWriter.add(fingerprints.map { fingerprint in
+            approvalTickets += 1
+            underWay[fingerprint] = (approve, approvalTickets)
+            return ApprovalWriter.Operation(fingerprint: fingerprint, approve: approve, ticket: approvalTickets)
+        })
+    }
+
     /// Writes approvals that are held only for this session into a store that can be read, and drops them
     /// from the session once kept. The problem clears when none is left.
     private func keepSessionApprovals() {
         guard case .loaded(var set) = storedApprovals else { return }
-        for fingerprint in sessionApprovals.sorted(by: { $0.value < $1.value }) {
-            do {
-                if !set.contains(fingerprint) { try approvalStore.approve(fingerprint) }
-                set.insert(fingerprint)
-                sessionApprovals.remove(fingerprint)
-            } catch {
-                approvalWriteProblem = "\(error)"
-                dexLog("Dexterity: an approval could not be saved: \(error)")
+        let kept = sessionApprovals.intersection(set).filter { underWay[$0] == nil }
+        sessionApprovals.subtract(kept)
+        let missing = sessionApprovals.filter { underWay[$0]?.approve != true }.sorted { $0.value < $1.value }
+        if writesNow(missing.count) {
+            for fingerprint in missing {
+                do {
+                    try approvalStore.approve(fingerprint)
+                    set.insert(fingerprint)
+                    sessionApprovals.remove(fingerprint)
+                } catch {
+                    approvalWriteProblem = "\(error)"
+                    dexLog("Dexterity: an approval could not be saved: \(error)")
+                }
             }
+            storedApprovals = .loaded(set)
+        } else {
+            queueApprovals(missing, approve: true)
         }
-        storedApprovals = .loaded(set)
         if sessionApprovals.isEmpty { approvalWriteProblem = nil }
     }
 
-    /// Publishes the approvals to the gate. Call `rebuildIndex` afterwards so the index follows. The
-    /// status names a problem as long as the store cannot be read or one approval is not kept in it.
+    /// Publishes the approvals to the gate. Call `rebuildIndex` afterwards so the index follows. An approval under way
+    /// counts as one of this session, a revocation under way as done. The status names a problem as long as the store
+    /// cannot be read or one approval is not kept in it, but not while it is only being written.
     private func updateGate() {
-        gate.set(ApprovalGate(stored: storedApprovals, session: sessionApprovals))
+        var session = sessionApprovals
+        var stored = storedApprovals
+        if !underWay.isEmpty {
+            var set: Set<RuleFingerprint> = []
+            if case .loaded(let loaded) = stored { set = loaded }
+            for (fingerprint, operation) in underWay {
+                if operation.approve {
+                    session.insert(fingerprint)
+                } else {
+                    set.remove(fingerprint)
+                }
+            }
+            if stored.isReadable { stored = .loaded(set) }
+        }
+        gate.set(ApprovalGate(stored: stored, session: session))
         if case .unreadable(let reason) = storedApprovals {
             status.approvalStoreProblem = reason
-        } else if !sessionApprovals.isEmpty {
+        } else if !sessionApprovals.isEmpty,
+                  approvalWriteProblem != nil || sessionApprovals.contains(where: { underWay[$0]?.approve != true }) {
             status.approvalStoreProblem = approvalWriteProblem ?? "approvals not saved yet"
         } else {
             status.approvalStoreProblem = nil
+        }
+    }
+
+    /// The writer's report (main). Every report is applied, in order, to what the store is known to hold; only the latest
+    /// operation of a fingerprint ends its being under way.
+    private func approvalsWritten(_ batch: [ApprovalWriter.Done]) {
+        let before = gate.value.approved
+        let problem = status.approvalStoreProblem
+        var set: Set<RuleFingerprint> = []
+        if case .loaded(let loaded) = storedApprovals { set = loaded }
+        let readable = storedApprovals.isReadable
+        var failures = 0
+        for done in batch {
+            let fingerprint = done.operation.fingerprint
+            let latest = underWay[fingerprint]?.ticket == done.operation.ticket
+            if latest { underWay[fingerprint] = nil }
+            if let failure = done.failure {
+                failures += 1
+                if failures == 1 { dexLog("Dexterity: an approval could not be written: \(failure)") }
+                // A revocation that failed leaves the approval in the store, as when it is written at once.
+                guard done.operation.approve, latest else { continue }
+                approvalWriteProblem = failure
+                sessionApprovals.insert(fingerprint)
+            } else if done.operation.approve {
+                set.insert(fingerprint)
+                guard latest else { continue }
+                // A store that cannot be read at the moment keeps nothing in sight: it stays with this session.
+                if readable { sessionApprovals.remove(fingerprint) } else { sessionApprovals.insert(fingerprint) }
+            } else {
+                set.remove(fingerprint)
+            }
+        }
+        if readable { storedApprovals = .loaded(set) }
+        if sessionApprovals.isEmpty { approvalWriteProblem = nil }
+        updateGate()
+        // After Quit there is no index to rebuild.
+        guard started else { return }
+        // Only a real change of what may run rebuilds the index: that ends slides and closes the snippets panel.
+        if gate.value.approved != before {
+            publishRules()
+        } else if status.approvalStoreProblem != problem {
+            refreshStatus()
         }
     }
 
@@ -2089,19 +2181,29 @@ public final class Engine {
     private func approve(_ fingerprints: [RuleFingerprint]) {
         retryUnreadableStore()
         keepSessionApprovals()
-        for fingerprint in fingerprints {
-            if case .loaded(var set) = storedApprovals {
-                do {
-                    try approvalStore.approve(fingerprint)
-                    set.insert(fingerprint)
-                    storedApprovals = .loaded(set)
-                    continue
-                } catch {
-                    approvalWriteProblem = "\(error)"
-                    dexLog("Dexterity: an approval could not be saved: \(error)")
+        if case .loaded(var set) = storedApprovals {
+            if writesNow(fingerprints.count) {
+                for fingerprint in fingerprints {
+                    do {
+                        try approvalStore.approve(fingerprint)
+                        set.insert(fingerprint)
+                    } catch {
+                        approvalWriteProblem = "\(error)"
+                        dexLog("Dexterity: an approval could not be saved: \(error)")
+                        sessionApprovals.insert(fingerprint)
+                    }
                 }
+                storedApprovals = .loaded(set)
+            } else {
+                var seen: Set<RuleFingerprint> = []
+                queueApprovals(fingerprints.filter { fingerprint in
+                    guard seen.insert(fingerprint).inserted else { return false }
+                    if let operation = underWay[fingerprint] { return !operation.approve }
+                    return !set.contains(fingerprint)
+                }, approve: true)
             }
-            sessionApprovals.insert(fingerprint)
+        } else {
+            sessionApprovals.formUnion(fingerprints)
         }
         updateGate()
     }
@@ -2121,17 +2223,28 @@ public final class Engine {
         let unused = Set(fingerprints.filter { !inUse.contains($0) })
         guard !unused.isEmpty else { return }
         retryUnreadableStore()
-        for fingerprint in unused {
+        let now = writesNow(unused.count)
+        var set: Set<RuleFingerprint> = []
+        if case .loaded(let loaded) = storedApprovals { set = loaded }
+        var queued: [RuleFingerprint] = []
+        for fingerprint in unused.sorted(by: { $0.value < $1.value }) {
             sessionApprovals.remove(fingerprint)
-            guard case .loaded(var set) = storedApprovals, set.contains(fingerprint) else { continue }
+            let operation = underWay[fingerprint]
+            // Under way to the store, or in it already.
+            guard operation?.approve ?? set.contains(fingerprint) else { continue }
+            guard now else {
+                queued.append(fingerprint)
+                continue
+            }
             do {
                 try approvalStore.revoke(fingerprint)
                 set.remove(fingerprint)
-                storedApprovals = .loaded(set)
             } catch {
                 dexLog("Dexterity: an approval could not be withdrawn: \(error)")
             }
         }
+        if storedApprovals.isReadable { storedApprovals = .loaded(set) }
+        queueApprovals(queued, approve: false)
         updateGate()
     }
 
