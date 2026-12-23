@@ -10,7 +10,10 @@ final class FakeTypingSystem: TypingSystem {
     private var wakeCount = 0
     private var postedEvents: [CGEvent] = []
     let secure = Atomic(false)
+    /// A fixed answer, for clicks whose age does not matter; `click()` for one that gets older, as a real one does.
     let sinceClick = Atomic(TimeInterval.infinity)
+    private let clickedAt = Atomic<Date?>(nil)
+    func click() { clickedAt.set(Date()) }
 
     var wakes: Int { lock.lock(); defer { lock.unlock() }; return wakeCount }
     /// Events given back outside the tap (only when an insertion cannot go on).
@@ -25,7 +28,7 @@ final class FakeTypingSystem: TypingSystem {
 
     func characters(of event: CGEvent) -> String { TypingWorld.characters(of: event) }
     func secureInputIsOn() -> Bool { secure.value }
-    func secondsSinceClick() -> TimeInterval { sinceClick.value }
+    func secondsSinceClick() -> TimeInterval { min(sinceClick.value, clickedAt.value.map { Date().timeIntervalSince($0) } ?? .infinity) }
     func wake() { lock.lock(); wakeCount += 1; lock.unlock() }
     func post(_ event: CGEvent) { lock.lock(); postedEvents.append(event); lock.unlock() }
 }

@@ -229,14 +229,16 @@ final class ApprovalWriterEngineTests: XCTestCase {
 
     /// Many revocations take longer than the second approvals get: Quit waits for them.
     func testQuitGivesRevocationsLongerThanApprovals() {
-        let old = snippets(150, text: "old")
+        // Few and slow, 1.5 s in all: many short sleeps take several times as long on a busy machine.
+        let old = snippets(30, text: "old")
         execute(.importSnippets(snippets: old))
         wait { store.inner.stored == prints(old) }
         pump()
-        store.delay = 0.012
-        execute(.importSnippets(snippets: snippets(150, text: "new")))
+        store.delay = 0.05
+        execute(.importSnippets(snippets: snippets(30, text: "new")))
         let start = Date()
         h.engine.stop()
+        XCTAssertGreaterThan(Date().timeIntervalSince(start), 1.2, "the revocations did not need more than the approvals get")
         XCTAssertTrue(store.inner.stored.isDisjoint(with: prints(old)), "a withdrawn approval is left in the store")
         XCTAssertLessThan(Date().timeIntervalSince(start), Engine.revocationQuitLimit + 0.5)
     }
