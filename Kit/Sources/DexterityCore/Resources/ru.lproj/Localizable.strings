@@ -108,6 +108,8 @@
 	<string>Коснулся второй палец, поэтому это не было скольжением вдоль края.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>В последовательности может быть не больше четырёх клавиш после лидера, поэтому эта никогда не сработает. Уберите лишние.</string>
+	<key>A single press is held for this double press, so the shortcut of “%@” does not run where both work.</key>
+	<string>Одиночное нажатие задерживается для этого двойного, поэтому сочетание «%@» не срабатывает там, где действуют оба.</string>
 	<key>A snippet needs a text.</key>
 	<string>Фрагменту нужен текст.</string>
 	<key>A snippet's name has at most %lld characters, on one line.</key>
@@ -334,6 +336,8 @@
 	<string>Нарисовано: %1$@, %2$@ (следом: %3$@, %4$@).</string>
 	<key>Drawn: %1$@, %2$@.</key>
 	<string>Нарисовано: %1$@, %2$@.</string>
+	<key>Each of these keys is held for the other, so the shortcut of “%@” does not run where both work.</key>
+	<string>Каждая из этих клавиш задерживается ради другой, поэтому сочетание «%@» не срабатывает там, где действуют оба правила.</string>
 	<key>Edge slide</key>
 	<string>Скольжение вдоль края</string>
 	<key>Enter a link to open</key>
@@ -912,6 +916,8 @@
 	<string>У правила «%@» такое же сокращение, и правило имеет приоритет.</string>
 	<key>The rule “%@” has the same abbreviation.</key>
 	<string>У правила «%@» то же сокращение.</string>
+	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
+	<string>У правила «%@» такое же сокращение. Если регистр букв совпадает, срабатывает фрагмент.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Правило «%@» — это эта клавиша-лидер вместе с другой клавишей. Нажатый первым, лидер начинает эту последовательность, поэтому то правило срабатывает, только если первой нажата другая его клавиша.</string>
 	<key>The rule “%@” uses the same keys.</key>
@@ -946,6 +952,8 @@
 	<string>У фрагмента «%@» такое же сокращение. Вставляется только один из них.</string>
 	<key>The snippet “%@” has the same abbreviation. The rule wins.</key>
 	<string>У фрагмента «%@» такое же сокращение. Правило имеет приоритет.</string>
+	<key>The snippet “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
+	<string>У фрагмента «%@» такое же сокращение. Если регистр букв совпадает, срабатывает фрагмент.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл фрагментов изменился на диске, поэтому ничего не сохранено. Теперь список показывает файл как есть. Проверьте его и повторите попытку.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -1000,6 +1008,10 @@
 	<string>У этой клавиши нет ⌘, ⌃ или ⌥: пока выполняются условия этого правила, вы не сможете печатать её там, где правило работает.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, ее нельзя будет ввести.</string>
+	<key>This key is held for the double press of “%@”, so this shortcut does not run where that rule works.</key>
+	<string>Эта клавиша задерживается для двойного нажатия «%@», поэтому это сочетание не срабатывает там, где действует то правило.</string>
+	<key>This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works.</key>
+	<string>Эта клавиша задерживается для одновременного нажатия «%@», поэтому это сочетание не срабатывает там, где действует то правило.</string>
 	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
 	<string>Эта клавиша — лидер «%@», поэтому это двойное нажатие никогда не сработает там, где действует та последовательность.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>

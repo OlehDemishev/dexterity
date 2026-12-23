@@ -72,6 +72,64 @@ final class ShortcutConflictTests: XCTestCase {
         XCTAssertEqual(rows([mine], [], [Snippet(name: "Signature", abbreviation: ";sig", text: "secret text")]).count, 1, "snippets are no rows")
     }
 
+    func testASnippetThatKeepsCapitalsWinsOverARuleThatDoesNot() {
+        let capitals = Snippet(name: "S", abbreviation: ";sig", text: "t", exactCase: true)
+        XCTAssertEqual(conflicts(rows([rule("Mine", .typed(";sig"))], [], [capitals]), "Mine"),
+                       ["The snippet “S” has the same abbreviation. The snippet runs when the capitals match."])
+        XCTAssertEqual(conflicts(rows([rule("Mine", .typed(";sig", exactCase: true))], [], [capitals]), "Mine"),
+                       ["The snippet “S” has the same abbreviation. The rule wins."])
+        // What the matcher does, rules armed first: the sentence says no more than this.
+        var matcher = AbbreviationMatcher(patterns: [AbbreviationPattern(text: ";sig"), AbbreviationPattern(text: ";sig", exactCase: true)])
+        func typed(_ text: String) -> Int? {
+            matcher.forget()
+            return text.map { matcher.type($0)?.pattern }.last ?? nil
+        }
+        XCTAssertEqual(typed(";sig"), 1)
+        XCTAssertEqual(typed(";SIG"), 0)
+        // The snippet editor says the same.
+        func editor(exactCase: Bool, ruleExactCase: Bool) -> String? {
+            Loc.$override.withValue("en") {
+                SnippetAbbreviationClash.find(";sig", exactCase: exactCase, others: [
+                    .init(name: "R", abbreviation: ";sig", exactCase: ruleExactCase, isRule: true)]).first?.clash.message(isRule: true)
+            }
+        }
+        let wins = "The rule “R” has the same abbreviation, and the rule wins."
+        XCTAssertEqual(editor(exactCase: true, ruleExactCase: false),
+                       "The rule “R” has the same abbreviation. The snippet runs when the capitals match.")
+        XCTAssertEqual(editor(exactCase: false, ruleExactCase: false), wins)
+        XCTAssertEqual(editor(exactCase: true, ruleExactCase: true), wins)
+        XCTAssertEqual(editor(exactCase: false, ruleExactCase: true), wins)
+    }
+
+    // MARK: - A key held back
+
+    func testAShortcutOnAKeyThatADoublePressOrKeysTogetherHoldIsMarked() {
+        func plain(_ modifiers: [KeyModifier] = []) -> Trigger { .keyboardShortcut(combo: KeyCombo(key: "f5", modifiers: modifiers)) }
+        var found = rows([rule("Short", plain()), rule("Twice", .doublePress("f5"))])
+        XCTAssertEqual(conflicts(found, "Short"), ["This key is held for the double press of “Twice”, so this shortcut does not run where that rule works."])
+        XCTAssertEqual(conflicts(found, "Twice"), ["A single press is held for this double press, so the shortcut of “Short” does not run where both work."])
+        found = rows([rule("Short", plain()), rule("Both", .chord("f5", "k"))])
+        XCTAssertEqual(conflicts(found, "Short"), ["This key is held for the keys pressed together of “Both”, so this shortcut does not run where that rule works."])
+        XCTAssertEqual(conflicts(found, "Both"), ["Each of these keys is held for the other, so the shortcut of “Short” does not run where both work."])
+        // Shift: a double press takes no key with it, keys together do.
+        found = rows([rule("Short", plain([.shift])), rule("Twice", .doublePress("f5"))])
+        XCTAssertTrue(found.allSatisfy(\.conflicts.isEmpty), "\(found.map(\.conflicts))")
+        found = rows([rule("Short", plain([.shift])), rule("Both", .chord("f5", "k"))])
+        XCTAssertTrue(found.allSatisfy { !$0.conflicts.isEmpty })
+        // ⌘ is never held, and rules that never meet hold nothing from each other.
+        found = rows([rule("Short", plain([.cmd])), rule("Twice", .doublePress("f5")), rule("Both", .chord("f5", "k"))])
+        XCTAssertEqual(conflicts(found, "Short"), [])
+        found = rows([rule("Short", plain(), only: ["a.b"]), rule("Twice", .doublePress("f5"), only: ["c.d"])])
+        XCTAssertTrue(found.allSatisfy(\.conflicts.isEmpty))
+    }
+
+    func testMacOSIsNeverAmongTheSentencesLeftOut() {
+        let space = Trigger.keyboardShortcut(combo: KeyCombo(key: "space", modifiers: [.cmd]))
+        let found = rows((0..<9).map { rule("R\($0)", space) }, [SystemShortcut(id: 64, code: 49, modifiers: .cmd)])
+        XCTAssertEqual(conflicts(found, "R0").first, "macOS uses the same keys: \(Loc.$override.withValue("en") { ShortcutSheet.title(of: 64) }).")
+        XCTAssertEqual(conflicts(found, "R0").last, "and 4 more")
+    }
+
     // MARK: - Keys as the key tap asks for them
 
     func testAKeycodeSpellingOfANamedKeySharesNothingWithIt() {
@@ -113,6 +171,41 @@ final class ShortcutConflictTests: XCTestCase {
         XCTAssertTrue(found("Umschalttaste", language: "de").contains("Plain"))
     }
 
+    func testAWordThatBeginsAModifierOrIsOneCharacter() {
+        let letters = ["a", "c", "d", "m", "n", "o", "k", "x", "z"]
+        let mine = letters.map { rule("My " + $0.uppercased(), .keyboardShortcut(combo: KeyCombo(key: $0, modifiers: [.cmd]))) }
+        func found(_ query: String, _ rules: [Rule], language: String = "en", system: [SystemShortcut] = []) -> [String] {
+            Loc.$override.withValue(language) {
+                let all = ShortcutSheet.rows(rules: rules, waiting: [], system: system)
+                return ShortcutSheet.filtered(all, by: .all, query: query, appName: { _ in "Safari" }).map(\.name)
+            }
+        }
+        XCTAssertEqual(found("cmd c", mine), ["My C"])
+        XCTAssertEqual(found("⌘C", mine), ["My C"])
+        XCTAssertEqual(found("command n", mine), ["My N"])
+        XCTAssertEqual(found("cmd x", mine), ["My X"])
+        XCTAssertEqual(found("⌘", mine).count, mine.count)
+        let others = mine + [rule("Space", .keyboardShortcut(combo: KeyCombo(key: "space", modifiers: [.cmd]))),
+                             rule("Tabs", .keyboardShortcut(combo: KeyCombo(key: "t", modifiers: [.ctrl]))),
+                             rule("Other", .keyboardShortcut(combo: KeyCombo(key: "p", modifiers: [.ctrl])))]
+        XCTAssertEqual(found("cmd space", others), ["Space"])
+        XCTAssertEqual(found("ctrl t", others), ["Tabs"])
+        // A name is still found from the start of its words.
+        XCTAssertEqual(found("con", [rule("Open Contacts", .keyboardShortcut(combo: KeyCombo(key: "u", modifiers: [.opt])))]), ["Open Contacts"])
+        let german = [rule("Alles auswählen", .keyboardShortcut(combo: KeyCombo(key: "a", modifiers: [.cmd]))),
+                      rule("Groß", .keyboardShortcut(combo: KeyCombo(key: "g", modifiers: [.shift]))),
+                      rule("Fenster", .keyboardShortcut(combo: KeyCombo(key: "f", modifiers: [.opt])))]
+        XCTAssertEqual(found("alt", german, language: "de"), ["Fenster"])
+        XCTAssertEqual(found("wahl", german, language: "de"), ["Fenster"])
+        XCTAssertEqual(found("umschalt", german, language: "de"), ["Groß"])
+        XCTAssertEqual(found("wählen", german, language: "de"), ["Alles auswählen"], "no modifier begins so: anywhere")
+        let russian = [rule("Открыть почту", .keyboardShortcut(combo: KeyCombo(key: "f5", modifiers: []))),
+                       rule("Почта", .keyboardShortcut(combo: KeyCombo(key: "m", modifiers: [.cmd])))]
+        XCTAssertEqual(found("команд", russian, language: "ru"), ["Почта"])
+        XCTAssertEqual(found("о", russian, language: "ru"), ["Открыть почту"], "one letter: the start of a word only")
+        XCTAssertEqual(found("очт", russian, language: "ru"), ["Открыть почту", "Почта"])
+    }
+
     // MARK: - Limits
 
     func testARowShowsFiveSentencesAndThenHowManyAreLeft() {
@@ -139,14 +232,19 @@ final class ShortcutConflictTests: XCTestCase {
             ("one chord", { _ in .chord("j", "k") })
         ]
         let system = SystemShortcutMap.parse(nil, macOSMajor: 27)
+        // Half the rules for one app, or every rule for its own.
+        let apps: [(String, (Int) -> [String]?)] = [("half for one app", { $0 % 2 == 0 ? nil : ["a.b"] }),
+                                                    ("each for its own app", { ["app.number\($0)"] })]
         for (name, trigger) in kinds {
-            let rules = (0..<count).map { rule("Rule \($0)", trigger($0), only: $0 % 2 == 0 ? nil : ["a.b"]) }
+            for (scoped, only) in apps {
+            let rules = (0..<count).map { rule("Rule \($0)", trigger($0), only: only($0)) }
             let start = Date()
             _ = rows(rules, system)
             let seconds = Date().timeIntervalSince(start)
-            print("shortcut list, \(count) rules, \(name): \(seconds) s")
+            print("shortcut list, \(count) rules, \(name), \(scoped): \(seconds) s")
             // About 0.3 s in a debug build on an M4; generous for a slow CI machine. Comparing all pairs takes many times this.
-            XCTAssertLessThan(seconds, 5, name)
+            XCTAssertLessThan(seconds, 5, "\(name), \(scoped)")
+            }
         }
     }
 
@@ -199,7 +297,7 @@ final class ShortcutConflictTests: XCTestCase {
         }
         let kinds: (SnippetAbbreviationClash) -> (ShortcutConflicts.Kind, ShortcutConflicts.Kind) = {
             switch $0 {
-            case .same: return (.sameAbbreviation, .snippetSame)
+            case .same, .sameCapitalsDecide: return (.sameAbbreviation, .snippetSame)
             case .startOf: return (.abbreviationStartOf, .snippetStartOf)
             case .startsWith: return (.abbreviationStartsWith, .snippetStartsWith)
             case .endOf: return (.abbreviationEndOf, .snippetEndOf)
@@ -219,7 +317,11 @@ final class ShortcutConflictTests: XCTestCase {
                 for snippet in snippets where snippet.enabled && AppScope(only: snippet.onlyInApps, except: snippet.exceptApps).overlaps(scope) {
                     let found = SnippetAbbreviationClash.find(typed.text, exactCase: typed.exactCase, others: [
                         .init(name: snippet.name, abbreviation: snippet.abbreviation, exactCase: snippet.exactCase)])
-                    for clash in found { add(kinds(clash.clash).1, snippet.name, to: id) }
+                    for clash in found {
+                        var kind = kinds(clash.clash).1
+                        if kind == .snippetSame, snippet.exactCase, !typed.exactCase { kind = .snippetCapitalsDecide }
+                        add(kind, snippet.name, to: id)
+                    }
                 }
                 continue
             }
@@ -242,6 +344,21 @@ final class ShortcutConflictTests: XCTestCase {
                     add(.chordHasLeader, rule.name, to: other)
                 case .shadows(let draftIsTheLonger):
                     add(draftIsTheLonger ? .sequenceAfterShorter : .sequenceBeforeLonger, name, to: id)
+                }
+            }
+        }
+        // A double press holds a plain key, keys together also one with Shift: the shortcut on it does not run.
+        for rule in live {
+            guard case .keyboardShortcut = rule.trigger.matchKey, let (code, modifiers) = asked(rule) else { continue }
+            for other in live where AppScope(rule: other).overlaps(AppScope(rule: rule)) {
+                if modifiers.isEmpty, case .keyDoublePress(let key) = other.trigger.canonical, KeyCodes.code(for: key) == code {
+                    add(.shortcutWaitsForDouble, other.name, to: .rule(rule.id))
+                    add(.doubleHoldsShortcut, rule.name, to: .rule(other.id))
+                }
+                if modifiers.isSubset(of: .shift), case .keyChord(let keys) = other.trigger.canonical,
+                   keys.contains(where: { KeyCodes.code(for: $0) == code }) {
+                    add(.shortcutWaitsForChord, other.name, to: .rule(rule.id))
+                    add(.chordHoldsShortcut, rule.name, to: .rule(other.id))
                 }
             }
         }

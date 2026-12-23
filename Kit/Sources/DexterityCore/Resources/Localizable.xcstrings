@@ -27263,6 +27263,211 @@
         }
       }
     },
+    "The snippet “%@” has the same abbreviation. The snippet runs when the capitals match." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed in any capitals. %@ is the name of a snippet (a saved text) with the same abbreviation that asks for exact capitals. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Snippet „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird das Snippet ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait « %@ » a la même abréviation. C’est l’extrait qui s’exécute quand les majuscules correspondent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент «%@» має таке саме скорочення. Якщо великі літери збігаються, спрацьовує фрагмент."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment „%@” ma ten sam skrót. Gdy wielkość liter się zgadza, działa fragment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El fragmento «%@» tiene la misma abreviatura. Si las mayúsculas coinciden, se ejecuta el fragmento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У фрагмента «%@» такое же сокращение. Если регистр букв совпадает, срабатывает фрагмент."
+          }
+        }
+      }
+    },
+    "This key is held for the double press of “%@”, so this shortcut does not run where that rule works." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a shortcut of one key. %@ is the name of a rule that is a double press of that key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste wird für das doppelte Drücken von „%@“ zurückgehalten; dieser Kurzbefehl wird deshalb dort nicht ausgeführt, wo jene Regel gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche est retenue pour le double appui de « %@ » : ce raccourci ne s’exécute donc pas là où cette règle fonctionne."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця клавіша затримується для подвійного натискання «%@», тому це сполучення не спрацьовує там, де діє те правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz jest wstrzymywany dla podwójnego naciśnięcia „%@”, więc ten skrót nie działa tam, gdzie działa tamta reguła."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla se retiene para la doble pulsación de «%@», así que este atajo no se ejecuta donde funciona esa regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта клавиша задерживается для двойного нажатия «%@», поэтому это сочетание не срабатывает там, где действует то правило."
+          }
+        }
+      }
+    },
+    "A single press is held for this double press, so the shortcut of “%@” does not run where both work." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that is a double press of a key. %@ is the name of a rule with a shortcut of that one key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein einzelner Druck wird für dieses doppelte Drücken zurückgehalten; der Kurzbefehl von „%@“ wird deshalb dort nicht ausgeführt, wo beide gelten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un appui simple est retenu pour ce double appui : le raccourci de « %@ » ne s’exécute donc pas là où les deux fonctionnent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одне натискання затримується для цього подвійного, тому сполучення «%@» не спрацьовує там, де діють обидва."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojedyncze naciśnięcie jest wstrzymywane dla tego podwójnego, więc skrót „%@” nie działa tam, gdzie działają obie reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sola pulsación se retiene para esta doble pulsación, así que el atajo de «%@» no se ejecuta donde funcionan ambas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одиночное нажатие задерживается для этого двойного, поэтому сочетание «%@» не срабатывает там, где действуют оба."
+          }
+        }
+      }
+    },
+    "This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a shortcut of one key, with or without Shift. %@ is the name of a rule on two keys pressed together, one of them that key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste wird für die gleichzeitig gedrückten Tasten von „%@“ zurückgehalten; dieser Kurzbefehl wird deshalb dort nicht ausgeführt, wo jene Regel gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche est retenue pour les touches enfoncées ensemble de « %@ » : ce raccourci ne s’exécute donc pas là où cette règle fonctionne."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця клавіша затримується для одночасного натискання «%@», тому це сполучення не спрацьовує там, де діє те правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz jest wstrzymywany dla klawiszy naciskanych razem z „%@”, więc ten skrót nie działa tam, gdzie działa tamta reguła."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla se retiene para las teclas pulsadas a la vez de «%@», así que este atajo no se ejecuta donde funciona esa regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта клавиша задерживается для одновременного нажатия «%@», поэтому это сочетание не срабатывает там, где действует то правило."
+          }
+        }
+      }
+    },
+    "Each of these keys is held for the other, so the shortcut of “%@” does not run where both work." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule on two keys pressed together. %@ is the name of a rule with a shortcut of one of the two keys, with or without Shift. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede dieser Tasten wird für die andere zurückgehalten; der Kurzbefehl von „%@“ wird deshalb dort nicht ausgeführt, wo beide gelten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chacune de ces touches est retenue pour l’autre : le raccourci de « %@ » ne s’exécute donc pas là où les deux fonctionnent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кожна з цих клавіш затримується заради іншої, тому сполучення «%@» не спрацьовує там, де діють обидва правила."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy z tych klawiszy jest wstrzymywany dla drugiego, więc skrót „%@” nie działa tam, gdzie działają obie reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada una de estas teclas se retiene por la otra, así que el atajo de «%@» no se ejecuta donde funcionan ambas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая из этих клавиш задерживается ради другой, поэтому сочетание «%@» не срабатывает там, где действуют оба правила."
+          }
+        }
+      }
+    },
     "The abbreviation of the snippet “%@” is the start of this one and fires first." : {
       "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text). Use the quotation marks of your language.",
       "localizations" : {
@@ -43773,6 +43978,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У правила «%@» такое же сокращение, и правило имеет приоритет."
+          }
+        }
+      }
+    },
+    "The rule “%@” has the same abbreviation. The snippet runs when the capitals match." : {
+      "comment" : "Warning in the snippet editor, for a snippet that asks for exact capitals. %@ is the name of a rule that runs when the same abbreviation is typed in any capitals. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird das Snippet ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » a la même abréviation. C’est l’extrait qui s’exécute quand les majuscules correspondent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» має таке саме скорочення. Якщо великі літери збігаються, спрацьовує фрагмент."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” ma ten sam skrót. Gdy wielkość liter się zgadza, działa fragment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla «%@» tiene la misma abreviatura. Si las mayúsculas coinciden, se ejecuta el fragmento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У правила «%@» такое же сокращение. Если регистр букв совпадает, срабатывает фрагмент."
           }
         }
       }

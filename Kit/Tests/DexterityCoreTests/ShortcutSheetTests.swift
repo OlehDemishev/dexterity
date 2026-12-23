@@ -110,9 +110,10 @@ final class ShortcutSheetTests: XCTestCase {
         let leader = KeyCombo(key: "w", modifiers: [.ctrl, .opt, .shift, .cmd])
         let all = rows([rule("Seq", .keySequence(leader: leader, keys: ["l"])), rule("Short", .keyboardShortcut(combo: leader))],
                        [SystemShortcut(id: 900, code: 13, modifiers: [.ctrl, .opt, .shift, .cmd])])
-        XCTAssertEqual(row(all, "Seq").conflicts, ["The rule “Short” uses the same keys.",
-                                                   "macOS uses the same keys: Another macOS shortcut."])
-        XCTAssertEqual(row(all, "Short").conflicts.first, "The rule “Seq” uses the same keys.")
+        XCTAssertEqual(row(all, "Seq").conflicts, ["macOS uses the same keys: Another macOS shortcut.",
+                                                   "The rule “Short” uses the same keys."])
+        XCTAssertEqual(row(all, "Short").conflicts, ["macOS uses the same keys: Another macOS shortcut.",
+                                                     "The rule “Seq” uses the same keys."])
         XCTAssertEqual(row(all, "Another macOS shortcut").conflicts.count, 2)
     }
 

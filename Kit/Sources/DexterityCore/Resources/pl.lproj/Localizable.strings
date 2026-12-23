@@ -108,6 +108,8 @@
 	<string>Dotknął drugi palec, więc nie było to przesunięcie wzdłuż krawędzi.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>Sekwencja może mieć po leaderze najwyżej cztery klawisze, więc ta nigdy się nie uruchomi. Usuń kilka.</string>
+	<key>A single press is held for this double press, so the shortcut of “%@” does not run where both work.</key>
+	<string>Pojedyncze naciśnięcie jest wstrzymywane dla tego podwójnego, więc skrót „%@” nie działa tam, gdzie działają obie reguły.</string>
 	<key>A snippet needs a text.</key>
 	<string>Fragment musi zawierać tekst.</string>
 	<key>A snippet's name has at most %lld characters, on one line.</key>
@@ -334,6 +336,8 @@
 	<string>Narysowano: %1$@, %2$@ (następny: %3$@, %4$@).</string>
 	<key>Drawn: %1$@, %2$@.</key>
 	<string>Narysowano: %1$@, %2$@.</string>
+	<key>Each of these keys is held for the other, so the shortcut of “%@” does not run where both work.</key>
+	<string>Każdy z tych klawiszy jest wstrzymywany dla drugiego, więc skrót „%@” nie działa tam, gdzie działają obie reguły.</string>
 	<key>Edge slide</key>
 	<string>Przesunięcie wzdłuż krawędzi</string>
 	<key>Enter a link to open</key>
@@ -912,6 +916,8 @@
 	<string>Reguła „%@” ma ten sam skrót i to ona ma pierwszeństwo.</string>
 	<key>The rule “%@” has the same abbreviation.</key>
 	<string>Reguła „%@” ma ten sam skrót.</string>
+	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
+	<string>Reguła „%@” ma ten sam skrót. Gdy wielkość liter się zgadza, działa fragment.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Reguła „%@” to ten klawisz leadera naciśnięty razem z innym klawiszem. Naciśnięty jako pierwszy, leader zaczyna tę sekwencję, więc tamta reguła działa tylko wtedy, gdy najpierw naciśniesz jej drugi klawisz.</string>
 	<key>The rule “%@” uses the same keys.</key>
@@ -946,6 +952,8 @@
 	<string>Fragment „%@” ma ten sam skrót. Wstawiany jest tylko jeden z nich.</string>
 	<key>The snippet “%@” has the same abbreviation. The rule wins.</key>
 	<string>Fragment „%@” ma ten sam skrót. Pierwszeństwo ma reguła.</string>
+	<key>The snippet “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
+	<string>Fragment „%@” ma ten sam skrót. Gdy wielkość liter się zgadza, działa fragment.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik fragmentów zmienił się na dysku, więc nic nie zapisano. Lista pokazuje teraz plik taki, jaki jest. Sprawdź ją i spróbuj ponownie.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -1000,6 +1008,10 @@
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: dopóki warunki tej reguły są spełnione, nie wpiszesz go tam, gdzie reguła działa.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: tam, gdzie działa reguła, nie będzie można go wpisać.</string>
+	<key>This key is held for the double press of “%@”, so this shortcut does not run where that rule works.</key>
+	<string>Ten klawisz jest wstrzymywany dla podwójnego naciśnięcia „%@”, więc ten skrót nie działa tam, gdzie działa tamta reguła.</string>
+	<key>This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works.</key>
+	<string>Ten klawisz jest wstrzymywany dla klawiszy naciskanych razem z „%@”, więc ten skrót nie działa tam, gdzie działa tamta reguła.</string>
 	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
 	<string>Ten klawisz to leader sekwencji „%@”, więc to podwójne naciśnięcie nigdy się nie uruchomi tam, gdzie działa tamta sekwencja.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>

@@ -108,6 +108,8 @@
 	<string>Un deuxième doigt a touché, ce n’était donc pas un glissement sur un bord.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>Une séquence peut avoir au plus quatre touches après le leader : celle-ci ne s’exécute donc jamais. Retirez-en.</string>
+	<key>A single press is held for this double press, so the shortcut of “%@” does not run where both work.</key>
+	<string>Un appui simple est retenu pour ce double appui : le raccourci de « %@ » ne s’exécute donc pas là où les deux fonctionnent.</string>
 	<key>A snippet needs a text.</key>
 	<string>Un extrait doit contenir un texte.</string>
 	<key>A snippet's name has at most %lld characters, on one line.</key>
@@ -334,6 +336,8 @@
 	<string>Dessiné : %1$@, %2$@ (ensuite : %3$@, %4$@).</string>
 	<key>Drawn: %1$@, %2$@.</key>
 	<string>Dessiné : %1$@, %2$@.</string>
+	<key>Each of these keys is held for the other, so the shortcut of “%@” does not run where both work.</key>
+	<string>Chacune de ces touches est retenue pour l’autre : le raccourci de « %@ » ne s’exécute donc pas là où les deux fonctionnent.</string>
 	<key>Edge slide</key>
 	<string>Glisser sur un bord</string>
 	<key>Enter a link to open</key>
@@ -912,6 +916,8 @@
 	<string>La règle « %@ » a la même abréviation, et c’est la règle qui l’emporte.</string>
 	<key>The rule “%@” has the same abbreviation.</key>
 	<string>La règle « %@ » a la même abréviation.</string>
+	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
+	<string>La règle « %@ » a la même abréviation. C’est l’extrait qui s’exécute quand les majuscules correspondent.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>La règle « %@ » associe cette touche leader à une autre touche pressée en même temps. Pressé en premier, le leader démarre cette séquence : cette règle ne s’exécute donc que si son autre touche est pressée d’abord.</string>
 	<key>The rule “%@” uses the same keys.</key>
@@ -946,6 +952,8 @@
 	<string>L’extrait « %@ » a la même abréviation. Un seul des deux est inséré.</string>
 	<key>The snippet “%@” has the same abbreviation. The rule wins.</key>
 	<string>L’extrait « %@ » a la même abréviation. C’est la règle qui l’emporte.</string>
+	<key>The snippet “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
+	<string>L’extrait « %@ » a la même abréviation. C’est l’extrait qui s’exécute quand les majuscules correspondent.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des extraits a été modifié sur le disque : rien n’a été enregistré. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -1000,6 +1008,10 @@
 	<string>Cette touche n’a ni ⌘, ni ⌃, ni ⌥ : tant que les conditions de cette règle sont remplies, vous ne pourrez pas la taper là où la règle s’applique.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Cette touche n’a ni ⌘, ni ⌃, ni ⌥ : là où la règle s’applique, elle ne pourra plus être tapée.</string>
+	<key>This key is held for the double press of “%@”, so this shortcut does not run where that rule works.</key>
+	<string>Cette touche est retenue pour le double appui de « %@ » : ce raccourci ne s’exécute donc pas là où cette règle fonctionne.</string>
+	<key>This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works.</key>
+	<string>Cette touche est retenue pour les touches enfoncées ensemble de « %@ » : ce raccourci ne s’exécute donc pas là où cette règle fonctionne.</string>
 	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
 	<string>Cette touche est le leader de « %@ » : ce double appui ne s’exécute jamais là où cette séquence-là s’applique.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>

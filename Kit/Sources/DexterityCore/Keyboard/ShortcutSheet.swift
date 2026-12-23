@@ -24,6 +24,8 @@ public struct ShortcutRow: Codable, Hashable, Identifiable, Sendable {
     public var conflicts: [String]
     /// The keys' names in rule files ("left", "space", "j"), so a search finds them however they are drawn.
     public var keyNames: [String]
+    /// What the row's modifiers are called. Kept apart: a search finds them only from their start.
+    public var modifierWords: [String] = []
 
     public var isDexterity: Bool {
         if case .rule = id { return true }
@@ -84,29 +86,49 @@ public enum ShortcutSheet {
             }
             return ShortcutRow(id: .rule(rule.id), keys: keys, name: visible(rule.name), isOn: rule.enabled,
                                isWaiting: waiting.contains(rule.id), onlyInApps: rule.onlyInApps ?? [], exceptApps: rule.exceptApps ?? [],
-                               conflicts: conflicts.sentences(for: rule), keyNames: keyNames(rule.trigger) + words.of(rule.trigger))
+                               conflicts: conflicts.sentences(for: rule), keyNames: keyNames(rule.trigger),
+                               modifierWords: words.of(rule.trigger))
         }
         let macOS = system.map { shortcut -> ShortcutRow in
             ShortcutRow(id: .system(shortcut.id), keys: keys(code: shortcut.code, modifiers: shortcut.modifiers, globe: shortcut.globe),
                         name: title(of: shortcut.id), isOn: shortcut.enabled, isWaiting: false, onlyInApps: [], exceptApps: [],
                         conflicts: conflicts.sentences(for: shortcut),
-                        keyNames: [KeyCodes.name(for: shortcut.code)] + words.of(shortcut.modifiers, globe: shortcut.globe))
+                        keyNames: [KeyCodes.name(for: shortcut.code)],
+                        modifierWords: words.of(shortcut.modifiers, globe: shortcut.globe))
         }
         // Stable: shortcuts of one name stay in the order of their ids.
         return own + macOS.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    /// The rows the filter lets through whose name, keys or apps have every word of the query. `appName`: what a bundle ID
-    /// is called.
+    /// The rows the filter lets through that have every word of the query. A word that begins a modifier's name finds the
+    /// rows with that modifier, or a word of a name that begins so; one character is a key, or the start of a word; every
+    /// other word is found anywhere in the name, keys and apps. `appName`: what a bundle ID is called.
     public static func filtered(_ rows: [ShortcutRow], by filter: ShortcutFilter, query: String,
                                 appName: (String) -> String) -> [ShortcutRow] {
         let words = query.split(whereSeparator: \.isWhitespace).map { folded(String($0)) }
+        let modifiers = ModifierWords()
+        let named = modifiers.distinct(of: modifiers.all).map(folded)
         return rows.filter { row in
             guard filter.includes(row) else { return false }
             guard !words.isEmpty else { return true }
-            let text = folded(([row.name, row.keys] + row.keyNames + (row.onlyInApps + row.exceptApps).map(appName))
-                .joined(separator: "\n"))
-            return words.allSatisfy { text.contains($0) }
+            let apps = (row.onlyInApps + row.exceptApps).map(appName)
+            let labels = folded(([row.name] + apps).joined(separator: "\n"))
+            let starts = labels.split { !$0.isLetter && !$0.isNumber }
+            let keys = folded(row.keys), keyNames = row.keyNames.map(folded)
+            let text = ([labels, keys] + keyNames).joined(separator: "\n")
+            let own = modifiers.distinct(of: row.modifierWords).map(folded)
+            return words.allSatisfy { word in
+                let beginsAWord = starts.contains { $0.hasPrefix(word) }
+                if word.count == 1, let character = word.first {
+                    // A sign (⌘, ←, a comma) is looked for in the drawn keys.
+                    return keyNames.contains(word) || beginsAWord
+                        || (!character.isLetter && !character.isNumber && keys.contains(word))
+                }
+                if named.contains(where: { $0.hasPrefix(word) }) {
+                    return beginsAWord || own.contains { $0.hasPrefix(word) }
+                }
+                return text.contains(word)
+            }
         }
     }
 
@@ -156,9 +178,21 @@ private struct ModifierWords {
     private let control = ["ctrl", "control", Loc.string("Control", comment: "Name of the Control key (⌃), as macOS writes it. Used to search shortcuts."), Loc.string("Control key", comment: "Name of the Control key (⌃), as macOS writes it. Used to search shortcuts.")]
     private let shift = ["shift", Loc.string("Shift", comment: "Name of the Shift key (⇧), as macOS writes it. Used to search shortcuts."), Loc.string("Shift key", comment: "Name of the Shift key (⇧), as macOS writes it. Used to search shortcuts.")]
 
+    private let globeWords = ["fn", "globe"]
+
+    var all: [String] { command + option + control + shift + globeWords }
+
+    /// The single words of these names that name one modifier only: "key" in "Command key" names none.
+    func distinct(of names: [String]) -> [String] {
+        let groups = [command, option, control, shift, globeWords].map { Set($0.flatMap(Self.split)) }
+        return names.flatMap(Self.split).filter { word in groups.filter { $0.contains(word) }.count == 1 }
+    }
+
+    private static func split(_ name: String) -> [String] { name.split(separator: " ").map(String.init) }
+
     func of(_ modifiers: ModifierKeys, globe: Bool = false) -> [String] {
         (modifiers.contains(.cmd) ? command : []) + (modifiers.contains(.opt) ? option : [])
-            + (modifiers.contains(.ctrl) ? control : []) + (modifiers.contains(.shift) ? shift : []) + (globe ? ["fn", "globe"] : [])
+            + (modifiers.contains(.ctrl) ? control : []) + (modifiers.contains(.shift) ? shift : []) + (globe ? globeWords : [])
     }
 
     func of(_ trigger: Trigger) -> [String] {

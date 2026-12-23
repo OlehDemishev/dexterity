@@ -5,12 +5,14 @@ import Foundation
 /// for each set of apps and conditions that asks, so thousands of rules stay fast. Every comparison is one the engine or the
 /// rule editor makes: `AppScope.overlaps`, `RuleWarnings.leaderClaims` and `properStarts`, `SnippetAbbreviationClash.find`.
 struct ShortcutConflicts {
-    /// The kinds of sentences, in the order a row shows them.
+    /// The kinds of sentences, in the order a row shows them: macOS first, so it is never among the ones left out.
     enum Kind: Int, CaseIterable {
+        case macOS, macOSWithFn, runsWithFn
         case sameKeys, sameAbbreviation, abbreviationStartsWith, abbreviationStartOf, abbreviationEndOf, abbreviationEndsWith
         case sequenceAfterShorter, sequenceBeforeLonger, leaderIsDoublePress, doublePressIsLeader, leaderIsInChord, chordHasLeader
-        case snippetSame, snippetStartsWith, snippetStartOf, snippetEndOf, snippetEndsWith
-        case macOS, macOSWithFn, runsWithFn
+        /// A plain key held back by a double press or by keys pressed together: the shortcut on it does not run.
+        case shortcutWaitsForDouble, doubleHoldsShortcut, shortcutWaitsForChord, chordHoldsShortcut
+        case snippetSame, snippetCapitalsDecide, snippetStartsWith, snippetStartOf, snippetEndOf, snippetEndsWith
     }
 
     private struct Abbreviated: Hashable {
@@ -68,7 +70,14 @@ struct ShortcutConflicts {
         var excluding: String?
     }
 
+    /// A group's members by the apps they are limited to: two rules limited to apps only meet in one they both name.
+    private struct AppIndex {
+        var anywhere: [Member] = []
+        var byApp: [String: [Member]] = [:]
+    }
+
     private final class Cache {
+        var apps: [Group: AppIndex] = [:]
         var names: [Question: Names] = [:]
         var overlaps: [Int: [Int: Bool]] = [:]
     }
@@ -155,7 +164,7 @@ struct ShortcutConflicts {
             guard let clash = SnippetAbbreviationClash.find(a.text, exactCase: a.exactCase, others: [other]).first?.clash else { return }
             let kind: Kind
             switch clash {
-            case .same: kind = .sameAbbreviation
+            case .same, .sameCapitalsDecide: kind = .sameAbbreviation
             case .startOf: kind = .abbreviationStartOf
             case .startsWith: kind = .abbreviationStartsWith
             case .endOf: kind = .abbreviationEndOf
@@ -200,7 +209,14 @@ struct ShortcutConflicts {
                                               .abbreviationStartOf: .snippetStartOf, .abbreviationEndOf: .snippetEndOf,
                                               .abbreviationEndsWith: .snippetEndsWith]
             for (kind, others) in related[key] ?? [:] {
-                if let snippetKind = snippetKinds[kind] { ask(snippetKind, others.map { .snippetsAbbreviated($0) }) }
+                guard let snippetKind = snippetKinds[kind] else { continue }
+                var others = others
+                // Of two abbreviations as long, the one that keeps capitals wins (`AbbreviationMatcher`).
+                if kind == .sameAbbreviation, !key.exactCase {
+                    ask(.snippetCapitalsDecide, others.filter(\.exactCase).map { .snippetsAbbreviated($0) })
+                    others.removeAll(where: \.exactCase)
+                }
+                ask(snippetKind, others.map { .snippetsAbbreviated($0) })
             }
         } else if let (leader, keys) = mine.sequence {
             // The same sequence, and a shortcut on the leader's own keys: both "the same keys".
@@ -223,9 +239,32 @@ struct ShortcutConflicts {
             ask(.sameKeys, same, includesSelf: true)
             ask(.doublePressIsLeader, doubled)
             ask(.chordHasLeader, chorded)
+            askAboutHeldKeys(mine, ask: { ask($0, $1) })
         }
         if let combination = mine.combination { fixed = system[combination] ?? [:] }
         return sentences(sources, fixed)
+    }
+
+    /// A double press and keys pressed together hold their key back; typed late, it is Dexterity's own and no shortcut rule
+    /// sees it. A double press holds only a key with no modifier, keys together also one with Shift (their recognizers).
+    private func askAboutHeldKeys(_ mine: Prepared, ask: (Kind, [Group]) -> Void) {
+        if case .keyboardShortcut = mine.matchKey, let combination = mine.combination {
+            let plain = SequenceLeader(code: combination.code, modifiers: [])
+            if combination.modifiers.isEmpty { ask(.shortcutWaitsForDouble, [.claims(plain, .doublePress)]) }
+            if combination.modifiers.isSubset(of: .shift) { ask(.shortcutWaitsForChord, [.claims(plain, .chord)]) }
+        }
+        var doubled: [Group] = [], chorded: [Group] = []
+        for (leader, claim) in mine.claims {
+            switch claim {
+            case .shortcut: break
+            case .doublePress: doubled.append(.claims(leader, .shortcut))
+            case .chord:
+                chorded.append(.claims(leader, .shortcut))
+                chorded.append(.claims(SequenceLeader(code: leader.code, modifiers: .shift), .shortcut))
+            }
+        }
+        ask(.doubleHoldsShortcut, doubled)
+        ask(.chordHoldsShortcut, chorded)
     }
 
     func sentences(for shortcut: SystemShortcut) -> [String] {
@@ -263,7 +302,7 @@ struct ShortcutConflicts {
     private func names(_ asked: [Group], for scope: Int) -> Names {
         let question = Question(groups: asked, scope: scope)
         if let known = cache.names[question] { return known }
-        var members = asked.flatMap { groups[$0] ?? [] }
+        var members = asked.flatMap { candidates($0, for: scope) }
         if asked.count > 1 { members.sort { $0.order < $1.order } }
         var result = Names()
         for member in members where overlaps(scope, member.scope) {
@@ -272,6 +311,34 @@ struct ShortcutConflicts {
         }
         cache.names[question] = result
         return result
+    }
+
+    /// The members of a group that can share an app with `scope`, in file order. Without this, thousands of rules on one
+    /// trigger, each for its own app, would each be compared with all the others.
+    private func candidates(_ group: Group, for scope: Int) -> [Member] {
+        let all = groups[group] ?? []
+        guard let apps = scopes[scope].only else { return all }
+        let index: AppIndex
+        if let known = cache.apps[group] {
+            index = known
+        } else {
+            var made = AppIndex()
+            for member in all {
+                if let theirs = scopes[member.scope].only {
+                    for app in theirs { made.byApp[app, default: []].append(member) }
+                } else {
+                    made.anywhere.append(member)
+                }
+            }
+            cache.apps[group] = made
+            index = made
+        }
+        var seen = Set<Int>()
+        var found = index.anywhere
+        for app in apps {
+            found += (index.byApp[app] ?? []).filter { seen.insert($0.order).inserted }
+        }
+        return found.sorted { $0.order < $1.order }
     }
 
     private func overlaps(_ a: Int, _ b: Int) -> Bool {
@@ -324,6 +391,16 @@ struct ShortcutConflicts {
             return Loc.format("One of these keys is the leader of “%@”: pressed first, it starts that sequence instead.", name, comment: "Conflict in the list of the Shortcuts window, on a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.")
         case .snippetSame:
             return Loc.format("The snippet “%@” has the same abbreviation. The rule wins.", name, comment: "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with the same abbreviation. Use the quotation marks of your language.")
+        case .snippetCapitalsDecide:
+            return Loc.format("The snippet “%@” has the same abbreviation. The snippet runs when the capitals match.", name, comment: "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed in any capitals. %@ is the name of a snippet (a saved text) with the same abbreviation that asks for exact capitals. Use the quotation marks of your language.")
+        case .shortcutWaitsForDouble:
+            return Loc.format("This key is held for the double press of “%@”, so this shortcut does not run where that rule works.", name, comment: "Conflict in the list of the Shortcuts window, on a rule with a shortcut of one key. %@ is the name of a rule that is a double press of that key. Use the quotation marks of your language.")
+        case .doubleHoldsShortcut:
+            return Loc.format("A single press is held for this double press, so the shortcut of “%@” does not run where both work.", name, comment: "Conflict in the list of the Shortcuts window, on a rule that is a double press of a key. %@ is the name of a rule with a shortcut of that one key. Use the quotation marks of your language.")
+        case .shortcutWaitsForChord:
+            return Loc.format("This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works.", name, comment: "Conflict in the list of the Shortcuts window, on a rule with a shortcut of one key, with or without Shift. %@ is the name of a rule on two keys pressed together, one of them that key. Use the quotation marks of your language.")
+        case .chordHoldsShortcut:
+            return Loc.format("Each of these keys is held for the other, so the shortcut of “%@” does not run where both work.", name, comment: "Conflict in the list of the Shortcuts window, on a rule on two keys pressed together. %@ is the name of a rule with a shortcut of one of the two keys, with or without Shift. Use the quotation marks of your language.")
         case .snippetStartsWith:
             return Loc.format("The abbreviation of the snippet “%@” is the start of this one and fires first.", name, comment: "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text). Use the quotation marks of your language.")
         case .snippetStartOf:
