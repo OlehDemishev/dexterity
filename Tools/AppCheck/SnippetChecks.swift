@@ -82,6 +82,30 @@ extension Harness {
         window.close()
     }
 
+    /// The list of the window, in a window that is see-through and far off screen.
+    func drawSidebar(_ check: (NSTableView) -> Void) {
+        let window = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: 320, height: 600), styleMask: [.titled], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        window.ignoresMouseEvents = true
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: SnippetSidebar().environmentObject(snippetsModel).environmentObject(app.snippetImport).environmentObject(app))
+        window.orderBack(nil)
+        pump(0.6)
+        if let table = Self.table(in: window.contentView) {
+            check(table)
+        } else {
+            expect(false, "the list is not there, so nothing was checked")
+        }
+        window.contentView = nil
+        window.close()
+    }
+
+    private static func table(in view: NSView?) -> NSTableView? {
+        guard let view else { return nil }
+        if let table = view as? NSTableView { return table }
+        return view.subviews.lazy.compactMap { table(in: $0) }.first
+    }
+
     func menuModel(_ texts: [String], chosen: @escaping (String, TimeInterval) -> Void, dismissed: @escaping () -> Void = {}) -> SnippetMenuModel {
         let model = SnippetMenuModel(session: 1, entries: texts.map { SnippetMenuEntry(Snippet(name: $0, text: $0)) },
                                      choose: { _, id, stays in chosen(id, stays) }, dismiss: { _ in dismissed() })
@@ -91,6 +115,24 @@ extension Harness {
 }
 
 let snippetChecks: [Check] = [
+    Check(name: "snippets list: Cancel on the unsaved question puts the highlight back") { h in
+        let model = h.snippetsModel
+        model.open()
+        let first = h.makeSnippet("A", ";aa", "one")
+        let second = h.makeSnippet("B", ";bb", "two")
+        model.request(.snippet(first.id))
+        h.drawSidebar { table in
+            let row = table.selectedRow
+            model.draft?.text = "dirty"
+            h.pump(0.2)
+            table.selectRowIndexes(IndexSet(integer: row + 1), byExtendingSelection: false)
+            h.pump(0.3)
+            h.expect(model.pendingSelection == .snippet(second.id), "no question")
+            model.pendingSelection = nil
+            h.pump(0.5)
+            h.expect(table.selectedRow == row, "the list shows row \(table.selectedRow), the editor shows row \(row)")
+        }
+    },
     Check(name: "snippets import: Cancel on the drawn sheet") { h in
         h.endTheDrawnSheet { $0.cancel() }
         h.expect(h.savedSnippets().isEmpty, "saved")

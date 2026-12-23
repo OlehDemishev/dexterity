@@ -85,7 +85,7 @@ struct SnippetSidebar: View {
     var body: some View {
         VStack(spacing: 0) {
             SnippetRows(model: snippets, number: snippets.rowsNumber, rows: snippets.rows,
-                        waiting: snippets.list.waiting.count, selection: snippets.selection, chosen: selection)
+                        waiting: snippets.list.waiting.count, selection: snippets.selection, asks: snippets.pendingSelection != nil, chosen: selection)
                 .equatable()
                 .searchable(text: $snippets.query, placement: .sidebar, prompt: Text(verbatim: searchPrompt))
             footer
@@ -154,9 +154,12 @@ private struct SnippetRows: View, Equatable {
     let rows: [Snippet]
     let waiting: Int
     let selection: SnippetsModel.Selection?
+    /// The question about unsaved changes is up: the list highlights the other row already, and on Cancel is drawn again
+    /// to put the highlight back.
+    let asks: Bool
     let chosen: Binding<SnippetsModel.Selection?>
 
-    static func == (a: SnippetRows, b: SnippetRows) -> Bool { a.number == b.number && a.selection == b.selection }
+    static func == (a: SnippetRows, b: SnippetRows) -> Bool { a.number == b.number && a.selection == b.selection && a.asks == b.asks }
 
     var body: some View {
         List(selection: chosen) {
