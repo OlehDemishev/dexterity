@@ -46,11 +46,15 @@ public enum Permissions {
 final class FrontAppTracker {
     let bundleID = Atomic<String?>(NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
     private var observer: NSObjectProtocol?
+    /// Grows with every app that comes to the front, so that going away and back is seen.
+    let activations = Counter()
     /// Counts every change of the app in front, after `bundleID` was written (#132).
     private let changes: ContextChanges?
 
-    init(changes: ContextChanges? = nil) {
+    /// `follows` false: only `activated` changes it, so a test does not depend on the apps used on the Mac meanwhile.
+    init(changes: ContextChanges? = nil, follows: Bool = true) {
         self.changes = changes
+        guard follows else { return }
         observer = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification,
             object: nil,
@@ -69,6 +73,7 @@ final class FrontAppTracker {
         dispatchPrecondition(condition: .onQueue(.main))
         let old = self.bundleID.value
         self.bundleID.set(bundleID)
+        activations.increment()
         if bundleID != old { changes?.note() }
         onChange?(old, bundleID)
     }

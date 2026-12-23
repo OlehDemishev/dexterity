@@ -1,25 +1,53 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-G done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
+**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
 **Updated:** 2026-12-23
 
 **Now:**
-- #109: text triggers and snippets (ADR-0054), core and engine first (`feat/snippets`), then the windows
+- #136, #137: small leftovers of complex rules (`fix/rule-leftovers`)
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
-- #110-#114 in the order of `docs/plan/step-3.md`
+- #110-#114 in the order of `docs/plan/step-3.md`; #113 first, because #110 waits for a decision
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
+- decide on ADR-0055 (keyboard layouts, PR 141) and ADR-0056 (switched-off rules, PR 140)
+- try snippets on a real Mac (list in PR 142) before the next beta
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — Snippets window, search panel, import and export (branch `feat/snippets-window`)
+
+Done: second part of #109 (ADR-0054). The snippets window (list, editor, preview, warnings, snippets that wait for approval), the
+action "Show snippets" with its search panel, import from CSV and JSON, export to JSON. Large imports write their approvals through a
+queue; Quit waits for it, revocations first. Tests no longer follow the apps used on the Mac meanwhile.
+Checked: `./scripts/check.sh` green. Two rounds and a last look by an independent Claude Opus 5.6 (not the author; Gemini's quota is
+out, #129): a crash when the CSV sheet closed, keys held too long, a missed click after a choice; all fixed with tests.
+Left: PR 139 was merged on a full local check, because CI got no runner (ADR-0023): CI has to pass on main before the next beta.
+Nothing tried on a real Mac (list in the pull request). Known limits: Escape held after a choice reaches the app if the keyboard
+module restarts meanwhile; Caps Lock tapped as Escape does not take a choice back; several texts completed by waiting keys each have
+their own second.
+
+## 2026-12-23 — Text triggers and snippets, core and engine (branch `feat/snippets`)
+
+Done: first part of #109 (ADR-0054). Typing an abbreviation runs a rule or puts in a snippet, typed or pasted, with date, time,
+clipboard and cursor. Only how far an abbreviation matches is remembered, never what was typed; without abbreviations no character is
+read. Snippets live in `snippets.json`; one from outside waits for approval, and so does every rule that typing runs. The rule editor
+has the text trigger; the snippets window, search panel, import and export come in the second part.
+Checked: `./scripts/check.sh` green. Two rounds of review by an independent Claude Opus 5.6 (not the author; Gemini's quota is out,
+#129): a lost clipboard, work in the key tap, an approval kept by an equivalent spelling (U+037E for a semicolon), two pastes in one
+go; all fixed with tests that fail without the fix.
+Left: nothing tried on a real Mac (typing into real apps, pasting and the clipboard coming back, input methods). Known limits: an
+inline completion can leave a letter of the abbreviation (begin it with a sign, `;addr`); some terminals run each pasted line; a
+program that writes the clipboard in the moment before the paste. An import approves each snippet with its own keychain write: to be
+measured before the import window ships.
 
 ## 2026-12-23 — Gestures whose rule does not apply (branch `fix/gesture-claims`)
 

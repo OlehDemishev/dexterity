@@ -234,6 +234,9 @@ public struct RuleDraft: Identifiable, Hashable, Sendable {
         if trigger == nil { list.append(.noTrigger) }
         if scope == .onlyIn && apps.isEmpty { list.append(.noApps) }
         if actions.isEmpty { list.append(.noActions) }
+        if let typed = trigger?.typedParts, let problem = Abbreviation.problem(typed.text) {
+            list.append(.abbreviation(problem.message))
+        }
         if savesSuppressClick, case .trackpadClick(let fingers, let zone)? = trigger,
            !ClickSuppression.allows(fingers: fingers, zone: zone) {
             list.append(.oneFingerClickKept)
@@ -358,6 +361,8 @@ public enum DraftProblem: Hashable, Sendable {
     case condition(id: UUID, position: Int, message: String)
     /// A one-finger click outside the corners asks to keep back the normal click (#56, ADR-0040).
     case oneFingerClickKept
+    /// The abbreviation of a "typing" trigger cannot be used (#109): why.
+    case abbreviation(String)
 
     public var message: String {
         switch self {
@@ -367,6 +372,7 @@ public enum DraftProblem: Hashable, Sendable {
         case .continuousNeedsOneLevel: return Loc.string("A gesture that follows the fingers needs exactly one action: Adjust level or Switch windows.", comment: "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume, the brightness or a list of windows follows the fingers while they move (a slide along an edge, a slide with 3-5 fingers, a turn). “Adjust level” and “Switch windows” are the names of the two actions that can do it: use the same words.")
         case .levelNeedsContinuousTrigger: return Loc.string("Adjust level and Switch windows work only with a gesture that follows the fingers.", comment: "Why a rule cannot be saved. A gesture that follows the fingers is one where the volume, the brightness or a list of windows follows the fingers while they move (a slide along an edge, a slide with 3-5 fingers, a turn). “Adjust level” and “Switch windows” are the names of the two actions that can do it: use the same words.")
         case .oneFingerClickKept: return Loc.string("A click with one finger can replace the normal click only in a corner of the trackpad. Choose a corner, more fingers, or keep the normal click.", comment: "Why a rule cannot be saved: a 1-finger click rule that would stop the normal click anywhere but in a corner (people click with one finger all day).")
+        case .abbreviation(let message): return message
         case .condition(_, let position, let message):
             return Loc.format("Condition %1$lld: %2$@.", position, message, comment: "Why a rule cannot be saved: a problem with one condition of the “While” list. %1$lld is the condition's number in the list, %2$@ the problem, e.g. “Enter a name of 1 to 40 characters for the variable”.")
         case .action(_, let position, let message):

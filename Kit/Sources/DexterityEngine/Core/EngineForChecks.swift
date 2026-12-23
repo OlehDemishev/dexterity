@@ -24,7 +24,8 @@ public final class EngineForChecks {
             loginItem: CheckLoginItem(),
             triggerRecordingTimeout: 60,
             systemPreferences: CheckPreferences(),
-            ruleApprovals: InMemoryRuleApprovalStore()
+            ruleApprovals: InMemoryRuleApprovalStore(),
+            followsFrontApp: false
         ), autoEnableLaunchAtLogin: false)
     }
 

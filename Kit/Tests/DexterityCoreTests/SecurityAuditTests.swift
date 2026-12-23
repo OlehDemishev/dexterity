@@ -20,6 +20,8 @@ final class SecurityAuditTests: XCTestCase {
         case listShapes, startShapeRecording, cancelShapeRecording, saveShape, deleteShape
         case listKeyRemaps, refreshKeyboards, saveKeyRemaps, getHyperSuper, saveHyperSuper, getKeyPresses, saveKeyPresses, getLayers, saveLayers
         case getVariables, turnAllVariablesOff
+        case listSnippets, saveSnippet, deleteSnippet, setSnippetEnabled, approveSnippets, importSnippets
+        case insertSnippetFromMenu, closeSnippetMenu
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -68,6 +70,14 @@ final class SecurityAuditTests: XCTestCase {
         case .saveLayers: return .saveLayers
         case .getVariables: return .getVariables
         case .turnAllVariablesOff: return .turnAllVariablesOff
+        case .listSnippets: return .listSnippets
+        case .saveSnippet: return .saveSnippet
+        case .deleteSnippet: return .deleteSnippet
+        case .setSnippetEnabled: return .setSnippetEnabled
+        case .approveSnippets: return .approveSnippets
+        case .importSnippets: return .importSnippets
+        case .insertSnippetFromMenu: return .insertSnippetFromMenu
+        case .closeSnippetMenu: return .closeSnippetMenu
         }
     }
 
@@ -111,7 +121,10 @@ final class SecurityAuditTests: XCTestCase {
             .getHyperSuper, .saveHyperSuper(settings: HyperSuperSettings()),
             .getKeyPresses, .saveKeyPresses(settings: KeyPressSettings()),
             .getLayers, .saveLayers(settings: LayerSettings()),
-            .getVariables, .turnAllVariablesOff,
+            .getVariables, .listSnippets, .saveSnippet(snippet: Snippet(text: "x")), .deleteSnippet(id: "x"), .setSnippetEnabled(id: "x", enabled: true),
+         .approveSnippets(fingerprints: []), .importSnippets(snippets: []),
+            .insertSnippetFromMenu(id: "x", session: 1), .closeSnippetMenu(session: 1),
+         .turnAllVariablesOff,
             .runActions(actions: [.setVariable(name: "mode", value: "on")]), .runActions(actions: [.toggleVariable(name: "mode")]),
             .runActions(actions: [.pressKeys(combos: [KeyCombo(key: "a", modifiers: [])])])
         ]
@@ -131,7 +144,9 @@ final class SecurityAuditTests: XCTestCase {
                                          .listShapes, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
                                          .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper,
                                          .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers,
-                                         .getVariables, .turnAllVariablesOff]
+                                         .getVariables, .turnAllVariablesOff,
+                                         .listSnippets, .saveSnippet, .deleteSnippet, .setSnippetEnabled, .approveSnippets, .importSnippets,
+                                         .insertSnippetFromMenu, .closeSnippetMenu]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).
@@ -191,8 +206,8 @@ final class SecurityAuditTests: XCTestCase {
                 XCTAssertEqual(command.risk == .execute, actions.contains(where: { $0.executesCode || $0.isKeySequence }), command.summary)
             case .upsertRule(let rule, _):
                 XCTAssertEqual(command.risk == .execute, rule.executesCode, command.summary)
-            case .approveRules:
-                // Approving lets rules run code or press keys.
+            case .approveRules, .approveSnippets, .insertSnippetFromMenu:
+                // Approving lets rules run code or press keys; inserting a snippet types into another app, like pressing keys.
                 XCTAssertEqual(command.risk, .execute, command.summary)
             default:
                 XCTAssertNotEqual(command.risk, .execute, command.summary)

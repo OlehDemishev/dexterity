@@ -90,6 +90,29 @@ public enum Command: Codable, Hashable, Sendable {
     /// other keys, so only the app's windows may send it. A layer or remap with a problem is not refused: it is shown, and stays off.
     case saveLayers(settings: LayerSettings)
 
+    // Snippets (#109, ADR-0054). The app's windows only: the texts are the user's, and a snippet types into whatever app is
+    // in front.
+    /// Every snippet with the ones that wait for an approval, as `CommandResult.snippets`.
+    case listSnippets
+    /// Adds or replaces the snippet with this id. `basedOn`: the fingerprint of the saved snippet the draft was made from,
+    /// nil for a new one; the save approves only what the user wrote from something allowed (as for rules).
+    case saveSnippet(snippet: Snippet, basedOn: String? = nil)
+    case deleteSnippet(id: String)
+    case setSnippetEnabled(id: String, enabled: Bool)
+    /// Approves the snippets whose fingerprints the user was shown.
+    case approveSnippets(fingerprints: [String])
+    /// Adds the snippets of an import the user has seen (one with the id of an existing snippet replaces it) and approves
+    /// them.
+    case importSnippets(snippets: [Snippet])
+    /// Inserts the snippet the user picked in the "Show snippets" panel into the app that was in front when it opened
+    /// (#109, ADR-0054 point 9). `session`: the opening shown (`SnippetMenuState.open`); another one does nothing. The
+    /// app's panel only: it types text into another app.
+    /// `afterClicks`: chosen with the mouse, the panel stays this long, so that the second click of a double click does not
+    /// reach the app under it. The keys are held from the choice on.
+    case insertSnippetFromMenu(id: String, session: Int, afterClicks: TimeInterval = 0)
+    /// The panel closed (Escape, a click elsewhere).
+    case closeSnippetMenu(session: Int)
+
     // Variables (#108, ADR-0053)
     /// The variables that are not `off` now, as `CommandResult.variables`. The app's windows only: a variable's name is the user's
     /// own word (ADR-0015), and a transport that read or cleared them could see or change the mode of the keyboard.
@@ -142,7 +165,7 @@ public enum Command: Codable, Hashable, Sendable {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers,
-             .getVariables:
+             .getVariables, .listSnippets:
             return .read
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
@@ -150,8 +173,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .setGestureCheck, .saveGestureCheck:
             // Holds every rule back, like Pause; writes files beside the touch recordings.
             return .modify
-        case .approveRules:
-            // Lets rules run code or press keys.
+        case .approveRules, .approveSnippets, .insertSnippetFromMenu:
+            // Lets rules run code or press keys, and snippets type.
             return .execute
         case .runRule:
             return .run
@@ -168,7 +191,8 @@ public enum Command: Codable, Hashable, Sendable {
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
-             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers:
+             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers,
+             .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
         }
     }
@@ -212,6 +236,14 @@ public enum Command: Codable, Hashable, Sendable {
         case .saveHyperSuper: return "Save the Hyper and Super key settings"
         case .getKeyPresses: return "Read the tap-hold key settings"
         case .saveKeyPresses: return "Save the tap-hold key settings"
+        case .listSnippets: return "Read your snippets"
+        case .saveSnippet: return "Save a snippet"
+        case .deleteSnippet: return "Delete a snippet"
+        case .setSnippetEnabled(_, let enabled): return (enabled ? "Enable" : "Disable") + " a snippet"
+        case .approveSnippets(let fingerprints): return "Approve \(fingerprints.count) snippet(s)"
+        case .importSnippets(let snippets): return "Import \(snippets.count) snippet(s)"
+        case .insertSnippetFromMenu: return "Insert a snippet"
+        case .closeSnippetMenu: return "Close the snippets panel"
         case .getVariables: return "Read which variables (modes) are on"
         case .turnAllVariablesOff: return "Turn all variables (modes) off"
         case .getLayers: return "Read the layer settings"
@@ -290,7 +322,16 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand }
+
+    /// Snippets are the user's own texts, typed for them (#109, ADR-0054).
+    public var isSnippetCommand: Bool {
+        switch self {
+        case .listSnippets, .saveSnippet, .deleteSnippet, .setSnippetEnabled, .approveSnippets, .importSnippets,
+             .insertSnippetFromMenu, .closeSnippetMenu: return true
+        default: return false
+        }
+    }
 
     /// Variables are the user's own modes (#108, ADR-0053): their names are the user's words, and clearing them changes how the
     /// keyboard behaves.
@@ -463,6 +504,10 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     /// How many variables are not `off` (#108, ADR-0053): the number only, never their names (ADR-0015); the menu asks `getVariables`
     /// for them while it is open. nil while not known (an older engine).
     public var variablesOn: Int?
+    /// How many snippets wait for an approval (ADR-0054). The number only. nil while not known (an older engine).
+    public var waitingSnippets: Int?
+    /// Counts up whenever the snippets or their approvals change. nil while not known.
+    public var snippetsRevision: Int?
     /// Counts up whenever a variable changes value (#108): the menu reads the list again then. Never the variables themselves.
     public var variablesRevision: Int?
 
@@ -487,8 +532,12 @@ public struct EngineStatus: Codable, Hashable, Sendable {
         keyRemapProblem: String? = nil,
         keyRemapsRevision: Int? = nil,
         variablesOn: Int? = nil,
-        variablesRevision: Int? = nil
+        variablesRevision: Int? = nil,
+        waitingSnippets: Int? = nil,
+        snippetsRevision: Int? = nil
     ) {
+        self.waitingSnippets = waitingSnippets
+        self.snippetsRevision = snippetsRevision
         self.paused = paused
         self.accessibilityGranted = accessibilityGranted
         self.trackpadDevices = trackpadDevices
@@ -571,6 +620,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case keyPresses(KeyPressState)
     /// `getVariables`: the variables that are not `off`, by name (#108).
     case variables([ActiveVariable])
+    /// `listSnippets` (#109).
+    case snippets(SnippetList)
     /// `getLayers`: the layers, and why a layer or a remap that is on does not work (#107).
     case layers(LayerState)
     /// The transport must show `summary` to the user and resend the command with confirmation.

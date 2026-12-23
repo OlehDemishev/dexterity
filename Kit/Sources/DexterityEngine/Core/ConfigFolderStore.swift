@@ -9,6 +9,8 @@ public final class ConfigFolderStore {
     public var rulesDirectory: URL { root.appendingPathComponent("rules", isDirectory: true) }
     /// The user's own drawn shapes (ADR-0046). Never created before the first save.
     public var shapesURL: URL { root.appendingPathComponent("shapes.json") }
+    /// The snippets (ADR-0054). Never created before the first save.
+    public var snippetsURL: URL { root.appendingPathComponent("snippets.json") }
     public var backupsDirectory: URL { root.appendingPathComponent("backups", isDirectory: true) }
     public var recordingsDirectory: URL { root.appendingPathComponent("recordings", isDirectory: true) }
     /// Dexterity's own state, not configuration: never read as config and not watched, so writing here
@@ -98,6 +100,11 @@ public final class ConfigFolderStore {
         read(shapesURL, default: ShapeFile(), createsMissing: false)
     }
 
+    /// `snippets.json`, like `loadShapes`: missing means none and is not created.
+    public func loadSnippets() -> SnippetFile {
+        read(snippetsURL, default: SnippetFile(), createsMissing: false)
+    }
+
     public func loadModuleSettings(id: String) -> ModuleSettings {
         read(modulesDirectory.appendingPathComponent("\(id).json"), default: ModuleSettings())
     }
@@ -130,6 +137,15 @@ public final class ConfigFolderStore {
     @discardableResult
     public func save(_ shapes: ShapeFile) -> Bool {
         write(shapes, to: shapesURL)
+    }
+
+    /// False if the file could not be written, or would be larger than the most that is read back.
+    @discardableResult
+    public func save(_ snippets: SnippetFile) -> Bool {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        guard let data = try? encoder.encode(snippets), data.count <= Self.maxFileSize else { return false }
+        return write(snippets, to: snippetsURL)
     }
 
     public func save(_ module: ModuleSettings, id: String) {

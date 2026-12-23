@@ -108,6 +108,12 @@
 	<string>Tocó un segundo dedo, así que no fue un deslizamiento por un borde.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>Una secuencia puede tener como máximo cuatro teclas después de la tecla líder, así que esta nunca se ejecuta. Quita algunas.</string>
+	<key>A snippet needs a text.</key>
+	<string>Un fragmento necesita un texto.</string>
+	<key>A snippet's name has at most %lld characters, on one line.</key>
+	<string>El nombre de un fragmento tiene como máximo %lld caracteres, en una sola línea.</string>
+	<key>A snippet's text has at most %lld characters.</key>
+	<string>El texto de un fragmento tiene como máximo %lld caracteres.</string>
 	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
 	<string>El nombre y el valor de una variable deben tener de 1 a 40 caracteres, y «Pulsar varias teclas» de 1 a 32 teclas. No se guardó ni se ejecutó nada.</string>
 	<key>Accessibility Settings…</key>
@@ -128,6 +134,14 @@
 	<string>Ajustar el volumen</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Ajustar el volumen girando con 3 dedos</string>
+	<key>Also inside a word.</key>
+	<string>También dentro de una palabra.</string>
+	<key>An abbreviation has %1$lld to %2$lld characters.</key>
+	<string>Una abreviatura tiene entre %1$lld y %2$lld caracteres.</string>
+	<key>An abbreviation has no invisible or control characters.</key>
+	<string>Una abreviatura no contiene caracteres invisibles ni de control.</string>
+	<key>An abbreviation has no spaces.</key>
+	<string>Una abreviatura no contiene espacios.</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
 	<string>Otra app ya reasigna estas teclas, así que Dexterity las ha dejado como están: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
@@ -164,6 +178,10 @@
 	<string>Brillo</string>
 	<key>Built-in trackpad</key>
 	<string>Trackpad integrado</string>
+	<key>Capital letters do not matter.</key>
+	<string>Las mayúsculas no importan.</string>
+	<key>Capital letters must match.</key>
+	<string>Las mayúsculas deben coincidir.</string>
 	<key>Caps Lock</key>
 	<string>Bloq Mayús</string>
 	<key>Caps Lock becomes Control</key>
@@ -184,6 +202,8 @@
 	<string>Elegir al menos una app o «Cualquier app».</string>
 	<key>Choose or record a trigger.</key>
 	<string>Elegir o grabar un activador.</string>
+	<key>Choose which column holds the text.</key>
+	<string>Elige qué columna contiene el texto.</string>
 	<key>Circle</key>
 	<string>Círculo</string>
 	<key>Click</key>
@@ -216,6 +236,8 @@
 	<string>No se pudo guardar el archivo de formas, así que no se eliminó nada.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
 	<string>No se pudo guardar el archivo de formas, así que la forma no se guardó.</string>
+	<key>Could not save the snippets file, so nothing was changed. The file holds at most 10 MB.</key>
+	<string>No se ha podido guardar el archivo de fragmentos, así que no se ha cambiado nada. El archivo admite como máximo 10 MB.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>No se pudieron guardar los ajustes de las teclas de toque y mantener.</string>
 	<key>Deleted shape</key>
@@ -238,6 +260,8 @@
 	<string>Dexterity usa como máximo %lld reasignaciones.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
 	<string>Dexterity usa como máximo %lld formas propias. Eliminar una primero.</string>
+	<key>Dexterity uses at most %lld snippets. Delete some first.</key>
+	<string>Dexterity usa como máximo %lld fragmentos. Elimina algunos primero.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the fingers rested.</key>
 	<string>Dexterity se puso en pausa, o el Mac entró en reposo, mientras los dedos estaban apoyados.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
@@ -406,6 +430,8 @@
 	<string>No existe esa regla</string>
 	<key>No such shape</key>
 	<string>No existe esa forma.</string>
+	<key>No such snippet</key>
+	<string>No existe ese fragmento</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
 	<string>Ningún trackpad conectado tiene Force Touch, así que esta regla no puede ejecutarse hasta que se conecte uno.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
@@ -422,6 +448,8 @@
 	<string>Centro de notificaciones</string>
 	<key>Notification Center opens</key>
 	<string>se abre el Centro de notificaciones</string>
+	<key>Only at the start of a word.</key>
+	<string>Solo al principio de una palabra.</string>
 	<key>Only finished releases.</key>
 	<string>Solo versiones finales.</string>
 	<key>Only in</key>
@@ -520,6 +548,8 @@
 	<string>Formas</string>
 	<key>Show Desktop</key>
 	<string>Mostrar el escritorio</string>
+	<key>Show snippets</key>
+	<string>Mostrar fragmentos</string>
 	<key>Show text</key>
 	<string>Mostrar un texto</string>
 	<key>Show “%@”</key>
@@ -530,6 +560,8 @@
 	<string>Deslizar por el borde derecho</string>
 	<key>Smart zoom</key>
 	<string>Zoom inteligente</string>
+	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
+	<string>Los fragmentos no se insertan en Dexterity ni en una app que hayas excluido.</string>
 	<key>Space</key>
 	<string>Espacio</string>
 	<key>Square</key>
@@ -606,6 +638,10 @@
 	<string>El módulo «Trackpad y Magic Mouse» no está funcionando, así que no se leen toques.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Se puede activar en Ajustes → Módulos.</string>
+	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
+	<string>La abreviatura debe tener entre %1$lld y %2$lld caracteres sin espacios, o estar vacía.</string>
+	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
+	<string>La abreviatura de «%@» es el principio de esta y se activa primero.</string>
 	<key>The built-in keyboard</key>
 	<string>El teclado integrado</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
@@ -638,8 +674,20 @@
 	<string>El dibujo medía el %1$@ del ancho del trackpad; una forma necesita al menos el %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>El dibujo era casi una línea recta: eso es un deslizamiento, no una forma.</string>
+	<key>The file has more than %lld columns, the most that can be imported.</key>
+	<string>El archivo tiene más de %lld columnas, el máximo que se puede importar.</string>
+	<key>The file holds more than %lld snippets, the most that can be imported.</key>
+	<string>El archivo contiene más de %lld fragmentos, el máximo que se puede importar.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>
 	<string>El archivo supera los %lld MB, el máximo que lee Dexterity</string>
+	<key>The file is larger than %lld MB, the most that can be imported.</key>
+	<string>El archivo supera los %lld MB, el máximo que se puede importar.</string>
+	<key>The file is not a correct CSV file: a quotation mark does not end its field.</key>
+	<string>El archivo CSV no es correcto: una comilla no cierra su campo.</string>
+	<key>The file is not a snippets file exported by Dexterity.</key>
+	<string>El archivo no es un archivo de fragmentos exportado por Dexterity.</string>
+	<key>The file is not text in UTF-8. Save it as UTF-8 and import it again.</key>
+	<string>El archivo no es texto en UTF-8. Guárdalo como UTF-8 e impórtalo de nuevo.</string>
 	<key>The finger landed %1$.0f mm from the edge; an edge slide starts within %2$.0f mm of it.</key>
 	<string>El dedo se apoyó a %1$.0f mm del borde; deslizar por un borde empieza a %2$.0f mm como máximo.</string>
 	<key>The finger landed outside the strips along the left and right edges.</key>
@@ -716,6 +764,8 @@
 	<string>El dedo más cercano se apoyó a %1$.0f mm de un borde que usa una regla; deslizar desde el borde empieza a %2$.0f mm como máximo.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Los otros dedos llevaban %1$.2f s apoyados cuando este dedo tocó; primero se necesitan %2$.2f s de reposo.</string>
+	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
+	<string>La regla «%@» tiene la misma abreviatura, y gana la regla.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>La regla «%@» combina esta tecla líder con otra tecla pulsada a la vez. Si se pulsa primero, la tecla líder empieza esta secuencia, así que esa regla solo se ejecuta cuando su otra tecla se pulsa antes.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -734,6 +784,18 @@
 	<string>El archivo de formas cambió en el disco, así que no se guardó nada. La lista muestra ahora el archivo tal como está. Revisarlo e intentarlo de nuevo.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>La regla de atajo «%@» usa las mismas teclas que esta tecla líder. Donde funcionan las dos, se ejecuta ese atajo y esta secuencia nunca empieza.</string>
+	<key>The snippet was not inserted.</key>
+	<string>No se ha insertado el fragmento.</string>
+	<key>The snippet was not inserted: a password field or Secure Input is active.</key>
+	<string>No se ha insertado el fragmento: hay un campo de contraseña o la entrada segura está activa.</string>
+	<key>The snippet was not inserted: the clipboard holds too much to be put back afterwards.</key>
+	<string>No se ha insertado el fragmento: el portapapeles contiene demasiado para restaurarlo después.</string>
+	<key>The snippet was not inserted: with its variables the text is too long.</key>
+	<string>No se ha insertado el fragmento: con sus variables, el texto es demasiado largo.</string>
+	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
+	<string>El fragmento «%@» tiene la misma abreviatura. Solo se inserta uno de los dos.</string>
+	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
+	<string>El archivo de fragmentos ha cambiado en el disco, así que no se ha guardado nada. La lista muestra ahora el archivo tal como está. Revísala e inténtalo de nuevo.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
 	<string>El deslizamiento se desvió %1$.0f° de la línea recta: entre uno recto (hasta %2$.0f°) y uno diagonal (desde %3$.0f°), así que ninguno cuenta.</string>
 	<key>The tapping finger moved more than %.1f mm, too far for a tap.</key>
@@ -764,6 +826,14 @@
 	<string>Estas teclas no se pueden usar aquí (una tecla de modificación, Bloq Mayús, Fn o una tecla desconocida), así que la regla nunca se ejecuta. Elige otras teclas.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Este Mac no tiene ninguna pantalla cuyo brillo pueda cambiar macOS.</string>
+	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>
+	<string>Esta abreviatura termina con la de «%@»: al escribirla se inserta esta.</string>
+	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
+	<string>Esta abreviatura es el final de la de «%@»: al escribir aquella se inserta aquella, no esta.</string>
+	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Esta abreviatura es el principio de la de «%@», que así nunca se podrá escribir entera.</string>
+	<key>This abbreviation mixes letters of different alphabets.</key>
+	<string>Esta abreviatura mezcla letras de alfabetos distintos.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Esta tecla no lleva ⌘, ⌃ ni ⌥: mientras se cumplan las condiciones de esta regla, no podrás escribirla donde la regla funciona.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
@@ -782,6 +852,8 @@
 	<string>Esta secuencia no tiene ninguna tecla después de la tecla líder, así que nunca se ejecuta. Añade una tecla.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>No se puede guardar esta forma: necesita un nombre y de uno a tres dibujos.</string>
+	<key>This snippet cannot be saved: its identifier is not usable.</key>
+	<string>No se puede guardar este fragmento: su identificador no es válido.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap beside resting fingers.</key>
 	<string>Este contacto no indica si los dedos presionaron o si se hizo clic en el trackpad, así que no puede ser un toque junto a dedos apoyados.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
@@ -818,6 +890,10 @@
 	<string>Deslizar con dos dedos desde el borde derecho</string>
 	<key>Two-finger swipe in from the top edge</key>
 	<string>Deslizar con dos dedos desde el borde superior</string>
+	<key>Typing an abbreviation</key>
+	<string>Escribir una abreviatura</string>
+	<key>Typing “%@”</key>
+	<string>Escribir «%@»</string>
 	<key>USB keyboard %@</key>
 	<string>Teclado USB %@</string>
 	<key>Untitled</key>
@@ -844,6 +920,8 @@
 	<string>Cuando %1$@ en %2$@, mientras %4$@, hacer: %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
 	<string>%1$@ en %2$@: %3$@</string>
+	<key>Where the rule “%@” works, its shorter abbreviation fires first, so this longer one is never typed to the end there.</key>
+	<string>Donde funciona la regla «%@», su abreviatura más corta se activa primero, así que esta más larga nunca se llega a escribir entera allí.</string>
 	<key>Where the rule “%@” works, its shorter sequence runs first and at once, so this longer one never runs there.</key>
 	<string>Donde funciona la regla «%@», su secuencia más corta se ejecuta primero y de inmediato, así que esta más larga nunca se ejecuta allí.</string>
 	<key>Where the shape rule “%@” works, this rule takes the same fingers first, so that shape is never drawn there.</key>
@@ -854,6 +932,8 @@
 	<string>Donde la regla de separación «%@» funciona, este pellizco nunca se ejecuta: la separación ocupa los mismos dedos.</string>
 	<key>Where the turn rule “%@” works, this rotation never runs: the turn takes the same fingers.</key>
 	<string>Donde la regla de giro «%@» funciona, este giro nunca se ejecuta: el movimiento ocupa los mismos dedos.</string>
+	<key>Where this rule works, the longer abbreviation of “%@” never fires: this one fires first.</key>
+	<string>Donde funciona esta regla, la abreviatura más larga de «%@» nunca se activa: esta se activa primero.</string>
 	<key>Where this rule works, the longer sequence of “%@” never runs: this one runs at once.</key>
 	<string>Donde funciona esta regla, la secuencia más larga de «%@» nunca se ejecuta: esta se ejecuta de inmediato.</string>
 	<key>Where this rule works, the pinch rule “%@” never runs: the spread takes the same fingers.</key>
@@ -1006,6 +1086,8 @@
 	<string>mover deslizar control seguir brillo volumen sonido pantalla</string>
 	<key>snap half maximize center left right resize</key>
 	<string>ajustar mitad maximizar centrar izquierda derecha tamaño</string>
+	<key>snippet text template phrase insert paste search</key>
+	<string>fragmento texto plantilla frase insertar pegar buscar</string>
 	<key>spread pinch apart together follow brightness volume sound display</key>
 	<string>separar juntar abrir pellizcar control seguir brillo volumen sonido pantalla</string>
 	<key>terminal bash zsh script</key>
@@ -1034,6 +1116,8 @@
 	<string>trackpad</string>
 	<key>turn knob follow clockwise brightness volume sound display</key>
 	<string>girar rueda perilla seguir horario brillo volumen sonido pantalla</string>
+	<key>typing typed text abbreviation snippet expand word</key>
+	<string>escribir teclear texto abreviatura fragmento sustituir palabra</string>
 	<key>unknown or invalid value</key>
 	<string>valor desconocido o no válido</string>
 	<key>unreadable</key>

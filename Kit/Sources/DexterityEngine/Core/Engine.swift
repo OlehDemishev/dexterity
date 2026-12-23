@@ -40,6 +40,10 @@ public final class Engine {
     /// put in a status (ADR-0015).
     public var onShapeRecording: ((ShapeRecordingEvent) -> Void)?
 
+    /// The "Show snippets" panel (ADR-0054 point 9): open with the snippets it may insert, or closed. Main thread. The
+    /// texts go to the app's own panel only. Without a handler the panel never opens.
+    public var onSnippetMenu: ((SnippetMenuState) -> Void)?
+
     public private(set) var status = EngineStatus()
     public private(set) var settings = AppSettings()
     public private(set) var ruleFile = RuleFile(profile: "default", rules: [])
@@ -48,6 +52,41 @@ public final class Engine {
     /// The known drawn shapes: the ready-made ones and the own ones in use. The modules have the same value.
     public private(set) var shapes = ShapeLibrary.readyMade
     private var shapesRevision = 0
+    /// The snippets as snippets.json holds them (ADR-0054). Main thread.
+    public private(set) var snippetFile = SnippetFile()
+    private(set) var snippetPrints = SnippetFingerprints()
+    private var snippetsRevision = 0
+    /// The open panel: the app in front when it opened, and what each listed snippet did then. Main thread.
+    private var snippetMenu: (session: Int, front: String, prints: [String: RuleFingerprint])?
+    private var snippetSessions = 0
+    /// A snippet picked in the panel whose text was not sent on its way yet; the keyboard module holds the user's keys.
+    private var picked: PickedSnippet?
+
+    private struct PickedSnippet {
+        let session: Int
+        let id: String
+        let shown: RuleFingerprint
+        let front: String
+        let cancels: Int
+        /// The panel was taken away and the release is on its way.
+        var left = false
+    }
+    /// While set, keys typed belong to the panel: no abbreviation, no shortcut rule, nothing waits. Any thread.
+    private let snippetMenuOpen = Atomic(false)
+    /// Raised by everything that ends the panel from outside; a snippet picked before it is not inserted.
+    private let snippetCancels = Counter()
+    private let clipboard: SnippetClipboard
+    /// Counts the texts asked for (`TypingEnvironment.prepare`); only the newest is prepared. Main thread.
+    private var preparations = 0
+    private let inputMethods: InputMethodWatching
+    private var watchesInputMethods = false
+    /// An input method is selected (nothing typed is matched), and how often the input source changed.
+    private let inputSource = Atomic(InputSource(composes: false, layout: nil))
+    private let inputSourceChanges = Counter()
+    /// Grows with every rule that runs: it may move the cursor or change the text, so what was typed counts no more.
+    private let ruleRuns = Counter()
+    /// Apps where Dexterity does nothing, as the input thread reads them.
+    private let excludedApps = Atomic<Set<String>>([])
     /// Counts up when the user's key remaps or the keyboards read last change (#103). Main thread.
     private var keyRemapsRevision = 0
     /// The keyboards `refreshKeyboards` read last, by vendor and product; nil until it has, or if hidutil failed.
@@ -123,6 +162,16 @@ public final class Engine {
     private var storedApprovals: RuleApprovals = .loaded([])
     /// Approved by the user while the store could not keep it: lasts until Dexterity quits.
     private var sessionApprovals: Set<RuleFingerprint> = []
+    /// Fingerprints whose latest write or withdrawal is in the writer's queue (#109). Main thread.
+    private var underWay: [RuleFingerprint: (approve: Bool, ticket: Int)] = [:]
+    private var approvalTickets = 0
+    private let approvalWriter: ApprovalWriter
+    /// Up to this many approvals are written at once on main, as ever; more go to the writer's queue.
+    static let approvalsWrittenAtOnce = 20
+    /// How long Quit waits for the writer: approvals 1 s in all (one not written is asked again), revocations up to 5 s
+    /// (one not written leaves an approval of something deleted or changed).
+    static let approvalQuitLimit: TimeInterval = 1
+    static let revocationQuitLimit: TimeInterval = 5
     /// The last approval the store refused to write, if any.
     private var approvalWriteProblem: String?
 
@@ -160,7 +209,7 @@ public final class Engine {
         let contextChanges = ContextChanges()
         self.contextChanges = contextChanges
         self.variables = VariableStore(changes: contextChanges)
-        self.frontApp = FrontAppTracker(changes: contextChanges)
+        self.frontApp = FrontAppTracker(changes: contextChanges, follows: dependencies.followsFrontApp)
         self.dependencies = dependencies
         self.hidRemaps = HIDRemapController(
             markerURL: store.hidRemapMarkerURL, hidutil: dependencies.hidutil, currentBoot: dependencies.bootSession,
@@ -170,6 +219,9 @@ public final class Engine {
         self.loginItem = dependencies.loginItem
         self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
         self.approvalStore = dependencies.ruleApprovals
+        self.approvalWriter = ApprovalWriter(store: dependencies.ruleApprovals)
+        self.clipboard = SnippetClipboard(dependencies.clipboard)
+        self.inputMethods = dependencies.inputMethods
         let appKeys = AppSwitcherKeys(
             backend: dependencies.switcherKeys, markerURL: store.appSwitcherMarkerURL,
             isAccessibilityTrusted: dependencies.isAccessibilityTrusted, timing: dependencies.sliderTiming,
@@ -205,6 +257,7 @@ public final class Engine {
     // MARK: - Lifecycle
 
     public func start() {
+        approvalWriter.report = { [weak self] batch in self?.approvalsWritten(batch) }
         guard !started else { return }
         started = true
         quitting.set(false)
@@ -216,7 +269,10 @@ public final class Engine {
         dependencies.ownUI.start { ownUI.set($0) }
         // Trackpad settings change in System Settings: read them again when it stops being in front (#56).
         frontApp.onChange = { [weak self] old, new in
-            guard old == Self.systemSettingsBundleID, new != old else { return }
+            guard new != old else { return }
+            // The panel inserts into the app it was opened over: another app ends it (ADR-0054 point 9).
+            self?.closeSnippetMenu()
+            guard old == Self.systemSettingsBundleID else { return }
             self?.refreshStatus()
         }
         loadConfiguration()
@@ -257,6 +313,7 @@ public final class Engine {
                 // A tap waiting for a second one never fires after sleep (#55). The flag first: from now on no
                 // tap begins to wait, and the drop, queued after it, takes the one that may just have begun.
                 self.asleep.set(true)
+                self.closeSnippetMenu()
                 self.trackpad?.dropWaitingTaps()
                 // Keys held back or held down by the key engine do not outlive sleep either (ADR-0048).
                 self.keyboard?.endKeys()
@@ -281,6 +338,7 @@ public final class Engine {
     public func stop() {
         // No sequence of keys posts another key from here on.
         quitting.set(true)
+        closeSnippetMenu()
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
@@ -298,6 +356,13 @@ public final class Engine {
         slider.waitForLevels()
         slider.waitForWindows()
         modules.filter(\.isRunning).forEach { $0.stop() }
+        // What a snippet was pasted over comes back before Quit.
+        clipboard.restoreNow()
+        // Approvals still being written get a moment more (#109). What is not written then waits for approval after the
+        // next start: fail closed. Revocations are written first (`ApprovalWriter.finish`).
+        let unwritten = approvalWriter.finish(within: Self.approvalQuitLimit, revocations: Self.revocationQuitLimit)
+        if unwritten > 0 { dexLog("Dexterity: \(unwritten) approval changes were not written before Quit") }
+        watchInputMethods(false)
         // A click tap kept for a swallowed press's up goes now: the input thread is about to end (#56).
         trackpad?.releaseMouseTap()
         dependencies.ownUI.stop()
@@ -342,6 +407,37 @@ public final class Engine {
 
         case .listRules:
             return .rules(ruleFile.rules)
+
+        case .listSnippets:
+            let gate = self.gate.value
+            return .snippets(SnippetList(snippets: snippetFile.snippets,
+                                         waiting: waitingSnippets(gate).map {
+                                             WaitingSnippet(snippet: $0, fingerprint: snippetPrints.of($0))
+                                         },
+                                         unreadable: snippetFile.unreadable.count, unused: snippetFile.unusedCount))
+
+        case .saveSnippet(let snippet, let basedOn):
+            return saveSnippet(snippet, basedOn: basedOn)
+
+        case .deleteSnippet(let id):
+            return deleteSnippet(id)
+
+        case .setSnippetEnabled(let id, let enabled):
+            return setSnippetEnabled(id, enabled: enabled)
+
+        case .approveSnippets(let fingerprints):
+            return approveSnippets(fingerprints)
+
+        case .importSnippets(let snippets):
+            return importSnippets(snippets)
+
+        case .insertSnippetFromMenu(let id, let session, let afterClicks):
+            return insertFromMenu(id, session: session, afterClicks: afterClicks)
+
+        case .closeSnippetMenu(let session):
+            // The panel was dismissed: after a choice made with the mouse, that takes the choice back.
+            if snippetMenu?.session == session { closeSnippetMenu() }
+            return .ok
 
         case .getVariables:
             return .variables(variables.snapshot().active.map { ActiveVariable(name: $0.name, value: $0.value) })
@@ -641,6 +737,7 @@ public final class Engine {
     private func applyPause(paused pausing: Bool) {
         paused.set(userPaused || gestureCheckHoldsRules || recordingShape)
         if pausing {
+            closeSnippetMenu()
             slider.endAll()
             trackpad?.dropWaitingTaps()
             keyboard?.endKeys()
@@ -729,6 +826,7 @@ public final class Engine {
         // Done before the module check, so a failed start still ends the old recording.
         finishTriggerRecording(.cancelled)
         endShapeRecording()
+        closeSnippetMenu()
         // The report's callback may itself have started a recording. That one stands: beginning
         // another here would drop it without a report.
         if case .recording = triggerRecording.state { return .ok }
@@ -848,7 +946,13 @@ public final class Engine {
         if trigger.isHold, asleep.value { return Fired(accepted: false, outcome: .unexplained) }
         let index = self.index.value
         let context = ruleContext()
-        guard let rule = index.match(trigger, in: context) else {
+        let match = index.match(trigger, in: context)
+        // Keys typed while the snippets panel is open are the panel's (ADR-0054 point 9): only the shortcut of "Show
+        // snippets" itself is taken, which closes it.
+        if let match, trigger.sourceModuleID == "keyboard", snippetMenuOpen.value, !match.actions.contains(.showSnippets) {
+            return Fired(accepted: false, outcome: .unexplained)
+        }
+        guard let rule = match else {
             // A key press that matches no rule is never shown, whatever the module asked (ADR-0015).
             if reportUnmatched, trigger.sourceModuleID != "keyboard" {
                 DispatchQueue.main.async { [weak self] in
@@ -931,7 +1035,7 @@ public final class Engine {
     /// open: not paused, not asleep, no trigger being recorded, Dexterity not in front (its own windows are typed in), the app
     /// switcher not holding Command (`swallowsKey` keeps priority there), the keyboard module not stopping. Snapshots only.
     private func keysMayWait() -> Bool {
-        if paused.value || asleep.value || keyTapStopping.value { return false }
+        if paused.value || asleep.value || keyTapStopping.value || snippetMenuOpen.value { return false }
         if triggerRecording.state != .idle { return false }
         let front = frontApp.bundleID.value
         if front == nil || front == ownBundleID { return false }
@@ -948,8 +1052,10 @@ public final class Engine {
         // The app in front and the variables, once for this event: `canFire`, `fire` and the leader hint all read this one value.
         let context = ruleContext()
         let gate = self.gate.value
+        let menuOpen = snippetMenuOpen.value
         func resolved(_ trigger: Trigger) -> Rule? {
             guard !blocked, let rule = index.match(trigger, in: context),
+                  !menuOpen || rule.actions.contains(.showSnippets),
                   gate.allows(rule, fingerprint: index.fingerprint(of: rule)) else { return nil }
             return rule
         }
@@ -960,8 +1066,11 @@ public final class Engine {
                       self.runIfApproved(rule, fingerprint: index.fingerprint(of: rule), gate: gate) else { return }
                 DispatchQueue.main.async { [weak self] in
                     guard let self else { return }
-                    self.status.lastEvent = "\(trigger.title) → \(rule.name)"
-                    self.publish()
+                    // Nothing about typing reaches the status (ADR-0054): not even that an abbreviation was typed.
+                    if trigger.typedParts == nil {
+                        self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+                        self.publish()
+                    }
                     if self.settings.showHUD { self.onRuleFired?(rule) }
                 }
             })
@@ -1129,6 +1238,368 @@ public final class Engine {
         rebuildShapes()
         refreshStatus()
         return true
+    }
+
+    // MARK: - Snippets (ADR-0054)
+
+    /// Main thread. The file was changed on disk and not reloaded yet: saving over it would undo the change.
+    private func snippetsChangedOnDisk() -> Bool {
+        guard store.hasChangedOnDisk(store.snippetsURL) else { return false }
+        reload()
+        return true
+    }
+
+    private static var snippetsChangedMessage: String {
+        Loc.string("The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving or deleting a snippet (a text that typing an abbreviation inserts).")
+    }
+
+    /// Writes snippets.json; false, with everything as it was, if it could not be written.
+    private func writeSnippets(_ file: SnippetFile) -> Bool {
+        guard store.save(file) else { return false }
+        snippetFile = file
+        snippetsRevision += 1
+        snippetPrints.keep(only: file.snippets)
+        return true
+    }
+
+    private static var snippetsNotSavedMessage: String {
+        Loc.string("Could not save the snippets file, so nothing was changed. The file holds at most 10 MB.", comment: "Error when saving, deleting or importing snippets.")
+    }
+
+    private func saveSnippet(_ snippet: Snippet, basedOn: String?) -> CommandResult {
+        var snippet = snippet
+        snippet.name = OwnShape.clean(name: snippet.name)
+        snippet.abbreviation = Abbreviation.canonical(snippet.abbreviation)
+        if let problem = snippet.problem { return .failed(message: problem.message) }
+        guard !snippetsChangedOnDisk() else { return .failed(message: Self.snippetsChangedMessage) }
+        var file = snippetFile
+        let old = file.snippets.first { $0.id == snippet.id }
+        if let index = file.snippets.firstIndex(where: { $0.id == snippet.id }) {
+            file.snippets[index] = snippet
+        } else {
+            guard file.snippets.count < SnippetLimits.maxSnippets else { return .failed(message: Self.tooManySnippetsMessage) }
+            file.snippets.append(snippet)
+        }
+        let before = snippetFile.snippets
+        let gate = self.gate.value
+        guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
+        defer { publishRules() }
+        let oldPrint = old.map { snippetPrints.of($0) }
+        let fingerprint = snippetPrints.of(snippet)
+        if !gate.approved.contains(fingerprint), userWrote(snippet, basedOn: basedOn, old: old, in: before, gate: gate) {
+            approve([fingerprint])
+        }
+        if let oldPrint, oldPrint != fingerprint { revokeUnlessStillUsed([oldPrint]) }
+        return .ok
+    }
+
+    /// The same rule as for a rule's save (`userWrote`): nothing that came from outside is approved by a save.
+    private func userWrote(_ snippet: Snippet, basedOn: String?, old: Snippet?, in snippets: [Snippet], gate: ApprovalGate) -> Bool {
+        let fingerprint = snippetPrints.of(snippet)
+        guard !snippets.contains(where: { snippetPrints.of($0) == fingerprint && !gate.allows(fingerprint) }) else { return false }
+        guard let basedOn else { return old == nil }
+        guard let source = snippets.first(where: { snippetPrints.of($0).value == basedOn }),
+              gate.allows(snippetPrints.of(source)) else { return false }
+        if let old { return old.fingerprint.value == basedOn }
+        return true
+    }
+
+    private static var noSuchSnippetMessage: String {
+        Loc.string("No such snippet", comment: "Error: the snippet to change or delete is no longer in the snippets file.")
+    }
+
+    private static var tooManySnippetsMessage: String {
+        Loc.format("Dexterity uses at most %lld snippets. Delete some first.", SnippetLimits.maxSnippets, comment: "Error when saving or importing snippets. %lld is a number (5000).")
+    }
+
+    private func deleteSnippet(_ id: String) -> CommandResult {
+        guard !snippetsChangedOnDisk() else { return .failed(message: Self.snippetsChangedMessage) }
+        var file = snippetFile
+        let removed = file.snippets.filter { $0.id == id }
+        guard !removed.isEmpty else { return .failed(message: Self.noSuchSnippetMessage) }
+        file.snippets.removeAll { $0.id == id }
+        guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
+        revokeUnlessStillUsed(removed.map { $0.fingerprint })
+        publishRules()
+        return .ok
+    }
+
+    private func setSnippetEnabled(_ id: String, enabled: Bool) -> CommandResult {
+        guard !snippetsChangedOnDisk() else { return .failed(message: Self.snippetsChangedMessage) }
+        var file = snippetFile
+        guard let index = file.snippets.firstIndex(where: { $0.id == id }) else { return .failed(message: Self.noSuchSnippetMessage) }
+        // Never an approval: on or off, the snippet does the same thing.
+        file.snippets[index].enabled = enabled
+        guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
+        publishRules()
+        return .ok
+    }
+
+    private func approveSnippets(_ values: [String]) -> CommandResult {
+        let waiting = Set(waitingSnippets(gate.value).map { snippetPrints.of($0) })
+        let shown = Set(values)
+        let matched = Set(shown.compactMap(RuleFingerprint.init(storedValue:))).filter(waiting.contains)
+        if !matched.isEmpty {
+            approve(Array(matched))
+            snippetsRevision += 1
+            publishRules()
+        }
+        let changed = shown.count - matched.count
+        guard changed == 0 else {
+            return .failed(message: Loc.format("%lld snippets changed after they were shown and still wait. Look at them again.", changed, comment: "After clicking Approve: some snippets in the list were changed (by another app or in the file) before the click. Plural."))
+        }
+        return .ok
+    }
+
+    private func importSnippets(_ imported: [Snippet]) -> CommandResult {
+        guard imported.count <= SnippetLimits.maxSnippets else { return .failed(message: Self.tooManySnippetsMessage) }
+        if let problem = imported.lazy.compactMap(\.problem).first { return .failed(message: problem.message) }
+        guard !snippetsChangedOnDisk() else { return .failed(message: Self.snippetsChangedMessage) }
+        var file = snippetFile
+        var places = Dictionary(file.snippets.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var replaced: [RuleFingerprint] = []
+        for snippet in imported {
+            if let index = places[snippet.id] {
+                replaced.append(snippetPrints.of(file.snippets[index]))
+                file.snippets[index] = snippet
+            } else {
+                places[snippet.id] = file.snippets.count
+                file.snippets.append(snippet)
+            }
+        }
+        guard file.snippets.count <= SnippetLimits.maxSnippets else { return .failed(message: Self.tooManySnippetsMessage) }
+        guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
+        let gate = self.gate.value
+        approve(imported.map { snippetPrints.of($0) }.filter { !gate.approved.contains($0) })
+        revokeUnlessStillUsed(replaced)
+        publishRules()
+        return .ok
+    }
+
+    private func waitingSnippets(_ gate: ApprovalGate) -> [Snippet] {
+        snippetFile.used.filter { !gate.allows(snippetPrints.of($0)) }
+    }
+
+    // MARK: - The "Show snippets" panel (ADR-0054 point 9)
+
+    /// Why a text cannot go into `front` now: nil if it can. Main thread.
+    private func snippetRefusal(front: String?) -> SnippetRefusal? {
+        guard let front, front != ownBundleID, !excludedApps.value.contains(front),
+              !paused.value, !asleep.value, triggerRecording.state == .idle,
+              keyboard?.isRunning == true, keyboard?.tapActive == true, !appKeys.isHolding else { return .notInserted }
+        return dependencies.secureInputIsOn() ? .secureInput : nil
+    }
+
+    /// The snippets the panel lists in `front`: on, approved, meant for that app. Main thread.
+    private func menuSnippets(front: String) -> [Snippet] {
+        let gate = self.gate.value
+        return snippetFile.used.filter { $0.enabled && $0.appliesToApp(front) && gate.allows(snippetPrints.of($0)) }
+    }
+
+    /// The action "Show snippets". A second one closes the panel. Main thread.
+    private func showSnippetMenu() {
+        if snippetMenu != nil { return closeSnippetMenu() }
+        guard started, let onSnippetMenu else { return }
+        // A choice still on its way is given up: there is one panel and one insertion.
+        dropPickedSnippet()
+        let front = frontApp.bundleID.value
+        if let refusal = snippetRefusal(front: front) {
+            // Paused or asleep, rules do nothing and say nothing.
+            if !paused.value, !asleep.value {
+                let excluded = front.map { $0 == ownBundleID || excludedApps.value.contains($0) } ?? false
+                onShowHUD?((excluded ? SnippetRefusal.notHere : refusal).message)
+            }
+            return
+        }
+        guard let front else { return }
+        let listed = menuSnippets(front: front)
+        snippetSessions += 1
+        let prints = Dictionary(listed.map { ($0.id, snippetPrints.of($0)) }, uniquingKeysWith: { first, _ in first })
+        snippetMenu = (snippetSessions, front, prints)
+        snippetMenuOpen.set(true)
+        // What was typed before the panel counts no more.
+        ruleRuns.increment()
+        // What Hyper, a tap-hold key or a layer holds down is let go now, not at the next key: the panel takes the keyboard
+        // and no modifier or mapped key may stay with it or with the app under it (ADR-0048).
+        keyboard?.endKeys()
+        onSnippetMenu(.open(session: snippetSessions, entries: listed.map(SnippetMenuEntry.init)))
+    }
+
+    /// Every end of the panel comes here. `cancel`: it was ended from outside or dismissed, so a snippet just picked is not
+    /// inserted either. Main thread.
+    private func closeSnippetMenu(cancel: Bool = true) {
+        if cancel {
+            snippetCancels.increment()
+            dropPickedSnippet()
+        }
+        guard snippetMenu != nil else { return }
+        snippetMenu = nil
+        snippetMenuOpen.set(false)
+        ruleRuns.increment()
+        onSnippetMenu?(.closed)
+    }
+
+    private func dropPickedSnippet() {
+        guard picked != nil else { return }
+        picked = nil
+        keyboard?.dropSnippet()
+        if started { onShowHUD?(SnippetRefusal.notInserted.message) }
+    }
+
+    /// The user picked a snippet in the panel. The insertion begins now, and with it the user's keys are held; the text goes
+    /// the way an abbreviation's does, after the panel is gone and the keyboard is back at the app. Everything is asked now,
+    /// again then, and the approval once more as the text goes.
+    private func insertFromMenu(_ id: String, session: Int, afterClicks: TimeInterval) -> CommandResult {
+        guard picked == nil, let menu = snippetMenu, menu.session == session, let shown = menu.prints[id] else {
+            return .failed(message: SnippetRefusal.notInserted.message)
+        }
+        let choice = PickedSnippet(session: session, id: id, shown: shown, front: menu.front, cancels: snippetCancels.value)
+        let panelStays = min(max(afterClicks, 0), 2)
+        var refusal = snippetRefusal(front: menu.front)
+        if refusal == nil, frontApp.bundleID.value == menu.front, var snippet = insertable(choice) {
+            // An input method composes what is typed, and would compose the typed text too: paste it.
+            if inputMethods.composesNow() { snippet.insert = .paste }
+            let gate = self.gate, counter = snippetCancels
+            let allowed = { counter.value == choice.cancels && gate.value.allows(shown) }
+            let keyTyped: (Bool) -> Void = { [weak self] escape in
+                DispatchQueue.main.async { self?.pickedKeyTyped(escape: escape, session: session) }
+            }
+            if keyboard?.insertSnippet(snippet, front: menu.front, panelStays: panelStays, keyTyped: keyTyped,
+                                       allowed: allowed) != true {
+                refusal = .notInserted
+            }
+        } else if refusal == nil {
+            refusal = .notInserted
+        }
+        if let refusal {
+            closeSnippetMenu(cancel: false)
+            onShowHUD?(refusal.message)
+            return .failed(message: refusal.message)
+        }
+        picked = choice
+        if panelStays > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + panelStays) { [weak self] in
+                if self?.picked?.session == session { self?.leavePanel() }
+            }
+        } else {
+            leavePanel()
+        }
+        return .ok
+    }
+
+    /// A key was taken after the choice. Escape takes the choice back; any other means no second click is coming, so the
+    /// panel goes now.
+    private func pickedKeyTyped(escape: Bool, session: Int) {
+        guard picked?.session == session else { return }
+        if escape {
+            closeSnippetMenu()
+        } else {
+            leavePanel()
+        }
+    }
+
+    /// Still there, on, meant for this app, approved, and doing what the panel showed. Main thread.
+    private func insertable(_ choice: PickedSnippet) -> Snippet? {
+        menuSnippets(front: choice.front).first { $0.id == choice.id && snippetPrints.of($0) == choice.shown }
+    }
+
+    /// The panel of the picked snippet goes; a moment later, when the keyboard is back at the app, the text may go.
+    private func leavePanel() {
+        guard picked?.left == false else { return }
+        picked?.left = true
+        closeSnippetMenu(cancel: false)
+        keyboard?.snippetPanelClosed()
+        let session = picked?.session
+        DispatchQueue.main.asyncAfter(deadline: .now() + dependencies.snippetMenuDelay) { [weak self] in
+            self?.releasePickedSnippet(session: session)
+        }
+    }
+
+    private func releasePickedSnippet(session: Int?) {
+        guard started, let choice = picked, choice.session == session else { return }
+        picked = nil
+        var refusal = snippetRefusal(front: choice.front)
+        if snippetCancels.value != choice.cancels || frontApp.bundleID.value != choice.front { refusal = .notInserted }
+        if refusal == nil, insertable(choice) == nil { refusal = .notInserted }
+        guard let refusal else {
+            keyboard?.releaseSnippet()
+            return
+        }
+        keyboard?.dropSnippet()
+        onShowHUD?(refusal.message)
+    }
+
+    // MARK: - Abbreviations (ADR-0054)
+
+    /// Any thread: what matching and inserting needs. Snapshots only.
+    private func typingEnvironment() -> TypingEnvironment {
+        var environment = TypingEnvironment()
+        environment.mayMatch = { [weak self] in
+            guard let self, self.keysMayWait() else { return false }
+            return !self.excludedApps.value.contains(self.frontApp.bundleID.value ?? "")
+        }
+        environment.frontApp = { [weak self] in self?.frontApp.bundleID.value }
+        let activations = frontApp.activations, ruleRuns = self.ruleRuns, sources = inputSourceChanges
+        environment.generation = { activations.value &+ ruleRuns.value &+ sources.value }
+        environment.inputMethodIsOn = { [inputSource] in inputSource.value.composes }
+        environment.translate = { [inputSource] code, flags in
+            inputSource.value.layout.map { KeyboardLayout.characters(layout: $0, code: code, flags: flags) }
+        }
+        environment.session = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
+        let clipboard = self.clipboard, input = inputThread
+        environment.prepare = { [weak self] snippet, done in
+            DispatchQueue.main.async {
+                self?.preparations += 1
+                let number = self?.preparations
+                // The end of the paste before came first on this queue, so the wait is known here.
+                DispatchQueue.main.asyncAfter(deadline: .now() + clipboard.waitBeforePut) {
+                    // Two waits can end in either order: an insertion given up meanwhile must not take the clipboard.
+                    let plan = self?.preparations == number ? self?.prepare(snippet) : nil
+                    input.perform { done(plan) }
+                }
+            }
+        }
+        environment.pasteEnded = { token, posted in
+            DispatchQueue.main.async { clipboard.end(token, posted: posted) }
+        }
+        environment.pasteStands = { token in clipboard.stands(token) }
+        environment.refused = { [weak self] refusal in
+            DispatchQueue.main.async { self?.onShowHUD?(refusal.message) }
+        }
+        return environment
+    }
+
+    /// Main thread: the text with its variables, on the clipboard if it is pasted.
+    private func prepare(_ snippet: Snippet) -> SnippetPlan? {
+        guard let rendered = SnippetTemplate.render(snippet.text, date: Date(), locale: Loc.locale,
+                                                    clipboard: { self.clipboard.userText() }) else {
+            onShowHUD?(SnippetRefusal.tooLong.message)
+            return nil
+        }
+        if SnippetTemplate.isTyped(rendered.text, insert: snippet.insert) {
+            return SnippetPlan(how: .type(rendered.text), cursorMoves: rendered.cursorMoves)
+        }
+        guard let token = clipboard.put(rendered.text) else {
+            onShowHUD?(SnippetRefusal.clipboardTooLarge.message)
+            return nil
+        }
+        return SnippetPlan(how: .paste(keyCode: clipboard.pasteKeyCode(), token: token), cursorMoves: rendered.cursorMoves)
+    }
+
+    /// Main thread. The input source is watched only while something typed is matched.
+    private func watchInputMethods(_ wanted: Bool) {
+        guard wanted != watchesInputMethods else { return }
+        watchesInputMethods = wanted
+        if wanted {
+            inputMethods.start { [weak self] source in
+                guard let self else { return }
+                self.inputSource.set(source)
+                self.inputSourceChanges.increment()
+            }
+        } else {
+            inputMethods.stop()
+            inputSource.set(InputSource(composes: false, layout: nil))
+        }
     }
 
     // MARK: - Key remaps (#103)
@@ -1421,6 +1892,10 @@ public final class Engine {
         ruleFile = store.loadRules(profile: settings.activeProfile)
         shapeFile = store.loadShapes()
         rebuildShapes()
+        let snippetsBefore = snippetFile
+        snippetFile = store.loadSnippets()
+        if snippetFile != snippetsBefore { snippetsRevision += 1 }
+        snippetPrints.keep(only: snippetFile.snippets)
         let remapsBefore = keyRemapList()
         for module in modules {
             moduleSettings[module.id] = store.loadModuleSettings(id: module.id)
@@ -1505,6 +1980,8 @@ public final class Engine {
 
     private func rebuildIndex() {
         hapticMode.set(settings.gestures.haptics)
+        // Rules or snippets changed or were reloaded: the panel would list what may be gone.
+        closeSnippetMenu()
         // Rules changed or were reloaded: a slide under way ends; its rule may be gone or different.
         slider.endAll()
         // Waiting rules are left out: their triggers are not armed and their keys pass through.
@@ -1512,11 +1989,25 @@ public final class Engine {
         status.waitingRules = gate.waiting(in: ruleFile.rules).count
         let newIndex = RuleIndex(rules: ruleFile.rules.filter(gate.allows), excludedApps: settings.excludedApps)
         index.set(newIndex)
+        excludedApps.set(newIndex.excludedApps)
+        // Snippets typing can insert: on, with an abbreviation, approved. A waiting one is as if it did not exist.
+        var waiting = 0
+        var snippets: [Snippet] = []
+        for snippet in snippetFile.used {
+            if !gate.allows(snippetPrints.of(snippet)) {
+                waiting += 1
+            } else if snippet.isArmable {
+                snippets.append(snippet)
+            }
+        }
+        status.waitingSnippets = waiting
+        watchInputMethods(!snippets.isEmpty || newIndex.activeTriggers.contains { $0.typedParts != nil })
         // A variable no rule mentions any more is forgotten; one a rule still mentions keeps its value (ADR-0053 point 8). Every rule
         // of the file counts, also one that is off or waits: it may be switched on again.
         if variables.keep(only: VariableNames.mentioned(in: ruleFile.rules)) { variablesDidChange() }
-        for module in modules where module.isRunning {
-            module.rulesDidChange(newIndex, settings: settings)
+        for module in modules {
+            module.snippetsDidChange(snippets)
+            if module.isRunning { module.rulesDidChange(newIndex, settings: settings) }
         }
     }
 
@@ -1528,6 +2019,7 @@ public final class Engine {
     /// without one) instead of the action queue; without a slide (`slideOn` .none) it does nothing.
     private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?, slideOn: Int?? = .none, gate snapshot: ApprovalGate? = nil) -> Bool {
         guard (snapshot ?? gate.value).allows(rule, fingerprint: fingerprint) else { return false }
+        ruleRuns.increment()
         if rule.trigger.isContinuous {
             guard case .some(let device) = slideOn, let followed = rule.followedTarget else { return false }
             let target: Slider.Target
@@ -1549,6 +2041,7 @@ public final class Engine {
 
     /// Changes the variables the actions name, then queues the others. Any thread.
     private func runActions(_ actions: [Action]) {
+        ruleRuns.increment()
         guard actions.contains(where: \.changesVariable) else {
             executor.run(actions)
             return
@@ -1575,7 +2068,8 @@ public final class Engine {
     }
 
     /// Reads the store (main thread). Unreadable: every such rule waits, and the status says why.
-    /// Readable again: what was approved this session is written to it now.
+    /// Readable again: what was approved this session is written to it now. What is being written meanwhile still counts
+    /// as it was asked (`updateGate`), whatever this read caught of it.
     private func loadApprovals() {
         storedApprovals = approvalStore.load()
         if case .unreadable(let reason) = storedApprovals {
@@ -1585,34 +2079,111 @@ public final class Engine {
         updateGate()
     }
 
+    /// Whether this many may be written right here: few, and nothing under way that they could overtake.
+    private func writesNow(_ count: Int) -> Bool { underWay.isEmpty && count <= Self.approvalsWrittenAtOnce }
+
+    /// Hands operations to the writer's queue; from now on they count as done (`updateGate`).
+    private func queueApprovals(_ fingerprints: [RuleFingerprint], approve: Bool) {
+        approvalWriter.add(fingerprints.map { fingerprint in
+            approvalTickets += 1
+            underWay[fingerprint] = (approve, approvalTickets)
+            return ApprovalWriter.Operation(fingerprint: fingerprint, approve: approve, ticket: approvalTickets)
+        })
+    }
+
     /// Writes approvals that are held only for this session into a store that can be read, and drops them
     /// from the session once kept. The problem clears when none is left.
     private func keepSessionApprovals() {
         guard case .loaded(var set) = storedApprovals else { return }
-        for fingerprint in sessionApprovals.sorted(by: { $0.value < $1.value }) {
-            do {
-                if !set.contains(fingerprint) { try approvalStore.approve(fingerprint) }
-                set.insert(fingerprint)
-                sessionApprovals.remove(fingerprint)
-            } catch {
-                approvalWriteProblem = "\(error)"
-                dexLog("Dexterity: an approval could not be saved: \(error)")
+        let kept = sessionApprovals.intersection(set).filter { underWay[$0] == nil }
+        sessionApprovals.subtract(kept)
+        let missing = sessionApprovals.filter { underWay[$0]?.approve != true }.sorted { $0.value < $1.value }
+        if writesNow(missing.count) {
+            for fingerprint in missing {
+                do {
+                    try approvalStore.approve(fingerprint)
+                    set.insert(fingerprint)
+                    sessionApprovals.remove(fingerprint)
+                } catch {
+                    approvalWriteProblem = "\(error)"
+                    dexLog("Dexterity: an approval could not be saved: \(error)")
+                }
             }
+            storedApprovals = .loaded(set)
+        } else {
+            queueApprovals(missing, approve: true)
         }
-        storedApprovals = .loaded(set)
         if sessionApprovals.isEmpty { approvalWriteProblem = nil }
     }
 
-    /// Publishes the approvals to the gate. Call `rebuildIndex` afterwards so the index follows. The
-    /// status names a problem as long as the store cannot be read or one approval is not kept in it.
+    /// Publishes the approvals to the gate. Call `rebuildIndex` afterwards so the index follows. An approval under way
+    /// counts as one of this session, a revocation under way as done. The status names a problem as long as the store
+    /// cannot be read or one approval is not kept in it, but not while it is only being written.
     private func updateGate() {
-        gate.set(ApprovalGate(stored: storedApprovals, session: sessionApprovals))
+        var session = sessionApprovals
+        var stored = storedApprovals
+        if !underWay.isEmpty {
+            var set: Set<RuleFingerprint> = []
+            if case .loaded(let loaded) = stored { set = loaded }
+            for (fingerprint, operation) in underWay {
+                if operation.approve {
+                    session.insert(fingerprint)
+                } else {
+                    set.remove(fingerprint)
+                }
+            }
+            if stored.isReadable { stored = .loaded(set) }
+        }
+        gate.set(ApprovalGate(stored: stored, session: session))
         if case .unreadable(let reason) = storedApprovals {
             status.approvalStoreProblem = reason
-        } else if !sessionApprovals.isEmpty {
+        } else if !sessionApprovals.isEmpty,
+                  approvalWriteProblem != nil || sessionApprovals.contains(where: { underWay[$0]?.approve != true }) {
             status.approvalStoreProblem = approvalWriteProblem ?? "approvals not saved yet"
         } else {
             status.approvalStoreProblem = nil
+        }
+    }
+
+    /// The writer's report (main). Every report is applied, in order, to what the store is known to hold; only the latest
+    /// operation of a fingerprint ends its being under way.
+    private func approvalsWritten(_ batch: [ApprovalWriter.Done]) {
+        let before = gate.value.approved
+        let problem = status.approvalStoreProblem
+        var set: Set<RuleFingerprint> = []
+        if case .loaded(let loaded) = storedApprovals { set = loaded }
+        let readable = storedApprovals.isReadable
+        var failures = 0
+        for done in batch {
+            let fingerprint = done.operation.fingerprint
+            let latest = underWay[fingerprint]?.ticket == done.operation.ticket
+            if latest { underWay[fingerprint] = nil }
+            if let failure = done.failure {
+                failures += 1
+                if failures == 1 { dexLog("Dexterity: an approval could not be written: \(failure)") }
+                // A revocation that failed leaves the approval in the store, as when it is written at once.
+                guard done.operation.approve, latest else { continue }
+                approvalWriteProblem = failure
+                sessionApprovals.insert(fingerprint)
+            } else if done.operation.approve {
+                set.insert(fingerprint)
+                guard latest else { continue }
+                // A store that cannot be read at the moment keeps nothing in sight: it stays with this session.
+                if readable { sessionApprovals.remove(fingerprint) } else { sessionApprovals.insert(fingerprint) }
+            } else {
+                set.remove(fingerprint)
+            }
+        }
+        if readable { storedApprovals = .loaded(set) }
+        if sessionApprovals.isEmpty { approvalWriteProblem = nil }
+        updateGate()
+        // After Quit there is no index to rebuild.
+        guard started else { return }
+        // Only a real change of what may run rebuilds the index: that ends slides and closes the snippets panel.
+        if gate.value.approved != before {
+            publishRules()
+        } else if status.approvalStoreProblem != problem {
+            refreshStatus()
         }
     }
 
@@ -1689,19 +2260,29 @@ public final class Engine {
     private func approve(_ fingerprints: [RuleFingerprint]) {
         retryUnreadableStore()
         keepSessionApprovals()
-        for fingerprint in fingerprints {
-            if case .loaded(var set) = storedApprovals {
-                do {
-                    try approvalStore.approve(fingerprint)
-                    set.insert(fingerprint)
-                    storedApprovals = .loaded(set)
-                    continue
-                } catch {
-                    approvalWriteProblem = "\(error)"
-                    dexLog("Dexterity: an approval could not be saved: \(error)")
+        if case .loaded(var set) = storedApprovals {
+            if writesNow(fingerprints.count) {
+                for fingerprint in fingerprints {
+                    do {
+                        try approvalStore.approve(fingerprint)
+                        set.insert(fingerprint)
+                    } catch {
+                        approvalWriteProblem = "\(error)"
+                        dexLog("Dexterity: an approval could not be saved: \(error)")
+                        sessionApprovals.insert(fingerprint)
+                    }
                 }
+                storedApprovals = .loaded(set)
+            } else {
+                var seen: Set<RuleFingerprint> = []
+                queueApprovals(fingerprints.filter { fingerprint in
+                    guard seen.insert(fingerprint).inserted else { return false }
+                    if let operation = underWay[fingerprint] { return !operation.approve }
+                    return !set.contains(fingerprint)
+                }, approve: true)
             }
-            sessionApprovals.insert(fingerprint)
+        } else {
+            sessionApprovals.formUnion(fingerprints)
         }
         updateGate()
     }
@@ -1717,21 +2298,32 @@ public final class Engine {
     /// Rules that disappear from the file by an outside edit keep theirs: nothing here runs then. Updates
     /// the gate; the caller publishes (`publishRules`).
     private func revokeUnlessStillUsed(_ fingerprints: [RuleFingerprint]) {
-        let inUse = Set(ruleFile.rules.map(\.fingerprint))
+        let inUse = Set(ruleFile.rules.map(\.fingerprint)).union(snippetFile.snippets.map { snippetPrints.of($0) })
         let unused = Set(fingerprints.filter { !inUse.contains($0) })
         guard !unused.isEmpty else { return }
         retryUnreadableStore()
-        for fingerprint in unused {
+        let now = writesNow(unused.count)
+        var set: Set<RuleFingerprint> = []
+        if case .loaded(let loaded) = storedApprovals { set = loaded }
+        var queued: [RuleFingerprint] = []
+        for fingerprint in unused.sorted(by: { $0.value < $1.value }) {
             sessionApprovals.remove(fingerprint)
-            guard case .loaded(var set) = storedApprovals, set.contains(fingerprint) else { continue }
+            let operation = underWay[fingerprint]
+            // Under way to the store, or in it already.
+            guard operation?.approve ?? set.contains(fingerprint) else { continue }
+            guard now else {
+                queued.append(fingerprint)
+                continue
+            }
             do {
                 try approvalStore.revoke(fingerprint)
                 set.remove(fingerprint)
-                storedApprovals = .loaded(set)
             } catch {
                 dexLog("Dexterity: an approval could not be withdrawn: \(error)")
             }
         }
+        if storedApprovals.isReadable { storedApprovals = .loaded(set) }
+        queueApprovals(queued, approve: false)
         updateGate()
     }
 
@@ -1783,8 +2375,11 @@ public final class Engine {
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.sequenceHint = { [weak self] content in self?.sequenceHintFeed.post(content) }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
+        context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }
         context.touchRules = { [weak self] in self?.touchRules() }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
+        let gate = self.gate.value
+        module.snippetsDidChange(snippetFile.used.filter { $0.isArmable && gate.allows(snippetPrints.of($0)) })
         if !module.start(context: context) {
             dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
         }
@@ -1795,6 +2390,7 @@ public final class Engine {
     /// slide ends, then the Command key is waited for (bounded), then the tap stops. Main thread; waits for no lock.
     private func stopModule(_ module: DexterityModule) {
         if module is KeyTapModule {
+            closeSnippetMenu()
             keyTapStopping.set(true)
             slider.endAll()
             slider.waitForKeys()
@@ -1806,7 +2402,11 @@ public final class Engine {
     }
 
     private func updateActionHandlers() {
-        var handlers = dependencies.makeActionHandlers { [weak self] text in self?.onShowHUD?(text) }
+        // The engine's own first: the panel of snippets is the engine's, not a module's.
+        var handlers: [ActionHandler] = [SnippetMenuActionHandler { [weak self] in
+            DispatchQueue.main.async { self?.showSnippetMenu() }
+        }]
+        handlers += dependencies.makeActionHandlers { [weak self] text in self?.onShowHUD?(text) }
         for module in modules where module.isRunning {
             handlers += module.actionHandlers
         }
@@ -1923,6 +2523,7 @@ public final class Engine {
         status.shapesRevision = shapesRevision
         status.keyRemapsRevision = keyRemapsRevision
         status.variablesOn = variables.snapshot().active.count
+        status.snippetsRevision = snippetsRevision
         status.accessibilityGranted = dependencies.isAccessibilityTrusted()
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         // Trackpad settings, read on main, here only (start, reload, every refresh), never per event.

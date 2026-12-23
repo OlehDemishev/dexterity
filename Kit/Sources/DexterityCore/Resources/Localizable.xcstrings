@@ -37350,6 +37350,1907 @@
           }
         }
       }
+    },
+    "Where the rule “%@” works, its shorter abbreviation fires first, so this longer one is never typed to the end there." : {
+      "comment" : "Warning in the rule editor for a rule that runs when an abbreviation is typed. %@ is the name of another rule whose abbreviation is the first part of this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo die Regel „%@“ gilt, löst ihr kürzeres Kürzel zuerst aus, sodass dieses längere dort nie zu Ende getippt wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où la règle « %@ » s’applique, son abréviation plus courte se déclenche en premier : cette abréviation plus longue n’y est jamais saisie jusqu’au bout."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє правило «%@», його коротше скорочення спрацьовує першим, тому це довше там ніколи не вдається набрати до кінця."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa reguła „%@”, jej krótszy skrót uruchamia się pierwszy, więc tego dłuższego nie da się tam wpisać do końca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde funciona la regla «%@», su abreviatura más corta se activa primero, así que esta más larga nunca se llega a escribir entera allí."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где действует правило «%@», его более короткое сокращение срабатывает первым, поэтому это длинное там не удаётся набрать до конца."
+          }
+        }
+      }
+    },
+    "Where this rule works, the longer abbreviation of “%@” never fires: this one fires first." : {
+      "comment" : "Warning in the rule editor for a rule that runs when an abbreviation is typed. %@ is the name of another rule whose abbreviation begins with this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo diese Regel gilt, löst das längere Kürzel von „%@“ nie aus: Dieses hier löst zuerst aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où cette règle s’applique, l’abréviation plus longue de « %@ » ne se déclenche jamais : celle-ci se déclenche en premier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, де діє це правило, довше скорочення правила «%@» ніколи не спрацьовує: це спрацьовує першим."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam, gdzie działa ta reguła, dłuższy skrót reguły „%@” nigdy się nie uruchomi: ten uruchamia się pierwszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde funciona esta regla, la abreviatura más larga de «%@» nunca se activa: esta se activa primero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где действует это правило, более длинное сокращение правила «%@» никогда не срабатывает: это срабатывает первым."
+          }
+        }
+      }
+    },
+    "Typing an abbreviation" : {
+      "comment" : "Entry of the list of triggers: the rule runs when a short text the user chooses is typed. A noun phrase, like the other entries.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingabe eines Kürzels"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie d’une abréviation"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введення скорочення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisanie skrótu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir una abreviatura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод сокращения"
+          }
+        }
+      }
+    },
+    "typing typed text abbreviation snippet expand word" : {
+      "comment" : "Search words for the trigger “an abbreviation is typed” (text expansion), separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tippen eingabe text kürzel textbaustein ersetzen wort"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "saisie taper texte abréviation extrait remplacer mot"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "введення набір текст скорочення фрагмент заміна слово"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wpisywanie pisanie tekst skrót fragment zamiana słowo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "escribir teclear texto abreviatura fragmento sustituir palabra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ввод набор текст сокращение фрагмент замена слово"
+          }
+        }
+      }
+    },
+    "The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again." : {
+      "comment" : "Error when saving or deleting a snippet (a text that typing an abbreviation inserts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Textbausteindatei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier des extraits a été modifié sur le disque : rien n’a été enregistré. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл фрагментів змінився на диску, тому нічого не збережено. Тепер список показує файл таким, як він є. Перевірте його й спробуйте ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik fragmentów zmienił się na dysku, więc nic nie zapisano. Lista pokazuje teraz plik taki, jaki jest. Sprawdź ją i spróbuj ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo de fragmentos ha cambiado en el disco, así que no se ha guardado nada. La lista muestra ahora el archivo tal como está. Revísala e inténtalo de nuevo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл фрагментов изменился на диске, поэтому ничего не сохранено. Теперь список показывает файл как есть. Проверьте его и повторите попытку."
+          }
+        }
+      }
+    },
+    "Could not save the snippets file, so nothing was changed. The file holds at most 10 MB." : {
+      "comment" : "Error when saving, deleting or importing snippets.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Textbausteindatei konnte nicht gesichert werden, daher wurde nichts geändert. Die Datei fasst höchstens 10 MB."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le fichier des extraits : rien n’a été modifié. Le fichier ne peut pas dépasser 10 Mo."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти файл фрагментів, тому нічого не змінено. Файл вміщує щонайбільше 10 МБ."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać pliku fragmentów, więc nic nie zmieniono. Plik mieści najwyżej 10 MB."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar el archivo de fragmentos, así que no se ha cambiado nada. El archivo admite como máximo 10 MB."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл фрагментов, поэтому ничего не изменено. Файл вмещает не более 10 МБ."
+          }
+        }
+      }
+    },
+    "No such snippet" : {
+      "comment" : "Error: the snippet to change or delete is no longer in the snippets file.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein solcher Textbaustein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extrait introuvable"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Такого фрагмента немає"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma takiego fragmentu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No existe ese fragmento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Такого фрагмента нет"
+          }
+        }
+      }
+    },
+    "Dexterity uses at most %lld snippets. Delete some first." : {
+      "comment" : "Error when saving or importing snippets. %lld is a number (5000).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity verwendet höchstens %lld Textbausteine. Lösche zuerst einige."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity utilise au maximum %lld extraits. Supprimez-en d’abord."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity використовує щонайбільше %lld фрагментів. Спочатку видаліть деякі."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity używa najwyżej %lld fragmentów. Najpierw usuń niektóre."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity usa como máximo %lld fragmentos. Elimina algunos primero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity использует не более %lld фрагментов. Сначала удалите некоторые."
+          }
+        }
+      }
+    },
+    "%lld snippets changed after they were shown and still wait. Look at them again." : {
+      "comment" : "After clicking Approve: some snippets in the list were changed (by another app or in the file) before the click. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld snippet changed after it was shown and still waits. Look at it again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld snippets changed after they were shown and still wait. Look at them again."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Textbaustein wurde nach dem Anzeigen geändert und wartet weiter. Bitte erneut prüfen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Textbausteine wurden nach dem Anzeigen geändert und warten weiter. Bitte erneut prüfen."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld extrait a été modifié après avoir été affiché et attend toujours. Vérifiez-le de nouveau."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld extraits ont été modifiés après avoir été affichés et attendent toujours. Vérifiez-les de nouveau."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld extraits ont été modifiés après avoir été affichés et attendent toujours. Vérifiez-les de nouveau."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмент змінився після показу й досі чекає. Перегляньте його ще раз."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагменти змінилися після показу й досі чекають. Перегляньте їх ще раз."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагментів змінилися після показу й досі чекають. Перегляньте їх ще раз."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмента змінилися після показу й досі чекають. Перегляньте їх ще раз."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragment zmienił się po wyświetleniu i nadal czeka. Przejrzyj go ponownie."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmenty zmieniły się po wyświetleniu i nadal czekają. Przejrzyj je ponownie."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentów zmieniło się po wyświetleniu i nadal czeka. Przejrzyj je ponownie."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentu zmieniło się po wyświetleniu i nadal czeka. Przejrzyj je ponownie."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmento cambió después de mostrarse y sigue pendiente. Conviene revisarlo de nuevo."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentos cambiaron después de mostrarse y siguen pendientes. Conviene revisarlos de nuevo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentos cambiaron después de mostrarse y siguen pendientes. Conviene revisarlos de nuevo."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмент изменился после просмотра и по-прежнему ожидает одобрения. Проверьте его еще раз."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмента изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагментов изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмента изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "An abbreviation has %1$lld to %2$lld characters." : {
+      "comment" : "Why an abbreviation (text that is typed to run a rule or insert a snippet) cannot be used. %1$lld and %2$lld are numbers (2 and 32).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Kürzel hat %1$lld bis %2$lld Zeichen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une abréviation compte de %1$lld à %2$lld caractères."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У скороченні від %1$lld до %2$lld символів."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót ma od %1$lld do %2$lld znaków."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una abreviatura tiene entre %1$lld y %2$lld caracteres."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В сокращении от %1$lld до %2$lld символов."
+          }
+        }
+      }
+    },
+    "An abbreviation has no spaces." : {
+      "comment" : "Why an abbreviation (text that is typed to run a rule or insert a snippet) cannot be used: it holds a space, a tab or a line break.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Kürzel enthält keine Leerzeichen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une abréviation ne contient pas d’espaces."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У скороченні немає пробілів."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót nie zawiera spacji."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una abreviatura no contiene espacios."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В сокращении нет пробелов."
+          }
+        }
+      }
+    },
+    "An abbreviation has no invisible or control characters." : {
+      "comment" : "Why an abbreviation (text that is typed to run a rule or insert a snippet) cannot be used.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Kürzel enthält keine unsichtbaren Zeichen und keine Steuerzeichen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une abréviation ne contient ni caractères invisibles ni caractères de contrôle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У скороченні немає невидимих і керівних символів."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót nie zawiera znaków niewidocznych ani sterujących."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una abreviatura no contiene caracteres invisibles ni de control."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В сокращении нет невидимых и управляющих символов."
+          }
+        }
+      }
+    },
+    "This snippet cannot be saved: its identifier is not usable." : {
+      "comment" : "Error when saving a snippet (a text that typing an abbreviation inserts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Textbaustein kann nicht gesichert werden: Seine Kennung ist nicht verwendbar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer cet extrait : son identifiant n’est pas utilisable."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей фрагмент не можна зберегти: його ідентифікатор непридатний."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można zapisać tego fragmentu: jego identyfikator jest nieprawidłowy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede guardar este fragmento: su identificador no es válido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот фрагмент нельзя сохранить: его идентификатор непригоден."
+          }
+        }
+      }
+    },
+    "A snippet's name has at most %lld characters, on one line." : {
+      "comment" : "Error when saving a snippet. %lld is a number (100).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name eines Textbausteins hat höchstens %lld Zeichen und steht in einer Zeile."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom d’un extrait compte au maximum %lld caractères, sur une seule ligne."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назва фрагмента має щонайбільше %lld символів і вміщується в один рядок."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa fragmentu ma najwyżej %lld znaków w jednym wierszu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre de un fragmento tiene como máximo %lld caracteres, en una sola línea."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название фрагмента — не более %lld символов в одну строку."
+          }
+        }
+      }
+    },
+    "The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty." : {
+      "comment" : "Error when saving a snippet (a text that typing an abbreviation inserts). %1$lld and %2$lld are numbers (2 and 32).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Kürzel muss %1$lld bis %2$lld Zeichen ohne Leerzeichen haben oder leer sein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’abréviation doit compter de %1$lld à %2$lld caractères sans espaces, ou être vide."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення має містити від %1$lld до %2$lld символів без пробілів або бути порожнім."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót musi mieć od %1$lld do %2$lld znaków bez spacji albo być pusty."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La abreviatura debe tener entre %1$lld y %2$lld caracteres sin espacios, o estar vacía."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сокращение должно содержать от %1$lld до %2$lld символов без пробелов или быть пустым."
+          }
+        }
+      }
+    },
+    "A snippet needs a text." : {
+      "comment" : "Error when saving a snippet whose text is empty.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Textbaustein braucht einen Text."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un extrait doit contenir un texte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагменту потрібен текст."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment musi zawierać tekst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un fragmento necesita un texto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагменту нужен текст."
+          }
+        }
+      }
+    },
+    "A snippet's text has at most %lld characters." : {
+      "comment" : "Error when saving a snippet. %lld is a number (20000).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Text eines Textbausteins hat höchstens %lld Zeichen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le texte d’un extrait compte au maximum %lld caractères."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст фрагмента має щонайбільше %lld символів."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst fragmentu ma najwyżej %lld znaków."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto de un fragmento tiene como máximo %lld caracteres."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст фрагмента — не более %lld символов."
+          }
+        }
+      }
+    },
+    "The file is larger than %lld MB, the most that can be imported." : {
+      "comment" : "Error when importing snippets. %lld is a number of megabytes (5).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist größer als %lld MB, das Maximum für den Import."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier dépasse %lld Mo, la taille maximale pour l’importation."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл більший за %lld МБ — це найбільше, що можна імпортувати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik jest większy niż %lld MB, a to największy rozmiar, jaki można zaimportować."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo supera los %lld MB, el máximo que se puede importar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл больше %lld МБ — это максимум для импорта."
+          }
+        }
+      }
+    },
+    "The file is not text in UTF-8. Save it as UTF-8 and import it again." : {
+      "comment" : "Error when importing snippets from a CSV or JSON file. UTF-8 is a text encoding; do not translate it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist kein Text in UTF-8. Sichere sie als UTF-8 und importiere sie erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier n’est pas un texte en UTF-8. Enregistrez-le en UTF-8 et importez-le de nouveau."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не є текстом у кодуванні UTF-8. Збережіть його в UTF-8 та імпортуйте знову."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik nie jest tekstem w UTF-8. Zapisz go jako UTF-8 i zaimportuj ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo no es texto en UTF-8. Guárdalo como UTF-8 e impórtalo de nuevo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не является текстом в кодировке UTF-8. Сохраните его в UTF-8 и импортируйте снова."
+          }
+        }
+      }
+    },
+    "The file holds more than %lld snippets, the most that can be imported." : {
+      "comment" : "Error when importing snippets. %lld is a number (5000).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei enthält mehr als %lld Textbausteine, das Maximum für den Import."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier contient plus de %lld extraits, le maximum pour l’importation."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У файлі понад %lld фрагментів — це більше, ніж можна імпортувати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik zawiera więcej niż %lld fragmentów, a tyle najwięcej można zaimportować."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo contiene más de %lld fragmentos, el máximo que se puede importar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле больше %lld фрагментов — это максимум для импорта."
+          }
+        }
+      }
+    },
+    "The file is not a correct CSV file: a quotation mark does not end its field." : {
+      "comment" : "Error when importing snippets from a CSV file.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist keine korrekte CSV-Datei: Ein Anführungszeichen beendet sein Feld nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier CSV est incorrect : un guillemet ne termine pas son champ."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це некоректний файл CSV: лапки не закривають своє поле."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie jest poprawny plik CSV: cudzysłów nie kończy swojego pola."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo CSV no es correcto: una comilla no cierra su campo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это некорректный файл CSV: кавычка не закрывает своё поле."
+          }
+        }
+      }
+    },
+    "The file is not a snippets file exported by Dexterity." : {
+      "comment" : "Error when importing snippets from a JSON file.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist keine von Dexterity exportierte Textbausteindatei."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier n’est pas un fichier d’extraits exporté par Dexterity."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не файл фрагментів, експортований із Dexterity."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie jest plik fragmentów wyeksportowany z Dexterity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo no es un archivo de fragmentos exportado por Dexterity."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не файл фрагментов, экспортированный из Dexterity."
+          }
+        }
+      }
+    },
+    "Choose which column holds the text." : {
+      "comment" : "Error when importing snippets from a CSV file and no column was chosen as the text of the snippets.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle aus, welche Spalte den Text enthält."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez la colonne qui contient le texte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть, у якому стовпці текст."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz kolumnę, która zawiera tekst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige qué columna contiene el texto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, в каком столбце текст."
+          }
+        }
+      }
+    },
+    "Typing “%@”" : {
+      "comment" : "Trigger: an abbreviation is typed, e.g. Typing “;pause”. %@ is the abbreviation. A noun phrase: it also stands first in the rule sentence. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingabe von „%@“"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie de « %@ »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введення «%@»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisanie „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir «%@»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод «%@»"
+          }
+        }
+      }
+    },
+    "The snippet was not inserted: with its variables the text is too long." : {
+      "comment" : "Shown on screen when a snippet (a text that typing an abbreviation inserts) could not be inserted.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Textbaustein wurde nicht eingefügt: Mit seinen Variablen ist der Text zu lang."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait n’a pas été inséré : avec ses variables, le texte est trop long."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлено: разом зі змінними текст задовгий."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wstawiono fragmentu: wraz ze zmiennymi tekst jest za długi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha insertado el fragmento: con sus variables, el texto es demasiado largo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлен: вместе с переменными текст слишком длинный."
+          }
+        }
+      }
+    },
+    "The snippet was not inserted: the clipboard holds too much to be put back afterwards." : {
+      "comment" : "Shown on screen when a snippet (a text that typing an abbreviation inserts) could not be inserted because pasting it would lose what is on the clipboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Textbaustein wurde nicht eingefügt: Die Zwischenablage enthält zu viel, um es danach wiederherzustellen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait n’a pas été inséré : le presse-papiers contient trop de données pour être rétabli ensuite."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлено: у буфері обміну забагато даних, щоб потім їх повернути."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wstawiono fragmentu: w schowku jest za dużo danych, aby je potem przywrócić."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha insertado el fragmento: el portapapeles contiene demasiado para restaurarlo después."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлен: в буфере обмена слишком много данных, чтобы потом их вернуть."
+          }
+        }
+      }
+    },
+    "Only at the start of a word." : {
+      "comment" : "Shown for approval of a rule that typing an abbreviation runs: the abbreviation counts only when a word starts with it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur am Wortanfang."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo al principio de una palabra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement au début d’un mot."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko na początku słowa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только в начале слова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише на початку слова."
+          }
+        }
+      }
+    },
+    "Also inside a word." : {
+      "comment" : "Shown for approval of a rule that typing an abbreviation runs: the abbreviation also counts in the middle of a word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch innerhalb eines Wortes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También dentro de una palabra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussi à l’intérieur d’un mot."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Także wewnątrz słowa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Также внутри слова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Також усередині слова."
+          }
+        }
+      }
+    },
+    "Capital letters must match." : {
+      "comment" : "Shown for approval of a rule that typing an abbreviation runs: “A” and “a” are different.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß- und Kleinschreibung muss übereinstimmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mayúsculas deben coincidir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les majuscules doivent correspondre."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wielkość liter musi się zgadzać."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регистр букв должен совпадать."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регістр літер має збігатися."
+          }
+        }
+      }
+    },
+    "Capital letters do not matter." : {
+      "comment" : "Shown for approval of a rule that typing an abbreviation runs: “A” and “a” are the same.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß- und Kleinschreibung ist egal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mayúsculas no importan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les majuscules ne comptent pas."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wielkość liter nie ma znaczenia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регистр букв не важен."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регістр літер не важливий."
+          }
+        }
+      }
+    },
+    "This abbreviation mixes letters of different alphabets." : {
+      "comment" : "Shown for approval beside an abbreviation that mixes Latin, Cyrillic or Greek letters: one letter may look like another (a Cyrillic “а” for a Latin “a”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel mischt Buchstaben verschiedener Alphabete."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura mezcla letras de alfabetos distintos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation mélange des lettres d’alphabets différents."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót łączy litery różnych alfabetów."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом сокращении смешаны буквы разных алфавитов."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому скороченні змішано літери різних абеток."
+          }
+        }
+      }
+    },
+    "Show snippets" : {
+      "comment" : "Error when a rule with an edge slide was asked to run by name (a link, a script). %@ is the rule's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textbausteine anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les extraits"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати фрагменти"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż fragmenty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar fragmentos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать фрагменты"
+          }
+        }
+      }
+    },
+    "snippet text template phrase insert paste search" : {
+      "comment" : "Search words for the Show snippets action, separated by spaces. Not shown. Add the words people use for saved texts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "textbaustein text vorlage phrase einfügen einsetzen suchen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "extrait texte modèle phrase insérer coller rechercher"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "фрагмент текст шаблон фраза вставити пошук"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fragment tekst szablon fraza wstaw wklej szukaj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fragmento texto plantilla frase insertar pegar buscar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "фрагмент текст шаблон фраза вставить поиск"
+          }
+        }
+      }
+    },
+    "The abbreviation of “%@” is the start of this one and fires first." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Kürzel von „%@“ ist der Anfang von diesem und löst zuerst aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’abréviation de « %@ » est le début de celle-ci et se déclenche en premier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення «%@» — це початок цього, тож воно спрацює першим."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót „%@” jest początkiem tego i zadziała pierwszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La abreviatura de «%@» es el principio de esta y se activa primero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сокращение «%@» — начало этого и сработает первым."
+          }
+        }
+      }
+    },
+    "The rule “%@” has the same abbreviation, and the rule wins." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of a rule that runs when the same abbreviation is typed. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ hat dasselbe Kürzel, und die Regel hat Vorrang."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » a la même abréviation, et c’est la règle qui l’emporte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» має таке саме скорочення, і перевагу має правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” ma ten sam skrót i to ona ma pierwszeństwo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla «%@» tiene la misma abreviatura, y gana la regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У правила «%@» такое же сокращение, и правило имеет приоритет."
+          }
+        }
+      }
+    },
+    "The snippet was not inserted." : {
+      "comment" : "Shown on screen when a snippet picked in the snippets panel was not inserted, for example because another app came to the front or Dexterity was paused.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Textbaustein wurde nicht eingefügt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait n’a pas été inséré."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wstawiono fragmentu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha insertado el fragmento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлен."
+          }
+        }
+      }
+    },
+    "The snippet was not inserted: a password field or Secure Input is active." : {
+      "comment" : "Shown on screen when a snippet was not inserted or the snippets panel was not opened because macOS protects what is typed (Secure Input). Use the macOS term for password fields.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Textbaustein wurde nicht eingefügt: Ein Passwortfeld oder die sichere Tastatureingabe ist aktiv."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait n’a pas été inséré : un champ de mot de passe ou la saisie sécurisée est active."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлено: активне поле пароля або безпечне введення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wstawiono fragmentu: aktywne jest pole hasła lub bezpieczne wprowadzanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha insertado el fragmento: hay un campo de contraseña o la entrada segura está activa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент не вставлен: активно поле пароля или безопасный ввод."
+          }
+        }
+      }
+    },
+    "The snippet “%@” has the same abbreviation. Only one of them is inserted." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of another snippet. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Textbaustein „%@“ hat dasselbe Kürzel. Nur einer von beiden wird eingefügt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait « %@ » a la même abréviation. Un seul des deux est inséré."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент «%@» має таке саме скорочення. Вставляється лише один із них."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment „%@” ma ten sam skrót. Wstawiany jest tylko jeden z nich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El fragmento «%@» tiene la misma abreviatura. Solo se inserta uno de los dos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У фрагмента «%@» такое же сокращение. Вставляется только один из них."
+          }
+        }
+      }
+    },
+    "This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel endet mit dem Kürzel von „%@“: Wer dieses tippt, fügt dieses ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation se termine par celle de « %@ » : la taper insère celle-ci."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення закінчується скороченням «%@»: набір цього вставляє саме його."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót kończy się skrótem „%@”: wpisanie go wstawia ten fragment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura termina con la de «%@»: al escribirla se inserta esta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение оканчивается сокращением «%@»: при наборе этого вставится оно."
+          }
+        }
+      }
+    },
+    "This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist das Ende des Kürzels von „%@“: Wer jenes tippt, fügt jenes ein, nicht dieses."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation est la fin de celle de « %@ » : taper celle-là insère celle-là, pas celle-ci."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — кінець скорочення «%@»: набір того вставляє те, а не це."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest końcówką skrótu „%@”: wpisanie tamtego wstawia tamten, nie ten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura es el final de la de «%@»: al escribir aquella se inserta aquella, no esta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — конец сокращения «%@»: при наборе того вставится то, а не это."
+          }
+        }
+      }
+    },
+    "This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end." : {
+      "comment" : "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist der Anfang des Kürzels von „%@“, das sich dann nie zu Ende tippen lässt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation est le début de celle de « %@ », qui ne pourra donc jamais être tapée en entier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — початок скорочення «%@», тож те ніколи не вдасться набрати до кінця."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest początkiem skrótu „%@”, którego nie da się więc wpisać do końca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura es el principio de la de «%@», que así nunca se podrá escribir entera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — начало сокращения «%@», поэтому то никогда не удастся набрать целиком."
+          }
+        }
+      }
+    },
+    "Snippets are not inserted into Dexterity or into an app you excluded." : {
+      "comment" : "Shown on screen when the snippets panel was asked for while Dexterity itself or an excluded app is in front.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textbausteine werden nicht in Dexterity oder in eine ausgeschlossene App eingefügt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les extraits ne sont pas insérés dans Dexterity ni dans une app que vous avez exclue."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагменти не вставляються в Dexterity і у виключені вами програми."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragmenty nie są wstawiane do Dexterity ani do wykluczonej przez Ciebie aplikacji."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los fragmentos no se insertan en Dexterity ni en una app que hayas excluido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагменты не вставляются в Dexterity и в исключённые вами приложения."
+          }
+        }
+      }
+    },
+    "The file has more than %lld columns, the most that can be imported." : {
+      "comment" : "Error when importing snippets from a CSV file. %lld is a number (20).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei hat mehr als %lld Spalten, mehr lassen sich nicht importieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier compte plus de %lld colonnes, le maximum importable."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У файлі понад %lld стовпців — більше імпортувати не можна."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik ma więcej niż %lld kolumn, a więcej nie można zaimportować."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo tiene más de %lld columnas, el máximo que se puede importar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле больше %lld столбцов — больше импортировать нельзя."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

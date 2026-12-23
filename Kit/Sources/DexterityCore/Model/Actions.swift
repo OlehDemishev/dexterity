@@ -68,6 +68,9 @@ public enum Action: Hashable, Sendable {
     case setVariable(name: String, value: String)
     /// A variable that is `off` becomes `on`, any other value becomes `off` (#108, ADR-0053).
     case toggleVariable(name: String)
+    /// Opens the panel of snippets (#109, ADR-0054 point 9): `{"showSnippets":{}}`. It runs no code and presses no key; only
+    /// a snippet the user picks in the panel, one that is approved, is inserted.
+    case showSnippets
 
     /// Whether the action can be written to a rules file and read back: Press several keys has 1 to 32 keys, a variable's name and a
     /// value have 1 to 40 characters. A file that breaks this is unreadable (ADR-0053), so a rule that does is never saved.
@@ -98,7 +101,7 @@ public enum Action: Hashable, Sendable {
     public var title: String {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .runShell, .runAppleScript, .middleClick:
+             .runShell, .runAppleScript, .middleClick, .showSnippets:
             return kind.title
         case .switchWindows(let style, _):
             switch style {
@@ -149,7 +152,7 @@ public enum Action: Hashable, Sendable {
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
-             .pressKeys, .setVariable, .toggleVariable:
+             .pressKeys, .setVariable, .toggleVariable, .showSnippets:
             return false
         }
     }
@@ -176,7 +179,7 @@ extension Action: Codable {
     private enum Kind: String, CodingKey {
         case quitFrontApp, forceQuitFrontApp, hideFrontApp, closeFrontWindow, minimizeFrontWindow, sendShortcut
         case openApp, openURL, runShell, runAppleScript, snapWindow, system, showHUD, delay, adjustLevel, middleClick
-        case switchWindows, pressKeys, setVariable, toggleVariable
+        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets
     }
 
     private enum Parameters: String, CodingKey {
@@ -197,6 +200,7 @@ extension Action: Codable {
         case .closeFrontWindow: self = .closeFrontWindow
         case .minimizeFrontWindow: self = .minimizeFrontWindow
         case .middleClick: self = .middleClick
+        case .showSnippets: self = .showSnippets
         case .sendShortcut: self = .sendShortcut(combo: try inner.decode(KeyCombo.self, forKey: .combo))
         case .openApp: self = .openApp(bundleID: try inner.decode(String.self, forKey: .bundleID))
         case .openURL: self = .openURL(url: try inner.decode(String.self, forKey: .url))
@@ -247,6 +251,7 @@ extension Action: Codable {
         case .closeFrontWindow: _ = parameters(.closeFrontWindow)
         case .minimizeFrontWindow: _ = parameters(.minimizeFrontWindow)
         case .middleClick: _ = parameters(.middleClick)
+        case .showSnippets: _ = parameters(.showSnippets)
         case .sendShortcut(let combo):
             var c = parameters(.sendShortcut)
             try c.encode(combo, forKey: .combo)
