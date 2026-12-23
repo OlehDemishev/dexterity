@@ -23,6 +23,7 @@ extension Trigger {
     /// index and the recognizers compare triggers, so every trigger that comes from a file goes through this.
     public var canonical: Trigger {
         if let keys = keyPressCanonical { return keys }
+        if let typed = typedParts { return .typed(typed.text, wordStart: typed.wordStart, exactCase: typed.exactCase) }
         guard case .trackpadShape(let shape, let fingers, let modifiers?) = self, modifiers.isEmpty else { return self }
         return .trackpadShape(shape: shape, fingers: fingers, modifiers: nil)
     }
@@ -32,6 +33,10 @@ extension Trigger {
     /// the spelling the file has (main's fingerprint of it, so no approval is lost or changed); only the lookup is the same key.
     public var matchKey: Trigger {
         let trigger = canonical
+        // An abbreviation that ignores case is one trigger however it is written.
+        if let typed = trigger.typedParts, !typed.exactCase {
+            return .typed(typed.text.lowercased(), wordStart: typed.wordStart, exactCase: false)
+        }
         if case .keyboardShortcut(let combo) = trigger, let code = KeyCodes.readOnlyCode(named: combo.key) {
             return .keyboardShortcut(combo: KeyCombo(key: "keycode:\(code)", modifiers: combo.modifiers))
         }

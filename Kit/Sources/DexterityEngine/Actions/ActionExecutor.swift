@@ -180,6 +180,19 @@ final class HUDActionHandler: ActionHandler {
     }
 }
 
+/// "Show snippets" (#109): asks the engine to open its panel.
+final class SnippetMenuActionHandler: ActionHandler {
+    private let show: () -> Void
+
+    init(show: @escaping () -> Void) {
+        self.show = show
+    }
+
+    func handles(_ action: Action) -> Bool { action == .showSnippets }
+
+    func perform(_ action: Action) { show() }
+}
+
 // MARK: - Helpers
 
 /// Presses one key combination: down and up, both posted or neither. False if nothing was posted.

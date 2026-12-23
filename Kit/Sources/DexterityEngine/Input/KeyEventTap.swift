@@ -22,10 +22,22 @@ protocol KeyTapping: AnyObject {
     var onKeyEvent: ((KeyEvent) -> KeyDecision)? { get set }
     /// macOS disabled the tap (too slow, or by user input): the key engine ends everything. Input thread.
     var onDisabled: (() -> Void)? { get set }
+    /// The abbreviations (ADR-0054). nil (the default): no character is looked at and the tap does what it always did.
+    /// Set: it also sees key-ups and modifier changes, so that what must wait while a text is inserted keeps its order.
+    /// Input thread only.
+    var typing: TypedKeySink? { get set }
     var isRunning: Bool { get }
     /// Call on the thread that owns `runLoop`.
     func start(on runLoop: CFRunLoop) -> Bool
     func stop()
+}
+
+extension KeyTapping {
+    /// A tap that reads no typing (the fakes of tests that do not care).
+    var typing: TypedKeySink? {
+        get { nil }
+        set {}
+    }
 }
 
 final class KeyEventTap: KeyTapping {
@@ -33,15 +45,34 @@ final class KeyEventTap: KeyTapping {
     var onKey: ((KeyCombo) -> Bool)?
     var swallowsKey: (() -> Bool)?
     var onDisabled: (() -> Void)?
+    var typing: TypedKeySink? {
+        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || onKeyEvent != nil) }
+    }
+    /// Sends one event in order with the typed ones, through the tap's proxy. Tests replace it.
+    var eventPoster: (CGEventTapProxy?, CGEvent) -> Void = { proxy, event in
+        guard let proxy else { return }
+        event.tapPostEvent(proxy)
+    }
+    /// A replacement as a real event, to be read before it is sent. Tests replace it.
+    var makeEvent: (KeyEvent) -> CGEvent? = { $0.makeCGEvent() }
+    /// False (tests): `start` installs no tap; the test hands events to `handle`.
+    private let installs: Bool
+    private var startedWithoutTap = false
+
+    init(installs: Bool = true) {
+        self.installs = installs
+    }
     /// Armed (ADR-0048) while set. Changing it on a running tap installs the tap again with the other mask.
     var onKeyEvent: ((KeyEvent) -> KeyDecision)? {
-        didSet {
-            guard (oldValue == nil) != (onKeyEvent == nil), let runLoop, tap != nil else { return }
-            stop()
-            if !start(on: runLoop) {
-                // The tap is gone, shortcuts included: say so (no key data); the module refreshes its status.
-                dexLog("Dexterity: could not install the key tap again after the armed set changed")
-            }
+        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || typing != nil) }
+    }
+
+    private func reinstallIfMaskChanged(wasAll: Bool) {
+        guard wasAll != (onKeyEvent != nil || typing != nil), let runLoop, tap != nil else { return }
+        stop()
+        if !start(on: runLoop) {
+            // The tap is gone, shortcuts included: say so (no key data); the module refreshes its status.
+            dexLog("Dexterity: could not install the key tap again after the armed set changed")
         }
     }
     /// The clock of the events' times, seconds (monotonic). Tests set their own.
@@ -66,17 +97,24 @@ final class KeyEventTap: KeyTapping {
         return mask
     }
 
+    /// The mask of the tap as it is armed now.
+    var mask: CGEventMask { Self.eventMask(armed: onKeyEvent != nil || typing != nil) }
+
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private var runLoop: CFRunLoop?
     private var swallowedCombo: KeyCombo?
 
-    var isRunning: Bool { tap != nil }
+    var isRunning: Bool { tap != nil || startedWithoutTap }
 
     /// Call on the thread that owns `runLoop`.
     func start(on runLoop: CFRunLoop) -> Bool {
         if tap != nil { return true }
-        let mask = Self.eventMask(armed: onKeyEvent != nil)
+        if !installs {
+            startedWithoutTap = true
+            return true
+        }
+        let mask = self.mask
         let userInfo = Unmanaged.passUnretained(self).toOpaque()
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
@@ -108,6 +146,7 @@ final class KeyEventTap: KeyTapping {
         tap = nil
         source = nil
         runLoop = nil
+        startedWithoutTap = false
     }
 
     func handle(type: CGEventType, event: CGEvent, proxy: CGEventTapProxy? = nil) -> Unmanaged<CGEvent>? {
@@ -115,16 +154,32 @@ final class KeyEventTap: KeyTapping {
         // keys were missed meanwhile.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             onDisabled?()
+            typing?.tapFailed()
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return Unmanaged.passUnretained(event)
         }
-        guard type == .keyDown || (onKeyEvent != nil && (type == .keyUp || type == .flagsChanged)) else {
+        // The wake event of an insertion never reaches an app, also one that comes after the abbreviations are gone.
+        if event.getIntegerValueField(.eventSourceUserData) == typingWakeMarker {
+            typing?.wake(post: { eventPoster(proxy, $0) }, replay: { held in
+                if let out = handle(type: held.type, event: held, proxy: proxy) { eventPoster(proxy, out.takeUnretainedValue()) }
+            })
+            return nil
+        }
+        guard type == .keyDown || ((onKeyEvent != nil || typing != nil) && (type == .keyUp || type == .flagsChanged)) else {
             return Unmanaged.passUnretained(event)
         }
         if event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker {
             return Unmanaged.passUnretained(event)
         }
+        guard let typing else { return decide(type: type, event: event, proxy: proxy) }
+        // While a text is being inserted every key waits for its turn.
+        if typing.takes(event) { return nil }
+        guard let out = decide(type: type, event: event, proxy: proxy) else { return nil }
+        return typing.goingOn(event) ? out : nil
+    }
 
+    /// The decision about a user's event, as it was before there were abbreviations.
+    private func decide(type: CGEventType, event: CGEvent, proxy: CGEventTapProxy?) -> Unmanaged<CGEvent>? {
         // Nothing about the key is looked at: only whether it is to be swallowed (ADR-0015).
         if type == .keyDown, swallowsKey?() == true {
             swallowedCombo = nil
@@ -133,12 +188,14 @@ final class KeyEventTap: KeyTapping {
         if let onKeyEvent {
             return handleArmed(type: type, event: event, proxy: proxy, onKeyEvent: onKeyEvent)
         }
+        // Key-ups and modifier changes are seen only for the abbreviations' sake: no rule looks at them.
+        guard type == .keyDown else { return Unmanaged.passUnretained(event) }
         let code = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
         let combo = KeyCombo(keyCode: code, flags: event.flags)
 
         // Auto-repeat of a handled combo: swallow, but do not run the rule again.
         if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 {
-            return combo == swallowedCombo ? nil : Unmanaged.passUnretained(event)
+            return isRepeatOfSwallowed(combo) ? nil : Unmanaged.passUnretained(event)
         }
         if onKey?(combo) == true {
             swallowedCombo = combo
@@ -159,16 +216,29 @@ final class KeyEventTap: KeyTapping {
             return nil
         case .replace(let events):
             swallowedCombo = nil
-            replacementPoster(proxy, events)
+            send(events, proxy: proxy)
             return nil
         case .passAfter(let events, let flags):
             // The engine holds modifiers for the user (Hyper, Super): these go first, then this event goes on with their flags, so
             // the system's own modifier state, which does not know them, does not matter. The shortcut rules see it as it is now.
-            if !events.isEmpty { replacementPoster(proxy, events) }
+            if !events.isEmpty { send(events, proxy: proxy) }
             event.flags = CGEventFlags(rawValue: event.flags.rawValue | flags.rawValue)
             return passed(type: type, event: event, keyEvent: keyEvent)
         case .pass:
             return passed(type: type, event: event, keyEvent: keyEvent)
+        }
+    }
+
+    /// The key engine's replacements. With abbreviations armed each is read before it goes, and the one that completes
+    /// an abbreviation is kept back.
+    private func send(_ events: [KeyEvent], proxy: CGEventTapProxy?) {
+        guard let typing else {
+            replacementPoster(proxy, events)
+            return
+        }
+        for event in events {
+            guard let cg = makeEvent(event) else { continue }
+            if typing.goingOn(cg) { eventPoster(proxy, cg) }
         }
     }
 
@@ -177,7 +247,7 @@ final class KeyEventTap: KeyTapping {
         guard type == .keyDown else { return Unmanaged.passUnretained(event) }
         let combo = KeyCombo(keyCode: keyEvent.code, flags: event.flags)
         if keyEvent.isRepeat {
-            return combo == swallowedCombo ? nil : Unmanaged.passUnretained(event)
+            return isRepeatOfSwallowed(combo) ? nil : Unmanaged.passUnretained(event)
         }
         if onKey?(combo) == true {
             swallowedCombo = combo
@@ -186,6 +256,10 @@ final class KeyEventTap: KeyTapping {
         swallowedCombo = nil
         return Unmanaged.passUnretained(event)
     }
+
+    /// By the key alone: the modifiers of a held shortcut change under it (let go first, or a Hyper or tap-hold key let go
+    /// by the rule itself, as the snippets panel does). Every new press decides again, so nothing else is caught.
+    private func isRepeatOfSwallowed(_ combo: KeyCombo) -> Bool { combo.key == swallowedCombo?.key }
 }
 
 extension KeyEvent {

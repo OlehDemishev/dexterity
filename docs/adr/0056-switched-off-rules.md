@@ -1,6 +1,6 @@
 # 0056. A rule that is switched off cannot be run from outside the app
 
-Status: Proposed, 2026-12-23 (#39, D4 of the security audit)
+Status: Accepted, 2026-12-23 (#39, D4 of the security audit; approved by Oleh)
 
 ## Context
 

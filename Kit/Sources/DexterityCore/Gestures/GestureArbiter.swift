@@ -326,7 +326,7 @@ public final class GestureArbiter {
             case .trackpadTipTap(let resting, let side):
                 guard armsRests, TipTapSettings.restingCounts.contains(resting) else { continue }
                 tipTaps[resting, default: []].insert(side)
-            case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence:
+            case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText:
                 break
             case .trackpadClick, .trackpadForceClick:
                 // Clicks come from the mouse tap, not from a recognizer (#56, ADR-0040).
@@ -484,6 +484,8 @@ public final class GestureArbiter {
                 }
             } else if !before.contains(where: { $0.id == anchored.id && anchored.takeOver($0) }) {
                 anchored.beginLate(at: frame)
+                // Fingers that lifted count too: a touch that already had more than rest is no tap beside them.
+                if let tipTap = anchored as? TipTapRecognizer, mostFingers > tipTap.resting { tipTap.abandon() }
             }
         }
         applyFlags()

@@ -92,6 +92,7 @@ targets:
       - path: App/Sources/HUD.swift
       - path: App/Sources/SequenceHint.swift
       - path: App/Sources/WindowSwitcher.swift
+      - path: App/Sources/Snippets/SnippetMenuPanel.swift
     dependencies:
       - package: DexterityKit
         product: DexterityCore

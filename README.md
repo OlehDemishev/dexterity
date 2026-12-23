@@ -222,7 +222,7 @@ never turns it back on.
 
   The update channel and Sparkle's own settings are in the app's preferences (`app.dexterity`).
 - **What it reads, without changing:** your trackpad and Mission Control settings, to warn about clashing
-  gestures; and its own crash logs in `~/Library/Logs/DiagnosticReports`, to offer a report after a crash.
+  gestures; your keyboard shortcut settings, for the Shortcuts window; and its own crash logs in `~/Library/Logs/DiagnosticReports`, to offer a report after a crash.
 - **What leaves your Mac:**
   - An update check downloads one small file from GitHub Pages
     (`olehdemishev.github.io/dexterity/appcast.xml`). GitHub sees your IP address and the Dexterity
@@ -311,7 +311,8 @@ no keys, no text, no app names and nothing from your screen; open it in any text
   choice in either place shows in the other. A problem report stays in English (see
   [Report a problem](#report-a-problem)); what you write in it can be in any language.
 - **Rules that run commands or press keys ask first.** A rule that runs a shell command, an AppleScript, a
-  link that is not a web page, or presses keys runs only after you approve it. Rules you save in the Rules
+  link that is not a web page, or presses keys runs only after you approve it, and so does every rule that
+  typing an abbreviation runs. Rules you save in the Rules
   window are approved by saving. Rules added or changed any other way (by another app, a restored backup, a
   rules file from another Mac, or the first start after the update that brought this) wait: the menu says
   so, and **Rules…** lists them with the full text of what they would run, with **Approve** and **Delete**.
@@ -421,13 +422,50 @@ In the rules file a rule with conditions has its trigger written as `{"condition
 without its conditions. A condition this version cannot read makes the rule unreadable too. Rules without conditions are written as before.
 Not included: conditions by keyboard or input source, arithmetic, "or" between conditions (use two rules), a time limit on a variable.
 
+## Typing an abbreviation
+
+A rule's trigger can be **Typing an abbreviation** (rule editor → Keyboard): 2 to 32 characters without spaces, such as `;pause`. When
+you finish typing it, the last character is held back, the ones before it are deleted and the rule runs. By default it counts only at
+the start of a word and ignores capital letters. It needs the Keyboard module and the Accessibility permission.
+
+## All shortcuts
+
+**Keyboard Shortcuts…** (menu, or the Rules window) lists every keyboard shortcut in one place: your rules with a keyboard trigger (also
+switched-off ones and ones that wait for approval) and macOS's own shortcuts. Search by name, key or app, and filter to
+Dexterity's, macOS's or conflicts only. A shortcut is marked when macOS or another of your rules uses the same keys where both can
+apply, also when a sequence, a double press or an abbreviation gets in the way of another, when a double press or keys pressed
+together hold back the key of a one-key shortcut, or an abbreviation clashes with one
+of your snippets (snippets themselves are not listed). A row shows five reasons at most and says how many more there are. A click on a rule opens it in the Rules window. macOS's settings are only read; its shortcuts are changed in System
+Settings → Keyboard. A macOS shortcut Dexterity does not know is listed as "Another macOS shortcut".
+
+## Snippets
+
+Snippets are saved texts. Make them in **Snippets…** (menu, or the Rules window): a name, the text, an abbreviation if typing it
+should insert the text, in which apps, and how (typed or pasted). `{date}`, `{time}`, `{clipboard}` and `{cursor}` are filled in as the
+text is inserted. The action **Show snippets** (bind it to a gesture or a shortcut) opens a search panel: type, choose with the arrows,
+press Return, and the text goes into the app you were in; Escape or a click elsewhere closes it. CSV and JSON files can be imported
+(with a preview) and the list exported as JSON.
+
+Snippets are plain text in Dexterity's folder, also in `backups/`: do not keep passwords in them. Snippets added or changed outside
+Dexterity are not inserted until you have read and approved them.
+
+What Dexterity keeps of your typing: how far the last characters match an abbreviation, never the characters (ADR-0054). It forgets
+that when you switch apps, click, use the arrows, Tab, Return, Escape or a shortcut with ⌘ or ⌃, after 10 seconds, and while paused or
+asleep. Nothing is read when no abbreviation exists, in excluded apps, in password fields (Secure Input) or while an input method
+(Chinese, Japanese, …) is selected. It can go wrong where an app changes the text as you type (autocorrect), and in some remote
+desktops and games.
+
+A snippet of several lines or of more than 200 characters is pasted rather than typed (one set to be typed: of more than
+2,000 characters), and the clipboard is put back a moment
+later. Pasting is no protection in a terminal: some shells run every pasted line at once.
+
 ## Not there yet
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
 - Magic Mouse gestures (they need recordings from a real mouse). Edge sliders for other levels (keyboard
   backlight, external monitors over DDC).
-- Leader sequences (designed, ADR-0052), snippets, layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
+- Leader sequences (designed, ADR-0052), layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
   Rectangle.

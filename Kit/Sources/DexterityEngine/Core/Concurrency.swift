@@ -23,6 +23,24 @@ public final class Atomic<Value>: @unchecked Sendable {
     }
 }
 
+/// A number that only grows, raised on any thread.
+final class Counter: @unchecked Sendable {
+    private var storage = 0
+    private let lock = NSLock()
+
+    var value: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return storage
+    }
+
+    func increment() {
+        lock.lock()
+        storage += 1
+        lock.unlock()
+    }
+}
+
 /// The input thread: event taps and touch processing live here, never on the main thread (ADR-0006).
 /// The main thread can be busy drawing the settings window; typing must never wait for it.
 public final class InputThread: Thread {

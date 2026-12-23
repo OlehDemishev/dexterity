@@ -39,6 +39,10 @@ public protocol DexterityModule: AnyObject {
     /// no use for shapes ignores it. A module that runs rebuilds what it armed, so a drawing under way is dropped.
     func shapesDidChange(_ shapes: ShapeLibrary)
 
+    /// The snippets typing can insert now: on, approved, with an abbreviation (ADR-0054). Called on the main thread before
+    /// every `rulesDidChange`.
+    func snippetsDidChange(_ snippets: [Snippet])
+
     /// Actions this module knows how to perform.
     var actionHandlers: [ActionHandler] { get }
 }
@@ -47,6 +51,7 @@ public extension DexterityModule {
     var actionHandlers: [ActionHandler] { [] }
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {}
     func shapesDidChange(_ shapes: ShapeLibrary) {}
+    func snippetsDidChange(_ snippets: [Snippet]) {}
 
     var missingPermissions: [Permission] {
         requiredPermissions.filter { !$0.isGranted }
@@ -77,6 +82,8 @@ public final class ModuleContext {
     var keyTriggerSession: () -> KeyEngine.KeyTriggerSession = { KeyEngine.KeyTriggerSession() }
     /// Tells the leader hint panel what to show (#107, ADR-0052). Input thread; never blocks. The default shows nothing.
     var sequenceHint: (SequenceHintContent) -> Void = { _ in }
+    /// What matching and inserting abbreviations needs from the engine (ADR-0054). Without one nothing is ever matched.
+    var typingEnvironment: () -> TypingEnvironment = { TypingEnvironment() }
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

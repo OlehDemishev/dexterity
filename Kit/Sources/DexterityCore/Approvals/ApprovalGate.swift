@@ -34,6 +34,17 @@ public struct ApprovalGate: Sendable {
         return approved.contains(fingerprint)
     }
 
+    /// A snippet types into whatever app is in front: it runs only once what it does was approved (ADR-0054 point 8).
+    public func allows(_ snippet: Snippet) -> Bool { approved.contains(snippet.fingerprint) }
+
+    /// The same with the fingerprint worked out before (`SnippetFingerprints`).
+    public func allows(_ fingerprint: RuleFingerprint) -> Bool { approved.contains(fingerprint) }
+
+    /// The snippets that wait for an approval, in file order.
+    public func waiting(in snippets: [Snippet]) -> [Snippet] {
+        snippets.filter { !allows($0) }
+    }
+
     /// The rules that wait for an approval, in file order.
     public func waiting(in rules: [Rule]) -> [Rule] {
         rules.filter { !allows($0) }
@@ -44,6 +55,30 @@ public struct ApprovalGate: Sendable {
         rules.enumerated().compactMap { position, rule in
             allows(rule) ? nil : WaitingRule(rule: rule, position: position)
         }
+    }
+}
+
+/// The fingerprints of the loaded snippets, computed once per snippet and again only when it changed: hashing 5,000 of
+/// them at every publish would stall the main thread.
+public struct SnippetFingerprints {
+    private var known: [String: (snippet: Snippet, fingerprint: RuleFingerprint)] = [:]
+    /// Tests: how many were worked out.
+    public private(set) var computed = 0
+
+    public init() {}
+
+    public mutating func of(_ snippet: Snippet) -> RuleFingerprint {
+        if let entry = known[snippet.id], entry.snippet == snippet { return entry.fingerprint }
+        computed += 1
+        let fingerprint = snippet.fingerprint
+        known[snippet.id] = (snippet, fingerprint)
+        return fingerprint
+    }
+
+    /// Forgets what is not in the file any more: no text stays in memory for a deleted snippet.
+    public mutating func keep(only snippets: [Snippet]) {
+        let ids = Set(snippets.map(\.id))
+        known = known.filter { ids.contains($0.key) }
     }
 }
 

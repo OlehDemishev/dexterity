@@ -9,6 +9,8 @@ public enum ApprovalDisplay {
         case conditions
         /// A variable that the rule sets or switches (#108, ADR-0053).
         case variable
+        /// The abbreviation a rule's trigger is typed as (ADR-0054), and when it counts.
+        case abbreviation, typingOptions
     }
 
     /// One action as the window shows it.
@@ -25,6 +27,11 @@ public enum ApprovalDisplay {
         /// A name or value mixes letters of Latin, Cyrillic or Greek (#108): a look-alike letter passes for another. Said like hidden
         /// characters are (`mixesAlphabetsNote`).
         public var mixesAlphabets: Bool = false
+    }
+
+    /// The same beside a rule's abbreviation.
+    public static var abbreviationMixesAlphabetsNote: String {
+        Loc.string("This abbreviation mixes letters of different alphabets.", comment: "Shown for approval beside an abbreviation that mixes Latin, Cyrillic or Greek letters: one letter may look like another (a Cyrillic “а” for a Latin “a”).")
     }
 
     /// The short sentence shown beside an item with `mixesAlphabets`.
@@ -47,7 +54,24 @@ public enum ApprovalDisplay {
                              hasHiddenCharacters: name.markedHidden || value.markedHidden,
                              mixesAlphabets: VariableRules.mixesAlphabets(condition.variable) || VariableRules.mixesAlphabets(condition.value)))
         }
-        return list + actionItems(rule)
+        return list + typingItems(rule) + actionItems(rule)
+    }
+
+    /// The abbreviation alone in its item, so nothing it holds can pass for a sentence about it.
+    private static func typingItems(_ rule: Rule) -> [Item] {
+        guard let typed = rule.trigger.typedParts else { return [] }
+        let text = Self.oneLine(typed.text)
+        let word = typed.wordStart
+            ? Loc.string("Only at the start of a word.", comment: "Shown for approval of a rule that typing an abbreviation runs: the abbreviation counts only when a word starts with it.")
+            : Loc.string("Also inside a word.", comment: "Shown for approval of a rule that typing an abbreviation runs: the abbreviation also counts in the middle of a word.")
+        let letters = typed.exactCase
+            ? Loc.string("Capital letters must match.", comment: "Shown for approval of a rule that typing an abbreviation runs: “A” and “a” are different.")
+            : Loc.string("Capital letters do not matter.", comment: "Shown for approval of a rule that typing an abbreviation runs: “A” and “a” are the same.")
+        return [
+            Item(kind: .abbreviation, text: text.text, lines: 1, characters: typed.text.unicodeScalars.count,
+                 hasHiddenCharacters: text.markedHidden, mixesAlphabets: VariableRules.mixesAlphabets(typed.text)),
+            Item(kind: .typingOptions, text: word + "\n" + letters, lines: 2, characters: 0, hasHiddenCharacters: false),
+        ]
     }
 
     private static func actionItems(_ rule: Rule) -> [Item] {
@@ -78,7 +102,7 @@ public enum ApprovalDisplay {
                             characters: name.unicodeScalars.count, hasHiddenCharacters: n.markedHidden,
                             mixesAlphabets: VariableRules.mixesAlphabets(name))
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows:
+                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows, .showSnippets:
                 return nil
             case .middleClick:
                 // No text to show: the rule sentence above names it (#56).

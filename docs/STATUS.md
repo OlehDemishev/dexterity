@@ -1,25 +1,75 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-G done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
+**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
 **Updated:** 2026-12-23
 
 **Now:**
-- #109: text triggers and snippets (ADR-0054), core and engine first (`feat/snippets`), then the windows
+- #113: the searchable list of all shortcuts is done (PR 145); next its first criterion, the front app's menu shortcuts while Command is held
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
-- #110-#114 in the order of `docs/plan/step-3.md`
+- #110-#114 in the order of `docs/plan/step-3.md`; #113 first, because #110 waits for a decision
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
+- decide on ADR-0055 (keyboard layouts, PR 141) and ADR-0056 (switched-off rules, PR 140)
+- try snippets on a real Mac (list in PR 142) before the next beta
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — One list of all keyboard shortcuts (branch `feat/shortcut-list`)
+
+Done: second criterion of #113. The window "Keyboard Shortcuts" lists rules with a keyboard trigger and macOS's own shortcuts (its
+settings are only read), with search, a filter and what clashes marked: equal keys, macOS's shortcuts with fn, sequences, double
+presses, keys pressed together, abbreviations and snippets. `render-snippets.sh` draws the windows light and dark.
+Checked: `./scripts/check.sh` green; pictures in English, German and Russian. Reviewed by an independent Claude Opus 5.6 (not the
+author; Gemini's quota is out, #129): shortcuts macOS has on by default were missing, a list of thousands of rules was slow, some clashes
+were not marked; fixed with tests.
+Left: the first criterion (hold Command to see the front app's menu shortcuts). Which macOS shortcuts are on by default was compared with
+one Mac only. The rule editor does not warn about two abbreviations that differ only in capitals or in "start of a word" (#144). Not opened
+in a running app yet. Oleh approved the window on 2026-12-23. GitHub gave CI no macOS runner four times that morning, so nothing was tested
+there; if that goes on, the merge rests on the full local check of the same content (ADR-0023), and CI on main must pass before the next beta.
+
+## 2026-12-23 — Leftovers of complex rules (branch `fix/rule-leftovers`)
+
+Done: #136 and #137. A key recording ends when the rule's actions change in the file, so the key never lands in another action; its
+notice also shows for rules made in this session. A rule with a number no type can hold (`1e999`) is kept as its text and written back
+(ADR-0030 had it as an exception). A tap beside a resting finger, whose rule begins to apply late, counts fingers that lifted.
+Checked: `./scripts/check.sh` green. Reviewed by an independent Claude Opus 5.6 (not the author; Gemini's quota is out, #129): two
+actions with one identity and a save that took minutes with thousands of such rules, both brought in by this branch and fixed with tests.
+Left: the first schema migration must keep such rules too (`JSONSerialization` refuses the whole file for one; noted in ADR-0030).
+
+## 2026-12-23 — Snippets window, search panel, import and export (branch `feat/snippets-window`)
+
+Done: second part of #109 (ADR-0054). The snippets window (list, editor, preview, warnings, snippets that wait for approval), the
+action "Show snippets" with its search panel, import from CSV and JSON, export to JSON. Large imports write their approvals through a
+queue; Quit waits for it, revocations first. Tests no longer follow the apps used on the Mac meanwhile.
+Checked: `./scripts/check.sh` green. Two rounds and a last look by an independent Claude Opus 5.6 (not the author; Gemini's quota is
+out, #129): a crash when the CSV sheet closed, keys held too long, a missed click after a choice; all fixed with tests.
+Left: PR 139 was merged on a full local check, because CI got no runner (ADR-0023): CI has to pass on main before the next beta.
+Nothing tried on a real Mac (list in the pull request). Known limits: Escape held after a choice reaches the app if the keyboard
+module restarts meanwhile; Caps Lock tapped as Escape does not take a choice back; several texts completed by waiting keys each have
+their own second.
+
+## 2026-12-23 — Text triggers and snippets, core and engine (branch `feat/snippets`)
+
+Done: first part of #109 (ADR-0054). Typing an abbreviation runs a rule or puts in a snippet, typed or pasted, with date, time,
+clipboard and cursor. Only how far an abbreviation matches is remembered, never what was typed; without abbreviations no character is
+read. Snippets live in `snippets.json`; one from outside waits for approval, and so does every rule that typing runs. The rule editor
+has the text trigger; the snippets window, search panel, import and export come in the second part.
+Checked: `./scripts/check.sh` green. Two rounds of review by an independent Claude Opus 5.6 (not the author; Gemini's quota is out,
+#129): a lost clipboard, work in the key tap, an approval kept by an equivalent spelling (U+037E for a semicolon), two pastes in one
+go; all fixed with tests that fail without the fix.
+Left: nothing tried on a real Mac (typing into real apps, pasting and the clipboard coming back, input methods). Known limits: an
+inline completion can leave a letter of the abbreviation (begin it with a sign, `;addr`); some terminals run each pasted line; a
+program that writes the clipboard in the moment before the paste. An import approves each snippet with its own keychain write: to be
+measured before the import window ships.
 
 ## 2026-12-23 — Gestures whose rule does not apply (branch `fix/gesture-claims`)
 

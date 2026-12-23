@@ -188,6 +188,36 @@ final class KeyPressEngineTests: XCTestCase {
         wait(for: [ran], timeout: 2)
     }
 
+    /// What the Shortcuts window marks (#113): a key a double press or keys together hold back is typed late as Dexterity's
+    /// own event, and the tap asks no shortcut rule about its own events. The real tap and arbiter; nothing is posted.
+    func testAKeyHeldBackNeverReachesTheShortcutRules() {
+        let f5: UInt16 = 96
+        for (held, trigger) in [("double press", Trigger.doublePress("f5")), ("keys together", .chord("f5", "k"))] {
+            let settings = KeyPressSettings()
+            var arbiter = KeyArbiter(recognizers: settings.recognizers(triggers: [trigger.matchKey]))
+            arbiter.canFire = { _ in true }
+            let tap = KeyEventTap()
+            var asked: [KeyCombo] = []
+            tap.onKey = { asked.append($0); return true }
+            tap.onKeyEvent = { arbiter.handle($0, canWait: true) }
+            var typed: [KeyEvent] = []
+            tap.replacementPoster = { _, events in typed += events }
+            func press(down: Bool) -> Bool {
+                let event = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(f5), keyDown: down)!
+                return tap.handle(type: down ? .keyDown : .keyUp, event: event) == nil
+            }
+            XCTAssertTrue(press(down: true), "\(held): held back")
+            _ = press(down: false)
+            typed += arbiter.timeUp(now: 1e12)
+            XCTAssertEqual(typed.map(\.code), [f5, f5], "\(held): typed late")
+            for event in typed {
+                let own = event.makeCGEvent()!
+                XCTAssertNotNil(tap.handle(type: event.kind == .up ? .keyUp : .keyDown, event: own), "\(held): it reaches the app")
+            }
+            XCTAssertEqual(asked, [], "\(held): the shortcut rule on this key was never asked")
+        }
+    }
+
     func testARuleOfAnotherAppLeavesTheKeysAlone() {
         start()
         addRule(.chord("j", "k"), only: ["some.other.app"])

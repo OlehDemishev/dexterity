@@ -36,6 +36,27 @@ struct DexterityApp: App {
         }
         .defaultSize(width: 920, height: 620)
 
+        // Snippets (#109): from the menu and the Rules window.
+        Window("Snippets", id: SnippetsWindow.id) {
+            SnippetsWindow()
+                .environmentObject(model)
+                .environmentObject(model.snippets)
+                .environmentObject(model.snippetImport)
+                .environmentObject(model.editor.apps)
+                .environment(\.locale, Loc.locale)
+        }
+        .defaultSize(width: 860, height: 620)
+
+        // Every keyboard shortcut (#113): from the menu and the Rules window.
+        Window("Keyboard Shortcuts", id: ShortcutsWindow.id) {
+            ShortcutsWindow()
+                .environmentObject(model)
+                .environmentObject(model.shortcuts)
+                .environmentObject(model.editor.apps)
+                .environment(\.locale, Loc.locale)
+        }
+        .defaultSize(width: 760, height: 620)
+
         // Report a Problem (#10): from the menu, or once after a crash.
         Window("Report a Problem", id: ProblemReportWindow.id) {
             ProblemReportWindow()

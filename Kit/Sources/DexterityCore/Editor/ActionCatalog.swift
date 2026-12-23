@@ -25,6 +25,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case pressKeys
     case setVariable
     case toggleVariable
+    case showSnippets
 
     /// What the editor shows inline to edit the action.
     public enum Parameter: Hashable, Sendable {
@@ -89,6 +90,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .pressKeys: return Loc.string("Press several keys", comment: "Action: press a number of key combinations one after the other, in order (up to 32), each one down and up, as if typed. Not the same as “Press keys”, which presses one.")
         case .setVariable: return Loc.string("Set variable", comment: "Action: a variable, a named switch that rules set and test (“navigation”), gets a value: On, Off or a value of one's own.")
         case .toggleVariable: return Loc.string("Switch variable on or off", comment: "Action: a variable, a named switch that rules set and test, goes from off to on, or from on to off.")
+        case .showSnippets: return Loc.string("Show snippets", comment: "Action: open the panel of snippets (saved texts) to find one and insert it into the app in front. Also the action's title in rules.")
         case .middleClick: return Loc.string("Middle click", comment: "Action: click the middle mouse button (the wheel) where the pointer is. Opens a link in a new tab in browsers. Also a default rule name.")
         }
     }
@@ -122,6 +124,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .pressKeys: words = Loc.string("keys sequence macro type several in order", comment: "Search words for the Press several keys action, separated by spaces. Not shown.")
         case .setVariable: words = Loc.string("variable mode state flag set on off", comment: "Search words for the Set variable action, separated by spaces. Not shown.")
         case .toggleVariable: words = Loc.string("variable mode state flag toggle switch on off", comment: "Search words for the Switch variable on or off action, separated by spaces. Not shown.")
+        case .showSnippets: words = Loc.string("snippet text template phrase insert paste search", comment: "Search words for the Show snippets action, separated by spaces. Not shown. Add the words people use for saved texts.")
         case .middleClick: words = Loc.string("mouse button wheel third tab", comment: "Search words for the Middle click action, separated by spaces. Not shown.")
         }
         return words.split(separator: " ").map(String.init)
@@ -150,6 +153,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .pressKeys: return "keyboard"
         case .setVariable: return "switch.2"
         case .toggleVariable: return "togglepower"
+        case .showSnippets: return "text.quote"
         }
     }
 
@@ -157,7 +161,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
         case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .switchWindows: return .windows
-        case .sendShortcut, .pressKeys: return .keyboard
+        case .sendShortcut, .pressKeys, .showSnippets: return .keyboard
         case .middleClick: return .mouse
         case .setVariable, .toggleVariable: return .modes
         case .openURL, .system, .adjustLevel: return .system
@@ -168,7 +172,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
 
     public var parameter: Parameter {
         switch self {
-        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow, .middleClick:
+        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow, .middleClick, .showSnippets:
             return .none
         case .snapWindow: return .snapPosition
         case .sendShortcut: return .keyCombo
@@ -213,6 +217,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .runAppleScript: return .runAppleScript(source: "")
         case .adjustLevel: return .adjustLevel(level: .brightness)
         case .middleClick: return .middleClick
+        case .showSnippets: return .showSnippets
         case .switchWindows: return .switchWindows(style: .windows, pick: .lift)
         case .pressKeys: return .pressKeys(combos: [KeyCombo(key: "", modifiers: [])])
         case .setVariable: return .setVariable(name: "", value: VariableRules.on)
@@ -353,6 +358,7 @@ extension Action {
         case .pressKeys: return .pressKeys
         case .setVariable: return .setVariable
         case .toggleVariable: return .toggleVariable
+        case .showSnippets: return .showSnippets
         }
     }
 

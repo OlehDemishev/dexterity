@@ -110,6 +110,7 @@ final class KeyEngine {
         poster.post(posts)
         publishSequence(nil)
         reschedule()
+        onEnd?()
         return true
     }
 
@@ -180,6 +181,9 @@ final class KeyEngine {
         reschedule()
     }
 
+    /// Told of every end (ADR-0054 point 2: what was typed before it counts no more).
+    var onEnd: (() -> Void)?
+
     /// Every way out ends here: lets every held key go (one up each, once) and forgets every waiting key. Safe to call at any
     /// time and any number of times.
     func endAll() {
@@ -190,6 +194,7 @@ final class KeyEngine {
         poster.post(posts)
         publishSequence(nil)
         reschedule()
+        onEnd?()
     }
 
     /// Nothing is scheduled any more. The tap has stopped; call `endAll` first.

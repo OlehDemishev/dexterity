@@ -57,12 +57,17 @@ public enum TriggerCatalog {
         .union(spreadTriggers)
         .union(shapeTriggers)
         .union(keyPressTriggers)
+        .union([defaultTypedTrigger])
 
     /// A double press of each modifier key, and one of an ordinary key and one of two keys together to start from (#106, ADR-0051):
     /// which key is chosen beside the trigger in the editor. Listed but never recorded: a double press is not a key combo, and
     /// the keys of a recording are the user's own.
     public static let keyPressTriggers: Set<Trigger> = Set(KeyModifier.allCases.map { Trigger.doublePress(PressedKey.name(of: $0)) })
         .union([Trigger.doublePress("escape"), Trigger.chord("j", "k"), Trigger.defaultSequence])
+
+    /// The abbreviation a new rule starts from (#109, ADR-0054); the editor's field beside the trigger changes it. Listed
+    /// but never recorded: what the user types is not a recording.
+    public static let defaultTypedTrigger = Trigger.typed(";run")
 
     /// Slides with 3-5 fingers, both axes (#84, ADR-0044). Listed but never recorded: armed while recording they
     /// would take every swipe of 3-5 fingers (priority 19, before the swipe's 20), so they are picked from the
@@ -112,7 +117,10 @@ public enum TriggerCatalog {
         // The English title too, as ActionCatalog does: "pinch in" must find the pinch in, not only the
         // pinch out whose English keywords hold "in" (#42 review).
         let english = Loc.inEnglish { CatalogSearch.words(trigger.title) + keywords(for: trigger) }
-        return Entry(trigger: trigger, title: trigger.title,
+        // The list offers the kind, not one abbreviation: the one is edited beside the chosen trigger.
+        let title = trigger.typedParts == nil ? trigger.title
+            : Loc.string("Typing an abbreviation", comment: "Entry of the list of triggers: the rule runs when a short text the user chooses is typed. A noun phrase, like the other entries.")
+        return Entry(trigger: trigger, title: title,
                      keywords: localized == english ? localized : localized + english,
                      symbol: symbol(for: trigger), group: group(of: trigger))
     }
@@ -159,6 +167,8 @@ public enum TriggerCatalog {
             keywords = [Loc.string("key double twice press modifier command shift option control", comment: "Search words for a key pressed twice in a row (two Commands, two Shifts, any key), separated by spaces. Not shown. Use the macOS names of the modifier keys.")]
         case .keySequence:
             keywords = [Loc.string("leader sequence key then keys hyper hint", comment: "Search words for a leader sequence (a leader key, then a few keys, with a hint of what can follow), separated by spaces. Not shown. Hyper is the name of a modifier combination.")]
+        case .typedText:
+            keywords = [Loc.string("typing typed text abbreviation snippet expand word", comment: "Search words for the trigger “an abbreviation is typed” (text expansion), separated by spaces. Not shown.")]
         case .keyChord:
             keywords = [Loc.string("keys together chord same time simultaneous", comment: "Search words for two keys pressed together, separated by spaces. Not shown.")]
         case .trackpadSlide(_, let axis):
@@ -200,7 +210,7 @@ public enum TriggerCatalog {
         case .trackpadHold: return .hold
         case .trackpadEdgeSlide: return .edge
         case .trackpadShape: return .shape
-        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence: return .keyboard
+        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText: return .keyboard
         }
     }
 
@@ -257,6 +267,7 @@ public enum TriggerCatalog {
         case .keyDoublePress: return "keyboard.badge.ellipsis"
         case .keyChord: return "keyboard.chevron.compact.down"
         case .keySequence: return "list.bullet.indent"
+        case .typedText: return "character.cursor.ibeam"
         case .trackpadEdgeSlide(let edge):
             return edge == .left ? "rectangle.lefthalf.inset.filled" : "rectangle.righthalf.inset.filled"
         }

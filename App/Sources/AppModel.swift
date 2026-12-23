@@ -44,6 +44,11 @@ final class AppModel: ObservableObject {
     private(set) lazy var editor = RuleEditorModel(app: self)
     /// The "Report a Problem" window's state (#10).
     private(set) lazy var problemReport = ProblemReportModel(app: self)
+    /// The Snippets window's state, and its import and export (#109).
+    private(set) lazy var snippets = SnippetsModel(app: self)
+    private(set) lazy var snippetImport = SnippetImportModel(app: self)
+    /// The Shortcuts window's state (#113).
+    private(set) lazy var shortcuts = ShortcutsModel(app: self)
     /// The Key Remaps sheet's state (#103).
     private(set) lazy var keyRemaps = KeyRemapModel(app: self)
     /// Settings → Keyboard: Hyper and Super (#105).
@@ -92,6 +97,16 @@ final class AppModel: ObservableObject {
         // The leader hint (#107, ADR-0052): what can follow the leader; rule names only, closed by every end.
         engine.onSequenceHint = { state in
             MainActor.assumeIsolated { SequenceHintPanel.show(state) }
+        }
+        // The "Show snippets" panel (#109): texts go to the panel only, the choice back as a command.
+        engine.onSnippetMenu = { [weak self] state in
+            MainActor.assumeIsolated {
+                SnippetMenuPanel.show(state, choose: { session, id, stays in
+                    self?.run(.insertSnippetFromMenu(id: id, session: session, afterClicks: stays), quiet: true)
+                }, dismiss: { session in
+                    self?.run(.closeSnippetMenu(session: session), quiet: true)
+                })
+            }
         }
         engine.onTriggerRecordingFinished = { [weak self] outcome in
             self?.onTriggerRecordingFinished?(outcome)
