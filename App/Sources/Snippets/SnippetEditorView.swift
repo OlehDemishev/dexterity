@@ -142,9 +142,9 @@ struct SnippetEditorView: View {
     }
 
     private func warning(_ text: String) -> some View {
-        Label { Text(verbatim: text) } icon: { Image(systemName: "exclamationmark.triangle.fill") }
+        // Only the sign is orange: orange text on white has a contrast of 2.3 to 1.
+        Label { Text(verbatim: text) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
             .font(.caption)
-            .foregroundStyle(.orange)
             .fixedSize(horizontal: false, vertical: true)
     }
 

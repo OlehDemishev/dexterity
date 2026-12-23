@@ -166,9 +166,8 @@ struct SnippetFullDisplay: View {
     }
 
     private func note(_ text: LocalizedStringKey, _ symbol: String) -> some View {
-        Label(text, systemImage: symbol)
+        Label { Text(text) } icon: { Image(systemName: symbol).foregroundStyle(.orange) }
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.orange)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -195,9 +194,8 @@ struct SnippetFlagNotes: View {
     }
 
     private func note(_ text: Text, _ symbol: String) -> some View {
-        Label { text } icon: { Image(systemName: symbol) }
+        Label { text } icon: { Image(systemName: symbol).foregroundStyle(.orange) }
             .font(.caption)
-            .foregroundStyle(.orange)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
