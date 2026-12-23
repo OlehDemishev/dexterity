@@ -243,6 +243,11 @@ SnippetTransfer = CSV/JSON, SnippetDisplay = approval), `Trigger.typedText`, `Ru
 `Input/TypingController` behind `TypedKeySink` in the key tap (+ `TypingKeyPosting` for the key engine's late keys),
 `Actions/SnippetClipboard`, `System/InputMethods` (+ layout translation for keys Dexterity posts itself). Commands `listSnippets`,
 `saveSnippet`, `deleteSnippet`, `setSnippetEnabled`, `approveSnippets`, `importSnippets` (app only). Defaults type and read nothing.
+App: `App/Sources/Snippets` (SnippetsModel + window: a draft is never saved over an outside change; SnippetImportModel: size checked,
+parsed off main, preview before save; SnippetMenuPanel: the "Show snippets" panel, compiled by PanelCheck). The panel: action
+`Action.showSnippets` → `SnippetMenuActionHandler` → `Engine.showSnippetMenu` → `onSnippetMenu`; the choice comes back as
+`insertSnippetFromMenu(id:session:)` (app only) → `KeyTapModule.insertSnippet` → `TypingController.insert`, the same way as after an
+abbreviation with nothing to delete. With no abbreviation armed a controller with no patterns exists for that one insertion only.
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter (keeps to the rules that apply, #132) → Trigger →
@@ -362,6 +367,12 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   `snippet.fingerprint` in a loop on main. Dexterity's own events carry explicit flags. Tests use `FakeTypingSystem`/`FakeClipboard`;
   no test posts a key or touches the clipboard. Every rule with a `typedText` trigger needs approval,
   whatever its actions.
+- **The snippets panel (#109) types into another app.** It inserts only into the app it was opened over, and only what it listed
+  then, unchanged, on and approved; all of it is asked again after the panel closed and once more as the text goes. **Every end
+  from outside goes through `Engine.closeSnippetMenu()`** (app switch, Pause, sleep, a reload or save, the module stopping, a
+  trigger or shape recording, Quit): it also drops a choice already made. A new way the engine can stop needs a call there and a
+  case in `SnippetMenuEngineTests`. While it is open no abbreviation, typed rule or shortcut rule runs (only "Show snippets",
+  which closes it) and the key engine holds nothing back.
 - **A rule that does not apply takes no touch (#132, GestureArbiter rule 16).** As a touch begins (and at a rule 5 restart)
   `TouchSessions` asks `rules`: `Engine.touchRules` → `TouchRules` (index + one `RuleContext` + `ContextChanges`), nil while
   no gesture rule has conditions or an app filter. The arbiter then uses the recognizers of exactly the triggers

@@ -426,8 +426,18 @@ Not included: conditions by keyboard or input source, arithmetic, "or" between c
 
 A rule's trigger can be **Typing an abbreviation** (rule editor → Keyboard): 2 to 32 characters without spaces, such as `;pause`. When
 you finish typing it, the last character is held back, the ones before it are deleted and the rule runs. By default it counts only at
-the start of a word and ignores capital letters. It needs the Keyboard module and the Accessibility permission. Snippets (texts that an
-abbreviation inserts) have their engine in place; the window that makes them comes in a later version.
+the start of a word and ignores capital letters. It needs the Keyboard module and the Accessibility permission.
+
+## Snippets
+
+Snippets are saved texts. Make them in **Snippets…** (menu, or the Rules window): a name, the text, an abbreviation if typing it
+should insert the text, in which apps, and how (typed or pasted). `{date}`, `{time}`, `{clipboard}` and `{cursor}` are filled in as the
+text is inserted. The action **Show snippets** (bind it to a gesture or a shortcut) opens a search panel: type, choose with the arrows,
+press Return, and the text goes into the app you were in; Escape or a click elsewhere closes it. CSV and JSON files can be imported
+(with a preview) and the list exported as JSON.
+
+Snippets are plain text in Dexterity's folder, also in `backups/`: do not keep passwords in them. Snippets added or changed outside
+Dexterity are not inserted until you have read and approved them.
 
 What Dexterity keeps of your typing: how far the last characters match an abbreviation, never the characters (ADR-0054). It forgets
 that when you switch apps, click, use the arrows, Tab, Return, Escape or a shortcut with ⌘ or ⌃, after 10 seconds, and while paused or
@@ -445,7 +455,7 @@ These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
 - Magic Mouse gestures (they need recordings from a real mouse). Edge sliders for other levels (keyboard
   backlight, external monitors over DDC).
-- Leader sequences (designed, ADR-0052), snippets, layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
+- Leader sequences (designed, ADR-0052), layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
   Rectangle.
