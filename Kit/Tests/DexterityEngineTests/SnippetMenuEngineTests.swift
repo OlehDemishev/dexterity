@@ -228,6 +228,12 @@ final class SnippetMenuEngineTests: XCTestCase {
         }
     }
 
+    func testRecordingATriggerEndsIt() {
+        t.save(address)
+        assertEnds { _ = t.h.engine.execute(.startTriggerRecording, from: .ui) }
+        _ = t.h.engine.execute(.cancelTriggerRecording, from: .ui)
+    }
+
     func testSleepEndsIt() {
         t.save(address)
         let center = NSWorkspace.shared.notificationCenter

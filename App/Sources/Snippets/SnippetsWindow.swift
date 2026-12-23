@@ -78,7 +78,8 @@ private struct SnippetSidebar: View {
     @EnvironmentObject var importer: SnippetImportModel
 
     private var selection: Binding<SnippetsModel.Selection?> {
-        Binding(get: { snippets.selection }, set: { snippets.request($0) })
+        // A search that hides the selected row is no reason to leave the editor.
+        Binding(get: { snippets.selection }, set: { if let target = $0 { snippets.request(target) } })
     }
 
     var body: some View {
