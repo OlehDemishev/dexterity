@@ -14,6 +14,7 @@ to hold everywhere. On the other hand a rule can be useful only as a target for 
    nothing but the rule.
 2. **In the app itself** (`ui`) it stays allowed. Nothing in the app runs a rule by name today; a later "try this rule" button would need
    it, to try a rule before it is switched on. The approval of ADR-0034 is needed as ever.
+   Several rules can share a name: outside the app the first one that is on is meant, in the app the first one.
 3. The refusal comes after "no such rule" and before every other check, in the one place that runs a rule by name (`Engine.execute`).
 
 ## Consequences

@@ -128,11 +128,12 @@ final class ApprovalEngineTests: XCTestCase {
         let code = keysRule("Off code", enabled: false, action: .runShell(command: "echo off"))
         var closed = keysRule("Off closed", enabled: false)
         closed.allowExternalRun = false
-        for saved in [rule, code, closed] {
+        let slide = Rule(name: "Off slide", enabled: false, trigger: .trackpadEdgeSlide(edge: .left), actions: [.adjustLevel(level: .volume)])
+        for saved in [rule, code, closed, slide] {
             XCTAssertEqual(engine.execute(.upsertRule(rule: saved), from: .ui), .ok)
         }
-        // The switch is asked before what links and HTTP may run.
-        for name in ["Off", "Off code", "Off closed"] {
+        // The switch is asked before what links and HTTP may run, and before what cannot be run by name at all.
+        for name in ["Off", "Off code", "Off closed", "Off slide"] {
             for transport in everyTransport where transport != .ui {
                 XCTAssertEqual(engine.execute(.runRule(name: name), from: transport, confirmed: true), switchedOff(name),
                                "\(transport) \(name)")
