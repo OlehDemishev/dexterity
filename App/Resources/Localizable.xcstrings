@@ -5032,13 +5032,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Kurzbefehle von Dexterity und macOS, mit Konflikten."
+            "value" : "Alle Tastaturkurzbefehle von Dexterity und macOS, mit Konflikten."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les raccourcis de Dexterity et de macOS, avec les conflits."
+            "value" : "Tous les raccourcis clavier de Dexterity et de macOS, avec les conflits."
           }
         },
         "uk" : {
@@ -5050,13 +5050,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wszystkie skróty Dexterity i macOS wraz z konfliktami."
+            "value" : "Wszystkie skróty klawiszowe Dexterity i macOS wraz z konfliktami."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los atajos de Dexterity y macOS, con los conflictos."
+            "value" : "Todos los atajos de teclado de Dexterity y macOS, con los conflictos."
           }
         },
         "ru" : {
@@ -11314,19 +11314,19 @@
         }
       }
     },
-    "Shortcuts" : {
+    "Keyboard Shortcuts" : {
       "comment" : "Title of the window that lists every keyboard shortcut.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehle"
+            "value" : "Tastaturkurzbefehle"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raccourcis"
+            "value" : "Raccourcis clavier"
           }
         },
         "uk" : {
@@ -11338,13 +11338,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skróty"
+            "value" : "Skróty klawiszowe"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atajos"
+            "value" : "Atajos de teclado"
           }
         },
         "ru" : {
@@ -11355,19 +11355,19 @@
         }
       }
     },
-    "Shortcuts…" : {
+    "Keyboard Shortcuts…" : {
       "comment" : "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehle …"
+            "value" : "Tastaturkurzbefehle …"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raccourcis…"
+            "value" : "Raccourcis clavier…"
           }
         },
         "uk" : {
@@ -11379,13 +11379,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skróty…"
+            "value" : "Skróty klawiszowe…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atajos…"
+            "value" : "Atajos de teclado…"
           }
         },
         "ru" : {

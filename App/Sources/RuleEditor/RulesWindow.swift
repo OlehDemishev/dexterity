@@ -193,7 +193,7 @@ private struct RuleList: View {
                 Button {
                     openWindow(id: ShortcutsWindow.id)
                 } label: {
-                    Label(String(localized: "Shortcuts…", comment: "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list."), systemImage: "command")
+                    Label(String(localized: "Keyboard Shortcuts…", comment: "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list."), systemImage: "command")
                 }
                 .help(Text("Every keyboard shortcut of Dexterity and macOS, with conflicts.", comment: "Tooltip of the Shortcuts button in the Rules window."))
             }

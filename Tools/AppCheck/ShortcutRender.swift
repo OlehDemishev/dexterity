@@ -26,6 +26,11 @@ func renderShortcutsWindow(into directory: String, dark: Bool) -> Int32 {
     add("Paste as plain text", .chord("j", "k"), except: ["com.example.mail"])
     add("Pause the music", .typed(";pause"))
     add("Pause everything", .typed(";pause"))
+    add("Sign a letter", .typed(";sig"))
+    add("Open the team page", .keySequence(leader: KeyCombo(key: "keycode:105", modifiers: []), keys: ["t"]))
+    add("Open the team calendar", .keySequence(leader: KeyCombo(key: "keycode:105", modifiers: []), keys: ["t", "c"]))
+    add("Mute the microphone", .doublePress("keycode:105"))
+    app.run(.saveSnippet(snippet: Snippet(name: "Signature", abbreviation: ";signature", text: "made up"), basedOn: nil), quiet: true)
     harness.fake.symbolicHotKeys = .dictionary([
         "237": .dictionary(["enabled": .number(1)]),
         "998": .dictionary(["enabled": .number(1), "value": .dictionary([

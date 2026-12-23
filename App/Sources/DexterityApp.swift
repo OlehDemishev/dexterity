@@ -48,7 +48,7 @@ struct DexterityApp: App {
         .defaultSize(width: 860, height: 620)
 
         // Every keyboard shortcut (#113): from the menu and the Rules window.
-        Window("Shortcuts", id: ShortcutsWindow.id) {
+        Window("Keyboard Shortcuts", id: ShortcutsWindow.id) {
             ShortcutsWindow()
                 .environmentObject(model)
                 .environmentObject(model.shortcuts)

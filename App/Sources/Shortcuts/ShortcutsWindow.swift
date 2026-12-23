@@ -6,7 +6,6 @@ import DexterityCore
 struct ShortcutsWindow: View {
     static let id = "shortcuts"
 
-    @EnvironmentObject var model: AppModel
     @EnvironmentObject var shortcuts: ShortcutsModel
     @EnvironmentObject var apps: InstalledApps
     @Environment(\.controlActiveState) private var controlActiveState

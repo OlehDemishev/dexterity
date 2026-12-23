@@ -108,7 +108,7 @@ struct MenuView: View {
             Button {
                 openShortcuts()
             } label: {
-                Text("Shortcuts…", comment: "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list.")
+                Text("Keyboard Shortcuts…", comment: "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list.")
             }
             .buttonStyle(.link)
             .font(.caption)
