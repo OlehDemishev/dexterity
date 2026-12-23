@@ -65,58 +65,32 @@ public enum ShortcutSheet {
         return Loc.format("Key %lld", Int(code), comment: "A key Dexterity has no name for, in the list of the Shortcuts window. %lld is its number (the macOS key code).")
     }
 
+    /// At most this many sentences on a row; one more then says how many are left out.
+    static let maxSentences = 5
+
     /// The rows: Dexterity's in the order of the file, then macOS's by name. `waiting`: the ids of the rules that wait for
-    /// an approval. A rule uses the same keys as another, or as macOS, only if both are on; which of the two acts is not
-    /// claimed.
-    public static func rows(rules: [Rule], waiting: Set<UUID>, system: [SystemShortcut]) -> [ShortcutRow] {
+    /// an approval. A rule uses the same keys as another, as macOS or as a snippet only if both are on and can apply
+    /// together; which of the two acts is said only where the engine fixes it. Snippets are no rows.
+    public static func rows(rules: [Rule], waiting: Set<UUID>, system: [SystemShortcut], snippets: [Snippet] = []) -> [ShortcutRow] {
         let listed = rules.filter { isKeyboard($0.trigger) }
-        var conflicts: [ShortcutRow.ID: [String]] = [:]
-        func add(_ sentence: String, to id: ShortcutRow.ID) {
-            if conflicts[id]?.contains(sentence) != true { conflicts[id, default: []].append(sentence) }
-        }
-        let live = listed.filter(canRun)
-        for rule in live {
-            // The same trigger where both can apply: the one question the rule editor asks (`RuleWarnings`).
-            for other in RuleWarnings.conflicting(trigger: rule.trigger, scope: AppScope(rule: rule), excluding: rule.id, in: live) {
-                add(sameTrigger(other), to: .rule(rule.id))
-            }
-            // A leader sequence that begins with a shortcut's keys.
-            guard let (leader, keys) = rule.trigger.sequenceParts else { continue }
-            for neighbour in RuleWarnings.sequenceNeighbours(leader: leader, keys: keys, scope: AppScope(rule: rule), excluding: rule.id, in: live) {
-                guard case .shortcut = neighbour.kind else { continue }
-                add(sameKeys(neighbour.rule), to: .rule(rule.id))
-                add(sameKeys(rule), to: .rule(neighbour.rule.id))
-            }
-        }
-        for shortcut in system where shortcut.enabled && shortcut.reachesRules {
-            for rule in live {
-                guard let (code, modifiers) = combination(rule.trigger), code == shortcut.code, modifiers == shortcut.modifiers else { continue }
-                guard !shortcut.globe else {
-                    add(Loc.format("macOS uses these keys together with fn: %@.", title(of: shortcut.id), comment: "Conflict in the list of the Shortcuts window, on one of the user's rules: the rule also runs while the fn (Globe) key is held, and macOS has a shortcut with fn and the same keys. %@ is the name of that macOS shortcut."), to: .rule(rule.id))
-                    add(Loc.format("The rule “%@” also runs while fn is held.", visible(rule.name), comment: "Conflict in the list of the Shortcuts window, on a macOS shortcut that is made with the fn (Globe) key. %@ is the name of the user's rule with the same keys without fn. Use the quotation marks of your language."), to: .system(shortcut.id))
-                    continue
-                }
-                add(Loc.format("macOS uses the same keys: %@.", title(of: shortcut.id), comment: "Conflict in the list of the Shortcuts window, on one of the user's rules. %@ is the name of the macOS keyboard shortcut with the same keys."), to: .rule(rule.id))
-                add(sameKeys(rule), to: .system(shortcut.id))
-            }
-        }
+        let conflicts = ShortcutConflicts(rules: listed.filter(canRun), system: system, snippets: snippets)
+        let words = ModifierWords()
         let own = listed.map { rule -> ShortcutRow in
-            let id = ShortcutRow.ID.rule(rule.id)
             let keys: String
             if case .keyboardShortcut(let combo) = rule.trigger {
                 keys = KeyCodes.code(for: combo.key).map { self.keys(code: $0, modifiers: ModifierKeys(combo.modifiers)) } ?? visible(combo.title)
             } else {
                 keys = visible(rule.trigger.title)
             }
-            return ShortcutRow(id: id, keys: keys, name: visible(rule.name), isOn: rule.enabled, isWaiting: waiting.contains(rule.id),
-                               onlyInApps: rule.onlyInApps ?? [], exceptApps: rule.exceptApps ?? [],
-                               conflicts: conflicts[id] ?? [], keyNames: keyNames(rule.trigger))
+            return ShortcutRow(id: .rule(rule.id), keys: keys, name: visible(rule.name), isOn: rule.enabled,
+                               isWaiting: waiting.contains(rule.id), onlyInApps: rule.onlyInApps ?? [], exceptApps: rule.exceptApps ?? [],
+                               conflicts: conflicts.sentences(for: rule), keyNames: keyNames(rule.trigger) + words.of(rule.trigger))
         }
         let macOS = system.map { shortcut -> ShortcutRow in
-            let id = ShortcutRow.ID.system(shortcut.id)
-            return ShortcutRow(id: id, keys: keys(code: shortcut.code, modifiers: shortcut.modifiers, globe: shortcut.globe),
-                               name: title(of: shortcut.id), isOn: shortcut.enabled, isWaiting: false, onlyInApps: [], exceptApps: [],
-                               conflicts: conflicts[id] ?? [], keyNames: [KeyCodes.name(for: shortcut.code)])
+            ShortcutRow(id: .system(shortcut.id), keys: keys(code: shortcut.code, modifiers: shortcut.modifiers, globe: shortcut.globe),
+                        name: title(of: shortcut.id), isOn: shortcut.enabled, isWaiting: false, onlyInApps: [], exceptApps: [],
+                        conflicts: conflicts.sentences(for: shortcut),
+                        keyNames: [KeyCodes.name(for: shortcut.code)] + words.of(shortcut.modifiers, globe: shortcut.globe))
         }
         // Stable: shortcuts of one name stay in the order of their ids.
         return own + macOS.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -153,17 +127,9 @@ public enum ShortcutSheet {
     }
 
     /// On, and able to run at all: its parts fit, its keys can be used and its conditions can hold.
-    private static func canRun(_ rule: Rule) -> Bool {
+    static func canRun(_ rule: Rule) -> Bool {
         rule.enabled && rule.isWellFormed && rule.trigger.hasUsableKeys
             && AppScope(rule: rule).overlaps(AppScope(only: nil, except: nil))
-    }
-
-    /// The one combination a shortcut, or the leader of a sequence, is made of.
-    private static func combination(_ trigger: Trigger) -> (UInt16, ModifierKeys)? {
-        if case .keyboardShortcut(let combo) = trigger {
-            return KeyCodes.code(for: combo.key).map { ($0, ModifierKeys(combo.modifiers)) }
-        }
-        return trigger.sequenceParts.map { ($0.leader.code, $0.leader.modifiers) }
     }
 
     private static func keyNames(_ trigger: Trigger) -> [String] {
@@ -176,17 +142,31 @@ public enum ShortcutSheet {
         }
     }
 
-    private static func sameKeys(_ other: Rule) -> String {
-        Loc.format("The rule “%@” uses the same keys.", visible(other.name), comment: "Conflict in the list of the Shortcuts window. %@ is the name of another of the user's rules with the same keys. Use the quotation marks of your language.")
-    }
-
-    private static func sameTrigger(_ other: Rule) -> String {
-        guard other.trigger.typedParts != nil else { return sameKeys(other) }
-        return Loc.format("The rule “%@” has the same abbreviation.", visible(other.name), comment: "Conflict in the list of the Shortcuts window, for a rule that runs when an abbreviation is typed. %@ is the name of another rule with the same abbreviation. Use the quotation marks of your language.")
-    }
-
     /// Names and keys come from the rules file: nothing invisible in them is obeyed (ADR-0034).
-    private static func visible(_ text: String) -> String {
+    static func visible(_ text: String) -> String {
         VisibleText.make(text).text
+    }
+}
+
+/// What the modifiers are called, so a search finds them however they are drawn: the English names, the usual short ones
+/// and macOS's names in the app's language.
+private struct ModifierWords {
+    private let command = ["cmd", "command", Loc.string("Command", comment: "Name of the Command key (⌘), as macOS writes it. Used to search shortcuts."), Loc.string("Command key", comment: "Name of the Command key (⌘), as macOS writes it. Used to search shortcuts.")]
+    private let option = ["opt", "option", "alt", Loc.string("Option", comment: "Name of the Option key (⌥), as macOS writes it. Used to search shortcuts."), Loc.string("Option key", comment: "Name of the Option key (⌥), as macOS writes it. Used to search shortcuts.")]
+    private let control = ["ctrl", "control", Loc.string("Control", comment: "Name of the Control key (⌃), as macOS writes it. Used to search shortcuts."), Loc.string("Control key", comment: "Name of the Control key (⌃), as macOS writes it. Used to search shortcuts.")]
+    private let shift = ["shift", Loc.string("Shift", comment: "Name of the Shift key (⇧), as macOS writes it. Used to search shortcuts."), Loc.string("Shift key", comment: "Name of the Shift key (⇧), as macOS writes it. Used to search shortcuts.")]
+
+    func of(_ modifiers: ModifierKeys, globe: Bool = false) -> [String] {
+        (modifiers.contains(.cmd) ? command : []) + (modifiers.contains(.opt) ? option : [])
+            + (modifiers.contains(.ctrl) ? control : []) + (modifiers.contains(.shift) ? shift : []) + (globe ? ["fn", "globe"] : [])
+    }
+
+    func of(_ trigger: Trigger) -> [String] {
+        switch trigger {
+        case .keyboardShortcut(let combo): return of(ModifierKeys(combo.modifiers))
+        case .keySequence(let leader, _): return of(ModifierKeys(leader.modifiers))
+        case .keyDoublePress(let key): return PressedKey.modifier(named: key).map { of(ModifierKeys([$0])) } ?? []
+        default: return []
+        }
     }
 }

@@ -14819,6 +14819,334 @@
         }
       }
     },
+    "Command" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehl"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команда"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polecenie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команда"
+          }
+        }
+      }
+    },
+    "Command key" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehlstaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command"
+          }
+        }
+      }
+    },
+    "Option" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wahl"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opción"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        }
+      }
+    },
+    "Option key" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wahltaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opción"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        }
+      }
+    },
+    "Control" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        }
+      }
+    },
+    "Control key" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        }
+      }
+    },
+    "Shift" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umschalt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majuscule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayúsculas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        }
+      }
+    },
+    "Shift key" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umschalttaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majuscule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayúsculas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        }
+      }
+    },
     "Another remap already changes this key on the same keyboard." : {
       "comment" : "Key remaps: shown under a remap of a key that another switched-on remap changes on the same keyboard.",
       "localizations" : {
@@ -15962,6 +16290,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По центру"
+          }
+        }
+      }
+    },
+    "Center the window" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По центру"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyśrodkuj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поместить в центре"
           }
         }
       }
@@ -21604,7 +21973,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre Ajustes del Sistema → Teclado y, después, “Funciones rápidas de teclado…”"
+            "value" : "Abre Ajustes del Sistema → Teclado y, después, “Atajos de teclado…”"
           }
         },
         "ru" : {
@@ -24048,6 +24417,47 @@
         }
       }
     },
+    "Show the Desktop" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibtisch anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le bureau"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати Робочий стіл"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż Biurko"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el escritorio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать Рабочий стол"
+          }
+        }
+      }
+    },
     "Show Finder search window" : {
       "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
@@ -26301,6 +26711,718 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Правило «%@» использует те же клавиши."
+          }
+        }
+      }
+    },
+    "and %lld more" : {
+      "comment" : "In the list of the Shortcuts window, after five conflicts of one shortcut. %lld is how many more there are. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "und %lld weiterer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "und %lld weitere"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autre"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autres"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autres"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "y %lld más"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "y %lld más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "y %lld más"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "і ще %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "і ще %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "і ще %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "і ще %lld"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "и ещё %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "и ещё %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "и ещё %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "и ещё %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose longer abbreviation ends with this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist das Ende des Kürzels von „%@“: Wer jenes tippt, führt nur jene Regel aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation est la fin de celle de « %@ » : taper celle-là n’exécute que cette autre règle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — кінець скорочення «%@»: набір того запускає лише те правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest końcówką skrótu „%@”: wpisanie tamtego uruchamia tylko tamtą regułę."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura es el final de la de «%@»: al escribir aquella solo se ejecuta aquella regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — конец сокращения «%@»: при наборе того запустится только то правило."
+          }
+        }
+      }
+    },
+    "This abbreviation ends with the abbreviation of “%@”: typing this one runs only this rule." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose shorter abbreviation is the end of this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel endet mit dem Kürzel von „%@“: Wer dieses tippt, führt nur diese Regel aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation se termine par celle de « %@ » : la taper n’exécute que cette règle-ci."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення закінчується скороченням «%@»: набір цього запускає лише це правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót kończy się skrótem „%@”: wpisanie tego uruchamia tylko tę regułę."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura termina con la de «%@»: al escribir esta solo se ejecuta esta regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение заканчивается сокращением «%@»: при наборе этого запустится только это правило."
+          }
+        }
+      }
+    },
+    "The shorter sequence of “%@” runs first, so this one never runs where both work." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of another rule whose sequence is the first part of this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die kürzere Folge von „%@“ läuft zuerst, daher läuft diese nie, wo beide gelten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La séquence plus courte de « %@ » s’exécute d’abord : celle-ci ne s’exécute jamais là où les deux s’appliquent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коротша послідовність «%@» спрацьовує першою, тож ця ніколи не спрацює там, де діють обидві."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krótsza sekwencja „%@” uruchamia się pierwsza, więc ta nigdy się nie uruchomi tam, gdzie działają obie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La secuencia más corta de «%@» se ejecuta primero, así que esta nunca se ejecuta donde funcionan ambas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более короткая последовательность «%@» срабатывает первой, поэтому эта никогда не сработает там, где действуют обе."
+          }
+        }
+      }
+    },
+    "This sequence runs first, so the longer one of “%@” never runs where both work." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of another rule whose sequence begins with this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Folge läuft zuerst, daher läuft die längere von „%@“ nie, wo beide gelten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette séquence s’exécute d’abord : celle, plus longue, de « %@ » ne s’exécute jamais là où les deux s’appliquent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця послідовність спрацьовує першою, тож довша «%@» ніколи не спрацює там, де діють обидві."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta sekwencja uruchamia się pierwsza, więc dłuższa sekwencja „%@” nigdy się nie uruchomi tam, gdzie działają obie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta secuencia se ejecuta primero, así que la más larga de «%@» nunca se ejecuta donde funcionan ambas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта последовательность срабатывает первой, поэтому более длинная «%@» никогда не сработает там, где действуют обе."
+          }
+        }
+      }
+    },
+    "The leader is taken first, so the double press of “%@” never runs where this sequence works." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of a rule that is a double press of the leader key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Leader hat Vorrang, daher läuft das doppelte Drücken von „%@“ nie, wo diese Folge gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le leader est pris en compte en premier : le double appui de « %@ » ne s’exécute jamais là où cette séquence s’applique."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лідер обробляється першим, тож подвійне натискання «%@» ніколи не спрацює там, де діє ця послідовність."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leader jest obsługiwany pierwszy, więc podwójne naciśnięcie „%@” nigdy się nie uruchomi tam, gdzie działa ta sekwencja."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tecla líder se atiende primero, así que la doble pulsación de «%@» nunca se ejecuta donde funciona esta secuencia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лидер обрабатывается первым, поэтому двойное нажатие «%@» никогда не сработает там, где действует эта последовательность."
+          }
+        }
+      }
+    },
+    "This key is the leader of “%@”, so this double press never runs where that sequence works." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that is a double press of a key. %@ is the name of a leader sequence rule whose plain leader is that key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste ist der Leader von „%@“, daher läuft dieses doppelte Drücken nie, wo jene Folge gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche est le leader de « %@ » : ce double appui ne s’exécute jamais là où cette séquence-là s’applique."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця клавіша — лідер «%@», тож це подвійне натискання ніколи не спрацює там, де діє та послідовність."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz to leader sekwencji „%@”, więc to podwójne naciśnięcie nigdy się nie uruchomi tam, gdzie działa tamta sekwencja."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla es la líder de «%@», así que esta doble pulsación nunca se ejecuta donde funciona aquella secuencia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта клавиша — лидер «%@», поэтому это двойное нажатие никогда не сработает там, где действует та последовательность."
+          }
+        }
+      }
+    },
+    "Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of a rule on two keys pressed together, one of them the leader key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst gedrückt, startet der Leader diese Folge statt der gleichzeitig gedrückten Tasten von „%@“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressé en premier, le leader lance cette séquence au lieu des touches simultanées de « %@ »."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натиснутий першим, лідер запускає цю послідовність замість одночасного натискання «%@»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnięty jako pierwszy, leader uruchamia tę sekwencję zamiast jednoczesnego naciśnięcia „%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se pulsa primero, la tecla líder inicia esta secuencia en lugar de las teclas pulsadas a la vez de «%@»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатый первым, лидер запускает эту последовательность вместо одновременного нажатия «%@»."
+          }
+        }
+      }
+    },
+    "One of these keys is the leader of “%@”: pressed first, it starts that sequence instead." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine dieser Tasten ist der Leader von „%@“: Zuerst gedrückt, startet sie stattdessen jene Folge."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’une de ces touches est le leader de « %@ » : pressée en premier, elle lance plutôt cette séquence."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна з цих клавіш — лідер «%@»: натиснута першою, вона запускає натомість ту послідовність."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden z tych klawiszy to leader sekwencji „%@”: naciśnięty jako pierwszy uruchamia zamiast tego tamtą sekwencję."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una de estas teclas es la líder de «%@»: si se pulsa primero, inicia aquella secuencia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна из этих клавиш — лидер «%@»: нажатая первой, она запускает вместо этого ту последовательность."
+          }
+        }
+      }
+    },
+    "The snippet “%@” has the same abbreviation. The rule wins." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with the same abbreviation. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Snippet „%@“ hat dasselbe Kürzel. Die Regel hat Vorrang."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait « %@ » a la même abréviation. C’est la règle qui l’emporte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент «%@» має таке саме скорочення. Перевагу має правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment „%@” ma ten sam skrót. Pierwszeństwo ma reguła."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El fragmento «%@» tiene la misma abreviatura. Gana la regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У фрагмента «%@» такое же сокращение. Правило имеет приоритет."
+          }
+        }
+      }
+    },
+    "The abbreviation of the snippet “%@” is the start of this one and fires first." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text). Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Kürzel des Snippets „%@“ ist der Anfang von diesem und löst zuerst aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’abréviation de l’extrait « %@ » est le début de celle-ci et se déclenche en premier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення фрагмента «%@» — це початок цього, тож воно спрацює першим."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót fragmentu „%@” jest początkiem tego i zadziała pierwszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La abreviatura del fragmento «%@» es el principio de esta y se activa primero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сокращение фрагмента «%@» — начало этого и сработает первым."
+          }
+        }
+      }
+    },
+    "This abbreviation is the start of the one of the snippet “%@”, which can then never be typed to the end." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text). Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist der Anfang des Kürzels des Snippets „%@“, das sich dann nie zu Ende tippen lässt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation est le début de celle de l’extrait « %@ », qu’on ne pourra alors jamais taper jusqu’au bout."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — початок скорочення фрагмента «%@», яке тоді не вдасться набрати до кінця."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest początkiem skrótu fragmentu „%@”, którego nie da się wtedy wpisać do końca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura es el principio de la del fragmento «%@», que así nunca se puede escribir hasta el final."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — начало сокращения фрагмента «%@», которое тогда не набрать до конца."
+          }
+        }
+      }
+    },
+    "This abbreviation is the end of the one of the snippet “%@”: typing that one inserts the snippet, not this rule." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with a longer abbreviation. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist das Ende des Kürzels des Snippets „%@“: Wer jenes tippt, fügt das Snippet ein, nicht diese Regel."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation est la fin de celle de l’extrait « %@ » : taper celle-là insère l’extrait, pas cette règle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — кінець скорочення фрагмента «%@»: набір того вставляє фрагмент, а не запускає це правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest końcówką skrótu fragmentu „%@”: wpisanie tamtego wstawia fragment, a nie uruchamia tej reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura es el final de la del fragmento «%@»: al escribir aquella se inserta el fragmento, no se ejecuta esta regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — конец сокращения фрагмента «%@»: при наборе того вставится фрагмент, а не запустится это правило."
+          }
+        }
+      }
+    },
+    "This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with a shorter abbreviation. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel endet mit dem des Snippets „%@“: Wer dieses tippt, führt diese Regel aus, nicht das Snippet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation se termine par celle de l’extrait « %@ » : la taper exécute cette règle, pas l’extrait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення закінчується скороченням фрагмента «%@»: набір цього запускає це правило, а не фрагмент."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót kończy się skrótem fragmentu „%@”: wpisanie tego uruchamia tę regułę, a nie fragment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura termina con la del fragmento «%@»: al escribir esta se ejecuta esta regla, no el fragmento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение заканчивается сокращением фрагмента «%@»: при наборе этого запустится это правило, а не фрагмент."
           }
         }
       }

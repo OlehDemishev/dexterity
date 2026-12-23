@@ -57,6 +57,14 @@ final class ShortcutEngineTests: XCTestCase {
         XCTAssertEqual(list().first { $0.name == "Outside" }?.isWaiting, true)
     }
 
+    func testSnippetsComeWithTheRules() {
+        let rule = Rule(name: "Mine", trigger: .typed(";sig"), actions: [.hideFrontApp])
+        XCTAssertEqual(harness.engine.execute(.upsertRule(rule: rule), from: .ui), .ok)
+        XCTAssertEqual(harness.engine.execute(.saveSnippet(snippet: Snippet(name: "Signature", abbreviation: ";sig", text: "x"), basedOn: nil),
+                                              from: .ui), .ok)
+        XCTAssertEqual(list().first { $0.id == .rule(rule.id) }?.conflicts.count, 1)
+    }
+
     func testOnlyTheAppsWindowsMayReadTheList() {
         for transport in [Transport.cli, .url, .http, .mcp] {
             guard case .denied = harness.engine.execute(.listShortcuts, from: transport) else {

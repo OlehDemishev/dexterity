@@ -481,7 +481,8 @@ public final class Engine {
             return .shortcuts(ShortcutSheet.rows(
                 rules: ruleFile.rules,
                 waiting: Set(self.gate.value.waiting(in: ruleFile.rules).map(\.id)),
-                system: SystemShortcutMap.parse(preferences?[SystemShortcutMap.key], macOSMajor: dependencies.macOSMajorVersion())
+                system: SystemShortcutMap.parse(preferences?[SystemShortcutMap.key], macOSMajor: dependencies.macOSMajorVersion()),
+                snippets: snippetFile.snippets
             ))
 
         case .listSystemLevels:

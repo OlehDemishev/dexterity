@@ -354,5 +354,21 @@
 			<string>The touch began with %lld fingers; an edge slide begins with one finger alone.</string>
 		</dict>
 	</dict>
+	<key>and %lld more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>and %lld more</string>
+			<key>other</key>
+			<string>and %lld more</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

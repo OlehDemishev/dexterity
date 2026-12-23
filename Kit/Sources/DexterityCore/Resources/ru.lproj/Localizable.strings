@@ -212,6 +212,8 @@
 	<string>Угол вверх (^)</string>
 	<key>Center</key>
 	<string>По центру</string>
+	<key>Center the window</key>
+	<string>Поместить в центре</string>
 	<key>Center window</key>
 	<string>Окно по центру</string>
 	<key>Change the way Tab moves focus</key>
@@ -234,8 +236,16 @@
 	<string>Нажатия</string>
 	<key>Close window</key>
 	<string>Закрыть окно</string>
+	<key>Command</key>
+	<string>Команда</string>
+	<key>Command key</key>
+	<string>Command</string>
 	<key>Condition %1$lld: %2$@.</key>
 	<string>Условие %1$lld: %2$@.</string>
+	<key>Control</key>
+	<string>Control</string>
+	<key>Control key</key>
+	<string>Control</string>
 	<key>Copy picture of screen to the clipboard</key>
 	<string>Скопировать изображение экрана в буфер обмена</string>
 	<key>Copy picture of selected area to the clipboard</key>
@@ -520,6 +530,8 @@
 	<string>Центр уведомлений</string>
 	<key>Notification Center opens</key>
 	<string>откроется Центр уведомлений</string>
+	<key>One of these keys is the leader of “%@”: pressed first, it starts that sequence instead.</key>
+	<string>Одна из этих клавиш — лидер «%@»: нажатая первой, она запускает вместо этого ту последовательность.</string>
 	<key>Only at the start of a word.</key>
 	<string>Только в начале слова.</string>
 	<key>Only finished releases.</key>
@@ -538,6 +550,10 @@
 	<string>Открыть приложение</string>
 	<key>Open link</key>
 	<string>Открыть ссылку</string>
+	<key>Option</key>
+	<string>Option</string>
+	<key>Option key</key>
+	<string>Option</string>
 	<key>Optional: add a rule for a 1-finger Force Click and Force Click with one finger. Does the rule run? Delete the rule afterwards.</key>
 	<string>Необязательно: добавьте правило для сильного нажатия 1 пальцем и сильно нажмите одним пальцем. Правило срабатывает? Затем удалите правило.</string>
 	<key>Other</key>
@@ -560,6 +576,8 @@
 	<string>Нажать клавиши</string>
 	<key>Press several keys</key>
 	<string>Нажать несколько клавиш</string>
+	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
+	<string>Нажатый первым, лидер запускает эту последовательность вместо одновременного нажатия «%@».</string>
 	<key>Quick Note</key>
 	<string>Короткая заметка</string>
 	<key>Quit app</key>
@@ -640,6 +658,10 @@
 	<string>Установить «%1$@» в «%2$@»</string>
 	<key>Shapes</key>
 	<string>Фигуры</string>
+	<key>Shift</key>
+	<string>Shift</string>
+	<key>Shift key</key>
+	<string>Shift</string>
 	<key>Show Accessibility controls</key>
 	<string>Показать элементы управления Универсального доступа</string>
 	<key>Show Apps</key>
@@ -660,6 +682,8 @@
 	<string>Показать фрагменты</string>
 	<key>Show text</key>
 	<string>Показать текст</string>
+	<key>Show the Desktop</key>
+	<string>Показать Рабочий стол</string>
 	<key>Show “%@”</key>
 	<string>Показать «%@»</string>
 	<key>Show/Hide Trackpad Handwriting</key>
@@ -754,6 +778,8 @@
 	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули».</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Сокращение должно содержать от %1$lld до %2$lld символов без пробелов или быть пустым.</string>
+	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
+	<string>Сокращение фрагмента «%@» — начало этого и сработает первым.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Сокращение «%@» — начало этого и сработает первым.</string>
 	<key>The built-in keyboard</key>
@@ -870,6 +896,8 @@
 	<string>Слой на «%@» выключен: это клавиша-модификатор.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Слой на «%@» выключен: одно из ваших переназначений клавиш уже меняет эту клавишу.</string>
+	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
+	<string>Лидер обрабатывается первым, поэтому двойное нажатие «%@» никогда не сработает там, где действует эта последовательность.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>Лидер правила «%1$@» никогда не запускается: его клавиша %2$@ уже является клавишей Hyper, Super, клавишей с нажатием и удержанием или слоя.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
@@ -904,6 +932,8 @@
 	<string>Файл фигур изменён на диске, поэтому ничего не сохранено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте ещё раз.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>Правило-сочетание «%@» использует те же клавиши, что и этот лидер. Там, где действуют оба, срабатывает это сочетание, а эта последовательность никогда не начинается.</string>
+	<key>The shorter sequence of “%@” runs first, so this one never runs where both work.</key>
+	<string>Более короткая последовательность «%@» срабатывает первой, поэтому эта никогда не сработает там, где действуют обе.</string>
 	<key>The snippet was not inserted.</key>
 	<string>Фрагмент не вставлен.</string>
 	<key>The snippet was not inserted: a password field or Secure Input is active.</key>
@@ -914,6 +944,8 @@
 	<string>Фрагмент не вставлен: вместе с переменными текст слишком длинный.</string>
 	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
 	<string>У фрагмента «%@» такое же сокращение. Вставляется только один из них.</string>
+	<key>The snippet “%@” has the same abbreviation. The rule wins.</key>
+	<string>У фрагмента «%@» такое же сокращение. Правило имеет приоритет.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл фрагментов изменился на диске, поэтому ничего не сохранено. Теперь список показывает файл как есть. Проверьте его и повторите попытку.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -948,16 +980,28 @@
 	<string>У этого Mac нет дисплея, яркость которого может менять macOS.</string>
 	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>
 	<string>Это сокращение оканчивается сокращением «%@»: при наборе этого вставится оно.</string>
+	<key>This abbreviation ends with the abbreviation of “%@”: typing this one runs only this rule.</key>
+	<string>Это сокращение заканчивается сокращением «%@»: при наборе этого запустится только это правило.</string>
+	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
+	<string>Это сокращение заканчивается сокращением фрагмента «%@»: при наборе этого запустится это правило, а не фрагмент.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Это сокращение — конец сокращения «%@»: при наборе того вставится то, а не это.</string>
+	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>
+	<string>Это сокращение — конец сокращения «%@»: при наборе того запустится только то правило.</string>
+	<key>This abbreviation is the end of the one of the snippet “%@”: typing that one inserts the snippet, not this rule.</key>
+	<string>Это сокращение — конец сокращения фрагмента «%@»: при наборе того вставится фрагмент, а не запустится это правило.</string>
 	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
 	<string>Это сокращение — начало сокращения «%@», поэтому то никогда не удастся набрать целиком.</string>
+	<key>This abbreviation is the start of the one of the snippet “%@”, which can then never be typed to the end.</key>
+	<string>Это сокращение — начало сокращения фрагмента «%@», которое тогда не набрать до конца.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>В этом сокращении смешаны буквы разных алфавитов.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>У этой клавиши нет ⌘, ⌃ или ⌥: пока выполняются условия этого правила, вы не сможете печатать её там, где правило работает.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, ее нельзя будет ввести.</string>
+	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
+	<string>Эта клавиша — лидер «%@», поэтому это двойное нажатие никогда не сработает там, где действует та последовательность.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Эта клавиша-лидер нужна для набора текста: там, где действует правило, ее нельзя будет ввести. Используйте функциональную клавишу, например F13, или клавишу с ⌘ или ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
@@ -970,6 +1014,8 @@
 	<string>Это правило срабатывает каждый раз, когда столько пальцев касаются вместе и лежат неподвижно %.1f с, даже если вы просто положили руку на трекпад.</string>
 	<key>This sequence has no key after the leader, so it never runs. Add a key.</key>
 	<string>В этой последовательности нет ни одной клавиши после лидера, поэтому она никогда не сработает. Добавьте клавишу.</string>
+	<key>This sequence runs first, so the longer one of “%@” never runs where both work.</key>
+	<string>Эта последовательность срабатывает первой, поэтому более длинная «%@» никогда не сработает там, где действуют обе.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>Эту фигуру нельзя сохранить: нужны название и от одного до трёх рисунков.</string>
 	<key>This snippet cannot be saved: its identifier is not usable.</key>

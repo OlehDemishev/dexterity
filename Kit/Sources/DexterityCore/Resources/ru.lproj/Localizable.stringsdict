@@ -1902,5 +1902,25 @@
 			<string>Касание началось с %lld пальца; скольжение вдоль края начинается одним пальцем.</string>
 		</dict>
 	</dict>
+	<key>and %lld more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>и ещё %lld</string>
+			<key>many</key>
+			<string>и ещё %lld</string>
+			<key>one</key>
+			<string>и ещё %lld</string>
+			<key>other</key>
+			<string>и ещё %lld</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -43,6 +43,54 @@ final class SystemShortcutTests: XCTestCase {
         XCTAssertNil(parse(["64": .other])[64], "an entry that cannot be read is not replaced by the default")
     }
 
+    /// No preference at all: what each macOS has on. From the window server of a Mac with macOS 27 (159, 260, 261, 263, 190).
+    func testAMissingFileOnEachMacOS() {
+        let base: Set<Int> = [7, 8, 9, 10, 11, 12, 13, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 52, 53, 54, 57, 59, 60, 61, 64, 65,
+                              79, 80, 81, 82, 98, 162, 184, 190]
+        let fifteen = base.union([159, 233, 237, 238, 239, 240, 241, 242, 243, 248, 249, 250, 251])
+        for (major, expected) in [(14, base), (15, fifteen), (26, fifteen.union([260])), (27, fifteen.union([260, 261, 263]))] {
+            XCTAssertEqual(Set(SystemShortcutMap.parse(nil, macOSMajor: major).map(\.id)), expected, "macOS \(major)")
+        }
+        let now = Dictionary(uniqueKeysWithValues: SystemShortcutMap.parse(nil, macOSMajor: 27).map { ($0.id, $0) })
+        XCTAssertEqual(now[159], SystemShortcut(id: 159, code: 36, modifiers: .ctrl))
+        XCTAssertEqual(now[260], SystemShortcut(id: 260, code: 53, modifiers: .cmd))
+        XCTAssertEqual(now[261], SystemShortcut(id: 261, code: 22, modifiers: [.cmd, .shift]))
+        XCTAssertEqual(now[263], SystemShortcut(id: 263, code: 49, modifiers: [.cmd, .shift]))
+        XCTAssertEqual(now[190], SystemShortcut(id: 190, code: 12, modifiers: [], globe: true))
+    }
+
+    func testTheSlowVariantsStoredWithoutAValue() {
+        let found = parse(["80": .dictionary(["enabled": .number(1)]), "82": .dictionary(["enabled": .number(1)])], major: 27)
+        XCTAssertEqual(found[80], SystemShortcut(id: 80, code: 123, modifiers: [.ctrl, .shift]))
+        XCTAssertEqual(found[82], SystemShortcut(id: 82, code: 124, modifiers: [.ctrl, .shift]))
+    }
+
+    /// An entry without a value has the keys of Apple's table, also where the shortcut is off when the file says nothing.
+    func testShortcutsThatAreOffByDefaultHaveKeysForAnEntryWithoutAValue() {
+        let ids = [15, 17, 19, 21, 25, 26, 118, 133, 156, 181, 182]
+        let found = parse(Dictionary(uniqueKeysWithValues: ids.map { ("\($0)", PreferenceValue.dictionary(["enabled": .number(1)])) }), major: 27)
+        for id in ids {
+            XCTAssertEqual(found[id]?.enabled, true, "\(id)")
+            XCTAssertNil(SystemShortcutMap.parse(nil, macOSMajor: 27).first { $0.id == id }, "\(id)")
+        }
+    }
+
+    func testTheOldDashboardIsSkipped() {
+        XCTAssertNil(parse(["62": entry(code: 111, flags: 8_388_608), "63": entry(code: 111, flags: 8_519_680)])[62])
+        XCTAssertNil(parse(["63": entry(code: 111, flags: 8_519_680)])[63])
+    }
+
+    /// macOS's own words, where they differ from the older texts with the same English.
+    func testNamesThatHaveTheirOwnTranslation() {
+        for (language, desktop, center) in [("en", "Show the Desktop", "Center the window"), ("de", "Schreibtisch anzeigen", "Mitte"),
+                                            ("ru", "Показать Рабочий стол", "Поместить в центре")] {
+            Loc.$override.withValue(language) {
+                XCTAssertEqual(SystemShortcutMap.name(of: 36), desktop, language)
+                XCTAssertEqual(SystemShortcutMap.name(of: 238), center, language)
+            }
+        }
+    }
+
     func testAnEntryWithoutAValueKeepsItsDefaultKeys() {
         let found = parse(["79": .dictionary(["enabled": .number(0)]), "16": .dictionary(["enabled": .number(1)])])
         XCTAssertEqual(found[79], SystemShortcut(id: 79, enabled: false, code: 123, modifiers: .ctrl))
@@ -86,7 +134,8 @@ final class SystemShortcutTests: XCTestCase {
 
     /// Every id with a default has a name: a default is used only where the shortcut is known.
     func testEveryDefaultHasAName() {
-        for shortcut in SystemShortcutMap.parse(nil, macOSMajor: 99) {
+        let stored = Dictionary(uniqueKeysWithValues: (0...300).map { ("\($0)", PreferenceValue.dictionary(["enabled": .number(1)])) })
+        for shortcut in SystemShortcutMap.parse(nil, macOSMajor: 99) + SystemShortcutMap.parse(.dictionary(stored), macOSMajor: 99) {
             XCTAssertNotNil(SystemShortcutMap.name(of: shortcut.id), "\(shortcut.id)")
         }
     }

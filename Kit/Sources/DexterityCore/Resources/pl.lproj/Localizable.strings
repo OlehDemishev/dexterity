@@ -212,6 +212,8 @@
 	<string>Daszek (^)</string>
 	<key>Center</key>
 	<string>Wyśrodkuj</string>
+	<key>Center the window</key>
+	<string>Wyśrodkuj</string>
 	<key>Center window</key>
 	<string>Wyśrodkuj okno</string>
 	<key>Change the way Tab moves focus</key>
@@ -234,8 +236,16 @@
 	<string>Kliknięcia</string>
 	<key>Close window</key>
 	<string>Zamknij okno</string>
+	<key>Command</key>
+	<string>Polecenie</string>
+	<key>Command key</key>
+	<string>Command</string>
 	<key>Condition %1$lld: %2$@.</key>
 	<string>Warunek %1$lld: %2$@.</string>
+	<key>Control</key>
+	<string>Control</string>
+	<key>Control key</key>
+	<string>Control</string>
 	<key>Copy picture of screen to the clipboard</key>
 	<string>Kopiuj obraz ekranu do Schowka</string>
 	<key>Copy picture of selected area to the clipboard</key>
@@ -520,6 +530,8 @@
 	<string>Centrum powiadomień</string>
 	<key>Notification Center opens</key>
 	<string>otworzy się Centrum powiadomień</string>
+	<key>One of these keys is the leader of “%@”: pressed first, it starts that sequence instead.</key>
+	<string>Jeden z tych klawiszy to leader sekwencji „%@”: naciśnięty jako pierwszy uruchamia zamiast tego tamtą sekwencję.</string>
 	<key>Only at the start of a word.</key>
 	<string>Tylko na początku słowa.</string>
 	<key>Only finished releases.</key>
@@ -538,6 +550,10 @@
 	<string>Otwórz aplikację</string>
 	<key>Open link</key>
 	<string>Otwórz łącze</string>
+	<key>Option</key>
+	<string>Option</string>
+	<key>Option key</key>
+	<string>Option</string>
 	<key>Optional: add a rule for a 1-finger Force Click and Force Click with one finger. Does the rule run? Delete the rule afterwards.</key>
 	<string>Opcjonalnie: dodaj regułę dla mocnego kliknięcia 1 palcem i kliknij mocno jednym palcem. Czy reguła działa? Potem usuń regułę.</string>
 	<key>Other</key>
@@ -560,6 +576,8 @@
 	<string>Naciśnij klawisze</string>
 	<key>Press several keys</key>
 	<string>Naciśnij kilka klawiszy</string>
+	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
+	<string>Naciśnięty jako pierwszy, leader uruchamia tę sekwencję zamiast jednoczesnego naciśnięcia „%@”.</string>
 	<key>Quick Note</key>
 	<string>Szybka notatka</string>
 	<key>Quit app</key>
@@ -640,6 +658,10 @@
 	<string>Ustaw „%1$@” na „%2$@”</string>
 	<key>Shapes</key>
 	<string>Kształty</string>
+	<key>Shift</key>
+	<string>Shift</string>
+	<key>Shift key</key>
+	<string>Shift</string>
 	<key>Show Accessibility controls</key>
 	<string>Pokaż narzędzia dostępności</string>
 	<key>Show Apps</key>
@@ -660,6 +682,8 @@
 	<string>Pokaż fragmenty</string>
 	<key>Show text</key>
 	<string>Pokaż tekst</string>
+	<key>Show the Desktop</key>
+	<string>Pokaż Biurko</string>
 	<key>Show “%@”</key>
 	<string>Pokaż „%@”</string>
 	<key>Show/Hide Trackpad Handwriting</key>
@@ -754,6 +778,8 @@
 	<string>Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Ustawienia → Moduły.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Skrót musi mieć od %1$lld do %2$lld znaków bez spacji albo być pusty.</string>
+	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
+	<string>Skrót fragmentu „%@” jest początkiem tego i zadziała pierwszy.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Skrót „%@” jest początkiem tego i zadziała pierwszy.</string>
 	<key>The built-in keyboard</key>
@@ -870,6 +896,8 @@
 	<string>Warstwa na „%@” jest wyłączona: to klawisz modyfikujący.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Warstwa na „%@” jest wyłączona: jedno z twoich przypisań klawiszy już zmienia ten klawisz.</string>
+	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
+	<string>Leader jest obsługiwany pierwszy, więc podwójne naciśnięcie „%@” nigdy się nie uruchomi tam, gdzie działa ta sekwencja.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>Leader reguły „%1$@” nigdy się nie zaczyna: jego klawisz %2$@ jest już klawiszem Hyper, Super, klawiszem stuknięcia i przytrzymania albo warstwy.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
@@ -904,6 +932,8 @@
 	<string>Plik kształtów został zmieniony na dysku, więc nic nie zachowano. Lista pokazuje teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>Reguła skrótu „%@” używa tych samych klawiszy co ten leader. Tam, gdzie działają obie, uruchamia się ten skrót, a ta sekwencja nigdy się nie zaczyna.</string>
+	<key>The shorter sequence of “%@” runs first, so this one never runs where both work.</key>
+	<string>Krótsza sekwencja „%@” uruchamia się pierwsza, więc ta nigdy się nie uruchomi tam, gdzie działają obie.</string>
 	<key>The snippet was not inserted.</key>
 	<string>Nie wstawiono fragmentu.</string>
 	<key>The snippet was not inserted: a password field or Secure Input is active.</key>
@@ -914,6 +944,8 @@
 	<string>Nie wstawiono fragmentu: wraz ze zmiennymi tekst jest za długi.</string>
 	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
 	<string>Fragment „%@” ma ten sam skrót. Wstawiany jest tylko jeden z nich.</string>
+	<key>The snippet “%@” has the same abbreviation. The rule wins.</key>
+	<string>Fragment „%@” ma ten sam skrót. Pierwszeństwo ma reguła.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik fragmentów zmienił się na dysku, więc nic nie zapisano. Lista pokazuje teraz plik taki, jaki jest. Sprawdź ją i spróbuj ponownie.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -948,16 +980,28 @@
 	<string>Ten Mac nie ma wyświetlacza, którego jasność macOS może zmienić.</string>
 	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>
 	<string>Ten skrót kończy się skrótem „%@”: wpisanie go wstawia ten fragment.</string>
+	<key>This abbreviation ends with the abbreviation of “%@”: typing this one runs only this rule.</key>
+	<string>Ten skrót kończy się skrótem „%@”: wpisanie tego uruchamia tylko tę regułę.</string>
+	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
+	<string>Ten skrót kończy się skrótem fragmentu „%@”: wpisanie tego uruchamia tę regułę, a nie fragment.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Ten skrót jest końcówką skrótu „%@”: wpisanie tamtego wstawia tamten, nie ten.</string>
+	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>
+	<string>Ten skrót jest końcówką skrótu „%@”: wpisanie tamtego uruchamia tylko tamtą regułę.</string>
+	<key>This abbreviation is the end of the one of the snippet “%@”: typing that one inserts the snippet, not this rule.</key>
+	<string>Ten skrót jest końcówką skrótu fragmentu „%@”: wpisanie tamtego wstawia fragment, a nie uruchamia tej reguły.</string>
 	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
 	<string>Ten skrót jest początkiem skrótu „%@”, którego nie da się więc wpisać do końca.</string>
+	<key>This abbreviation is the start of the one of the snippet “%@”, which can then never be typed to the end.</key>
+	<string>Ten skrót jest początkiem skrótu fragmentu „%@”, którego nie da się wtedy wpisać do końca.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Ten skrót łączy litery różnych alfabetów.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: dopóki warunki tej reguły są spełnione, nie wpiszesz go tam, gdzie reguła działa.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: tam, gdzie działa reguła, nie będzie można go wpisać.</string>
+	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
+	<string>Ten klawisz to leader sekwencji „%@”, więc to podwójne naciśnięcie nigdy się nie uruchomi tam, gdzie działa tamta sekwencja.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Ten klawisz leadera służy do pisania: tam, gdzie działa reguła, nie będzie można go wpisać. Użyj klawisza funkcyjnego, np. F13, albo klawisza z ⌘ lub ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
@@ -970,6 +1014,8 @@
 	<string>Ta reguła działa za każdym razem, gdy tyle palców dotknie naraz i pozostanie nieruchomo przez %.1f s, także gdy tylko kładziesz dłoń na gładziku.</string>
 	<key>This sequence has no key after the leader, so it never runs. Add a key.</key>
 	<string>Ta sekwencja nie ma żadnego klawisza po leaderze, więc nigdy się nie uruchomi. Dodaj klawisz.</string>
+	<key>This sequence runs first, so the longer one of “%@” never runs where both work.</key>
+	<string>Ta sekwencja uruchamia się pierwsza, więc dłuższa sekwencja „%@” nigdy się nie uruchomi tam, gdzie działają obie.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>Tego kształtu nie można zachować: potrzebuje nazwy i od jednego do trzech rysunków.</string>
 	<key>This snippet cannot be saved: its identifier is not usable.</key>

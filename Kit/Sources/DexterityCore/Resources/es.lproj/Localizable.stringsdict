@@ -1712,5 +1712,23 @@
 			<string>El toque empezó con %lld dedos; deslizar por un borde empieza con un solo dedo.</string>
 		</dict>
 	</dict>
+	<key>and %lld more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>y %lld más</string>
+			<key>one</key>
+			<string>y %lld más</string>
+			<key>other</key>
+			<string>y %lld más</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

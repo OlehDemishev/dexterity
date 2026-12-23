@@ -212,6 +212,8 @@
 	<string>Chevron vers le haut (^)</string>
 	<key>Center</key>
 	<string>Centrer</string>
+	<key>Center the window</key>
+	<string>Centrer</string>
 	<key>Center window</key>
 	<string>Centrer la fenêtre</string>
 	<key>Change the way Tab moves focus</key>
@@ -234,8 +236,16 @@
 	<string>Clics</string>
 	<key>Close window</key>
 	<string>Fermer la fenêtre</string>
+	<key>Command</key>
+	<string>Commande</string>
+	<key>Command key</key>
+	<string>Commande</string>
 	<key>Condition %1$lld: %2$@.</key>
 	<string>Condition %1$lld : %2$@.</string>
+	<key>Control</key>
+	<string>Contrôle</string>
+	<key>Control key</key>
+	<string>Contrôle</string>
 	<key>Copy picture of screen to the clipboard</key>
 	<string>Copier l’image de l’écran dans le presse-papiers</string>
 	<key>Copy picture of selected area to the clipboard</key>
@@ -520,6 +530,8 @@
 	<string>Centre de notifications</string>
 	<key>Notification Center opens</key>
 	<string>le Centre de notifications s’ouvre</string>
+	<key>One of these keys is the leader of “%@”: pressed first, it starts that sequence instead.</key>
+	<string>L’une de ces touches est le leader de « %@ » : pressée en premier, elle lance plutôt cette séquence.</string>
 	<key>Only at the start of a word.</key>
 	<string>Uniquement au début d’un mot.</string>
 	<key>Only finished releases.</key>
@@ -538,6 +550,10 @@
 	<string>Ouvrir une app</string>
 	<key>Open link</key>
 	<string>Ouvrir un lien</string>
+	<key>Option</key>
+	<string>Option</string>
+	<key>Option key</key>
+	<string>Option</string>
 	<key>Optional: add a rule for a 1-finger Force Click and Force Click with one finger. Does the rule run? Delete the rule afterwards.</key>
 	<string>Facultatif : ajoutez une règle pour un clic forcé avec 1 doigt et faites un clic forcé avec un doigt. La règle s’exécute-t-elle ? Supprimez ensuite la règle.</string>
 	<key>Other</key>
@@ -560,6 +576,8 @@
 	<string>Appuyer sur des touches</string>
 	<key>Press several keys</key>
 	<string>Appuyer sur plusieurs touches</string>
+	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
+	<string>Pressé en premier, le leader lance cette séquence au lieu des touches simultanées de « %@ ».</string>
 	<key>Quick Note</key>
 	<string>Note rapide</string>
 	<key>Quit app</key>
@@ -640,6 +658,10 @@
 	<string>Définir « %1$@ » sur « %2$@ »</string>
 	<key>Shapes</key>
 	<string>Formes</string>
+	<key>Shift</key>
+	<string>Majuscule</string>
+	<key>Shift key</key>
+	<string>Majuscule</string>
 	<key>Show Accessibility controls</key>
 	<string>Afficher les commandes d’Accessibilité</string>
 	<key>Show Apps</key>
@@ -660,6 +682,8 @@
 	<string>Afficher les extraits</string>
 	<key>Show text</key>
 	<string>Afficher un texte</string>
+	<key>Show the Desktop</key>
+	<string>Afficher le bureau</string>
 	<key>Show “%@”</key>
 	<string>Afficher « %@ »</string>
 	<key>Show/Hide Trackpad Handwriting</key>
@@ -754,6 +778,8 @@
 	<string>Le module « Trackpad et Magic Mouse » est désactivé : aucun contact n’est lu. Activez-le dans Réglages → Modules.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>L’abréviation doit compter de %1$lld à %2$lld caractères sans espaces, ou être vide.</string>
+	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
+	<string>L’abréviation de l’extrait « %@ » est le début de celle-ci et se déclenche en premier.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>L’abréviation de « %@ » est le début de celle-ci et se déclenche en premier.</string>
 	<key>The built-in keyboard</key>
@@ -870,6 +896,8 @@
 	<string>La couche sur « %@ » est désactivée : c’est une touche de modification.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>La couche sur « %@ » est désactivée : une de vos réaffectations de touches modifie déjà cette touche.</string>
+	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
+	<string>Le leader est pris en compte en premier : le double appui de « %@ » ne s’exécute jamais là où cette séquence s’applique.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>Le leader de la règle « %1$@ » ne démarre jamais : sa touche, %2$@, est déjà la touche de Hyper, de Super, d’une touche appui court/long ou d’une couche.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
@@ -904,6 +932,8 @@
 	<string>Le fichier des formes a changé sur le disque : rien n’a été enregistré. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-le et réessayez.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>La règle de raccourci « %@ » utilise les mêmes touches que ce leader. Là où les deux s’appliquent, ce raccourci s’exécute et cette séquence ne démarre jamais.</string>
+	<key>The shorter sequence of “%@” runs first, so this one never runs where both work.</key>
+	<string>La séquence plus courte de « %@ » s’exécute d’abord : celle-ci ne s’exécute jamais là où les deux s’appliquent.</string>
 	<key>The snippet was not inserted.</key>
 	<string>L’extrait n’a pas été inséré.</string>
 	<key>The snippet was not inserted: a password field or Secure Input is active.</key>
@@ -914,6 +944,8 @@
 	<string>L’extrait n’a pas été inséré : avec ses variables, le texte est trop long.</string>
 	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
 	<string>L’extrait « %@ » a la même abréviation. Un seul des deux est inséré.</string>
+	<key>The snippet “%@” has the same abbreviation. The rule wins.</key>
+	<string>L’extrait « %@ » a la même abréviation. C’est la règle qui l’emporte.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des extraits a été modifié sur le disque : rien n’a été enregistré. La liste affiche maintenant le fichier tel qu’il est. Vérifiez-la et réessayez.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -948,16 +980,28 @@
 	<string>Ce Mac n’a aucun écran dont macOS peut régler la luminosité.</string>
 	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>
 	<string>Cette abréviation se termine par celle de « %@ » : la taper insère celle-ci.</string>
+	<key>This abbreviation ends with the abbreviation of “%@”: typing this one runs only this rule.</key>
+	<string>Cette abréviation se termine par celle de « %@ » : la taper n’exécute que cette règle-ci.</string>
+	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
+	<string>Cette abréviation se termine par celle de l’extrait « %@ » : la taper exécute cette règle, pas l’extrait.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Cette abréviation est la fin de celle de « %@ » : taper celle-là insère celle-là, pas celle-ci.</string>
+	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>
+	<string>Cette abréviation est la fin de celle de « %@ » : taper celle-là n’exécute que cette autre règle.</string>
+	<key>This abbreviation is the end of the one of the snippet “%@”: typing that one inserts the snippet, not this rule.</key>
+	<string>Cette abréviation est la fin de celle de l’extrait « %@ » : taper celle-là insère l’extrait, pas cette règle.</string>
 	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
 	<string>Cette abréviation est le début de celle de « %@ », qui ne pourra donc jamais être tapée en entier.</string>
+	<key>This abbreviation is the start of the one of the snippet “%@”, which can then never be typed to the end.</key>
+	<string>Cette abréviation est le début de celle de l’extrait « %@ », qu’on ne pourra alors jamais taper jusqu’au bout.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Cette abréviation mélange des lettres d’alphabets différents.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Cette touche n’a ni ⌘, ni ⌃, ni ⌥ : tant que les conditions de cette règle sont remplies, vous ne pourrez pas la taper là où la règle s’applique.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Cette touche n’a ni ⌘, ni ⌃, ni ⌥ : là où la règle s’applique, elle ne pourra plus être tapée.</string>
+	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
+	<string>Cette touche est le leader de « %@ » : ce double appui ne s’exécute jamais là où cette séquence-là s’applique.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Cette touche leader sert à taper : là où la règle s’applique, elle ne pourrait plus être tapée. Utilisez une touche de fonction comme F13, ou une touche avec ⌘ ou ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
@@ -970,6 +1014,8 @@
 	<string>Cette règle s’exécute chaque fois que ce nombre de doigts se posent ensemble et restent immobiles %.1f s, même si vous posez juste la main sur le trackpad.</string>
 	<key>This sequence has no key after the leader, so it never runs. Add a key.</key>
 	<string>Cette séquence n’a aucune touche après le leader : elle ne s’exécute donc jamais. Ajoutez une touche.</string>
+	<key>This sequence runs first, so the longer one of “%@” never runs where both work.</key>
+	<string>Cette séquence s’exécute d’abord : celle, plus longue, de « %@ » ne s’exécute jamais là où les deux s’appliquent.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>Cette forme ne peut pas être enregistrée : il lui faut un nom et un à trois tracés.</string>
 	<key>This snippet cannot be saved: its identifier is not usable.</key>

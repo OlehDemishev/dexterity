@@ -212,6 +212,8 @@
 	<string>Ángulo hacia arriba (^)</string>
 	<key>Center</key>
 	<string>Centrar</string>
+	<key>Center the window</key>
+	<string>Centrar</string>
 	<key>Center window</key>
 	<string>Centrar la ventana</string>
 	<key>Change the way Tab moves focus</key>
@@ -234,8 +236,16 @@
 	<string>Clics</string>
 	<key>Close window</key>
 	<string>Cerrar la ventana</string>
+	<key>Command</key>
+	<string>Comando</string>
+	<key>Command key</key>
+	<string>Comando</string>
 	<key>Condition %1$lld: %2$@.</key>
 	<string>Condición %1$lld: %2$@.</string>
+	<key>Control</key>
+	<string>Control</string>
+	<key>Control key</key>
+	<string>Control</string>
 	<key>Copy picture of screen to the clipboard</key>
 	<string>Copiar pantalla en portapapeles</string>
 	<key>Copy picture of selected area to the clipboard</key>
@@ -520,6 +530,8 @@
 	<string>Centro de notificaciones</string>
 	<key>Notification Center opens</key>
 	<string>se abre el Centro de notificaciones</string>
+	<key>One of these keys is the leader of “%@”: pressed first, it starts that sequence instead.</key>
+	<string>Una de estas teclas es la líder de «%@»: si se pulsa primero, inicia aquella secuencia.</string>
 	<key>Only at the start of a word.</key>
 	<string>Solo al principio de una palabra.</string>
 	<key>Only finished releases.</key>
@@ -531,13 +543,17 @@
 	<key>Open System Settings → Accessibility, then Pointer Control → Trackpad Options</key>
 	<string>Abrir Ajustes del Sistema → Accesibilidad y, después, Control del puntero → Opciones del trackpad</string>
 	<key>Open System Settings → Keyboard, then Keyboard Shortcuts…</key>
-	<string>Abre Ajustes del Sistema → Teclado y, después, “Funciones rápidas de teclado…”</string>
+	<string>Abre Ajustes del Sistema → Teclado y, después, “Atajos de teclado…”</string>
 	<key>Open System Settings → Trackpad to turn the macOS gesture off</key>
 	<string>Abrir Ajustes del Sistema → Trackpad para desactivar el gesto de macOS</string>
 	<key>Open app</key>
 	<string>Abrir una app</string>
 	<key>Open link</key>
 	<string>Abrir un enlace</string>
+	<key>Option</key>
+	<string>Opción</string>
+	<key>Option key</key>
+	<string>Opción</string>
 	<key>Optional: add a rule for a 1-finger Force Click and Force Click with one finger. Does the rule run? Delete the rule afterwards.</key>
 	<string>Opcional: añade una regla para un clic fuerte con 1 dedo y haz un clic fuerte con un dedo. ¿Se ejecuta la regla? Después elimina la regla.</string>
 	<key>Other</key>
@@ -560,6 +576,8 @@
 	<string>Pulsar teclas</string>
 	<key>Press several keys</key>
 	<string>Pulsar varias teclas</string>
+	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
+	<string>Si se pulsa primero, la tecla líder inicia esta secuencia en lugar de las teclas pulsadas a la vez de «%@».</string>
 	<key>Quick Note</key>
 	<string>Nota rápida</string>
 	<key>Quit app</key>
@@ -640,6 +658,10 @@
 	<string>Establecer «%1$@» en «%2$@»</string>
 	<key>Shapes</key>
 	<string>Formas</string>
+	<key>Shift</key>
+	<string>Mayúsculas</string>
+	<key>Shift key</key>
+	<string>Mayúsculas</string>
 	<key>Show Accessibility controls</key>
 	<string>Mostrar controles de accesibilidad</string>
 	<key>Show Apps</key>
@@ -660,6 +682,8 @@
 	<string>Mostrar fragmentos</string>
 	<key>Show text</key>
 	<string>Mostrar un texto</string>
+	<key>Show the Desktop</key>
+	<string>Mostrar el escritorio</string>
 	<key>Show “%@”</key>
 	<string>Mostrar «%@»</string>
 	<key>Show/Hide Trackpad Handwriting</key>
@@ -754,6 +778,8 @@
 	<string>El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Se puede activar en Ajustes → Módulos.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>La abreviatura debe tener entre %1$lld y %2$lld caracteres sin espacios, o estar vacía.</string>
+	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
+	<string>La abreviatura del fragmento «%@» es el principio de esta y se activa primero.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>La abreviatura de «%@» es el principio de esta y se activa primero.</string>
 	<key>The built-in keyboard</key>
@@ -870,6 +896,8 @@
 	<string>La capa en «%@» está desactivada: es una tecla de modificación.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>La capa en «%@» está desactivada: una de tus reasignaciones de teclas ya cambia esta tecla.</string>
+	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
+	<string>La tecla líder se atiende primero, así que la doble pulsación de «%@» nunca se ejecuta donde funciona esta secuencia.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>El líder de la regla «%1$@» nunca empieza: su tecla, %2$@, ya es la tecla de Hyper, de Super, de una tecla de toque y mantener o de una capa.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
@@ -904,6 +932,8 @@
 	<string>El archivo de formas cambió en el disco, así que no se guardó nada. La lista muestra ahora el archivo tal como está. Revisarlo e intentarlo de nuevo.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>La regla de atajo «%@» usa las mismas teclas que esta tecla líder. Donde funcionan las dos, se ejecuta ese atajo y esta secuencia nunca empieza.</string>
+	<key>The shorter sequence of “%@” runs first, so this one never runs where both work.</key>
+	<string>La secuencia más corta de «%@» se ejecuta primero, así que esta nunca se ejecuta donde funcionan ambas.</string>
 	<key>The snippet was not inserted.</key>
 	<string>No se ha insertado el fragmento.</string>
 	<key>The snippet was not inserted: a password field or Secure Input is active.</key>
@@ -914,6 +944,8 @@
 	<string>No se ha insertado el fragmento: con sus variables, el texto es demasiado largo.</string>
 	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
 	<string>El fragmento «%@» tiene la misma abreviatura. Solo se inserta uno de los dos.</string>
+	<key>The snippet “%@” has the same abbreviation. The rule wins.</key>
+	<string>El fragmento «%@» tiene la misma abreviatura. Gana la regla.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>El archivo de fragmentos ha cambiado en el disco, así que no se ha guardado nada. La lista muestra ahora el archivo tal como está. Revísala e inténtalo de nuevo.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -948,16 +980,28 @@
 	<string>Este Mac no tiene ninguna pantalla cuyo brillo pueda cambiar macOS.</string>
 	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>
 	<string>Esta abreviatura termina con la de «%@»: al escribirla se inserta esta.</string>
+	<key>This abbreviation ends with the abbreviation of “%@”: typing this one runs only this rule.</key>
+	<string>Esta abreviatura termina con la de «%@»: al escribir esta solo se ejecuta esta regla.</string>
+	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
+	<string>Esta abreviatura termina con la del fragmento «%@»: al escribir esta se ejecuta esta regla, no el fragmento.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Esta abreviatura es el final de la de «%@»: al escribir aquella se inserta aquella, no esta.</string>
+	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>
+	<string>Esta abreviatura es el final de la de «%@»: al escribir aquella solo se ejecuta aquella regla.</string>
+	<key>This abbreviation is the end of the one of the snippet “%@”: typing that one inserts the snippet, not this rule.</key>
+	<string>Esta abreviatura es el final de la del fragmento «%@»: al escribir aquella se inserta el fragmento, no se ejecuta esta regla.</string>
 	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
 	<string>Esta abreviatura es el principio de la de «%@», que así nunca se podrá escribir entera.</string>
+	<key>This abbreviation is the start of the one of the snippet “%@”, which can then never be typed to the end.</key>
+	<string>Esta abreviatura es el principio de la del fragmento «%@», que así nunca se puede escribir hasta el final.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Esta abreviatura mezcla letras de alfabetos distintos.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Esta tecla no lleva ⌘, ⌃ ni ⌥: mientras se cumplan las condiciones de esta regla, no podrás escribirla donde la regla funciona.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Esta tecla no tiene ⌘, ⌃ ni ⌥: donde funcione la regla, ya no se podrá escribir esa tecla.</string>
+	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
+	<string>Esta tecla es la líder de «%@», así que esta doble pulsación nunca se ejecuta donde funciona aquella secuencia.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Esta tecla líder sirve para escribir: donde funcione la regla, ya no se podrá escribir. Usa una tecla de función como F13, o una tecla con ⌘ o ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
@@ -970,6 +1014,8 @@
 	<string>Esta regla se ejecuta siempre que tantos dedos se apoyen a la vez y se queden quietos %.1f s, también cuando solo apoyas la mano en el trackpad.</string>
 	<key>This sequence has no key after the leader, so it never runs. Add a key.</key>
 	<string>Esta secuencia no tiene ninguna tecla después de la tecla líder, así que nunca se ejecuta. Añade una tecla.</string>
+	<key>This sequence runs first, so the longer one of “%@” never runs where both work.</key>
+	<string>Esta secuencia se ejecuta primero, así que la más larga de «%@» nunca se ejecuta donde funcionan ambas.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>No se puede guardar esta forma: necesita un nombre y de uno a tres dibujos.</string>
 	<key>This snippet cannot be saved: its identifier is not usable.</key>

@@ -1902,5 +1902,25 @@
 			<string>Дотик почався з %lld пальця; ковзання вздовж краю починається з одного пальця.</string>
 		</dict>
 	</dict>
+	<key>and %lld more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>і ще %lld</string>
+			<key>many</key>
+			<string>і ще %lld</string>
+			<key>one</key>
+			<string>і ще %lld</string>
+			<key>other</key>
+			<string>і ще %lld</string>
+		</dict>
+	</dict>
 </dict>
 </plist>
