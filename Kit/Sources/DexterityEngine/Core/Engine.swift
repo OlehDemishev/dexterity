@@ -1399,6 +1399,9 @@ public final class Engine {
         snippetMenuOpen.set(true)
         // What was typed before the panel counts no more.
         ruleRuns.increment()
+        // What Hyper, a tap-hold key or a layer holds down is let go now, not at the next key: the panel takes the keyboard
+        // and no modifier or mapped key may stay with it or with the app under it (ADR-0048).
+        keyboard?.endKeys()
         onSnippetMenu(.open(session: snippetSessions, entries: listed.map(SnippetMenuEntry.init)))
     }
 

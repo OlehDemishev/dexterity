@@ -160,9 +160,10 @@ final class TypingHarness {
     let h: EngineHarness
     static let front = "test.front"
 
-    init(root: URL? = nil, approvals: RuleApprovalStoring = InMemoryRuleApprovalStore()) {
+    init(root: URL? = nil, approvals: RuleApprovalStoring = InMemoryRuleApprovalStore(), watchInterval: TimeInterval = 0.05) {
         module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: poster,
-                                now: KeyTest.now, watchInterval: 0.05, typingSystem: system)
+                                secureInputIsOn: { [system] in system.secure.value }, now: KeyTest.now,
+                                watchInterval: watchInterval, modifierFlags: { [] }, typingSystem: system)
         h = EngineHarness(root: root, keyboardModule: module, ruleApprovals: approvals, clipboard: clipboard,
                           inputMethods: inputMethods, secureInput: { [system] in system.secure.value })
         let world = self.world
