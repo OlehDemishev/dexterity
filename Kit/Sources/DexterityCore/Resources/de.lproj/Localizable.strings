@@ -783,7 +783,7 @@
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Das Kürzel muss %1$lld bis %2$lld Zeichen ohne Leerzeichen haben oder leer sein.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
-	<string>Das Kürzel des Snippets „%@“ ist der Anfang von diesem und löst zuerst aus.</string>
+	<string>Das Kürzel des Textbausteins „%@“ ist der Anfang von diesem und löst zuerst aus.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Das Kürzel von „%@“ ist der Anfang von diesem und löst zuerst aus.</string>
 	<key>The built-in keyboard</key>
@@ -915,9 +915,9 @@
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
 	<string>Die Regel „%@“ hat dasselbe Kürzel, und die Regel hat Vorrang.</string>
 	<key>The rule “%@” has the same abbreviation.</key>
-	<string>Die Regel „%@“ hat dieselbe Abkürzung.</string>
+	<string>Die Regel „%@“ hat dasselbe Kürzel.</string>
 	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
-	<string>Die Regel „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird das Snippet ausgeführt.</string>
+	<string>Die Regel „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird der Textbaustein eingefügt.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Die Regel „%@“ besteht aus dieser Leader-Taste und einer weiteren, gleichzeitig gedrückten Taste. Zuerst gedrückt startet der Leader diese Folge, daher läuft jene Regel nur, wenn ihre andere Taste zuerst kommt.</string>
 	<key>The rule “%@” uses the same keys.</key>
@@ -951,9 +951,9 @@
 	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
 	<string>Der Textbaustein „%@“ hat dasselbe Kürzel. Nur einer von beiden wird eingefügt.</string>
 	<key>The snippet “%@” has the same abbreviation. The rule wins.</key>
-	<string>Das Snippet „%@“ hat dasselbe Kürzel. Die Regel hat Vorrang.</string>
+	<string>Der Textbaustein „%@“ hat dasselbe Kürzel. Die Regel hat Vorrang.</string>
 	<key>The snippet “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
-	<string>Das Snippet „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird das Snippet ausgeführt.</string>
+	<string>Der Textbaustein „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird der Textbaustein eingefügt.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Textbausteindatei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -991,17 +991,17 @@
 	<key>This abbreviation ends with the abbreviation of “%@”: typing this one runs only this rule.</key>
 	<string>Dieses Kürzel endet mit dem Kürzel von „%@“: Wer dieses tippt, führt nur diese Regel aus.</string>
 	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
-	<string>Dieses Kürzel endet mit dem des Snippets „%@“: Wer dieses tippt, führt diese Regel aus, nicht das Snippet.</string>
+	<string>Dieses Kürzel endet mit dem des Textbausteins „%@“: Wer dieses tippt, führt diese Regel aus und fügt den Textbaustein nicht ein.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Dieses Kürzel ist das Ende des Kürzels von „%@“: Wer jenes tippt, fügt jenes ein, nicht dieses.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>
 	<string>Dieses Kürzel ist das Ende des Kürzels von „%@“: Wer jenes tippt, führt nur jene Regel aus.</string>
 	<key>This abbreviation is the end of the one of the snippet “%@”: typing that one inserts the snippet, not this rule.</key>
-	<string>Dieses Kürzel ist das Ende des Kürzels des Snippets „%@“: Wer jenes tippt, fügt das Snippet ein, nicht diese Regel.</string>
+	<string>Dieses Kürzel ist das Ende des Kürzels des Textbausteins „%@“: Wer jenes tippt, fügt den Textbaustein ein und führt diese Regel nicht aus.</string>
 	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
 	<string>Dieses Kürzel ist der Anfang des Kürzels von „%@“, das sich dann nie zu Ende tippen lässt.</string>
 	<key>This abbreviation is the start of the one of the snippet “%@”, which can then never be typed to the end.</key>
-	<string>Dieses Kürzel ist der Anfang des Kürzels des Snippets „%@“, das sich dann nie zu Ende tippen lässt.</string>
+	<string>Dieses Kürzel ist der Anfang des Kürzels des Textbausteins „%@“, das sich dann nie zu Ende tippen lässt.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Dieses Kürzel mischt Buchstaben verschiedener Alphabete.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>

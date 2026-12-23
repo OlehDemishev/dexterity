@@ -26639,7 +26639,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Regel „%@“ hat dieselbe Abkürzung."
+            "value" : "Die Regel „%@“ hat dasselbe Kürzel."
           }
         },
         "fr" : {
@@ -27228,7 +27228,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Snippet „%@“ hat dasselbe Kürzel. Die Regel hat Vorrang."
+            "value" : "Der Textbaustein „%@“ hat dasselbe Kürzel. Die Regel hat Vorrang."
           }
         },
         "fr" : {
@@ -27269,7 +27269,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Snippet „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird das Snippet ausgeführt."
+            "value" : "Der Textbaustein „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird der Textbaustein eingefügt."
           }
         },
         "fr" : {
@@ -27474,7 +27474,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Kürzel des Snippets „%@“ ist der Anfang von diesem und löst zuerst aus."
+            "value" : "Das Kürzel des Textbausteins „%@“ ist der Anfang von diesem und löst zuerst aus."
           }
         },
         "fr" : {
@@ -27515,7 +27515,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Kürzel ist der Anfang des Kürzels des Snippets „%@“, das sich dann nie zu Ende tippen lässt."
+            "value" : "Dieses Kürzel ist der Anfang des Kürzels des Textbausteins „%@“, das sich dann nie zu Ende tippen lässt."
           }
         },
         "fr" : {
@@ -27556,7 +27556,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Kürzel ist das Ende des Kürzels des Snippets „%@“: Wer jenes tippt, fügt das Snippet ein, nicht diese Regel."
+            "value" : "Dieses Kürzel ist das Ende des Kürzels des Textbausteins „%@“: Wer jenes tippt, fügt den Textbaustein ein und führt diese Regel nicht aus."
           }
         },
         "fr" : {
@@ -27597,7 +27597,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Kürzel endet mit dem des Snippets „%@“: Wer dieses tippt, führt diese Regel aus, nicht das Snippet."
+            "value" : "Dieses Kürzel endet mit dem des Textbausteins „%@“: Wer dieses tippt, führt diese Regel aus und fügt den Textbaustein nicht ein."
           }
         },
         "fr" : {
@@ -43988,7 +43988,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Regel „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird das Snippet ausgeführt."
+            "value" : "Die Regel „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird der Textbaustein eingefügt."
           }
         },
         "fr" : {
