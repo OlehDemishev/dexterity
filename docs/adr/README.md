@@ -57,3 +57,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0052. Layers, and leader sequences](0052-layers-and-leader-sequences.md)
 - [0053. Complex rules: key sequences, conditions, variables](0053-complex-rules.md)
 - [0054. Text triggers and snippets: remember how far an abbreviation matches, never what was typed](0054-text-triggers-and-snippets.md)
+- [0057. The front app's menu shortcuts while Command is held](0057-menu-shortcuts-while-command-is-held.md) (proposed)
