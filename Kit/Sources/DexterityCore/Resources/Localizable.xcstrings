@@ -19111,6 +19111,88 @@
         }
       }
     },
+    "macOS uses these keys together with fn: %@." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on one of the user's rules: the rule also runs while the fn (Globe) key is held, and macOS has a shortcut with fn and the same keys. %@ is the name of that macOS shortcut.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS verwendet diese Tasten zusammen mit fn: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS utilise ces touches avec fn : %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS використовує ці клавіші разом із fn: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tych klawiszy razem z fn: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS usa estas teclas junto con fn: %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует эти клавиши вместе с fn: %@."
+          }
+        }
+      }
+    },
+    "The rule “%@” also runs while fn is held." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a macOS shortcut that is made with the fn (Globe) key. %@ is the name of the user's rule with the same keys without fn. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ wird auch bei gedrückter Taste fn ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » s’exécute aussi quand la touche fn est maintenue enfoncée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» виконується й тоді, коли утримується fn."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” działa także przy przytrzymanym klawiszu fn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla “%@” también se ejecuta mientras se mantiene pulsada la tecla fn."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» срабатывает и при удерживаемой клавише fn."
+          }
+        }
+      }
+    },
     "Magic Mouse" : {
       "comment" : "Touch Visualizer: Apple's mouse with a touch surface. A product name; keep it as Apple writes it in your language.",
       "localizations" : {

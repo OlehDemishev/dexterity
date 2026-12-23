@@ -878,6 +878,8 @@
 	<string>Le doigt le plus proche s’est posé à %1$.0f mm d’un bord utilisé par une règle ; un balayage depuis le bord commence à %2$.0f mm au plus.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Les autres doigts étaient posés depuis %1$.2f s quand ce doigt s’est posé ; il faut d’abord %2$.2f s de repos.</string>
+	<key>The rule “%@” also runs while fn is held.</key>
+	<string>La règle « %@ » s’exécute aussi quand la touche fn est maintenue enfoncée.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
 	<string>La règle « %@ » a la même abréviation, et c’est la règle qui l’emporte.</string>
 	<key>The rule “%@” has the same abbreviation.</key>
@@ -1236,6 +1238,8 @@
 	<string>macOS effectue un clic secondaire</string>
 	<key>macOS uses the same keys: %@.</key>
 	<string>macOS utilise les mêmes touches : %@.</string>
+	<key>macOS uses these keys together with fn: %@.</key>
+	<string>macOS utilise ces touches avec fn : %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>macOS utilise ce geste pour « %1$@ ». Les deux se produisent : %2$@, et cette règle s’exécute.</string>
 	<key>missing</key>

@@ -88,9 +88,14 @@ public enum ShortcutSheet {
                 add(sameKeys(rule), to: .rule(neighbour.rule.id))
             }
         }
-        for shortcut in system where shortcut.enabled && !shortcut.globe {
+        for shortcut in system where shortcut.enabled && shortcut.reachesRules {
             for rule in live {
                 guard let (code, modifiers) = combination(rule.trigger), code == shortcut.code, modifiers == shortcut.modifiers else { continue }
+                guard !shortcut.globe else {
+                    add(Loc.format("macOS uses these keys together with fn: %@.", title(of: shortcut.id), comment: "Conflict in the list of the Shortcuts window, on one of the user's rules: the rule also runs while the fn (Globe) key is held, and macOS has a shortcut with fn and the same keys. %@ is the name of that macOS shortcut."), to: .rule(rule.id))
+                    add(Loc.format("The rule “%@” also runs while fn is held.", visible(rule.name), comment: "Conflict in the list of the Shortcuts window, on a macOS shortcut that is made with the fn (Globe) key. %@ is the name of the user's rule with the same keys without fn. Use the quotation marks of your language."), to: .system(shortcut.id))
+                    continue
+                }
                 add(Loc.format("macOS uses the same keys: %@.", title(of: shortcut.id), comment: "Conflict in the list of the Shortcuts window, on one of the user's rules. %@ is the name of the macOS keyboard shortcut with the same keys."), to: .rule(rule.id))
                 add(sameKeys(rule), to: .system(shortcut.id))
             }

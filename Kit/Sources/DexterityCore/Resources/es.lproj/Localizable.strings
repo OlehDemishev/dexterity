@@ -878,6 +878,8 @@
 	<string>El dedo más cercano se apoyó a %1$.0f mm de un borde que usa una regla; deslizar desde el borde empieza a %2$.0f mm como máximo.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Los otros dedos llevaban %1$.2f s apoyados cuando este dedo tocó; primero se necesitan %2$.2f s de reposo.</string>
+	<key>The rule “%@” also runs while fn is held.</key>
+	<string>La regla “%@” también se ejecuta mientras se mantiene pulsada la tecla fn.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
 	<string>La regla «%@» tiene la misma abreviatura, y gana la regla.</string>
 	<key>The rule “%@” has the same abbreviation.</key>
@@ -1236,6 +1238,8 @@
 	<string>macOS hace clic secundario</string>
 	<key>macOS uses the same keys: %@.</key>
 	<string>macOS usa las mismas teclas: %@.</string>
+	<key>macOS uses these keys together with fn: %@.</key>
+	<string>macOS usa estas teclas junto con fn: %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>macOS usa este gesto para «%1$@». Ocurren ambas cosas: %2$@, y se ejecuta esta regla.</string>
 	<key>missing</key>

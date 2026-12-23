@@ -7,7 +7,7 @@ import DexterityEngine
 /// engine of fakes, to look at them for cut-off text. Not part of the checks. For another language run it from a folder that
 /// holds the built app's <language>.lproj folders, with `-AppleLanguages "(de)"` (see scripts/render-snippets.sh).
 @MainActor
-func renderSnippetWindows(into directory: String) -> Int32 {
+func renderSnippetWindows(into directory: String, dark: Bool) -> Int32 {
     let harness = Harness()
     defer { harness.tearDown() }
     let language = Bundle.main.preferredLocalizations.first ?? "en"
@@ -22,11 +22,12 @@ func renderSnippetWindows(into directory: String) -> Int32 {
             .environmentObject(app.snippetImport)
             .environmentObject(app.editor.apps)
             .environment(\.locale, Loc.locale)
-        let host = NSHostingView(rootView: content.frame(width: size.width, height: size.height))
+        let host = NSHostingView(rootView: content.frame(width: size.width, height: size.height)
+            .background(Color(nsColor: .windowBackgroundColor)))
         // Never ordered in: only a place for the views to be laid out and drawn.
         let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: -20000, y: -20000), size: size), styleMask: [.titled],
                               backing: .buffered, defer: false)
-        window.appearance = NSAppearance(named: .aqua)
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.contentView = host
         host.frame = NSRect(origin: .zero, size: size)
         for _ in 0..<5 {
@@ -36,8 +37,8 @@ func renderSnippetWindows(into directory: String) -> Int32 {
         guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
         host.cacheDisplay(in: host.bounds, to: rep)
         if let png = rep.representation(using: .png, properties: [:]) {
-            try? png.write(to: URL(fileURLWithPath: directory).appendingPathComponent("\(name)-\(language).png"))
-            print("drawn \(name)-\(language)")
+            try? png.write(to: URL(fileURLWithPath: directory).appendingPathComponent("\(name)-\(language)\(dark ? "-dark" : "").png"))
+            print("drawn \(name)-\(language)\(dark ? "-dark" : "")")
         }
         window.contentView = nil
     }

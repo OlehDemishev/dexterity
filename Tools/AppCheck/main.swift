@@ -19,7 +19,11 @@ func runAll() -> Int32 {
     // `-Key value` pairs are the defaults domain of the arguments (a language for --render), not a filter.
     let arguments = Array(CommandLine.arguments.dropFirst())
     if arguments.first == "--render", arguments.count > 1 {
-        return max(renderSnippetWindows(into: arguments[1]), renderShortcutsWindow(into: arguments[1]))
+        for dark in [false, true] {
+            _ = renderSnippetWindows(into: arguments[1], dark: dark)
+            _ = renderShortcutsWindow(into: arguments[1], dark: dark)
+        }
+        return 0
     }
     let filter = arguments.first
     var failed = 0, ran = 0

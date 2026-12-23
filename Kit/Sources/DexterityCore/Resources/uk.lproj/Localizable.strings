@@ -878,6 +878,8 @@
 	<string>Найближчий палець торкнувся за %1$.0f мм від краю, який використовує правило; проведення від краю починається не далі ніж за %2$.0f мм від нього.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Інші пальці лежали %1$.2f с, коли торкнувся цей; спершу потрібно %2$.2f с спокою.</string>
+	<key>The rule “%@” also runs while fn is held.</key>
+	<string>Правило «%@» виконується й тоді, коли утримується fn.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
 	<string>Правило «%@» має таке саме скорочення, і перевагу має правило.</string>
 	<key>The rule “%@” has the same abbreviation.</key>
@@ -1236,6 +1238,8 @@
 	<string>macOS виконує допоміжне клацання</string>
 	<key>macOS uses the same keys: %@.</key>
 	<string>macOS використовує ті самі клавіші: %@.</string>
+	<key>macOS uses these keys together with fn: %@.</key>
+	<string>macOS використовує ці клавіші разом із fn: %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>macOS використовує цей жест для функції «%1$@». Відбувається і те, і те: %2$@, і спрацьовує це правило.</string>
 	<key>missing</key>

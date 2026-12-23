@@ -45,8 +45,11 @@ public struct SystemShortcut: Hashable, Sendable {
     public var enabled: Bool
     public var code: UInt16
     public var modifiers: ModifierKeys
-    /// The Globe (fn) key is part of the shortcut. Dexterity's rules never have it, so they never have the same keys.
+    /// The Globe (fn) key is part of the shortcut.
     public var globe: Bool
+    /// A rule with these keys can meet this shortcut. Rules know nothing of fn, so one on ⌃F also runs with fn ⌃F. Not on a
+    /// key that carries fn by itself: with fn held a Mac's keyboard sends another key there (fn ← is Home).
+    public var reachesRules: Bool { !globe || !KeyFlags.keyOwnFlags(of: code).contains(.function) }
 
     public init(id: Int, enabled: Bool = true, code: UInt16, modifiers: ModifierKeys, globe: Bool = false) {
         self.id = id

@@ -64,10 +64,8 @@ final class ShortcutSheetTests: XCTestCase {
     func testNoConflictWhenEitherIsOffOrTheKeysDiffer() {
         var off = spotlight
         off.enabled = false
-        var globe = spotlight
-        globe.globe = true
         let mine = rule("Mine", shortcut("space", [.cmd]))
-        for system in [off, globe, SystemShortcut(id: 64, code: 49, modifiers: [.cmd, .opt]), SystemShortcut(id: 64, code: 0, modifiers: .cmd)] {
+        for system in [off, SystemShortcut(id: 64, code: 49, modifiers: [.cmd, .opt]), SystemShortcut(id: 64, code: 0, modifiers: .cmd)] {
             XCTAssertTrue(rows([mine], [system]).allSatisfy(\.conflicts.isEmpty), "\(system)")
         }
         XCTAssertTrue(rows([rule("Off", shortcut("space", [.cmd]), enabled: false)], [spotlight]).allSatisfy(\.conflicts.isEmpty))
@@ -75,6 +73,17 @@ final class ShortcutSheetTests: XCTestCase {
         let never = rule("Never", shortcut("space", [.cmd]),
                          conditions: [RuleCondition(variable: "mode", value: "a"), RuleCondition(variable: "mode", value: "b")])
         XCTAssertTrue(rows([never], [spotlight]).allSatisfy(\.conflicts.isEmpty))
+    }
+
+    /// Rules know nothing of fn (`KeyCombo(keyCode:flags:)`): one on ⌃F also runs with fn ⌃F.
+    func testARuleAndAMacOSShortcutWithTheGlobeKey() {
+        let mine = rule("Mine", shortcut("f", [.ctrl]))
+        let all = rows([mine], [SystemShortcut(id: 237, code: 3, modifiers: .ctrl, globe: true)])
+        XCTAssertEqual(all.map(\.conflicts), [["macOS uses these keys together with fn: \(ShortcutSheet.title(of: 237))."],
+                                              ["The rule “Mine” also runs while fn is held."]])
+        // With fn held the arrow is another key.
+        XCTAssertTrue(rows([rule("Mine", shortcut("left", [.ctrl]))], [SystemShortcut(id: 240, code: 123, modifiers: .ctrl, globe: true)])
+            .allSatisfy(\.conflicts.isEmpty))
     }
 
     func testTwoRulesWithTheSameTrigger() {

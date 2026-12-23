@@ -878,6 +878,8 @@
 	<string>Najbliższy palec dotknął %1$.0f mm od krawędzi używanej przez regułę; przesunięcie od krawędzi zaczyna się najwyżej %2$.0f mm od niej.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Pozostałe palce spoczywały %1$.2f s, gdy ten palec dotknął; najpierw potrzeba %2$.2f s spoczynku.</string>
+	<key>The rule “%@” also runs while fn is held.</key>
+	<string>Reguła „%@” działa także przy przytrzymanym klawiszu fn.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
 	<string>Reguła „%@” ma ten sam skrót i to ona ma pierwszeństwo.</string>
 	<key>The rule “%@” has the same abbreviation.</key>
@@ -1236,6 +1238,8 @@
 	<string>macOS wykona kliknięcie prawym przyciskiem</string>
 	<key>macOS uses the same keys: %@.</key>
 	<string>macOS używa tych samych klawiszy: %@.</string>
+	<key>macOS uses these keys together with fn: %@.</key>
+	<string>macOS używa tych klawiszy razem z fn: %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>macOS używa tego gestu do funkcji „%1$@”. Stanie się jedno i drugie: %2$@, a ta reguła zadziała.</string>
 	<key>missing</key>
