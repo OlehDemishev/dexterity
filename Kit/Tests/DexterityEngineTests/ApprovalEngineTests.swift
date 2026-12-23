@@ -97,6 +97,82 @@ final class ApprovalEngineTests: XCTestCase {
         XCTAssertEqual(waiting().map(\.rule.name), ["From outside", "Keys"])
     }
 
+    // MARK: - A switched-off rule cannot be run from outside the app (ADR-0056)
+
+    private let everyTransport: [Transport] = [.ui, .url, .mcp, .http, .cli]
+
+    private func keysRule(_ name: String, enabled: Bool, action: Action? = nil) -> Rule {
+        var rule = Rule(name: name, enabled: enabled, trigger: key,
+                        actions: [action ?? .sendShortcut(combo: KeyCombo(key: "t", modifiers: [.cmd]))])
+        rule.allowExternalRun = true
+        return rule
+    }
+
+    private func switchedOff(_ name: String) -> CommandResult {
+        .denied(reason: "Rule “\(name)” is switched off.")
+    }
+
+    func testARuleThatIsOnRunsFromEveryTransport() throws {
+        try start(with: [])
+        let rule = keysRule("On", enabled: true)
+        XCTAssertEqual(engine.execute(.upsertRule(rule: rule), from: .ui), .ok)
+        for transport in everyTransport {
+            XCTAssertEqual(engine.execute(.runRule(name: "On"), from: transport, confirmed: true), .ok, "\(transport)")
+            XCTAssertEqual(drainActions(), rule.actions, "\(transport)")
+        }
+    }
+
+    func testARuleThatIsOffRunsOnlyInTheApp() throws {
+        try start(with: [])
+        let rule = keysRule("Off", enabled: false)
+        let code = keysRule("Off code", enabled: false, action: .runShell(command: "echo off"))
+        var closed = keysRule("Off closed", enabled: false)
+        closed.allowExternalRun = false
+        for saved in [rule, code, closed] {
+            XCTAssertEqual(engine.execute(.upsertRule(rule: saved), from: .ui), .ok)
+        }
+        // The switch is asked before what links and HTTP may run.
+        for name in ["Off", "Off code", "Off closed"] {
+            for transport in everyTransport where transport != .ui {
+                XCTAssertEqual(engine.execute(.runRule(name: name), from: transport, confirmed: true), switchedOff(name),
+                               "\(transport) \(name)")
+            }
+        }
+        XCTAssertEqual(drainActions(), [], "nothing ran")
+        XCTAssertEqual(engine.execute(.runRule(name: "Off"), from: .ui), .ok)
+        XCTAssertEqual(drainActions(), rule.actions)
+    }
+
+    func testARuleThatIsOffAndWaitsRunsFromNoTransport() throws {
+        try start(with: [keysRule("Off waiting", enabled: false)])
+        XCTAssertEqual(waiting().map(\.rule.name), ["Off waiting"])
+        for transport in everyTransport {
+            let result = engine.execute(.runRule(name: "Off waiting"), from: transport, confirmed: true)
+            XCTAssertEqual(result, transport == .ui
+                           ? .denied(reason: "Rule “Off waiting” waits for your approval in the Rules window.")
+                           : switchedOff("Off waiting"), "\(transport)")
+        }
+        XCTAssertEqual(drainActions(), [], "nothing ran")
+    }
+
+    func testASwitchedOffRuleDoesNotHideASwitchedOnOneOfTheSameName() throws {
+        try start(with: [])
+        let off = keysRule("Twin", enabled: false, action: .hideFrontApp)
+        let on = keysRule("Twin", enabled: true, action: .closeFrontWindow)
+        XCTAssertEqual(engine.execute(.upsertRule(rule: off), from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.upsertRule(rule: on), from: .ui), .ok)
+        for transport in everyTransport where transport != .ui {
+            XCTAssertEqual(engine.execute(.runRule(name: "Twin"), from: transport, confirmed: true), .ok, "\(transport)")
+            XCTAssertEqual(drainActions(), on.actions, "\(transport)")
+        }
+        // In the app the first rule of that name, as before.
+        XCTAssertEqual(engine.execute(.runRule(name: "Twin"), from: .ui), .ok)
+        XCTAssertEqual(drainActions(), off.actions)
+        XCTAssertEqual(engine.execute(.setRuleEnabled(id: on.id, enabled: false), from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.runRule(name: "Twin"), from: .url), switchedOff("Twin"))
+        XCTAssertEqual(drainActions(), [])
+    }
+
     func testAWaitingAppRuleLetsTheGeneralRuleForTheSameKeyRun() throws {
         var forApp = Rule(name: "App", trigger: key, actions: [.runShell(command: "echo app")])
         forApp.onlyInApps = ["test.front"]

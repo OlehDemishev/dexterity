@@ -23556,6 +23556,47 @@
         }
       }
     },
+    "Rule “%@” is switched off." : {
+      "comment" : "Error when a rule that is switched off was asked to run by name from outside the app (a link, a script, the command line, an AI agent). %@ is the rule's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ ist ausgeschaltet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla «%@» está desactivada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » est désactivée."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” jest wyłączona."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» выключено."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» вимкнене."
+          }
+        }
+      }
+    },
     "Rule “%@” waits for your approval in the Rules window." : {
       "comment" : "Error when a rule that waits for approval was asked to run. %@ is the rule's name.",
       "localizations" : {
