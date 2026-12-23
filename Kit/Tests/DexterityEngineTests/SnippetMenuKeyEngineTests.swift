@@ -157,4 +157,58 @@ final class SnippetMenuKeyEngineTests: XCTestCase {
         t.up(f18)
         XCTAssertEqual(held, 0)
     }
+
+    // MARK: - The held shortcut that opened it
+
+    private func panelRule(_ modifiers: [KeyModifier]) {
+        rule("panel", .keyboardShortcut(combo: KeyCombo(key: "j", modifiers: modifiers)), .showSnippets)
+    }
+
+    /// Repeats of the still-held key: none reaches the panel, whatever became of the modifiers when it opened.
+    private func assertNoRepeatReachesThePanel(flags: CGEventFlags = [], file: StaticString = #filePath, line: UInt = #line) {
+        waitOpen(file: file, line: line)
+        t.pump(0.05)
+        let seen = t.world.log.count
+        for _ in 0..<3 { t.down(j, "j", flags: flags, isRepeat: true) }
+        t.pump(0.05)
+        XCTAssertEqual(t.world.log.count, seen, "a repeat was typed into the search", file: file, line: line)
+    }
+
+    func testRepeatsOfAHyperShortcutDoNotReachThePanel() {
+        panelRule([.ctrl, .opt, .shift, .cmd])
+        t.down(f18)
+        t.down(j, "j")
+        assertNoRepeatReachesThePanel()
+        t.up(j)
+        t.up(f18)
+    }
+
+    func testRepeatsOfATapHoldShortcutDoNotReachThePanel() {
+        panelRule([.cmd])
+        t.down(a, "a")
+        t.pump(0.6)
+        t.down(j, "j")
+        assertNoRepeatReachesThePanel()
+        t.up(j)
+        t.up(a)
+    }
+
+    /// A new press of the same key is decided again: its repeats go on as before.
+    func testANewPressOfTheSameKeyRepeatsAsBefore() {
+        panelRule([.cmd])
+        t.down(j, "j", flags: .maskCommand)
+        assertNoRepeatReachesThePanel(flags: .maskCommand)
+        t.up(j)
+        for lostUp in [false, true] {
+            let seen = t.world.log.count
+            t.down(j, "j")
+            for _ in 0..<3 { t.down(j, "j", isRepeat: true) }
+            XCTAssertEqual(t.world.log.count, seen + 4, "a plain press and its repeats, up lost: \(lostUp)")
+            t.up(j)
+            guard !lostUp else { break }
+            // The same again with the shortcut's up never seen.
+            t.down(j, "j", flags: .maskCommand)
+            t.pump(0.05)
+        }
+    }
 }

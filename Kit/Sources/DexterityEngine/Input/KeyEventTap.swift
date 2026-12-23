@@ -195,7 +195,7 @@ final class KeyEventTap: KeyTapping {
 
         // Auto-repeat of a handled combo: swallow, but do not run the rule again.
         if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 {
-            return combo == swallowedCombo ? nil : Unmanaged.passUnretained(event)
+            return isRepeatOfSwallowed(combo) ? nil : Unmanaged.passUnretained(event)
         }
         if onKey?(combo) == true {
             swallowedCombo = combo
@@ -247,7 +247,7 @@ final class KeyEventTap: KeyTapping {
         guard type == .keyDown else { return Unmanaged.passUnretained(event) }
         let combo = KeyCombo(keyCode: keyEvent.code, flags: event.flags)
         if keyEvent.isRepeat {
-            return combo == swallowedCombo ? nil : Unmanaged.passUnretained(event)
+            return isRepeatOfSwallowed(combo) ? nil : Unmanaged.passUnretained(event)
         }
         if onKey?(combo) == true {
             swallowedCombo = combo
@@ -256,6 +256,10 @@ final class KeyEventTap: KeyTapping {
         swallowedCombo = nil
         return Unmanaged.passUnretained(event)
     }
+
+    /// By the key alone: the modifiers of a held shortcut change under it (let go first, or a Hyper or tap-hold key let go
+    /// by the rule itself, as the snippets panel does). Every new press decides again, so nothing else is caught.
+    private func isRepeatOfSwallowed(_ combo: KeyCombo) -> Bool { combo.key == swallowedCombo?.key }
 }
 
 extension KeyEvent {
