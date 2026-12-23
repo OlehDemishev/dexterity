@@ -490,8 +490,14 @@ public final class Engine {
             return .systemLevels(SystemLevel.allCases.map { SystemLevelInfo(level: $0, reading: dependencies.levels.read($0)) })
 
         case .runRule(let name):
-            guard let rule = ruleFile.rules.first(where: { $0.name == name }) else {
+            // Outside the app a switched-off rule does not hide a switched-on one of the same name.
+            let named = ruleFile.rules.filter { $0.name == name }
+            guard let rule = (transport == .ui ? nil : named.first(where: \.enabled)) ?? named.first else {
                 return .failed(message: "No rule named “\(name)”")
+            }
+            // Off means off outside the app (ADR-0056).
+            guard transport == .ui || rule.enabled else {
+                return .denied(reason: Loc.format("Rule “%@” is switched off.", name, comment: "Error when a rule that is switched off was asked to run by name from outside the app (a link, a script, the command line, an AI agent). %@ is the rule's name."))
             }
             guard !rule.trigger.isContinuous else {
                 return .failed(message: Loc.format("Rule “%@” follows a finger on the trackpad and cannot be run by name.", name, comment: "Error when a rule with an edge slide was asked to run by name (a link, a script). %@ is the rule's name."))

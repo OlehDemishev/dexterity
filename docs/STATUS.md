@@ -5,16 +5,18 @@
 **Updated:** 2026-12-23
 
 **Now:**
-- #113: the searchable list of all shortcuts is done (PR 145); next its first criterion, the front app's menu shortcuts while Command is held
+- #110: a modifier pressed alone and "Switch keyboard layout" (`feat/keyboard-layouts`, PR 141); the layout per app and the label come after
+- #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
-- #110-#114 in the order of `docs/plan/step-3.md`; #113 first, because #110 waits for a decision
+- #146: orange warning texts in the older windows; #144: clashes the editors do not warn about
+- #111, #112, #114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
-- decide on ADR-0055 (keyboard layouts, PR 141) and ADR-0056 (switched-off rules, PR 140)
+- decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - try snippets on a real Mac (list in PR 142) before the next beta
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
@@ -22,6 +24,15 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — Switched-off rules cannot be run from outside (branch `fix/switched-off-rules`)
+
+Done: D4 of the security audit (#39, ADR-0056). A link, a script, the command line or an AI agent cannot run a rule that is switched
+off; the app itself can. Of several rules with one name, the first that is on is meant outside the app.
+Checked: `./scripts/check.sh` green. Reviewed by an independent Claude Opus 5.6 (not the author; Gemini's quota is out, #129): no
+serious finding; a Ukrainian word, a line in the ADR and a test case added.
+Left: no link, HTTP or MCP transport exists yet, so this guards what comes. Before HTTP ships: may it switch rules on (noted at D3/D4)?
+PR 145 was merged on the full local check after CI got no macOS runner five times (ADR-0023).
 
 ## 2026-12-23 — One list of all keyboard shortcuts (branch `feat/shortcut-list`)
 

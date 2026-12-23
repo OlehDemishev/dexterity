@@ -624,6 +624,8 @@
 	<string>Правило %lld</string>
 	<key>Rule “%@” follows a finger on the trackpad and cannot be run by name.</key>
 	<string>Правило «%@» стежить за пальцем на трекпеді, його не можна запустити за назвою.</string>
+	<key>Rule “%@” is switched off.</key>
+	<string>Правило «%@» вимкнено.</string>
 	<key>Rule “%@” waits for your approval in the Rules window.</key>
 	<string>Правило «%@» чекає на схвалення у вікні «Правила».</string>
 	<key>Run AppleScript</key>
