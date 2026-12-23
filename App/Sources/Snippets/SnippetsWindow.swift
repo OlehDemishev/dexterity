@@ -84,17 +84,10 @@ struct SnippetSidebar: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            List(selection: selection) {
-                if !snippets.list.waiting.isEmpty {
-                    WaitingSnippetsRow(count: snippets.list.waiting.count)
-                        .tag(SnippetsModel.Selection.waiting)
-                }
-                ForEach(snippets.rows) { snippet in
-                    SnippetRow(snippet: snippet, isWaiting: snippets.isWaiting(snippet.id))
-                        .tag(SnippetsModel.Selection.snippet(snippet.id))
-                }
-            }
-            .searchable(text: $snippets.query, placement: .sidebar, prompt: Text(verbatim: searchPrompt))
+            SnippetRows(model: snippets, number: snippets.rowsNumber, rows: snippets.rows,
+                        waiting: snippets.list.waiting.count, selection: snippets.selection, chosen: selection)
+                .equatable()
+                .searchable(text: $snippets.query, placement: .sidebar, prompt: Text(verbatim: searchPrompt))
             footer
         }
         .confirmationDialog(
@@ -153,14 +146,40 @@ struct SnippetSidebar: View {
     }
 }
 
+/// The list itself, drawn again only when it or the selection changed: a key in the editor changes the draft, and laying
+/// out 5,000 rows again for that is felt. So it takes values and observes nothing.
+private struct SnippetRows: View, Equatable {
+    let model: SnippetsModel
+    let number: Int
+    let rows: [Snippet]
+    let waiting: Int
+    let selection: SnippetsModel.Selection?
+    let chosen: Binding<SnippetsModel.Selection?>
+
+    static func == (a: SnippetRows, b: SnippetRows) -> Bool { a.number == b.number && a.selection == b.selection }
+
+    var body: some View {
+        List(selection: chosen) {
+            if waiting > 0 {
+                WaitingSnippetsRow(count: waiting)
+                    .tag(SnippetsModel.Selection.waiting)
+            }
+            ForEach(rows) { snippet in
+                SnippetRow(model: model, snippet: snippet, isWaiting: model.isWaiting(snippet.id))
+                    .tag(SnippetsModel.Selection.snippet(snippet.id))
+            }
+        }
+    }
+}
+
 private struct SnippetRow: View {
-    @EnvironmentObject var snippets: SnippetsModel
+    let model: SnippetsModel
     let snippet: Snippet
     let isWaiting: Bool
 
     var body: some View {
         HStack(spacing: 8) {
-            Toggle(isOn: Binding(get: { snippet.enabled }, set: { snippets.setEnabled(snippet.id, $0) })) {
+            Toggle(isOn: Binding(get: { snippet.enabled }, set: { model.setEnabled(snippet.id, $0) })) {
                 Text("Enabled")
             }
             .labelsHidden()
@@ -178,7 +197,7 @@ private struct SnippetRow: View {
             if isWaiting { WaitingBadge() }
         }
         .contextMenu {
-            Button("Delete…", role: .destructive) { snippets.pendingDelete = snippet.id }
+            Button("Delete…", role: .destructive) { model.pendingDelete = snippet.id }
         }
     }
 }

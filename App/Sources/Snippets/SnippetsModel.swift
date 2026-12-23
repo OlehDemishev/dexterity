@@ -26,6 +26,8 @@ final class SnippetsModel: ObservableObject {
     }
     /// The snippets the list shows. Kept, not worked out at every look: with 5,000 that is felt at every key.
     @Published private(set) var rows: [Snippet] = []
+    /// Another number for every other list of rows or of waiting ones: what the list on screen is compared by.
+    private(set) var rowsNumber = 0
     @Published private(set) var selection: Selection?
     /// The snippet being edited, and the saved one it was made from (nil: new).
     @Published var draft: Snippet?
@@ -45,6 +47,8 @@ final class SnippetsModel: ObservableObject {
     /// Worked out from the list when first needed, or beside the main thread right after it changed.
     private var search: SnippetMenu.Search?
     private var clashOthers: [SnippetAbbreviationClash.Other]?
+    /// The snippets' clashes of the draft as it was last asked about: a key in the text changes none of them.
+    private var clashesSeen: (id: String, abbreviation: String, exactCase: Bool, found: [(clash: SnippetAbbreviationClash, isRule: Bool)])?
     private var titles: [String: Snippet] = [:]
     private var listNumber = 0
 
@@ -116,6 +120,7 @@ final class SnippetsModel: ObservableObject {
         waitingIDs = Set(list.waiting.map(\.snippet.id))
         search = nil
         clashOthers = nil
+        clashesSeen = nil
         titles = Dictionary(list.snippets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         filterRows()
         guard search == nil, !list.snippets.isEmpty else { return }
@@ -131,6 +136,7 @@ final class SnippetsModel: ObservableObject {
 
     private func filterRows() {
         let snippets = list.snippets
+        rowsNumber += 1
         guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             rows = snippets
             return
@@ -296,20 +302,29 @@ final class SnippetsModel: ObservableObject {
     /// The snippets and rules whose abbreviation gets in the way of the draft's.
     var clashes: [(clash: SnippetAbbreviationClash, isRule: Bool)] {
         guard let draft, draft.enabled else { return [] }
+        let rules = app.rules.compactMap { rule -> SnippetAbbreviationClash.Other? in
+            guard rule.enabled, let typed = rule.trigger.typedParts else { return nil }
+            return .init(name: rule.name, abbreviation: typed.text, exactCase: typed.exactCase, isRule: true)
+        }
+        let typed = SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase, others: rules)
+        return snippetClashes(of: draft) + typed.map { found in (found.clash.renamed { SnippetMenu.preview($0) }, true) }
+    }
+
+    private func snippetClashes(of draft: Snippet) -> [(clash: SnippetAbbreviationClash, isRule: Bool)] {
+        if let seen = clashesSeen, seen.id == draft.id, seen.exactCase == draft.exactCase,
+           seen.abbreviation.utf8.elementsEqual(draft.abbreviation.utf8) {
+            return seen.found
+        }
         // By id first: a snippet's title is worked out only if it clashes.
         let others = clashOthers ?? list.snippets.filter { $0.enabled && !$0.abbreviation.isEmpty }.map {
             SnippetAbbreviationClash.Other(name: $0.id, abbreviation: $0.abbreviation, exactCase: $0.exactCase)
         }
         clashOthers = others
-        let rules = app.rules.compactMap { rule -> SnippetAbbreviationClash.Other? in
-            guard rule.enabled, let typed = rule.trigger.typedParts else { return nil }
-            return .init(name: rule.name, abbreviation: typed.text, exactCase: typed.exactCase, isRule: true)
-        }
-        let snippets = SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase,
-                                                     others: others.filter { $0.name != draft.id })
-        let typed = SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase, others: rules)
-        return snippets.map { found in (found.clash.renamed { titles[$0].map(Self.title) ?? "" }, false) }
-            + typed.map { found in (found.clash.renamed { SnippetMenu.preview($0) }, true) }
+        let found = SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase,
+                                                  others: others.filter { $0.name != draft.id })
+            .map { found in (clash: found.clash.renamed { titles[$0].map(Self.title) ?? "" }, isRule: false) }
+        clashesSeen = (draft.id, draft.abbreviation, draft.exactCase, found)
+        return found
     }
 
     /// The name, else the abbreviation, else the start of the text, with nothing hidden in it.
