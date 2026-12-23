@@ -78,6 +78,7 @@ Kit/                        Swift package
                             Action, Rule, RuleIndex, config file types + migrations;
                             Variables (#108, ADR-0053): RuleCondition, VariableValues, VariableStore, RuleContext,
                             ConditionCompatibility, VariableNames; Rule's `conditions` and its `ConditionalTrigger` envelope
+                            RuleFileText: the text of a rule no value can hold (1e999), kept and written back by `RuleFile.fileData` (#137)
     Approvals/              which rules need an approval, RuleFingerprint (pinned canonical encoding v1),
                             RuleApprovals (loaded vs unreadable), ApprovalGate (the one check: store +
                             this session + Dexterity's own default rules), WaitingRule (place + fingerprint),

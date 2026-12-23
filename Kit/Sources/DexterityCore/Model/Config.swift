@@ -318,6 +318,7 @@ public struct RuleFile: Codable, Hashable, Sendable {
         unreadableRules = []
         guard c.contains(.rules), try !c.decodeNil(forKey: .rules) else { return }
         var list = try c.nestedUnkeyedContainer(forKey: .rules)
+        var failed: [(position: Int, slot: UnreadableRule.Slot, error: Error, path: [CodingKey])] = []
         while !list.isAtEnd {
             let position = list.currentIndex
             let slotPath = list.codingPath + [IndexKey(intValue: position)]
@@ -326,8 +327,19 @@ public struct RuleFile: Codable, Hashable, Sendable {
             case .success(let rule):
                 rules.append(rule)
             case .failure(let error):
-                unreadableRules.append(UnreadableRule(position: position, slot: slot, error: error, slotPath: slotPath))
+                failed.append((position, slot, error, slotPath))
             }
+        }
+        // Rules that have no value to be written back from keep their text (#137), if the file's bytes are at hand and
+        // as many elements are found in them as were read.
+        var texts: [String] = []
+        if failed.contains(where: { $0.slot.json == nil }), let source = decoder.userInfo[.ruleFileSource] as? Data,
+           let found = RuleElementTexts.read(source), found.count == list.currentIndex {
+            texts = found
+        }
+        unreadableRules = failed.map { item in
+            UnreadableRule(position: item.position, slot: item.slot, error: item.error, slotPath: item.path,
+                           text: item.slot.json == nil && !texts.isEmpty ? texts[item.position] : nil)
         }
         rules = Rule.withUniqueIDs(rules)
     }
@@ -341,13 +353,40 @@ public struct RuleFile: Codable, Hashable, Sendable {
             switch element {
             case .rule(let rule): try list.encode(rule)
             case .raw(let json): try list.encode(json)
+            case .text(let text):
+                // Only `fileData` can put it back; anything else must fail rather than lose the rule.
+                guard let placeholders = encoder.userInfo[.ruleTextPlaceholders] as? RuleTextPlaceholders else {
+                    throw EncodingError.invalidValue(text, .init(codingPath: list.codingPath, debugDescription: "use fileData"))
+                }
+                try list.encode(placeholders.add(text))
             }
         }
+    }
+
+    /// The bytes of the rules file: `encoder`'s output, with each rule that is kept as text put back as it was.
+    public func fileData(using encoder: JSONEncoder) throws -> Data {
+        let placeholders = RuleTextPlaceholders()
+        encoder.userInfo[.ruleTextPlaceholders] = placeholders
+        let data = try encoder.encode(self)
+        guard !placeholders.texts.isEmpty else { return data }
+        // The tokens stand in `data` in the order they were added: one pass.
+        var file = Data(), from = data.startIndex
+        for (token, text) in placeholders.texts {
+            guard let range = data.range(of: Data("\"\(token)\"".utf8), in: from..<data.endIndex) else {
+                throw EncodingError.invalidValue(token, .init(codingPath: [], debugDescription: "a kept rule was lost"))
+            }
+            file.append(data[from..<range.lowerBound])
+            file.append(Data(text.utf8))
+            from = range.upperBound
+        }
+        file.append(data[from...])
+        return file
     }
 
     private enum Element {
         case rule(Rule)
         case raw(RawJSON)
+        case text(String)
     }
 
     /// Readable rules in their order, with each unreadable rule put back at its index (or after the last
@@ -365,10 +404,10 @@ public struct RuleFile: Codable, Hashable, Sendable {
         }
         var lastInsert = -1
         for (offset, unreadable) in ordered {
-            // Rules with no JSON to write (see `UnreadableRule.json`) are left out.
-            guard let json = unreadable.json else { continue }
+            // Rules with nothing to write (see `UnreadableRule.text`) are left out.
+            guard let element = unreadable.json.map(Element.raw) ?? unreadable.text.map(Element.text) else { continue }
             let index = max(min(max(unreadable.position, 0), result.count), lastInsert + 1)
-            result.insert((.raw(json), offset), at: index)
+            result.insert((element, offset), at: index)
             lastInsert = index
         }
         return result

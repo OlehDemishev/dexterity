@@ -100,21 +100,23 @@ final class UnreadableRuleEngineTests: XCTestCase {
         XCTAssertTrue(engine.status.unreadableRules[0].hasPrefix("Rule 3 “Huge”"), engine.status.unreadableRules[0])
         XCTAssertTrue(engine.status.unreadableRules[1].hasPrefix("Rule 4 “Future”"))
 
-        // Deleting the first rule saves the file: "Huge" cannot be written back, "Future" moves up.
+        // Deleting the first rule saves the file: "Huge" is written back as its text (#137), both move up.
+        let huge = #"{"name": "Huge", "trigger": {"trackpadTap": {"fingers": 4}}, "actions": [{"delay": {"seconds": 1e400}}]}"#
         let one = try XCTUnwrap(engine.ruleFile.rules.first { $0.name == "One" })
         XCTAssertEqual(engine.execute(.deleteRule(id: one.id), from: .ui), .ok)
-        XCTAssertEqual(try savedRuleNames(), ["Two", "Future"])
+        XCTAssertTrue(try String(contentsOf: h.store.ruleFileURL("default"), encoding: .utf8).contains(huge))
         guard case .status(let status) = engine.execute(.getStatus, from: .ui) else { return XCTFail("no status") }
-        XCTAssertEqual(status.unreadableRules, ["Rule 2 “Future”: trigger.trackpadTap.zone: unknown or invalid value"])
+        XCTAssertEqual(status.unreadableRules.map { $0.prefix(16) }, ["Rule 2 “Huge”: u", "Rule 3 “Future”:"])
 
-        // Adding a rule appends it after the unreadable one; the status still matches the file.
+        // Adding a rule appends it after the unreadable ones; the status still matches the file.
         let added = Rule(name: "Added", trigger: .trackpadTap(fingers: 2), actions: [.hideFrontApp])
         XCTAssertEqual(engine.execute(.upsertRule(rule: added), from: .ui), .ok)
-        XCTAssertEqual(try savedRuleNames(), ["Two", "Future", "Added"])
-        XCTAssertEqual(engine.status.unreadableRules.map { $0.prefix(16) }, ["Rule 2 “Future”:"])
+        XCTAssertTrue(try String(contentsOf: h.store.ruleFileURL("default"), encoding: .utf8).contains(huge))
+        XCTAssertEqual(engine.status.unreadableRules.map { $0.prefix(16) }, ["Rule 2 “Huge”: u", "Rule 3 “Future”:"])
         let before = engine.status.unreadableRules
         XCTAssertEqual(engine.execute(.reloadConfig, from: .ui), .ok)
         XCTAssertEqual(engine.status.unreadableRules, before, "what the reloaded file says")
+        XCTAssertEqual(engine.ruleFile.rules.map(\.name), ["Two", "Added"])
     }
 
     func testFixingTheFileMakesTheRuleReadable() throws {
