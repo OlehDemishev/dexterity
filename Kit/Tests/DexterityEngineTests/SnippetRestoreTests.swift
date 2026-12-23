@@ -250,6 +250,24 @@ final class SnippetRestoreTests: XCTestCase {
         XCTAssertFalse(store.stored.contains(gone.fingerprint))
     }
 
+    /// Swift takes U+037E (the Greek question mark) for a semicolon: a file that swaps them has another text all the same.
+    func testATextChangedToAnEquivalentSpellingWaitsAgain() throws {
+        let approved = Snippet(abbreviation: ";run", text: "cd x\u{37E} ls")
+        t.save(approved)
+        XCTAssertEqual(t.list().waiting, [])
+        let file = try String(contentsOf: t.h.store.snippetsURL, encoding: .utf8)
+        XCTAssertTrue(file.unicodeScalars.contains("\u{37E}"))
+        let changed = String(String.UnicodeScalarView(file.unicodeScalars.map { $0 == "\u{37E}" ? ";" : $0 }))
+        try Data(changed.utf8).write(to: t.h.store.snippetsURL)
+        t.execute(.reloadConfig)
+        XCTAssertEqual(t.list().waiting.count, 1)
+        t.type(";run ")
+        XCTAssertEqual(t.world.text, ";run ")
+        t.execute(.approveSnippets(fingerprints: t.list().waiting.map(\.fingerprint)))
+        t.type(";run")
+        XCTAssertTrue(t.world.text.utf8.elementsEqual(";run cd x; ls".utf8), "the text that was approved now, not the old one")
+    }
+
     func testAFingerprintIsWorkedOutOncePerChangedSnippet() {
         let snippets = (0..<50).map { Snippet(abbreviation: ";n\($0)", text: "x") }
         t.execute(.importSnippets(snippets: snippets))

@@ -112,6 +112,20 @@ public struct Snippet: Codable, Hashable, Identifiable, Sendable {
         return nil
     }
 
+    /// Character for character as they are written. Swift's own `==` takes different spellings of a character for the same one
+    /// (U+037E, the Greek question mark, for a semicolon): a text changed that way would pass for the approved one
+    /// (`SnippetFingerprints`, a reload).
+    public static func == (a: Snippet, b: Snippet) -> Bool {
+        func same(_ a: String, _ b: String) -> Bool { a.utf8.elementsEqual(b.utf8) }
+        func same(_ a: [String]?, _ b: [String]?) -> Bool {
+            guard let a, let b else { return a == nil && b == nil }
+            return a.elementsEqual(b, by: same)
+        }
+        return a.enabled == b.enabled && a.insert == b.insert && a.wordStart == b.wordStart && a.exactCase == b.exactCase
+            && same(a.id, b.id) && same(a.abbreviation, b.abbreviation) && same(a.name, b.name) && same(a.text, b.text)
+            && same(a.onlyInApps, b.onlyInApps) && same(a.exceptApps, b.exceptApps)
+    }
+
     /// The same app rule as a rule's (`Rule.appliesToApp`).
     public func appliesToApp(_ bundleID: String?) -> Bool {
         if let only = onlyInApps, !only.isEmpty {
