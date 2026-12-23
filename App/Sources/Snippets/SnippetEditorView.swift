@@ -24,7 +24,7 @@ struct SnippetEditorView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Image(systemName: "hand.raised.fill").foregroundStyle(.orange).accessibilityHidden(true)
-                    Text("This snippet waits for your approval and is not inserted until then. It was added or changed outside Dexterity.")
+                    Text("This snippet waits for your approval and is not inserted until then.")
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button("Review…") { snippets.request(.waiting) }
@@ -68,6 +68,10 @@ struct SnippetEditorView: View {
                     Text("This snippet was changed outside this window. Choose which version to keep before you save.", comment: "Snippet editor: the snippets file changed while the snippet was edited.")
                 case .deleted:
                     Text("This snippet was deleted outside this window.", comment: "Snippet editor: the snippets file changed while the snippet was edited.")
+                }
+                // Only where that is so: a version Dexterity saved itself (an import) stays approved.
+                if conflict == .deleted || snippets.draft.map({ snippets.isWaiting($0.id) }) == true {
+                    Text("A version you keep has to be approved once afterwards.", comment: "Snippet editor, in the box that asks which version of a snippet to keep after it was changed or deleted outside the window.")
                 }
                 HStack {
                     Button("Keep Mine") { snippets.keepMine() }

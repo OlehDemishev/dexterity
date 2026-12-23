@@ -1347,6 +1347,47 @@
         }
       }
     },
+    "A version you keep has to be approved once afterwards." : {
+      "comment" : "Snippet editor, in the box that asks which version of a snippet to keep after it was changed or deleted outside the window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Version, die du behältst, muss danach einmal freigegeben werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versión que conserves tendrá que aprobarse una vez después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une version que vous gardez doit ensuite être approuvée une fois."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaną wersję trzeba potem raz zatwierdzić."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставленную версию потом нужно один раз одобрить."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишену версію потім треба один раз схвалити."
+          }
+        }
+      }
+    },
     "Accessibility" : {
       "comment" : "macOS privacy permission and System Settings pane. Use the macOS name.",
       "localizations" : {
@@ -22455,84 +22496,84 @@
         }
       }
     },
-    "These snippets were added or changed outside Dexterity, so they are not inserted until you approve them. A snippet types into whatever app is in front. Approve only snippets you wrote yourself. If you do not know one, delete it." : {
+    "These snippets have no approval as they are now, so they are not inserted until you approve them. A snippet types into whatever app is in front. Approve only snippets you wrote yourself. If you do not know one, delete it." : {
       "comment" : "Above the list of snippets that wait for approval.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Textbausteine wurden außerhalb von Dexterity hinzugefügt oder geändert und werden erst nach deiner Freigabe eingefügt. Ein Textbaustein schreibt in die App, die gerade vorne ist. Gib nur Textbausteine frei, die du selbst geschrieben hast. Kennst du einen nicht, lösche ihn."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ces extraits ont été ajoutés ou modifiés en dehors de Dexterity : ils ne seront insérés qu’après votre approbation. Un extrait écrit dans l’app au premier plan. N’approuvez que les extraits que vous avez écrits. Si vous n’en reconnaissez pas un, supprimez-le."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ці фрагменти додано або змінено поза Dexterity, тому вони не вставляються, доки ви їх не схвалите. Фрагмент набирається в програмі, що на передньому плані. Схвалюйте лише фрагменти, які написали самі. Якщо якийсь вам незнайомий, видаліть його."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te fragmenty dodano lub zmieniono poza Dexterity, więc nie są wstawiane, dopóki ich nie zatwierdzisz. Fragment pisze w aplikacji na pierwszym planie. Zatwierdzaj tylko fragmenty, które napisałeś samodzielnie. Jeśli któregoś nie znasz, usuń go."
+            "value" : "Diese Textbausteine sind in ihrer jetzigen Form nicht freigegeben und werden erst nach deiner Freigabe eingefügt. Ein Textbaustein schreibt in die App, die gerade vorne ist. Gib nur Textbausteine frei, die du selbst geschrieben hast. Kennst du einen nicht, lösche ihn."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estos fragmentos se han añadido o cambiado fuera de Dexterity, así que no se insertan hasta que los apruebes. Un fragmento escribe en la app que esté delante. Aprueba solo los fragmentos que hayas escrito tú. Si no reconoces alguno, elimínalo."
+            "value" : "Estos fragmentos no están aprobados tal como están ahora, así que no se insertan hasta que los apruebes. Un fragmento escribe en la app que esté delante. Aprueba solo los fragmentos que hayas escrito tú. Si no reconoces alguno, elimínalo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces extraits ne sont pas approuvés dans leur état actuel : ils ne seront insérés qu’après votre approbation. Un extrait écrit dans l’app au premier plan. N’approuvez que les extraits que vous avez écrits. Si vous n’en reconnaissez pas un, supprimez-le."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te fragmenty w obecnej postaci nie są zatwierdzone, więc nie są wstawiane, dopóki ich nie zatwierdzisz. Fragment pisze w aplikacji na pierwszym planie. Zatwierdzaj tylko fragmenty, które napisałeś samodzielnie. Jeśli któregoś nie znasz, usuń go."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эти фрагменты добавлены или изменены вне Dexterity, поэтому не вставляются, пока вы их не одобрите. Фрагмент набирается в приложении на переднем плане. Одобряйте только фрагменты, которые написали сами. Если какой-то незнаком, удалите его."
+            "value" : "Эти фрагменты в нынешнем виде не одобрены, поэтому не вставляются, пока вы их не одобрите. Фрагмент набирается в приложении на переднем плане. Одобряйте только фрагменты, которые написали сами. Если какой-то незнаком, удалите его."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ці фрагменти в нинішньому вигляді не схвалені, тому вони не вставляються, доки ви їх не схвалите. Фрагмент набирається в програмі, що на передньому плані. Схвалюйте лише фрагменти, які написали самі. Якщо якийсь вам незнайомий, видаліть його."
           }
         }
       }
     },
-    "This snippet waits for your approval and is not inserted until then. It was added or changed outside Dexterity." : {
+    "This snippet waits for your approval and is not inserted until then." : {
       "comment" : "Snippet editor: shown instead of the fields for a snippet that waits for approval.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Textbaustein wartet auf deine Freigabe und wird bis dahin nicht eingefügt. Er wurde außerhalb von Dexterity hinzugefügt oder geändert."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet extrait attend votre approbation et n’est pas inséré d’ici là. Il a été ajouté ou modifié en dehors de Dexterity."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Цей фрагмент чекає на ваше схвалення й доти не вставляється. Його додано або змінено поза Dexterity."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten fragment czeka na zatwierdzenie i do tego czasu nie jest wstawiany. Dodano go lub zmieniono poza Dexterity."
+            "value" : "Dieser Textbaustein wartet auf deine Freigabe und wird bis dahin nicht eingefügt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este fragmento espera tu aprobación y no se inserta hasta entonces. Se ha añadido o cambiado fuera de Dexterity."
+            "value" : "Este fragmento espera tu aprobación y no se inserta hasta entonces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet extrait attend votre approbation et n’est pas inséré d’ici là."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten fragment czeka na zatwierdzenie i do tego czasu nie jest wstawiany."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот фрагмент ждёт вашего одобрения и до тех пор не вставляется. Его добавили или изменили вне Dexterity."
+            "value" : "Этот фрагмент ждёт вашего одобрения и до тех пор не вставляется."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей фрагмент чекає на ваше схвалення й доти не вставляється."
           }
         }
       }
