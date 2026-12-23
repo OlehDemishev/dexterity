@@ -36,6 +36,45 @@ extension Harness {
         resetCommands()
     }
 
+    /// A saved rule with one "Press keys" action per combo, not edited in this session: as one read from the file.
+    func savedKeyActionsRule(_ combos: [KeyCombo]) -> UUID {
+        let rule = Rule(name: "Keys", trigger: .keyboardShortcut(combo: KeyCombo(key: "k", modifiers: [.cmd])),
+                        actions: combos.map { .sendShortcut(combo: $0) })
+        app.run(.upsertRule(rule: rule, basedOn: nil))
+        pump()
+        expect(editor.state(rule.id) == .clean, "the rule did not save (state \(editor.state(rule.id)))")
+        return rule.id
+    }
+
+    func pressKeys(_ id: UUID) -> [KeyCombo] { editor.binding(id).wrappedValue.actions.compactMap { $0.action.keyCombo } }
+
+    func recordPressKeys(_ id: UUID, action index: Int) {
+        let actionID = editor.binding(id).wrappedValue.actions[index].id
+        editor.startRecording(.keys(ruleID: id, actionID: actionID))
+        expect(editor.recording != nil && engineRecording, "recording did not start")
+        resetCommands()
+    }
+
+    /// The saved rule changes without the editor having made the change.
+    func changeFromOutside(_ id: UUID, _ change: (inout Rule) -> Void) {
+        guard var rule = app.rules.first(where: { $0.id == id }) else { return expect(false, "rule not found") }
+        change(&rule)
+        app.run(.upsertRule(rule: rule, basedOn: nil))
+        pump()
+    }
+
+    /// Ended once, with the notice under the action now at `index`, nothing put anywhere and the next key not taken.
+    func expectKeysRecordingEnded(_ id: UUID, action index: Int, keys: [KeyCombo]) {
+        expect(editor.recording == nil && !engineRecording, "still recording")
+        expect(cancels == 1, "cancelled \(cancels) times, not once")
+        let actionID = editor.binding(id).wrappedValue.actions[index].id
+        let shown = editor.notice(for: .keys(ruleID: id, actionID: actionID))
+        expect(shown == RuleEditorSession.RecordingNotice.cancelled.message, "no notice under the action: \(String(describing: shown))")
+        expect(!fake.press(.keyboardShortcut(combo: z)), "the next key was taken")
+        pump(0.2)
+        expect(pressKeys(id) == keys, "the actions are not as in the file: \(pressKeys(id).map(\.key))")
+    }
+
     /// The recording ended once, the editor and the engine agree, the notice stands under the action, and a key pressed now is not taken.
     func expectEndedByAChange(_ rule: (id: UUID, actionID: UUID), listBefore: [KeyCombo], _ what: String) {
         pump()
@@ -188,5 +227,71 @@ let complexRulesChecks: [Check] = [
         h.app.setPaused(false)
         h.pump()
         h.expect(h.app.status.variablesOn == 0, "resuming brought a variable back")
+    },
+    Check(name: "keys: two Press keys actions swap in the file while the first is recorded (#136)") { h in
+        let rule = h.savedKeyActionsRule([a, b])
+        h.recordPressKeys(rule, action: 0)
+        h.changeFromOutside(rule) { $0.actions.swapAt(0, 1) }
+        h.expectKeysRecordingEnded(rule, action: 0, keys: [b, a])
+    },
+    Check(name: "keys: the key is pressed as the actions swap, before its report arrives (#136)") { h in
+        let rule = h.savedKeyActionsRule([a, b])
+        h.recordPressKeys(rule, action: 0)
+        h.press(z)
+        h.changeFromOutside(rule) { $0.actions.swapAt(0, 1) }
+        h.pump(0.2)
+        h.expect(h.pressKeys(rule) == [b, a], "the recorded key landed in another action: \(h.pressKeys(rule).map(\.key))")
+        h.expect(h.editor.recording == nil && !h.engineRecording, "still recording")
+    },
+    Check(name: "keys: the rule changes outside but not its actions: the recording goes on (#136)") { h in
+        let rule = h.savedKeyActionsRule([a, b])
+        h.recordPressKeys(rule, action: 1)
+        h.changeFromOutside(rule) { $0.name = "Renamed" }
+        h.expect(h.editor.recording != nil && h.engineRecording, "the recording ended though the actions did not change")
+        h.press(z)
+        h.pump(0.2)
+        h.expect(h.pressKeys(rule) == [a, z], "the key is not in the second action: \(h.pressKeys(rule).map(\.key))")
+    },
+    Check(name: "keys: a rule made in this session is renamed outside: the recording goes on (#136)") { h in
+        let rule = h.savedKeysRule([a, b])
+        h.recordKey(rule, at: 1)
+        h.changeFromOutside(rule.id) { $0.name = "Renamed" }
+        h.expect(h.editor.recording != nil && h.engineRecording, "the recording ended though the actions did not change")
+        h.press(z)
+        h.pump(0.2)
+        h.expect(h.combos(rule.id) == [a, z], "the key is not in row 2: \(h.combos(rule.id).map(\.key))")
+    },
+    Check(name: "keys: a rule made in this session changes outside: the notice stands where the editor looks (#137)") { h in
+        let rule = h.savedKeysRule([a, b, c])
+        h.recordKey(rule, at: 1)
+        h.changeFromOutside(rule.id) { $0.actions = [.pressKeys(combos: [c, b])] }
+        // What the view asks for: the action as the draft has it now, not as it was when the recording began.
+        guard let shownID = h.editor.binding(rule.id).wrappedValue.actions.first?.id else { return h.expect(false, "no action") }
+        let shown = h.editor.notice(for: .keyInSequence(ruleID: rule.id, actionID: shownID, index: 0, keys: h.combos(rule.id)))
+        h.expect(shown == RuleEditorSession.RecordingNotice.keysChanged.message, "the notice is not shown: \(String(describing: shown))")
+        h.expect(h.editor.recording == nil && !h.engineRecording, "still recording")
+    },
+    Check(name: "keys: an action removed here, then one added in the file: each has its own identity (#136)") { h in
+        let rule = h.savedKeyActionsRule([a, b])
+        h.editor.update(rule) { $0.removeAction(id: $0.actions[0].id) }
+        h.editor.save(rule); h.pump()
+        h.expect(h.editor.state(rule) == .clean, "not clean")
+        h.changeFromOutside(rule) { $0.actions.append(.sendShortcut(combo: c)) }
+        let ids = h.editor.binding(rule).wrappedValue.actions.map(\.id)
+        h.expect(Set(ids).count == ids.count, "duplicate ids")
+        h.editor.startRecording(.keys(ruleID: rule, actionID: ids[1]))
+        h.press(z); h.pump(0.2)
+        h.expect(h.pressKeys(rule) == [b, z], "keys \(h.pressKeys(rule).map(\.key)), wanted b z")
+        h.editor.update(rule) { $0.removeAction(id: ids[1]) }
+        h.expect(h.pressKeys(rule).count == 1, "removing the 2nd left \(h.pressKeys(rule).count) actions")
+    },
+    Check(name: "keys: the recorded action is deleted in the file: no notice under one added there later (#136)") { h in
+        let rule = h.savedKeyActionsRule([a, b])
+        h.recordPressKeys(rule, action: 1)
+        h.changeFromOutside(rule) { $0.actions.removeLast() }
+        h.expect(h.editor.recording == nil && !h.engineRecording, "still recording")
+        h.changeFromOutside(rule) { $0.actions.append(.sendShortcut(combo: c)) }
+        let id = h.editor.binding(rule).wrappedValue.actions[1].id
+        h.expect(h.editor.notice(for: .keys(ruleID: rule, actionID: id)) == nil, "notice under the new action")
     }
 ]

@@ -19,21 +19,26 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
     /// coding keys and a fixed description, never a value from the file (ADR-0015).
     public var reason: String
     /// The rule exactly as it was in the file. nil only if it holds a number no Swift type can hold
-    /// (such as 1e400): such a rule cannot be written back and is left out when the file is saved; the
-    /// backup taken before every save (ADR-0004) still has it.
+    /// (such as 1e400), or a number or string that is not valid JSON, which the decoder notices only when it reads
+    /// that value; `text` is then what is written back.
     public var json: RawJSON? {
-        didSet { contentHash = Self.contentHash(of: json) }
+        didSet { contentHash = Self.contentHash(of: json, text: text) }
     }
-    /// `contentHash(of: json)`, kept because lists compare rules and ask for their `id` all the time and
+    /// The rule's own text in the file, only when `json` is nil (#137). Both nil, if the text could not be told apart
+    /// (`RuleElementTexts`): such a rule is left out when the file is saved, and the backup taken before every save
+    /// (ADR-0004) still has it.
+    public private(set) var text: String?
+    /// `contentHash(of: json, text: text)`, kept because lists compare rules and ask for their `id` all the time and
     /// the JSON may be huge.
     public private(set) var contentHash: String
 
-    public init(position: Int, name: String?, reason: String, json: RawJSON?) {
+    public init(position: Int, name: String?, reason: String, json: RawJSON?, text: String? = nil) {
         self.position = position
         self.name = name
         self.reason = reason
         self.json = json
-        contentHash = Self.contentHash(of: json)
+        self.text = text
+        contentHash = Self.contentHash(of: json, text: text)
     }
 
     /// Two rules with the same hash have the same JSON, so the JSON itself is not walked.
@@ -46,7 +51,7 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
         hasher.combine(contentHash)
     }
 
-    private enum CodingKeys: String, CodingKey { case position, name, reason, json }
+    private enum CodingKeys: String, CodingKey { case position, name, reason, json, text }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -55,7 +60,8 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
             name: try c.decodeIfPresent(String.self, forKey: .name),
             reason: try c.decode(String.self, forKey: .reason),
             // A rule that is JSON `null` stays `.null`; only a missing key means "not kept".
-            json: c.contains(.json) ? try c.decode(RawJSON.self, forKey: .json) : nil
+            json: c.contains(.json) ? try c.decode(RawJSON.self, forKey: .json) : nil,
+            text: try c.decodeIfPresent(String.self, forKey: .text)
         )
     }
 
@@ -65,6 +71,7 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
         try c.encodeIfPresent(name, forKey: .name)
         try c.encode(reason, forKey: .reason)
         if let json { try c.encode(json, forKey: .json) }
+        try c.encodeIfPresent(text, forKey: .text)
     }
 
     /// Which unreadable rule a command means (#26). Such a rule may have no id, a broken one, or the
@@ -74,17 +81,23 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
         UnreadableRuleID(position: position, contentHash: contentHash)
     }
 
-    /// `contentHash` of every rule whose JSON was not kept: it says nothing about the content.
+    /// `contentHash` of every rule of which neither JSON nor text was kept: it says nothing about the content.
     public static let notKeptHash = "not-kept"
 
-    /// SHA-256 of the rule's JSON with sorted keys, in hex; a fixed word for a rule whose JSON was not
-    /// kept. The same in every process, unlike `Hasher`, so the CLI can send it back.
-    public static func contentHash(of json: RawJSON?) -> String {
-        guard let json else { return notKeptHash }
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        // Encoding a RawJSON cannot fail: it holds only values JSON can hold.
-        let data = (try? encoder.encode(json)) ?? Data()
+    /// SHA-256 of the rule's JSON with sorted keys, or else of its text, in hex; a fixed word for a rule of
+    /// which neither was kept. The same in every process, unlike `Hasher`, so the CLI can send it back.
+    public static func contentHash(of json: RawJSON?, text: String? = nil) -> String {
+        let data: Data
+        if let json {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+            // Encoding a RawJSON cannot fail: it holds only values JSON can hold.
+            data = (try? encoder.encode(json)) ?? Data()
+        } else if let text {
+            data = Data(text.utf8)
+        } else {
+            return notKeptHash
+        }
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
@@ -113,12 +126,12 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
         }
     }
 
-    init(position: Int, slot: Slot, error: Error, slotPath: [CodingKey]) {
+    init(position: Int, slot: Slot, error: Error, slotPath: [CodingKey], text: String?) {
         var reason = Self.reason(for: error, below: slotPath)
-        if slot.json == nil {
+        if slot.json == nil && text == nil {
             reason = Loc.format("%@; holds a number too large to keep, so it is left out when the file is saved", reason, comment: "Why a rule could not be read, with more: %@ is the first problem, e.g. “trigger: missing”.")
         }
-        self.init(position: position, name: Self.displayName(slot.name), reason: reason, json: slot.json)
+        self.init(position: position, name: Self.displayName(slot.name), reason: reason, json: slot.json, text: text)
     }
 
     /// One line: control characters and newlines become spaces, runs of spaces collapse, blank is no name.

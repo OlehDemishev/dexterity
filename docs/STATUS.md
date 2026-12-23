@@ -5,7 +5,7 @@
 **Updated:** 2026-12-23
 
 **Now:**
-- #136, #137: small leftovers of complex rules (`fix/rule-leftovers`)
+- #113: one searchable list of all shortcuts, with conflicts (`feat/shortcut-list`)
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
@@ -22,6 +22,15 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — Leftovers of complex rules (branch `fix/rule-leftovers`)
+
+Done: #136 and #137. A key recording ends when the rule's actions change in the file, so the key never lands in another action; its
+notice also shows for rules made in this session. A rule with a number no type can hold (`1e999`) is kept as its text and written back
+(ADR-0030 had it as an exception). A tap beside a resting finger, whose rule begins to apply late, counts fingers that lifted.
+Checked: `./scripts/check.sh` green. Reviewed by an independent Claude Opus 5.6 (not the author; Gemini's quota is out, #129): two
+actions with one identity and a save that took minutes with thousands of such rules, both brought in by this branch and fixed with tests.
+Left: the first schema migration must keep such rules too (`JSONSerialization` refuses the whole file for one; noted in ADR-0030).
 
 ## 2026-12-23 — Snippets window, search panel, import and export (branch `feat/snippets-window`)
 

@@ -247,12 +247,13 @@ final class SnippetMenuChoiceTests: XCTestCase {
         for modifier in [true, false] {
             t.world.before = ""
             let session = open()
-            XCTAssertEqual(choose(hello.id, session, mouse: 0.5), .ok)
-            t.pump(0.05)
+            let start = Date()
+            XCTAssertEqual(choose(hello.id, session, mouse: 0.3), .ok)
+            t.pump(0.03)
             t.deliver(letGo(modifier: modifier))
-            t.pump(0.15)
-            XCTAssertNotEqual(states.last, .closed, "the second click would reach the app, modifier: \(modifier)")
-            t.pump(0.4)
+            // By when it closed, not by a look at a fixed moment: a slow machine only makes it later.
+            while states.last != .closed, Date().timeIntervalSince(start) < 2 { t.pump(0.005) }
+            XCTAssertGreaterThan(Date().timeIntervalSince(start), 0.29, "the second click would reach the app, modifier: \(modifier)")
             finish()
             XCTAssertEqual(t.world.text, hello.text, "modifier: \(modifier)")
             XCTAssertEqual(huds, [], "modifier: \(modifier)")

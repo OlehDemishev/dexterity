@@ -21,14 +21,16 @@ public enum UnreadableRuleDisplay {
     }
 
     /// The rule's JSON, pretty-printed with sorted keys like the rules file, at most `limit` characters
-    /// and cut at the end of a line when it can be. nil if the JSON was not kept (a number too large).
+    /// and cut at the end of a line when it can be. A rule kept as text (a number too large) is shown as
+    /// written. nil if neither was kept.
     public static func json(_ rule: UnreadableRule, limit: Int = maxJSONCharacters) -> JSONText? {
-        guard let json = rule.json else { return nil }
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        guard let data = try? encoder.encode(json), let text = String(data: data, encoding: .utf8) else {
-            return nil
+        var written = rule.text
+        if let json = rule.json {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            written = (try? encoder.encode(json)).flatMap { String(data: $0, encoding: .utf8) }
         }
+        guard let text = written else { return nil }
         let total = text.count
         guard total > limit else { return JSONText(text: text, totalCharacters: total) }
         var cut = text.prefix(max(limit, 0))

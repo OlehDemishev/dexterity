@@ -65,7 +65,8 @@ final class RuleEditorModel: ObservableObject {
     private var cancellables: Set<AnyCancellable> = []
     /// Set only while this model's own cancel is being sent: the recording it ends and whether nobody is to be told. The engine
     /// reports a cancel (or the outcome it was holding) synchronously, inside the command; that report belongs to this target.
-    private var cancelling: (target: RuleEditorSession.RecordingTarget, silently: Bool)?
+    /// `discarding`: whatever the engine was holding is not put anywhere.
+    private var cancelling: (target: RuleEditorSession.RecordingTarget, silently: Bool, discarding: Bool)?
 
     init(app: AppModel) {
         self.app = app
@@ -73,7 +74,10 @@ final class RuleEditorModel: ObservableObject {
         app.$rules
             .sink { [weak self] rules in
                 guard let self else { return }
+                let watched = self.recording
+                let actions = watched.flatMap { self.actions(of: $0.ruleID) }
                 self.session.update(rules: rules)
+                self.endRecording(watched, ifActionsAreNot: actions)
                 self.cancelRecordingIfPointless()
                 self.apps.resolve(AppCatalog.bundleIDs(in: rules))
             }
@@ -418,13 +422,13 @@ final class RuleEditorModel: ObservableObject {
 
     /// Cancels the recording in progress, if any. `silently`: the editor closed or moved on, so there is
     /// nobody to tell.
-    func cancelRecording(silently: Bool = false) {
+    func cancelRecording(silently: Bool = false, discarding: Bool = false) {
         // `recording` is cleared BEFORE the command goes out: the command refreshes the rules, the `$rules` sink asks whether the
         // recording is pointless and would cancel it again, without end (#134). With nothing recording, nothing reacts. A cancel
         // that comes while another is being sent has nothing to end.
         guard let target = recording, cancelling == nil else { return }
         recording = nil
-        cancelling = (target, silently)
+        cancelling = (target, silently, discarding)
         app.run(.cancelTriggerRecording)
         cancelling = nil
     }
@@ -459,14 +463,39 @@ final class RuleEditorModel: ObservableObject {
         // Entering again is safe: `cancelRecording` clears `recording` before its command goes out, and the command's refresh of the
         // rules (which sets `session`) finds nothing recording (#134).
         guard let target = recording, target.isStale(in: session.draft(for: target.ruleID)) else { return }
-        cancelRecording(silently: true)
-        notice = (target, RuleEditorSession.RecordingNotice.keysChanged.message)
+        end(target, saying: .keysChanged)
+    }
+
+    private func actions(of ruleID: UUID) -> [Action]? {
+        session.draft(for: ruleID)?.actions.map(\.action)
+    }
+
+    /// The saved rules changed, and with them the actions of the draft a key is being recorded for. Actions are told apart by
+    /// position, so the one at the recorded place may be another now (#136): end the recording, put nothing in.
+    private func endRecording(_ target: RuleEditorSession.RecordingTarget?, ifActionsAreNot before: [Action]?) {
+        guard let target, recording == target, target.actionID != nil,
+              let now = actions(of: target.ruleID), now != before else { return }
+        guard session.draft(for: target.ruleID)?.actions.contains(where: { $0.id == target.actionID }) == true else {
+            // The action itself is gone: there is no place for a notice, and one added there later must not show it.
+            return cancelRecording(silently: true, discarding: true)
+        }
+        if case .keyInSequence = target {
+            end(target, saying: .keysChanged)
+        } else {
+            end(target, saying: .cancelled)
+        }
+    }
+
+    private func end(_ target: RuleEditorSession.RecordingTarget, saying message: RuleEditorSession.RecordingNotice) {
+        cancelRecording(silently: true, discarding: true)
+        notice = (target, message.message)
     }
 
     private func recordingFinished(_ outcome: TriggerRecordingOutcome) {
         // The report of our own cancel (or of the outcome the engine was holding when it came): it is for the recording that was
         // cancelled, never for whatever is recorded now.
-        if let (target, silently) = cancelling {
+        if let (target, silently, discarding) = cancelling {
+            if discarding { return }
             let result = session.apply(outcome, to: target)
             if silently, outcome == .cancelled { return }
             notice = result.map { (target, $0.message) }
