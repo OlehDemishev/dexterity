@@ -58,11 +58,14 @@ final class TriggerCatalogTests: XCTestCase {
         XCTAssertEqual(Set(TriggerCatalog.entries.map(\.id)).count, TriggerCatalog.entries.count, "ids are unique")
     }
 
-    func testGroupedTapThenSwipeThenPinch() {
+    func testGroupedKeyboardThenTapThenSwipeThenPinch() {
         let groups = TriggerCatalog.entries.map(\.group)
         XCTAssertEqual(groups, groups.sorted { TriggerCatalog.Group.allCases.firstIndex(of: $0)! < TriggerCatalog.Group.allCases.firstIndex(of: $1)! })
-        XCTAssertEqual(TriggerCatalog.entries.first?.trigger, .trackpadTap(fingers: 1))
-        XCTAssertEqual(TriggerCatalog.entries.dropFirst().first?.trigger, .trackpadTap(fingers: 2))
+        // The keyboard is first (#149), then the taps.
+        XCTAssertEqual(TriggerCatalog.entries.first?.group, .keyboard)
+        let gestures = TriggerCatalog.entries.filter { $0.group != .keyboard }
+        XCTAssertEqual(gestures.first?.trigger, .trackpadTap(fingers: 1))
+        XCTAssertEqual(gestures.dropFirst().first?.trigger, .trackpadTap(fingers: 2))
     }
 
     func testSearch() {

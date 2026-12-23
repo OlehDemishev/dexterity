@@ -494,6 +494,12 @@ public final class Engine {
             // Read now: the output or the displays may have changed. Nothing is written.
             return .systemLevels(SystemLevel.allCases.map { SystemLevelInfo(level: $0, reading: dependencies.levels.read($0)) })
 
+        case .getFunctionKeys:
+            let key = "com.apple.keyboard.fnState"
+            let value = dependencies.systemPreferences.values(domain: SystemGestureMap.globalDomain, keys: [key])?[key]
+            // Absent is macOS's default: the keys do what is printed on them.
+            return .functionKeys(standard: value == .number(1))
+
         case .listKeyboardLayouts:
             return .keyboardLayouts(layoutSwitcher.layouts())
 

@@ -12,7 +12,8 @@ import Foundation
 /// not as separate list entries, so the list stays short.
 public enum TriggerCatalog {
     public enum Group: String, CaseIterable, Sendable {
-        case tap, click, swipe, pinch, rotate, hold, edge, shape, keyboard
+        /// The keyboard is first (#149): it was at the end, under every gesture, and nobody found it.
+        case keyboard, tap, click, swipe, pinch, rotate, hold, edge, shape
 
         public var title: String {
             switch self {

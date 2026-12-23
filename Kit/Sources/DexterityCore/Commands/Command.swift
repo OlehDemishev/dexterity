@@ -72,6 +72,9 @@ public enum Command: Codable, Hashable, Sendable {
     case saveKeyRemaps(remaps: [KeyRemap])
 
     // Hyper and Super (#105)
+    /// Whether F1 to F12 are plain function keys (System Settings → Keyboard), for the note of the Keyboard window (#149).
+    /// Read only. `CommandResult.functionKeys`.
+    case getFunctionKeys
     /// The Hyper and Super settings with what is wrong with them, as `CommandResult.hyperSuper`. The app's windows only.
     case getHyperSuper
     /// Replaces the Hyper and Super settings (the keyboard module's options `hyper` and `super`) and applies them: Caps Lock
@@ -175,7 +178,7 @@ public enum Command: Codable, Hashable, Sendable {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers,
-             .getVariables, .listSnippets, .listShortcuts, .listKeyboardLayouts:
+             .getVariables, .listSnippets, .listShortcuts, .listKeyboardLayouts, .getFunctionKeys:
             return .read
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
@@ -241,6 +244,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .saveShape: return "Save a drawn shape"
         case .deleteShape: return "Delete a drawn shape"
         case .listKeyRemaps: return "Read your key remaps"
+        case .getFunctionKeys: return "Read whether F1 to F12 are function keys"
         case .refreshKeyboards: return "Read which keyboards are connected"
         case .saveKeyRemaps(let remaps): return "Save \(remaps.count) key remap(s)"
         case .getHyperSuper: return "Read the Hyper and Super key settings"
@@ -327,7 +331,7 @@ public enum Command: Codable, Hashable, Sendable {
     /// could otherwise take a key away.
     public var isKeyRemapCommand: Bool {
         switch self {
-        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper, .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers: return true
+        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper, .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers, .getFunctionKeys: return true
         default: return false
         }
     }
@@ -642,6 +646,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case shapes(ShapeList)
     /// `listKeyRemaps`: the user's key remaps (#103).
     case keyRemaps(KeyRemapState)
+    /// `getFunctionKeys`: true if F1 to F12 work as F1 to F12, false while macOS uses them for brightness, volume and so on.
+    case functionKeys(standard: Bool)
     /// `getHyperSuper`: the settings and why one that is on does not work (#105).
     case hyperSuper(HyperSuperState)
     /// `getKeyPresses`: the tap-hold keys, the times, and why a key that is on does not work (#106).

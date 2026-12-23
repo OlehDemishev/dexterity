@@ -333,8 +333,23 @@ public enum KeyRemapCatalog {
         return list
     }()
 
-    /// The name of a key as a list shows it.
-    public static func name(of usage: UInt32) -> String { HIDKeyRemap.displayName(usage: usage) }
+    /// The name of a key as a list shows it: "Escape ⎋", "Left Command ⌘" (#149).
+    public static func name(of usage: UInt32) -> String { KeyNames.name(of: usage) }
+
+    /// The keys a picker offers, in groups it sets apart: the common keys, the modifiers, the arrows, the function keys, the
+    /// letters, the digits and whatever else there is (`current`, a key of a remap read from the file or of a bigger keyboard).
+    public static func groups(including current: UInt32? = nil, excluding: UInt32? = nil) -> [[UInt32]] {
+        var groups: [[UInt32]] = [
+            [0x29, 0x39, 0x28, 0x2B, 0x2C, 0x2A, 0x35],
+            [0xE0, 0xE4, 0xE1, 0xE5, 0xE2, 0xE6, 0xE3, 0xE7],
+            [0x50, 0x52, 0x4F, 0x51],
+            Array(0x3A...0x45),
+            Array(0x04...0x1D),
+            Array(0x1E...0x27)
+        ]
+        if let current, !isOffered(current) { groups.append([current]) }
+        return groups.map { $0.filter { $0 != excluding || $0 == current } }.filter { !$0.isEmpty }
+    }
 
     /// A usage a list can show in its picker: a remap read from the file may name another one.
     public static func isOffered(_ usage: UInt32) -> Bool { keys.contains(usage) }

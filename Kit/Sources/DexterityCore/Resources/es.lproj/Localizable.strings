@@ -100,6 +100,8 @@
 	<string>Una tecla no puede convertirse en sí misma.</string>
 	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
 	<string>El identificador de una distribución de teclado debe tener entre 1 y 255 caracteres. No se ha guardado ni ejecutado nada.</string>
+	<key>A layer uses this key.</key>
+	<string>Una capa usa esta tecla.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Tecla de modificación pulsada sola</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -108,6 +110,16 @@
 	<string>Un dedo apoyado se movió más de %.1f mm; los dedos apoyados deben quedarse quietos.</string>
 	<key>A resting finger moved more than %@ of the trackpad; resting fingers must stay still.</key>
 	<string>Un dedo apoyado se movió más del %@ del trackpad; los dedos apoyados deben quedarse quietos.</string>
+	<key>A rule for a double press, keys together or a key sequence uses this key.</key>
+	<string>Una regla de doble pulsación, teclas a la vez o secuencia de teclas usa esta tecla.</string>
+	<key>A rule for this key cannot be read by this version of Dexterity.</key>
+	<string>Esta versión de Dexterity no puede leer una regla de esta tecla.</string>
+	<key>A rule for this key is switched off.</key>
+	<string>Una regla de esta tecla está desactivada.</string>
+	<key>A rule for this key waits for your approval.</key>
+	<string>Una regla de esta tecla espera tu aprobación.</string>
+	<key>A rule for this key works only in some apps or modes.</key>
+	<string>Una regla de esta tecla solo funciona en algunas apps o modos.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Tocó un segundo dedo, así que no fue un deslizamiento por un borde.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -214,6 +226,10 @@
 	<string>Bloq Mayús se convierte en Control</string>
 	<key>Caps Lock becomes Escape</key>
 	<string>Bloq Mayús se convierte en esc</string>
+	<key>Caps Lock needs the F18 key for this, and something else already uses F18.</key>
+	<string>Para esto Bloq Mayús necesita la tecla F18, y F18 ya se usa en otra cosa.</string>
+	<key>Caps Lock uses this key.</key>
+	<string>Bloq Mayús usa esta tecla.</string>
 	<key>Caret</key>
 	<string>Ángulo hacia arriba (^)</string>
 	<key>Center</key>
@@ -290,6 +306,8 @@
 	<string>Reducir contraste</string>
 	<key>Decrease display brightness</key>
 	<string>Reducir brillo de la pantalla</string>
+	<key>Delete</key>
+	<string>Borrar</string>
 	<key>Deleted shape</key>
 	<string>Forma eliminada</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -328,6 +346,8 @@
 	<string>Doble pulsación de la tecla Opción</string>
 	<key>Double press of the Shift key</key>
 	<string>Doble pulsación de la tecla Mayúsculas</string>
+	<key>Down Arrow</key>
+	<string>Flecha abajo</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Dibujo: %1$@ (manteniendo %2$@)</string>
 	<key>Drawing: %@</key>
@@ -346,6 +366,8 @@
 	<string>Cada una de estas teclas se retiene por la otra, así que el atajo de «%@» no se ejecuta donde funcionan ambas.</string>
 	<key>Edge slide</key>
 	<string>Deslizar por un borde</string>
+	<key>End</key>
+	<string>Fin</string>
 	<key>Enter a link to open</key>
 	<string>Introducir el enlace que se abrirá</string>
 	<key>Enter a name of 1 to %lld characters for the variable</key>
@@ -358,6 +380,8 @@
 	<string>Introducir un AppleScript</string>
 	<key>Enter the text to show</key>
 	<string>Introducir el texto que se mostrará</string>
+	<key>Escape</key>
+	<string>Escape</string>
 	<key>Escape cannot be a key of a sequence: it leaves the sequence. Choose another key.</key>
 	<string>Esc no puede ser una tecla de una secuencia: sale de la secuencia. Elige otra tecla.</string>
 	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
@@ -366,10 +390,14 @@
 	<string>Todos los teclados</string>
 	<key>Fill</key>
 	<string>Rellenar</string>
+	<key>Fn (Globe)</key>
+	<string>Fn (globo)</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>“Clic fuerte y respuesta háptica” está desactivado en los ajustes del trackpad, así que esta regla no puede ejecutarse.</string>
 	<key>Force quit app</key>
 	<string>Forzar la salida de la app</string>
+	<key>Forward Delete</key>
+	<string>Borrar hacia delante</string>
 	<key>Full Screen Tile Left</key>
 	<string>Ventana a pantalla completa a la izquierda</string>
 	<key>Full Screen Tile Right</key>
@@ -386,6 +414,8 @@
 	<string>Mantener y tocar junto a dedos apoyados</string>
 	<key>Holds with your rules</key>
 	<string>Mantener con tus reglas</string>
+	<key>Home</key>
+	<string>Inicio</string>
 	<key>Hyper is off: one of your key remaps already changes its key.</key>
 	<string>Hyper está desactivada: una de tus reasignaciones de teclas ya cambia su tecla.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
@@ -426,6 +456,12 @@
 	<string>Teclado %@</string>
 	<key>Keyboard Settings…</key>
 	<string>Ajustes de Teclado…</string>
+	<key>Keypad %@</key>
+	<string>Teclado numérico %@</string>
+	<key>Keypad Clear</key>
+	<string>Borrar (teclado numérico)</string>
+	<key>Keypad Enter</key>
+	<string>Intro (teclado numérico)</string>
 	<key>Keys pressed together</key>
 	<string>Teclas pulsadas a la vez</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
@@ -436,6 +472,8 @@
 	<string>Secuencia con tecla líder %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>%@ izquierda</string>
+	<key>Left Arrow</key>
+	<string>Flecha izquierda</string>
 	<key>Left Command</key>
 	<string>Comando izquierda</string>
 	<key>Left Command pressed alone</key>
@@ -584,6 +622,10 @@
 	<string>Opcional: añade una regla para un clic fuerte con 1 dedo y haz un clic fuerte con un dedo. ¿Se ejecuta la regla? Después elimina la regla.</string>
 	<key>Other</key>
 	<string>Otros</string>
+	<key>Page Down</key>
+	<string>Av Pág</string>
+	<key>Page Up</key>
+	<string>Re Pág</string>
 	<key>Pause or resume speech</key>
 	<string>Pausar o reanudar habla</string>
 	<key>Pause or resume transcription</key>
@@ -630,10 +672,14 @@
 	<string>Apoya la palma y los dedos en el trackpad unos segundos y luego levántalos.</string>
 	<key>Resting on a window picks it</key>
 	<string>Detenerse un momento en una ventana la elige</string>
+	<key>Return</key>
+	<string>Retorno</string>
 	<key>Return to Previous Size</key>
 	<string>Volver al tamaño anterior</string>
 	<key>Right %@</key>
 	<string>%@ derecha</string>
+	<key>Right Arrow</key>
+	<string>Flecha derecha</string>
 	<key>Right Command</key>
 	<string>Comando derecha</string>
 	<key>Right Command pressed alone</key>
@@ -700,6 +746,8 @@
 	<string>Establecer variable</string>
 	<key>Set “%1$@” to “%2$@”</key>
 	<string>Establecer «%1$@» en «%2$@»</string>
+	<key>Several rules use this key.</key>
+	<string>Varias reglas usan esta tecla.</string>
 	<key>Shapes</key>
 	<string>Formas</string>
 	<key>Shift</key>
@@ -802,6 +850,8 @@
 	<string>Sistema</string>
 	<key>System command</key>
 	<string>Comando del sistema</string>
+	<key>Tab</key>
+	<string>Tabulador</string>
 	<key>Tap</key>
 	<string>Tocar</string>
 	<key>Tap to click</key>
@@ -1064,16 +1114,30 @@
 	<string>Esta abreviatura es el principio de la del fragmento «%@», que así nunca se puede escribir hasta el final.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Esta abreviatura mezcla letras de alfabetos distintos.</string>
+	<key>This key cannot do that.</key>
+	<string>Esta tecla no puede hacer eso.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Esta tecla no lleva ⌘, ⌃ ni ⌥: mientras se cumplan las condiciones de esta regla, no podrás escribirla donde la regla funciona.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Esta tecla no tiene ⌘, ⌃ ni ⌥: donde funcione la regla, ya no se podrá escribir esa tecla.</string>
+	<key>This key is changed for one keyboard only.</key>
+	<string>Esta tecla está cambiada solo en un teclado.</string>
+	<key>This key is changed in more than one way.</key>
+	<string>Esta tecla está cambiada de más de una forma.</string>
 	<key>This key is held for the double press of “%@”, so this shortcut does not run where that rule works.</key>
 	<string>Esta tecla se retiene para la doble pulsación de «%@», así que este atajo no se ejecuta donde funciona esa regla.</string>
 	<key>This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works.</key>
 	<string>Esta tecla se retiene para las teclas pulsadas a la vez de «%@», así que este atajo no se ejecuta donde funciona esa regla.</string>
+	<key>This key is set up to work differently when it is held.</key>
+	<string>Esta tecla está configurada para funcionar de otra forma al mantenerla pulsada.</string>
+	<key>This key is the Hyper or Super key.</key>
+	<string>Esta tecla es la tecla Hyper o Super.</string>
 	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
 	<string>Esta tecla es la líder de «%@», así que esta doble pulsación nunca se ejecuta donde funciona aquella secuencia.</string>
+	<key>This key was set up elsewhere in the meantime, so nothing was changed.</key>
+	<string>Esta tecla se ha configurado en otro sitio mientras tanto, así que no se ha cambiado nada.</string>
+	<key>This key works as another key and also has a rule.</key>
+	<string>Esta tecla funciona como otra y además tiene una regla.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Esta tecla líder sirve para escribir: donde funcione la regla, ya no se podrá escribir. Usa una tecla de función como F13, o una tecla con ⌘ o ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
@@ -1096,6 +1160,8 @@
 	<string>Este contacto no indica si los dedos presionaron o si se hizo clic en el trackpad, así que no puede ser un toque junto a dedos apoyados.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
 	<string>Este contacto no indica si los dedos se apoyaron ni si se hizo clic en el trackpad, así que no puede ser un toque con uno o dos dedos.</string>
+	<key>This would switch off Hyper, a tap-hold key or a layer, so nothing was changed.</key>
+	<string>Esto desactivaría Hyper, una tecla de mantener pulsada o una capa, así que no se ha cambiado nada.</string>
 	<key>Three-finger drag</key>
 	<string>Arrastrar con tres dedos</string>
 	<key>Tile Bottom Half</key>
@@ -1188,6 +1254,8 @@
 	<string>Teclado USB %@</string>
 	<key>Untitled</key>
 	<string>Sin título</string>
+	<key>Up Arrow</key>
+	<string>Flecha arriba</string>
 	<key>Updates are not set up in this build yet.</key>
 	<string>Las actualizaciones aún no están configuradas en esta versión.</string>
 	<key>Updates are off in development builds.</key>
