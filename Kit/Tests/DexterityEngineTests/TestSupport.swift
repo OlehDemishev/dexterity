@@ -255,6 +255,8 @@ final class EngineHarness {
         bootSession: @escaping () -> String? = { nil },
         /// Used instead of the fake keyboard module, e.g. the real `KeyboardModule` with a fake tap.
         keyboardModule: DexterityModule? = nil,
+        /// Used instead of the fake trackpad module: the real `TrackpadModule` with a fake device backend.
+        touchModule: DexterityModule? = nil,
         /// Rule approvals (ADR-0034). In memory, never the real keychain.
         ruleApprovals: RuleApprovalStoring = InMemoryRuleApprovalStore(),
         /// Edge slides (#65): never the real levels or pointer.
@@ -278,7 +280,7 @@ final class EngineHarness {
         store = makeStore(root: self.root, clock: clock)
         permissions = FakePermissions(trusted: accessibilityTrusted)
         let keyboardModule = keyboardModule ?? keyboard
-        let modules: [DexterityModule] = withTouchModule ? [trackpad, keyboardModule, windows] : [keyboardModule, windows]
+        let modules: [DexterityModule] = withTouchModule ? [touchModule ?? trackpad, keyboardModule, windows] : [keyboardModule, windows]
         let handler = self.handler
         let permissions = self.permissions
         let systemPreferences = self.systemPreferences

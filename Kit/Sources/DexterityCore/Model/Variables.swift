@@ -385,8 +385,12 @@ public enum ConditionCompatibility {
 public final class VariableStore: @unchecked Sendable {
     private let lock = NSLock()
     private var values = VariableValues()
+    /// Counts every change of a value, after it was made (#132).
+    private let changes: ContextChanges?
 
-    public init() {}
+    public init(changes: ContextChanges? = nil) {
+        self.changes = changes
+    }
 
     /// All the values now: one value, a copy (a dictionary that is empty costs nothing).
     public func snapshot() -> VariableValues {
@@ -403,7 +407,7 @@ public final class VariableStore: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard allowed() else { return false }
-        return values.apply(actions)
+        return noted(values.apply(actions))
     }
 
     /// Everything `off`. True if something was on.
@@ -411,7 +415,7 @@ public final class VariableStore: @unchecked Sendable {
     public func clear() -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        return values.clear()
+        return noted(values.clear())
     }
 
     /// Forgets the variables not in `names` (a reload). True if something went.
@@ -419,6 +423,11 @@ public final class VariableStore: @unchecked Sendable {
     public func keep(only names: Set<String>) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        return values.keep(only: names)
+        return noted(values.keep(only: names))
+    }
+
+    private func noted(_ changed: Bool) -> Bool {
+        if changed { changes?.note() }
+        return changed
     }
 }

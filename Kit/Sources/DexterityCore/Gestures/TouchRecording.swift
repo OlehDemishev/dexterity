@@ -66,7 +66,8 @@ public struct TouchRecording: Equatable, Sendable {
     /// Replays the frames through touch sessions armed for `activeTriggers`, one per device as live
     /// input has them (#53); returns everything that fired. A tap still waiting for a second one at the end
     /// fires as the trackpad module's timer would make it (GestureArbiter rule 9).
-    public func replay(activeTriggers: Set<Trigger>, settings: GestureSettings, shapes: ShapeLibrary = .readyMade) -> [Trigger] {
+    public func replay(activeTriggers: Set<Trigger>, settings: GestureSettings, shapes: ShapeLibrary = .readyMade,
+                       rules: TouchRules? = nil) -> [Trigger] {
         let sessions = TouchSessions(settings: settings)
         sessions.configure(activeTriggers: activeTriggers, settings: settings, shapes: shapes)
         // Every device a frame names, with what the header says about it.
@@ -76,13 +77,14 @@ public struct TouchRecording: Equatable, Sendable {
         var fired: [Trigger] = []
         var last: [Int?: TouchFrame] = [:]
         for frame in frames {
-            fired += sessions.process(frame)
+            fired += sessions.processEvents(frame, shouldBegin: { _ in true }, rules: { rules }).compactMap(\.firedTrigger)
             last[frame.device] = frame
         }
         // A device whose recording ends with fingers down still gets its lift.
         let open = last.values.filter { !$0.touches.isEmpty }.sorted { ($0.device ?? -1) < ($1.device ?? -1) }
         for frame in open {
-            fired += sessions.process(TouchFrame(timestamp: frame.timestamp + 0.01, touches: [], device: frame.device))
+            let lift = TouchFrame(timestamp: frame.timestamp + 0.01, touches: [], device: frame.device)
+            fired += sessions.processEvents(lift, shouldBegin: { _ in true }, rules: { rules }).compactMap(\.firedTrigger)
         }
         fired += sessions.expireWaitingTaps().compactMap(\.event.firedTrigger)
         return fired

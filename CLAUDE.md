@@ -82,7 +82,8 @@ Kit/                        Swift package
     Editor/                 rule editor logic (ADR-0017): RuleDraft, validation, warnings, search,
                             trigger/action/app catalogues, RuleEditorSession (outside edits, recording),
                             UnreadableRuleDisplay (JSON cap, selection that never jumps)
-    Gestures/               Sensitivity (#62, ADR-0047): GestureSensitivity (five steps per kind, lenient keys),
+    Gestures/               TouchRules (#132: which armed gestures the rules can run for a touch, ContextChanges, arbiter rule 16);
+                            Sensitivity (#62, ADR-0047): GestureSensitivity (five steps per kind, lenient keys),
                             SensitivityFactors, GestureSettings.effective (the one place steps are applied: GestureArbiter
                             init/configure); PalmRejection/PalmFilter (per device in TouchSessions, before the arbiter),
                             PalmReadout, HapticFeedbackMode;
@@ -237,7 +238,7 @@ actions), then the rest go to the action queue; the executor skips them. "Press 
 `KeySequence` and `EngineDependencies.keySender` (default posts nothing).
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
-the device's GestureArbiter → Trigger →
+the device's GestureArbiter (keeps to the rules that apply, #132) → Trigger →
 `Engine.fire` → RuleIndex snapshot → `runIfApproved` (ApprovalGate snapshot) → ActionExecutor (actions
 queue) → handlers (AppKit on main). `runRule` from every transport goes through `runIfApproved` too: it is
 the one place a saved rule is run. Waiting rules are also left out of the index, so their keys pass through.
@@ -341,6 +342,22 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   Tests use a fake reader; the default `EngineDependencies.keyboardProductNames` reads nothing. A keyboard connected after the apply gets no remaps
   until the next save or start. Tests use `FakeHIDUtil` (it holds the mapping); the default
   `EngineDependencies.hidutil` never runs it.
+- **A rule that does not apply takes no touch (#132, GestureArbiter rule 16).** As a touch begins (and at a rule 5 restart)
+  `TouchSessions` asks `rules`: `Engine.touchRules` → `TouchRules` (index + one `RuleContext` + `ContextChanges`), nil while
+  no gesture rule has conditions or an app filter. The arbiter then uses the recognizers of exactly the triggers
+  `RuleIndex.applies(exactly:)` says, keeping up to `maxKeptSets` built sets (least recently used goes first). Never leave
+  a trigger armed because a rule of a less specific zone applies. The context changes under resting fingers: whatever
+  changes the front app or a variable writes first and then `ContextChanges.note()`s (`FrontAppTracker.activated`,
+  `VariableStore`; tests use `activated`, not `bundleID.set`, when a touch is under way). An undecided touch compares that
+  number per frame and asks again. A recognizer about where or when the fingers landed is an `AnchoredRecognizer` (keeps the
+  real beginning: replayed while the touch is younger than a tap may last, else `takeOver` or out); one that measures
+  movement is a `MovementRecognizer` and starts over, but takes no part once the touch had more fingers than it reads. A new
+  recognizer must be one or the other, and a new anchored one needs `takeOver`. Never let a
+  change make a tap or a hold out of resting fingers. Anything new in the arbiter that depends on what is armed belongs in
+  `Armed` (`build`/`use`); `TouchRulesTests` (every recording, random rules, changes at random frames) must stay true.
+  A click fails recognizers other than taps only if a click rule applies. Trigger recording arms everything; the
+  visualizer takes the reason from `TouchDiagnostics.ruled` (armed with exactly the rules' gestures) and
+  `TouchRules.whyNot`. The engine still asks again when a gesture fires.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).
 - TCC grants are tied to the signature: always sign local builds with the team certificate.

@@ -68,11 +68,13 @@ public final class Engine {
     private let executor = ActionExecutor()
     /// The variables of rules (#108, ADR-0053): read on the input thread together with the app in front, written on the thread that
     /// decided a rule and from main. Memory only.
-    let variables = VariableStore()
+    let variables: VariableStore
     /// Quit has begun: a sequence of keys in the action queue posts no more.
     private let quitting = Atomic(false)
     /// Internal, not private, so tests can pretend another app is in front.
-    let frontApp = FrontAppTracker()
+    let frontApp: FrontAppTracker
+    /// Grows whenever the app in front or a variable changes (#132).
+    private let contextChanges: ContextChanges
     private let index = Atomic<RuleIndex>(.empty)
     /// No rule runs: the user's Pause, or a gesture check step that holds rules back. What the input thread reads.
     private let paused = Atomic<Bool>(false)
@@ -155,6 +157,10 @@ public final class Engine {
     /// Tests inject fake modules, handlers, permissions and the login item here.
     init(store: ConfigFolderStore, dependencies: EngineDependencies, autoEnableLaunchAtLogin: Bool = false) {
         self.store = store
+        let contextChanges = ContextChanges()
+        self.contextChanges = contextChanges
+        self.variables = VariableStore(changes: contextChanges)
+        self.frontApp = FrontAppTracker(changes: contextChanges)
         self.dependencies = dependencies
         self.hidRemaps = HIDRemapController(
             markerURL: store.hidRemapMarkerURL, hidutil: dependencies.hidutil, currentBoot: dependencies.bootSession,
@@ -963,6 +969,23 @@ public final class Engine {
         return session
     }
 
+    /// Called by the trackpad module on the input thread as a touch begins (#132, GestureArbiter rule 16): the rules and
+    /// one snapshot of the app in front and the variables, or nil when no rule of a gesture has conditions or an app
+    /// filter (then every armed gesture is read, and an excluded app is refused when one fires, as ever). Decides only
+    /// what is armed for the touch: `fire`, `beginContinuous` and the others ask again.
+    private func touchRules() -> TouchRules? {
+        touchRulesAsked.set(touchRulesAsked.value + 1)
+        let index = self.index.value
+        guard index.limitsGestures else { return nil }
+        // The number first: a change between the two reads makes the next frame ask again.
+        let generation = contextChanges.value
+        return TouchRules(index: index, context: ruleContext(), paused: paused.value, changes: contextChanges,
+                          generation: generation)
+    }
+
+    /// How often a touch has asked (tests: once per touch, never per frame). Written on the input thread only.
+    let touchRulesAsked = Atomic(0)
+
     /// Called by the trackpad module on the input thread when a tap would wait for a second one (#55,
     /// GestureArbiter rule 9): only while nothing holds Dexterity back and a double-tap rule applies in the app
     /// in front, so a rule limited to one app does not slow single taps in the others. Snapshots only.
@@ -1760,6 +1783,7 @@ public final class Engine {
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.sequenceHint = { [weak self] content in self?.sequenceHintFeed.post(content) }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
+        context.touchRules = { [weak self] in self?.touchRules() }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         if !module.start(context: context) {
             dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")

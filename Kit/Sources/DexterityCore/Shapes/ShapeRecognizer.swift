@@ -77,7 +77,7 @@ public struct ShapeReadout: Hashable, Sendable {
 ///   is allocated until the comparison at the end.
 /// - One drawing per touch: whatever it comes to, it is decided once, and keys pressed again later in the same touch
 ///   begin nothing.
-public final class ShapeRecognizer: GestureRecognizer {
+public final class ShapeRecognizer: AnchoredRecognizer {
     public let way: ShapeWay
     public let shapeIDs: [String]
     public let device: TouchDevice?
@@ -147,6 +147,22 @@ public final class ShapeRecognizer: GestureRecognizer {
         let shape = settings.shapes
         path = ShapePath(capacity: shape.maxPoints, minStep: reportsSize ? shape.minStepMM : shape.minStepNormalized)
         ids.reserveCapacity(5)
+    }
+
+    /// The drawing so far is the same whichever shapes are armed for it.
+    func takeOver(_ old: GestureRecognizer) -> Bool {
+        guard let old = old as? ShapeRecognizer else { return false }
+        state = old.state
+        miss = old.miss
+        outcome = old.outcome
+        captured = old.captured
+        drawnKeys = old.drawnKeys
+        path = old.path
+        drawing = old.drawing
+        decided = old.decided
+        maxFingers = old.maxFingers
+        ids = old.ids
+        return true
     }
 
     public func begin(at frame: TouchFrame) {

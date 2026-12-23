@@ -55,4 +55,4 @@ Four facts decide the design:
 - New tests: a file with a conditional rule read by the decoder of beta.237 is unreadable and saved back unchanged; the next key after
   `setVariable` with the action queue blocked; Pause; every trigger kind with conditions that do not hold (nothing waits, nothing is
   swallowed); fingerprints of all existing rules unchanged.
-- A gesture whose rules' conditions do not hold may still claim the touch in the gesture arbiter, so a lower gesture does not run meanwhile. That is a separate issue, not part of #108.
+- A gesture whose rules do not apply (their conditions, their apps, an excluded app) takes no touch from another one (#132): which rules apply is read as a touch begins, and again if the app in front or a variable changes while the touch is still undecided; the touch is read by the recognizers of those rules alone (GestureArbiter rule 16, which says what keeps the touch's real beginning and what starts over).

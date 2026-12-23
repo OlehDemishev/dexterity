@@ -13,6 +13,9 @@ public final class RuleIndex: @unchecked Sendable {
     /// The fingerprint of every enabled rule that needs an approval, by id (ADR-0034). Worked out here, on
     /// the thread that builds the index (main), so the input thread never encodes or hashes a rule.
     private let fingerprints: [UUID: RuleFingerprint]
+    /// Some armed gesture has a rule with conditions or an app filter, so which gestures can run depends on the context
+    /// (#132). False: a touch leaves every armed gesture armed and reads nothing.
+    public let limitsGestures: Bool
 
     public init(rules: [Rule], excludedApps: [String]) {
         self.rules = rules
@@ -29,6 +32,10 @@ public final class RuleIndex: @unchecked Sendable {
         }
         byTrigger = map
         activeTriggers = Set(map.keys)
+        limitsGestures = map.contains { trigger, list in
+            trigger.sourceModuleID == "trackpad"
+                && list.contains { !$0.conditions.isEmpty || $0.isAppSpecific || !($0.exceptApps ?? []).isEmpty }
+        }
         var prints: [UUID: RuleFingerprint] = [:]
         for rule in rules where rule.enabled && rule.needsApproval {
             prints[rule.id] = rule.fingerprint
@@ -77,6 +84,20 @@ public final class RuleIndex: @unchecked Sendable {
             if let rule = first(trigger.withTapZone(fallback), context) { return rule }
         }
         return first(trigger.withTapZone(nil), context)
+    }
+
+    /// Some rule for exactly this trigger, no less specific zone, applies in `context` (#132). No allocation.
+    public func applies(exactly trigger: Trigger, in context: RuleContext) -> Bool {
+        if let frontBundleID = context.frontBundleID, excludedApps.contains(frontBundleID) { return false }
+        return first(trigger, context) != nil
+    }
+
+    /// Some rule uses this trigger or, for a zoned tap, a less specific one, whether it applies now or not.
+    public func hasRules(for trigger: Trigger) -> Bool {
+        if byTrigger[trigger] != nil { return true }
+        guard let zone = trigger.tapZone else { return false }
+        return zone.lessSpecificZones.contains { byTrigger[trigger.withTapZone($0)] != nil }
+            || byTrigger[trigger.withTapZone(nil)] != nil
     }
 
     private func first(_ trigger: Trigger, _ context: RuleContext) -> Rule? {
