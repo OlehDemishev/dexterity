@@ -660,6 +660,8 @@
 	<string>Regla %lld</string>
 	<key>Rule “%@” follows a finger on the trackpad and cannot be run by name.</key>
 	<string>La regla «%@» sigue un dedo en el trackpad y no se puede ejecutar por su nombre.</string>
+	<key>Rule “%@” is switched off.</key>
+	<string>La regla «%@» está desactivada.</string>
 	<key>Rule “%@” waits for your approval in the Rules window.</key>
 	<string>La regla «%@» está pendiente de aprobación en la ventana Reglas.</string>
 	<key>Run AppleScript</key>

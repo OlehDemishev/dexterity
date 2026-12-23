@@ -58,3 +58,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0053. Complex rules: key sequences, conditions, variables](0053-complex-rules.md)
 - [0054. Text triggers and snippets: remember how far an abbreviation matches, never what was typed](0054-text-triggers-and-snippets.md)
 - [0055. Keyboard layouts: a modifier pressed alone, a layout per app, a label at the text cursor](0055-keyboard-layouts.md)
+- [0056. A rule that is switched off cannot be run from outside the app](0056-switched-off-rules.md)
