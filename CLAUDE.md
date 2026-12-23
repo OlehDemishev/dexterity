@@ -498,7 +498,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   at every event, only at the up. What else the up asks: the last key-down in `.hidSystemState` (another tool's tap may swallow the
   letter of a shortcut), the keys' real state for those down longer than 2 s, and the events' own times (`KeyEvent.eventTime`: arrivals
   that disagree with them by more than 0.1 s mean a stalled thread). Keys held back for a snippet insertion spoil the press
-  (`KeyTapping.onDelayedKey`): anything new that holds keys and plays them later must call it. **Which layouts are used is private**: an action's title, a rule's default name, the status, `lastEvent`
+  (`KeyTapping.onDelayedKey`), also those an abandoned insertion posts again (`typingGivenBackMarker`, still the user's keys):
+  anything new that holds keys and plays them later must call it. **Which layouts are used is private**: an action's title, a rule's default name, the status, `lastEvent`
   (a layout rule shows its trigger only), logs and reports never hold a layout's name or id; names are read for the screen only. Tests use
   `FakeKeyboardLayouts`/`FakePointerActivity`; no test switches this Mac's layout.
 - **Leader sequences (#107, ADR-0052 part 2): a mode that will not end is a dead keyboard.** The mode (`KeyArbiter.mode`) swallows the

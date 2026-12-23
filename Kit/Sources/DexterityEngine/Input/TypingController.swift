@@ -4,6 +4,9 @@ import DexterityCore
 
 /// Marks the event that asks the key tap to go on with an insertion (ADR-0054 point 6). The tap takes it; no app sees it.
 let typingWakeMarker: Int64 = 0x4445_5857 // "DEXW"
+/// On a key of the user's that an abandoned insertion posts again. It stays the user's: only the tap reads it, to say the key
+/// comes late (#110). Nothing waits for it to come back.
+let typingGivenBackMarker: Int64 = 0x4445_5847 // "DEXG"
 
 /// What the matching and inserting need from the Mac, on the input thread. The default (`NoTypingSystem`) reads nothing and
 /// posts nothing; only `SystemTypingSystem` (`EngineDependencies.live`) types.
@@ -535,7 +538,10 @@ final class TypingController: TypedKeySink {
             environment.refused(.notInserted)
         }
         for event in decided { system.post(marked(event)) }
-        for event in typed { system.post(event) }
+        for event in typed {
+            event.setIntegerValueField(.eventSourceUserData, value: typingGivenBackMarker)
+            system.post(event)
+        }
         onIdle?()
     }
 

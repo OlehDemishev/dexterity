@@ -43,17 +43,18 @@ final class ModifierTapReviewEngineTests: XCTestCase {
         let module: KeyboardModule
         let tap: KeyEventTap
         let mouse: FakePointerActivity
+        let system: FakeTypingSystem
     }
 
     private func startWithRealTap() -> Keys {
-        let mouse = FakePointerActivity(), tap = KeyEventTap(installs: false)
+        let mouse = FakePointerActivity(), tap = KeyEventTap(installs: false), system = FakeTypingSystem()
         let module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: FakeKeyPoster(), secureInputIsOn: { false },
-                                    now: KeyTest.now, watchInterval: 0.05, modifierFlags: { [] }, typingSystem: FakeTypingSystem(),
+                                    now: KeyTest.now, watchInterval: 0.05, modifierFlags: { [] }, typingSystem: system,
                                     pointerActivity: mouse)
         start(keyboardModule: module)
         tap.eventPoster = { _, _ in }
         save(Rule(name: "t", trigger: tapRule, actions: [.hideFrontApp]))
-        return Keys(module: module, tap: tap, mouse: mouse)
+        return Keys(module: module, tap: tap, mouse: mouse, system: system)
     }
 
     private func deliver(_ event: CGEvent, to tap: KeyEventTap) {
@@ -97,6 +98,58 @@ final class ModifierTapReviewEngineTests: XCTestCase {
 
     func testEvenAQuickPressPlayedAgainDoesNotCount() throws {
         try pressedDuringAnInsertion(held: 0.05)
+    }
+
+    /// The insertion is abandoned (no wake): the keys are posted again and come back through the tap as typed keys.
+    func testKeysGivenBackByAnAbandonedInsertionAreTypedKeysThatMakeNoQuickPress() {
+        let keys = startWithRealTap()
+        let shortcut = KeyCombo(key: "k", modifiers: [.ctrl, .opt])
+        save(Rule(name: "s", trigger: .keyboardShortcut(combo: shortcut), actions: [.minimizeFrontWindow]))
+        XCTAssertEqual(h.engine.execute(.saveSnippet(snippet: Snippet(name: "s", abbreviation: "zz", text: "hello")), from: .ui), .ok)
+        h.engine.frontApp.activated("test.front")
+        let z = TypingKeys.code(for: "z")
+        for _ in 0..<2 {
+            deliver(TypingKeys.event(z, down: true, characters: "z"), to: keys.tap)
+            deliver(TypingKeys.event(z, down: false), to: keys.tap)
+        }
+        deliver(command(down: true), to: keys.tap)
+        Thread.sleep(forTimeInterval: 0.6)
+        deliver(command(down: false), to: keys.tap)
+        for down in [true, false] {
+            deliver(TypingKeys.event(KeyCodes.code(for: "k")!, down: down, flags: [.maskControl, .maskAlternate]), to: keys.tap)
+        }
+        XCTAssertTrue(h.handler.take().isEmpty, "everything waits")
+        h.engine.inputThread.performSync { keys.module.typingController?.watchdogFired() }
+        let back = keys.system.posted
+        // First what completed the abbreviation, then what waited, as it was typed.
+        XCTAssertEqual(back.suffix(4).map(\.type), [.flagsChanged, .flagsChanged, .keyDown, .keyUp], "the order of the typing")
+        XCTAssertFalse(back.suffix(4).contains { $0.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker })
+        for event in back { deliver(event, to: keys.tap) }
+        settle()
+        XCTAssertEqual(h.handler.take(), [.minimizeFrontWindow], "the shortcut still works; the 0.6 s Command does not")
+        XCTAssertEqual(keys.mouse.asked, 0)
+    }
+
+    /// Command still held when its down comes back: its up arrives live, right after.
+    func testAModifierStillHeldWhenItsDownIsGivenBackIsNoQuickPress() {
+        let keys = startWithRealTap()
+        XCTAssertEqual(h.engine.execute(.saveSnippet(snippet: Snippet(name: "s", abbreviation: "zz", text: "hello")), from: .ui), .ok)
+        h.engine.frontApp.activated("test.front")
+        let z = TypingKeys.code(for: "z")
+        for _ in 0..<2 {
+            deliver(TypingKeys.event(z, down: true, characters: "z"), to: keys.tap)
+            deliver(TypingKeys.event(z, down: false), to: keys.tap)
+        }
+        deliver(command(down: true), to: keys.tap)
+        h.engine.inputThread.performSync { keys.module.typingController?.watchdogFired() }
+        for event in keys.system.posted {
+            event.timestamp = DispatchTime.now().uptimeNanoseconds
+            deliver(event, to: keys.tap)
+        }
+        deliver(command(down: false, stampedSecondsAgo: 0), to: keys.tap)
+        settle()
+        XCTAssertTrue(h.handler.take().isEmpty)
+        XCTAssertEqual(keys.mouse.asked, 0)
     }
 
     /// The down went by before the keys were held: the press must be dropped as the up is taken, before it is played again.
@@ -181,6 +234,60 @@ final class ModifierTapReviewEngineTests: XCTestCase {
         real.createList = { _, includeAll in asked.append(includeAll); return [] }
         XCTAssertEqual(real.layouts(), [])
         XCTAssertEqual(asked, [false])
+    }
+
+    // MARK: - The key state and the history
+
+    private final class HeldKeyboard: PointerActivityReading {
+        var down = true
+        var asked: [UInt16] = []
+        func secondsSinceActivity() -> TimeInterval? { 100 }
+        func isKeyDown(_ code: UInt16) -> Bool { asked.append(code); return down }
+    }
+
+    func testTheEngineAsksTheKeyboardAboutAKeyHeldLong() {
+        for down in [true, false] {
+            let held = HeldKeyboard()
+            held.down = down
+            var ran = false
+            var environment = KeyEngine.Environment(mayWait: { true }, secureInputIsOn: { false }, now: { 4.1 })
+            environment.pointerActivity = held
+            environment.triggerSession = { KeyEngine.KeyTriggerSession(canFire: { _ in true }, fire: { _ in ran = true }) }
+            let engine = KeyEngine(poster: FakeKeyPoster(), environment: environment)
+            engine.configure([], modifierTaps: [ModifierTapWatcher(key: .leftShift, limit: 0.3, trigger: .modifierTap(key: .leftShift))])
+            _ = engine.handle(.down(13, at: 1))
+            _ = engine.handle(KeyEvent(code: 56, kind: .flagsChanged, flags: KeyFlags.flags(forModifierCode: 56)!, time: 4))
+            _ = engine.handle(KeyEvent(code: 56, kind: .flagsChanged, flags: [], time: 4.1))
+            XCTAssertEqual(ran, !down)
+            XCTAssertEqual(held.asked, [13])
+        }
+    }
+
+    func testTwoIgnoredSwitchesInOneTurnGiveOneNotice() {
+        layouts.ignores = true
+        let switcher = LayoutSwitcher(layouts)
+        var later: [() -> Void] = []
+        switcher.later = { later.append($0) }
+        var notices = 0
+        switcher.perform(.next) { _ in notices += 1 }
+        switcher.perform(.next) { _ in notices += 1 }
+        later.forEach { $0() }
+        XCTAssertEqual(notices, 1)
+    }
+
+    /// No change notification here: the read-back alone must remember the switch.
+    func testASwitchConfirmedLateIsRemembered() {
+        layouts.late = true
+        layouts.silent = true
+        let switcher = LayoutSwitcher(layouts)
+        var later: [() -> Void] = []
+        switcher.later = { later.append($0) }
+        switcher.watch(true)
+        switcher.perform(.chosen(id: "test.two")) { XCTFail("\($0)") }
+        XCTAssertNil(switcher.history.previous, "not confirmed yet")
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        later.forEach { $0() }
+        XCTAssertEqual(switcher.history.previous, "test.one")
     }
 
     // MARK: - The action

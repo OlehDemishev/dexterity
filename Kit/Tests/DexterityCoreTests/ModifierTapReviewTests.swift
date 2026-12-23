@@ -43,6 +43,26 @@ final class ModifierTapReviewTests: XCTestCase {
         XCTAssertTrue(shiftAfterHeldW { _ in false }.fired, "its up was lost: the keyboard says it is not down")
     }
 
+    /// Spoiling drops the press in progress only.
+    func testSpoilingKeepsTheKeysThatAreDownAndTheDoublePresses() {
+        var held = watcher()
+        _ = held.see(.down(13, at: 1), dexterityHolds: false)
+        held.spoil()
+        _ = held.see(change(54, down: true, at: 1.1), dexterityHolds: false)
+        XCTAssertNil(held.see(change(54, down: false, at: 1.2), dexterityHolds: false), "W is still down")
+
+        var arbiter = KeyArbiter(watchers: [ModifierDoublePressWatcher(modifier: .cmd, window: 0.3, trigger: .doublePress("command"))],
+                                 modifierTaps: [watcher()])
+        arbiter.canFire = { _ in true }
+        _ = arbiter.handle(change(54, down: true, at: 2), canWait: true)
+        _ = arbiter.handle(change(54, down: false, at: 2.05), canWait: true)
+        _ = arbiter.takeTriggers()
+        arbiter.spoilModifierTaps()
+        _ = arbiter.handle(change(54, down: true, at: 2.1), canWait: true)
+        _ = arbiter.handle(change(54, down: false, at: 2.15), canWait: true)
+        XCTAssertEqual(arbiter.takeTriggers(), [.doublePress("command")])
+    }
+
     // MARK: - Events that reach the thread late
 
     func testAStalledThreadMakesNoQuickPress() {

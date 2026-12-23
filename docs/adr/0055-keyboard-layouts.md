@@ -52,6 +52,8 @@ indicator near the text cursor. Facts that shape the design:
 - Some apps never tell where their text cursor is. There the label is at the field or at the pointer.
 - A one-finger shape drawn with a modifier held that the finger begins and ends within the time limit can also run that modifier's
   rule: the key tap sees no finger.
+- After an end (Pause, another app in front) a key still held and no longer repeating is not remembered, so a modifier tapped then
+  counts as alone.
 
 ## To check on a real Mac before the pull request is merged
 

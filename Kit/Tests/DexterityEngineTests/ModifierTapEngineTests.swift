@@ -298,6 +298,8 @@ final class FakeKeyboardLayouts: KeyboardLayoutSwitching {
     var ignores = false
     /// Says yes and changes one main turn later, as a slow input source would.
     var late = false
+    /// A late change tells no one.
+    var silent = false
     private var changed: (() -> Void)?
     var isObserved: Bool { changed != nil }
 
@@ -311,7 +313,7 @@ final class FakeKeyboardLayouts: KeyboardLayoutSwitching {
         if late {
             DispatchQueue.main.async {
                 self.current = id
-                self.changed?()
+                if !self.silent { self.changed?() }
             }
         } else if !ignores {
             current = id

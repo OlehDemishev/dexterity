@@ -177,6 +177,10 @@ final class KeyEventTap: KeyTapping {
         if event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker {
             return Unmanaged.passUnretained(event)
         }
+        // A key an abandoned insertion gave back is the user's like any other, but it comes late: after it is decided, no
+        // modifier press counts (a down starts one, so before would be too early).
+        let givenBack = event.getIntegerValueField(.eventSourceUserData) == typingGivenBackMarker
+        defer { if givenBack { onDelayedKey?() } }
         guard let typing else { return decide(type: type, event: event, proxy: proxy) }
         // While a text is being inserted every key waits for its turn.
         if typing.takes(event) {
