@@ -35,9 +35,21 @@ import Foundation
 // | 156, 163, 175, 190, 222-224, 260 | handwriting, Notification Center, Do Not Disturb, Quick Note, ... | confirmed (table) |
 // | 233, 235, 237-251, 256-258 | windows and tiling | confirmed (table) |
 //
-// **Defaults for a missing id** are used only for shortcuts macOS has had on for years (the table's key and flags), and
-// for window tiling from macOS 15 on. That they are on by default is general knowledge (Apple's Keyboard Shortcuts
-// settings), not checked on a new account. Everything else that is missing is not listed.
+// **Defaults for a missing id**: the keys and flags of every entry of that table that has keys, for an entry without a
+// `value` and, where macOS has the shortcut on, for a missing id. That a shortcut is on by default is general knowledge
+// (Apple's Keyboard Shortcuts settings) checked against the window server of that one Mac, not against a new account.
+// Keys that only come with a `value` (never listed when missing):
+// - 15, 17, 19, 21, 25, 26: Accessibility shortcuts the table marks as off.
+// - 118-133 (switch to a numbered desktop): off until the user switches them on.
+// - 156 (trackpad handwriting): only with handwriting input set up.
+// - 181, 182 (Touch Bar pictures): only Macs with a Touch Bar have them, and the list cannot tell.
+// Ids with no keys in the table (65535) have no default at all.
+//
+// **Since which macOS** (Dexterity runs on 14 and later): 190 (Quick Note) on all. All the versions are general
+// knowledge: 159 (contextual menu), 233 (Minimize) and 237-251 (tiling) from 15; 260 (Game Overlay) from 26; 261 and 263
+// (Siri on the screen) from 27, the only version they were seen on.
+//
+// 62 and 63 are the old Dashboard, which macOS no longer has (general knowledge): they are skipped even when stored.
 
 /// One of macOS's keyboard shortcuts that has keys.
 public struct SystemShortcut: Hashable, Sendable {
@@ -74,43 +86,76 @@ public enum SystemShortcutMap {
     /// Shortcuts made with the Globe key.
     private static let globeIDs: Set<Int> = Set([190] + Array(237...243) + Array(248...251))
 
+    /// The old Dashboard.
+    private static let goneIDs: Set<Int> = [62, 63]
+
     private struct Default {
         var code: UInt16
         var flags: Int
         /// The first macOS major version that has it; 0: every version Dexterity runs on.
         var since: Int = 0
+        /// Whether macOS has it on when the preference does not mention it.
+        var listed = true
     }
 
     private static let defaults: [Int: Default] = {
-        var table: [Int: Default] = [
-            7: Default(code: 120, flags: controlFlag), 8: Default(code: 99, flags: controlFlag),
-            9: Default(code: 118, flags: controlFlag), 10: Default(code: 96, flags: controlFlag),
-            11: Default(code: 97, flags: controlFlag), 12: Default(code: 122, flags: controlFlag),
-            13: Default(code: 98, flags: controlFlag), 57: Default(code: 100, flags: controlFlag),
-            27: Default(code: 50, flags: commandFlag),
-            28: Default(code: 20, flags: commandFlag | shiftFlag),
-            29: Default(code: 20, flags: commandFlag | shiftFlag | controlFlag),
-            30: Default(code: 21, flags: commandFlag | shiftFlag),
-            31: Default(code: 21, flags: commandFlag | shiftFlag | controlFlag),
-            184: Default(code: 23, flags: commandFlag | shiftFlag),
-            32: Default(code: 126, flags: controlFlag), 33: Default(code: 125, flags: controlFlag),
-            36: Default(code: 103, flags: 0),
-            79: Default(code: 123, flags: controlFlag), 81: Default(code: 124, flags: controlFlag),
-            52: Default(code: 2, flags: commandFlag | optionFlag),
-            59: Default(code: 96, flags: commandFlag),
-            162: Default(code: 96, flags: commandFlag | optionFlag),
-            60: Default(code: 49, flags: controlFlag), 61: Default(code: 49, flags: controlFlag | optionFlag),
-            64: Default(code: 49, flags: commandFlag), 65: Default(code: 49, flags: commandFlag | optionFlag),
-            98: Default(code: 44, flags: commandFlag | shiftFlag)
-        ]
-        let globe = functionFlag | controlFlag
-        let tiling: [(Int, UInt16, Int)] = [
-            (237, 3, globe), (238, 8, globe), (239, 15, globe),
-            (240, 123, globe), (241, 124, globe), (242, 126, globe), (243, 125, globe),
-            (248, 123, globe | shiftFlag), (249, 124, globe | shiftFlag),
-            (250, 126, globe | shiftFlag), (251, 125, globe | shiftFlag)
-        ]
-        for (id, code, flags) in tiling { table[id] = Default(code: code, flags: flags, since: 15) }
+        let command = commandFlag, shift = shiftFlag, control = controlFlag, option = optionFlag
+        var table: [Int: Default] = [:]
+        func add(_ id: Int, _ code: UInt16, _ flags: Int, since: Int = 0, listed: Bool = true) {
+            table[id] = Default(code: code, flags: flags, since: since, listed: listed)
+        }
+        // Keyboard focus, help and contextual menu.
+        for (id, code) in [(7, 120), (8, 99), (9, 118), (10, 96), (11, 97), (12, 122), (13, 98), (57, 100)] {
+            add(id, UInt16(code), control)
+        }
+        add(27, 50, command)
+        add(98, 44, command | shift)
+        add(159, 36, control, since: 15)
+        // Screenshots.
+        add(28, 20, command | shift)
+        add(29, 20, command | shift | control)
+        add(30, 21, command | shift)
+        add(31, 21, command | shift | control)
+        add(184, 23, command | shift)
+        add(181, 26, command | shift, listed: false)
+        add(182, 26, command | shift | control, listed: false)
+        add(261, 22, command | shift, since: 27)
+        add(263, 49, command | shift, since: 27)
+        // Mission Control; the second id of each is the slow variant, with Shift.
+        for (id, slow, code, flags) in [(32, 34, 126, control), (33, 35, 125, control), (36, 37, 103, 0),
+                                        (79, 80, 123, control), (81, 82, 124, control)] {
+            add(id, UInt16(code), flags)
+            add(slow, UInt16(code), flags | shift)
+        }
+        // Desktops 1 to 16.
+        for (index, code) in [18, 19, 20, 21, 23, 22, 26, 28, 25, 29, 18, 19, 20, 21, 23, 22].enumerated() {
+            add(118 + index, UInt16(code), index < 10 ? control : control | option, listed: false)
+        }
+        // Dock, display brightness, input sources, Spotlight.
+        add(52, 2, command | option)
+        add(53, 107, 0)
+        add(54, 113, 0)
+        add(60, 49, control)
+        add(61, 49, control | option)
+        add(64, 49, command)
+        add(65, 49, command | option)
+        add(156, 49, control | shift, listed: false)
+        // Accessibility.
+        add(59, 96, command)
+        add(162, 96, command | option)
+        for (id, code) in [(15, 28), (17, 24), (19, 27)] { add(id, UInt16(code), command | option, listed: false) }
+        for (id, code) in [(21, 28), (25, 47), (26, 43)] { add(id, UInt16(code), command | option | control, listed: false) }
+        // Quick Note, Game Overlay, windows and tiling.
+        add(190, 12, functionFlag)
+        add(260, 53, command, since: 26)
+        add(233, 46, command, since: 15)
+        let globe = functionFlag | control
+        for (id, code) in [(237, 3), (238, 8), (239, 15), (240, 123), (241, 124), (242, 126), (243, 125)] {
+            add(id, UInt16(code), globe, since: 15)
+        }
+        for (id, code) in [(248, 123), (249, 124), (250, 126), (251, 125)] {
+            add(id, UInt16(code), globe | shift, since: 15)
+        }
         return table
     }()
 
@@ -129,11 +174,12 @@ public enum SystemShortcutMap {
         var mentioned = Set<Int>()
         // Sorted, so two spellings of one id ("64", "064") always give the same answer: the plain one wins.
         for name in entries.keys.sorted() {
-            guard let entry = entries[name], let id = Int(name), (0...100_000).contains(id), String(id) == name else { continue }
+            guard let entry = entries[name], let id = Int(name), (0...100_000).contains(id), String(id) == name,
+                  !goneIDs.contains(id) else { continue }
             mentioned.insert(id)
             if let shortcut = shortcut(id, entry) { found[id] = shortcut }
         }
-        for (id, standard) in defaults where !mentioned.contains(id) && macOSMajor >= standard.since {
+        for (id, standard) in defaults where standard.listed && !mentioned.contains(id) && macOSMajor >= standard.since {
             found[id] = make(id, enabled: true, code: Int(standard.code), flags: standard.flags)
         }
         return found.values.sorted { $0.id < $1.id }
