@@ -38,6 +38,7 @@ final class FakeClipboard: ClipboardAccess {
     private(set) var restores = 0
     private(set) var textReads = 0
     var tooLarge = false
+    var putFails = false
 
     func text() -> String {
         textReads += 1
@@ -46,6 +47,7 @@ final class FakeClipboard: ClipboardAccess {
     }
     func contents(maxBytes: Int) -> ClipboardContents? { tooLarge ? nil : items }
     func put(_ text: String) -> Bool {
+        if putFails { return false }
         puts.append(text)
         items = .init(items: [[.init(type: "public.utf8-plain-text", data: Data(text.utf8))]])
         changeCount += 1
@@ -87,6 +89,8 @@ final class TypingWorld {
     var clipboard: () -> String = { "" }
     /// Every key that went down in the app, with what it typed.
     private(set) var downs: [(code: Int64, characters: String, command: Bool)] = []
+    /// The mark (`eventSourceUserData`) of every key event that reached the app.
+    private(set) var marks: [Int64] = []
 
     static func characters(of event: CGEvent) -> String {
         var length = 0
@@ -98,6 +102,7 @@ final class TypingWorld {
     func apply(_ event: CGEvent) {
         let code = event.getIntegerValueField(.keyboardEventKeycode)
         guard event.type == .keyDown || event.type == .keyUp else { return }
+        marks.append(event.getIntegerValueField(.eventSourceUserData))
         log.append("\(code)\(event.type == .keyDown ? "d" : "u")")
         guard event.type == .keyDown else {
             down.remove(code)

@@ -903,7 +903,7 @@ final class KeyboardModule: KeyTapModule {
     private let typingSystem: TypingSystem
     /// Matching and inserting (ADR-0054); nil while no abbreviation is armed.
     private var typing: TypingController?
-    private var typingPosting: TypingKeyPosting?
+    private(set) var typingPosting: TypingKeyPosting?
     private var snippets: [Snippet] = []
     private var context: ModuleContext?
     private var appliedRemaps = false

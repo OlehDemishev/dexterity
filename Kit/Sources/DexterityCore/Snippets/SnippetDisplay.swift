@@ -18,6 +18,9 @@ public struct SnippetApprovalDisplay: Hashable, Sendable {
     public var mixesAlphabets: Bool
     /// The text asks for the clipboard.
     public var readsClipboard: Bool
+    /// Several lines, or the clipboard, which may hold several: a terminal may run each one (some shells run every pasted
+    /// line at once).
+    public var mayRunLines: Bool
 
     public init(_ snippet: Snippet) {
         abbreviation = ApprovalDisplay.oneLine(snippet.abbreviation)
@@ -31,6 +34,7 @@ public struct SnippetApprovalDisplay: Hashable, Sendable {
         exactCase = snippet.exactCase
         mixesAlphabets = VariableRules.mixesAlphabets(snippet.abbreviation)
         readsClipboard = SnippetTemplate.readsClipboard(snippet.text)
+        mayRunLines = readsClipboard || snippet.text.contains(where: \.isNewline)
     }
 }
 
@@ -40,9 +44,9 @@ public struct WaitingSnippet: Codable, Hashable, Sendable, Identifiable {
     public var fingerprint: String
     public var id: String { snippet.id + "/" + fingerprint }
 
-    public init(snippet: Snippet) {
+    public init(snippet: Snippet, fingerprint: RuleFingerprint? = nil) {
         self.snippet = snippet
-        fingerprint = snippet.fingerprint.value
+        self.fingerprint = (fingerprint ?? snippet.fingerprint).value
     }
 }
 

@@ -69,11 +69,14 @@ struct TypingEnvironment {
     var translate: (_ code: UInt16, _ flags: CGEventFlags) -> String? = { _, _ in nil }
     var session: () -> KeyEngine.KeyTriggerSession = { KeyEngine.KeyTriggerSession() }
     var now: () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
-    /// Renders the snippet on the main thread (it needs the clipboard), puts it on the clipboard if it is to be pasted, and
-    /// answers on the input thread; nil: it cannot be inserted.
+    /// Renders the snippet on the main thread (it needs the clipboard, or has many variables), puts it on the clipboard if it
+    /// is to be pasted, and answers on the input thread; nil: it cannot be inserted.
     var prepare: (Snippet, @escaping (SnippetPlan?) -> Void) -> Void = { _, done in done(nil) }
-    /// The paste was posted (restore the clipboard in a moment) or will not be (restore it now).
-    var pasteEnded: (_ posted: Bool) -> Void = { _ in }
+    /// The paste of `token` was posted (restore the clipboard in a moment) or will not be (restore it now). Every plan that
+    /// pastes is ended exactly once, also a late one.
+    var pasteEnded: (_ token: Int, _ posted: Bool) -> Void = { _, _ in }
+    /// The text of `token` is still the one Dexterity has on the clipboard.
+    var pasteStands: (_ token: Int) -> Bool = { _ in false }
     /// Shows why a snippet was not inserted. Never anything of the snippet.
     var refused: (SnippetRefusal) -> Void = { _ in }
     var date: () -> Date = Date.init
@@ -97,11 +100,17 @@ enum SnippetRefusal {
 struct SnippetPlan: Equatable {
     enum How: Equatable {
         case type(String)
-        /// The text is on the clipboard: ⌘V with this key code (the V of the keyboard layout in use).
-        case paste(keyCode: UInt16)
+        /// The text is on the clipboard: ⌘V with this key code (the V of the keyboard layout in use). `token`: who owns
+        /// the restore (`SnippetClipboard`).
+        case paste(keyCode: UInt16, token: Int)
     }
     var how: How
     var cursorMoves: Int
+
+    var pasteToken: Int? {
+        if case .paste(_, let token) = how { return token }
+        return nil
+    }
 }
 
 /// What an abbreviation stands for.
@@ -143,6 +152,8 @@ protocol TypedKeySink: AnyObject {
 final class TypingController: TypedKeySink {
     static let watchdog: TimeInterval = 1.0
     static let maxHeld = 200
+    /// More dates and times than this in one text are rendered on the main thread, not in the tap's callback.
+    static let maxVariablesOnInput = 5
 
     private struct Pending {
         var token: Int
@@ -296,9 +307,11 @@ final class TypingController: TypedKeySink {
         case .rule:
             ready(token, nil)
         case .snippet(let snippet):
-            if SnippetTemplate.readsClipboard(snippet.text) {
-                // Kept alive until the answer: a clipboard that was written must be put back.
-                environment.prepare(snippet) { plan in self.prepared(token, plan) }
+            // The length first: a long text is not even looked through here.
+            if snippet.insert == .paste || snippet.text.utf16.count > SnippetLimits.maxTypedLength
+                || SnippetTemplate.readsClipboard(snippet.text)
+                || SnippetTemplate.dateCount(snippet.text) > Self.maxVariablesOnInput {
+                prepare(snippet, token: token)
                 return
             }
             guard let rendered = SnippetTemplate.render(snippet.text, date: environment.date(), locale: environment.locale()) else {
@@ -309,16 +322,27 @@ final class TypingController: TypedKeySink {
             if SnippetTemplate.isTyped(rendered.text, insert: snippet.insert) {
                 ready(token, SnippetPlan(how: .type(rendered.text), cursorMoves: rendered.cursorMoves))
             } else {
-                environment.prepare(snippet) { plan in self.prepared(token, plan) }
+                prepare(snippet, token: token)
             }
         }
     }
 
-    /// The main thread's answer (input thread). One for an insertion that is over only puts the clipboard back.
+    private func prepare(_ snippet: Snippet, token: Int) {
+        let end = environment.pasteEnded
+        environment.prepare(snippet) { [weak self] plan in
+            if let self {
+                self.prepared(token, plan)
+            } else if let paste = plan?.pasteToken {
+                // Nobody is left to paste it: the clipboard still comes back.
+                end(paste, false)
+            }
+        }
+    }
+
+    /// The main thread's answer (input thread). One for an insertion that is over only ends its own paste.
     func prepared(_ token: Int, _ plan: SnippetPlan?) {
         guard pending?.token == token else {
-            // A newer insertion keeps the same old contents and puts them back itself.
-            if case .paste? = plan?.how, pending == nil { environment.pasteEnded(false) }
+            if let paste = plan?.pasteToken { environment.pasteEnded(paste, false) }
             return
         }
         // Without a plan the wake gives the keys back, through the tap and so in order.
@@ -349,14 +373,15 @@ final class TypingController: TypedKeySink {
                     inserted = true
                 }
             case .snippet:
-                if let plan = insertion.plan {
+                // A text that is no longer on the clipboard is not pasted: something else would be.
+                if let plan = insertion.plan, plan.pasteToken.map(environment.pasteStands) ?? true {
                     press(51, times: insertion.delete, post: post)
                     insert(plan, post: post)
                     inserted = true
                 }
             }
         }
-        if case .paste? = insertion.plan?.how { environment.pasteEnded(inserted) }
+        if let paste = insertion.plan?.pasteToken { environment.pasteEnded(paste, inserted) }
         if !inserted {
             takenKeys.remove(insertion.code)
             post(marked(insertion.key))
@@ -383,7 +408,7 @@ final class TypingController: TypedKeySink {
         forget()
         cancelTimer()
         takenKeys.remove(insertion.code)
-        if case .paste? = insertion.plan?.how { environment.pasteEnded(false) }
+        if let paste = insertion.plan?.pasteToken { environment.pasteEnded(paste, false) }
         let decided = waitingDecided, typed = waitingTyped
         waitingDecided = []
         waitingTyped = []
@@ -400,35 +425,38 @@ final class TypingController: TypedKeySink {
     // MARK: - Events of an insertion
 
     private func insert(_ plan: SnippetPlan, post: (CGEvent) -> Void) {
+        // One source for the whole text: making one for every event costs more than the event.
+        let source = CGEventSource(stateID: .privateState)
         switch plan.how {
         case .type(let text):
             for chunk in SnippetTemplate.chunks(text) {
                 let units = Array(chunk.utf16)
                 for down in [true, false] {
-                    guard let event = Self.event(code: 0, down: down) else { continue }
+                    guard let event = Self.event(code: 0, down: down, source: source) else { continue }
                     event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
                     post(event)
                 }
             }
-        case .paste(let keyCode):
-            press(keyCode, times: 1, flags: .maskCommand, post: post)
+        case .paste(let keyCode, _):
+            press(keyCode, times: 1, flags: .maskCommand, source: source, post: post)
         }
-        press(123, times: plan.cursorMoves, post: post)
+        press(123, times: plan.cursorMoves, source: source, post: post)
     }
 
-    private func press(_ code: UInt16, times: Int, flags: CGEventFlags = [], post: (CGEvent) -> Void) {
+    private func press(_ code: UInt16, times: Int, flags: CGEventFlags = [],
+                       source: CGEventSource? = CGEventSource(stateID: .privateState), post: (CGEvent) -> Void) {
         for _ in 0..<max(0, times) {
             // Down and up together, so nothing can stay down. Both are made before either is posted.
-            guard let down = Self.event(code: code, down: true, flags: flags),
-                  let up = Self.event(code: code, down: false, flags: flags) else { return }
+            guard let down = Self.event(code: code, down: true, flags: flags, source: source),
+                  let up = Self.event(code: code, down: false, flags: flags, source: source) else { return }
             post(down)
             post(up)
         }
     }
 
     /// A key event of Dexterity's own with exactly these flags: what the user holds (Shift, Hyper) is not carried into it.
-    private static func event(code: UInt16, down: Bool, flags: CGEventFlags = []) -> CGEvent? {
-        guard let event = CGEvent(keyboardEventSource: CGEventSource(stateID: .privateState), virtualKey: CGKeyCode(code),
+    private static func event(code: UInt16, down: Bool, flags: CGEventFlags = [], source: CGEventSource?) -> CGEvent? {
+        guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code),
                                   keyDown: down) else { return nil }
         event.flags = flags.union(KeySender.ownFlags(of: code))
         event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)

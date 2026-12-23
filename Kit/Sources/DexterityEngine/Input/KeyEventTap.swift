@@ -97,6 +97,9 @@ final class KeyEventTap: KeyTapping {
         return mask
     }
 
+    /// The mask of the tap as it is armed now.
+    var mask: CGEventMask { Self.eventMask(armed: onKeyEvent != nil || typing != nil) }
+
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private var runLoop: CFRunLoop?
@@ -111,7 +114,7 @@ final class KeyEventTap: KeyTapping {
             startedWithoutTap = true
             return true
         }
-        let mask = Self.eventMask(armed: onKeyEvent != nil || typing != nil)
+        let mask = self.mask
         let userInfo = Unmanaged.passUnretained(self).toOpaque()
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,

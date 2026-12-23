@@ -354,7 +354,11 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   exactly once, in the order the app gets it: a new way to post a key must go through `TypingController.goingOn`. While an
   insertion runs every user key is taken and given back after it (wake event, through the tap proxy); every way it can stop
   gives the keys back and needs a test in `SnippetEngineTests`; `SnippetModelTests` (random, `MODEL_SEED`) must stay green.
-  Typed text never holds Return; Dexterity's own events carry explicit flags. Tests use `FakeTypingSystem`/`FakeClipboard`;
+  Typed text never holds Return or U+F700...U+F8FE and is at most 2,000 characters (else pasted); a text with more than five
+  dates, or with `{clipboard}`, is rendered on main, not in the tap. **The clipboard restore has one owner**: the token of
+  the newest `SnippetClipboard.put`; every plan that pastes ends its own token exactly once, and a token that no longer
+  stands is not pasted. Snippet fingerprints come from `Engine.snippetPrints` (once per changed snippet), never
+  `snippet.fingerprint` in a loop on main. Dexterity's own events carry explicit flags. Tests use `FakeTypingSystem`/`FakeClipboard`;
   no test posts a key or touches the clipboard.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).

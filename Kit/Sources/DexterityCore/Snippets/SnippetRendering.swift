@@ -23,6 +23,20 @@ public enum SnippetTemplate {
         case cursor
     }
 
+    /// The most scalars between a brace and the one that closes it: the longest format, however its characters are spelled.
+    /// Without a bound a text of many braces would be scanned once per brace.
+    private static let maxBodyScalars = 600
+
+    /// How many `{date}` and `{time}` the text holds: each costs a moment to write.
+    public static func dateCount(_ text: String) -> Int {
+        parse(text).reduce(0) { count, piece in
+            switch piece {
+            case .date, .time: return count + 1
+            default: return count
+            }
+        }
+    }
+
     private static func parse(_ text: String) -> [Piece] {
         var pieces: [Piece] = []
         var start = text.startIndex
@@ -39,7 +53,7 @@ public enum SnippetTemplate {
                 index = start
                 continue
             }
-            guard let close = text.unicodeScalars[next...].firstIndex(of: "}"),
+            guard let close = text.unicodeScalars[next...].prefix(maxBodyScalars).firstIndex(of: "}"),
                   let piece = variable(text[next..<close]) else {
                 index = next
                 continue
@@ -77,7 +91,11 @@ public enum SnippetTemplate {
     /// The text to insert. `locale` is the app's language. nil: longer than `maxRenderedLength`.
     public static func render(_ text: String, date: Date, locale: Locale, timeZone: TimeZone = .current,
                               clipboard: () -> String = { "" }) -> Rendered? {
+        // Each distinct style or format is written once per text.
+        var written: [String: String] = [:]
         func formatted(_ format: String?, dateStyle: DateFormatter.Style, timeStyle: DateFormatter.Style) -> String {
+            let key = format.map { "f\($0)" } ?? "s\(dateStyle.rawValue)/\(timeStyle.rawValue)"
+            if let known = written[key] { return known }
             let formatter = DateFormatter()
             formatter.locale = locale
             formatter.timeZone = timeZone
@@ -87,7 +105,9 @@ public enum SnippetTemplate {
                 formatter.dateStyle = dateStyle
                 formatter.timeStyle = timeStyle
             }
-            return formatter.string(from: date)
+            let result = formatter.string(from: date)
+            written[key] = result
+            return result
         }
         var out = ""
         var cursor: String.Index?
@@ -124,10 +144,13 @@ public enum SnippetTemplate {
     }
 
     /// Whether the text is typed as key events rather than pasted (ADR-0054 point 6). Typed text never holds Return, Tab or
-    /// any other control character, whatever the snippet asks for.
+    /// any other control character, whatever the snippet asks for. A text longer than `SnippetLimits.maxTypedLength` is pasted
+    /// too: typing it would keep the key tap busy. So is one with U+F700 to U+F8FE, which AppKit takes for function and cursor
+    /// keys (U+F8FF, the Apple logo, is typed).
     public static func isTyped(_ rendered: String, insert: SnippetInsertion) -> Bool {
-        if insert == .paste { return false }
+        if insert == .paste || rendered.utf16.count > SnippetLimits.maxTypedLength { return false }
         for scalar in rendered.unicodeScalars {
+            if (0xF700...0xF8FE).contains(scalar.value) { return false }
             switch scalar.properties.generalCategory {
             case .control, .lineSeparator, .paragraphSeparator: return false
             default: continue

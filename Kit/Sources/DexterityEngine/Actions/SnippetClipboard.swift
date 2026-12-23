@@ -35,6 +35,10 @@ final class NoClipboard: ClipboardAccess {
 }
 
 /// Pastes a snippet and puts back what was on the clipboard, unless someone put something else there meanwhile. Main thread.
+///
+/// **The restore has an owner:** the token the newest `put` returned. Only its end restores; the end of an older one, or
+/// of an insertion that never pasted, changes nothing. So a late answer can neither put the old contents back under a
+/// newer paste nor leave them unrestored.
 final class SnippetClipboard {
     static let maxKeptBytes = 50 * 1024 * 1024
     static let maxKeptItems = 100
@@ -45,6 +49,9 @@ final class SnippetClipboard {
     /// What was there before Dexterity's text, and the change count of that text.
     private var kept: (contents: ClipboardContents, count: Int)?
     private var restoreWork: DispatchWorkItem?
+    private var tokens = 0
+    /// The token of the text that is on the clipboard now and not restored; 0: none. Read by the input thread too.
+    private let owner = Atomic(0)
 
     init(_ access: ClipboardAccess) { self.access = access }
 
@@ -58,8 +65,9 @@ final class SnippetClipboard {
         return access.text()
     }
 
-    /// False: nothing was changed, because what is there could not be kept or the text could not be written.
-    func put(_ text: String) -> Bool {
+    /// The token to report the end with (`end`). nil: nothing was changed, because what is there could not be kept or
+    /// the text could not be written.
+    func put(_ text: String) -> Int? {
         restoreWork?.cancel()
         restoreWork = nil
         // Still our own text: what is to be put back is what was there before the first one.
@@ -67,36 +75,60 @@ final class SnippetClipboard {
         if let kept, access.changeCount == kept.count {
             contents = kept.contents
         } else {
-            guard let fresh = access.contents(maxBytes: Self.maxKeptBytes) else { return false }
+            // Something else is there now: what was kept is nobody's any more.
+            forget()
+            guard let fresh = access.contents(maxBytes: Self.maxKeptBytes) else { return nil }
             contents = fresh
         }
         guard access.put(text) else {
             access.restore(contents)
-            kept = nil
-            return false
+            forget()
+            return nil
         }
         kept = (contents, access.changeCount)
-        return true
+        tokens += 1
+        owner.set(tokens)
+        return tokens
+    }
+
+    /// Any thread: the text of this `put` is still what Dexterity has on the clipboard.
+    func stands(_ token: Int) -> Bool { owner.value == token }
+
+    /// The insertion that put `token` is over: its paste was posted (restore in a moment) or will not be (restore now).
+    /// A newer `put` owns the restore instead.
+    func end(_ token: Int, posted: Bool) {
+        guard owner.value == token else { return }
+        if posted { restoreLater() } else { restoreNow() }
     }
 
     func pasteKeyCode() -> UInt16 { access.pasteKeyCode() }
 
-    func restoreLater() {
+    private func restoreLater() {
         restoreWork?.cancel()
         let work = DispatchWorkItem { [weak self] in self?.restoreNow() }
         restoreWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + restoreDelay, execute: work)
     }
 
+    /// Whoever owns it (Quit).
     func restoreNow() {
         restoreWork?.cancel()
         restoreWork = nil
         guard let kept else { return }
-        self.kept = nil
+        forget()
         // Something copied in the meantime stays.
         guard access.changeCount == kept.count else { return }
         access.restore(kept.contents)
     }
+
+    /// The old contents are dropped as soon as nobody needs them.
+    private func forget() {
+        kept = nil
+        owner.set(0)
+    }
+
+    /// Tests: something of the user's is held.
+    var holdsContents: Bool { kept != nil }
 }
 
 final class SystemClipboard: ClipboardAccess {
@@ -124,13 +156,19 @@ final class SystemClipboard: ClipboardAccess {
         return result
     }
 
-    func put(_ text: String) -> Bool {
+    /// The item of a paste. Apart from the general clipboard, so tests can look at it.
+    static func item(for text: String) -> NSPasteboardItem? {
         let item = NSPasteboardItem()
-        guard item.setString(text, forType: .string) else { return false }
+        guard item.setString(text, forType: .string) else { return nil }
         // Clipboard managers leave these out (nspasteboard.org).
         for marker in ["org.nspasteboard.TransientType", "org.nspasteboard.ConcealedType"] {
             item.setData(Data(), forType: NSPasteboard.PasteboardType(marker))
         }
+        return item
+    }
+
+    func put(_ text: String) -> Bool {
+        guard let item = Self.item(for: text) else { return false }
         board.prepareForNewContents(with: .currentHostOnly)
         return board.writeObjects([item])
     }

@@ -11,6 +11,8 @@ public enum SnippetInsertion: String, Codable, CaseIterable, Hashable, Sendable 
 
 public enum SnippetLimits {
     public static let automaticTypedLength = 200
+    /// The longest text that is typed, also with `insert: type`, in UTF-16 units (an emoji is several); a longer one is pasted.
+    public static let maxTypedLength = 2_000
     public static let maxNameLength = 100
     /// Characters of a snippet's text.
     public static let maxTextLength = 20_000
@@ -105,7 +107,8 @@ public struct Snippet: Codable, Hashable, Identifiable, Sendable {
             || name.unicodeScalars.contains(where: { OwnShape.isHiddenOrControl($0) && $0.value != 0x200D }) { return .name }
         if !abbreviation.isEmpty, !Abbreviation.isValid(abbreviation) { return .abbreviation }
         if text.isEmpty { return .textEmpty }
-        if text.count > SnippetLimits.maxTextLength { return .textTooLong }
+        // The bytes first: counting the characters of 5,000 long texts is slow.
+        if text.utf8.count > SnippetLimits.maxTextLength, text.count > SnippetLimits.maxTextLength { return .textTooLong }
         return nil
     }
 

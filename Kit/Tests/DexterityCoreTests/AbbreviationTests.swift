@@ -161,6 +161,16 @@ final class AbbreviationTests: XCTestCase {
         }
     }
 
+    /// The completing character itself on such a key: only forgetting keeps it from matching.
+    func testAKeyThatForgetsNeverCompletesAnAbbreviation() {
+        let ab = [key("a"), key("b")]
+        var forgetting = TypedTextReader.forgettingCodes.map { key("c", code: $0) }
+        forgetting += [key("c", flags: .command), key("c", flags: .control), key("c", flags: .function)]
+        for event in forgetting {
+            XCTAssertEqual(reads(ab + [event]), 0, "code \(event.code) flags \(event.flags.rawValue)")
+        }
+    }
+
     func testDeleteTakesBackOneCharacter() {
         XCTAssertEqual(reads([key("a"), key("b"), key("x"), key("\u{7f}", code: 51), key("c")]), 1)
         XCTAssertEqual(reads([key("a"), key("b"), key("x"), key("\u{7f}", code: 51, flags: .shift), key("c")]), 1)

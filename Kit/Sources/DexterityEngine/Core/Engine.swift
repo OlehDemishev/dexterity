@@ -50,6 +50,7 @@ public final class Engine {
     private var shapesRevision = 0
     /// The snippets as snippets.json holds them (ADR-0054). Main thread.
     public private(set) var snippetFile = SnippetFile()
+    private(set) var snippetPrints = SnippetFingerprints()
     private var snippetsRevision = 0
     private let clipboard: SnippetClipboard
     private let inputMethods: InputMethodWatching
@@ -358,7 +359,9 @@ public final class Engine {
         case .listSnippets:
             let gate = self.gate.value
             return .snippets(SnippetList(snippets: snippetFile.snippets,
-                                         waiting: gate.waiting(in: Array(snippetFile.used)).map(WaitingSnippet.init),
+                                         waiting: waitingSnippets(gate).map {
+                                             WaitingSnippet(snippet: $0, fingerprint: snippetPrints.of($0))
+                                         },
                                          unreadable: snippetFile.unreadable.count, unused: snippetFile.unusedCount))
 
         case .saveSnippet(let snippet, let basedOn):
@@ -1168,6 +1171,7 @@ public final class Engine {
         guard store.save(file) else { return false }
         snippetFile = file
         snippetsRevision += 1
+        snippetPrints.keep(only: file.snippets)
         return true
     }
 
@@ -1193,20 +1197,22 @@ public final class Engine {
         let gate = self.gate.value
         guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
         defer { publishRules() }
-        let fingerprint = snippet.fingerprint
+        let oldPrint = old.map { snippetPrints.of($0) }
+        let fingerprint = snippetPrints.of(snippet)
         if !gate.approved.contains(fingerprint), userWrote(snippet, basedOn: basedOn, old: old, in: before, gate: gate) {
             approve([fingerprint])
         }
-        if let old, old.fingerprint != fingerprint { revokeUnlessStillUsed([old.fingerprint]) }
+        if let oldPrint, oldPrint != fingerprint { revokeUnlessStillUsed([oldPrint]) }
         return .ok
     }
 
     /// The same rule as for a rule's save (`userWrote`): nothing that came from outside is approved by a save.
     private func userWrote(_ snippet: Snippet, basedOn: String?, old: Snippet?, in snippets: [Snippet], gate: ApprovalGate) -> Bool {
-        let fingerprint = snippet.fingerprint
-        guard !gate.waiting(in: snippets).contains(where: { $0.fingerprint == fingerprint }) else { return false }
+        let fingerprint = snippetPrints.of(snippet)
+        guard !snippets.contains(where: { snippetPrints.of($0) == fingerprint && !gate.allows(fingerprint) }) else { return false }
         guard let basedOn else { return old == nil }
-        guard let source = snippets.first(where: { $0.fingerprint.value == basedOn }), gate.allows(source) else { return false }
+        guard let source = snippets.first(where: { snippetPrints.of($0).value == basedOn }),
+              gate.allows(snippetPrints.of(source)) else { return false }
         if let old { return old.fingerprint.value == basedOn }
         return true
     }
@@ -1226,7 +1232,7 @@ public final class Engine {
         guard !removed.isEmpty else { return .failed(message: Self.noSuchSnippetMessage) }
         file.snippets.removeAll { $0.id == id }
         guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
-        revokeUnlessStillUsed(removed.map(\.fingerprint))
+        revokeUnlessStillUsed(removed.map { $0.fingerprint })
         publishRules()
         return .ok
     }
@@ -1243,7 +1249,7 @@ public final class Engine {
     }
 
     private func approveSnippets(_ values: [String]) -> CommandResult {
-        let waiting = Set(gate.value.waiting(in: Array(snippetFile.used)).map(\.fingerprint))
+        let waiting = Set(waitingSnippets(gate.value).map { snippetPrints.of($0) })
         let shown = Set(values)
         let matched = Set(shown.compactMap(RuleFingerprint.init(storedValue:))).filter(waiting.contains)
         if !matched.isEmpty {
@@ -1267,7 +1273,7 @@ public final class Engine {
         var replaced: [RuleFingerprint] = []
         for snippet in imported {
             if let index = places[snippet.id] {
-                replaced.append(file.snippets[index].fingerprint)
+                replaced.append(snippetPrints.of(file.snippets[index]))
                 file.snippets[index] = snippet
             } else {
                 places[snippet.id] = file.snippets.count
@@ -1277,10 +1283,14 @@ public final class Engine {
         guard file.snippets.count <= SnippetLimits.maxSnippets else { return .failed(message: Self.tooManySnippetsMessage) }
         guard writeSnippets(file) else { return .failed(message: Self.snippetsNotSavedMessage) }
         let gate = self.gate.value
-        approve(imported.map(\.fingerprint).filter { !gate.approved.contains($0) })
+        approve(imported.map { snippetPrints.of($0) }.filter { !gate.approved.contains($0) })
         revokeUnlessStillUsed(replaced)
         publishRules()
         return .ok
+    }
+
+    private func waitingSnippets(_ gate: ApprovalGate) -> [Snippet] {
+        snippetFile.used.filter { !gate.allows(snippetPrints.of($0)) }
     }
 
     // MARK: - Abbreviations (ADR-0054)
@@ -1307,9 +1317,10 @@ public final class Engine {
                 input.perform { done(plan) }
             }
         }
-        environment.pasteEnded = { posted in
-            DispatchQueue.main.async { posted ? clipboard.restoreLater() : clipboard.restoreNow() }
+        environment.pasteEnded = { token, posted in
+            DispatchQueue.main.async { clipboard.end(token, posted: posted) }
         }
+        environment.pasteStands = { token in clipboard.stands(token) }
         environment.refused = { [weak self] refusal in
             DispatchQueue.main.async { self?.onShowHUD?(refusal.message) }
         }
@@ -1326,11 +1337,11 @@ public final class Engine {
         if SnippetTemplate.isTyped(rendered.text, insert: snippet.insert) {
             return SnippetPlan(how: .type(rendered.text), cursorMoves: rendered.cursorMoves)
         }
-        guard clipboard.put(rendered.text) else {
+        guard let token = clipboard.put(rendered.text) else {
             onShowHUD?(SnippetRefusal.clipboardTooLarge.message)
             return nil
         }
-        return SnippetPlan(how: .paste(keyCode: clipboard.pasteKeyCode()), cursorMoves: rendered.cursorMoves)
+        return SnippetPlan(how: .paste(keyCode: clipboard.pasteKeyCode(), token: token), cursorMoves: rendered.cursorMoves)
     }
 
     /// Main thread. The input source is watched only while something typed is matched.
@@ -1642,6 +1653,7 @@ public final class Engine {
         let snippetsBefore = snippetFile
         snippetFile = store.loadSnippets()
         if snippetFile != snippetsBefore { snippetsRevision += 1 }
+        snippetPrints.keep(only: snippetFile.snippets)
         let remapsBefore = keyRemapList()
         for module in modules {
             moduleSettings[module.id] = store.loadModuleSettings(id: module.id)
@@ -1735,9 +1747,16 @@ public final class Engine {
         index.set(newIndex)
         excludedApps.set(newIndex.excludedApps)
         // Snippets typing can insert: on, with an abbreviation, approved. A waiting one is as if it did not exist.
-        let used = Array(snippetFile.used)
-        status.waitingSnippets = gate.waiting(in: used).count
-        let snippets = used.filter { $0.isArmable && gate.allows($0) }
+        var waiting = 0
+        var snippets: [Snippet] = []
+        for snippet in snippetFile.used {
+            if !gate.allows(snippetPrints.of(snippet)) {
+                waiting += 1
+            } else if snippet.isArmable {
+                snippets.append(snippet)
+            }
+        }
+        status.waitingSnippets = waiting
         watchInputMethods(!snippets.isEmpty || newIndex.activeTriggers.contains { $0.typedParts != nil })
         // A variable no rule mentions any more is forgotten; one a rule still mentions keeps its value (ADR-0053 point 8). Every rule
         // of the file counts, also one that is off or waits: it may be switched on again.
@@ -1947,7 +1966,7 @@ public final class Engine {
     /// Rules that disappear from the file by an outside edit keep theirs: nothing here runs then. Updates
     /// the gate; the caller publishes (`publishRules`).
     private func revokeUnlessStillUsed(_ fingerprints: [RuleFingerprint]) {
-        let inUse = Set(ruleFile.rules.map(\.fingerprint)).union(snippetFile.snippets.map(\.fingerprint))
+        let inUse = Set(ruleFile.rules.map(\.fingerprint)).union(snippetFile.snippets.map { snippetPrints.of($0) })
         let unused = Set(fingerprints.filter { !inUse.contains($0) })
         guard !unused.isEmpty else { return }
         retryUnreadableStore()
@@ -2016,7 +2035,7 @@ public final class Engine {
         context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         let gate = self.gate.value
-        module.snippetsDidChange(Array(snippetFile.used).filter { $0.isArmable && gate.allows($0) })
+        module.snippetsDidChange(snippetFile.used.filter { $0.isArmable && gate.allows(snippetPrints.of($0)) })
         if !module.start(context: context) {
             dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
         }
