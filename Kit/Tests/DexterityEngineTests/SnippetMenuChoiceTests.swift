@@ -164,7 +164,7 @@ final class SnippetMenuChoiceTests: XCTestCase {
     func testAKeyWaitsOneSecondWithThePanelStayingTwo() { heldFromTheFirstKey(mouse: 2) }
     func testAKeyWaitsOneSecondWithAMainThreadThatIsLate() { heldFromTheFirstKey(mouse: 0.5, hang: 0.8) }
     func testAKeyWaitsOneSecondWithAMainThreadThatHangs() { heldFromTheFirstKey(mouse: 0.5, hang: 1.6) }
-    /// A modifier does not close the panel, and the panel closing later does not start the second again.
+    /// The panel closing, asked for by the modifier, does not start the second again.
     func testThePanelClosingDoesNotStartTheSecondAgain() { heldFromTheFirstKey(mouse: 0.6, shiftOnly: true) }
 
     func testWithNoKeyHeldItEndsASecondAfterThePanelShouldBeGone() {
@@ -202,6 +202,44 @@ final class SnippetMenuChoiceTests: XCTestCase {
     func testEscapeAfterAMouseChoiceTakesItBack() { assertEscapeTakesItBack(mouse: 0.3, keyFirst: false) }
     func testEscapeAfterAKeyboardChoiceTakesItBack() { assertEscapeTakesItBack(mouse: 0, keyFirst: false) }
     func testEscapeAfterAKeyTakesItBack() { assertEscapeTakesItBack(mouse: 0.3, keyFirst: true) }
+
+    /// Rules saved, a reload or the last abbreviation deleted while Escape is still down: its repeats and its up stay ours.
+    func testEscapeHeldWhileTheRulesAreBuiltAgainNeverReachesTheApp() {
+        let short = Snippet(abbreviation: ";pp", text: "PP")
+        let changes: [(String, () -> Void)] = [
+            ("a reload", { self.t.execute(.reloadConfig) }),
+            ("a saved rule", { self.t.execute(.upsertRule(rule: Rule(name: "r", trigger: .keyboardShortcut(combo: KeyCombo(key: "j", modifiers: [.cmd])),
+                                                                     actions: [.showHUD(text: "j")]))) }),
+            ("the abbreviation deleted", { self.t.execute(.deleteSnippet(id: short.id)) })
+        ]
+        for (name, change) in changes {
+            if name == "the abbreviation deleted" { t.save(short) }
+            let session = open()
+            XCTAssertEqual(choose(hello.id, session, mouse: 0.3), .ok, name)
+            XCTAssertFalse(t.deliver(TypingKeys.event(53, down: true)), name)
+            t.pump(0.02)
+            change()
+            t.front()
+            XCTAssertFalse(t.deliver(TypingKeys.event(53, down: true, isRepeat: true)), "\(name): a repeat reached the app")
+            XCTAssertFalse(t.deliver(TypingKeys.event(53, down: false)), "\(name): the up reached the app")
+            t.pump(0.02)
+            XCTAssertNil(t.onInput { [module = t.module] in module.typingController }, "\(name): the controller stayed")
+            XCTAssertTrue(t.deliver(TypingKeys.event(53, down: true)), "\(name): the next Escape is the app's")
+            t.deliver(TypingKeys.event(53, down: false))
+        }
+    }
+
+    /// A slow double-click setting: letting go of a modifier after the click does not use up the second.
+    func testAModifierAfterAMouseChoiceLetsTheTextGo() {
+        let session = open()
+        XCTAssertEqual(choose(hello.id, session, mouse: 1.5), .ok)
+        let shift = TypingKeys.event(56, down: false)
+        shift.type = .flagsChanged
+        t.deliver(shift)
+        finish()
+        XCTAssertEqual(t.world.text, hello.text)
+        XCTAssertEqual(huds, [])
+    }
 
     func testWithNoAbbreviationTheControllerGoesAfterTheUpOfEscape() {
         let session = open()

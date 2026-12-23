@@ -1052,16 +1052,27 @@ final class KeyboardModule: KeyTapModule {
     private func armTyping(_ targets: [TypingTarget]) {
         guard !targets.isEmpty, let context else {
             typing?.end()
-            typing = nil
-            typingPosting?.typing = nil
-            tap.typing = nil
+            typing?.configure([])
+            // One that still owes the up of a key it took (Escape after a choice in the panel) stays until then.
+            retire(typing)
             return
         }
-        let controller = typing ?? TypingController(system: typingSystem, environment: context.typingEnvironment())
+        let controller = typing ?? makeTypingController(context)
         controller.configure(targets)
         typing = controller
         typingPosting?.typing = controller
         if tap.typing !== controller { tap.typing = controller }
+    }
+
+    /// It retires itself once it has nothing left to do: the insertion over, and the up of every key it took seen.
+    private func makeTypingController(_ context: ModuleContext) -> TypingController {
+        let controller = TypingController(system: typingSystem, environment: context.typingEnvironment())
+        let input = context.inputThread
+        controller.onIdle = { [weak self, weak controller] in
+            // Later, not from inside the tap's callback: taking the controller away installs the tap again.
+            input.perform { self?.retire(controller) }
+        }
+        return controller
     }
 
     /// The controller (tests, input thread work).
@@ -1075,12 +1086,8 @@ final class KeyboardModule: KeyTapModule {
         guard isRunning, let input = context?.inputThread else { return false }
         return input.performSync { [weak self] in
             guard let self, self.tap.isRunning, let context = self.context else { return false }
-            let controller = self.typing ?? TypingController(system: self.typingSystem, environment: context.typingEnvironment())
+            let controller = self.typing ?? self.makeTypingController(context)
             if self.typing == nil {
-                controller.onIdle = { [weak self, weak controller] in
-                    // Later, not from inside the tap's callback: taking the controller away installs the tap again.
-                    input.perform { self?.retire(controller) }
-                }
                 self.typing = controller
                 self.typingPosting?.typing = controller
                 self.tap.typing = controller

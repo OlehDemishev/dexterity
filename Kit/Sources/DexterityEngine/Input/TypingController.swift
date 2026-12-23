@@ -252,8 +252,9 @@ final class TypingController: TypedKeySink {
         waitingTyped.append(copy)
         if waitingTyped.count > Self.maxHeld {
             abort()
-        } else if event.type == .keyDown, pending?.panelStays == true {
-            // A key: no second click is coming, so the panel need not stay.
+        } else if event.type != .keyUp, pending?.panelStays == true {
+            // A key or a modifier: no second click is coming, so the panel need not stay. The one second runs from here, and with
+            // a slow double-click setting a panel that stayed on would use it up.
             pending?.panelStays = false
             pending?.keyTyped?(false)
         }
