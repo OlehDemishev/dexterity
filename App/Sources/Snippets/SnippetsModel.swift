@@ -269,6 +269,8 @@ final class SnippetsModel: ObservableObject {
         if !run(.setSnippetEnabled(id: id, enabled: enabled)), wasDraft {
             draft?.enabled = !enabled
             original?.enabled = !enabled
+            // The list was followed with the switch still moved: a draft with changes would take that for a conflict.
+            follow()
         }
     }
 

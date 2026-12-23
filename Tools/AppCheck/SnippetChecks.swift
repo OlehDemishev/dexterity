@@ -138,10 +138,15 @@ let snippetChecks: [Check] = [
     Check(name: "snippets: a switch that could not be saved goes back") { h in
         h.snippetsModel.open()
         let made = h.makeSnippet("A", ";aa", "one")
-        try? Data("{\"snippets\":[]}".utf8).write(to: h.fake.root.appendingPathComponent("snippets.json"))
+        h.snippetsModel.draft?.text = "not saved yet"
+        // The folder cannot be written: the file is not saved, and nothing is read anew that would put the switch right.
+        let folder = h.fake.root.path
+        try? FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder) }
         h.snippetsModel.setEnabled(made.id, false)
         h.expect(h.snippetsModel.failure != nil, "no failure")
-        h.expect(h.snippetsModel.draft?.enabled != false, "the switch shows what was not saved")
+        h.expect(h.snippetsModel.draft?.enabled == true, "the switch shows what was not saved")
+        h.expect(h.snippetsModel.draft?.text == "not saved yet" && h.snippetsModel.conflict == nil, "the draft was disturbed")
     },
     Check(name: "snippets: delete drops the draft, and the list's menu only asks") { h in
         h.snippetsModel.open()
