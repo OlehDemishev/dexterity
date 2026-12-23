@@ -3331,7 +3331,7 @@
       }
     },
     "Keyboard layout" : {
-      "comment" : "Hidden label of the layout picker of the action Switch keyboard layout.",
+      "comment" : "Label of the layout picker of the action Switch keyboard layout.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
