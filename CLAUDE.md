@@ -253,7 +253,9 @@ parsed off main, preview before save; SnippetMenuPanel: the "Show snippets" pane
 `insertSnippetFromMenu(id:session:afterClicks:)` (app only) → `KeyTapModule.insertSnippet` → `TypingController.insert`, the same way as
 after an abbreviation with nothing to delete. It begins at the choice (the user's keys are held from then), `snippetPanelClosed` starts
 the click check, `releaseSnippet` lets the text go `snippetMenuDelay` later; after a mouse choice the panel stays for a double click
-(at most 2 s). A composing input method selected at the choice: pasted, never typed. With no abbreviation armed a controller with no patterns exists for that one insertion only.
+(at most 2 s; a key typed meanwhile ends that stay). Held keys wait at most 1 s, counted from the first one (with none, from the
+panel closing) and never started again; with none held the insertion ends by itself 1 s after the panel should be gone. Escape between
+the choice and the text takes it back and is swallowed with its up. A composing input method selected at the choice: pasted, never typed. With no abbreviation armed a controller with no patterns exists for that one insertion only.
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter (keeps to the rules that apply, #132) → Trigger →
@@ -413,7 +415,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   A waiting rule is read-only in the Rules window; saves send `basedOn` (`RuleEditorSession.madeFrom`).
   Approvals under way (`Engine.underWay`) count in the gate as done, a revocation too: anything new that reads or changes
   `storedApprovals` or `sessionApprovals` must know about them, and nothing writes the store on main while the queue has
-  work (`writesNow`), or a revocation overtakes its approval. Quit waits about 1 s, revocations first; what is not
+  work (`writesNow`), or a revocation overtakes its approval. Quit writes revocations first and waits for them up to 5 s,
+  for approvals 1 s in all; what is not
   written is asked again (`ApprovalWriterEngineTests`).
 - **A key Dexterity holds down, or holds back, is as bad a bug as a stuck Command (#104, ADR-0048).** The key engine
   (`KeyArbiter`/`KeyEngine`) runs on the input thread only; nothing else posts its keys. Keys the engine holds are posted only
