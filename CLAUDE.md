@@ -250,8 +250,10 @@ SnippetTransfer = CSV/JSON, SnippetDisplay = approval), `Trigger.typedText`, `Ru
 App: `App/Sources/Snippets` (SnippetsModel + window: a draft is never saved over an outside change; SnippetImportModel: size checked,
 parsed off main, preview before save; SnippetMenuPanel: the "Show snippets" panel, compiled by PanelCheck). The panel: action
 `Action.showSnippets` → `SnippetMenuActionHandler` → `Engine.showSnippetMenu` → `onSnippetMenu`; the choice comes back as
-`insertSnippetFromMenu(id:session:)` (app only) → `KeyTapModule.insertSnippet` → `TypingController.insert`, the same way as after an
-abbreviation with nothing to delete. With no abbreviation armed a controller with no patterns exists for that one insertion only.
+`insertSnippetFromMenu(id:session:afterClicks:)` (app only) → `KeyTapModule.insertSnippet` → `TypingController.insert`, the same way as
+after an abbreviation with nothing to delete. It begins at the choice (the user's keys are held from then), `snippetPanelClosed` starts
+the click check, `releaseSnippet` lets the text go `snippetMenuDelay` later; after a mouse choice the panel stays for a double click
+(at most 2 s). A composing input method selected at the choice: pasted, never typed. With no abbreviation armed a controller with no patterns exists for that one insertion only.
 
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter (keeps to the rules that apply, #132) → Trigger →
@@ -374,7 +376,7 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
 - **The snippets panel (#109) types into another app.** It inserts only into the app it was opened over, and only what it listed
   then, unchanged, on and approved; all of it is asked again after the panel closed and once more as the text goes. **Every end
   from outside goes through `Engine.closeSnippetMenu()`** (app switch, Pause, sleep, a reload or save, the module stopping, a
-  trigger or shape recording, Quit): it also drops a choice already made. A new way the engine can stop needs a call there and a
+  trigger or shape recording, Quit, the panel dismissed): it also drops a choice already made and gives the held keys back. A new way the engine can stop needs a call there and a
   case in `SnippetMenuEngineTests`. While it is open no abbreviation, typed rule or shortcut rule runs (only "Show snippets",
   which closes it) and the key engine holds nothing back.
 - **A rule that does not apply takes no touch (#132, GestureArbiter rule 16).** As a touch begins (and at a rule 5 restart)
