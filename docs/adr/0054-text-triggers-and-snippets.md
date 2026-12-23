@@ -42,7 +42,7 @@ characters, keeps a piece of everything the user types in memory. Facts that sha
 10. **Import** from CSV (name, abbreviation, text; the order is asked for) and JSON (Dexterity's own export), at most 5,000 snippets
     and 5 MB, nothing overwritten without asking. Export to JSON.
 
-## Additions (proposed 2026-12-23, not approved yet)
+## Additions (approved by Oleh, 2026-12-23)
 
 Found while building and reviewing the first part. Where they differ from the points above, they replace them.
 
