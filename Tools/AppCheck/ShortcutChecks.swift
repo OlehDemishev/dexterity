@@ -37,5 +37,17 @@ let shortcutChecks: [Check] = [
         h.app.run(.deleteRule(id: saved.id))
         h.pump()
         h.expect(model.rows.isEmpty, "a closed window read the list again")
+    },
+    Check(name: "shortcuts: a snippet saved while the window is open marks the rule with its abbreviation") { h in
+        let model = h.app.shortcuts
+        let saved = h.savedRule(trigger: .typed(";sig"))
+        model.open()
+        func marks() -> [String] { model.rows.first { $0.id == .rule(saved.id) }?.conflicts ?? ["no row"] }
+        h.expect(marks().isEmpty, "marked before there was a snippet: \(marks())")
+        h.app.run(.saveSnippet(snippet: Snippet(name: "Signature", abbreviation: ";sig", text: "text"), basedOn: nil), quiet: true)
+        h.pump()
+        h.expect(marks().count == 1, "the saved snippet did not mark the rule: \(marks())")
+        model.close()
+        h.app.run(.deleteRule(id: saved.id))
     }
 ]

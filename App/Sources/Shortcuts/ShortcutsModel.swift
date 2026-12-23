@@ -3,8 +3,8 @@ import Combine
 import DexterityCore
 
 /// The state of the Shortcuts window (#113): the rows the engine made (`listShortcuts`), the search and the filter. Read when
-/// the window opens or comes to the front and when the rules change; nothing polls, and a closed window holds nothing. The
-/// rows are the user's rule names and settings: never logged or stored.
+/// the window opens or comes to the front and when the rules or snippets change; nothing polls, and a closed window holds
+/// nothing. The rows are the user's rule names and settings: never logged or stored.
 final class ShortcutsModel: ObservableObject {
     @Published private(set) var rows: [ShortcutRow] = []
     @Published var query = ""
@@ -22,10 +22,14 @@ final class ShortcutsModel: ObservableObject {
         isOpen = true
         subscriptions = []
         // The engine holds the new state by the time the app's copy is published.
-        app.$rules.dropFirst().removeDuplicates()
+        app.$rules.removeDuplicates().dropFirst()
             .sink { [weak self] _ in self?.refresh() }
             .store(in: &subscriptions)
-        app.$waitingRules.dropFirst().removeDuplicates()
+        app.$waitingRules.removeDuplicates().dropFirst()
+            .sink { [weak self] _ in self?.refresh() }
+            .store(in: &subscriptions)
+        // A snippet with the abbreviation of a rule is marked on the rule.
+        app.$status.map(\.snippetsRevision).removeDuplicates().dropFirst()
             .sink { [weak self] _ in self?.refresh() }
             .store(in: &subscriptions)
         refresh()
