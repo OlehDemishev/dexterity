@@ -2,7 +2,8 @@ import AppKit
 import DexterityCore
 import SwiftUI
 
-// PanelCheck (#130): builds every kind of content of the app's floating panels (the HUD, the leader hint, the window switcher)
+// PanelCheck (#130): builds every kind of content of the app's floating panels (the HUD, the leader hint, the window switcher,
+// the snippets panel)
 // through the very functions the app uses, measures it, and fails on an empty or implausible size. It shows no window, posts no key
 // and needs no permission: the views are laid out and, with --render, drawn into an image of their own, off screen.
 //
@@ -160,6 +161,39 @@ func run() -> Int32 {
             ("level-muted", LevelIndicator(level: .volume, value: 0.0, muted: true)),
             ("level-unavailable", LevelIndicator(level: .brightness, value: nil, unavailable: .noAdjustableDisplay)),
         ]
+        // The "Show snippets" panel (#109): long names, a long text, many entries, nothing to list, nothing found.
+        let snippets: [SnippetMenuEntry] = (0..<40).map { index in
+            let long = String(repeating: "A long text that does not fit on one line. ", count: 8)
+            return SnippetMenuEntry(Snippet(name: index % 3 == 0 ? "" : "\(longName) \(index)", abbreviation: ";an-abbreviation-\(index)", text: long))
+        }
+        let emptiedSnippets: [SnippetMenuEntry] = snippets.map { SnippetMenuEntry(Snippet(id: $0.id, name: " ", abbreviation: "", text: " ")) }
+        @MainActor func menuModel(_ entries: [SnippetMenuEntry], query: String = "") -> SnippetMenuModel {
+            let model = SnippetMenuModel(session: 1, entries: entries, choose: { _, _ in }, dismiss: { _ in })
+            model.query = query
+            return model
+        }
+        for dark in [false, true] {
+            for (screenName, area) in screens {
+                let menus: [(String, SnippetMenuModel, SnippetMenuModel?)] = [
+                    ("snippets-40", menuModel(snippets), menuModel(emptiedSnippets)),
+                    ("snippets-2", menuModel(Array(snippets.prefix(2))), menuModel(Array(emptiedSnippets.prefix(2)))),
+                    ("snippets-none", menuModel([]), nil),
+                    ("snippets-no-match", menuModel(snippets, query: "zzz"), nil),
+                ]
+                for (name, model, emptied) in menus {
+                    let fit = SnippetMenuPanel.fit(model)
+                    let size = NSSize(width: SnippetMenuView.width, height: 360)
+                    let arrange: (NSPanel) -> Void = { SnippetMenuPanel.arrange(fit, on: $0, area: area) }
+                    if let emptied {
+                        add("\(name)-\(screenName)", fit, blank: SnippetMenuPanel.fit(emptied), minInk: 100, min: size,
+                            max: NSSize(width: SnippetMenuView.width, height: 440), dark: dark, arrange: arrange)
+                    } else {
+                        add("\(name)-\(screenName)", fit, blank: PanelSizing.fit(Color.clear), minInk: 100, min: size,
+                            max: NSSize(width: SnippetMenuView.width, height: 440), dark: dark, arrange: arrange)
+                    }
+                }
+            }
+        }
         for dark in [false, true] {
             for (screenName, area) in screens {
                 let limit = NSSize(width: min(floor(area.width * 0.6), 460), height: floor(area.height * 0.8))
