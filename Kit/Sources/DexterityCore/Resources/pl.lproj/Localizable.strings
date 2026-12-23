@@ -560,6 +560,8 @@
 	<string>Przesunięcie wzdłuż prawej krawędzi</string>
 	<key>Smart zoom</key>
 	<string>Inteligentne powiększanie</string>
+	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
+	<string>Fragmenty nie są wstawiane do Dexterity ani do wykluczonej przez Ciebie aplikacji.</string>
 	<key>Space</key>
 	<string>Spacja</string>
 	<key>Square</key>
@@ -672,6 +674,8 @@
 	<string>Rysunek miał długość %1$@ szerokości gładzika; kształt wymaga co najmniej %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Rysunek był prawie prostą linią: to przesunięcie, a nie kształt.</string>
+	<key>The file has more than %lld columns, the most that can be imported.</key>
+	<string>Plik ma więcej niż %lld kolumn, a więcej nie można zaimportować.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
 	<string>Plik zawiera więcej niż %lld fragmentów, a tyle najwięcej można zaimportować.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>

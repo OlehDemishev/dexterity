@@ -560,6 +560,8 @@
 	<string>Entlang des rechten Rands streichen</string>
 	<key>Smart zoom</key>
 	<string>Intelligentes Zoomen</string>
+	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
+	<string>Textbausteine werden nicht in Dexterity oder in eine ausgeschlossene App eingefügt.</string>
 	<key>Space</key>
 	<string>Leertaste</string>
 	<key>Square</key>
@@ -672,6 +674,8 @@
 	<string>Die Zeichnung war %1$@ der Trackpad-Breite lang; eine Form braucht mindestens %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Die Zeichnung war fast eine gerade Linie: das ist ein Streichen, keine Form.</string>
+	<key>The file has more than %lld columns, the most that can be imported.</key>
+	<string>Die Datei hat mehr als %lld Spalten, mehr lassen sich nicht importieren.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
 	<string>Die Datei enthält mehr als %lld Textbausteine, das Maximum für den Import.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>

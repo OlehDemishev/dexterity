@@ -560,6 +560,8 @@
 	<string>Deslizar por el borde derecho</string>
 	<key>Smart zoom</key>
 	<string>Zoom inteligente</string>
+	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
+	<string>Los fragmentos no se insertan en Dexterity ni en una app que hayas excluido.</string>
 	<key>Space</key>
 	<string>Espacio</string>
 	<key>Square</key>
@@ -672,6 +674,8 @@
 	<string>El dibujo medía el %1$@ del ancho del trackpad; una forma necesita al menos el %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>El dibujo era casi una línea recta: eso es un deslizamiento, no una forma.</string>
+	<key>The file has more than %lld columns, the most that can be imported.</key>
+	<string>El archivo tiene más de %lld columnas, el máximo que se puede importar.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
 	<string>El archivo contiene más de %lld fragmentos, el máximo que se puede importar.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>

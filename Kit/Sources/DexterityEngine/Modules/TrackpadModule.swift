@@ -1067,13 +1067,13 @@ final class KeyboardModule: KeyTapModule {
     /// The controller (tests, input thread work).
     var typingController: TypingController? { typing }
 
-    /// A snippet picked in the panel (ADR-0054 point 9) goes the same way as one an abbreviation inserts. With no
-    /// abbreviation armed a controller is made for this one insertion, with no pattern, so it reads no character; it is
-    /// gone again when the insertion is over.
-    func insertSnippet(_ snippet: Snippet, front: String, allowed: @escaping () -> Bool, refused: @escaping () -> Void) {
-        guard isRunning, let input = context?.inputThread else { return refused() }
-        input.perform { [weak self] in
-            guard let self, self.tap.isRunning, let context = self.context, allowed() else { return refused() }
+    /// A snippet picked in the panel (ADR-0054 point 9) goes the same way as one an abbreviation inserts, and begins at
+    /// once: from here the user's keys are held. With no abbreviation armed a controller is made for this one insertion, with
+    /// no pattern, so it reads no character; it is gone again when the insertion is over. False: nothing began.
+    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval, allowed: @escaping () -> Bool) -> Bool {
+        guard isRunning, let input = context?.inputThread else { return false }
+        return input.performSync { [weak self] in
+            guard let self, self.tap.isRunning, let context = self.context else { return false }
             let controller = self.typing ?? TypingController(system: self.typingSystem, environment: context.typingEnvironment())
             if self.typing == nil {
                 controller.onIdle = { [weak self, weak controller] in
@@ -1084,12 +1084,23 @@ final class KeyboardModule: KeyTapModule {
                 self.typingPosting?.typing = controller
                 self.tap.typing = controller
             }
-            if !controller.insert(snippet, front: front, allowed: allowed) { refused() }
+            return controller.insert(snippet, front: front, panelStays: panelStays, allowed: allowed)
+        }
+    }
+
+    func snippetPanelClosed() { onTyping { $0.panelClosed() } }
+    func releaseSnippet() { onTyping { $0.release() } }
+    func dropSnippet() { onTyping { $0.dropPicked() } }
+
+    private func onTyping(_ body: @escaping (TypingController) -> Void) {
+        guard isRunning, let input = context?.inputThread else { return }
+        input.perform { [weak self] in
+            if let typing = self?.typing { body(typing) }
         }
     }
 
     /// Input thread. A controller that has no abbreviation and nothing under way goes: the tap looks at no character.
-    private func retire(_ controller: TypingController?) {
+    func retire(_ controller: TypingController?) {
         guard let controller, controller === typing, !controller.hasTargets, !controller.isInserting else { return }
         typing = nil
         typingPosting?.typing = nil

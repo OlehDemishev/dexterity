@@ -114,7 +114,7 @@ struct SnippetEditorView: View {
                         label: String(localized: "Text", comment: "Snippet editor: the text that is inserted."))
             .frame(minHeight: 100, idealHeight: 120)
         VStack(alignment: .leading, spacing: 6) {
-            if SnippetApprovalDisplay(draft).mayRunLines {
+            if SnippetApprovalDisplay.mayRunLines(draft.text) {
                 warning(String(localized: "Some terminals run each pasted line at once.", comment: "Snippet editor and import: the text has several lines, or takes the clipboard, which may hold several."))
             }
             note(Text("Snippets are kept as plain text on this Mac, also in the backups folder. Do not keep passwords here.", comment: "Under the snippet editor. “backups” is a folder of Dexterity's settings."))

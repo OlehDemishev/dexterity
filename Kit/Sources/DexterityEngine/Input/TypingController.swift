@@ -87,6 +87,8 @@ enum SnippetRefusal {
     case tooLong, clipboardTooLarge
     /// Picked in the "Show snippets" panel and not inserted: the app in front changed, Pause, sleep, a change meanwhile.
     case notInserted
+    /// The panel was asked for over Dexterity itself or an excluded app.
+    case notHere
     /// A password field or Secure Input.
     case secureInput
 
@@ -98,6 +100,8 @@ enum SnippetRefusal {
             return Loc.string("The snippet was not inserted: the clipboard holds too much to be put back afterwards.", comment: "Shown on screen when a snippet (a text that typing an abbreviation inserts) could not be inserted because pasting it would lose what is on the clipboard.")
         case .notInserted:
             return Loc.string("The snippet was not inserted.", comment: "Shown on screen when a snippet picked in the snippets panel was not inserted, for example because another app came to the front or Dexterity was paused.")
+        case .notHere:
+            return Loc.string("Snippets are not inserted into Dexterity or into an app you excluded.", comment: "Shown on screen when the snippets panel was asked for while Dexterity itself or an excluded app is in front.")
         case .secureInput:
             return Loc.string("The snippet was not inserted: a password field or Secure Input is active.", comment: "Shown on screen when a snippet was not inserted or the snippets panel was not opened because macOS protects what is typed (Secure Input). Use the macOS term for password fields.")
         }
@@ -178,6 +182,8 @@ final class TypingController: TypedKeySink {
         /// nil while the main thread prepares a paste.
         var plan: SnippetPlan?
         var ready: Bool
+        /// The text may go. An abbreviation's: at once. A picked snippet's: a moment after its panel is gone (`release`).
+        var released = true
     }
 
     private let system: TypingSystem
@@ -324,18 +330,40 @@ final class TypingController: TypedKeySink {
     }
 
     /// A snippet picked in the "Show snippets" panel (ADR-0054 point 9): inserted as after an abbreviation, with nothing to
-    /// delete and no key to give back, into `front` only. From here to the wake event the user's keys wait, as ever. False:
-    /// another insertion is under way.
-    func insert(_ snippet: Snippet, front: String, allowed: @escaping () -> Bool) -> Bool {
+    /// delete and no key to give back, into `front` only. From here, the moment of the choice, to the wake event the user's
+    /// keys wait, as ever. The text goes only after `release`; `panelStays` is how long the panel is still there before that.
+    /// False: another insertion is under way.
+    func insert(_ snippet: Snippet, front: String, panelStays: TimeInterval = 0, allowed: @escaping () -> Bool) -> Bool {
         guard pending == nil else { return false }
         forget()
         tokens += 1
         let token = tokens
         pending = Pending(token: token, key: nil, code: nil, delete: 0, target: .snippet(snippet), front: front,
-                          allowed: allowed, startedAt: environment.now(), plan: nil, ready: false)
-        startWatchdog()
+                          allowed: allowed, startedAt: environment.now(), plan: nil, ready: false, released: false)
+        startWatchdog(after: panelStays + Self.watchdog)
         plan(snippet, token: token)
         return true
+    }
+
+    /// The panel of the picked snippet is gone. A click from here on may move the cursor; one before it was on the panel, or
+    /// elsewhere, which the panel itself hears.
+    func panelClosed() {
+        guard pending?.released == false else { return }
+        pending?.startedAt = environment.now()
+        startWatchdog()
+    }
+
+    /// The picked snippet's text may go: the keyboard is back at the app.
+    func release() {
+        guard pending?.released == false else { return }
+        pending?.released = true
+        if pending?.ready == true { system.wake() }
+    }
+
+    /// The picked snippet is not wanted any more: the keys are given back. The caller says why.
+    func dropPicked() {
+        guard let pending, pending.key == nil else { return }
+        abort(silently: true)
     }
 
     private func plan(_ snippet: Snippet, token: Int) {
@@ -384,11 +412,11 @@ final class TypingController: TypedKeySink {
         guard pending?.token == token else { return }
         pending?.plan = plan
         pending?.ready = true
-        system.wake()
+        if pending?.released == true { system.wake() }
     }
 
     func wake(post: (CGEvent) -> Void, replay: (CGEvent) -> Void) {
-        guard let insertion = pending, insertion.ready else { return }
+        guard let insertion = pending, insertion.ready, insertion.released else { return }
         pending = nil
         cancelTimer()
         let fine = insertion.allowed() && environment.mayMatch() && !system.secureInputIsOn() && environment.frontApp() == insertion.front
@@ -438,7 +466,7 @@ final class TypingController: TypedKeySink {
 
     /// The insertion cannot go on: the keys that waited go out as they were typed. The user's are not marked as Dexterity's,
     /// so they go through the key tap again like any key.
-    private func abort() {
+    private func abort(silently: Bool = false) {
         guard let insertion = pending else { return }
         pending = nil
         // What goes out here is not read.
@@ -451,7 +479,7 @@ final class TypingController: TypedKeySink {
         waitingTyped = []
         if let key = insertion.key {
             system.post(marked(key))
-        } else {
+        } else if !silently {
             environment.refused(.notInserted)
         }
         for event in decided { system.post(marked(event)) }
@@ -507,9 +535,9 @@ final class TypingController: TypedKeySink {
 
     // MARK: - Watchdog
 
-    private func startWatchdog() {
+    private func startWatchdog(after seconds: TimeInterval = TypingController.watchdog) {
         cancelTimer()
-        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + Self.watchdog, 0, 0, 0) { [weak self] _ in
+        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + seconds, 0, 0, 0) { [weak self] _ in
             self?.watchdogFired()
         }
         CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)

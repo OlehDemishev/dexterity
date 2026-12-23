@@ -168,7 +168,7 @@ func run() -> Int32 {
         }
         let emptiedSnippets: [SnippetMenuEntry] = snippets.map { SnippetMenuEntry(Snippet(id: $0.id, name: " ", abbreviation: "", text: " ")) }
         @MainActor func menuModel(_ entries: [SnippetMenuEntry], query: String = "") -> SnippetMenuModel {
-            let model = SnippetMenuModel(session: 1, entries: entries, choose: { _, _ in }, dismiss: { _ in })
+            let model = SnippetMenuModel(session: 1, entries: entries, choose: { _, _, _ in }, dismiss: { _ in })
             model.query = query
             return model
         }

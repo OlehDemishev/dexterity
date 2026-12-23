@@ -75,6 +75,8 @@ final class FakeInputMethods: InputMethodWatching {
         changed(InputSource(composes: false, layout: nil))
     }
     func stop() { changed = nil }
+    var composing = false
+    func composesNow() -> Bool { composing }
 }
 
 /// The app in front: a text with a cursor, to which the events that reach it are applied in order.
@@ -160,11 +162,12 @@ final class TypingHarness {
     let h: EngineHarness
     static let front = "test.front"
 
-    init(root: URL? = nil, approvals: RuleApprovalStoring = InMemoryRuleApprovalStore(), watchInterval: TimeInterval = 0.05) {
+    init(root: URL? = nil, approvals: RuleApprovalStoring = InMemoryRuleApprovalStore(), watchInterval: TimeInterval = 0.05,
+         switcherKeys: SwitcherKeyBackend = NoSwitcherKeys()) {
         module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: poster,
                                 secureInputIsOn: { [system] in system.secure.value }, now: KeyTest.now,
                                 watchInterval: watchInterval, modifierFlags: { [] }, typingSystem: system)
-        h = EngineHarness(root: root, keyboardModule: module, ruleApprovals: approvals, clipboard: clipboard,
+        h = EngineHarness(root: root, keyboardModule: module, ruleApprovals: approvals, switcherKeys: switcherKeys, clipboard: clipboard,
                           inputMethods: inputMethods, secureInput: { [system] in system.secure.value })
         let world = self.world
         world.clipboard = { [clipboard] in clipboard.items.items.first?.first.map { String(decoding: $0.data, as: UTF8.self) } ?? "" }

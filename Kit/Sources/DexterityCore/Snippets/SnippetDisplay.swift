@@ -34,7 +34,12 @@ public struct SnippetApprovalDisplay: Hashable, Sendable {
         exactCase = snippet.exactCase
         mixesAlphabets = VariableRules.mixesAlphabets(snippet.abbreviation)
         readsClipboard = SnippetTemplate.readsClipboard(snippet.text)
-        mayRunLines = readsClipboard || snippet.text.contains(where: \.isNewline)
+        mayRunLines = Self.mayRunLines(snippet.text)
+    }
+
+    /// Alone, for the editor, which asks at every key and needs nothing else of the text.
+    public static func mayRunLines(_ text: String) -> Bool {
+        SnippetTemplate.readsClipboard(text) || text.contains(where: \.isNewline)
     }
 }
 

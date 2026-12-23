@@ -99,8 +99,8 @@ final class AppModel: ObservableObject {
         // The "Show snippets" panel (#109): texts go to the panel only, the choice back as a command.
         engine.onSnippetMenu = { [weak self] state in
             MainActor.assumeIsolated {
-                SnippetMenuPanel.show(state, choose: { session, id in
-                    self?.run(.insertSnippetFromMenu(id: id, session: session), quiet: true)
+                SnippetMenuPanel.show(state, choose: { session, id, stays in
+                    self?.run(.insertSnippetFromMenu(id: id, session: session, afterClicks: stays), quiet: true)
                 }, dismiss: { session in
                     self?.run(.closeSnippetMenu(session: session), quiet: true)
                 })

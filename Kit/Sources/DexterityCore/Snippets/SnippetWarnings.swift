@@ -51,6 +51,17 @@ public enum SnippetAbbreviationClash: Hashable, Sendable {
         return result
     }
 
+    /// The same clash with another name: the caller may find by a key and work out names only for what clashes.
+    public func renamed(_ name: (String) -> String) -> SnippetAbbreviationClash {
+        switch self {
+        case .same(let key): return .same(name(key))
+        case .startOf(let key): return .startOf(name(key))
+        case .startsWith(let key): return .startsWith(name(key))
+        case .endOf(let key): return .endOf(name(key))
+        case .endsWith(let key): return .endsWith(name(key))
+        }
+    }
+
     /// The sentence for the window.
     public func message(isRule: Bool) -> String {
         switch self {

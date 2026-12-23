@@ -59,6 +59,16 @@ public final class Engine {
     /// The open panel: the app in front when it opened, and what each listed snippet did then. Main thread.
     private var snippetMenu: (session: Int, front: String, prints: [String: RuleFingerprint])?
     private var snippetSessions = 0
+    /// A snippet picked in the panel whose text was not sent on its way yet; the keyboard module holds the user's keys.
+    private var picked: PickedSnippet?
+
+    private struct PickedSnippet {
+        let session: Int
+        let id: String
+        let shown: RuleFingerprint
+        let front: String
+        let cancels: Int
+    }
     /// While set, keys typed belong to the panel: no abbreviation, no shortcut rule, nothing waits. Any thread.
     private let snippetMenuOpen = Atomic(false)
     /// Raised by everything that ends the panel from outside; a snippet picked before it is not inserted.
@@ -417,11 +427,12 @@ public final class Engine {
         case .importSnippets(let snippets):
             return importSnippets(snippets)
 
-        case .insertSnippetFromMenu(let id, let session):
-            return insertFromMenu(id, session: session)
+        case .insertSnippetFromMenu(let id, let session, let afterClicks):
+            return insertFromMenu(id, session: session, afterClicks: afterClicks)
 
         case .closeSnippetMenu(let session):
-            if snippetMenu?.session == session { closeSnippetMenu(cancel: false) }
+            // The panel was dismissed: after a choice made with the mouse, that takes the choice back.
+            if snippetMenu?.session == session { closeSnippetMenu() }
             return .ok
 
         case .getVariables:
@@ -1385,10 +1396,15 @@ public final class Engine {
     private func showSnippetMenu() {
         if snippetMenu != nil { return closeSnippetMenu() }
         guard started, let onSnippetMenu else { return }
+        // A choice still on its way is given up: there is one panel and one insertion.
+        dropPickedSnippet()
         let front = frontApp.bundleID.value
         if let refusal = snippetRefusal(front: front) {
             // Paused or asleep, rules do nothing and say nothing.
-            if !paused.value, !asleep.value { onShowHUD?(refusal.message) }
+            if !paused.value, !asleep.value {
+                let excluded = front.map { $0 == ownBundleID || excludedApps.value.contains($0) } ?? false
+                onShowHUD?((excluded ? SnippetRefusal.notHere : refusal).message)
+            }
             return
         }
         guard let front else { return }
@@ -1405,10 +1421,13 @@ public final class Engine {
         onSnippetMenu(.open(session: snippetSessions, entries: listed.map(SnippetMenuEntry.init)))
     }
 
-    /// Every end of the panel comes here. `cancel`: it was ended from outside, so a snippet just picked is not inserted
-    /// either. Main thread.
+    /// Every end of the panel comes here. `cancel`: it was ended from outside or dismissed, so a snippet just picked is not
+    /// inserted either. Main thread.
     private func closeSnippetMenu(cancel: Bool = true) {
-        if cancel { snippetCancels.increment() }
+        if cancel {
+            snippetCancels.increment()
+            dropPickedSnippet()
+        }
         guard snippetMenu != nil else { return }
         snippetMenu = nil
         snippetMenuOpen.set(false)
@@ -1416,41 +1435,77 @@ public final class Engine {
         onSnippetMenu?(.closed)
     }
 
-    /// The user picked a snippet in the panel: it closes, and a moment later, when the keyboard is back at the app, the text
-    /// goes the way an abbreviation's does. Everything is asked again then, and the approval once more as it goes.
-    private func insertFromMenu(_ id: String, session: Int) -> CommandResult {
-        guard let menu = snippetMenu, menu.session == session, let shown = menu.prints[id] else {
+    private func dropPickedSnippet() {
+        guard picked != nil else { return }
+        picked = nil
+        keyboard?.dropSnippet()
+        if started { onShowHUD?(SnippetRefusal.notInserted.message) }
+    }
+
+    /// The user picked a snippet in the panel. The insertion begins now, and with it the user's keys are held; the text goes
+    /// the way an abbreviation's does, after the panel is gone and the keyboard is back at the app. Everything is asked now,
+    /// again then, and the approval once more as the text goes.
+    private func insertFromMenu(_ id: String, session: Int, afterClicks: TimeInterval) -> CommandResult {
+        guard picked == nil, let menu = snippetMenu, menu.session == session, let shown = menu.prints[id] else {
             return .failed(message: SnippetRefusal.notInserted.message)
         }
-        closeSnippetMenu(cancel: false)
-        let cancels = snippetCancels.value
-        DispatchQueue.main.asyncAfter(deadline: .now() + dependencies.snippetMenuDelay) { [weak self] in
-            self?.insert(id, shown: shown, front: menu.front, cancels: cancels)
+        let choice = PickedSnippet(session: session, id: id, shown: shown, front: menu.front, cancels: snippetCancels.value)
+        let panelStays = min(max(afterClicks, 0), 2)
+        var refusal = snippetRefusal(front: menu.front)
+        if refusal == nil, frontApp.bundleID.value == menu.front, var snippet = insertable(choice) {
+            // An input method composes what is typed, and would compose the typed text too: paste it.
+            if inputMethods.composesNow() { snippet.insert = .paste }
+            let gate = self.gate, counter = snippetCancels
+            let allowed = { counter.value == choice.cancels && gate.value.allows(shown) }
+            if keyboard?.insertSnippet(snippet, front: menu.front, panelStays: panelStays, allowed: allowed) != true {
+                refusal = .notInserted
+            }
+        } else if refusal == nil {
+            refusal = .notInserted
+        }
+        if let refusal {
+            closeSnippetMenu(cancel: false)
+            onShowHUD?(refusal.message)
+            return .failed(message: refusal.message)
+        }
+        picked = choice
+        if panelStays > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + panelStays) { [weak self] in
+                if self?.picked?.session == session { self?.leavePanel() }
+            }
+        } else {
+            leavePanel()
         }
         return .ok
     }
 
-    private func insert(_ id: String, shown: RuleFingerprint, front: String, cancels: Int) {
-        guard started else { return }
-        guard snippetCancels.value == cancels, frontApp.bundleID.value == front else {
-            onShowHUD?(SnippetRefusal.notInserted.message)
+    /// Still there, on, meant for this app, approved, and doing what the panel showed. Main thread.
+    private func insertable(_ choice: PickedSnippet) -> Snippet? {
+        menuSnippets(front: choice.front).first { $0.id == choice.id && snippetPrints.of($0) == choice.shown }
+    }
+
+    /// The panel of the picked snippet goes; a moment later, when the keyboard is back at the app, the text may go.
+    private func leavePanel() {
+        closeSnippetMenu(cancel: false)
+        keyboard?.snippetPanelClosed()
+        let session = picked?.session
+        DispatchQueue.main.asyncAfter(deadline: .now() + dependencies.snippetMenuDelay) { [weak self] in
+            self?.releasePickedSnippet(session: session)
+        }
+    }
+
+    private func releasePickedSnippet(session: Int?) {
+        guard started, let choice = picked, choice.session == session else { return }
+        picked = nil
+        var refusal = snippetRefusal(front: choice.front)
+        if snippetCancels.value != choice.cancels || frontApp.bundleID.value != choice.front { refusal = .notInserted }
+        if refusal == nil, insertable(choice) == nil { refusal = .notInserted }
+        guard let refusal else {
+            keyboard?.releaseSnippet()
             return
         }
-        if let refusal = snippetRefusal(front: front) {
-            onShowHUD?(refusal.message)
-            return
-        }
-        // Still there, on, meant for this app, approved, and doing what the panel showed.
-        guard let snippet = menuSnippets(front: front).first(where: { $0.id == id }), snippetPrints.of(snippet) == shown else {
-            onShowHUD?(SnippetRefusal.notInserted.message)
-            return
-        }
-        let gate = self.gate, counter = snippetCancels
-        keyboard?.insertSnippet(snippet, front: front, allowed: {
-            counter.value == cancels && gate.value.allows(shown)
-        }, refused: { [weak self] in
-            DispatchQueue.main.async { self?.onShowHUD?(SnippetRefusal.notInserted.message) }
-        })
+        keyboard?.dropSnippet()
+        onShowHUD?(refusal.message)
     }
 
     // MARK: - Abbreviations (ADR-0054)

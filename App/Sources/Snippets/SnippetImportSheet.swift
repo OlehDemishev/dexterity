@@ -42,7 +42,9 @@ struct SnippetImportSheet: View {
                     GridRow {
                         ForEach(importer.columns.indices, id: \.self) { index in
                             Picker("Column \(index + 1)", selection: Binding(
-                                get: { importer.columns[index] }, set: { importer.setColumn(index, to: $0) })) {
+                                // Guarded: after Cancel or Import the columns are gone while these views still are not.
+                                get: { importer.columns.indices.contains(index) ? importer.columns[index] : .ignored },
+                                set: { importer.setColumn(index, to: $0) })) {
                                 ForEach(SnippetImportModel.columns, id: \.self) { column in
                                     Self.title(column).tag(column)
                                 }

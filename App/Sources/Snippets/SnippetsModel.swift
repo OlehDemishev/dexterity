@@ -18,8 +18,14 @@ final class SnippetsModel: ObservableObject {
         case deleted
     }
 
-    @Published private(set) var list = SnippetList(snippets: [], waiting: [])
-    @Published var query = ""
+    @Published private(set) var list = SnippetList(snippets: [], waiting: []) {
+        didSet { listChanged() }
+    }
+    @Published var query = "" {
+        didSet { if query != oldValue { filterRows() } }
+    }
+    /// The snippets the list shows. Kept, not worked out at every look: with 5,000 that is felt at every key.
+    @Published private(set) var rows: [Snippet] = []
     @Published private(set) var selection: Selection?
     /// The snippet being edited, and the saved one it was made from (nil: new).
     @Published var draft: Snippet?
@@ -29,10 +35,18 @@ final class SnippetsModel: ObservableObject {
     @Published var failure: String?
     /// Where the user wants to go while the draft has changes that are not saved.
     @Published var pendingSelection: Selection?
+    /// The snippet the list's context menu asked to delete: it is asked about first, like everywhere else.
+    @Published var pendingDelete: String?
 
     private unowned let app: AppModel
     private var isOpen = false
     private var revisionSeen: Int?
+    private var waitingIDs: Set<String> = []
+    /// Worked out from the list when first needed, or beside the main thread right after it changed.
+    private var search: SnippetMenu.Search?
+    private var clashOthers: [SnippetAbbreviationClash.Other]?
+    private var titles: [String: Snippet] = [:]
+    private var listNumber = 0
 
     init(app: AppModel) {
         self.app = app
@@ -53,6 +67,7 @@ final class SnippetsModel: ObservableObject {
         query = ""
         failure = nil
         pendingSelection = nil
+        pendingDelete = nil
     }
 
     /// Called whenever the status changes: reads the list again only if the snippets did.
@@ -96,12 +111,36 @@ final class SnippetsModel: ObservableObject {
 
     // MARK: - The list
 
-    var rows: [Snippet] {
-        SnippetMenu.filter(list.snippets.map(SnippetMenuEntry.init), query: query)
-            .compactMap { entry in list.snippets.first { $0.id == entry.id } }
+    private func listChanged() {
+        listNumber += 1
+        waitingIDs = Set(list.waiting.map(\.snippet.id))
+        search = nil
+        clashOthers = nil
+        titles = Dictionary(list.snippets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        filterRows()
+        guard search == nil, !list.snippets.isEmpty else { return }
+        let number = listNumber, snippets = list.snippets
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let prepared = SnippetMenu.Search(snippets.map(SnippetMenuEntry.init))
+            DispatchQueue.main.async {
+                guard let self, number == self.listNumber, self.search == nil else { return }
+                self.search = prepared
+            }
+        }
     }
 
-    func isWaiting(_ id: String) -> Bool { list.waiting.contains { $0.snippet.id == id } }
+    private func filterRows() {
+        let snippets = list.snippets
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            rows = snippets
+            return
+        }
+        let search = search ?? SnippetMenu.Search(snippets.map(SnippetMenuEntry.init))
+        self.search = search
+        rows = search.matches(query).map { snippets[$0] }
+    }
+
+    func isWaiting(_ id: String) -> Bool { waitingIDs.contains(id) }
 
     // MARK: - The draft
 
@@ -255,14 +294,20 @@ final class SnippetsModel: ObservableObject {
     /// The snippets and rules whose abbreviation gets in the way of the draft's.
     var clashes: [(clash: SnippetAbbreviationClash, isRule: Bool)] {
         guard let draft, draft.enabled else { return [] }
-        var others = list.snippets.filter { $0.id != draft.id && $0.enabled && !$0.abbreviation.isEmpty }.map {
-            SnippetAbbreviationClash.Other(name: Self.title($0), abbreviation: $0.abbreviation, exactCase: $0.exactCase)
+        // By id first: a snippet's title is worked out only if it clashes.
+        let others = clashOthers ?? list.snippets.filter { $0.enabled && !$0.abbreviation.isEmpty }.map {
+            SnippetAbbreviationClash.Other(name: $0.id, abbreviation: $0.abbreviation, exactCase: $0.exactCase)
         }
-        others += app.rules.compactMap { rule -> SnippetAbbreviationClash.Other? in
+        clashOthers = others
+        let rules = app.rules.compactMap { rule -> SnippetAbbreviationClash.Other? in
             guard rule.enabled, let typed = rule.trigger.typedParts else { return nil }
-            return .init(name: SnippetMenu.preview(rule.name), abbreviation: typed.text, exactCase: typed.exactCase, isRule: true)
+            return .init(name: rule.name, abbreviation: typed.text, exactCase: typed.exactCase, isRule: true)
         }
-        return SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase, others: others)
+        let snippets = SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase,
+                                                     others: others.filter { $0.name != draft.id })
+        let typed = SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase, others: rules)
+        return snippets.map { found in (found.clash.renamed { titles[$0].map(Self.title) ?? "" }, false) }
+            + typed.map { found in (found.clash.renamed { SnippetMenu.preview($0) }, true) }
     }
 
     /// The name, else the abbreviation, else the start of the text, with nothing hidden in it.

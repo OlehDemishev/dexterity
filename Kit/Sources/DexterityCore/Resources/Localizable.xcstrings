@@ -39169,6 +39169,88 @@
           }
         }
       }
+    },
+    "Snippets are not inserted into Dexterity or into an app you excluded." : {
+      "comment" : "Shown on screen when the snippets panel was asked for while Dexterity itself or an excluded app is in front.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textbausteine werden nicht in Dexterity oder in eine ausgeschlossene App eingefügt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les extraits ne sont pas insérés dans Dexterity ni dans une app que vous avez exclue."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагменти не вставляються в Dexterity і у виключені вами програми."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragmenty nie są wstawiane do Dexterity ani do wykluczonej przez Ciebie aplikacji."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los fragmentos no se insertan en Dexterity ni en una app que hayas excluido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагменты не вставляются в Dexterity и в исключённые вами приложения."
+          }
+        }
+      }
+    },
+    "The file has more than %lld columns, the most that can be imported." : {
+      "comment" : "Error when importing snippets from a CSV file. %lld is a number (20).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei hat mehr als %lld Spalten, mehr lassen sich nicht importieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier compte plus de %lld colonnes, le maximum importable."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У файлі понад %lld стовпців — більше імпортувати не можна."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik ma więcej niż %lld kolumn, a więcej nie można zaimportować."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo tiene más de %lld columnas, el máximo que se puede importar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле больше %lld столбцов — больше импортировать нельзя."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

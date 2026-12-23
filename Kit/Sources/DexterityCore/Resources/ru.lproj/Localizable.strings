@@ -560,6 +560,8 @@
 	<string>Скольжение вдоль правого края</string>
 	<key>Smart zoom</key>
 	<string>Смарт-масштабирование</string>
+	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
+	<string>Фрагменты не вставляются в Dexterity и в исключённые вами приложения.</string>
 	<key>Space</key>
 	<string>Пробел</string>
 	<key>Square</key>
@@ -672,6 +674,8 @@
 	<string>Рисунок был длиной %1$@ ширины трекпада; для фигуры нужно не меньше %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Рисунок был почти прямой линией: это смахивание, а не фигура.</string>
+	<key>The file has more than %lld columns, the most that can be imported.</key>
+	<string>В файле больше %lld столбцов — больше импортировать нельзя.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
 	<string>В файле больше %lld фрагментов — это максимум для импорта.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>

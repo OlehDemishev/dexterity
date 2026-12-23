@@ -97,6 +97,14 @@ struct SnippetSidebar: View {
             .searchable(text: $snippets.query, placement: .sidebar, prompt: Text(verbatim: searchPrompt))
             footer
         }
+        .confirmationDialog(
+            Text("Delete this snippet?", comment: "Title of the confirmation."),
+            isPresented: Binding(get: { snippets.pendingDelete != nil }, set: { if !$0 { snippets.pendingDelete = nil } }),
+            titleVisibility: .visible,
+            presenting: snippets.pendingDelete
+        ) { id in
+            Button("Delete", role: .destructive) { snippets.delete(id) }
+        }
         .toolbar {
             ToolbarItem {
                 Button {
@@ -170,7 +178,7 @@ private struct SnippetRow: View {
             if isWaiting { WaitingBadge() }
         }
         .contextMenu {
-            Button("Delete", role: .destructive) { snippets.delete(snippet.id) }
+            Button("Delete…", role: .destructive) { snippets.pendingDelete = snippet.id }
         }
     }
 }

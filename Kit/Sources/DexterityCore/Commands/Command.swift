@@ -107,7 +107,9 @@ public enum Command: Codable, Hashable, Sendable {
     /// Inserts the snippet the user picked in the "Show snippets" panel into the app that was in front when it opened
     /// (#109, ADR-0054 point 9). `session`: the opening shown (`SnippetMenuState.open`); another one does nothing. The
     /// app's panel only: it types text into another app.
-    case insertSnippetFromMenu(id: String, session: Int)
+    /// `afterClicks`: chosen with the mouse, the panel stays this long, so that the second click of a double click does not
+    /// reach the app under it. The keys are held from the choice on.
+    case insertSnippetFromMenu(id: String, session: Int, afterClicks: TimeInterval = 0)
     /// The panel closed (Escape, a click elsewhere).
     case closeSnippetMenu(session: Int)
 

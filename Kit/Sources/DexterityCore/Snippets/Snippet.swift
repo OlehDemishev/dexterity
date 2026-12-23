@@ -18,6 +18,8 @@ public enum SnippetLimits {
     public static let maxTextLength = 20_000
     /// The most snippets used from the file, and imported at once (ADR-0054 point 10).
     public static let maxSnippets = 5_000
+    /// The most columns a CSV file may have. A file with thousands of them would freeze the window that draws them.
+    public static let maxImportColumns = 20
     /// The largest file that is imported.
     public static let maxImportBytes = 5 * 1024 * 1024
 }
@@ -79,6 +81,9 @@ public struct Snippet: Codable, Hashable, Identifiable, Sendable {
         self.exactCase = exactCase
     }
 
+    /// A decoder with this in its `userInfo` gives an entry without an id a new one.
+    static let newIDsKey = CodingUserInfoKey(rawValue: "dexterity.snippet-new-ids")!
+
     private enum CodingKeys: String, CodingKey {
         case id, name, abbreviation, text, enabled, onlyInApps, exceptApps, insert, wordStart, exactCase
     }
@@ -86,9 +91,11 @@ public struct Snippet: Codable, Hashable, Identifiable, Sendable {
     /// Lenient for a file written by hand: only `text` is needed. A value of the wrong kind or an unknown way to insert makes the snippet unreadable, never something else.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        // Without an id the place in the file gives one, the same at every read, so a row in a list stays the same row.
+        // Without an id the place in the file gives one, the same at every read, so a row in a list stays the same row. An
+        // import asks for a new one instead: the places of two files say nothing about their snippets being the same.
         id = try c.decodeIfPresent(String.self, forKey: .id)
-            ?? String(format: "00000000-0000-4000-8000-%012X", decoder.codingPath.last?.intValue ?? 0)
+            ?? (decoder.userInfo[Snippet.newIDsKey] != nil ? UUID().uuidString
+                : String(format: "00000000-0000-4000-8000-%012X", decoder.codingPath.last?.intValue ?? 0))
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
         abbreviation = try c.decodeIfPresent(String.self, forKey: .abbreviation) ?? ""
         text = try c.decode(String.self, forKey: .text)

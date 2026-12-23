@@ -560,6 +560,8 @@
 	<string>Ковзання вздовж правого краю</string>
 	<key>Smart zoom</key>
 	<string>Розумне масштабування</string>
+	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
+	<string>Фрагменти не вставляються в Dexterity і у виключені вами програми.</string>
 	<key>Space</key>
 	<string>Пробіл</string>
 	<key>Square</key>
@@ -672,6 +674,8 @@
 	<string>Малюнок мав довжину %1$@ ширини трекпеда; для фігури потрібно щонайменше %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Малюнок був майже прямою лінією: це проведення, а не фігура.</string>
+	<key>The file has more than %lld columns, the most that can be imported.</key>
+	<string>У файлі понад %lld стовпців — більше імпортувати не можна.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
 	<string>У файлі понад %lld фрагментів — це більше, ніж можна імпортувати.</string>
 	<key>The file is larger than %lld MB, the most Dexterity reads</key>

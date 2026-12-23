@@ -155,15 +155,22 @@ protocol KeyTapModule: DexterityModule {
     /// the work runs on the input thread, after the flag that stops new waits. Stopping the module and a changed armed set
     /// end it by themselves.
     func endKeys()
-    /// Inserts a snippet picked in the "Show snippets" panel into `front` (ADR-0054 point 9). `allowed` is asked on the
-    /// input thread before anything starts and again as the text goes; `refused` is told (on the input thread or at once)
-    /// if nothing could be started. Main thread; never blocks.
-    func insertSnippet(_ snippet: Snippet, front: String, allowed: @escaping () -> Bool, refused: @escaping () -> Void)
+    /// Begins inserting a snippet picked in the "Show snippets" panel into `front` (ADR-0054 point 9): the user's keys are
+    /// held from now on. The text waits for `releaseSnippet`; `panelStays` is how long the panel is still there. `allowed`
+    /// is asked again as the text goes. False: nothing began. Main thread.
+    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval, allowed: @escaping () -> Bool) -> Bool
+    func snippetPanelClosed()
+    func releaseSnippet()
+    /// The held keys are given back and nothing is inserted.
+    func dropSnippet()
 }
 
 extension KeyTapModule {
     func endKeys() {}
-    func insertSnippet(_ snippet: Snippet, front: String, allowed: @escaping () -> Bool, refused: @escaping () -> Void) { refused() }
+    func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval, allowed: @escaping () -> Bool) -> Bool { false }
+    func snippetPanelClosed() {}
+    func releaseSnippet() {}
+    func dropSnippet() {}
 }
 
 /// Never runs hidutil; every run fails. The default outside `EngineDependencies.live`.

@@ -14,6 +14,7 @@ public enum SnippetTransfer {
         case malformedCSV
         case notASnippetFile
         case noTextColumn
+        case tooManyColumns
 
         public var message: String {
             switch self {
@@ -27,6 +28,8 @@ public enum SnippetTransfer {
                 return Loc.string("The file is not a correct CSV file: a quotation mark does not end its field.", comment: "Error when importing snippets from a CSV file.")
             case .notASnippetFile:
                 return Loc.string("The file is not a snippets file exported by Dexterity.", comment: "Error when importing snippets from a JSON file.")
+            case .tooManyColumns:
+                return Loc.format("The file has more than %lld columns, the most that can be imported.", SnippetLimits.maxImportColumns, comment: "Error when importing snippets from a CSV file. %lld is a number (20).")
             case .noTextColumn:
                 return Loc.string("Choose which column holds the text.", comment: "Error when importing snippets from a CSV file and no column was chosen as the text of the snippets.")
             }
@@ -104,6 +107,8 @@ public enum SnippetTransfer {
                 wasQuoted = true
             } else if scalar == delimiter {
                 endField()
+                // Another field follows.
+                if row.count >= SnippetLimits.maxImportColumns { throw ImportError.tooManyColumns }
             } else if scalar == "\n" || scalar == "\r" {
                 if scalar == "\r", index + 1 < scalars.count, scalars[index + 1] == "\n" { index += 1 }
                 try endRow()
@@ -145,7 +150,9 @@ public enum SnippetTransfer {
         let text = try decodeText(data)
         let file: SnippetFile
         do {
-            file = try JSONDecoder().decode(SnippetFile.self, from: Data(text.utf8))
+            let decoder = JSONDecoder()
+            decoder.userInfo[Snippet.newIDsKey] = true
+            file = try decoder.decode(SnippetFile.self, from: Data(text.utf8))
         } catch {
             throw ImportError.notASnippetFile
         }

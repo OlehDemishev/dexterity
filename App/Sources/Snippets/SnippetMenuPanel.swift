@@ -14,23 +14,37 @@ final class SnippetMenuModel: ObservableObject {
     @Published private(set) var results: [SnippetMenuEntry]
     @Published private(set) var selection = 0
 
-    private var choose: ((Int, String) -> Void)?
+    /// The entries folded for the search, built beside the main thread while the panel appears.
+    private var prepared: SnippetMenu.Search?
+    private var choose: ((Int, String, TimeInterval) -> Void)?
     private var dismiss: ((Int) -> Void)?
     /// Return went down: the choice is made as it comes up, so neither it nor its repeats reach the app the text goes to.
     private var returnDown = false
 
-    init(session: Int, entries: [SnippetMenuEntry], choose: @escaping (Int, String) -> Void, dismiss: @escaping (Int) -> Void) {
+    /// How long the panel stays after a choice made with the mouse: a double click's second one must end on it.
+    var doubleClickTime: () -> TimeInterval = { NSEvent.doubleClickInterval }
+
+    init(session: Int, entries: [SnippetMenuEntry], choose: @escaping (Int, String, TimeInterval) -> Void,
+         dismiss: @escaping (Int) -> Void) {
         self.session = session
         self.entries = entries
         results = entries
         self.choose = choose
         self.dismiss = dismiss
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let search = SnippetMenu.Search(entries)
+            await MainActor.run { self?.prepared = search }
+        }
     }
 
     var isEmpty: Bool { entries.isEmpty }
 
     private func search() {
-        results = SnippetMenu.filter(entries, query: query)
+        // A key that comes before the folding is done waits for it: a list that does not show the search would let Return
+        // insert the wrong snippet.
+        let search = prepared ?? SnippetMenu.Search(entries)
+        prepared = search
+        results = search.filter(query)
         selection = 0
     }
 
@@ -56,15 +70,17 @@ final class SnippetMenuModel: ObservableObject {
     func returnReleased() {
         guard returnDown else { return }
         returnDown = false
-        pick(at: selection)
+        pick(at: selection, mouse: false)
     }
 
-    func pick(at index: Int) {
+    func pick(at index: Int, mouse: Bool) {
         guard results.indices.contains(index), let choose else { return }
         // Once: what follows closes the panel.
         self.choose = nil
-        dismiss = nil
-        choose(session, results[index].id)
+        // Chosen with the mouse, the panel stays for a double click's time, and a click elsewhere still takes it back.
+        let stays = mouse ? doubleClickTime() : 0
+        if stays == 0 { dismiss = nil }
+        choose(session, results[index].id, stays)
     }
 
     /// Escape, or a click or a switch elsewhere.
@@ -84,7 +100,8 @@ enum SnippetMenuPanel {
     private static var model: SnippetMenuModel?
     private static var clickMonitor: Any?
 
-    static func show(_ state: SnippetMenuState, choose: @escaping (Int, String) -> Void, dismiss: @escaping (Int) -> Void) {
+    static func show(_ state: SnippetMenuState, choose: @escaping (Int, String, TimeInterval) -> Void,
+                     dismiss: @escaping (Int) -> Void) {
         switch state {
         case .closed:
             close()
@@ -103,9 +120,15 @@ enum SnippetMenuPanel {
             clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { _ in
                 DispatchQueue.main.async { model.cancel() }
             }
-            // A panel that did not get the keyboard would keep Dexterity's shortcuts off with no way to see why.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                if self.model === model, self.panel?.isKeyWindow != true { model.cancel() }
+            expectKeyboard(model, isKey: { self.model !== model || self.panel?.isKeyWindow == true })
+        }
+    }
+
+    /// A panel that did not get the keyboard would keep Dexterity's shortcuts off with no way to see why.
+    static func expectKeyboard(_ model: SnippetMenuModel, isKey: @escaping @MainActor () -> Bool, after: TimeInterval = 0.5) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + after) {
+            MainActor.assumeIsolated {
+                if !isKey() { model.cancel() }
             }
         }
     }
@@ -153,7 +176,7 @@ enum SnippetMenuPanel {
 }
 
 /// Can become key without activating Dexterity. Never restored by the system.
-private final class MenuPanel: NSPanel {
+final class MenuPanel: NSPanel {
     var onReturnUp: (() -> Void)?
     var onResign: (() -> Void)?
 
@@ -175,6 +198,32 @@ private final class MenuPanel: NSPanel {
         super.sendEvent(event)
         // Return (36) and Enter of the number pad (76).
         if event.type == .keyUp, event.keyCode == 36 || event.keyCode == 76 { onReturnUp?() }
+    }
+
+    /// Dexterity's own menu shortcuts, ⌘Q among them, do nothing while the panel has the keyboard: only those that edit the
+    /// search field do what they say.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        guard modifiers.contains(.command) else { return super.performKeyEquivalent(with: event) }
+        // ⌘ with an arrow or Delete moves and deletes in the field: they go on as keys.
+        if [51, 117, 123, 124, 125, 126].contains(event.keyCode) { return false }
+        if let action = Self.editing(event.characters(byApplyingModifiers: .command)?.lowercased(), modifiers) {
+            NSApp.sendAction(action, to: nil, from: self)
+        }
+        return true
+    }
+
+    static func editing(_ key: String?, _ modifiers: NSEvent.ModifierFlags) -> Selector? {
+        if modifiers == [.command, .shift] { return key == "z" ? Selector(("redo:")) : nil }
+        guard modifiers == .command else { return nil }
+        switch key {
+        case "a": return #selector(NSResponder.selectAll(_:))
+        case "c": return #selector(NSText.copy(_:))
+        case "v": return #selector(NSText.paste(_:))
+        case "x": return #selector(NSText.cut(_:))
+        case "z": return Selector(("undo:"))
+        default: return nil
+        }
     }
 
     override func resignKey() {
@@ -233,7 +282,7 @@ struct SnippetMenuView: View {
                         ForEach(Array(model.results.enumerated()), id: \.element.id) { index, entry in
                             SnippetMenuRow(entry: entry, isSelected: index == model.selection)
                                 .id(entry.id)
-                                .onTapGesture { model.pick(at: index) }
+                                .onTapGesture { model.pick(at: index, mouse: true) }
                         }
                     }
                 }
