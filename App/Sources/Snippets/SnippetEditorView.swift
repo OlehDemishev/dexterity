@@ -57,8 +57,7 @@ struct SnippetEditorView: View {
 
     @ViewBuilder private var banners: some View {
         if let failure = snippets.failure {
-            Label { Text(verbatim: failure) } icon: { Image(systemName: "exclamationmark.octagon.fill") }
-                .foregroundStyle(.red)
+            WarningLabel.failure(failure)
                 .fixedSize(horizontal: false, vertical: true)
         }
         if let conflict = snippets.conflict {
@@ -177,9 +176,8 @@ struct SnippetEditorView: View {
             }
             Spacer()
             if let problem = snippets.problem, snippets.isDirty, !draft.text.isEmpty {
-                Text(verbatim: problem.message)
+                WarningLabel.failure(problem.message)
                     .font(.caption)
-                    .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button("Revert") { snippets.useSaved() }

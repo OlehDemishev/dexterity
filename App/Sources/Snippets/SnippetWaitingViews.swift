@@ -28,7 +28,7 @@ struct WaitingSnippetsDetail: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     if let failure = snippets.failure {
-                        Text(verbatim: failure).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                        WarningLabel.failure(failure).fixedSize(horizontal: false, vertical: true)
                     }
                     Text("These snippets have no approval as they are now, so they are not inserted until you approve them. A snippet types into whatever app is in front. Approve only snippets you wrote yourself. If you do not know one, delete it.")
                         .foregroundStyle(.secondary)

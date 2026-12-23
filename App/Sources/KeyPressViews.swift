@@ -26,9 +26,8 @@ struct KeyPressSections: View {
                 Text("Time for each key: \(settings.sequenceTimeout, specifier: "%.2f") s", comment: "Settings → Keyboard → Leader sequences: how long each key of a sequence may take after the one before. %.2f is a number of seconds, “s” stands for seconds.")
             }
             ForEach(Array(model.sequenceProblems.enumerated()), id: \.offset) { _, problem in
-                Label(problem.message, systemImage: "exclamationmark.triangle")
+                WarningLabel(problem.message, symbol: "exclamationmark.triangle")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
             }
         } header: {
             Text("Leader sequences", comment: "Settings → Keyboard: heading of the section about rules that start with a leader key followed by other keys.")

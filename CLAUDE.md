@@ -62,6 +62,7 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             `fittingSize` FIRST, then clear `sizingOptions` (the other order gives 0 x 0: a panel nobody sees);
                             `WrapLayout` wraps a long text at a width and is as tall as its lines. Tools/PanelCheck builds the real
                             panel views in every kind of content and fails on an empty size: part of check.sh, English and German
+  WarningLabel.swift        every warning and failure sentence in a window (#146): only the sign has the colour, the text never (contrast)
   Updater.swift             Sparkle (ADR-0014, 0032): the only file that imports it. UI-only, not a Command
   LanguageSettings.swift    language picker (#51): AppleLanguages in the app's own defaults domain, the same
                             setting as System Settings' per-app language; restart. UI-only, not a Command

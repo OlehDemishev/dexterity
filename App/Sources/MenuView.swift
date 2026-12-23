@@ -60,7 +60,7 @@ struct MenuView: View {
                 .lineLimit(2)
 
             if let error = model.status.configError {
-                Text(error).font(.caption).foregroundStyle(.red)
+                WarningLabel.failure(error).font(.caption)
             }
             if !model.status.unreadableRules.isEmpty {
                 // Leads to the rules that could not be read in the Rules window (#26).
@@ -73,7 +73,7 @@ struct MenuView: View {
                     }
                 }
                 .buttonStyle(.link)
-                .font(.caption).foregroundStyle(Color.primary)
+                .font(.caption)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .help(model.status.unreadableRules.joined(separator: "\n"))
@@ -90,7 +90,7 @@ struct MenuView: View {
                     }
                 }
                 .buttonStyle(.link)
-                .font(.caption).foregroundStyle(Color.primary)
+                .font(.caption)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -106,7 +106,7 @@ struct MenuView: View {
                     }
                 }
                 .buttonStyle(.link)
-                .font(.caption).foregroundStyle(Color.primary)
+                .font(.caption)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }

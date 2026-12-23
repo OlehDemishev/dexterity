@@ -153,9 +153,8 @@ private struct RemapRow: View {
                 .accessibilityLabel("Delete")
             }
             if let problem {
-                Text(verbatim: problem.message)
+                WarningLabel.failure(problem.message)
                     .font(.caption)
-                    .foregroundStyle(.red)
             }
         }
         .opacity(remap.enabled ? 1 : 0.6)

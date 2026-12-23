@@ -7,11 +7,12 @@
 **Now:**
 - #110: a modifier pressed alone and "Switch keyboard layout" (`feat/keyboard-layouts`, PR 141); the layout per app and the label come after
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
+- #146: readable warning texts in all windows (`fix/warning-contrast`): built, waits for Oleh's look at the pictures
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
-- #146: orange warning texts in the older windows; #144: clashes the editors do not warn about
+- #144: clashes the editors do not warn about
 - #111, #112, #114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
@@ -24,6 +25,14 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — Readable warnings in all windows (branch `fix/warning-contrast`)
+
+Done: #146. Orange text on light had a contrast of 2.3 to 1, small red text 3.6 to 1. Now only the sign has the colour and the sentence
+is in the normal text colour, through one view (`WarningLabel`): menu, Settings, Rules, Key Remaps, visualizer, snippets, shortcuts.
+Warnings in the menu that open something look like the menu's other links. `render-snippets.sh` draws all these places.
+Checked: `./scripts/check.sh` green; pictures in English, German and Russian, light and dark.
+Left: grey notes (`secondary`, 3.95 to 1) are macOS's own choice and stay. VoiceOver not tried. Not opened in a running app.
 
 ## 2026-12-23 — Switched-off rules cannot be run from outside (branch `fix/switched-off-rules`)
 

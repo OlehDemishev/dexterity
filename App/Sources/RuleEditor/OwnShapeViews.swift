@@ -129,9 +129,8 @@ struct OwnShapeSheet: View {
                 if value.count > OwnShape.maxNameLength { model.name = String(value.prefix(OwnShape.maxNameLength)) }
             }
             if let nameNotice = model.nameNotice {
-                Text(verbatim: nameNotice)
+                WarningLabel.failure(nameNotice)
                     .font(.caption)
-                    .foregroundStyle(.red)
             }
 
             Toggle(isOn: $model.onlyAsDrawn) {

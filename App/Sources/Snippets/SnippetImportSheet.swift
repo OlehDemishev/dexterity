@@ -11,7 +11,7 @@ struct SnippetImportSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Import Snippets", comment: "Title of the import sheet.").font(.title3.weight(.semibold))
             if let failure = importer.failure {
-                Text(verbatim: failure).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                WarningLabel.failure(failure).fixedSize(horizontal: false, vertical: true)
             }
             if !importer.csv.isEmpty { columns }
             if let preview = importer.preview {
