@@ -36,12 +36,43 @@ extension Harness {
         resetCommands()
     }
 
+    /// A saved rule with one "Press keys" action per combo, not edited in this session: as one read from the file.
+    func savedKeyActionsRule(_ combos: [KeyCombo]) -> UUID {
+        let rule = Rule(name: "Keys", trigger: .keyboardShortcut(combo: KeyCombo(key: "k", modifiers: [.cmd])),
+                        actions: combos.map { .sendShortcut(combo: $0) })
+        app.run(.upsertRule(rule: rule, basedOn: nil))
+        pump()
+        expect(editor.state(rule.id) == .clean, "the rule did not save (state \(editor.state(rule.id)))")
+        return rule.id
+    }
+
+    func pressKeys(_ id: UUID) -> [KeyCombo] { editor.binding(id).wrappedValue.actions.compactMap { $0.action.keyCombo } }
+
+    func recordPressKeys(_ id: UUID, action index: Int) {
+        let actionID = editor.binding(id).wrappedValue.actions[index].id
+        editor.startRecording(.keys(ruleID: id, actionID: actionID))
+        expect(editor.recording != nil && engineRecording, "recording did not start")
+        resetCommands()
+    }
+
     /// The saved rule changes without the editor having made the change.
     func changeFromOutside(_ id: UUID, _ change: (inout Rule) -> Void) {
         guard var rule = app.rules.first(where: { $0.id == id }) else { return expect(false, "rule not found") }
         change(&rule)
         app.run(.upsertRule(rule: rule, basedOn: nil))
         pump()
+    }
+
+    /// Ended once, with the notice under the action now at `index`, nothing put anywhere and the next key not taken.
+    func expectKeysRecordingEnded(_ id: UUID, action index: Int, keys: [KeyCombo]) {
+        expect(editor.recording == nil && !engineRecording, "still recording")
+        expect(cancels == 1, "cancelled \(cancels) times, not once")
+        let actionID = editor.binding(id).wrappedValue.actions[index].id
+        let shown = editor.notice(for: .keys(ruleID: id, actionID: actionID))
+        expect(shown == RuleEditorSession.RecordingNotice.cancelled.message, "no notice under the action: \(String(describing: shown))")
+        expect(!fake.press(.keyboardShortcut(combo: z)), "the next key was taken")
+        pump(0.2)
+        expect(pressKeys(id) == keys, "the actions are not as in the file: \(pressKeys(id).map(\.key))")
     }
 
     /// The recording ended once, the editor and the engine agree, the notice stands under the action, and a key pressed now is not taken.
@@ -196,6 +227,30 @@ let complexRulesChecks: [Check] = [
         h.app.setPaused(false)
         h.pump()
         h.expect(h.app.status.variablesOn == 0, "resuming brought a variable back")
+    },
+    Check(name: "keys: two Press keys actions swap in the file while the first is recorded (#136)") { h in
+        let rule = h.savedKeyActionsRule([a, b])
+        h.recordPressKeys(rule, action: 0)
+        h.changeFromOutside(rule) { $0.actions.swapAt(0, 1) }
+        h.expectKeysRecordingEnded(rule, action: 0, keys: [b, a])
+    },
+    Check(name: "keys: the key is pressed as the actions swap, before its report arrives (#136)") { h in
+        let rule = h.savedKeyActionsRule([a, b])
+        h.recordPressKeys(rule, action: 0)
+        h.press(z)
+        h.changeFromOutside(rule) { $0.actions.swapAt(0, 1) }
+        h.pump(0.2)
+        h.expect(h.pressKeys(rule) == [b, a], "the recorded key landed in another action: \(h.pressKeys(rule).map(\.key))")
+        h.expect(h.editor.recording == nil && !h.engineRecording, "still recording")
+    },
+    Check(name: "keys: the rule changes outside but not its actions: the recording goes on (#136)") { h in
+        let rule = h.savedKeyActionsRule([a, b])
+        h.recordPressKeys(rule, action: 1)
+        h.changeFromOutside(rule) { $0.name = "Renamed" }
+        h.expect(h.editor.recording != nil && h.engineRecording, "the recording ended though the actions did not change")
+        h.press(z)
+        h.pump(0.2)
+        h.expect(h.pressKeys(rule) == [a, z], "the key is not in the second action: \(h.pressKeys(rule).map(\.key))")
     },
     Check(name: "keys: a rule made in this session is renamed outside: the recording goes on (#136)") { h in
         let rule = h.savedKeysRule([a, b])
