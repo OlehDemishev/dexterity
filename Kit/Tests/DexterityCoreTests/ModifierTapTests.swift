@@ -82,6 +82,18 @@ final class ModifierTapTests: XCTestCase {
         XCTAssertFalse(fires([down(at: 1), change(55, both, at: 1.02), change(55, KeyFlags.flags(forModifierCode: 54)!, at: 1.05), up(at: 1.1)]))
     }
 
+    func testTheSameKeyOfASecondKeyboardSpoilsThePress() {
+        // Held on one keyboard, tapped on another: the flags still show it down after the other's up.
+        XCTAssertFalse(fires([down(at: 1), down(at: 5), down(at: 5.1), up(at: 5.15)]))
+        // An up that was never seen: the next press is spoiled, the one after counts.
+        var watcher = watcher()
+        _ = watcher.see(down(at: 1), dexterityHolds: false)
+        _ = watcher.see(down(at: 3), dexterityHolds: false)
+        XCTAssertNil(watcher.see(up(at: 3.1), dexterityHolds: false))
+        _ = watcher.see(down(at: 4), dexterityHolds: false)
+        XCTAssertNotNil(watcher.see(up(at: 4.1), dexterityHolds: false))
+    }
+
     func testWhatDexterityHoldsAndAResetCancel() {
         XCTAssertFalse(fires([down(at: 1), up(at: 1.1)], holds: true))
         var watcher = watcher()

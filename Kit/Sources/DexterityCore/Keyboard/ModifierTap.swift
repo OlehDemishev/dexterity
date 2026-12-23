@@ -78,6 +78,9 @@ public struct ModifierTapWatcher: Equatable, Sendable {
     public let limit: TimeInterval
     public let trigger: Trigger
     private var pressedAt: TimeInterval?
+    /// The key was seen going down and not yet up. A second down then is another keyboard's same key (or a lost up): the press is
+    /// spoiled until an up, so a key held on one keyboard can never be taken for a quick press of the other.
+    private var isDownSeen = false
     /// Ordinary keys seen down and not up, with when. Only the codes, only in memory.
     private var keysDown: [UInt16: TimeInterval] = [:]
 
@@ -92,6 +95,7 @@ public struct ModifierTapWatcher: Equatable, Sendable {
 
     public mutating func reset() {
         pressedAt = nil
+        isDownSeen = false
         keysDown = [:]
     }
 
@@ -103,7 +107,13 @@ public struct ModifierTapWatcher: Equatable, Sendable {
             pressedAt = nil
             return nil
         }
-        guard event.code == key.keyCode, let down = event.isDown, !dexterityHolds, isAlone(event.flags, down: down) else {
+        guard event.code == key.keyCode, let down = event.isDown else {
+            pressedAt = nil
+            return nil
+        }
+        let again = down && isDownSeen
+        isDownSeen = down
+        guard !again, !dexterityHolds, isAlone(event.flags, down: down) else {
             pressedAt = nil
             return nil
         }
