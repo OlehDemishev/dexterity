@@ -199,6 +199,16 @@ final class UnreadableRuleTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(UnreadableRule.self, from: JSONEncoder().encode(kept)), kept)
     }
 
+    /// Thousands of rules kept as text are put back in one pass: searching from the start for each took 45 s for these.
+    func testManyKeptTextsAreWrittenQuickly() throws {
+        let kept = (0..<20_000).map { UnreadableRule(position: $0, name: nil, reason: "r", json: nil, text: "[\($0), 1e999]") }
+        let file = RuleFile(profile: "default", rules: [], unreadableRules: kept)
+        let start = Date()
+        let data = try file.fileData(using: JSONEncoder())
+        XCTAssertLessThan(Date().timeIntervalSince(start), 5)
+        XCTAssertEqual(RuleElementTexts.read(data), kept.compactMap(\.text))
+    }
+
     // MARK: - Whole-file failures stay as they were (ADR-0004)
 
     func testAFileWithoutUsableStructureStillFailsAsAWhole() {

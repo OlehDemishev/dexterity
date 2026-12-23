@@ -19,7 +19,8 @@ public struct UnreadableRule: Codable, Hashable, Sendable {
     /// coding keys and a fixed description, never a value from the file (ADR-0015).
     public var reason: String
     /// The rule exactly as it was in the file. nil only if it holds a number no Swift type can hold
-    /// (such as 1e400); `text` is then what is written back.
+    /// (such as 1e400), or a number or string that is not valid JSON, which the decoder notices only when it reads
+    /// that value; `text` is then what is written back.
     public var json: RawJSON? {
         didSet { contentHash = Self.contentHash(of: json, text: text) }
     }

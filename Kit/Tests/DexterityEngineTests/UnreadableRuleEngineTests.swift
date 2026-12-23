@@ -116,6 +116,7 @@ final class UnreadableRuleEngineTests: XCTestCase {
         let before = engine.status.unreadableRules
         XCTAssertEqual(engine.execute(.reloadConfig, from: .ui), .ok)
         XCTAssertEqual(engine.status.unreadableRules, before, "what the reloaded file says")
+        XCTAssertEqual(engine.ruleFile.rules.map(\.name), ["Two", "Added"])
     }
 
     func testFixingTheFileMakesTheRuleReadable() throws {

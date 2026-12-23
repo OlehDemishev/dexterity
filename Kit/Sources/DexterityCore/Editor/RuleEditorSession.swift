@@ -161,6 +161,12 @@ public struct RuleEditorSession: Sendable {
                     for (index, action) in zip(followed.actions.indices, edit.draft.actions) {
                         followed.actions[index].id = action.id
                     }
+                    // An action that is new here must not get the identity of one that moved up when another was removed.
+                    var used = Set(edit.draft.actions.map(\.id))
+                    for index in followed.actions.indices.dropFirst(edit.draft.actions.count)
+                    where !used.insert(followed.actions[index].id).inserted {
+                        followed.actions[index].id = UUID()
+                    }
                     edits[id] = Edit(draft: followed, base: current)
                 } else {
                     edits[id] = nil

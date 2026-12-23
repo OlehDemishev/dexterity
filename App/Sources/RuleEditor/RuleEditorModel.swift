@@ -475,6 +475,10 @@ final class RuleEditorModel: ObservableObject {
     private func endRecording(_ target: RuleEditorSession.RecordingTarget?, ifActionsAreNot before: [Action]?) {
         guard let target, recording == target, target.actionID != nil,
               let now = actions(of: target.ruleID), now != before else { return }
+        guard session.draft(for: target.ruleID)?.actions.contains(where: { $0.id == target.actionID }) == true else {
+            // The action itself is gone: there is no place for a notice, and one added there later must not show it.
+            return cancelRecording(silently: true, discarding: true)
+        }
         if case .keyInSequence = target {
             end(target, saying: .keysChanged)
         } else {

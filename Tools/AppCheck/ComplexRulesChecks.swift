@@ -270,5 +270,28 @@ let complexRulesChecks: [Check] = [
         let shown = h.editor.notice(for: .keyInSequence(ruleID: rule.id, actionID: shownID, index: 0, keys: h.combos(rule.id)))
         h.expect(shown == RuleEditorSession.RecordingNotice.keysChanged.message, "the notice is not shown: \(String(describing: shown))")
         h.expect(h.editor.recording == nil && !h.engineRecording, "still recording")
+    },
+    Check(name: "keys: an action removed here, then one added in the file: each has its own identity (#136)") { h in
+        let rule = h.savedKeyActionsRule([a, b])
+        h.editor.update(rule) { $0.removeAction(id: $0.actions[0].id) }
+        h.editor.save(rule); h.pump()
+        h.expect(h.editor.state(rule) == .clean, "not clean")
+        h.changeFromOutside(rule) { $0.actions.append(.sendShortcut(combo: c)) }
+        let ids = h.editor.binding(rule).wrappedValue.actions.map(\.id)
+        h.expect(Set(ids).count == ids.count, "duplicate ids")
+        h.editor.startRecording(.keys(ruleID: rule, actionID: ids[1]))
+        h.press(z); h.pump(0.2)
+        h.expect(h.pressKeys(rule) == [b, z], "keys \(h.pressKeys(rule).map(\.key)), wanted b z")
+        h.editor.update(rule) { $0.removeAction(id: ids[1]) }
+        h.expect(h.pressKeys(rule).count == 1, "removing the 2nd left \(h.pressKeys(rule).count) actions")
+    },
+    Check(name: "keys: the recorded action is deleted in the file: no notice under one added there later (#136)") { h in
+        let rule = h.savedKeyActionsRule([a, b])
+        h.recordPressKeys(rule, action: 1)
+        h.changeFromOutside(rule) { $0.actions.removeLast() }
+        h.expect(h.editor.recording == nil && !h.engineRecording, "still recording")
+        h.changeFromOutside(rule) { $0.actions.append(.sendShortcut(combo: c)) }
+        let id = h.editor.binding(rule).wrappedValue.actions[1].id
+        h.expect(h.editor.notice(for: .keys(ruleID: rule, actionID: id)) == nil, "notice under the new action")
     }
 ]

@@ -369,11 +369,18 @@ public struct RuleFile: Codable, Hashable, Sendable {
         encoder.userInfo[.ruleTextPlaceholders] = placeholders
         let data = try encoder.encode(self)
         guard !placeholders.texts.isEmpty else { return data }
-        var file = String(decoding: data, as: UTF8.self)
+        // The tokens stand in `data` in the order they were added: one pass.
+        var file = Data(), from = data.startIndex
         for (token, text) in placeholders.texts {
-            if let range = file.range(of: "\"\(token)\"") { file.replaceSubrange(range, with: text) }
+            guard let range = data.range(of: Data("\"\(token)\"".utf8), in: from..<data.endIndex) else {
+                throw EncodingError.invalidValue(token, .init(codingPath: [], debugDescription: "a kept rule was lost"))
+            }
+            file.append(data[from..<range.lowerBound])
+            file.append(Data(text.utf8))
+            from = range.upperBound
         }
-        return Data(file.utf8)
+        file.append(data[from...])
+        return file
     }
 
     private enum Element {
