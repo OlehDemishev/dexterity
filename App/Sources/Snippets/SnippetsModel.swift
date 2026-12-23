@@ -1,0 +1,268 @@
+import Foundation
+import DexterityCore
+
+/// The state of the Snippets window (#109, ADR-0054): the list, the one draft being edited, and what happens when
+/// snippets.json changes under it. Everything goes through commands (ADR-0003). Lives as long as the app, so a draft
+/// survives closing the window. Nothing of it is stored, logged or restored by the system.
+final class SnippetsModel: ObservableObject {
+    /// What the right side shows.
+    enum Selection: Hashable {
+        case snippet(String)
+        case draft
+        case waiting
+    }
+
+    /// The saved snippet changed or went while the draft was open.
+    enum Conflict: Equatable {
+        case changed
+        case deleted
+    }
+
+    @Published private(set) var list = SnippetList(snippets: [], waiting: [])
+    @Published var query = ""
+    @Published private(set) var selection: Selection?
+    /// The snippet being edited, and the saved one it was made from (nil: new).
+    @Published var draft: Snippet?
+    @Published private(set) var original: Snippet?
+    @Published private(set) var conflict: Conflict?
+    /// Why the last command failed.
+    @Published var failure: String?
+    /// Where the user wants to go while the draft has changes that are not saved.
+    @Published var pendingSelection: Selection?
+
+    private unowned let app: AppModel
+    private var isOpen = false
+    private var revisionSeen: Int?
+
+    init(app: AppModel) {
+        self.app = app
+    }
+
+    // MARK: - Window
+
+    func open() {
+        isOpen = true
+        refresh()
+    }
+
+    /// The texts are dropped with the window; a draft with changes stays.
+    func close() {
+        isOpen = false
+        if !isDirty { discard() }
+        list = SnippetList(snippets: [], waiting: [])
+        query = ""
+        failure = nil
+        pendingSelection = nil
+    }
+
+    /// Called whenever the status changes: reads the list again only if the snippets did.
+    func statusChanged() {
+        guard isOpen, app.status.snippetsRevision != revisionSeen else { return }
+        refresh()
+    }
+
+    func refresh() {
+        revisionSeen = app.status.snippetsRevision
+        // Not through `run`: it would refresh, and be asked again from inside.
+        guard case .snippets(let fresh) = app.engine.execute(.listSnippets, from: .ui) else { return }
+        list = fresh
+        follow()
+    }
+
+    /// The draft against what is saved now.
+    private func follow() {
+        guard let draft, let original else {
+            if case .waiting = selection, list.waiting.isEmpty { selection = nil }
+            return
+        }
+        guard let saved = list.snippets.first(where: { $0.id == draft.id }) else {
+            if isDirty {
+                conflict = .deleted
+            } else {
+                discard()
+            }
+            return
+        }
+        if saved == original {
+            conflict = nil
+        } else if !isDirty || saved == draft {
+            self.draft = saved
+            self.original = saved
+            conflict = nil
+        } else {
+            conflict = .changed
+        }
+    }
+
+    // MARK: - The list
+
+    var rows: [Snippet] {
+        SnippetMenu.filter(list.snippets.map(SnippetMenuEntry.init), query: query)
+            .compactMap { entry in list.snippets.first { $0.id == entry.id } }
+    }
+
+    func isWaiting(_ id: String) -> Bool { list.waiting.contains { $0.snippet.id == id } }
+
+    // MARK: - The draft
+
+    var isDirty: Bool {
+        guard let draft else { return false }
+        guard let original else { return true }
+        return draft != original
+    }
+
+    /// What is saved of the draft: the name cleaned and the abbreviation in its one spelling, as the engine saves it.
+    private var cleaned: Snippet? {
+        guard var snippet = draft else { return nil }
+        snippet.name = OwnShape.clean(name: snippet.name)
+        snippet.abbreviation = Abbreviation.canonical(snippet.abbreviation)
+        return snippet
+    }
+
+    var problem: SnippetProblem? { cleaned?.problem }
+
+    var canSave: Bool { isDirty && problem == nil && conflict == nil }
+
+    /// Asked for by a click in the list: a draft with changes is not thrown away without a word.
+    func request(_ target: Selection?) {
+        guard target != selection else { return }
+        if isDirty {
+            pendingSelection = target ?? .draft
+        } else {
+            go(to: target)
+        }
+    }
+
+    func newSnippet() {
+        request(.draft)
+    }
+
+    /// The answer to "discard the changes?": Save, then go, or throw them away.
+    func leave(saving: Bool) {
+        guard let target = pendingSelection else { return }
+        pendingSelection = nil
+        if saving, !save() { return }
+        discard()
+        // "New" asked for while a new draft had changes comes here as `.draft`.
+        go(to: target)
+    }
+
+    private func go(to target: Selection?) {
+        failure = nil
+        conflict = nil
+        switch target {
+        case .snippet(let id):
+            guard let snippet = list.snippets.first(where: { $0.id == id }) else { return discard() }
+            selection = target
+            original = snippet
+            draft = snippet
+        case .draft:
+            selection = .draft
+            original = nil
+            draft = Snippet(text: "")
+        case .waiting:
+            discard()
+            selection = .waiting
+        case nil:
+            discard()
+        }
+    }
+
+    func discard() {
+        selection = nil
+        draft = nil
+        original = nil
+        conflict = nil
+    }
+
+    /// Takes what the file holds now, or forgets a draft of a deleted snippet.
+    func useSaved() {
+        guard let draft else { return }
+        if let saved = list.snippets.first(where: { $0.id == draft.id }) {
+            self.draft = saved
+            original = saved
+            conflict = nil
+        } else {
+            discard()
+        }
+    }
+
+    /// Keeps the draft: the next save goes over what the file holds now (or adds it again).
+    func keepMine() {
+        guard let draft else { return }
+        original = list.snippets.first { $0.id == draft.id }
+        conflict = nil
+    }
+
+    @discardableResult
+    func save() -> Bool {
+        // What is saved may have changed since the list was read.
+        refresh()
+        guard conflict == nil, let snippet = cleaned, snippet.problem == nil else { return false }
+        let basedOn = original?.fingerprint.value
+        guard run(.saveSnippet(snippet: snippet, basedOn: basedOn)) else { return false }
+        draft = snippet
+        original = list.snippets.first { $0.id == snippet.id } ?? snippet
+        draft = original
+        selection = .snippet(snippet.id)
+        return true
+    }
+
+    func delete(_ id: String) {
+        guard run(.deleteSnippet(id: id)) else { return }
+        if draft?.id == id { discard() }
+    }
+
+    func setEnabled(_ id: String, _ enabled: Bool) {
+        // The draft's own switch follows: on and off is saved at once, the rest with Save.
+        let wasDraft = draft?.id == id
+        if wasDraft {
+            draft?.enabled = enabled
+            original?.enabled = enabled
+        }
+        if !run(.setSnippetEnabled(id: id, enabled: enabled)), wasDraft {
+            draft?.enabled = !enabled
+            original?.enabled = !enabled
+        }
+    }
+
+    /// Exactly the fingerprints shown.
+    func approve(_ waiting: [WaitingSnippet]) {
+        _ = run(.approveSnippets(fingerprints: waiting.map(\.fingerprint)))
+    }
+
+    private func run(_ command: Command) -> Bool {
+        failure = nil
+        let result = app.run(command, quiet: true)
+        defer { refresh() }
+        if case .failed(let text) = result {
+            app.message = nil
+            failure = text
+            return false
+        }
+        return result == .ok
+    }
+
+    // MARK: - Warnings
+
+    /// The snippets and rules whose abbreviation gets in the way of the draft's.
+    var clashes: [(clash: SnippetAbbreviationClash, isRule: Bool)] {
+        guard let draft, draft.enabled else { return [] }
+        var others = list.snippets.filter { $0.id != draft.id && $0.enabled && !$0.abbreviation.isEmpty }.map {
+            SnippetAbbreviationClash.Other(name: Self.title($0), abbreviation: $0.abbreviation, exactCase: $0.exactCase)
+        }
+        others += app.rules.compactMap { rule -> SnippetAbbreviationClash.Other? in
+            guard rule.enabled, let typed = rule.trigger.typedParts else { return nil }
+            return .init(name: SnippetMenu.preview(rule.name), abbreviation: typed.text, exactCase: typed.exactCase, isRule: true)
+        }
+        return SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase, others: others)
+    }
+
+    /// The name, else the abbreviation, else the start of the text, with nothing hidden in it.
+    static func title(_ snippet: Snippet) -> String {
+        for text in [snippet.name, snippet.abbreviation, snippet.text] where !text.isEmpty {
+            return SnippetMenu.preview(text, length: 60)
+        }
+        return String(localized: "New snippet", comment: "Title of a snippet that has no name, abbreviation or text yet.")
+    }
+}

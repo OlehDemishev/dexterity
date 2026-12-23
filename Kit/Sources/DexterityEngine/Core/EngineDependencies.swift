@@ -65,6 +65,10 @@ struct EngineDependencies {
     var clipboard: ClipboardAccess = NoClipboard()
     /// Whether an input method is selected (ADR-0054 point 2). The default never says so.
     var inputMethods: InputMethodWatching = NoInputMethods()
+    /// Whether a password field or Secure Input is active (ADR-0054 point 9). The default says no; `live` asks macOS.
+    var secureInputIsOn: () -> Bool = { false }
+    /// How long after the snippets panel closed the text goes, so the keyboard is back at the app. Tests make it short.
+    var snippetMenuDelay: TimeInterval = 0.15
 
     static let live = EngineDependencies(
         makeModules: { [
@@ -100,7 +104,8 @@ struct EngineDependencies {
         haptics: TrackpadHaptics(),
         keySender: SystemKeySending(),
         clipboard: SystemClipboard(),
-        inputMethods: SystemInputMethods()
+        inputMethods: SystemInputMethods(),
+        secureInputIsOn: { SecureInput.isOn }
     )
 }
 
@@ -150,10 +155,15 @@ protocol KeyTapModule: DexterityModule {
     /// the work runs on the input thread, after the flag that stops new waits. Stopping the module and a changed armed set
     /// end it by themselves.
     func endKeys()
+    /// Inserts a snippet picked in the "Show snippets" panel into `front` (ADR-0054 point 9). `allowed` is asked on the
+    /// input thread before anything starts and again as the text goes; `refused` is told (on the input thread or at once)
+    /// if nothing could be started. Main thread; never blocks.
+    func insertSnippet(_ snippet: Snippet, front: String, allowed: @escaping () -> Bool, refused: @escaping () -> Void)
 }
 
 extension KeyTapModule {
     func endKeys() {}
+    func insertSnippet(_ snippet: Snippet, front: String, allowed: @escaping () -> Bool, refused: @escaping () -> Void) { refused() }
 }
 
 /// Never runs hidutil; every run fails. The default outside `EngineDependencies.live`.

@@ -85,6 +85,10 @@ struct TypingEnvironment {
 
 enum SnippetRefusal {
     case tooLong, clipboardTooLarge
+    /// Picked in the "Show snippets" panel and not inserted: the app in front changed, Pause, sleep, a change meanwhile.
+    case notInserted
+    /// A password field or Secure Input.
+    case secureInput
 
     var message: String {
         switch self {
@@ -92,6 +96,10 @@ enum SnippetRefusal {
             return Loc.string("The snippet was not inserted: with its variables the text is too long.", comment: "Shown on screen when a snippet (a text that typing an abbreviation inserts) could not be inserted.")
         case .clipboardTooLarge:
             return Loc.string("The snippet was not inserted: the clipboard holds too much to be put back afterwards.", comment: "Shown on screen when a snippet (a text that typing an abbreviation inserts) could not be inserted because pasting it would lose what is on the clipboard.")
+        case .notInserted:
+            return Loc.string("The snippet was not inserted.", comment: "Shown on screen when a snippet picked in the snippets panel was not inserted, for example because another app came to the front or Dexterity was paused.")
+        case .secureInput:
+            return Loc.string("The snippet was not inserted: a password field or Secure Input is active.", comment: "Shown on screen when a snippet was not inserted or the snippets panel was not opened because macOS protects what is typed (Secure Input). Use the macOS term for password fields.")
         }
     }
 }
@@ -157,12 +165,15 @@ final class TypingController: TypedKeySink {
 
     private struct Pending {
         var token: Int
-        /// The key that completed the abbreviation: given back if nothing can be inserted.
-        var key: CGEvent
-        var code: UInt16
+        /// The key that completed the abbreviation: given back if nothing can be inserted. nil: the snippet was picked in
+        /// the panel, and no key waits for it.
+        var key: CGEvent?
+        var code: UInt16?
         var delete: Int
         var target: TypingTarget
         var front: String?
+        /// Asked once more as the text goes: the approval and every end of the panel (`insert`). Abbreviations: always.
+        var allowed: () -> Bool = { true }
         var startedAt: TimeInterval
         /// nil while the main thread prepares a paste.
         var plan: SnippetPlan?
@@ -189,6 +200,9 @@ final class TypingController: TypedKeySink {
         self.environment = environment
     }
 
+    /// Called on the input thread when an insertion is over, however it ended.
+    var onIdle: (() -> Void)?
+    var hasTargets: Bool { !targets.isEmpty }
     var isEmpty: Bool { reader.isEmpty }
     /// Tests: an insertion is under way.
     var isInserting: Bool { pending != nil }
@@ -304,26 +318,43 @@ final class TypingController: TypedKeySink {
                           startedAt: now, plan: nil, ready: false)
         startWatchdog()
         switch target {
-        case .rule:
-            ready(token, nil)
-        case .snippet(let snippet):
-            // The length first: a long text is not even looked through here.
-            if snippet.insert == .paste || snippet.text.utf16.count > SnippetLimits.maxTypedLength
-                || SnippetTemplate.readsClipboard(snippet.text)
-                || SnippetTemplate.dateCount(snippet.text) > Self.maxVariablesOnInput {
-                prepare(snippet, token: token)
-                return
-            }
-            guard let rendered = SnippetTemplate.render(snippet.text, date: environment.date(), locale: environment.locale()) else {
-                environment.refused(.tooLong)
-                prepared(token, nil)
-                return
-            }
-            if SnippetTemplate.isTyped(rendered.text, insert: snippet.insert) {
-                ready(token, SnippetPlan(how: .type(rendered.text), cursorMoves: rendered.cursorMoves))
-            } else {
-                prepare(snippet, token: token)
-            }
+        case .rule: ready(token, nil)
+        case .snippet(let snippet): plan(snippet, token: token)
+        }
+    }
+
+    /// A snippet picked in the "Show snippets" panel (ADR-0054 point 9): inserted as after an abbreviation, with nothing to
+    /// delete and no key to give back, into `front` only. From here to the wake event the user's keys wait, as ever. False:
+    /// another insertion is under way.
+    func insert(_ snippet: Snippet, front: String, allowed: @escaping () -> Bool) -> Bool {
+        guard pending == nil else { return false }
+        forget()
+        tokens += 1
+        let token = tokens
+        pending = Pending(token: token, key: nil, code: nil, delete: 0, target: .snippet(snippet), front: front,
+                          allowed: allowed, startedAt: environment.now(), plan: nil, ready: false)
+        startWatchdog()
+        plan(snippet, token: token)
+        return true
+    }
+
+    private func plan(_ snippet: Snippet, token: Int) {
+        // The length first: a long text is not even looked through here.
+        if snippet.insert == .paste || snippet.text.utf16.count > SnippetLimits.maxTypedLength
+            || SnippetTemplate.readsClipboard(snippet.text)
+            || SnippetTemplate.dateCount(snippet.text) > Self.maxVariablesOnInput {
+            prepare(snippet, token: token)
+            return
+        }
+        guard let rendered = SnippetTemplate.render(snippet.text, date: environment.date(), locale: environment.locale()) else {
+            environment.refused(.tooLong)
+            prepared(token, nil)
+            return
+        }
+        if SnippetTemplate.isTyped(rendered.text, insert: snippet.insert) {
+            ready(token, SnippetPlan(how: .type(rendered.text), cursorMoves: rendered.cursorMoves))
+        } else {
+            prepare(snippet, token: token)
         }
     }
 
@@ -360,7 +391,7 @@ final class TypingController: TypedKeySink {
         guard let insertion = pending, insertion.ready else { return }
         pending = nil
         cancelTimer()
-        let fine = environment.mayMatch() && !system.secureInputIsOn() && environment.frontApp() == insertion.front
+        let fine = insertion.allowed() && environment.mayMatch() && !system.secureInputIsOn() && environment.frontApp() == insertion.front
             && system.secondsSinceClick() > environment.now() - insertion.startedAt
         var inserted = false
         if fine {
@@ -383,8 +414,13 @@ final class TypingController: TypedKeySink {
         }
         if let paste = insertion.plan?.pasteToken { environment.pasteEnded(paste, inserted) }
         if !inserted {
-            takenKeys.remove(insertion.code)
-            post(marked(insertion.key))
+            if let key = insertion.key, let code = insertion.code {
+                takenKeys.remove(code)
+                post(marked(key))
+            } else if insertion.plan != nil {
+                // Without a plan, why was said already (too long, the clipboard).
+                environment.refused(.notInserted)
+            }
         }
         let decided = waitingDecided, typed = waitingTyped
         waitingDecided = []
@@ -397,6 +433,7 @@ final class TypingController: TypedKeySink {
         }
         // One of these may complete another abbreviation: the rest then waits for that one, in the same order.
         for event in typed { replay(event) }
+        if pending == nil { onIdle?() }
     }
 
     /// The insertion cannot go on: the keys that waited go out as they were typed. The user's are not marked as Dexterity's,
@@ -407,14 +444,19 @@ final class TypingController: TypedKeySink {
         // What goes out here is not read.
         forget()
         cancelTimer()
-        takenKeys.remove(insertion.code)
+        if let code = insertion.code { takenKeys.remove(code) }
         if let paste = insertion.plan?.pasteToken { environment.pasteEnded(paste, false) }
         let decided = waitingDecided, typed = waitingTyped
         waitingDecided = []
         waitingTyped = []
-        system.post(marked(insertion.key))
+        if let key = insertion.key {
+            system.post(marked(key))
+        } else {
+            environment.refused(.notInserted)
+        }
         for event in decided { system.post(marked(event)) }
         for event in typed { system.post(event) }
+        onIdle?()
     }
 
     private func marked(_ event: CGEvent) -> CGEvent {

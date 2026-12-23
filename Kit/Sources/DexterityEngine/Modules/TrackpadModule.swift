@@ -1067,6 +1067,35 @@ final class KeyboardModule: KeyTapModule {
     /// The controller (tests, input thread work).
     var typingController: TypingController? { typing }
 
+    /// A snippet picked in the panel (ADR-0054 point 9) goes the same way as one an abbreviation inserts. With no
+    /// abbreviation armed a controller is made for this one insertion, with no pattern, so it reads no character; it is
+    /// gone again when the insertion is over.
+    func insertSnippet(_ snippet: Snippet, front: String, allowed: @escaping () -> Bool, refused: @escaping () -> Void) {
+        guard isRunning, let input = context?.inputThread else { return refused() }
+        input.perform { [weak self] in
+            guard let self, self.tap.isRunning, let context = self.context, allowed() else { return refused() }
+            let controller = self.typing ?? TypingController(system: self.typingSystem, environment: context.typingEnvironment())
+            if self.typing == nil {
+                controller.onIdle = { [weak self, weak controller] in
+                    // Later, not from inside the tap's callback: taking the controller away installs the tap again.
+                    input.perform { self?.retire(controller) }
+                }
+                self.typing = controller
+                self.typingPosting?.typing = controller
+                self.tap.typing = controller
+            }
+            if !controller.insert(snippet, front: front, allowed: allowed) { refused() }
+        }
+    }
+
+    /// Input thread. A controller that has no abbreviation and nothing under way goes: the tap looks at no character.
+    private func retire(_ controller: TypingController?) {
+        guard let controller, controller === typing, !controller.hasTargets, !controller.isInserting else { return }
+        typing = nil
+        typingPosting?.typing = nil
+        tap.typing = nil
+    }
+
     /// How many keys the key engine holds down now (tests). Input thread work, waits for it.
     var heldKeyCount: Int {
         guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return 0 }

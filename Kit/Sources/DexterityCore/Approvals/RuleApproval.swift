@@ -22,7 +22,9 @@ extension Action {
             return executesCode
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows,
-             .setVariable, .toggleVariable:
+             .setVariable, .toggleVariable, .showSnippets:
+            // The panel of snippets inserts nothing by itself: the user picks on screen, and only an approved snippet goes in
+            // (ADR-0054 point 9), so it asks no more than "Switch windows" does.
             // A variable changes what other rules do, but it runs no code and presses no key (ADR-0053 point 2).
             // A window switch runs no code and presses no key of the file's: it does what the user picks on screen
             // (ADR-0044).
@@ -265,6 +267,7 @@ private struct CanonicalWriter {
         case .delay(let seconds): atom("delay"); number(seconds)
         case .adjustLevel(let level): atom("adjustLevel"); atom(level.rawValue)
         case .middleClick: atom("middleClick")
+        case .showSnippets: atom("showSnippets")
         case .switchWindows(let style, let pick): atom("switchWindows"); atom(style.rawValue); atom(pick.rawValue)
         case .pressKeys(let combos):
             atom("pressKeys"); number(combos.count)

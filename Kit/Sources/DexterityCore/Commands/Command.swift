@@ -104,6 +104,12 @@ public enum Command: Codable, Hashable, Sendable {
     /// Adds the snippets of an import the user has seen (one with the id of an existing snippet replaces it) and approves
     /// them.
     case importSnippets(snippets: [Snippet])
+    /// Inserts the snippet the user picked in the "Show snippets" panel into the app that was in front when it opened
+    /// (#109, ADR-0054 point 9). `session`: the opening shown (`SnippetMenuState.open`); another one does nothing. The
+    /// app's panel only: it types text into another app.
+    case insertSnippetFromMenu(id: String, session: Int)
+    /// The panel closed (Escape, a click elsewhere).
+    case closeSnippetMenu(session: Int)
 
     // Variables (#108, ADR-0053)
     /// The variables that are not `off` now, as `CommandResult.variables`. The app's windows only: a variable's name is the user's
@@ -165,7 +171,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .setGestureCheck, .saveGestureCheck:
             // Holds every rule back, like Pause; writes files beside the touch recordings.
             return .modify
-        case .approveRules, .approveSnippets:
+        case .approveRules, .approveSnippets, .insertSnippetFromMenu:
             // Lets rules run code or press keys, and snippets type.
             return .execute
         case .runRule:
@@ -184,7 +190,7 @@ public enum Command: Codable, Hashable, Sendable {
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers,
-             .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets:
+             .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
         }
     }
@@ -234,6 +240,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .setSnippetEnabled(_, let enabled): return (enabled ? "Enable" : "Disable") + " a snippet"
         case .approveSnippets(let fingerprints): return "Approve \(fingerprints.count) snippet(s)"
         case .importSnippets(let snippets): return "Import \(snippets.count) snippet(s)"
+        case .insertSnippetFromMenu: return "Insert a snippet"
+        case .closeSnippetMenu: return "Close the snippets panel"
         case .getVariables: return "Read which variables (modes) are on"
         case .turnAllVariablesOff: return "Turn all variables (modes) off"
         case .getLayers: return "Read the layer settings"
@@ -317,7 +325,8 @@ public enum Command: Codable, Hashable, Sendable {
     /// Snippets are the user's own texts, typed for them (#109, ADR-0054).
     public var isSnippetCommand: Bool {
         switch self {
-        case .listSnippets, .saveSnippet, .deleteSnippet, .setSnippetEnabled, .approveSnippets, .importSnippets: return true
+        case .listSnippets, .saveSnippet, .deleteSnippet, .setSnippetEnabled, .approveSnippets, .importSnippets,
+             .insertSnippetFromMenu, .closeSnippetMenu: return true
         default: return false
         }
     }

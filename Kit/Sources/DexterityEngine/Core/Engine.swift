@@ -40,6 +40,10 @@ public final class Engine {
     /// put in a status (ADR-0015).
     public var onShapeRecording: ((ShapeRecordingEvent) -> Void)?
 
+    /// The "Show snippets" panel (ADR-0054 point 9): open with the snippets it may insert, or closed. Main thread. The
+    /// texts go to the app's own panel only. Without a handler the panel never opens.
+    public var onSnippetMenu: ((SnippetMenuState) -> Void)?
+
     public private(set) var status = EngineStatus()
     public private(set) var settings = AppSettings()
     public private(set) var ruleFile = RuleFile(profile: "default", rules: [])
@@ -52,6 +56,13 @@ public final class Engine {
     public private(set) var snippetFile = SnippetFile()
     private(set) var snippetPrints = SnippetFingerprints()
     private var snippetsRevision = 0
+    /// The open panel: the app in front when it opened, and what each listed snippet did then. Main thread.
+    private var snippetMenu: (session: Int, front: String, prints: [String: RuleFingerprint])?
+    private var snippetSessions = 0
+    /// While set, keys typed belong to the panel: no abbreviation, no shortcut rule, nothing waits. Any thread.
+    private let snippetMenuOpen = Atomic(false)
+    /// Raised by everything that ends the panel from outside; a snippet picked before it is not inserted.
+    private let snippetCancels = Counter()
     private let clipboard: SnippetClipboard
     /// Counts the texts asked for (`TypingEnvironment.prepare`); only the newest is prepared. Main thread.
     private var preparations = 0
@@ -234,7 +245,10 @@ public final class Engine {
         dependencies.ownUI.start { ownUI.set($0) }
         // Trackpad settings change in System Settings: read them again when it stops being in front (#56).
         frontApp.onChange = { [weak self] old, new in
-            guard old == Self.systemSettingsBundleID, new != old else { return }
+            guard new != old else { return }
+            // The panel inserts into the app it was opened over: another app ends it (ADR-0054 point 9).
+            self?.closeSnippetMenu()
+            guard old == Self.systemSettingsBundleID else { return }
             self?.refreshStatus()
         }
         loadConfiguration()
@@ -275,6 +289,7 @@ public final class Engine {
                 // A tap waiting for a second one never fires after sleep (#55). The flag first: from now on no
                 // tap begins to wait, and the drop, queued after it, takes the one that may just have begun.
                 self.asleep.set(true)
+                self.closeSnippetMenu()
                 self.trackpad?.dropWaitingTaps()
                 // Keys held back or held down by the key engine do not outlive sleep either (ADR-0048).
                 self.keyboard?.endKeys()
@@ -299,6 +314,7 @@ public final class Engine {
     public func stop() {
         // No sequence of keys posts another key from here on.
         quitting.set(true)
+        closeSnippetMenu()
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
@@ -386,6 +402,13 @@ public final class Engine {
 
         case .importSnippets(let snippets):
             return importSnippets(snippets)
+
+        case .insertSnippetFromMenu(let id, let session):
+            return insertFromMenu(id, session: session)
+
+        case .closeSnippetMenu(let session):
+            if snippetMenu?.session == session { closeSnippetMenu(cancel: false) }
+            return .ok
 
         case .getVariables:
             return .variables(variables.snapshot().active.map { ActiveVariable(name: $0.name, value: $0.value) })
@@ -685,6 +708,7 @@ public final class Engine {
     private func applyPause(paused pausing: Bool) {
         paused.set(userPaused || gestureCheckHoldsRules || recordingShape)
         if pausing {
+            closeSnippetMenu()
             slider.endAll()
             trackpad?.dropWaitingTaps()
             keyboard?.endKeys()
@@ -773,6 +797,7 @@ public final class Engine {
         // Done before the module check, so a failed start still ends the old recording.
         finishTriggerRecording(.cancelled)
         endShapeRecording()
+        closeSnippetMenu()
         // The report's callback may itself have started a recording. That one stands: beginning
         // another here would drop it without a report.
         if case .recording = triggerRecording.state { return .ok }
@@ -892,7 +917,13 @@ public final class Engine {
         if trigger.isHold, asleep.value { return Fired(accepted: false, outcome: .unexplained) }
         let index = self.index.value
         let context = ruleContext()
-        guard let rule = index.match(trigger, in: context) else {
+        let match = index.match(trigger, in: context)
+        // Keys typed while the snippets panel is open are the panel's (ADR-0054 point 9): only the shortcut of "Show
+        // snippets" itself is taken, which closes it.
+        if let match, trigger.sourceModuleID == "keyboard", snippetMenuOpen.value, !match.actions.contains(.showSnippets) {
+            return Fired(accepted: false, outcome: .unexplained)
+        }
+        guard let rule = match else {
             // A key press that matches no rule is never shown, whatever the module asked (ADR-0015).
             if reportUnmatched, trigger.sourceModuleID != "keyboard" {
                 DispatchQueue.main.async { [weak self] in
@@ -975,7 +1006,7 @@ public final class Engine {
     /// open: not paused, not asleep, no trigger being recorded, Dexterity not in front (its own windows are typed in), the app
     /// switcher not holding Command (`swallowsKey` keeps priority there), the keyboard module not stopping. Snapshots only.
     private func keysMayWait() -> Bool {
-        if paused.value || asleep.value || keyTapStopping.value { return false }
+        if paused.value || asleep.value || keyTapStopping.value || snippetMenuOpen.value { return false }
         if triggerRecording.state != .idle { return false }
         let front = frontApp.bundleID.value
         if front == nil || front == ownBundleID { return false }
@@ -992,8 +1023,10 @@ public final class Engine {
         // The app in front and the variables, once for this event: `canFire`, `fire` and the leader hint all read this one value.
         let context = ruleContext()
         let gate = self.gate.value
+        let menuOpen = snippetMenuOpen.value
         func resolved(_ trigger: Trigger) -> Rule? {
             guard !blocked, let rule = index.match(trigger, in: context),
+                  !menuOpen || rule.actions.contains(.showSnippets),
                   gate.allows(rule, fingerprint: index.fingerprint(of: rule)) else { return nil }
             return rule
         }
@@ -1316,6 +1349,91 @@ public final class Engine {
 
     private func waitingSnippets(_ gate: ApprovalGate) -> [Snippet] {
         snippetFile.used.filter { !gate.allows(snippetPrints.of($0)) }
+    }
+
+    // MARK: - The "Show snippets" panel (ADR-0054 point 9)
+
+    /// Why a text cannot go into `front` now: nil if it can. Main thread.
+    private func snippetRefusal(front: String?) -> SnippetRefusal? {
+        guard let front, front != ownBundleID, !excludedApps.value.contains(front),
+              !paused.value, !asleep.value, triggerRecording.state == .idle,
+              keyboard?.isRunning == true, keyboard?.tapActive == true, !appKeys.isHolding else { return .notInserted }
+        return dependencies.secureInputIsOn() ? .secureInput : nil
+    }
+
+    /// The snippets the panel lists in `front`: on, approved, meant for that app. Main thread.
+    private func menuSnippets(front: String) -> [Snippet] {
+        let gate = self.gate.value
+        return snippetFile.used.filter { $0.enabled && $0.appliesToApp(front) && gate.allows(snippetPrints.of($0)) }
+    }
+
+    /// The action "Show snippets". A second one closes the panel. Main thread.
+    private func showSnippetMenu() {
+        if snippetMenu != nil { return closeSnippetMenu() }
+        guard started, let onSnippetMenu else { return }
+        let front = frontApp.bundleID.value
+        if let refusal = snippetRefusal(front: front) {
+            // Paused or asleep, rules do nothing and say nothing.
+            if !paused.value, !asleep.value { onShowHUD?(refusal.message) }
+            return
+        }
+        guard let front else { return }
+        let listed = menuSnippets(front: front)
+        snippetSessions += 1
+        let prints = Dictionary(listed.map { ($0.id, snippetPrints.of($0)) }, uniquingKeysWith: { first, _ in first })
+        snippetMenu = (snippetSessions, front, prints)
+        snippetMenuOpen.set(true)
+        // What was typed before the panel counts no more.
+        ruleRuns.increment()
+        onSnippetMenu(.open(session: snippetSessions, entries: listed.map(SnippetMenuEntry.init)))
+    }
+
+    /// Every end of the panel comes here. `cancel`: it was ended from outside, so a snippet just picked is not inserted
+    /// either. Main thread.
+    private func closeSnippetMenu(cancel: Bool = true) {
+        if cancel { snippetCancels.increment() }
+        guard snippetMenu != nil else { return }
+        snippetMenu = nil
+        snippetMenuOpen.set(false)
+        ruleRuns.increment()
+        onSnippetMenu?(.closed)
+    }
+
+    /// The user picked a snippet in the panel: it closes, and a moment later, when the keyboard is back at the app, the text
+    /// goes the way an abbreviation's does. Everything is asked again then, and the approval once more as it goes.
+    private func insertFromMenu(_ id: String, session: Int) -> CommandResult {
+        guard let menu = snippetMenu, menu.session == session, let shown = menu.prints[id] else {
+            return .failed(message: SnippetRefusal.notInserted.message)
+        }
+        closeSnippetMenu(cancel: false)
+        let cancels = snippetCancels.value
+        DispatchQueue.main.asyncAfter(deadline: .now() + dependencies.snippetMenuDelay) { [weak self] in
+            self?.insert(id, shown: shown, front: menu.front, cancels: cancels)
+        }
+        return .ok
+    }
+
+    private func insert(_ id: String, shown: RuleFingerprint, front: String, cancels: Int) {
+        guard started else { return }
+        guard snippetCancels.value == cancels, frontApp.bundleID.value == front else {
+            onShowHUD?(SnippetRefusal.notInserted.message)
+            return
+        }
+        if let refusal = snippetRefusal(front: front) {
+            onShowHUD?(refusal.message)
+            return
+        }
+        // Still there, on, meant for this app, approved, and doing what the panel showed.
+        guard let snippet = menuSnippets(front: front).first(where: { $0.id == id }), snippetPrints.of(snippet) == shown else {
+            onShowHUD?(SnippetRefusal.notInserted.message)
+            return
+        }
+        let gate = self.gate, counter = snippetCancels
+        keyboard?.insertSnippet(snippet, front: front, allowed: {
+            counter.value == cancels && gate.value.allows(shown)
+        }, refused: { [weak self] in
+            DispatchQueue.main.async { self?.onShowHUD?(SnippetRefusal.notInserted.message) }
+        })
     }
 
     // MARK: - Abbreviations (ADR-0054)
@@ -1769,6 +1887,8 @@ public final class Engine {
 
     private func rebuildIndex() {
         hapticMode.set(settings.gestures.haptics)
+        // Rules or snippets changed or were reloaded: the panel would list what may be gone.
+        closeSnippetMenu()
         // Rules changed or were reloaded: a slide under way ends; its rule may be gone or different.
         slider.endAll()
         // Waiting rules are left out: their triggers are not armed and their keys pass through.
@@ -2078,6 +2198,7 @@ public final class Engine {
     /// slide ends, then the Command key is waited for (bounded), then the tap stops. Main thread; waits for no lock.
     private func stopModule(_ module: DexterityModule) {
         if module is KeyTapModule {
+            closeSnippetMenu()
             keyTapStopping.set(true)
             slider.endAll()
             slider.waitForKeys()
@@ -2089,7 +2210,11 @@ public final class Engine {
     }
 
     private func updateActionHandlers() {
-        var handlers = dependencies.makeActionHandlers { [weak self] text in self?.onShowHUD?(text) }
+        // The engine's own first: the panel of snippets is the engine's, not a module's.
+        var handlers: [ActionHandler] = [SnippetMenuActionHandler { [weak self] in
+            DispatchQueue.main.async { self?.showSnippetMenu() }
+        }]
+        handlers += dependencies.makeActionHandlers { [weak self] text in self?.onShowHUD?(text) }
         for module in modules where module.isRunning {
             handlers += module.actionHandlers
         }
