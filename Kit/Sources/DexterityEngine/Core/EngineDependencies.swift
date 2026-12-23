@@ -26,6 +26,8 @@ struct EngineDependencies {
     var crashScanDelays: [TimeInterval] = CrashReportScan.defaultDelays
     /// This Mac and the running app, for problem reports.
     var systemInfo: () -> SystemInfo = { SystemInfo() }
+    /// Which of macOS's keyboard shortcuts exist by default (#113). 0 (tests): only those every version has.
+    var macOSMajorVersion: () -> Int = { 0 }
     /// The clock for the crash report mark.
     var now: () -> Date = Date.init
     /// Runs hidutil for key remaps (ADR-0008). The default never runs it and reports failure, so a test
@@ -97,6 +99,7 @@ struct EngineDependencies {
         loginItem: SystemLoginItem(),
         crashLogs: DiagnosticReportsReader(),
         systemInfo: { SystemInfo.current() },
+        macOSMajorVersion: { ProcessInfo.processInfo.operatingSystemVersion.majorVersion },
         hidutil: SystemHIDUtil(),
         keyboardProductNames: IORegistryKeyboardProductNames(),
         ruleApprovals: KeychainRuleApprovalStore(),

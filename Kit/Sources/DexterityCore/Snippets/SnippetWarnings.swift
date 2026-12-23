@@ -4,6 +4,8 @@ import Foundation
 public enum SnippetAbbreviationClash: Hashable, Sendable {
     /// Another snippet or rule has the same abbreviation.
     case same(String)
+    /// The same, and this one keeps capitals while the rule does not: this one runs when they match.
+    case sameCapitalsDecide(String)
     /// This abbreviation is the start of the other: it fires first and the other is never typed to the end.
     case startOf(String)
     /// The other is the start of this one.
@@ -40,7 +42,8 @@ public enum SnippetAbbreviationClash: Hashable, Sendable {
                 b = b.lowercased()
             }
             let clash: SnippetAbbreviationClash
-            if a == b { clash = .same(other.name) }
+            // Of two abbreviations as long, the matcher takes the one that keeps capitals, before any rule's turn comes.
+            if a == b { clash = other.isRule && exactCase && !other.exactCase ? .sameCapitalsDecide(other.name) : .same(other.name) }
             else if b.hasPrefix(a) { clash = .startOf(other.name) }
             else if a.hasPrefix(b) { clash = .startsWith(other.name) }
             else if b.hasSuffix(a) { clash = .endOf(other.name) }
@@ -55,6 +58,7 @@ public enum SnippetAbbreviationClash: Hashable, Sendable {
     public func renamed(_ name: (String) -> String) -> SnippetAbbreviationClash {
         switch self {
         case .same(let key): return .same(name(key))
+        case .sameCapitalsDecide(let key): return .sameCapitalsDecide(name(key))
         case .startOf(let key): return .startOf(name(key))
         case .startsWith(let key): return .startsWith(name(key))
         case .endOf(let key): return .endOf(name(key))
@@ -69,6 +73,8 @@ public enum SnippetAbbreviationClash: Hashable, Sendable {
             return isRule
                 ? Loc.format("The rule “%@” has the same abbreviation, and the rule wins.", name, comment: "Warning in the snippet editor. %@ is the name of a rule that runs when the same abbreviation is typed. Use the quotation marks of your language.")
                 : Loc.format("The snippet “%@” has the same abbreviation. Only one of them is inserted.", name, comment: "Warning in the snippet editor. %@ is the name of another snippet. Use the quotation marks of your language.")
+        case .sameCapitalsDecide(let name):
+            return Loc.format("The rule “%@” has the same abbreviation. The snippet runs when the capitals match.", name, comment: "Warning in the snippet editor, for a snippet that asks for exact capitals. %@ is the name of a rule that runs when the same abbreviation is typed in any capitals. Use the quotation marks of your language.")
         case .startOf(let name):
             return Loc.format("This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.", name, comment: "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
         case .startsWith(let name):

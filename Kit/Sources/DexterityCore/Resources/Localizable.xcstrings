@@ -14778,6 +14778,375 @@
         }
       }
     },
+    "Another macOS shortcut" : {
+      "comment" : "In the list of the Shortcuts window: a keyboard shortcut of macOS whose meaning Dexterity does not know.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderer macOS-Kurzbefehl"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre raccourci de macOS"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інше клавіатурне скорочення macOS"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inny skrót macOS"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro atajo de macOS"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое сочетание клавиш macOS"
+          }
+        }
+      }
+    },
+    "Command" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehl"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команда"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polecenie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команда"
+          }
+        }
+      }
+    },
+    "Command key" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehlstaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command"
+          }
+        }
+      }
+    },
+    "Option" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wahl"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opción"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        }
+      }
+    },
+    "Option key" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wahltaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opción"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        }
+      }
+    },
+    "Control" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        }
+      }
+    },
+    "Control key" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        }
+      }
+    },
+    "Shift" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umschalt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majuscule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayúsculas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        }
+      }
+    },
+    "Shift key" : {
+      "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umschalttaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majuscule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayúsculas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        }
+      }
+    },
     "Another remap already changes this key on the same keyboard." : {
       "comment" : "Key remaps: shown under a remap of a key that another switched-on remap changes on the same keyboard.",
       "localizations" : {
@@ -14983,6 +15352,47 @@
         }
       }
     },
+    "Application windows" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmfenster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtres de l’application"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вікна програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okna aplikacji"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventanas de la aplicación"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окна приложения"
+          }
+        }
+      }
+    },
     "Apps" : {
       "comment" : "Section of the action list: actions on apps.",
       "localizations" : {
@@ -15143,6 +15553,293 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Приложения, через переключатель приложений macOS"
+          }
+        }
+      }
+    },
+    "Arrange Bottom and Top" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unten und oben anordnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organiser le bas et le haut"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмістити внизу та вгорі"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmieść (na dole i na górze)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inferior y superior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расположить снизу и сверху"
+          }
+        }
+      }
+    },
+    "Arrange in Quarters" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Vierteln anordnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organiser en quarts"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмістити у чвертях"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmieść w ćwiartkach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuartos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расположить по углам"
+          }
+        }
+      }
+    },
+    "Arrange Left and Right" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links und rechts anordnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organiser la gauche et la droite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмістити зліва та справа"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmieść (po lewej i po prawej)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izquierda y derecha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расположить слева и справа"
+          }
+        }
+      }
+    },
+    "Arrange Right and Left" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechts und links anordnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organiser la droite et la gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмістити справа та зліва"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmieść (po prawej i po lewej)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derecha e izquierda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расположить справа и слева"
+          }
+        }
+      }
+    },
+    "Arrange Top and Bottom" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oben und unten anordnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organiser le haut et le bas"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмістити вгорі та внизу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmieść (na górze i na dole)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superior e inferior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расположить сверху и снизу"
+          }
+        }
+      }
+    },
+    "Ask Siri about active window" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siri nach dem aktiven Fenster fragen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poser des questions à Siri concernant la fenêtre active"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запитати Siri про активне вікно"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj Siri o aktywne okno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultar a Siri por la ventana activa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спросить Siri об активном окне"
+          }
+        }
+      }
+    },
+    "Ask Siri about selected area" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siri nach gewählten Bereich fragen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poser des questions à Siri concernant la zone sélectionnée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запитати Siri про вибрану область"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj Siri o zaznaczony obszar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultar a Siri por el área seleccionada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спросить Siri о выбранной области"
           }
         }
       }
@@ -15433,6 +16130,47 @@
         }
       }
     },
+    "Cancel speech" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprachausgabe abbrechen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler l’énonciation"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати мовлення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj mowę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar habla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить проговаривание"
+          }
+        }
+      }
+    },
     "Caps Lock becomes Control" : {
       "comment" : "Key remaps: a ready-made choice.",
       "localizations" : {
@@ -15556,6 +16294,47 @@
         }
       }
     },
+    "Center the window" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По центру"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyśrodkuj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поместить в центре"
+          }
+        }
+      }
+    },
     "Center window" : {
       "comment" : "Action title: move the front window to the middle of the screen. Also a default rule name.",
       "localizations" : {
@@ -15593,6 +16372,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вікно по центру"
+          }
+        }
+      }
+    },
+    "Change the way Tab moves focus" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändern des Fokus mit Tabulatortaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la façon dont la touche Tabulation déplace la cible"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити спосіб, в який табуляція переносить фокус"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz tryb działania klawisza Tab"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar atención del tabulador"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить способ перемещения фокуса клавишей Tab"
           }
         }
       }
@@ -15925,6 +16745,129 @@
         }
       }
     },
+    "Copy picture of screen to the clipboard" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirmfoto in die Zwischenablage kopieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier l’image de l’écran dans le presse-papiers"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати зображення всього екрана в буфер обміну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj obraz ekranu do Schowka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar pantalla en portapapeles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать изображение экрана в буфер обмена"
+          }
+        }
+      }
+    },
+    "Copy picture of selected area to the clipboard" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild des gewählten Bereichs in Zwischenablage kopieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier l’image de la zone sélectionnée dans le presse-papiers"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати зображення вибраної ділянки в буфер обміну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj fragment ekranu do Schowka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar área seleccionada en el portapapeles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать изображение выбранной области в буфер обмена"
+          }
+        }
+      }
+    },
+    "Copy picture of the Touch Bar to the clipboard" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild der Touch Bar in die Zwischenablage kopieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier l’image de la Touch Bar dans le presse-papiers"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати зображення Touch Bar у буфер обміну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj obraz paska Touch Bar do Schowka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar la imagen de la Touch Bar en el portapapeles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать изображение панели Touch Bar в буфер обмена"
+          }
+        }
+      }
+    },
     "Could not change Open at Login: %@" : {
       "comment" : "Error from the Open Dexterity at login switch. %@ is the system's error text.",
       "localizations" : {
@@ -16208,6 +17151,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося зберегти правила: неприпустима назва профілю."
+          }
+        }
+      }
+    },
+    "Decrease contrast" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrast verringern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diminuer le contraste"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зменшити контрастність"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmniejsz kontrast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reducir contraste"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уменьшить контрастность"
+          }
+        }
+      }
+    },
+    "Decrease display brightness" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirmhelligkeit verringern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduire la luminosité de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зменшити яскравість екрана"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmniejsz jasność ekranu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reducir brillo de la pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уменьшить яркость экрана"
           }
         }
       }
@@ -16867,6 +17892,47 @@
         }
       }
     },
+    "Fill" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füllen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заповнити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypełnij"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rellenar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заполнить"
+          }
+        }
+      }
+    },
     "Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run." : {
       "comment" : "Warning in the rule editor for a Force Click rule. “Force Click and haptic feedback” is the setting as named in System Settings → Trackpad: use the macOS name.",
       "localizations" : {
@@ -16949,6 +18015,129 @@
         }
       }
     },
+    "Full Screen Tile Left" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollbildkachel links"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer la vignette en plein écran à gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмістити на весь екран зліва"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadokuj po lewej na pełnym ekranie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventana a pantalla completa a la izquierda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плитка на весь экран слева"
+          }
+        }
+      }
+    },
+    "Full Screen Tile Right" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollbildkachel rechts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer la vignette en plein écran à droite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмістити на весь екран справа"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadokuj po prawej na pełnym ekranie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventana a pantalla completa a la derecha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плитка на весь экран справа"
+          }
+        }
+      }
+    },
+    "Game Overlay" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spielüberlagerung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incrustation dans les jeux"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шар гри"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nakładka gry"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superposición de juego"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наложение для игры"
+          }
+        }
+      }
+    },
     "Hide app" : {
       "comment" : "Action: hide the app in front. Like the Hide menu command.",
       "localizations" : {
@@ -16986,6 +18175,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сховати програму"
+          }
+        }
+      }
+    },
+    "Hide or show phrases" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sätze ein- oder ausblenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher ou masquer les expressions"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сховати чи показати фрази"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukryj lub pokaż frazy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar o mostrar frases"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть или показать фразы"
           }
         }
       }
@@ -17150,6 +18380,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В окне «Правила» добавьте готовое правило «%@» и включите его. Нажмите на ссылку в браузере тремя пальцами: открывается ли она в новой вкладке, а обычные нажатия остаются прежними?"
+          }
+        }
+      }
+    },
+    "Increase contrast" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrast erhöhen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Augmenter le contraste"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Збільшити контрастність"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwiększ kontrast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumentar contraste"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличить контрастность"
+          }
+        }
+      }
+    },
+    "Increase display brightness" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirmhelligkeit erhöhen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Augmenter la luminosité de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Збільшити яскравість екрана"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwiększ jasność ekranu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumentar brillo de la pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличить яркость экрана"
+          }
+        }
+      }
+    },
+    "Invert colors" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farben umkehren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inverser les couleurs"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обернути кольори"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odwróć kolory"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invertir colores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инвертировать цвета"
           }
         }
       }
@@ -17594,6 +18947,47 @@
         }
       }
     },
+    "Key %lld" : {
+      "comment" : "A key Dexterity has no name for, in the list of the Shortcuts window. %lld is its number (the macOS key code).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша %lld"
+          }
+        }
+      }
+    },
     "Keyboard" : {
       "comment" : "Section of the action and trigger lists; also the keyboard module's name.",
       "localizations" : {
@@ -17672,6 +19066,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавиатура %@"
+          }
+        }
+      }
+    },
+    "Keyboard Settings…" : {
+      "comment" : "Button in the Shortcuts window: opens System Settings → Keyboard. Use the macOS name of the pane.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatureinstellungen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages Clavier…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Параметри клавіатури…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia klawiatury…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes de Teclado…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки клавиатуры…"
           }
         }
       }
@@ -18000,6 +19435,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тлумачення"
+          }
+        }
+      }
+    },
+    "macOS uses the same keys: %@." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on one of the user's rules. %@ is the name of the macOS keyboard shortcut with the same keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS verwendet dieselben Tasten: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS utilise les mêmes touches : %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS використовує ті самі клавіші: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tych samych klawiszy: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS usa las mismas teclas: %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует те же клавиши: %@."
+          }
+        }
+      }
+    },
+    "macOS uses these keys together with fn: %@." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on one of the user's rules: the rule also runs while the fn (Globe) key is held, and macOS has a shortcut with fn and the same keys. %@ is the name of that macOS shortcut.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS verwendet diese Tasten zusammen mit fn: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS utilise ces touches avec fn : %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS використовує ці клавіші разом із fn: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tych klawiszy razem z fn: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS usa estas teclas junto con fn: %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует эти клавиши вместе с fn: %@."
+          }
+        }
+      }
+    },
+    "The rule “%@” also runs while fn is held." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a macOS shortcut that is made with the fn (Globe) key. %@ is the name of the user's rule with the same keys without fn. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ wird auch bei gedrückter Taste fn ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » s’exécute aussi quand la touche fn est maintenue enfoncée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» виконується й тоді, коли утримується fn."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” działa także przy przytrzymanym klawiszu fn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla “%@” también se ejecuta mientras se mantiene pulsada la tecla fn."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» срабатывает и при удерживаемой клавише fn."
           }
         }
       }
@@ -18373,6 +19931,47 @@
         }
       }
     },
+    "Minimize" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimiser"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Згорнути"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimalizuj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimizar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать в Dock"
+          }
+        }
+      }
+    },
     "Minimize window" : {
       "comment" : "Action: minimize the front window into the Dock. Use the macOS term for Minimize.",
       "localizations" : {
@@ -18574,6 +20173,375 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Миша"
+          }
+        }
+      }
+    },
+    "Move focus to active or next window" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus in aktives/nächstes Fenster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer la cible sur la fenêtre active ou suivante"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести фокус на активне або наступне вікно"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do aktywnego lub następnego okna"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar en ventana activa o siguiente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить фокус на активное или следующее окно"
+          }
+        }
+      }
+    },
+    "Move focus to next window" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus in nächstes Fenster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer la cible sur la fenêtre suivante"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести фокус на наступне вікно"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do następnego okna"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar en la siguiente ventana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить фокус на следующее окно"
+          }
+        }
+      }
+    },
+    "Move focus to status menus" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus auf Statusmenüs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer la cible sur le menu d’état"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести фокус на меню стану"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do paska statusu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar en los menús de estado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить фокус на меню состояния"
+          }
+        }
+      }
+    },
+    "Move focus to the Dock" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus aufs Dock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer la cible sur le Dock"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести фокус на Dock"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do Docka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar en el Dock"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить фокус в Dock"
+          }
+        }
+      }
+    },
+    "Move focus to the floating window" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus zum Schwebefenster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer la cible sur la fenêtre flottante"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести фокус на плавуче вікно"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do okna swobodnego"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar en la ventana flotante"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить фокус на плавающее окно"
+          }
+        }
+      }
+    },
+    "Move focus to the menu bar" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus auf Menüleiste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer la cible sur la barre des menus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести фокус на смугу меню"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do paska menu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar en la barra de menús"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить фокус в строку меню"
+          }
+        }
+      }
+    },
+    "Move focus to the window toolbar" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus auf Symbolleiste des Fensters"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer la cible sur la barre d’outils"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести фокус на панель інструментів вікна"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do paska narzędzi w oknie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrar en barra de herramientas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить фокус в панель инструментов"
+          }
+        }
+      }
+    },
+    "Move left a Space" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Space nach links bewegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer d’un Space vers la gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пересунути на простір ліворуч"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź w lewo o przestrzeń"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir al Space de la izquierda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На одну область влево"
+          }
+        }
+      }
+    },
+    "Move right a Space" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Space nach rechts bewegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer d’un Space vers la droite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пересунути на простір праворуч"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź w prawo o przestrzeń"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir al Space de la derecha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На одну область вправо"
           }
         }
       }
@@ -19975,6 +21943,47 @@
         }
       }
     },
+    "Open System Settings → Keyboard, then Keyboard Shortcuts…" : {
+      "comment" : "Tooltip of the Keyboard Settings… button. Use the macOS names of System Settings, Keyboard and the Keyboard Shortcuts… button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemeinstellungen → Tastatur öffnen, dann „Tastaturkurzbefehle …“"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Réglages Système → Clavier, puis « Raccourcis clavier… »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте Системні параметри → Клавіатура, потім «Клавіатурні скорочення…»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia systemowe → Klawiatura, a potem „Skróty klawiszowe…”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Ajustes del Sistema → Teclado y, después, “Atajos de teclado…”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте Системные настройки → Клавиатура, затем «Сочетания клавиш…»"
+          }
+        }
+      }
+    },
     "Open System Settings → Trackpad to turn the macOS gesture off" : {
       "comment" : "Tooltip of the Trackpad Settings… button. Use the macOS names of System Settings and its panes.",
       "localizations" : {
@@ -20176,6 +22185,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Інше"
+          }
+        }
+      }
+    },
+    "Pause or resume speech" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprachausgabe anhalten oder fortsetzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre en pause ou reprendre l’énonciation"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинити чи продовжити мовлення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymaj lub wznów mowę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar o reanudar habla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановить или возобновить проговаривание"
+          }
+        }
+      }
+    },
+    "Pause or resume transcription" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkription anhalten oder fortsetzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre en pause ou reprendre la transcription"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинити або продовжити транскрибування"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymaj lub wznów transkrypcję"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner en pausa o reanudar la transcripción"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановить или возобновить расшифровку"
           }
         }
       }
@@ -20642,6 +22733,47 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Quick Note" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellnotiz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note rapide"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидка нотатка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybka notatka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota rápida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Короткая заметка"
           }
         }
       }
@@ -21138,6 +23270,47 @@
         }
       }
     },
+    "Return to Previous Size" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur vorherigen Größe wechseln"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir la taille précédente"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернути до попереднього розміру"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powróć do poprzedniej wielkości"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al tamaño anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть к предыдущему размеру"
+          }
+        }
+      }
+    },
     "Right half" : {
       "comment" : "Window position picker: the right half of the screen.",
       "localizations" : {
@@ -21506,6 +23679,170 @@
         }
       }
     },
+    "Save picture of screen as a file" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirmfoto als Datei sichern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer l’image de l’écran dans un fichier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберегти зображення екрана як файл"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj obraz ekranu w pliku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar pantalla como archivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить изображение экрана как файл"
+          }
+        }
+      }
+    },
+    "Save picture of selected area as a file" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild des ausgewählten Bereichs als Datei sichern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer l’image de la zone sélectionnée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберегти зображення вибраної ділянки як файл"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj fragment ekranu w pliku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar área seleccionada como archivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить изображение выбранной области как файл"
+          }
+        }
+      }
+    },
+    "Save picture of the Touch Bar as a file" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild der Touch Bar als Datei sichern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer l’image de la Touch Bar dans un fichier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберегти зображення Touch Bar як файл"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj obraz paska Touch Bar w pliku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar imagen de la Touch Bar como archivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить изображение панели Touch Bar как файл"
+          }
+        }
+      }
+    },
+    "Screenshot and recording options" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionen für Bildschirmfotos und Bildschirmaufnahmen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options de capture d’écran et d’enregistrement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знімок екрана і параметри записування"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcje zrzutów ekranu i nagrań"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de grabación y captura de pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки снимка и записи экрана"
+          }
+        }
+      }
+    },
     "Scripts" : {
       "comment" : "Section of the action list: shell commands and AppleScript.",
       "localizations" : {
@@ -21752,6 +24089,88 @@
         }
       }
     },
+    "Select next source in Input menu" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Quelle aus dem Eingabemenü auswählen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionner la méthode de saisie suivante"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрати наступне джерело в меню вводу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następne źródło wprowadzania"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar la siguiente fuente del menú Teclado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать следующий источник в меню ввода"
+          }
+        }
+      }
+    },
+    "Select the previous input source" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die vorherige Eingabequelle auswählen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionner la méthode de saisie précédente"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрати попереднє джерело вводу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzednie źródło wprowadzania"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar fuente de entrada anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать предыдущий источник ввода"
+          }
+        }
+      }
+    },
     "Set variable" : {
       "comment" : "Action: a variable, a named switch that rules set and test (“navigation”), gets a value: On, Off or a value of one's own.",
       "localizations" : {
@@ -21834,6 +24253,129 @@
         }
       }
     },
+    "Show Accessibility controls" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steuerung für Bedienungshilfen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les commandes d’Accessibilité"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати елементи керування доступності"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż narzędzia dostępności"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar controles de accesibilidad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать элементы управления Универсального доступа"
+          }
+        }
+      }
+    },
+    "Show Apps" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż aplikacje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать приложения"
+          }
+        }
+      }
+    },
+    "Show contextual menu" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontextmenü einblenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le menu contextuel"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати контекстне меню"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż menu kontekstowe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar menú contextual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать контекстное меню"
+          }
+        }
+      }
+    },
     "Show Desktop" : {
       "comment" : "macOS trackpad gesture, as named in System Settings → Trackpad → More Gestures. Use the macOS name.",
       "localizations" : {
@@ -21871,6 +24413,211 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показати Робочий стіл"
+          }
+        }
+      }
+    },
+    "Show the Desktop" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibtisch anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le bureau"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати Робочий стіл"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż Biurko"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el escritorio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать Рабочий стол"
+          }
+        }
+      }
+    },
+    "Show Finder search window" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder-Suchfenster anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher la fenêtre de recherche du Finder"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати вікно пошуку Finder"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż okno wyszukiwania Findera"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar ventana de búsqueda del Finder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать окно поиска Finder"
+          }
+        }
+      }
+    },
+    "Show Help menu" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfemenü anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le menu d’aide"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати меню довідки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozwiń menu Pomoc"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el menú Ayuda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать меню Справки"
+          }
+        }
+      }
+    },
+    "Show Notification Center" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungszentrale einblenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le centre de notifications"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати Центр сповіщень"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż centrum powiadomień"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar centro de notificaciones"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать Центр уведомлений"
+          }
+        }
+      }
+    },
+    "Show Spotlight search" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight-Suche anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher la recherche Spotlight"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати пошук Spotlight"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż wyszukiwanie Spotlight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar búsqueda Spotlight"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать поиск Spotlight"
           }
         }
       }
@@ -21953,6 +24700,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показати «%@»"
+          }
+        }
+      }
+    },
+    "Show/Hide Trackpad Handwriting" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad-Handschrift ein-/ausblenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher/Masquer l’écriture sur le trackpad"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати/сховати рукописний ввід трекпеда"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj/ukrywaj pismo z gładzika"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar/ocultar escritura en trackpad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать/скрыть рукописный ввод с трекпада"
           }
         }
       }
@@ -22525,6 +25313,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переключить приложение"
+          }
+        }
+      }
+    },
+    "Switch between transcribing computer audio and microphone" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwischen Transkription von Computeraudio und Mikrofon wechseln"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basculer entre la transcription de l’audio de l’ordinateur et celle du micro"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемикатися між транскрибуванням звуку з компʼютера й мікрофона"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz między transkrybowaniem dźwięku z komputera a mikrofonu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar entre transcribir el audio del ordenador y el del micrófono"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключение между распознаванием аудио с компьютера и микрофона"
+          }
+        }
+      }
+    },
+    "Switch to Desktop %lld" : {
+      "comment" : "Name of a macOS keyboard shortcut (Mission Control), in the list of the Shortcuts window. %lld is the number of the desktop. Use exactly macOS's own name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Schreibtisch %lld wechseln"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer au Bureau %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перейти до робочого стола %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz na Biurko %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar al escritorio %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перейти на Рабочий стол %lld"
           }
         }
       }
@@ -23759,6 +26629,1005 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Список клавиш изменился во время записи. Запишите клавишу ещё раз."
+          }
+        }
+      }
+    },
+    "The rule “%@” has the same abbreviation." : {
+      "comment" : "Conflict in the list of the Shortcuts window, for a rule that runs when an abbreviation is typed. %@ is the name of another rule with the same abbreviation. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ hat dasselbe Kürzel."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » a la même abréviation."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» має те саме скорочення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” ma ten sam skrót."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla “%@” tiene la misma abreviatura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У правила «%@» то же сокращение."
+          }
+        }
+      }
+    },
+    "The rule “%@” uses the same keys." : {
+      "comment" : "Conflict in the list of the Shortcuts window. %@ is the name of another of the user's rules with the same keys. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ verwendet dieselben Tasten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » utilise les mêmes touches."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» використовує ті самі клавіші."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” używa tych samych klawiszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla “%@” usa las mismas teclas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» использует те же клавиши."
+          }
+        }
+      }
+    },
+    "and %lld more" : {
+      "comment" : "In the list of the Shortcuts window, after five conflicts of one shortcut. %lld is how many more there are. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "und %lld weiterer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "und %lld weitere"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autre"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autres"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autres"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "y %lld más"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "y %lld más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "y %lld más"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "і ще %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "і ще %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "і ще %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "і ще %lld"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "и ещё %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "и ещё %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "и ещё %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "и ещё %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose longer abbreviation ends with this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist das Ende des Kürzels von „%@“: Wer jenes tippt, führt nur jene Regel aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation est la fin de celle de « %@ » : taper celle-là n’exécute que cette autre règle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — кінець скорочення «%@»: набір того запускає лише те правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest końcówką skrótu „%@”: wpisanie tamtego uruchamia tylko tamtą regułę."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura es el final de la de «%@»: al escribir aquella solo se ejecuta aquella regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — конец сокращения «%@»: при наборе того запустится только то правило."
+          }
+        }
+      }
+    },
+    "This abbreviation ends with the abbreviation of “%@”: typing this one runs only this rule." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose shorter abbreviation is the end of this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel endet mit dem Kürzel von „%@“: Wer dieses tippt, führt nur diese Regel aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation se termine par celle de « %@ » : la taper n’exécute que cette règle-ci."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення закінчується скороченням «%@»: набір цього запускає лише це правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót kończy się skrótem „%@”: wpisanie tego uruchamia tylko tę regułę."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura termina con la de «%@»: al escribir esta solo se ejecuta esta regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение заканчивается сокращением «%@»: при наборе этого запустится только это правило."
+          }
+        }
+      }
+    },
+    "The shorter sequence of “%@” runs first, so this one never runs where both work." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of another rule whose sequence is the first part of this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die kürzere Folge von „%@“ läuft zuerst, daher läuft diese nie, wo beide gelten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La séquence plus courte de « %@ » s’exécute d’abord : celle-ci ne s’exécute jamais là où les deux s’appliquent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коротша послідовність «%@» спрацьовує першою, тож ця ніколи не спрацює там, де діють обидві."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krótsza sekwencja „%@” uruchamia się pierwsza, więc ta nigdy się nie uruchomi tam, gdzie działają obie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La secuencia más corta de «%@» se ejecuta primero, así que esta nunca se ejecuta donde funcionan ambas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более короткая последовательность «%@» срабатывает первой, поэтому эта никогда не сработает там, где действуют обе."
+          }
+        }
+      }
+    },
+    "This sequence runs first, so the longer one of “%@” never runs where both work." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of another rule whose sequence begins with this one. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Folge läuft zuerst, daher läuft die längere von „%@“ nie, wo beide gelten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette séquence s’exécute d’abord : celle, plus longue, de « %@ » ne s’exécute jamais là où les deux s’appliquent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця послідовність спрацьовує першою, тож довша «%@» ніколи не спрацює там, де діють обидві."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta sekwencja uruchamia się pierwsza, więc dłuższa sekwencja „%@” nigdy się nie uruchomi tam, gdzie działają obie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta secuencia se ejecuta primero, así que la más larga de «%@» nunca se ejecuta donde funcionan ambas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта последовательность срабатывает первой, поэтому более длинная «%@» никогда не сработает там, где действуют обе."
+          }
+        }
+      }
+    },
+    "The leader is taken first, so the double press of “%@” never runs where this sequence works." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of a rule that is a double press of the leader key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Leader hat Vorrang, daher läuft das doppelte Drücken von „%@“ nie, wo diese Folge gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le leader est pris en compte en premier : le double appui de « %@ » ne s’exécute jamais là où cette séquence s’applique."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лідер обробляється першим, тож подвійне натискання «%@» ніколи не спрацює там, де діє ця послідовність."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leader jest obsługiwany pierwszy, więc podwójne naciśnięcie „%@” nigdy się nie uruchomi tam, gdzie działa ta sekwencja."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tecla líder se atiende primero, así que la doble pulsación de «%@» nunca se ejecuta donde funciona esta secuencia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лидер обрабатывается первым, поэтому двойное нажатие «%@» никогда не сработает там, где действует эта последовательность."
+          }
+        }
+      }
+    },
+    "This key is the leader of “%@”, so this double press never runs where that sequence works." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that is a double press of a key. %@ is the name of a leader sequence rule whose plain leader is that key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste ist der Leader von „%@“, daher läuft dieses doppelte Drücken nie, wo jene Folge gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche est le leader de « %@ » : ce double appui ne s’exécute jamais là où cette séquence-là s’applique."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця клавіша — лідер «%@», тож це подвійне натискання ніколи не спрацює там, де діє та послідовність."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz to leader sekwencji „%@”, więc to podwójne naciśnięcie nigdy się nie uruchomi tam, gdzie działa tamta sekwencja."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla es la líder de «%@», así que esta doble pulsación nunca se ejecuta donde funciona aquella secuencia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта клавиша — лидер «%@», поэтому это двойное нажатие никогда не сработает там, где действует та последовательность."
+          }
+        }
+      }
+    },
+    "Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of a rule on two keys pressed together, one of them the leader key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst gedrückt, startet der Leader diese Folge statt der gleichzeitig gedrückten Tasten von „%@“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressé en premier, le leader lance cette séquence au lieu des touches simultanées de « %@ »."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натиснутий першим, лідер запускає цю послідовність замість одночасного натискання «%@»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnięty jako pierwszy, leader uruchamia tę sekwencję zamiast jednoczesnego naciśnięcia „%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se pulsa primero, la tecla líder inicia esta secuencia en lugar de las teclas pulsadas a la vez de «%@»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатый первым, лидер запускает эту последовательность вместо одновременного нажатия «%@»."
+          }
+        }
+      }
+    },
+    "One of these keys is the leader of “%@”: pressed first, it starts that sequence instead." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine dieser Tasten ist der Leader von „%@“: Zuerst gedrückt, startet sie stattdessen jene Folge."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’une de ces touches est le leader de « %@ » : pressée en premier, elle lance plutôt cette séquence."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна з цих клавіш — лідер «%@»: натиснута першою, вона запускає натомість ту послідовність."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden z tych klawiszy to leader sekwencji „%@”: naciśnięty jako pierwszy uruchamia zamiast tego tamtą sekwencję."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una de estas teclas es la líder de «%@»: si se pulsa primero, inicia aquella secuencia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна из этих клавиш — лидер «%@»: нажатая первой, она запускает вместо этого ту последовательность."
+          }
+        }
+      }
+    },
+    "The snippet “%@” has the same abbreviation. The rule wins." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with the same abbreviation. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Textbaustein „%@“ hat dasselbe Kürzel. Die Regel hat Vorrang."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait « %@ » a la même abréviation. C’est la règle qui l’emporte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент «%@» має таке саме скорочення. Перевагу має правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment „%@” ma ten sam skrót. Pierwszeństwo ma reguła."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El fragmento «%@» tiene la misma abreviatura. Gana la regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У фрагмента «%@» такое же сокращение. Правило имеет приоритет."
+          }
+        }
+      }
+    },
+    "The snippet “%@” has the same abbreviation. The snippet runs when the capitals match." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed in any capitals. %@ is the name of a snippet (a saved text) with the same abbreviation that asks for exact capitals. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Textbaustein „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird der Textbaustein eingefügt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’extrait « %@ » a la même abréviation. C’est l’extrait qui s’exécute quand les majuscules correspondent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент «%@» має таке саме скорочення. Якщо великі літери збігаються, спрацьовує фрагмент."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment „%@” ma ten sam skrót. Gdy wielkość liter się zgadza, działa fragment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El fragmento «%@» tiene la misma abreviatura. Si las mayúsculas coinciden, se ejecuta el fragmento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У фрагмента «%@» такое же сокращение. Если регистр букв совпадает, срабатывает фрагмент."
+          }
+        }
+      }
+    },
+    "This key is held for the double press of “%@”, so this shortcut does not run where that rule works." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a shortcut of one key. %@ is the name of a rule that is a double press of that key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste wird für das doppelte Drücken von „%@“ zurückgehalten; dieser Kurzbefehl wird deshalb dort nicht ausgeführt, wo jene Regel gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche est retenue pour le double appui de « %@ » : ce raccourci ne s’exécute donc pas là où cette règle fonctionne."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця клавіша затримується для подвійного натискання «%@», тому це сполучення не спрацьовує там, де діє те правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz jest wstrzymywany dla podwójnego naciśnięcia „%@”, więc ten skrót nie działa tam, gdzie działa tamta reguła."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla se retiene para la doble pulsación de «%@», así que este atajo no se ejecuta donde funciona esa regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта клавиша задерживается для двойного нажатия «%@», поэтому это сочетание не срабатывает там, где действует то правило."
+          }
+        }
+      }
+    },
+    "A single press is held for this double press, so the shortcut of “%@” does not run where both work." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that is a double press of a key. %@ is the name of a rule with a shortcut of that one key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein einzelner Druck wird für dieses doppelte Drücken zurückgehalten; der Kurzbefehl von „%@“ wird deshalb dort nicht ausgeführt, wo beide gelten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un appui simple est retenu pour ce double appui : le raccourci de « %@ » ne s’exécute donc pas là où les deux fonctionnent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одне натискання затримується для цього подвійного, тому сполучення «%@» не спрацьовує там, де діють обидва."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojedyncze naciśnięcie jest wstrzymywane dla tego podwójnego, więc skrót „%@” nie działa tam, gdzie działają obie reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sola pulsación se retiene para esta doble pulsación, así que el atajo de «%@» no se ejecuta donde funcionan ambas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одиночное нажатие задерживается для этого двойного, поэтому сочетание «%@» не срабатывает там, где действуют оба."
+          }
+        }
+      }
+    },
+    "This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a shortcut of one key, with or without Shift. %@ is the name of a rule on two keys pressed together, one of them that key. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste wird für die gleichzeitig gedrückten Tasten von „%@“ zurückgehalten; dieser Kurzbefehl wird deshalb dort nicht ausgeführt, wo jene Regel gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche est retenue pour les touches enfoncées ensemble de « %@ » : ce raccourci ne s’exécute donc pas là où cette règle fonctionne."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця клавіша затримується для одночасного натискання «%@», тому це сполучення не спрацьовує там, де діє те правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz jest wstrzymywany dla klawiszy naciskanych razem z „%@”, więc ten skrót nie działa tam, gdzie działa tamta reguła."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla se retiene para las teclas pulsadas a la vez de «%@», así que este atajo no se ejecuta donde funciona esa regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта клавиша задерживается для одновременного нажатия «%@», поэтому это сочетание не срабатывает там, где действует то правило."
+          }
+        }
+      }
+    },
+    "Each of these keys is held for the other, so the shortcut of “%@” does not run where both work." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule on two keys pressed together. %@ is the name of a rule with a shortcut of one of the two keys, with or without Shift. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede dieser Tasten wird für die andere zurückgehalten; der Kurzbefehl von „%@“ wird deshalb dort nicht ausgeführt, wo beide gelten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chacune de ces touches est retenue pour l’autre : le raccourci de « %@ » ne s’exécute donc pas là où les deux fonctionnent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кожна з цих клавіш затримується заради іншої, тому сполучення «%@» не спрацьовує там, де діють обидва правила."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy z tych klawiszy jest wstrzymywany dla drugiego, więc skrót „%@” nie działa tam, gdzie działają obie reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada una de estas teclas se retiene por la otra, así que el atajo de «%@» no se ejecuta donde funcionan ambas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая из этих клавиш задерживается ради другой, поэтому сочетание «%@» не срабатывает там, где действуют оба правила."
+          }
+        }
+      }
+    },
+    "The abbreviation of the snippet “%@” is the start of this one and fires first." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text). Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Kürzel des Textbausteins „%@“ ist der Anfang von diesem und löst zuerst aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’abréviation de l’extrait « %@ » est le début de celle-ci et se déclenche en premier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення фрагмента «%@» — це початок цього, тож воно спрацює першим."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót fragmentu „%@” jest początkiem tego i zadziała pierwszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La abreviatura del fragmento «%@» es el principio de esta y se activa primero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сокращение фрагмента «%@» — начало этого и сработает первым."
+          }
+        }
+      }
+    },
+    "This abbreviation is the start of the one of the snippet “%@”, which can then never be typed to the end." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text). Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist der Anfang des Kürzels des Textbausteins „%@“, das sich dann nie zu Ende tippen lässt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation est le début de celle de l’extrait « %@ », qu’on ne pourra alors jamais taper jusqu’au bout."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — початок скорочення фрагмента «%@», яке тоді не вдасться набрати до кінця."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest początkiem skrótu fragmentu „%@”, którego nie da się wtedy wpisać do końca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura es el principio de la del fragmento «%@», que así nunca se puede escribir hasta el final."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — начало сокращения фрагмента «%@», которое тогда не набрать до конца."
+          }
+        }
+      }
+    },
+    "This abbreviation is the end of the one of the snippet “%@”: typing that one inserts the snippet, not this rule." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with a longer abbreviation. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist das Ende des Kürzels des Textbausteins „%@“: Wer jenes tippt, fügt den Textbaustein ein und führt diese Regel nicht aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation est la fin de celle de l’extrait « %@ » : taper celle-là insère l’extrait, pas cette règle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — кінець скорочення фрагмента «%@»: набір того вставляє фрагмент, а не запускає це правило."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest końcówką skrótu fragmentu „%@”: wpisanie tamtego wstawia fragment, a nie uruchamia tej reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura es el final de la del fragmento «%@»: al escribir aquella se inserta el fragmento, no se ejecuta esta regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — конец сокращения фрагмента «%@»: при наборе того вставится фрагмент, а не запустится это правило."
+          }
+        }
+      }
+    },
+    "This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet." : {
+      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with a shorter abbreviation. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel endet mit dem des Textbausteins „%@“: Wer dieses tippt, führt diese Regel aus und fügt den Textbaustein nicht ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation se termine par celle de l’extrait « %@ » : la taper exécute cette règle, pas l’extrait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення закінчується скороченням фрагмента «%@»: набір цього запускає це правило, а не фрагмент."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót kończy się skrótem fragmentu „%@”: wpisanie tego uruchamia tę regułę, a nie fragment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura termina con la del fragmento «%@»: al escribir esta se ejecuta esta regla, no el fragmento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение заканчивается сокращением фрагмента «%@»: при наборе этого запустится это правило, а не фрагмент."
           }
         }
       }
@@ -26072,6 +29941,375 @@
         }
       }
     },
+    "Tile Bottom Half" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kachel: untere Hälfte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occuper la moitié inférieure de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закріпити у нижній половині"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadokuj w dolnej połowie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitad inferior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плитка в нижней половине"
+          }
+        }
+      }
+    },
+    "Tile Bottom Left Quarter" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kachel: unteres linkes Viertel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occuper le quart gauche inférieur de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закріпити у нижній лівій чверті"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadokuj w dolnej lewej ćwiartce"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuarto inferior izquierdo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плитка в левом нижнем углу"
+          }
+        }
+      }
+    },
+    "Tile Bottom Right Quarter" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kachel: unteres rechtes Viertel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occuper le quart droit inférieur de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закріпити у нижній правій чверті"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadokuj w dolnej prawej ćwiartce"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuarto inferior derecho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плитка в правом нижнем углу"
+          }
+        }
+      }
+    },
+    "Tile Left Half" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kachel: linke Hälfte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occuper la moitié gauche de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закріпити у лівій половині"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadokuj w lewej połowie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitad izquierda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плитка в левой половине"
+          }
+        }
+      }
+    },
+    "Tile Right Half" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kachel: rechte Hälfte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occuper la moitié droite de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закріпити у правій половині"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadokuj w prawej połowie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitad derecha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плитка в правой половине"
+          }
+        }
+      }
+    },
+    "Tile Top Half" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kachel: obere Hälfte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occuper la moitié supérieure de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закріпити у верхній половині"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadokuj w górnej połowie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitad superior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плитка в верхней половине"
+          }
+        }
+      }
+    },
+    "Tile Top Left Quarter" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kachel: oberes linkes Viertel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occuper le quart gauche supérieur de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закріпити у верхній лівій чверті"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadokuj w górnej lewej ćwiartce"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuarto superior izquierdo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плитка в левом верхнем углу"
+          }
+        }
+      }
+    },
+    "Tile Top Right Quarter" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kachel: oberes rechtes Viertel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occuper le quart droit supérieur de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закріпити у верхній правій чверті"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadokuj w górnej prawej ćwiartce"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuarto superior derecho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плитка в правом верхнем углу"
+          }
+        }
+      }
+    },
+    "Toggle visibility" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichtbarkeit ein/aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver la visibilité"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемкнути видимість"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz widoczność"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar visibilidad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить видимость"
+          }
+        }
+      }
+    },
     "Top half" : {
       "comment" : "Window position picker: the top half of the screen.",
       "localizations" : {
@@ -26359,6 +30597,539 @@
         }
       }
     },
+    "Turn Do Not Disturb on/off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht stören: aktivieren/deaktivieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver Ne pas déranger"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути чи вимкнути режим «Не турбувати»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Nie przeszkadzać"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar “No molestar”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить «Не беспокоить»"
+          }
+        }
+      }
+    },
+    "Turn Dock hiding on/off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock ausblenden: aktivieren/deaktivieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver le masquage du Dock"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути чи вимкнути приховування Dock"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz ukrywanie Docka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar ocultación del Dock"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить скрытие Dock"
+          }
+        }
+      }
+    },
+    "Turn focus following on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folgen des Fokus ein-/ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver le suivi d’une cible"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути відстеження фокуса"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz podążanie za fokusem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar seguimiento del foco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить следование фокуса"
+          }
+        }
+      }
+    },
+    "Turn image smoothing on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildglättung ein/aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver le lissage des images"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути чи вимкнути згладжування зображень"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz wygładzanie obrazu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar suavizado de imágenes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить сглаживание изображения"
+          }
+        }
+      }
+    },
+    "Turn keep onscreen on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Auf Bildschirm behalten“ aktivieren oder deaktivieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver « Garder à l’écran »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути функцію «Залишити на екрані»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Utrzymuj na ekranie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar “Siempre en pantalla”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить параметр «Оставлять на экране»"
+          }
+        }
+      }
+    },
+    "Turn keyboard access on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatursteuerung ein- oder ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver l’accès au clavier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути чи вимкнути доступ із клавіатури"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz dostęp z klawiatury"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar el acceso al teclado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить доступ с клавиатуры"
+          }
+        }
+      }
+    },
+    "Turn Live Captions on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Untertitel aktivieren oder deaktivieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver les sous-titres en direct"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути функцію «Субтитри наживо»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Napisy na żywo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar “Subtítulos en vivo”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить субтитры"
+          }
+        }
+      }
+    },
+    "Turn Live Speech on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Sprachausgabe aktivieren oder deaktivieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver Parole en direct"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути функцію «Мовлення наживо»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Mowa na żywo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar la voz en tiempo real"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить Прямую речь"
+          }
+        }
+      }
+    },
+    "Turn Presenter Overlay (large) on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Große) Moderatorenmaske ein/aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver l’incrustation de l’intervenant (grande)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути шар доповідача (великий)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Nakładkę prezentera (dużą)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar el modo Superposición (grande)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить наложение для докладчика (крупное)"
+          }
+        }
+      }
+    },
+    "Turn Presenter Overlay (small) on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Kleine) Moderatorenmaske ein/aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver l’incrustation de l’intervenant (petite)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути шар доповідача (малий)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Nakładkę prezentera (małą)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar el modo Superposición (pequeña)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить наложение для докладчика (мелкое)"
+          }
+        }
+      }
+    },
+    "Turn speak item under the pointer on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Objekt unter dem Zeiger sprechen“ aktivieren oder deaktivieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver l’énonciation de l’élément sous le pointeur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути чи вимкнути функцію «Промовляти елемент під вказівником»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Czytaj rzecz pod wskaźnikiem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar “Leer el elemento situado bajo el puntero”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить произнесение названия объекта под указателем"
+          }
+        }
+      }
+    },
+    "Turn speak selection on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Auswahl sprechen“ aktivieren oder deaktivieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver l’énonciation de la sélection"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути чи вимкнути функцію «Промовляти вибране»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Mów zaznaczone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar “Leer selección”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить произнесение выбранного"
+          }
+        }
+      }
+    },
+    "Turn Stage Manager on/off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage Manager: aktivieren/deaktivieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver Stage Manager"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути чи вимкнути Постановник"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Stage Manager"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar el organizador visual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить Постановщик"
+          }
+        }
+      }
+    },
     "Turn the fingers in place, as if turning a knob, as far as feels natural." : {
       "comment" : "Gesture check: how to make a rotation (the macOS gesture Rotate).",
       "localizations" : {
@@ -26396,6 +31167,170 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поверните пальцы на месте, будто крутите ручку, насколько это естественно."
+          }
+        }
+      }
+    },
+    "Turn type to speak on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Zum Sprechen schreiben“ aktivieren oder deaktivieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver « Écrire pour parler »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути функцію «Вводити текст, щоб промовляти»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Wpisuj, aby mówić"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar “Escribir para hablar”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить произнесение при вводе"
+          }
+        }
+      }
+    },
+    "Turn typing feedback on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Eingabefeedback“ aktivieren oder deaktivieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver l’énonciation de la saisie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути чи вимкнути функцію «Промовляти відзвук вводу»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz Mów wpisywane"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar “Pronunciar al escribir”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить озвучивание при вводе"
+          }
+        }
+      }
+    },
+    "Turn VoiceOver on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VoiceOver ein/aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver VoiceOver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути чи вимкнути VoiceOver"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz VoiceOver"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar VoiceOver"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить и выключить VoiceOver"
+          }
+        }
+      }
+    },
+    "Turn zoom on or off" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoomen ein/aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver le zoom"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути масштабування"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz zoom"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar zoom"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить увеличение"
           }
         }
       }
@@ -27912,6 +32847,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "При включённом правиле нажмите на трекпад тремя пальцами и держите. Мышью выберите «Пауза» в меню Dexterity, затем отпустите. Все кнопки после этого работают? Снова выключите «Паузу»."
+          }
+        }
+      }
+    },
+    "Zoom" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoomen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduire/agrandir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить масштаб"
+          }
+        }
+      }
+    },
+    "Zoom in" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergrößern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom avant"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наблизити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiększ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ampliar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличить"
           }
         }
       }
@@ -30656,6 +35673,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "збільшити розвести"
+          }
+        }
+      }
+    },
+    "Zoom out" : {
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verkleinern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom arrière"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Віддалити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomniejsz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reducir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уменьшить"
           }
         }
       }
@@ -38920,6 +43978,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У правила «%@» такое же сокращение, и правило имеет приоритет."
+          }
+        }
+      }
+    },
+    "The rule “%@” has the same abbreviation. The snippet runs when the capitals match." : {
+      "comment" : "Warning in the snippet editor, for a snippet that asks for exact capitals. %@ is the name of a rule that runs when the same abbreviation is typed in any capitals. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird der Textbaustein eingefügt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle « %@ » a la même abréviation. C’est l’extrait qui s’exécute quand les majuscules correspondent."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило «%@» має таке саме скорочення. Якщо великі літери збігаються, спрацьовує фрагмент."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła „%@” ma ten sam skrót. Gdy wielkość liter się zgadza, działa fragment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla «%@» tiene la misma abreviatura. Si las mayúsculas coinciden, se ejecuta el fragmento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У правила «%@» такое же сокращение. Если регистр букв совпадает, срабатывает фрагмент."
           }
         }
       }

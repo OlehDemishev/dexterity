@@ -222,7 +222,7 @@ never turns it back on.
 
   The update channel and Sparkle's own settings are in the app's preferences (`app.dexterity`).
 - **What it reads, without changing:** your trackpad and Mission Control settings, to warn about clashing
-  gestures; and its own crash logs in `~/Library/Logs/DiagnosticReports`, to offer a report after a crash.
+  gestures; your keyboard shortcut settings, for the Shortcuts window; and its own crash logs in `~/Library/Logs/DiagnosticReports`, to offer a report after a crash.
 - **What leaves your Mac:**
   - An update check downloads one small file from GitHub Pages
     (`olehdemishev.github.io/dexterity/appcast.xml`). GitHub sees your IP address and the Dexterity
@@ -427,6 +427,16 @@ Not included: conditions by keyboard or input source, arithmetic, "or" between c
 A rule's trigger can be **Typing an abbreviation** (rule editor → Keyboard): 2 to 32 characters without spaces, such as `;pause`. When
 you finish typing it, the last character is held back, the ones before it are deleted and the rule runs. By default it counts only at
 the start of a word and ignores capital letters. It needs the Keyboard module and the Accessibility permission.
+
+## All shortcuts
+
+**Keyboard Shortcuts…** (menu, or the Rules window) lists every keyboard shortcut in one place: your rules with a keyboard trigger (also
+switched-off ones and ones that wait for approval) and macOS's own shortcuts. Search by name, key or app, and filter to
+Dexterity's, macOS's or conflicts only. A shortcut is marked when macOS or another of your rules uses the same keys where both can
+apply, also when a sequence, a double press or an abbreviation gets in the way of another, when a double press or keys pressed
+together hold back the key of a one-key shortcut, or an abbreviation clashes with one
+of your snippets (snippets themselves are not listed). A row shows five reasons at most and says how many more there are. A click on a rule opens it in the Rules window. macOS's settings are only read; its shortcuts are changed in System
+Settings → Keyboard. A macOS shortcut Dexterity does not know is listed as "Another macOS shortcut".
 
 ## Snippets
 

@@ -105,6 +105,13 @@ struct MenuView: View {
             Button("Snippets…") { openSnippets() }
                 .buttonStyle(.link)
                 .font(.caption)
+            Button {
+                openShortcuts()
+            } label: {
+                Text("Keyboard Shortcuts…", comment: "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list.")
+            }
+            .buttonStyle(.link)
+            .font(.caption)
             Button("Touch Visualizer…") { openTouchVisualizer() }
                 .buttonStyle(.link)
                 .font(.caption)
@@ -172,6 +179,11 @@ struct MenuView: View {
 
     private func openSnippets() {
         openWindow(id: SnippetsWindow.id)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func openShortcuts() {
+        openWindow(id: ShortcutsWindow.id)
         NSApp.activate(ignoringOtherApps: true)
     }
 

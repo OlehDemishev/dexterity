@@ -62,7 +62,7 @@ public struct GestureCheckEnvironment: Codable, Hashable, Sendable {
                 for key in keys {
                     switch domain[key] {
                     case .number(let value)?: trackpad["\(prefix).\(key)"] = String(value)
-                    case .other?: trackpad["\(prefix).\(key)"] = "unknown"
+                    case .text?, .array?, .dictionary?, .other?: trackpad["\(prefix).\(key)"] = "unknown"
                     case nil: trackpad["\(prefix).\(key)"] = "not set"
                     }
                 }

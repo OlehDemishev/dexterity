@@ -475,6 +475,16 @@ public final class Engine {
             refreshStatus()
             return .systemGestures(SystemGestureMap.uses(dependencies.systemPreferences.trackpadPreferences()))
 
+        case .listShortcuts:
+            // Read now, not cached: the user may have just changed Keyboard settings. Never written.
+            let preferences = dependencies.systemPreferences.values(domain: SystemShortcutMap.domain, keys: [SystemShortcutMap.key])
+            return .shortcuts(ShortcutSheet.rows(
+                rules: ruleFile.rules,
+                waiting: Set(self.gate.value.waiting(in: ruleFile.rules).map(\.id)),
+                system: SystemShortcutMap.parse(preferences?[SystemShortcutMap.key], macOSMajor: dependencies.macOSMajorVersion()),
+                snippets: snippetFile.snippets
+            ))
+
         case .listSystemLevels:
             // Read now: the output or the displays may have changed. Nothing is written.
             return .systemLevels(SystemLevel.allCases.map { SystemLevelInfo(level: $0, reading: dependencies.levels.read($0)) })

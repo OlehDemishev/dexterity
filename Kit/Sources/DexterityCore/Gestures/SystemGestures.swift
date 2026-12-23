@@ -108,6 +108,11 @@ import Foundation
 public enum PreferenceValue: Hashable, Sendable {
     /// A number or a boolean (stored as 0 or 1), or a string holding a whole number.
     case number(Int)
+    /// A string that is not a whole number, e.g. the type of a symbolic hotkey (#113).
+    case text(String)
+    /// A list or a dictionary with string keys (#113: `AppleSymbolicHotKeys`). The reader limits their depth and size.
+    case array([PreferenceValue])
+    case dictionary([String: PreferenceValue])
     /// Anything else. Treated as unknown.
     case other
 }
@@ -232,10 +237,13 @@ public enum SystemGesture: String, Codable, CaseIterable, Hashable, Sendable {
 public enum SystemSettingsPane: Hashable, Sendable {
     case trackpad
     case accessibility
+    /// Where macOS's keyboard shortcuts are (#113).
+    case keyboard
 
     public var buttonTitle: String {
         switch self {
         case .trackpad: return Loc.string("Trackpad Settings…", comment: "Button next to a warning: opens System Settings → Trackpad. Use the macOS name of the pane.")
+        case .keyboard: return Loc.string("Keyboard Settings…", comment: "Button in the Shortcuts window: opens System Settings → Keyboard. Use the macOS name of the pane.")
         case .accessibility: return Loc.string("Accessibility Settings…", comment: "Button next to a warning: opens System Settings → Accessibility. Use the macOS name of the pane.")
         }
     }
@@ -244,6 +252,7 @@ public enum SystemSettingsPane: Hashable, Sendable {
     public var help: String {
         switch self {
         case .trackpad: return Loc.string("Open System Settings → Trackpad to turn the macOS gesture off", comment: "Tooltip of the Trackpad Settings… button. Use the macOS names of System Settings and its panes.")
+        case .keyboard: return Loc.string("Open System Settings → Keyboard, then Keyboard Shortcuts…", comment: "Tooltip of the Keyboard Settings… button. Use the macOS names of System Settings, Keyboard and the Keyboard Shortcuts… button.")
         case .accessibility: return Loc.string("Open System Settings → Accessibility, then Pointer Control → Trackpad Options", comment: "Tooltip of the Accessibility Settings… button. Use the macOS names of System Settings, Accessibility, Pointer Control and Trackpad Options.")
         }
     }
@@ -252,6 +261,7 @@ public enum SystemSettingsPane: Hashable, Sendable {
         switch self {
         case .trackpad: return "x-apple.systempreferences:com.apple.Trackpad-Settings.extension"
         case .accessibility: return "x-apple.systempreferences:com.apple.Accessibility-Settings.extension"
+        case .keyboard: return "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"
         }
     }
 }
@@ -419,7 +429,7 @@ public enum SystemGestureMap {
             switch stored[key] {
             case nil: return defaults[key]
             case .number(let value)?: return value
-            case .other?: return nil
+            case .text?, .array?, .dictionary?, .other?: return nil
             }
         }
 

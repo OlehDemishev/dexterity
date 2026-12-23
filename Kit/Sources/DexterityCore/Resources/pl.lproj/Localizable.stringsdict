@@ -1902,5 +1902,25 @@
 			<string>Dotyk zaczął się %lld palca; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem.</string>
 		</dict>
 	</dict>
+	<key>and %lld more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>i jeszcze %lld</string>
+			<key>many</key>
+			<string>i jeszcze %lld</string>
+			<key>one</key>
+			<string>i jeszcze %lld</string>
+			<key>other</key>
+			<string>i jeszcze %lld</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

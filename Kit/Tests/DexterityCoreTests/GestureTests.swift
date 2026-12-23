@@ -312,6 +312,15 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Transport.mcp.decision(for: shell), .confirm)
     }
 
+    /// #113: the list holds rule names and macOS's settings: the app's windows only.
+    func testOnlyTheAppReadsTheShortcutList() {
+        XCTAssertEqual(Command.listShortcuts.risk, .read)
+        XCTAssertEqual(Transport.ui.decision(for: .listShortcuts), .allow)
+        for transport in [Transport.cli, .url, .http, .mcp] {
+            XCTAssertEqual(transport.decision(for: .listShortcuts), .deny)
+        }
+    }
+
     /// ADR-0034: only the user in the Rules window approves rules. Denied on every other transport,
     /// with no confirmation a program could click itself, whatever the fingerprints.
     func testOnlyTheRulesWindowMayApproveRules() {

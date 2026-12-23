@@ -188,6 +188,15 @@ private struct RuleList: View {
                 }
                 .help(Text("Texts that are inserted when you type their abbreviation.", comment: "Tooltip of the Snippets button in the Rules window."))
             }
+            // Every keyboard shortcut, with conflicts (#113).
+            ToolbarItem {
+                Button {
+                    openWindow(id: ShortcutsWindow.id)
+                } label: {
+                    Label(String(localized: "Keyboard Shortcuts…", comment: "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list."), systemImage: "command")
+                }
+                .help(Text("Every keyboard shortcut of Dexterity and macOS, with conflicts.", comment: "Tooltip of the Shortcuts button in the Rules window."))
+            }
             // Ready-made rules missing from the file, e.g. the middle click rules for an older file (#56).
             ToolbarItem {
                 let readyMade = editor.readyMadeRules

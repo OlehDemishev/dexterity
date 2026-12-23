@@ -87,8 +87,11 @@ struct SnippetImportSheet: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(preview.plan.new.count) snippets will be added.", comment: "Import preview. Plural.")
             if preview.rejected > 0 {
-                Text("\(preview.rejected) entries cannot be imported.", comment: "Import preview: rows without a text, with a bad abbreviation or too long. Plural.")
-                    .foregroundStyle(.orange)
+                Label {
+                    Text("\(preview.rejected) entries cannot be imported.", comment: "Import preview: rows without a text, with a bad abbreviation or too long. Plural.")
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
             }
             if !preview.plan.duplicates.isEmpty {
                 Text("\(preview.plan.duplicates.count) snippets are here already.", comment: "Import preview: duplicates. Plural.")
@@ -114,8 +117,7 @@ struct SnippetImportSheet: View {
         ]
         ForEach(Array(flagged.enumerated()), id: \.offset) { _, entry in
             if entry.0 > 0 {
-                Label { entry.1 } icon: { Image(systemName: "exclamationmark.triangle.fill") }
-                    .foregroundStyle(.orange)
+                Label { entry.1 } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
             }
         }
         Text("Importing approves these snippets. Import only files you trust.", comment: "Import preview.")

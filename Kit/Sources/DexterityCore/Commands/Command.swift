@@ -14,6 +14,11 @@ public enum Command: Codable, Hashable, Sendable {
     /// volume of the current output. Read fresh every time; nothing is changed.
     case listSystemLevels
 
+    /// Dexterity's rules with a keyboard trigger and macOS's own shortcuts, with what uses the same keys marked (#113), as
+    /// `CommandResult.shortcuts`. macOS's settings are read fresh and never written. The app's windows only: rule names and
+    /// the user's settings are for the user's eyes (ADR-0015).
+    case listShortcuts
+
     // Run
     case runRule(name: String)
     case runActions(actions: [Action])
@@ -165,7 +170,7 @@ public enum Command: Codable, Hashable, Sendable {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers,
-             .getVariables, .listSnippets:
+             .getVariables, .listSnippets, .listShortcuts:
             return .read
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
@@ -209,6 +214,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .listRules: return "List rules"
         case .listModules: return "List modules"
         case .listSystemGestures: return "List macOS trackpad gestures"
+        case .listShortcuts: return "Read the list of keyboard shortcuts"
         case .listSystemLevels: return "Read which levels (brightness, volume) edge slides can change"
         case .runRule(let name): return "Run rule “\(name)”"
         case .runActions(let actions): return "Run: " + actions.map(\.title).joined(separator: ", ")
@@ -322,7 +328,13 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList }
+
+    /// The list of shortcuts says which rules the user has and how macOS is set up (#113).
+    public var isShortcutList: Bool {
+        if case .listShortcuts = self { return true }
+        return false
+    }
 
     /// Snippets are the user's own texts, typed for them (#109, ADR-0054).
     public var isSnippetCommand: Bool {
@@ -596,6 +608,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case rules([Rule])
     case modules([ModuleInfo])
     case systemGestures([SystemGestureUse])
+    /// `listShortcuts` (#113).
+    case shortcuts([ShortcutRow])
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
     case systemLevels([SystemLevelInfo])
     case recordingSaved(path: String)

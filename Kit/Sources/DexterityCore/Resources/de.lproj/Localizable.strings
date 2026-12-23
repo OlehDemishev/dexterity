@@ -108,6 +108,8 @@
 	<string>Ein zweiter Finger hat berührt, daher war es kein Streichen am Rand.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
 	<string>Eine Folge kann nach dem Leader höchstens vier Tasten haben, daher läuft diese nie. Entferne einige.</string>
+	<key>A single press is held for this double press, so the shortcut of “%@” does not run where both work.</key>
+	<string>Ein einzelner Druck wird für dieses doppelte Drücken zurückgehalten; der Kurzbefehl von „%@“ wird deshalb dort nicht ausgeführt, wo beide gelten.</string>
 	<key>A snippet needs a text.</key>
 	<string>Ein Textbaustein braucht einen Text.</string>
 	<key>A snippet's name has at most %lld characters, on one line.</key>
@@ -146,6 +148,8 @@
 	<string>Eine andere App belegt diese Tasten bereits um, deshalb hat Dexterity sie unverändert gelassen: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Ein weiterer Finger hat berührt, während die Form gezeichnet wurde; die Zeichnung wurde abgebrochen.</string>
+	<key>Another macOS shortcut</key>
+	<string>Anderer macOS-Kurzbefehl</string>
 	<key>Another remap already changes this key on the same keyboard.</key>
 	<string>Eine andere Neuzuordnung ändert diese Taste auf derselben Tastatur bereits.</string>
 	<key>Any app</key>
@@ -156,6 +160,8 @@
 	<string>App-Exposé</string>
 	<key>App Exposé shows the app's windows</key>
 	<string>App-Exposé zeigt die Fenster der App</string>
+	<key>Application windows</key>
+	<string>Programmfenster</string>
 	<key>Apps</key>
 	<string>Apps</string>
 	<key>Apps (Launchpad)</key>
@@ -164,6 +170,20 @@
 	<string>Apps (Launchpad) wird geöffnet</string>
 	<key>Apps, with the macOS app switcher</key>
 	<string>Apps, mit dem App-Umschalter von macOS</string>
+	<key>Arrange Bottom and Top</key>
+	<string>Unten und oben anordnen</string>
+	<key>Arrange Left and Right</key>
+	<string>Links und rechts anordnen</string>
+	<key>Arrange Right and Left</key>
+	<string>Rechts und links anordnen</string>
+	<key>Arrange Top and Bottom</key>
+	<string>Oben und unten anordnen</string>
+	<key>Arrange in Quarters</key>
+	<string>In Vierteln anordnen</string>
+	<key>Ask Siri about active window</key>
+	<string>Siri nach dem aktiven Fenster fragen</string>
+	<key>Ask Siri about selected area</key>
+	<string>Siri nach gewählten Bereich fragen</string>
 	<key>Beta</key>
 	<string>Beta</string>
 	<key>Bluetooth keyboard %@</key>
@@ -178,6 +198,8 @@
 	<string>Helligkeit</string>
 	<key>Built-in trackpad</key>
 	<string>Integriertes Trackpad</string>
+	<key>Cancel speech</key>
+	<string>Sprachausgabe abbrechen</string>
 	<key>Capital letters do not matter.</key>
 	<string>Groß- und Kleinschreibung ist egal.</string>
 	<key>Capital letters must match.</key>
@@ -192,8 +214,12 @@
 	<string>Winkel nach oben (^)</string>
 	<key>Center</key>
 	<string>Zentrieren</string>
+	<key>Center the window</key>
+	<string>Mitte</string>
 	<key>Center window</key>
 	<string>Fenster zentrieren</string>
+	<key>Change the way Tab moves focus</key>
+	<string>Ändern des Fokus mit Tabulatortaste</string>
 	<key>Check mark</key>
 	<string>Häkchen</string>
 	<key>Choose an app to open</key>
@@ -212,8 +238,22 @@
 	<string>Klicks</string>
 	<key>Close window</key>
 	<string>Fenster schließen</string>
+	<key>Command</key>
+	<string>Befehl</string>
+	<key>Command key</key>
+	<string>Befehlstaste</string>
 	<key>Condition %1$lld: %2$@.</key>
 	<string>Bedingung %1$lld: %2$@.</string>
+	<key>Control</key>
+	<string>Control</string>
+	<key>Control key</key>
+	<string>Control</string>
+	<key>Copy picture of screen to the clipboard</key>
+	<string>Bildschirmfoto in die Zwischenablage kopieren</string>
+	<key>Copy picture of selected area to the clipboard</key>
+	<string>Bild des gewählten Bereichs in Zwischenablage kopieren</string>
+	<key>Copy picture of the Touch Bar to the clipboard</key>
+	<string>Bild der Touch Bar in die Zwischenablage kopieren</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>„Bei der Anmeldung öffnen“ konnte nicht geändert werden: %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -240,6 +280,10 @@
 	<string>Die Textbausteindatei konnte nicht gesichert werden, daher wurde nichts geändert. Die Datei fasst höchstens 10 MB.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Die Einstellungen für Tippen-und-Halten konnten nicht gesichert werden.</string>
+	<key>Decrease contrast</key>
+	<string>Kontrast verringern</string>
+	<key>Decrease display brightness</key>
+	<string>Bildschirmhelligkeit verringern</string>
 	<key>Deleted shape</key>
 	<string>Gelöschte Form</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -292,6 +336,8 @@
 	<string>Gezeichnet: %1$@, %2$@ (als Nächstes: %3$@, %4$@).</string>
 	<key>Drawn: %1$@, %2$@.</key>
 	<string>Gezeichnet: %1$@, %2$@.</string>
+	<key>Each of these keys is held for the other, so the shortcut of “%@” does not run where both work.</key>
+	<string>Jede dieser Tasten wird für die andere zurückgehalten; der Kurzbefehl von „%@“ wird deshalb dort nicht ausgeführt, wo beide gelten.</string>
 	<key>Edge slide</key>
 	<string>Am Rand streichen</string>
 	<key>Enter a link to open</key>
@@ -312,12 +358,22 @@
 	<string>Esc allein kann nicht der Leader sein: Esc beendet eine Folge. Wähle eine andere Taste oder füge eine Sondertaste hinzu.</string>
 	<key>Every keyboard</key>
 	<string>Jede Tastatur</string>
+	<key>Fill</key>
+	<string>Füllen</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>„Kräftiger Klick und haptisches Feedback“ ist in den Trackpad-Einstellungen deaktiviert, deshalb kann diese Regel nicht ausgeführt werden.</string>
 	<key>Force quit app</key>
 	<string>App sofort beenden</string>
+	<key>Full Screen Tile Left</key>
+	<string>Vollbildkachel links</string>
+	<key>Full Screen Tile Right</key>
+	<string>Vollbildkachel rechts</string>
+	<key>Game Overlay</key>
+	<string>Spielüberlagerung</string>
 	<key>Hide app</key>
 	<string>App ausblenden</string>
+	<key>Hide or show phrases</key>
+	<string>Sätze ein- oder ausblenden</string>
 	<key>Hold</key>
 	<string>Halten</string>
 	<key>Holds and taps beside resting fingers</key>
@@ -336,10 +392,18 @@
 	<string>In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Eine andere Neuzuordnung gilt schon für diese Taste.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
 	<string>In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Eine deiner Neuzuordnungen ändert diese Taste bereits.</string>
+	<key>Increase contrast</key>
+	<string>Kontrast erhöhen</string>
+	<key>Increase display brightness</key>
+	<string>Bildschirmhelligkeit erhöhen</string>
+	<key>Invert colors</key>
+	<string>Farben umkehren</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Die Geste ging in eine Richtung, die keine Regel verwendet.</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
 	<string>Lass den Zeiger über der Zeichnung des Trackpads in diesem Fenster und tippe dann, wie du immer tippst.</string>
+	<key>Key %lld</key>
+	<string>Taste %lld</string>
 	<key>Key 0x%@</key>
 	<string>Taste 0x%@</string>
 	<key>Key remaps are off on some keyboards: Dexterity cannot tell them from other keyboards that have different remaps.</key>
@@ -354,6 +418,8 @@
 	<string>Tastatur</string>
 	<key>Keyboard %@</key>
 	<string>Tastatur %@</string>
+	<key>Keyboard Settings…</key>
+	<string>Tastatureinstellungen …</string>
 	<key>Keys pressed together</key>
 	<string>Gleichzeitig gedrückte Tasten</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
@@ -396,6 +462,8 @@
 	<string>Mittelklick durch Klick mit 3 Fingern</string>
 	<key>Middle click with a 3-finger tap</key>
 	<string>Mittelklick durch Tippen mit 3 Fingern</string>
+	<key>Minimize</key>
+	<string>Minimieren</string>
 	<key>Minimize window</key>
 	<string>Fenster minimieren</string>
 	<key>Mission Control</key>
@@ -406,6 +474,24 @@
 	<string>Modi</string>
 	<key>Mouse</key>
 	<string>Maus</string>
+	<key>Move focus to active or next window</key>
+	<string>Fokus in aktives/nächstes Fenster</string>
+	<key>Move focus to next window</key>
+	<string>Fokus in nächstes Fenster</string>
+	<key>Move focus to status menus</key>
+	<string>Fokus auf Statusmenüs</string>
+	<key>Move focus to the Dock</key>
+	<string>Fokus aufs Dock</string>
+	<key>Move focus to the floating window</key>
+	<string>Fokus zum Schwebefenster</string>
+	<key>Move focus to the menu bar</key>
+	<string>Fokus auf Menüleiste</string>
+	<key>Move focus to the window toolbar</key>
+	<string>Fokus auf Symbolleiste des Fensters</string>
+	<key>Move left a Space</key>
+	<string>Einen Space nach links bewegen</string>
+	<key>Move right a Space</key>
+	<string>Einen Space nach rechts bewegen</string>
 	<key>Move window</key>
 	<string>Fenster bewegen</string>
 	<key>Multitouch device</key>
@@ -448,6 +534,8 @@
 	<string>Mitteilungszentrale</string>
 	<key>Notification Center opens</key>
 	<string>die Mitteilungszentrale wird geöffnet</string>
+	<key>One of these keys is the leader of “%@”: pressed first, it starts that sequence instead.</key>
+	<string>Eine dieser Tasten ist der Leader von „%@“: Zuerst gedrückt, startet sie stattdessen jene Folge.</string>
 	<key>Only at the start of a word.</key>
 	<string>Nur am Wortanfang.</string>
 	<key>Only finished releases.</key>
@@ -458,16 +546,26 @@
 	<string>%@ öffnen</string>
 	<key>Open System Settings → Accessibility, then Pointer Control → Trackpad Options</key>
 	<string>Systemeinstellungen → Bedienungshilfen öffnen und dann Zeigersteuerung → Trackpad-Optionen wählen</string>
+	<key>Open System Settings → Keyboard, then Keyboard Shortcuts…</key>
+	<string>Systemeinstellungen → Tastatur öffnen, dann „Tastaturkurzbefehle …“</string>
 	<key>Open System Settings → Trackpad to turn the macOS gesture off</key>
 	<string>Systemeinstellungen → Trackpad öffnen, um die macOS-Geste auszuschalten</string>
 	<key>Open app</key>
 	<string>App öffnen</string>
 	<key>Open link</key>
 	<string>Link öffnen</string>
+	<key>Option</key>
+	<string>Wahl</string>
+	<key>Option key</key>
+	<string>Wahltaste</string>
 	<key>Optional: add a rule for a 1-finger Force Click and Force Click with one finger. Does the rule run? Delete the rule afterwards.</key>
 	<string>Optional: Füge eine Regel für einen kräftigen Klick mit 1 Finger hinzu und klicke kräftig mit einem Finger. Wird die Regel ausgeführt? Lösche die Regel danach.</string>
 	<key>Other</key>
 	<string>Sonstiges</string>
+	<key>Pause or resume speech</key>
+	<string>Sprachausgabe anhalten oder fortsetzen</string>
+	<key>Pause or resume transcription</key>
+	<string>Transkription anhalten oder fortsetzen</string>
 	<key>Pinch</key>
 	<string>Zusammen-/Auseinanderziehen</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
@@ -482,6 +580,10 @@
 	<string>Tasten drücken</string>
 	<key>Press several keys</key>
 	<string>Mehrere Tasten drücken</string>
+	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
+	<string>Zuerst gedrückt, startet der Leader diese Folge statt der gleichzeitig gedrückten Tasten von „%@“.</string>
+	<key>Quick Note</key>
+	<string>Schnellnotiz</string>
 	<key>Quit app</key>
 	<string>App beenden</string>
 	<key>Record every key to press</key>
@@ -506,6 +608,8 @@
 	<string>Lege Handfläche und Finger ein paar Sekunden auf das Trackpad und hebe sie dann ab.</string>
 	<key>Resting on a window picks it</key>
 	<string>Kurzes Verharren auf einem Fenster wählt es</string>
+	<key>Return to Previous Size</key>
+	<string>Zur vorherigen Größe wechseln</string>
 	<key>Right %@</key>
 	<string>%@ rechts</string>
 	<key>Right half</key>
@@ -526,6 +630,14 @@
 	<string>AppleScript ausführen</string>
 	<key>Run shell command</key>
 	<string>Shell-Befehl ausführen</string>
+	<key>Save picture of screen as a file</key>
+	<string>Bildschirmfoto als Datei sichern</string>
+	<key>Save picture of selected area as a file</key>
+	<string>Bild des ausgewählten Bereichs als Datei sichern</string>
+	<key>Save picture of the Touch Bar as a file</key>
+	<string>Bild der Touch Bar als Datei sichern</string>
+	<key>Screenshot and recording options</key>
+	<string>Optionen für Bildschirmfotos und Bildschirmaufnahmen</string>
 	<key>Scripts</key>
 	<string>Skripte</string>
 	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
@@ -538,6 +650,10 @@
 	<string>Scrolle mit zwei Fingern; der zweite Finger setzt einen Moment nach dem ersten auf.</string>
 	<key>Secondary click</key>
 	<string>Sekundärklick</string>
+	<key>Select next source in Input menu</key>
+	<string>Nächste Quelle aus dem Eingabemenü auswählen</string>
+	<key>Select the previous input source</key>
+	<string>Die vorherige Eingabequelle auswählen</string>
 	<key>Sequence: %1$@, then %2$@</key>
 	<string>Folge: %1$@, dann %2$@</string>
 	<key>Set variable</key>
@@ -546,14 +662,36 @@
 	<string>„%1$@“ auf „%2$@“ setzen</string>
 	<key>Shapes</key>
 	<string>Formen</string>
+	<key>Shift</key>
+	<string>Umschalt</string>
+	<key>Shift key</key>
+	<string>Umschalttaste</string>
+	<key>Show Accessibility controls</key>
+	<string>Steuerung für Bedienungshilfen</string>
+	<key>Show Apps</key>
+	<string>Apps anzeigen</string>
 	<key>Show Desktop</key>
 	<string>Schreibtisch anzeigen</string>
+	<key>Show Finder search window</key>
+	<string>Finder-Suchfenster anzeigen</string>
+	<key>Show Help menu</key>
+	<string>Hilfemenü anzeigen</string>
+	<key>Show Notification Center</key>
+	<string>Mitteilungszentrale einblenden</string>
+	<key>Show Spotlight search</key>
+	<string>Spotlight-Suche anzeigen</string>
+	<key>Show contextual menu</key>
+	<string>Kontextmenü einblenden</string>
 	<key>Show snippets</key>
 	<string>Textbausteine anzeigen</string>
 	<key>Show text</key>
 	<string>Text anzeigen</string>
+	<key>Show the Desktop</key>
+	<string>Schreibtisch anzeigen</string>
 	<key>Show “%@”</key>
 	<string>„%@“ anzeigen</string>
+	<key>Show/Hide Trackpad Handwriting</key>
+	<string>Trackpad-Handschrift ein-/ausblenden</string>
 	<key>Slide along the left edge</key>
 	<string>Entlang des linken Rands streichen</string>
 	<key>Slide along the right edge</key>
@@ -594,6 +732,10 @@
 	<string>Streichen</string>
 	<key>Switch apps</key>
 	<string>Apps wechseln</string>
+	<key>Switch between transcribing computer audio and microphone</key>
+	<string>Zwischen Transkription von Computeraudio und Mikrofon wechseln</string>
+	<key>Switch to Desktop %lld</key>
+	<string>Zu Schreibtisch %lld wechseln</string>
 	<key>Switch variable on or off</key>
 	<string>Variable ein- oder ausschalten</string>
 	<key>Switch windows</key>
@@ -640,6 +782,8 @@
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Das Kürzel muss %1$lld bis %2$lld Zeichen ohne Leerzeichen haben oder leer sein.</string>
+	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
+	<string>Das Kürzel des Textbausteins „%@“ ist der Anfang von diesem und löst zuerst aus.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Das Kürzel von „%@“ ist der Anfang von diesem und löst zuerst aus.</string>
 	<key>The built-in keyboard</key>
@@ -756,6 +900,8 @@
 	<string>Die Ebene auf „%@“ ist aus: Das ist eine Sondertaste.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Die Ebene auf „%@“ ist aus: Eine deiner Neuzuordnungen ändert diese Taste bereits.</string>
+	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
+	<string>Der Leader hat Vorrang, daher läuft das doppelte Drücken von „%@“ nie, wo diese Folge gilt.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>Der Leader der Regel „%1$@“ startet nie: Seine Taste %2$@ ist bereits die Taste von Hyper, Super, einer Taste mit Tippen und Halten oder einer Ebene.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
@@ -764,10 +910,18 @@
 	<string>Der nächste Finger setzte %1$.0f mm von einem Rand auf, den eine Regel nutzt; Streichen vom Rand beginnt höchstens %2$.0f mm davon entfernt.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Die anderen Finger hatten %1$.2f s geruht, als dieser Finger aufsetzte; Tippen neben ruhenden Fingern braucht zuerst %2$.2f s Ruhe.</string>
+	<key>The rule “%@” also runs while fn is held.</key>
+	<string>Die Regel „%@“ wird auch bei gedrückter Taste fn ausgeführt.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
 	<string>Die Regel „%@“ hat dasselbe Kürzel, und die Regel hat Vorrang.</string>
+	<key>The rule “%@” has the same abbreviation.</key>
+	<string>Die Regel „%@“ hat dasselbe Kürzel.</string>
+	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
+	<string>Die Regel „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird der Textbaustein eingefügt.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Die Regel „%@“ besteht aus dieser Leader-Taste und einer weiteren, gleichzeitig gedrückten Taste. Zuerst gedrückt startet der Leader diese Folge, daher läuft jene Regel nur, wenn ihre andere Taste zuerst kommt.</string>
+	<key>The rule “%@” uses the same keys.</key>
+	<string>Die Regel „%@“ verwendet dieselben Tasten.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Regeldatei wurde auf dem Volume geändert, daher wurde nichts gelöscht. Die Liste zeigt jetzt den aktuellen Stand der Datei. Bitte prüfen und erneut versuchen.</string>
 	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
@@ -784,6 +938,8 @@
 	<string>Die Formen-Datei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen und erneut versuchen.</string>
 	<key>The shortcut rule “%@” uses the same keys as this leader. Where both work, that shortcut runs and this sequence never starts.</key>
 	<string>Die Kurzbefehl-Regel „%@“ nutzt dieselben Tasten wie dieser Leader. Wo beide gelten, läuft dieser Kurzbefehl und diese Folge startet nie.</string>
+	<key>The shorter sequence of “%@” runs first, so this one never runs where both work.</key>
+	<string>Die kürzere Folge von „%@“ läuft zuerst, daher läuft diese nie, wo beide gelten.</string>
 	<key>The snippet was not inserted.</key>
 	<string>Der Textbaustein wurde nicht eingefügt.</string>
 	<key>The snippet was not inserted: a password field or Secure Input is active.</key>
@@ -794,6 +950,10 @@
 	<string>Der Textbaustein wurde nicht eingefügt: Mit seinen Variablen ist der Text zu lang.</string>
 	<key>The snippet “%@” has the same abbreviation. Only one of them is inserted.</key>
 	<string>Der Textbaustein „%@“ hat dasselbe Kürzel. Nur einer von beiden wird eingefügt.</string>
+	<key>The snippet “%@” has the same abbreviation. The rule wins.</key>
+	<string>Der Textbaustein „%@“ hat dasselbe Kürzel. Die Regel hat Vorrang.</string>
+	<key>The snippet “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
+	<string>Der Textbaustein „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird der Textbaustein eingefügt.</string>
 	<key>The snippets file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Textbausteindatei wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
 	<key>The swipe went %1$.0f° off straight: between a straight swipe (up to %2$.0f°) and a diagonal one (from %3$.0f°), so neither counts.</key>
@@ -828,16 +988,32 @@
 	<string>Dieser Mac hat kein Display, dessen Helligkeit macOS ändern kann.</string>
 	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>
 	<string>Dieses Kürzel endet mit dem Kürzel von „%@“: Wer dieses tippt, fügt dieses ein.</string>
+	<key>This abbreviation ends with the abbreviation of “%@”: typing this one runs only this rule.</key>
+	<string>Dieses Kürzel endet mit dem Kürzel von „%@“: Wer dieses tippt, führt nur diese Regel aus.</string>
+	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
+	<string>Dieses Kürzel endet mit dem des Textbausteins „%@“: Wer dieses tippt, führt diese Regel aus und fügt den Textbaustein nicht ein.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Dieses Kürzel ist das Ende des Kürzels von „%@“: Wer jenes tippt, fügt jenes ein, nicht dieses.</string>
+	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>
+	<string>Dieses Kürzel ist das Ende des Kürzels von „%@“: Wer jenes tippt, führt nur jene Regel aus.</string>
+	<key>This abbreviation is the end of the one of the snippet “%@”: typing that one inserts the snippet, not this rule.</key>
+	<string>Dieses Kürzel ist das Ende des Kürzels des Textbausteins „%@“: Wer jenes tippt, fügt den Textbaustein ein und führt diese Regel nicht aus.</string>
 	<key>This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.</key>
 	<string>Dieses Kürzel ist der Anfang des Kürzels von „%@“, das sich dann nie zu Ende tippen lässt.</string>
+	<key>This abbreviation is the start of the one of the snippet “%@”, which can then never be typed to the end.</key>
+	<string>Dieses Kürzel ist der Anfang des Kürzels des Textbausteins „%@“, das sich dann nie zu Ende tippen lässt.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Dieses Kürzel mischt Buchstaben verschiedener Alphabete.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Diese Taste hat kein ⌘, ⌃ oder ⌥: Solange die Bedingungen dieser Regel zutreffen, kannst du sie dort, wo die Regel gilt, nicht tippen.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Diese Taste hat kein ⌘, ⌃ oder ⌥: Wo die Regel gilt, lässt sie sich nicht mehr tippen.</string>
+	<key>This key is held for the double press of “%@”, so this shortcut does not run where that rule works.</key>
+	<string>Diese Taste wird für das doppelte Drücken von „%@“ zurückgehalten; dieser Kurzbefehl wird deshalb dort nicht ausgeführt, wo jene Regel gilt.</string>
+	<key>This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works.</key>
+	<string>Diese Taste wird für die gleichzeitig gedrückten Tasten von „%@“ zurückgehalten; dieser Kurzbefehl wird deshalb dort nicht ausgeführt, wo jene Regel gilt.</string>
+	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
+	<string>Diese Taste ist der Leader von „%@“, daher läuft dieses doppelte Drücken nie, wo jene Folge gilt.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Dieser Leader ist eine Taste zum Schreiben: Wo die Regel gilt, ließe sie sich nicht mehr tippen. Nimm eine Funktionstaste wie F13 oder eine Taste mit ⌘ oder ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
@@ -850,6 +1026,8 @@
 	<string>Diese Regel läuft immer, wenn so viele Finger gleichzeitig aufsetzen und %.1f s stillhalten, auch wenn du nur die Hand auf das Trackpad legst.</string>
 	<key>This sequence has no key after the leader, so it never runs. Add a key.</key>
 	<string>Diese Folge hat nach dem Leader keine Taste und läuft daher nie. Füge eine Taste hinzu.</string>
+	<key>This sequence runs first, so the longer one of “%@” never runs where both work.</key>
+	<string>Diese Folge läuft zuerst, daher läuft die längere von „%@“ nie, wo beide gelten.</string>
 	<key>This shape cannot be saved: it needs a name and one to three drawings.</key>
 	<string>Diese Form kann nicht gesichert werden: Sie braucht einen Namen und ein bis drei Zeichnungen.</string>
 	<key>This snippet cannot be saved: its identifier is not usable.</key>
@@ -860,6 +1038,24 @@
 	<string>Diese Berührung sagt nicht, ob die Finger auflagen oder das Trackpad geklickt wurde, daher kann sie kein Tippen mit einem oder zwei Fingern sein.</string>
 	<key>Three-finger drag</key>
 	<string>Mit drei Fingern bewegen</string>
+	<key>Tile Bottom Half</key>
+	<string>Kachel: untere Hälfte</string>
+	<key>Tile Bottom Left Quarter</key>
+	<string>Kachel: unteres linkes Viertel</string>
+	<key>Tile Bottom Right Quarter</key>
+	<string>Kachel: unteres rechtes Viertel</string>
+	<key>Tile Left Half</key>
+	<string>Kachel: linke Hälfte</string>
+	<key>Tile Right Half</key>
+	<string>Kachel: rechte Hälfte</string>
+	<key>Tile Top Half</key>
+	<string>Kachel: obere Hälfte</string>
+	<key>Tile Top Left Quarter</key>
+	<string>Kachel: oberes linkes Viertel</string>
+	<key>Tile Top Right Quarter</key>
+	<string>Kachel: oberes rechtes Viertel</string>
+	<key>Toggle visibility</key>
+	<string>Sichtbarkeit ein/aus</string>
 	<key>Top half</key>
 	<string>Obere Hälfte</string>
 	<key>Top left quarter</key>
@@ -874,10 +1070,44 @@
 	<string>Dreieck</string>
 	<key>Try new features early. You also get every newer stable release.</key>
 	<string>Neue Funktionen frühzeitig ausprobieren. Jede neuere stabile Version wird ebenfalls angeboten.</string>
+	<key>Turn Do Not Disturb on/off</key>
+	<string>Nicht stören: aktivieren/deaktivieren</string>
+	<key>Turn Dock hiding on/off</key>
+	<string>Dock ausblenden: aktivieren/deaktivieren</string>
+	<key>Turn Live Captions on or off</key>
+	<string>Live-Untertitel aktivieren oder deaktivieren</string>
+	<key>Turn Live Speech on or off</key>
+	<string>Live-Sprachausgabe aktivieren oder deaktivieren</string>
+	<key>Turn Presenter Overlay (large) on or off</key>
+	<string>(Große) Moderatorenmaske ein/aus</string>
+	<key>Turn Presenter Overlay (small) on or off</key>
+	<string>(Kleine) Moderatorenmaske ein/aus</string>
+	<key>Turn Stage Manager on/off</key>
+	<string>Stage Manager: aktivieren/deaktivieren</string>
+	<key>Turn VoiceOver on or off</key>
+	<string>VoiceOver ein/aus</string>
 	<key>Turn display off</key>
 	<string>Display ausschalten</string>
+	<key>Turn focus following on or off</key>
+	<string>Folgen des Fokus ein-/ausschalten</string>
+	<key>Turn image smoothing on or off</key>
+	<string>Bildglättung ein/aus</string>
+	<key>Turn keep onscreen on or off</key>
+	<string>„Auf Bildschirm behalten“ aktivieren oder deaktivieren</string>
+	<key>Turn keyboard access on or off</key>
+	<string>Tastatursteuerung ein- oder ausschalten</string>
+	<key>Turn speak item under the pointer on or off</key>
+	<string>„Objekt unter dem Zeiger sprechen“ aktivieren oder deaktivieren</string>
+	<key>Turn speak selection on or off</key>
+	<string>„Auswahl sprechen“ aktivieren oder deaktivieren</string>
 	<key>Turn the fingers in place, as if turning a knob, as far as feels natural.</key>
 	<string>Drehe die Finger auf der Stelle, als würdest du einen Knopf drehen, so weit es sich natürlich anfühlt.</string>
+	<key>Turn type to speak on or off</key>
+	<string>„Zum Sprechen schreiben“ aktivieren oder deaktivieren</string>
+	<key>Turn typing feedback on or off</key>
+	<string>„Eingabefeedback“ aktivieren oder deaktivieren</string>
+	<key>Turn zoom on or off</key>
+	<string>Zoomen ein/aus</string>
 	<key>Twist two fingers a little, about 10 to 15 degrees, then lift them.</key>
 	<string>Drehe zwei Finger ein wenig, etwa 10 bis 15 Grad, und hebe sie dann ab.</string>
 	<key>Two-finger swipe in from an edge</key>
@@ -976,8 +1206,14 @@
 	<string>Drücke bei eingeschalteter Regel das Trackpad mit drei Fingern und halte es gedrückt. Wähle mit der Maus „Pausieren“ im Menü von Dexterity und lass dann los. Funktionieren danach alle Tasten noch? Schalte „Pausieren“ wieder aus.</string>
 	<key>Zigzag</key>
 	<string>Zickzack</string>
+	<key>Zoom</key>
+	<string>Zoomen</string>
+	<key>Zoom in</key>
+	<string>Vergrößern</string>
 	<key>Zoom in or out</key>
 	<string>Ein- oder Auszoomen</string>
+	<key>Zoom out</key>
+	<string>Verkleinern</string>
 	<key>any app</key>
 	<string>jeder App</string>
 	<key>any app except %@</key>
@@ -1058,6 +1294,10 @@
 	<string>macOS wechselt zum nächsten Schreibtisch oder zur nächsten Vollbild-App</string>
 	<key>macOS right-clicks</key>
 	<string>macOS führt einen Sekundärklick aus</string>
+	<key>macOS uses the same keys: %@.</key>
+	<string>macOS verwendet dieselben Tasten: %@.</string>
+	<key>macOS uses these keys together with fn: %@.</key>
+	<string>macOS verwendet diese Tasten zusammen mit fn: %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>macOS verwendet diese Geste für „%1$@“. Beides passiert: %2$@, und diese Regel wird ausgeführt.</string>
 	<key>missing</key>
