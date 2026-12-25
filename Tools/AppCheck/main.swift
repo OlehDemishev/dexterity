@@ -22,6 +22,7 @@ func runAll() -> Int32 {
         for dark in [false, true] {
             _ = renderSnippetWindows(into: arguments[1], dark: dark)
             _ = renderShortcutsWindow(into: arguments[1], dark: dark)
+            _ = renderWarnings(into: arguments[1], dark: dark)
             _ = renderLayoutViews(into: arguments[1], dark: dark)
             _ = renderKeyboardViews(into: arguments[1], dark: dark)
         }

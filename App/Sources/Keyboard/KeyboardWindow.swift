@@ -197,20 +197,15 @@ struct KeyboardWindow: View {
     }
 }
 
-/// A warning: the sign in colour, the words in the text colour. To be replaced by `WarningSign` (PR 148).
-struct KeyboardNoteRow: View {
+/// A warning in the window (`WarningLabel`), wrapped and as wide as its place.
+private struct KeyboardNoteRow: View {
     let text: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
-            Text(verbatim: text)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-            Spacer(minLength: 0)
-        }
+        WarningLabel(text)
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

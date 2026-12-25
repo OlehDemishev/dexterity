@@ -5,14 +5,15 @@
 **Updated:** 2026-12-25
 
 **Now:**
-- #110: a modifier pressed alone and "Switch keyboard layout" (`feat/keyboard-layouts`, PR 141); the layout per app and the label come after
-- #149: the Keyboard window (`feat/keyboard-window`, PR 150), tried by Oleh; goes in after PR 141
+- #129: Gemini reads what was merged without it; the findings get their own pull request
+- #110, second part: a layout per app and a label at the text cursor; the layout switch and the Keyboard window (#149) are in main
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
+- #146: readable warning texts in all windows (`fix/warning-contrast`): built, waits for Oleh's look at the pictures
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
-- #146: orange warning texts in the older windows; #144: clashes the editors do not warn about
+- A beta, once #129 is done and CI is green on main (needs Oleh's yes)
+- #144: clashes the editors do not warn about
 - #111, #112, #114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
@@ -52,6 +53,14 @@ Open doubt: on 2026-12-23 Oleh said the layout also changed with shortcuts and c
 same build, that it does not. No cause was found: in the code any key, click or scroll in between cancels the press. If it comes back,
 start with which of ⌘C, ⌘-click, ⌘-scroll and ⌘Tab does it, and with other tools that have an event tap there (Mos, Logi Options+).
 Left: the second part (a layout per app, a label at the text cursor). Known limits are in the ADR.
+
+## 2026-12-23 — Readable warnings in all windows (branch `fix/warning-contrast`)
+
+Done: #146. Orange text on light had a contrast of 2.3 to 1, small red text 3.6 to 1. Now only the sign has the colour and the sentence
+is in the normal text colour, through one view (`WarningLabel`): menu, Settings, Rules, Key Remaps, visualizer, snippets, shortcuts.
+Warnings in the menu that open something look like the menu's other links. `render-snippets.sh` draws all these places.
+Checked: `./scripts/check.sh` green; pictures in English, German and Russian, light and dark.
+Left: grey notes (`secondary`, 3.95 to 1) are macOS's own choice and stay. VoiceOver not tried. Not opened in a running app.
 
 ## 2026-12-23 — Switched-off rules cannot be run from outside (branch `fix/switched-off-rules`)
 

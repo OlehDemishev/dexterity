@@ -11,7 +11,7 @@ struct SnippetImportSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Import Snippets", comment: "Title of the import sheet.").font(.title3.weight(.semibold))
             if let failure = importer.failure {
-                Text(verbatim: failure).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                WarningLabel.failure(failure).fixedSize(horizontal: false, vertical: true)
             }
             if !importer.csv.isEmpty { columns }
             if let preview = importer.preview {
@@ -87,10 +87,8 @@ struct SnippetImportSheet: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(preview.plan.new.count) snippets will be added.", comment: "Import preview. Plural.")
             if preview.rejected > 0 {
-                Label {
+                WarningLabel {
                     Text("\(preview.rejected) entries cannot be imported.", comment: "Import preview: rows without a text, with a bad abbreviation or too long. Plural.")
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 }
             }
             if !preview.plan.duplicates.isEmpty {
@@ -117,7 +115,7 @@ struct SnippetImportSheet: View {
         ]
         ForEach(Array(flagged.enumerated()), id: \.offset) { _, entry in
             if entry.0 > 0 {
-                Label { entry.1 } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+                WarningLabel { entry.1 }
             }
         }
         Text("Importing approves these snippets. Import only files you trust.", comment: "Import preview.")
