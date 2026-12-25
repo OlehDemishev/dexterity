@@ -1,5 +1,5 @@
 #!/bin/bash
-# Draws the Snippets window, the import sheet, the Shortcuts window and the views of keyboard layouts into PNGs, off screen, in the given languages (default: en de ru), for a
+# Draws the Snippets window, the import sheet, the Shortcuts window, the views of keyboard layouts and the Keyboard window into PNGs, off screen, in the given languages (default: en de ru), for a
 # look at cut-off text. After the app and AppCheck were built (scripts/check.sh does).
 #
 #   scripts/render-snippets.sh OUTPUT_DIR [language...]

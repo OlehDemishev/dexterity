@@ -55,6 +55,9 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             GestureCheckModel/Panel: the guided gesture check (#79, ADR-0045) in its side
                             column; ends (saves, gives rules back) on Stop, the last step, close, Quit, restart
   RuleEditor/ConditionViews.swift  "While" (#108): conditions of a rule; MenuView lists the variables that are on with Turn All Off
+  Keyboard/                 Keyboard window (#149, ADR-0058): a drawn keyboard (KeyboardBoardView), one role per key; the
+                            thin views + KeyboardWindowModel, which reads `KeyRoles` and writes only with existing commands. Its
+                            action drafts are a second `RuleEditorModel` (`AppModel.recorder` = the one that records)
   Shortcuts/                Shortcuts window (#113): ShortcutsModel + view; reads `listShortcuts` when the window opens or comes
                             to the front and when the rules change (no polling), holds nothing once closed
   Tools/AppCheck            command-line check of the app's models (see Commands); `AppModel.run` stops a command nested over 16 deep
@@ -129,7 +132,10 @@ Kit/                        Swift package
     Levels/                 SystemLevels: LevelStep (clamped relative steps), LevelReading, LevelIndicator,
                             why a level is unavailable (ADR-0036); BrightnessWay: macOS, the brightness
                             keys for a known app (BetterDisplay) or nothing; KeyStepper: 16 presses (ADR-0038)
-    Keyboard/               KeyCombo, KeyCodes, HIDKeyRemap, ModifierKeys (the four modifier keys, canonical);
+    Keyboard/               KeyboardBoard (ANSI/ISO, full size), KeyNames (readable key names for the pickers), KeyRoles
+                            (#149: the role of a key read from rules + remaps + Hyper/Super/tap-hold/layers, "elsewhere"
+                            and why, the ordered writes and their undo);
+                            KeyCombo, KeyCodes, HIDKeyRemap, ModifierKeys (the four modifier keys, canonical);
                             KeyRemaps (#103): KeyRemap (+ KeyboardTarget: all / built-in / vendor+product), KeyRemapList
                             (the keyboard module's option `keyRemaps`, the older `hidRemaps` still reads, unreadable
                             entries kept, problems), KeyboardChoice (kind + numbers + a USB keyboard's product name, ADR-0049), KeyboardName.clean, KeyRemapCatalog (keys,
@@ -378,6 +384,16 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   Tests use a fake reader; the default `EngineDependencies.keyboardProductNames` reads nothing. A keyboard connected after the apply gets no remaps
   until the next save or start. Tests use `FakeHIDUtil` (it holds the mapping); the default
   `EngineDependencies.hidutil` never runs it.
+- **The Keyboard window (#149, ADR-0058) stores nothing.** A key's role is read by `KeyRoles.reading` from what exists, and
+  anything it cannot show exactly is "set up elsewhere" and never written. A new feature that uses a key (a setting or a
+  trigger) must be added to that reading, or the window will write over it. Before a write the model reloads the config and
+  writes only if the key still reads as shown. Two writes are one change: the second failing takes the first back. A rule
+  with an action (or a name, or run from outside) is removed only after a yes. One dialog at a time: a button of the confirmation
+  never sets another one (the closing dialog cancels it), so one question covers everything it removes. Actions are written only with Save (in the footer,
+  never inside the part that scrolls: there it was below the edge and not found); an unsaved
+  draft stays with its key and is never saved over a change from elsewhere. **Nothing writes or reloads without a click** (an
+  autosave once retried a failing write for ever and pruned every backup). Caps Lock on F18 without a working rule does nothing:
+  `KeyRoles.capsLockDoesNothing`.
 - **Typing (#109, ADR-0054).** Nothing but the matcher's position is remembered of what is typed: no character, no key, in any
   property, log, status, recording or report (a test walks the state with `Mirror`; files are scanned for `dexLog`/`print`).
   No controller exists and no character is read while no abbreviation is armed. Every key that goes on must pass the matcher

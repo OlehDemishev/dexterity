@@ -100,6 +100,8 @@
 	<string>Eine Taste kann nicht zu sich selbst werden.</string>
 	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
 	<string>Die Kennung einer Tastaturbelegung muss 1 bis 255 Zeichen haben. Es wurde nichts gesichert oder ausgeführt.</string>
+	<key>A layer uses this key.</key>
+	<string>Eine Ebene verwendet diese Taste.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Sondertaste allein gedrückt</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -108,6 +110,16 @@
 	<string>Ein ruhender Finger hat sich mehr als %.1f mm bewegt; ruhende Finger müssen stillhalten.</string>
 	<key>A resting finger moved more than %@ of the trackpad; resting fingers must stay still.</key>
 	<string>Ein ruhender Finger hat sich mehr als %@ des Trackpads bewegt; ruhende Finger müssen stillhalten.</string>
+	<key>A rule for a double press, keys together or a key sequence uses this key.</key>
+	<string>Eine Regel für Doppeldruck, gleichzeitige Tasten oder eine Tastenfolge verwendet diese Taste.</string>
+	<key>A rule for this key cannot be read by this version of Dexterity.</key>
+	<string>Eine Regel für diese Taste kann diese Version von Dexterity nicht lesen.</string>
+	<key>A rule for this key is switched off.</key>
+	<string>Eine Regel für diese Taste ist ausgeschaltet.</string>
+	<key>A rule for this key waits for your approval.</key>
+	<string>Eine Regel für diese Taste wartet auf deine Bestätigung.</string>
+	<key>A rule for this key works only in some apps or modes.</key>
+	<string>Eine Regel für diese Taste gilt nur in manchen Apps oder Modi.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Ein zweiter Finger hat berührt, daher war es kein Streichen am Rand.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -150,6 +162,8 @@
 	<string>Ein Kürzel enthält keine Leerzeichen.</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
 	<string>Eine andere App belegt diese Tasten bereits um, deshalb hat Dexterity sie unverändert gelassen: %@</string>
+	<key>Another entry in Key Remaps is wrong: %@</key>
+	<string>Ein anderer Eintrag in den Tastenzuordnungen ist fehlerhaft: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Ein weiterer Finger hat berührt, während die Form gezeichnet wurde; die Zeichnung wurde abgebrochen.</string>
 	<key>Another macOS shortcut</key>
@@ -214,6 +228,10 @@
 	<string>Feststelltaste wird zu Control</string>
 	<key>Caps Lock becomes Escape</key>
 	<string>Feststelltaste wird zu esc</string>
+	<key>Caps Lock needs the F18 key for this, and something else already uses F18.</key>
+	<string>Dafür braucht die Feststelltaste die Taste F18, und F18 wird schon anders verwendet.</string>
+	<key>Caps Lock uses this key.</key>
+	<string>Die Feststelltaste verwendet diese Taste.</string>
 	<key>Caret</key>
 	<string>Winkel nach oben (^)</string>
 	<key>Center</key>
@@ -270,6 +288,8 @@
 	<string>Die Neuzuordnungen konnten nicht gesichert werden.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Die Einstellungen für die Ebenen konnten nicht gesichert werden.</string>
+	<key>Could not save the module's settings, so nothing was changed.</key>
+	<string>Die Einstellungen des Moduls konnten nicht gesichert werden, daher wurde nichts geändert.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde nichts gelöscht.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -290,6 +310,8 @@
 	<string>Kontrast verringern</string>
 	<key>Decrease display brightness</key>
 	<string>Bildschirmhelligkeit verringern</string>
+	<key>Delete</key>
+	<string>Rückschritt</string>
 	<key>Deleted shape</key>
 	<string>Gelöschte Form</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -328,6 +350,8 @@
 	<string>Doppeltes Drücken der Wahltaste</string>
 	<key>Double press of the Shift key</key>
 	<string>Doppeltes Drücken der Umschalttaste</string>
+	<key>Down Arrow</key>
+	<string>Pfeil nach unten</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Zeichnen: %1$@ (%2$@ gehalten)</string>
 	<key>Drawing: %@</key>
@@ -346,6 +370,8 @@
 	<string>Jede dieser Tasten wird für die andere zurückgehalten; der Kurzbefehl von „%@“ wird deshalb dort nicht ausgeführt, wo beide gelten.</string>
 	<key>Edge slide</key>
 	<string>Am Rand streichen</string>
+	<key>End</key>
+	<string>Ende</string>
 	<key>Enter a link to open</key>
 	<string>Link zum Öffnen eingeben</string>
 	<key>Enter a name of 1 to %lld characters for the variable</key>
@@ -358,6 +384,8 @@
 	<string>AppleScript eingeben</string>
 	<key>Enter the text to show</key>
 	<string>Anzuzeigenden Text eingeben</string>
+	<key>Escape</key>
+	<string>Escape</string>
 	<key>Escape cannot be a key of a sequence: it leaves the sequence. Choose another key.</key>
 	<string>Esc kann keine Taste einer Folge sein: Esc beendet die Folge. Wähle eine andere Taste.</string>
 	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
@@ -366,10 +394,14 @@
 	<string>Jede Tastatur</string>
 	<key>Fill</key>
 	<string>Füllen</string>
+	<key>Fn (Globe)</key>
+	<string>Fn (Globus)</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>„Kräftiger Klick und haptisches Feedback“ ist in den Trackpad-Einstellungen deaktiviert, deshalb kann diese Regel nicht ausgeführt werden.</string>
 	<key>Force quit app</key>
 	<string>App sofort beenden</string>
+	<key>Forward Delete</key>
+	<string>Vorwärts löschen</string>
 	<key>Full Screen Tile Left</key>
 	<string>Vollbildkachel links</string>
 	<key>Full Screen Tile Right</key>
@@ -386,6 +418,8 @@
 	<string>Halten und Tippen neben ruhenden Fingern</string>
 	<key>Holds with your rules</key>
 	<string>Halten mit deinen Regeln</string>
+	<key>Home</key>
+	<string>Pos1</string>
 	<key>Hyper is off: one of your key remaps already changes its key.</key>
 	<string>Hyper ist aus: Eine deiner Neuzuordnungen ändert diese Taste bereits.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
@@ -426,6 +460,12 @@
 	<string>Tastatur %@</string>
 	<key>Keyboard Settings…</key>
 	<string>Tastatureinstellungen …</string>
+	<key>Keypad %@</key>
+	<string>Ziffernblock %@</string>
+	<key>Keypad Clear</key>
+	<string>Ziffernblock Löschen</string>
+	<key>Keypad Enter</key>
+	<string>Eingabetaste (Ziffernblock)</string>
 	<key>Keys pressed together</key>
 	<string>Gleichzeitig gedrückte Tasten</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
@@ -436,6 +476,8 @@
 	<string>Leader-Folge %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>%@ links</string>
+	<key>Left Arrow</key>
+	<string>Pfeil nach links</string>
 	<key>Left Command</key>
 	<string>Linke Befehlstaste</string>
 	<key>Left Command pressed alone</key>
@@ -584,6 +626,10 @@
 	<string>Optional: Füge eine Regel für einen kräftigen Klick mit 1 Finger hinzu und klicke kräftig mit einem Finger. Wird die Regel ausgeführt? Lösche die Regel danach.</string>
 	<key>Other</key>
 	<string>Sonstiges</string>
+	<key>Page Down</key>
+	<string>Bild ab</string>
+	<key>Page Up</key>
+	<string>Bild auf</string>
 	<key>Pause or resume speech</key>
 	<string>Sprachausgabe anhalten oder fortsetzen</string>
 	<key>Pause or resume transcription</key>
@@ -630,10 +676,14 @@
 	<string>Lege Handfläche und Finger ein paar Sekunden auf das Trackpad und hebe sie dann ab.</string>
 	<key>Resting on a window picks it</key>
 	<string>Kurzes Verharren auf einem Fenster wählt es</string>
+	<key>Return</key>
+	<string>Zeilenschalter</string>
 	<key>Return to Previous Size</key>
 	<string>Zur vorherigen Größe wechseln</string>
 	<key>Right %@</key>
 	<string>%@ rechts</string>
+	<key>Right Arrow</key>
+	<string>Pfeil nach rechts</string>
 	<key>Right Command</key>
 	<string>Rechte Befehlstaste</string>
 	<key>Right Command pressed alone</key>
@@ -700,6 +750,8 @@
 	<string>Variable setzen</string>
 	<key>Set “%1$@” to “%2$@”</key>
 	<string>„%1$@“ auf „%2$@“ setzen</string>
+	<key>Several rules use this key.</key>
+	<string>Mehrere Regeln verwenden diese Taste.</string>
 	<key>Shapes</key>
 	<string>Formen</string>
 	<key>Shift</key>
@@ -802,6 +854,8 @@
 	<string>System</string>
 	<key>System command</key>
 	<string>Systembefehl</string>
+	<key>Tab</key>
+	<string>Tabulator</string>
 	<key>Tap</key>
 	<string>Tippen</string>
 	<key>Tap to click</key>
@@ -960,6 +1014,8 @@
 	<string>Der Leader der Regel „%1$@“ startet nie: Seine Taste %2$@ ist bereits die Taste von Hyper, Super, einer Taste mit Tippen und Halten oder einer Ebene.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>Die Tastenliste hat sich während der Aufnahme geändert. Die Taste erneut aufnehmen.</string>
+	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
+	<string>Das Modul ist jetzt ausgeschaltet, aber die Wahl konnte nicht gesichert werden: Nach dem Neustart von Dexterity ist es wieder eingeschaltet.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Der nächste Finger setzte %1$.0f mm von einem Rand auf, den eine Regel nutzt; Streichen vom Rand beginnt höchstens %2$.0f mm davon entfernt.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
@@ -1064,16 +1120,30 @@
 	<string>Dieses Kürzel ist der Anfang des Kürzels des Textbausteins „%@“, das sich dann nie zu Ende tippen lässt.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Dieses Kürzel mischt Buchstaben verschiedener Alphabete.</string>
+	<key>This key cannot do that.</key>
+	<string>Das kann diese Taste nicht.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Diese Taste hat kein ⌘, ⌃ oder ⌥: Solange die Bedingungen dieser Regel zutreffen, kannst du sie dort, wo die Regel gilt, nicht tippen.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Diese Taste hat kein ⌘, ⌃ oder ⌥: Wo die Regel gilt, lässt sie sich nicht mehr tippen.</string>
+	<key>This key is changed for one keyboard only.</key>
+	<string>Diese Taste ist nur für eine Tastatur geändert.</string>
+	<key>This key is changed in more than one way.</key>
+	<string>Diese Taste ist auf mehrere Arten geändert.</string>
 	<key>This key is held for the double press of “%@”, so this shortcut does not run where that rule works.</key>
 	<string>Diese Taste wird für das doppelte Drücken von „%@“ zurückgehalten; dieser Kurzbefehl wird deshalb dort nicht ausgeführt, wo jene Regel gilt.</string>
 	<key>This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works.</key>
 	<string>Diese Taste wird für die gleichzeitig gedrückten Tasten von „%@“ zurückgehalten; dieser Kurzbefehl wird deshalb dort nicht ausgeführt, wo jene Regel gilt.</string>
+	<key>This key is set up to work differently when it is held.</key>
+	<string>Diese Taste wirkt beim Gedrückthalten anders.</string>
+	<key>This key is the Hyper or Super key.</key>
+	<string>Diese Taste ist die Hyper- oder Super-Taste.</string>
 	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
 	<string>Diese Taste ist der Leader von „%@“, daher läuft dieses doppelte Drücken nie, wo jene Folge gilt.</string>
+	<key>This key was set up elsewhere in the meantime, so nothing was changed.</key>
+	<string>Diese Taste wurde inzwischen anderswo eingerichtet, daher wurde nichts geändert.</string>
+	<key>This key works as another key and also has a rule.</key>
+	<string>Diese Taste wirkt wie eine andere und hat außerdem eine Regel.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Dieser Leader ist eine Taste zum Schreiben: Wo die Regel gilt, ließe sie sich nicht mehr tippen. Nimm eine Funktionstaste wie F13 oder eine Taste mit ⌘ oder ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
@@ -1096,6 +1166,8 @@
 	<string>Diese Berührung sagt nicht, ob die Finger aufgedrückt haben oder das Trackpad geklickt wurde, daher kann sie kein Tippen neben ruhenden Fingern sein.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
 	<string>Diese Berührung sagt nicht, ob die Finger auflagen oder das Trackpad geklickt wurde, daher kann sie kein Tippen mit einem oder zwei Fingern sein.</string>
+	<key>This would switch off Hyper, a tap-hold key or a layer, so nothing was changed.</key>
+	<string>Damit würden Hyper, eine Halten-Taste oder eine Ebene ausgeschaltet, daher wurde nichts geändert.</string>
 	<key>Three-finger drag</key>
 	<string>Mit drei Fingern bewegen</string>
 	<key>Tile Bottom Half</key>
@@ -1188,6 +1260,8 @@
 	<string>USB-Tastatur %@</string>
 	<key>Untitled</key>
 	<string>Ohne Titel</string>
+	<key>Up Arrow</key>
+	<string>Pfeil nach oben</string>
 	<key>Updates are not set up in this build yet.</key>
 	<string>Updates sind in diesem Build noch nicht eingerichtet.</string>
 	<key>Updates are off in development builds.</key>

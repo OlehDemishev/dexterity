@@ -100,6 +100,8 @@
 	<string>Клавіша не може стати самою собою.</string>
 	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
 	<string>Ідентифікатор розкладки клавіатури має містити від 1 до 255 символів. Нічого не збережено й не виконано.</string>
+	<key>A layer uses this key.</key>
+	<string>Цю клавішу використовує шар.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Клавіша-модифікатор, натиснута окремо</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -108,6 +110,16 @@
 	<string>Нерухомий палець зсунувся більш ніж на %.1f мм; такі пальці мають лишатися на місці.</string>
 	<key>A resting finger moved more than %@ of the trackpad; resting fingers must stay still.</key>
 	<string>Нерухомий палець зсунувся більш ніж на %@ трекпеда; такі пальці мають лишатися на місці.</string>
+	<key>A rule for a double press, keys together or a key sequence uses this key.</key>
+	<string>Цю клавішу використовує правило для подвійного натискання, кількох клавіш разом або послідовності клавіш.</string>
+	<key>A rule for this key cannot be read by this version of Dexterity.</key>
+	<string>Ця версія Dexterity не може прочитати правило для цієї клавіші.</string>
+	<key>A rule for this key is switched off.</key>
+	<string>Правило для цієї клавіші вимкнено.</string>
+	<key>A rule for this key waits for your approval.</key>
+	<string>Правило для цієї клавіші чекає на ваше схвалення.</string>
+	<key>A rule for this key works only in some apps or modes.</key>
+	<string>Правило для цієї клавіші діє лише в деяких програмах або режимах.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Торкнувся другий палець, тож це не було ковзання вздовж краю.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -150,6 +162,8 @@
 	<string>У скороченні немає пробілів.</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
 	<string>Інша програма вже перепризначає ці клавіші, тому Dexterity їх не чіпав: %@</string>
+	<key>Another entry in Key Remaps is wrong: %@</key>
+	<string>Інший запис у перепризначенні клавіш хибний: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Торкнувся ще один палець під час малювання фігури, тож малювання скасовано.</string>
 	<key>Another macOS shortcut</key>
@@ -214,6 +228,10 @@
 	<string>Caps Lock стає Control</string>
 	<key>Caps Lock becomes Escape</key>
 	<string>Caps Lock стає Escape</string>
+	<key>Caps Lock needs the F18 key for this, and something else already uses F18.</key>
+	<string>Для цього Caps Lock потрібна клавіша F18, а її вже використовують.</string>
+	<key>Caps Lock uses this key.</key>
+	<string>Цю клавішу використовує Caps Lock.</string>
 	<key>Caret</key>
 	<string>Кутик угору (^)</string>
 	<key>Center</key>
@@ -270,6 +288,8 @@
 	<string>Не вдалося зберегти перепризначення клавіш.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Не вдалося зберегти налаштування шарів.</string>
+	<key>Could not save the module's settings, so nothing was changed.</key>
+	<string>Не вдалося зберегти параметри модуля, тому нічого не змінено.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не вдалося зберегти файл правил, тому нічого не видалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -290,6 +310,8 @@
 	<string>Зменшити контрастність</string>
 	<key>Decrease display brightness</key>
 	<string>Зменшити яскравість екрана</string>
+	<key>Delete</key>
+	<string>Delete</string>
 	<key>Deleted shape</key>
 	<string>Видалена фігура</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
@@ -328,6 +350,8 @@
 	<string>Подвійне натискання клавіші Option</string>
 	<key>Double press of the Shift key</key>
 	<string>Подвійне натискання клавіші Shift</string>
+	<key>Down Arrow</key>
+	<string>Стрілка вниз</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Малювання: %1$@ (утримуючи %2$@)</string>
 	<key>Drawing: %@</key>
@@ -346,6 +370,8 @@
 	<string>Кожна з цих клавіш затримується заради іншої, тому сполучення «%@» не спрацьовує там, де діють обидва правила.</string>
 	<key>Edge slide</key>
 	<string>Ковзання вздовж краю</string>
+	<key>End</key>
+	<string>End</string>
 	<key>Enter a link to open</key>
 	<string>Введіть посилання для відкриття</string>
 	<key>Enter a name of 1 to %lld characters for the variable</key>
@@ -358,6 +384,8 @@
 	<string>Введіть AppleScript</string>
 	<key>Enter the text to show</key>
 	<string>Введіть текст для показу</string>
+	<key>Escape</key>
+	<string>Escape</string>
 	<key>Escape cannot be a key of a sequence: it leaves the sequence. Choose another key.</key>
 	<string>Escape не може бути клавішею послідовності: він виходить із послідовності. Виберіть іншу клавішу.</string>
 	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
@@ -366,10 +394,14 @@
 	<string>Усі клавіатури</string>
 	<key>Fill</key>
 	<string>Заповнити</string>
+	<key>Fn (Globe)</key>
+	<string>Fn (глобус)</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>«Сильне натискання й тактильний відгук» вимкнено в параметрах трекпада, тому правило не може спрацювати.</string>
 	<key>Force quit app</key>
 	<string>Примусово завершити програму</string>
+	<key>Forward Delete</key>
+	<string>Видалення вперед</string>
 	<key>Full Screen Tile Left</key>
 	<string>Розмістити на весь екран зліва</string>
 	<key>Full Screen Tile Right</key>
@@ -386,6 +418,8 @@
 	<string>Утримання й дотики поруч із нерухомими пальцями</string>
 	<key>Holds with your rules</key>
 	<string>Утримання з вашими правилами</string>
+	<key>Home</key>
+	<string>Home</string>
 	<key>Hyper is off: one of your key remaps already changes its key.</key>
 	<string>Hyper вимкнено: одне з ваших перепризначень клавіш уже змінює її клавішу.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
@@ -426,6 +460,12 @@
 	<string>Клавіатура %@</string>
 	<key>Keyboard Settings…</key>
 	<string>Параметри клавіатури…</string>
+	<key>Keypad %@</key>
+	<string>Цифрова клавіатура %@</string>
+	<key>Keypad Clear</key>
+	<string>Clear (цифрова клавіатура)</string>
+	<key>Keypad Enter</key>
+	<string>Enter (цифрова клавіатура)</string>
 	<key>Keys pressed together</key>
 	<string>Клавіші, натиснуті разом</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
@@ -436,6 +476,8 @@
 	<string>Послідовність з лідером %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>Лівий %@</string>
+	<key>Left Arrow</key>
+	<string>Стрілка вліво</string>
 	<key>Left Command</key>
 	<string>Лівий Command</string>
 	<key>Left Command pressed alone</key>
@@ -584,6 +626,10 @@
 	<string>Необов’язково: додайте правило для сильного натискання 1 пальцем і сильно натисніть одним пальцем. Правило спрацьовує? Потім видаліть правило.</string>
 	<key>Other</key>
 	<string>Інше</string>
+	<key>Page Down</key>
+	<string>Page Down</string>
+	<key>Page Up</key>
+	<string>Page Up</string>
 	<key>Pause or resume speech</key>
 	<string>Призупинити чи продовжити мовлення</string>
 	<key>Pause or resume transcription</key>
@@ -630,10 +676,14 @@
 	<string>Покладіть долоню й пальці на трекпед на кілька секунд, а потім підніміть їх.</string>
 	<key>Resting on a window picks it</key>
 	<string>Коротка зупинка на вікні вибирає його</string>
+	<key>Return</key>
+	<string>Return</string>
 	<key>Return to Previous Size</key>
 	<string>Повернути до попереднього розміру</string>
 	<key>Right %@</key>
 	<string>Правий %@</string>
+	<key>Right Arrow</key>
+	<string>Стрілка вправо</string>
 	<key>Right Command</key>
 	<string>Правий Command</string>
 	<key>Right Command pressed alone</key>
@@ -700,6 +750,8 @@
 	<string>Встановити змінну</string>
 	<key>Set “%1$@” to “%2$@”</key>
 	<string>Встановити «%1$@» у «%2$@»</string>
+	<key>Several rules use this key.</key>
+	<string>Цю клавішу використовують кілька правил.</string>
 	<key>Shapes</key>
 	<string>Фігури</string>
 	<key>Shift</key>
@@ -802,6 +854,8 @@
 	<string>Система</string>
 	<key>System command</key>
 	<string>Системна команда</string>
+	<key>Tab</key>
+	<string>Tab</string>
 	<key>Tap</key>
 	<string>Дотик</string>
 	<key>Tap to click</key>
@@ -960,6 +1014,8 @@
 	<string>Лідер правила «%1$@» ніколи не запускається: його клавіша %2$@ уже є клавішею Hyper, Super, клавішею з дотиком і утриманням або шару.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>Список клавіш змінився під час запису. Запишіть клавішу ще раз.</string>
+	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
+	<string>Модуль вимкнено, але вибір не вдалося зберегти: після перезапуску Dexterity він знову буде увімкнений.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Найближчий палець торкнувся за %1$.0f мм від краю, який використовує правило; проведення від краю починається не далі ніж за %2$.0f мм від нього.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
@@ -1064,16 +1120,30 @@
 	<string>Це скорочення — початок скорочення фрагмента «%@», яке тоді не вдасться набрати до кінця.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>У цьому скороченні змішано літери різних абеток.</string>
+	<key>This key cannot do that.</key>
+	<string>Ця клавіша цього не може.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Ця клавіша не має ⌘, ⌃ чи ⌥: поки виконуються умови цього правила, ви не зможете друкувати її там, де працює правило.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Ця клавіша без ⌘, ⌃ чи ⌥: там, де діє правило, її не вдасться ввести.</string>
+	<key>This key is changed for one keyboard only.</key>
+	<string>Цю клавішу змінено лише для однієї клавіатури.</string>
+	<key>This key is changed in more than one way.</key>
+	<string>Цю клавішу змінено кількома способами.</string>
 	<key>This key is held for the double press of “%@”, so this shortcut does not run where that rule works.</key>
 	<string>Ця клавіша затримується для подвійного натискання «%@», тому це сполучення не спрацьовує там, де діє те правило.</string>
 	<key>This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works.</key>
 	<string>Ця клавіша затримується для одночасного натискання «%@», тому це сполучення не спрацьовує там, де діє те правило.</string>
+	<key>This key is set up to work differently when it is held.</key>
+	<string>Цю клавішу налаштовано інакше працювати під час утримання.</string>
+	<key>This key is the Hyper or Super key.</key>
+	<string>Ця клавіша — Hyper або Super.</string>
 	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
 	<string>Ця клавіша — лідер «%@», тож це подвійне натискання ніколи не спрацює там, де діє та послідовність.</string>
+	<key>This key was set up elsewhere in the meantime, so nothing was changed.</key>
+	<string>Тим часом цю клавішу налаштували в іншому місці, тому нічого не змінено.</string>
+	<key>This key works as another key and also has a rule.</key>
+	<string>Ця клавіша працює як інша і водночас має правило.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Ця клавіша-лідер потрібна для набору тексту: там, де діє правило, її не вдасться ввести. Скористайтеся функціональною клавішею, наприклад F13, або клавішею з ⌘ чи ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
@@ -1096,6 +1166,8 @@
 	<string>Цей дотик не повідомляє, чи пальці притискались і чи було натиснуто трекпед, тож це не може бути дотик поруч із нерухомими пальцями.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
 	<string>З цього дотику не видно, чи притискалися пальці й чи було натиснуто трекпед, тож він не може бути дотиком одним або двома пальцями.</string>
+	<key>This would switch off Hyper, a tap-hold key or a layer, so nothing was changed.</key>
+	<string>Це вимкнуло б Hyper, клавішу з утриманням або шар, тому нічого не змінено.</string>
 	<key>Three-finger drag</key>
 	<string>Перетягування трьома пальцями</string>
 	<key>Tile Bottom Half</key>
@@ -1188,6 +1260,8 @@
 	<string>USB-клавіатура %@</string>
 	<key>Untitled</key>
 	<string>Без назви</string>
+	<key>Up Arrow</key>
+	<string>Стрілка вгору</string>
 	<key>Updates are not set up in this build yet.</key>
 	<string>У цій збірці оновлення ще не налаштовано.</string>
 	<key>Updates are off in development builds.</key>

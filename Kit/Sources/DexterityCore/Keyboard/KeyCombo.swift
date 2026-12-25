@@ -83,7 +83,7 @@ public struct HIDKeyRemap: Codable, Hashable, Sendable {
         case 0x2A: return key("delete")
         case 0x2B: return key("tab")
         case 0x2C: return key("space")
-        case 0x35: return key("grave")
+        case 0x35: return "`"
         case 0x39: return key("capslock")
         case 0x4F: return key("right")
         case 0x50: return key("left")

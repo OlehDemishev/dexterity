@@ -35,6 +35,14 @@ final class AppModel: ObservableObject {
     /// recording. The outcome may hold a key combo: it goes to the editor's draft only, never to
     /// `message`, logs or status (ADR-0015).
     var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
+    /// The editor that started the last recording (the Rules window's or the Keyboard window's).
+    weak var recorder: RuleEditorModel?
+
+    /// The tab of the Settings window.
+    @Published var settingsTab = SettingsTab.general
+
+    /// How the Keyboard window is drawn is remembered here; checks give their own.
+    var keyboardPreferences: KeyboardViewPreferences = DefaultsKeyboardPreferences()
 
     /// What the engine saw while a drawing for a new shape is recorded (ADR-0046). Set by the New Shape sheet only. A
     /// drawing goes to the sheet and nowhere else: not to `message`, logs or status (ADR-0015).
@@ -51,6 +59,8 @@ final class AppModel: ObservableObject {
     private(set) lazy var shortcuts = ShortcutsModel(app: self)
     /// The Key Remaps sheet's state (#103).
     private(set) lazy var keyRemaps = KeyRemapModel(app: self)
+    /// The Keyboard window's state (#149).
+    private(set) lazy var keyboard = KeyboardWindowModel(app: self, preferences: keyboardPreferences)
     /// Settings → Keyboard: Hyper and Super (#105).
     private(set) lazy var hyperSuper = HyperSuperModel(app: self)
     /// Settings → Keyboard: tap-hold keys and the times of double presses and keys together (#106).

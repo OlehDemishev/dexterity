@@ -184,6 +184,8 @@ public final class Engine {
     private let modules: [DexterityModule]
     private var trackpad: TouchSourceModule? { modules.lazy.compactMap { $0 as? TouchSourceModule }.first }
     private var keyboard: KeyTapModule? { modules.lazy.compactMap { $0 as? KeyTapModule }.first }
+    /// Modules switched off whose choice could not be saved: off until the app quits, also after a reload.
+    private var offForSession: Set<String> = []
     private var moduleSettings: [String: ModuleSettings] = [:]
 
     private let loginItem: LoginItemControlling
@@ -494,6 +496,12 @@ public final class Engine {
             // Read now: the output or the displays may have changed. Nothing is written.
             return .systemLevels(SystemLevel.allCases.map { SystemLevelInfo(level: $0, reading: dependencies.levels.read($0)) })
 
+        case .getFunctionKeys:
+            let key = "com.apple.keyboard.fnState"
+            let value = dependencies.systemPreferences.values(domain: SystemGestureMap.globalDomain, keys: [key])?[key]
+            // Absent is macOS's default: the keys do what is printed on them.
+            return .functionKeys(standard: value == .number(1))
+
         case .listKeyboardLayouts:
             return .keyboardLayouts(layoutSwitcher.layouts())
 
@@ -581,8 +589,13 @@ public final class Engine {
             }
             var settings = moduleSettings[moduleID] ?? ModuleSettings()
             settings.enabled = enabled
+            let saved = store.save(settings, id: moduleID)
+            // Switching off is obeyed even so, for this session: the user wants the module to stop. Switching on is not.
+            guard saved || !enabled else {
+                return .failed(message: Loc.string("Could not save the module's settings, so nothing was changed.", comment: "Error when switching a module on or off and its settings file cannot be written."))
+            }
+            if saved { offForSession.remove(moduleID) } else { offForSession.insert(moduleID) }
             moduleSettings[moduleID] = settings
-            store.save(settings, id: moduleID)
             if enabled && !module.isRunning {
                 startModule(module)
                 module.rulesDidChange(index.value, settings: self.settings)
@@ -595,6 +608,9 @@ public final class Engine {
             updateActionHandlers()
             updateLayoutWatch()
             refreshStatus()
+            guard saved else {
+                return .failed(message: Loc.string("The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.", comment: "Error when a module is switched off and its settings file cannot be written."))
+            }
             return .ok
 
         case .updateGestureSettings(let gestures):
@@ -1704,8 +1720,10 @@ public final class Engine {
         guard list == KeyRemapList(settings: settings) else {
             return .failed(message: Loc.string("Could not save the key remaps.", comment: "Error when saving key remaps."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the key remaps.", comment: "Error when saving key remaps."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
         keyRemapsRevision += 1
         // The module reads its settings at start: stopping it clears the old remaps, starting it applies the new ones.
         if module.isRunning {
@@ -1744,8 +1762,10 @@ public final class Engine {
         guard HyperSuperSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the Hyper and Super settings.", comment: "Error when saving the Hyper and Super key settings."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the Hyper and Super settings.", comment: "Error when saving the Hyper and Super key settings."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1807,8 +1827,10 @@ public final class Engine {
         guard KeyPressSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1853,8 +1875,10 @@ public final class Engine {
         guard LayerSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the layer settings.", comment: "Error when saving the layers."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the layer settings.", comment: "Error when saving the layers."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1962,6 +1986,7 @@ public final class Engine {
         let remapsBefore = keyRemapList()
         for module in modules {
             moduleSettings[module.id] = store.loadModuleSettings(id: module.id)
+            if offForSession.contains(module.id) { moduleSettings[module.id]?.enabled = false }
         }
         // The keyboard module's file edited outside: the Rules window lists the remaps again.
         if keyRemapList() != remapsBefore { keyRemapsRevision += 1 }

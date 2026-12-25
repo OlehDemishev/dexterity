@@ -64,14 +64,17 @@ final class RuleEditorModel: ObservableObject {
     private var jsonCache: [UnreadableRuleID: UnreadableRuleDisplay.JSONText] = [:]
 
     private unowned let app: AppModel
+    /// Whether closing its window ends a drawing recorded for a new shape: only the Rules window makes shapes.
+    private let recordsShapes: Bool
     private var cancellables: Set<AnyCancellable> = []
     /// Set only while this model's own cancel is being sent: the recording it ends and whether nobody is to be told. The engine
     /// reports a cancel (or the outcome it was holding) synchronously, inside the command; that report belongs to this target.
     /// `discarding`: whatever the engine was holding is not put anywhere.
     private var cancelling: (target: RuleEditorSession.RecordingTarget, silently: Bool, discarding: Bool)?
 
-    init(app: AppModel) {
+    init(app: AppModel, recordsShapes: Bool = true) {
         self.app = app
+        self.recordsShapes = recordsShapes
         session = RuleEditorSession(rules: app.rules)
         app.$rules
             .sink { [weak self] rules in
@@ -90,9 +93,6 @@ final class RuleEditorModel: ObservableObject {
         app.$waitingRules
             .sink { [weak self] rules in self?.waitingRules = rules }
             .store(in: &cancellables)
-        app.onTriggerRecordingFinished = { [weak self] outcome in
-            self?.recordingFinished(outcome)
-        }
         // The shapes in the pickers follow the known shapes (a save, a delete, an edit of the file outside).
         app.$shapes
             .sink { [weak self] _ in self?.objectWillChange.send() }
@@ -110,7 +110,7 @@ final class RuleEditorModel: ObservableObject {
         windowTracker.onClose = { [weak self] in
             self?.cancelRecording(silently: true)
             // A drawing recorded for a new shape ends with the window too (ADR-0046); nothing if none is.
-            self?.app.run(.cancelShapeRecording)
+            if self?.recordsShapes == true { self?.app.run(.cancelShapeRecording) }
         }
     }
 
@@ -301,6 +301,11 @@ final class RuleEditorModel: ObservableObject {
         selection = session.newDraft()
     }
 
+    /// A draft that is not selected anywhere (the Keyboard window's action of a key).
+    func newDraft(_ draft: RuleDraft) -> UUID {
+        session.newDraft(draft)
+    }
+
     /// Dexterity's ready-made rules that are not in the rules file (#56, ADR-0040): the middle click rules for
     /// users whose file was written before them. The file is never changed behind their back; the user adds
     /// one here.
@@ -421,6 +426,12 @@ final class RuleEditorModel: ObservableObject {
     func startRecording(_ target: RuleEditorSession.RecordingTarget) {
         // Finish an earlier recording first, so its outcome is never applied to the new target.
         cancelRecording(silently: true)
+        // One recording at a time: another window's ends first, and the outcome comes here.
+        if let other = app.recorder, other !== self { other.cancelRecording(silently: true) }
+        app.recorder = self
+        app.onTriggerRecordingFinished = { [weak self] outcome in
+            self?.recordingFinished(outcome)
+        }
         notice = nil
         recording = target
         recordingStarted = Date()

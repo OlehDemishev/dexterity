@@ -129,9 +129,4 @@ final class KeyRemapModel: ObservableObject {
         }
         return list
     }
-
-    /// The keys a picker offers: the catalogue, and the key the remap has if that is not in it.
-    func keys(including current: UInt32) -> [UInt32] {
-        KeyRemapCatalog.isOffered(current) ? KeyRemapCatalog.keys : KeyRemapCatalog.keys + [current]
-    }
 }
