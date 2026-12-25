@@ -124,7 +124,10 @@ public enum KeyPlanError: Error, Equatable {
         case .wouldSwitchOff: return Loc.string("This would switch off Hyper, a tap-hold key or a layer, so nothing was changed.", comment: "Keyboard window: error after a click. Hyper is a name.")
         case .notPossible: return Loc.string("This key cannot do that.", comment: "Keyboard window: error after a click.")
         case .f18Taken: return KeyElsewhere.f18Taken.message
-        case .remaps(let problem): return problem.message
+        case .remaps(.tooMany): return KeyRemapProblem.tooMany.message
+        case .remaps(let problem):
+            // What this window writes is in order: the fault is in an entry that was there before.
+            return Loc.format("Another entry in Key Remaps is wrong: %@", problem.message, comment: "Keyboard window: why a key cannot be changed. The value is what is wrong, a sentence. “Key Remaps” is the name of a list.")
         }
     }
 }
@@ -410,6 +413,8 @@ public enum KeyRoles {
             if old == nil || new.name == RuleDraft(actions: new.actions.map { DraftAction(action: $0) }).effectiveName {
                 new.name = RuleDraft(actions: wanted.map { DraftAction(action: $0) }).effectiveName
             }
+            // A language rule given something else to do means something else: it may no longer be run from outside.
+            if old?.actions == [.switchLayout(target: .next)] { new.allowExternalRun = false }
             new.actions = wanted
             rule = new
             let undo: KeyWrite = old.map { .upsertRule($0, basedOn: new.fingerprint.value) } ?? .deleteRule(new.id)

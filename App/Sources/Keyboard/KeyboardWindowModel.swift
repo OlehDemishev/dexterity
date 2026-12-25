@@ -34,13 +34,13 @@ enum KeyNote: Hashable {
     /// Warnings, the most important first.
     case capsDoesNothing, typingKey, oneLayout
     /// Quiet lines.
-    case functionKeys, losesOwnFunction, passwordFields, capsIdle
+    case typingKeyChosen, functionKeys, losesOwnFunction, passwordFields, capsIdle
     case unreachableRules(Int)
 
     var isWarning: Bool {
         switch self {
         case .capsDoesNothing, .typingKey, .oneLayout: return true
-        case .functionKeys, .losesOwnFunction, .passwordFields, .capsIdle, .unreachableRules: return false
+        case .typingKeyChosen, .functionKeys, .losesOwnFunction, .passwordFields, .capsIdle, .unreachableRules: return false
         }
     }
 }
@@ -53,6 +53,20 @@ final class KeyboardWindowModel: ObservableObject {
     struct KeyState: Equatable {
         var reading: KeyReading
         var rule: Rule?
+
+        /// A rename says nothing about what the key does: the names are not compared.
+        static func == (a: KeyState, b: KeyState) -> Bool { a.unnamed.reading == b.unnamed.reading && a.unnamed.rule == b.unnamed.rule }
+
+        private var unnamed: (reading: KeyReading, rule: Rule?) {
+            func blank(_ rule: Rule) -> Rule {
+                var rule = rule
+                rule.name = ""
+                return rule
+            }
+            var reading = reading
+            if case .role(.action(let rule)) = reading { reading = .role(.action(blank(rule))) }
+            return (reading, rule.map(blank))
+        }
     }
 
     /// The actions of a key being put together or changed, not written until Save.
@@ -69,9 +83,10 @@ final class KeyboardWindowModel: ObservableObject {
     /// A change that waits for the user's yes.
     enum Confirmation: Equatable {
         /// It removes a rule the user would miss.
-        case removeRule(usage: UInt32, choice: KeyRoleChoice, rule: Rule)
-        /// It drops actions that were not saved.
-        case discardDraft(usage: UInt32, choice: Choice)
+        case removeRule(usage: UInt32, choice: KeyRoleChoice, rule: Rule, shown: KeyState)
+        /// It drops actions that were not saved, and, if `removes` is there, that rule with them: one question for both, since
+        /// a second dialog cannot open while the first one closes.
+        case discardDraft(usage: UInt32, choice: Choice, removes: Rule?, shown: KeyState)
     }
 
     @Published private(set) var sources = KeyRoleSources()
@@ -185,12 +200,13 @@ final class KeyboardWindowModel: ObservableObject {
 
     /// Caps Lock is on F18 with nothing to run: said as it is.
     func doesNothing(_ usage: UInt32) -> Bool {
-        usage == HIDKeyRemap.capsLock && KeyRoles.capsLockDoesNothing(in: sources)
+        // While the keyboard module does not run, Caps Lock is as usual whatever is saved.
+        usage == HIDKeyRemap.capsLock && moduleRunning && KeyRoles.capsLockDoesNothing(in: sources)
     }
 
     func roleText(_ usage: UInt32) -> String {
         doesNothing(usage)
-            ? String(localized: "Does nothing now", comment: "Keyboard window: the role of Caps Lock when it is changed but nothing runs on it.")
+            ? String(localized: "Runs nothing now", comment: "Keyboard window: the role of Caps Lock when it is changed but nothing runs on it.")
             : keyRoleText(reading(usage))
     }
 
@@ -266,10 +282,12 @@ final class KeyboardWindowModel: ObservableObject {
         let runsRule = choice == .language || choice == .action
         let replaced = runsRule || choice == .otherKey
         if doesNothing(usage) { notes.append(.capsDoesNothing) }
-        if replaced, Self.isTypingKey(usage) { notes.append(.typingKey) }
+        // A warning only for what is saved; for a choice still being made, what it will do.
+        if replaced, Self.isTypingKey(usage) { notes.append(reading(usage).isAsUsual ? .typingKeyChosen : .typingKey) }
         if choice == .language, layoutCount < 2 { notes.append(.oneLayout) }
         if runsRule, KeyNames.isFunctionKey(usage), !functionKeysStandard { notes.append(.functionKeys) }
-        if runsRule, KeyNames.modifier(of: usage) == nil, !Self.isTypingKey(usage), usage != HIDKeyRemap.capsLock {
+        if runsRule, KeyNames.modifier(of: usage) == nil, !Self.isTypingKey(usage), usage != HIDKeyRemap.capsLock,
+           !notes.contains(.functionKeys) {
             notes.append(.losesOwnFunction)
         }
         if runsRule { notes.append(usage == HIDKeyRemap.capsLock ? .capsIdle : .passwordFields) }
@@ -314,9 +332,12 @@ final class KeyboardWindowModel: ObservableObject {
         return draft.began != state(usage)
     }
 
+    /// Unsaved actions of a key that changed elsewhere have one way out, "Start Again": "Discard" is not offered beside it.
+    var offersDiscard: Bool { selection.map { isUnsaved($0) } == true && !draftIsStale }
+
     var canSaveAction: Bool {
         guard let usage = selection, let draft = drafts[usage] else { return false }
-        return isUnsaved(usage) && !draftIsStale && editor.draft(draft.id)?.canSave == true
+        return isUnsaved(usage) && !draftIsStale && refusal(.action) == nil && editor.draft(draft.id)?.canSave == true
     }
 
     /// Why Save is off.
@@ -326,7 +347,7 @@ final class KeyboardWindowModel: ObservableObject {
             return String(localized: "Add an action, or choose “As usual” to remove what the key runs.",
                           comment: "Keyboard window: why Save is off after the last action of a key was removed.")
         }
-        return rule.problems.first?.message
+        return rule.problems.first?.message ?? (draftIsStale ? nil : refusal(.action))
     }
 
     func saveAction() {
@@ -367,7 +388,7 @@ final class KeyboardWindowModel: ObservableObject {
     // MARK: - Choosing
 
     func choose(_ choice: Choice) {
-        guard let usage = selection, case .role(let role) = reading(usage), refusal(choice) == nil else { return }
+        guard let usage = selection, case .role = reading(usage), refusal(choice) == nil else { return }
         error = nil
         if choice == .action {
             pickingTarget = false
@@ -375,23 +396,33 @@ final class KeyboardWindowModel: ObservableObject {
             return
         }
         if isUnsaved(usage) {
-            confirmation = .discardDraft(usage: usage, choice: choice)
+            var removes: Rule?
+            if let role: KeyRoleChoice = choice == .asUsual ? .asUsual : choice == .language ? .language : nil,
+               KeyRoles.asksFirst(for: usage, to: role, in: sources) {
+                removes = KeyRoles.rule(of: usage, in: sources)
+            }
+            confirmation = .discardDraft(usage: usage, choice: choice, removes: removes, shown: state(usage))
             return
         }
+        proceed(choice, usage)
+    }
+
+    /// Goes on with a role other than an action. An unsaved draft is dropped only when the role is written, so a write that fails
+    /// keeps it. `shown`: the key as the question showed it, after a yes.
+    private func proceed(_ choice: Choice, _ usage: UInt32, shown: KeyState? = nil) {
         editor.cancelRecording(silently: true)
         switch choice {
-        case .asUsual:
+        case .asUsual, .language:
             pickingTarget = false
-            dropDraft(usage)
-            apply(.asUsual, to: usage)
-        case .language:
-            pickingTarget = false
-            dropDraft(usage)
-            apply(.language, to: usage)
+            apply(choice == .asUsual ? .asUsual : .language, to: usage, expected: shown, confirmed: shown != nil)
         case .otherKey:
-            if case .otherKey = role, !doesNothing(usage) { return }
+            if case .role(.otherKey) = reading(usage), !doesNothing(usage) {
+                pickingTarget = false
+                dropDraft(usage)
+                return
+            }
             pickingTarget = true
-            dropDraft(usage)
+            if !isUnsaved(usage) { dropDraft(usage) }
         case .action:
             break
         }
@@ -403,31 +434,38 @@ final class KeyboardWindowModel: ObservableObject {
         apply(.otherKey(target), to: usage)
     }
 
-    /// Caps Lock that does nothing back to usual, whatever its rule: the rule stays.
+    /// Caps Lock that does nothing back to usual, whatever its rule: the rule stays, and so do actions not saved yet.
     func releaseCapsLock() {
         guard let usage = selection, usage == HIDKeyRemap.capsLock else { return }
         error = nil
         let shown = state(usage)
         guard reloaded(usage, shown) else { return }
-        finish(KeyRoles.releaseCapsLock(in: sources), usage: usage)
+        let keeping = isUnsaved(usage)
+        finish(KeyRoles.releaseCapsLock(in: sources), usage: usage, keeping: keeping)
+        // The change is the window's own: the kept actions start from the key as it is now.
+        if keeping, error == nil { drafts[usage]?.began = state(usage) }
     }
 
     func confirm() {
         guard let asked = confirmation else { return }
         confirmation = nil
         switch asked {
-        case .removeRule(let usage, let choice, let rule):
-            apply(choice, to: usage, confirmed: rule)
-        case .discardDraft(let usage, let choice):
+        case .removeRule(let usage, let choice, _, let shown):
+            apply(choice, to: usage, expected: shown, confirmed: true)
+        case .discardDraft(let usage, let choice, _, let shown):
             guard selection == usage else { return }
-            dropDraft(usage)
-            self.choose(choice)
-            ensureDraft()
+            guard state(usage) == shown else {
+                error = Self.changedElsewhere
+                return
+            }
+            proceed(choice, usage, shown: shown)
         }
+        ensureDraft()
     }
 
     func cancelConfirmation() {
         confirmation = nil
+        pickingTarget = false
         ensureDraft()
     }
 
@@ -453,12 +491,11 @@ final class KeyboardWindowModel: ObservableObject {
     }
 
     /// Writes `choice` for the key: every step, or, if one fails, the ones before it taken back (ADR-0058 point 4).
-    /// `confirmed`: the rule the user said yes to losing.
-    private func apply(_ choice: KeyRoleChoice, to usage: UInt32, expected: KeyState? = nil, confirmed: Rule? = nil) {
+    /// `confirmed`: the user said yes to losing the rule that `expected` holds.
+    private func apply(_ choice: KeyRoleChoice, to usage: UInt32, expected: KeyState? = nil, confirmed: Bool = false) {
         guard reloaded(usage, expected ?? state(usage)) else { return }
-        if KeyRoles.asksFirst(for: usage, to: choice, in: sources), let rule = KeyRoles.rule(of: usage, in: sources),
-           confirmed != rule {
-            confirmation = .removeRule(usage: usage, choice: choice, rule: rule)
+        if !confirmed, KeyRoles.asksFirst(for: usage, to: choice, in: sources), let rule = KeyRoles.rule(of: usage, in: sources) {
+            confirmation = .removeRule(usage: usage, choice: choice, rule: rule, shown: state(usage))
             return
         }
         switch KeyRoles.plan(for: usage, to: choice, in: sources) {
@@ -470,7 +507,7 @@ final class KeyboardWindowModel: ObservableObject {
     }
 
     /// Makes the writes once. A failure is said and nothing is tried again by itself; the draft stays as it is.
-    private func finish(_ steps: [KeyWriteStep], usage: UInt32) {
+    private func finish(_ steps: [KeyWriteStep], usage: UInt32, keeping: Bool = false) {
         editor.cancelRecording(silently: true)
         writing = true
         let failure = write(steps)
@@ -481,7 +518,7 @@ final class KeyboardWindowModel: ObservableObject {
         } else {
             error = nil
             // Written: the draft has done its work, and the saved rule shows.
-            dropDraft(usage)
+            if !keeping { dropDraft(usage) }
             pickingTarget = false
         }
         refresh()

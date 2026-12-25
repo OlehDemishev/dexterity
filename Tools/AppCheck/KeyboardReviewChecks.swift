@@ -1,0 +1,187 @@
+import AppKit
+import SwiftUI
+import DexterityCore
+import DexterityEngine
+
+/// Round 2 of the review of the Keyboard window (#149): each check fails without its fix. U and V click in the real dialog, in a
+/// window far off screen.
+private let rcmd: UInt32 = 0xE7
+private let caps: UInt32 = 0x39
+private let esc: UInt32 = 0x29
+
+private final class FreeWindow: NSWindow {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+private func buttons(_ v: NSView) -> [NSButton] { (v as? NSButton).map { [$0] } ?? v.subviews.flatMap(buttons) }
+
+let keyboardReviewChecks: [Check] = [
+    Check(name: "keyboard review: S back from Runs an action to the other key it already is") { h in
+        h.app.run(.saveKeyRemaps(remaps: [KeyRemap(fromUsage: rcmd, toUsage: esc)]), quiet: true)
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.action); h.pump()
+        m.choose(.otherKey); h.pump()
+        h.expect(m.choice == .otherKey && m.target == esc, "shown \(String(describing: m.choice)) unsaved \(m.isUnsaved(rcmd))")
+        m.close()
+    },
+    Check(name: "keyboard review: T Put Caps Lock back drops an unsaved draft") { h in
+        let m = h.openKeyboard()
+        m.selection = caps
+        m.choose(.language)
+        m.choose(.action)
+        h.add(m, .runShell, "long script")
+        h.app.run(.setRuleEnabled(id: h.app.rules[0].id, enabled: false), quiet: true); h.pump()
+        h.expect(m.isUnsaved(caps), "draft gone early")
+        m.releaseCapsLock(); h.pump()
+        h.expect(m.isUnsaved(caps) || m.confirmation != nil, "the typed command is dropped without a question")
+        m.close()
+    },
+    Check(name: "keyboard review: U two questions in a row, in the real dialog") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.action); h.completeOpenApp(m); m.saveAction(); h.pump()
+        h.add(m, .runShell, "x")
+        let app = h.app
+        let view = KeyboardWindow().environmentObject(app).environmentObject(m).environmentObject(m.editor).environmentObject(m.editor.apps)
+        let w = FreeWindow(contentRect: NSRect(x: -20000, y: -20000, width: 760, height: 760), styleMask: [.titled], backing: .buffered, defer: false)
+        w.alphaValue = 0
+        w.contentView = NSHostingView(rootView: view.frame(width: 760, height: 760))
+        w.orderBack(nil)
+        h.pump(0.5)
+        m.choose(.asUsual); h.pump(1)
+        print("   asked: \(String(describing: m.confirmation).prefix(40)) sheet \(w.attachedSheet != nil) at \(String(describing: w.attachedSheet?.frame.origin))")
+        if let sheet = w.attachedSheet, let c = sheet.contentView {
+            let bs = buttons(c); print("   buttons \(bs.map(\.title))")
+            bs.first { $0.title == "Remove Action" }?.performClick(nil)
+            h.pump(1.5)
+            print("   after yes: confirmation \(String(describing: m.confirmation).prefix(40)) sheet \(w.attachedSheet != nil) rules \(app.rules.count) unsaved \(m.isUnsaved(rcmd))")
+            h.expect(app.rules.isEmpty && m.confirmation == nil, "one yes did not do both; the edits are gone and the rule stays")
+        } else { h.expect(false, "no sheet") }
+        w.orderOut(nil); w.contentView = nil
+        m.close()
+    },
+    Check(name: "keyboard review: V one question in the real dialog") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.action); h.completeOpenApp(m); m.saveAction(); h.pump()
+        let app = h.app
+        let view = KeyboardWindow().environmentObject(app).environmentObject(m).environmentObject(m.editor).environmentObject(m.editor.apps)
+        let w = FreeWindow(contentRect: NSRect(x: -20000, y: -20000, width: 760, height: 760), styleMask: [.titled], backing: .buffered, defer: false)
+        w.alphaValue = 0
+        w.contentView = NSHostingView(rootView: view.frame(width: 760, height: 760))
+        w.orderBack(nil)
+        h.pump(0.5)
+        m.choose(.asUsual); h.pump(1)
+        if let c = w.attachedSheet?.contentView {
+            buttons(c).first { $0.title == "Remove Action" }?.performClick(nil)
+            h.pump(1.5)
+            h.expect(app.rules.isEmpty, "yes did nothing")
+        } else { h.expect(false, "no sheet") }
+        w.orderOut(nil); w.contentView = nil
+        m.close()
+    },
+    Check(name: "keyboard review: W module off, Caps Lock without a rule") { h in
+        let m = h.openKeyboard()
+        m.selection = caps
+        m.choose(.language)
+        h.app.run(.deleteRule(id: h.app.rules[0].id), quiet: true)
+        h.app.run(.setModuleEnabled(moduleID: "keyboard", enabled: false), quiet: true); h.pump()
+        h.expect(!m.doesNothing(caps), "says '\(m.roleText(caps))' \(m.notes) while the module is off and Caps Lock is as usual")
+        m.close()
+    },
+    Check(name: "keyboard review: X a rename makes a draft stale") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.action); h.completeOpenApp(m); m.saveAction(); h.pump()
+        h.add(m, .runShell, "long script")
+        var r = h.app.rules[0]; let fp = r.fingerprint.value; r.name = "New name"
+        h.app.run(.upsertRule(rule: r, basedOn: fp), quiet: true); h.pump()
+        h.expect(!m.draftIsStale, "a new name alone forces the typed command to be thrown away")
+        m.close()
+    },
+    Check(name: "keyboard review: Y the module cannot be switched off when its file cannot be written") { h in
+        _ = h.openKeyboard()
+        h.app.run(.saveKeyRemaps(remaps: []), quiet: true)
+        let dir = h.app.engine.store.modulesDirectory
+        try? FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: dir.path)
+        let r = h.app.run(.setModuleEnabled(moduleID: "keyboard", enabled: false), quiet: true)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir.path)
+        h.pump()
+        h.expect(h.app.modules.first { $0.id == "keyboard" }?.running == false, "still running after switching off: \(r)")
+    },
+    Check(name: "keyboard review: Z an unrelated broken remap: what the row says; put back") { h in
+        h.fake.writeKeyboardSettings(["keyRemaps": #"[{"fromUsage":4,"toUsage":4},{"fromUsage":57,"toUsage":41}]"#])
+        h.app.run(.reloadConfig, quiet: true)
+        let m = h.openKeyboard()
+        m.selection = caps
+        h.expect(m.refusal(.language)?.contains("Another entry in Key Remaps") == true, "says \(m.refusal(.language) ?? "-")")
+        m.close()
+    },
+    Check(name: "keyboard review: AA Cancel after picking a key") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.action); h.completeOpenApp(m); m.saveAction(); h.pump()
+        m.choose(.otherKey); m.choose(target: esc)
+        h.expect(m.confirmation != nil, "no question")
+        m.cancelConfirmation(); h.pump()
+        h.expect(m.choice == .action && m.actionDraft != nil, "after Cancel the window shows \(String(describing: m.choice)); the key still runs \(m.roleText(rcmd))")
+        m.close()
+    },
+    Check(name: "keyboard review: BB an action over a named language rule that may run from outside") { h in
+        let m = h.openKeyboard()
+        h.app.run(.upsertRule(rule: Rule(name: "Lang", trigger: .modifierTap(key: .rightCommand), actions: [.switchLayout(target: .next)], allowExternalRun: true)), quiet: true); h.pump()
+        m.selection = rcmd
+        m.choose(.action); h.add(m, .runShell, "echo x"); m.saveAction(); h.pump()
+        let r = h.app.rules[0]
+        h.expect(!(r.allowExternalRun && m.confirmation == nil), "\(r.name) \(r.actions) external \(r.allowExternalRun), not asked")
+        m.close()
+    },
+    Check(name: "keyboard review: CC F5 notes") { h in
+        let m = h.openKeyboard()
+        m.selection = 0x3E
+        m.choose(.language)
+        h.expect(!(m.notes.contains(.functionKeys) && m.notes.contains(.losesOwnFunction)), "\(m.notes) standard \(m.functionKeysStandard)")
+        m.close()
+    },
+    Check(name: "keyboard review: DD a saved action replaced after a failed write keeps nothing") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.action); h.add(m, .runShell, "long script")
+        m.choose(.language)
+        let folder = h.app.engine.store.ruleFileURL("default").deletingLastPathComponent()
+        try? FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
+        m.confirm(); h.pump()
+        try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        h.expect(m.error != nil && m.isUnsaved(rcmd) && m.choice == .action, "the actions are gone: \(m.error ?? "-")")
+        m.close()
+    },
+    Check(name: "keyboard review: a question left open while the key changes writes nothing") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.action); h.completeOpenApp(m); m.saveAction(); h.pump()
+        m.choose(.asUsual)
+        var rule = h.app.rules[0]; let print = rule.fingerprint.value; rule.actions = [.runShell(command: "newer")]
+        h.app.run(.upsertRule(rule: rule, basedOn: print), quiet: true); h.pump()
+        m.confirm(); h.pump()
+        h.expect(h.app.rules.map(\.actions) == [[.runShell(command: "newer")]] && m.error != nil, "removed what was not shown")
+        m.close()
+    },
+    Check(name: "keyboard review: a typing key warns only for what is saved; a stale draft has one way out") { h in
+        let m = h.openKeyboard()
+        m.selection = 0x04
+        m.choose(.otherKey)
+        h.expect(m.notes == [.typingKeyChosen] && m.warnedNote == nil, "notes \(m.notes)")
+        m.choose(target: esc)
+        h.expect(m.warnedNote == .typingKey, "notes \(m.notes)")
+        m.close()
+    },
+    Check(name: "keyboard review: a stale draft offers to start again, not to discard") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.action); h.add(m, .runShell, "mine")
+        h.expect(m.offersDiscard, "no Discard for unsaved actions")
+        h.app.run(.upsertRule(rule: Rule(name: "Other", trigger: .modifierTap(key: .rightCommand), actions: [.hideFrontApp])), quiet: true); h.pump()
+        h.expect(m.draftIsStale && !m.offersDiscard, "Discard beside Start Again")
+        m.close()
+    },
+]

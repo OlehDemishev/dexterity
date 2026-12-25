@@ -162,6 +162,8 @@
 	<string>Une abréviation ne contient pas d’espaces.</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
 	<string>Une autre app remappe déjà ces touches, Dexterity les a donc laissées telles quelles : %@</string>
+	<key>Another entry in Key Remaps is wrong: %@</key>
+	<string>Une autre entrée de la réaffectation des touches est incorrecte : %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Un autre doigt a touché pendant le dessin de la forme ; le dessin a été annulé.</string>
 	<key>Another macOS shortcut</key>
@@ -1012,6 +1014,8 @@
 	<string>Le leader de la règle « %1$@ » ne démarre jamais : sa touche, %2$@, est déjà la touche de Hyper, de Super, d’une touche appui court/long ou d’une couche.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>La liste des touches a changé pendant l’enregistrement. Enregistrez la touche à nouveau.</string>
+	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
+	<string>Le module est désactivé, mais ce choix n’a pas pu être enregistré : il sera de nouveau activé au redémarrage de Dexterity.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Le doigt le plus proche s’est posé à %1$.0f mm d’un bord utilisé par une règle ; un balayage depuis le bord commence à %2$.0f mm au plus.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>

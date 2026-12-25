@@ -240,6 +240,34 @@ final class KeyRolesTests: XCTestCase {
         XCTAssertEqual(KeyRoles.changedKeys(in: after).map(\.usage), [caps])
     }
 
+    func testAnActionOverALanguageRuleTakesAwayTheRunFromOutside() {
+        var made = apply(steps(rightCommand, .language, KeyRoleSources()).map(\.write), to: KeyRoleSources())
+        made.rules[0].allowExternalRun = true
+        let after = apply(steps(rightCommand, .action([.hideFrontApp]), made).map(\.write), to: made)
+        XCTAssertEqual(after.rules.map(\.actions), [[.hideFrontApp]])
+        XCTAssertFalse(after.rules[0].allowExternalRun)
+    }
+
+    func testARuleThatWaitsForApprovalLeavesCapsLockRunningNothing() {
+        var made = apply(steps(caps, .language, KeyRoleSources()).map(\.write), to: KeyRoleSources())
+        XCTAssertFalse(KeyRoles.capsLockDoesNothing(in: made))
+        made.waiting = [made.rules[0].id]
+        XCTAssertTrue(KeyRoles.capsLockDoesNothing(in: made))
+    }
+
+    /// F18 held by a setting and by no rule or remap.
+    func testCapsLockNeverTakesF18FromATapHoldKey() {
+        let sources = KeyRoleSources(keyPresses: KeyPressSettings(tapHold: [TapHoldKey(key: "keycode:79", modifiers: [.ctrl])]))
+        for choice: KeyRoleChoice in [.language, .action([.hideFrontApp])] {
+            guard case .failure(.f18Taken) = KeyRoles.plan(for: caps, to: choice, in: sources) else { return XCTFail("\(choice)") }
+        }
+    }
+
+    func testAFaultInAnotherRemapIsSaidToBeAnotherEntry() {
+        XCTAssertTrue(KeyPlanError.remaps(.sameKey).message.contains("Another entry"))
+        XCTAssertFalse(KeyPlanError.remaps(.tooMany).message.contains("Another entry"))
+    }
+
     /// Every key of every board, by usage and macOS key code. Written out by hand: a wrong number is a rule for another key.
     func testTheCodeOfEveryKeyOfTheBoard() {
         let table: [UInt32: UInt16] = [

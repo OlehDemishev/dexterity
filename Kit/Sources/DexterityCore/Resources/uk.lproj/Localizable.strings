@@ -162,6 +162,8 @@
 	<string>У скороченні немає пробілів.</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
 	<string>Інша програма вже перепризначає ці клавіші, тому Dexterity їх не чіпав: %@</string>
+	<key>Another entry in Key Remaps is wrong: %@</key>
+	<string>Інший запис у перепризначенні клавіш хибний: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Торкнувся ще один палець під час малювання фігури, тож малювання скасовано.</string>
 	<key>Another macOS shortcut</key>
@@ -1012,6 +1014,8 @@
 	<string>Лідер правила «%1$@» ніколи не запускається: його клавіша %2$@ уже є клавішею Hyper, Super, клавішею з дотиком і утриманням або шару.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>Список клавіш змінився під час запису. Запишіть клавішу ще раз.</string>
+	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
+	<string>Модуль вимкнено, але вибір не вдалося зберегти: після перезапуску Dexterity він знову буде увімкнений.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Найближчий палець торкнувся за %1$.0f мм від краю, який використовує правило; проведення від краю починається не далі ніж за %2$.0f мм від нього.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>

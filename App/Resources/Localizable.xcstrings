@@ -3181,47 +3181,6 @@
         }
       }
     },
-    "Caps Lock does nothing now." : {
-      "comment" : "Keyboard window: warning when Caps Lock is changed but nothing runs on it.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Feststelltaste tut derzeit nichts."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verrouillage majuscules ne fait rien pour le moment."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caps Lock зараз нічого не робить."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caps Lock teraz nic nie robi."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloq Mayús ahora no hace nada."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caps Lock сейчас ничего не делает."
-          }
-        }
-      }
-    },
     "Changed keys" : {
       "comment" : "Keyboard window: heading of the list of keys that are not as usual.",
       "localizations" : {
@@ -4083,6 +4042,47 @@
         }
       }
     },
+    "Dexterity runs nothing on Caps Lock now." : {
+      "comment" : "Keyboard window: warning when Caps Lock is changed but nothing runs on it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity führt derzeit auf der Feststelltaste nichts aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity n’exécute rien sur Verrouillage majuscules pour le moment."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity зараз нічого не виконує на Caps Lock."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity teraz nic nie wykonuje na klawiszu Caps Lock."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ahora no ejecuta nada en Bloq Mayús."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity сейчас ничего не выполняет на Caps Lock."
+          }
+        }
+      }
+    },
     "Discard the action you have not saved?" : {
       "comment" : "Keyboard window: title of the question before unsaved actions are dropped.",
       "localizations" : {
@@ -4119,7 +4119,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отменить несохранённое действие?"
+            "value" : "Сбросить несохранённое действие?"
           }
         }
       }
@@ -4202,47 +4202,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не делает в полях пароля и пока Dexterity на паузе."
-          }
-        }
-      }
-    },
-    "Does nothing now" : {
-      "comment" : "Keyboard window: the role of Caps Lock when it is changed but nothing runs on it.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tut derzeit nichts"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne fait rien pour le moment"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Зараз нічого не робить"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teraz nic nie robi"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahora no hace nada"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сейчас ничего не делает"
           }
         }
       }
@@ -5062,7 +5021,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вернуть Caps Lock как обычно"
+            "value" : "Вернуть обычный Caps Lock"
           }
         }
       }
@@ -5104,6 +5063,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить действие"
+          }
+        }
+      }
+    },
+    "Remove what this key runs now, and the action you have not saved?" : {
+      "comment" : "Keyboard window: title of the one question before a key's saved action and its unsaved changes are removed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen, was diese Taste jetzt ausführt, samt der nicht gesicherten Aktion?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer ce que cette touche exécute et l’action non enregistrée ?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибрати те, що клавіша виконує зараз, і незбережену дію?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć to, co teraz wykonuje ten klawisz, i niezachowaną czynność?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar lo que ejecuta ahora esta tecla y la acción sin guardar?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать то, что клавиша выполняет сейчас, и несохранённое действие?"
           }
         }
       }
@@ -5227,6 +5227,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выполняет действие"
+          }
+        }
+      }
+    },
+    "Runs nothing now" : {
+      "comment" : "Keyboard window: the role of Caps Lock when it is changed but nothing runs on it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt derzeit nichts aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N’exécute rien pour le moment"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз нічого не виконує"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz nic nie wykonuje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no ejecuta nada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас ничего не выполняет"
           }
         }
       }
@@ -16696,6 +16737,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этой клавишей вы печатаете: она больше не делает того, что раньше."
+          }
+        }
+      }
+    },
+    "You type with this key: with this choice it stops doing what it does now." : {
+      "comment" : "Keyboard window: note while something else is being chosen for a letter, a digit, Space, Return, Delete or Escape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dieser Taste schreibst du: Mit dieser Wahl tut sie nicht mehr, was sie jetzt tut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous tapez avec cette touche : avec ce choix, elle ne fera plus ce qu’elle fait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цією клавішею ви друкуєте: з цим вибором вона перестане робити те, що робить зараз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tym klawiszem piszesz: przy tym wyborze przestanie robić to, co robi teraz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribes con esta tecla: con esta opción dejará de hacer lo que hace ahora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этой клавишей вы печатаете: с этим выбором она перестанет делать то, что делает сейчас."
           }
         }
       }

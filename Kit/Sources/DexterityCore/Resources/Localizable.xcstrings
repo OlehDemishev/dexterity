@@ -15024,6 +15024,47 @@
         }
       }
     },
+    "Another entry in Key Remaps is wrong: %@" : {
+      "comment" : "Keyboard window: why a key cannot be changed. The value is what is wrong, a sentence. “Key Remaps” is the name of a list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderer Eintrag in den Tastenzuordnungen ist fehlerhaft: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre entrée de la réaffectation des touches est incorrecte : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інший запис у перепризначенні клавіш хибний: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inny wpis w przypisaniach klawiszy jest błędny: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra entrada de la reasignación de teclas es incorrecta: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другая запись в переназначении клавиш неверна: %@"
+          }
+        }
+      }
+    },
     "Another macOS shortcut" : {
       "comment" : "In the list of the Shortcuts window: a keyboard shortcut of macOS whose meaning Dexterity does not know.",
       "localizations" : {
@@ -21321,6 +21362,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tab"
+          }
+        }
+      }
+    },
+    "The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted." : {
+      "comment" : "Error when a module is switched off and its settings file cannot be written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modul ist jetzt ausgeschaltet, aber die Wahl konnte nicht gesichert werden: Nach dem Neustart von Dexterity ist es wieder eingeschaltet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le module est désactivé, mais ce choix n’a pas pu être enregistré : il sera de nouveau activé au redémarrage de Dexterity."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль вимкнено, але вибір не вдалося зберегти: після перезапуску Dexterity він знову буде увімкнений."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduł jest teraz wyłączony, ale nie udało się zachować wyboru: po ponownym uruchomieniu Dexterity będzie znów włączony."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El módulo está desactivado, pero no se ha podido guardar la elección: volverá a estar activado al reiniciar Dexterity."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль сейчас выключен, но выбор не удалось сохранить: после перезапуска Dexterity он снова будет включён."
           }
         }
       }

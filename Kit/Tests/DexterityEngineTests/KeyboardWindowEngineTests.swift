@@ -118,7 +118,8 @@ final class KeyboardWindowEngineTests: XCTestCase {
         let layers = LayerSettings(layers: [Layer(key: "semicolon", remaps: [LayerRemap(from: "h", to: "left")])])
         let commands: [Command] = [.saveKeyRemaps(remaps: []), .saveHyperSuper(settings: hyper),
                                    .saveKeyPresses(settings: KeyPressSettings(tapHold: [TapHoldKey(key: "a", modifiers: [.ctrl])])),
-                                   .saveLayers(settings: layers), .setModuleEnabled(moduleID: "keyboard", enabled: false)]
+                                   .saveLayers(settings: layers)]
+        let armed = tap.isArmed
         for command in commands {
             guard case .failed = h.engine.execute(command, from: .ui) else { return XCTFail("\(command) was reported as done") }
         }
@@ -127,6 +128,33 @@ final class KeyboardWindowEngineTests: XCTestCase {
         XCTAssertEqual(hidutil.mapping(of: service.registryID), [HIDMappingEntry(HIDKeyRemap(fromUsage: 0x39, toUsage: 0x29))])
         guard case .hyperSuper(let now) = h.engine.execute(.getHyperSuper, from: .ui) else { return XCTFail("no state") }
         XCTAssertEqual(now.settings, HyperSuperSettings())
+        // What the engine holds is what it held: nothing was taken over before the file was written.
+        guard case .keyPresses(let presses) = h.engine.execute(.getKeyPresses, from: .ui) else { return XCTFail("no state") }
+        XCTAssertEqual(presses.settings, KeyPressSettings())
+        guard case .layers(let held) = h.engine.execute(.getLayers, from: .ui) else { return XCTFail("no state") }
+        XCTAssertEqual(held.settings, LayerSettings())
+        XCTAssertEqual(tap.isArmed, armed)
+        XCTAssertTrue(tap.isRunning, "the module still runs")
+    }
+
+    func testAModuleIsSwitchedOffForTheSessionEvenWhenThatCannotBeSaved() throws {
+        XCTAssertEqual(h.engine.execute(.saveKeyRemaps(remaps: []), from: .ui), .ok)
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: h.store.modulesDirectory.path)
+        guard case .failed(let message) = h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false), from: .ui) else {
+            return XCTFail("reported as saved")
+        }
+        XCTAssertTrue(message.contains("could not be saved"), message)
+        XCTAssertFalse(tap.isRunning)
+        XCTAssertEqual(h.engine.execute(.reloadConfig, from: .ui), .ok)
+        XCTAssertFalse(tap.isRunning, "a reload switched it on again")
+        // On needs the file.
+        guard case .failed = h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: true), from: .ui) else {
+            return XCTFail("switched on without saving")
+        }
+        XCTAssertFalse(tap.isRunning)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: h.store.modulesDirectory.path)
+        XCTAssertEqual(h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: true), from: .ui), .ok)
+        XCTAssertTrue(tap.isRunning)
     }
 
     /// One failed write of the rules costs none of their backups.
@@ -139,6 +167,8 @@ final class KeyboardWindowEngineTests: XCTestCase {
         let folder = h.store.ruleFileURL("default").deletingLastPathComponent()
         try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
         defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path) }
+        // A new name for the copy this write makes, or it could not be told from an older one.
+        h.clock.advance(5)
         let rule = Rule(name: "", trigger: .modifierTap(key: .rightCommand), actions: [.hideFrontApp])
         guard case .failed = h.engine.execute(.upsertRule(rule: rule), from: .ui) else { return XCTFail("saved") }
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: backups.path).sorted(), before)

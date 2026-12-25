@@ -162,6 +162,8 @@
 	<string>Ein Kürzel enthält keine Leerzeichen.</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
 	<string>Eine andere App belegt diese Tasten bereits um, deshalb hat Dexterity sie unverändert gelassen: %@</string>
+	<key>Another entry in Key Remaps is wrong: %@</key>
+	<string>Ein anderer Eintrag in den Tastenzuordnungen ist fehlerhaft: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Ein weiterer Finger hat berührt, während die Form gezeichnet wurde; die Zeichnung wurde abgebrochen.</string>
 	<key>Another macOS shortcut</key>
@@ -1012,6 +1014,8 @@
 	<string>Der Leader der Regel „%1$@“ startet nie: Seine Taste %2$@ ist bereits die Taste von Hyper, Super, einer Taste mit Tippen und Halten oder einer Ebene.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>Die Tastenliste hat sich während der Aufnahme geändert. Die Taste erneut aufnehmen.</string>
+	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
+	<string>Das Modul ist jetzt ausgeschaltet, aber die Wahl konnte nicht gesichert werden: Nach dem Neustart von Dexterity ist es wieder eingeschaltet.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Der nächste Finger setzte %1$.0f mm von einem Rand auf, den eine Regel nutzt; Streichen vom Rand beginnt höchstens %2$.0f mm davon entfernt.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>

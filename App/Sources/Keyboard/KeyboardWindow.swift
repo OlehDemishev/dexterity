@@ -46,7 +46,7 @@ struct KeyboardWindow: View {
             isPresented: Binding(get: { model.confirmation != nil }, set: { if !$0 && model.confirmation != nil { model.cancelConfirmation() } }),
             titleVisibility: .visible
         ) {
-            if case .discardDraft? = model.confirmation {
+            if case .discardDraft(_, _, nil, _)? = model.confirmation {
                 Button(String(localized: "Discard", comment: "Keyboard window: button that drops actions that were not saved."), role: .destructive) {
                     model.confirm()
                 }
@@ -56,13 +56,25 @@ struct KeyboardWindow: View {
                 }
             }
         } message: {
-            if case .removeRule(_, _, let rule)? = model.confirmation {
+            if let rule = ruleToBeRemoved {
                 Text(verbatim: VisibleText.make(rule.name).text + "\n" + keyRoleText(.role(.action(rule))))
             }
         }
     }
 
+    private var ruleToBeRemoved: Rule? {
+        switch model.confirmation {
+        case .removeRule(_, _, let rule, _)?: return rule
+        case .discardDraft(_, _, let rule, _)?: return rule
+        case nil: return nil
+        }
+    }
+
     private var confirmationTitle: Text {
+        if case .discardDraft(_, _, .some, _)? = model.confirmation {
+            return Text("Remove what this key runs now, and the action you have not saved?",
+                        comment: "Keyboard window: title of the one question before a key's saved action and its unsaved changes are removed.")
+        }
         if case .discardDraft? = model.confirmation {
             return Text("Discard the action you have not saved?", comment: "Keyboard window: title of the question before unsaved actions are dropped.")
         }
@@ -196,9 +208,11 @@ private extension KeyNote {
     var text: String {
         switch self {
         case .capsDoesNothing:
-            return String(localized: "Caps Lock does nothing now.", comment: "Keyboard window: warning when Caps Lock is changed but nothing runs on it.")
+            return String(localized: "Dexterity runs nothing on Caps Lock now.", comment: "Keyboard window: warning when Caps Lock is changed but nothing runs on it.")
         case .typingKey:
             return String(localized: "You type with this key: it no longer does what it did before.", comment: "Keyboard window: warning for a letter, a digit, Space, Return, Delete or Escape that is given something else to do.")
+        case .typingKeyChosen:
+            return String(localized: "You type with this key: with this choice it stops doing what it does now.", comment: "Keyboard window: note while something else is being chosen for a letter, a digit, Space, Return, Delete or Escape.")
         case .oneLayout:
             return String(localized: "Only one language is switched on. Add another in System Settings → Keyboard → Text Input.", comment: "Keyboard window: note for a key that switches the language when there is nothing to switch to. Use the macOS names of System Settings.")
         case .losesOwnFunction:
@@ -294,7 +308,7 @@ private struct KeyPanel: View {
                     Button("Save") { model.saveAction() }
                         .buttonStyle(.borderedProminent)
                         .disabled(!model.canSaveAction)
-                    if model.isUnsaved(usage) {
+                    if model.offersDiscard {
                         Button(String(localized: "Discard", comment: "Keyboard window: button that drops actions that were not saved.")) {
                             model.discardDraft()
                         }
