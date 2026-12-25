@@ -142,13 +142,18 @@ final class KeyEventTap: KeyTapping {
         return true
     }
 
+    /// The source out of its run loop first, then the port: a disabled tap that is not invalidated stays in the system's
+    /// list of event taps. Called on the run loop's own thread, so no callback runs beside it.
+    static func dismantle(_ port: CFMachPort?, source: CFRunLoopSource?, from runLoop: CFRunLoop?) {
+        if let source, let runLoop { CFRunLoopRemoveSource(runLoop, source, .defaultMode) }
+        if let port { CFMachPortInvalidate(port) }
+    }
+
     func stop() {
         if let tap {
             CGEvent.tapEnable(tap: tap, enable: false)
         }
-        if let source, let runLoop {
-            CFRunLoopRemoveSource(runLoop, source, .defaultMode)
-        }
+        Self.dismantle(tap, source: source, from: runLoop)
         tap = nil
         source = nil
         runLoop = nil

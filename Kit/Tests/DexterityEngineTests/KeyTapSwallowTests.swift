@@ -18,4 +18,16 @@ final class KeyTapSwallowTests: XCTestCase {
         // The next press went unseen (Secure Input); only its repeats arrive.
         XCTAssertTrue(passes(true, isRepeat: true))
     }
+
+    /// #129: a tap that is taken down leaves no port behind. A plain port, no event tap: nothing is read.
+    func testTakingDownInvalidatesThePort() throws {
+        var context = CFMachPortContext()
+        let port = try XCTUnwrap(CFMachPortCreate(nil, { _, _, _, _ in }, &context, nil))
+        let source = try XCTUnwrap(CFMachPortCreateRunLoopSource(nil, port, 0))
+        let loop: CFRunLoop = CFRunLoopGetCurrent()
+        CFRunLoopAddSource(loop, source, .defaultMode)
+        KeyEventTap.dismantle(port, source: source, from: loop)
+        XCTAssertFalse(CFRunLoopContainsSource(loop, source, .defaultMode))
+        XCTAssertFalse(CFMachPortIsValid(port))
+    }
 }

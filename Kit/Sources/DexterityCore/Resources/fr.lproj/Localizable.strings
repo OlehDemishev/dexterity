@@ -298,6 +298,8 @@
 	<string>Impossible d’enregistrer le fichier des règles, la règle n’a donc pas été enregistrée.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Impossible d’enregistrer les règles : le nom du profil n’est pas valide.</string>
+	<key>Could not save the settings, so nothing was changed.</key>
+	<string>Impossible d’enregistrer les réglages : rien n’a été modifié.</string>
 	<key>Could not save the shapes file, so nothing was deleted.</key>
 	<string>Impossible d’enregistrer le fichier des formes : rien n’a été supprimé.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>

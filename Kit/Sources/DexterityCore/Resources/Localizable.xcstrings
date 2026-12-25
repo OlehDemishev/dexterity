@@ -15270,6 +15270,47 @@
         }
       }
     },
+    "Could not save the settings, so nothing was changed." : {
+      "comment" : "Error when a general setting is changed and config.json cannot be written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen konnten nicht gesichert werden, daher wurde nichts geändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages : rien n’a été modifié."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти параметри, тому нічого не змінено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować ustawień, więc nic nie zmieniono."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido guardar los ajustes, así que no se ha cambiado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки, поэтому ничего не изменено."
+          }
+        }
+      }
+    },
     "Delete" : {
       "comment" : "The Delete (backspace) key, as macOS names it.",
       "localizations" : {

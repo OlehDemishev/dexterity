@@ -298,6 +298,8 @@
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde die Regel nicht gesichert.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Regeln konnten nicht gesichert werden: Der Profilname ist ungültig.</string>
+	<key>Could not save the settings, so nothing was changed.</key>
+	<string>Die Einstellungen konnten nicht gesichert werden, daher wurde nichts geändert.</string>
 	<key>Could not save the shapes file, so nothing was deleted.</key>
 	<string>Die Formen-Datei konnte nicht gesichert werden, daher wurde nichts gelöscht.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>

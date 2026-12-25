@@ -298,6 +298,8 @@
 	<string>No se ha podido guardar el archivo de reglas, así que la regla no se ha guardado.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>No se han podido guardar las reglas: el nombre del perfil no es válido.</string>
+	<key>Could not save the settings, so nothing was changed.</key>
+	<string>No se han podido guardar los ajustes, así que no se ha cambiado nada.</string>
 	<key>Could not save the shapes file, so nothing was deleted.</key>
 	<string>No se pudo guardar el archivo de formas, así que no se eliminó nada.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>

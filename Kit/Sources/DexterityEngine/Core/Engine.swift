@@ -467,8 +467,7 @@ public final class Engine {
             )
 
         case .markCrashReportShown(let crashDate):
-            markCrashReportShown(crashDate)
-            return .ok
+            return markCrashReportShown(crashDate) ? .ok : .failed(message: Self.settingsNotSavedMessage)
 
         case .listUnreadableRules:
             return .unreadableRules(ruleFile.unreadableRules)
@@ -615,8 +614,10 @@ public final class Engine {
             return .ok
 
         case .updateGestureSettings(let gestures):
-            settings.gestures = gestures
-            store.save(settings)
+            var changed = settings
+            changed.gestures = gestures
+            guard store.save(changed) else { return .failed(message: Self.settingsNotSavedMessage) }
+            settings = changed
             rebuildIndex()
             return .ok
 
@@ -766,6 +767,10 @@ public final class Engine {
     }
 
     /// Said when keys or variables were asked for while Dexterity is paused or the Mac sleeps: nothing was done.
+    static var settingsNotSavedMessage: String {
+        Loc.string("Could not save the settings, so nothing was changed.", comment: "Error when a general setting is changed and config.json cannot be written.")
+    }
+
     static var pausedMessage: String {
         Loc.string("Dexterity is paused or the Mac is asleep, so nothing was done.", comment: "Error when keys were to be pressed or variables changed (by a rule run by name, a link or a script) while Pause is on or the Mac sleeps: nothing was pressed or changed.")
     }
@@ -814,8 +819,9 @@ public final class Engine {
     private func startCrashReportScan() {
         guard let source = dependencies.crashLogs else { return }
         guard let shownUntil = settings.crashReportsShownUntil else {
-            settings.crashReportsShownUntil = Timestamp(dependencies.now())
-            store.save(settings)
+            var changed = settings
+            changed.crashReportsShownUntil = Timestamp(dependencies.now())
+            if store.save(changed) { settings = changed }
             return
         }
         // The private words are read on the scan's queue, not at launch on main.
@@ -833,19 +839,24 @@ public final class Engine {
     }
 
     /// Shown once, whether sent or not: the mark moves to the crash's date and never back.
-    private func markCrashReportShown(_ requested: Date) {
+    /// False if the mark could not be saved: it is then as it was, and the reminder is hidden for this run only.
+    private func markCrashReportShown(_ requested: Date) -> Bool {
+        var saved = true
         // A date in the future would hide every crash until then.
         let date = min(requested, dependencies.now())
         let current = settings.crashReportsShownUntil?.date ?? .distantPast
         if date > current {
-            settings.crashReportsShownUntil = Timestamp(date)
-            store.save(settings)
+            var changed = settings
+            changed.crashReportsShownUntil = Timestamp(date)
+            saved = store.save(changed)
+            if saved { settings = changed }
         }
         if let crash = pendingCrash, crash.crash.date <= max(date, current) {
             pendingCrash = nil
             status.crashReportPending = false
             publish()
         }
+        return saved
     }
 
     // MARK: - Trigger recording (#5)
@@ -2586,8 +2597,9 @@ public final class Engine {
 
     private func markLaunchAtLoginDefaultApplied() {
         guard !settings.launchAtLoginDefaultApplied else { return }
-        settings.launchAtLoginDefaultApplied = true
-        store.save(settings)
+        var changed = settings
+        changed.launchAtLoginDefaultApplied = true
+        if store.save(changed) { settings = changed }
     }
 
     /// Why the key remaps are not all on (#67), as the menu says it. Main thread.

@@ -298,6 +298,8 @@
 	<string>Nie udało się zachować pliku reguł, więc reguła nie została zachowana.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Nie udało się zachować reguł: nazwa profilu jest nieprawidłowa.</string>
+	<key>Could not save the settings, so nothing was changed.</key>
+	<string>Nie udało się zachować ustawień, więc nic nie zmieniono.</string>
 	<key>Could not save the shapes file, so nothing was deleted.</key>
 	<string>Nie udało się zachować pliku kształtów, więc nic nie usunięto.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>

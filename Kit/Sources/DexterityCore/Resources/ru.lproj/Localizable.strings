@@ -298,6 +298,8 @@
 	<string>Не удалось сохранить файл правил, поэтому правило не сохранено.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Не удалось сохранить правила: недопустимое имя профиля.</string>
+	<key>Could not save the settings, so nothing was changed.</key>
+	<string>Не удалось сохранить настройки, поэтому ничего не изменено.</string>
 	<key>Could not save the shapes file, so nothing was deleted.</key>
 	<string>Не удалось сохранить файл фигур, поэтому ничего не удалено.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
