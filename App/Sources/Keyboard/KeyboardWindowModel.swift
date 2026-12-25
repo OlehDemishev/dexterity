@@ -166,6 +166,7 @@ final class KeyboardWindowModel: ObservableObject {
     /// Reads the lists as they are now. Through the engine, not `run`: that would publish them again and ask from inside.
     func refresh() {
         guard !writing else { return }
+        let before = selection.map(state)
         let engine = app.engine
         var fresh = KeyRoleSources()
         if case .rules(let rules) = engine.execute(.listRules, from: .ui) { fresh.rules = rules }
@@ -180,6 +181,8 @@ final class KeyboardWindowModel: ObservableObject {
         if case .keyPresses(let state) = engine.execute(.getKeyPresses, from: .ui) { fresh.keyPresses = state.settings }
         if case .layers(let state) = engine.execute(.getLayers, from: .ui) { fresh.layers = state.settings }
         if fresh != sources { sources = fresh }
+        // The key changed elsewhere: it is shown as it is now, not as the middle of a choice.
+        if pickingTarget, selection.map(state) != before { pickingTarget = false }
         if running != moduleRunning { moduleRunning = running }
         if case .keyboardLayouts(let list) = engine.execute(.listKeyboardLayouts, from: .ui), list.count != layoutCount {
             layoutCount = list.count
@@ -221,10 +224,10 @@ final class KeyboardWindowModel: ObservableObject {
 
     /// The radio button that is on for the selected key.
     var choice: Choice? {
-        guard let usage = selection else { return nil }
+        guard let usage = selection, case .role(let role) = reading(usage) else { return nil }
         if pickingTarget { return .otherKey }
         if drafts[usage] != nil { return .action }
-        guard case .role(let role) = reading(usage), !doesNothing(usage) else { return nil }
+        guard !doesNothing(usage) else { return nil }
         switch role {
         case .asUsual: return .asUsual
         case .language: return .language
@@ -429,7 +432,8 @@ final class KeyboardWindowModel: ObservableObject {
                 return
             }
             pickingTarget = true
-            if !isUnsaved(usage) { dropDraft(usage) }
+            // Unsaved actions come here only after a yes to discard them.
+            dropDraft(usage)
         case .action:
             break
         }
@@ -453,8 +457,9 @@ final class KeyboardWindowModel: ObservableObject {
         if keeping, error == nil { drafts[usage]?.began = state(usage) }
     }
 
-    func confirm() {
-        guard let asked = confirmation else { return }
+    /// `presented`: the question as the button showed it. The dialog may close, and so cancel, before the button's action runs.
+    func confirm(_ presented: Confirmation? = nil) {
+        guard let asked = presented ?? confirmation else { return }
         confirmation = nil
         switch asked {
         case .removeRule(let usage, let choice, _, let shown):

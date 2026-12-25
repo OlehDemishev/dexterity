@@ -1736,6 +1736,8 @@ public final class Engine {
             return .failed(message: Loc.string("Could not save the key remaps.", comment: "Error when saving key remaps."))
         }
         moduleSettings[module.id] = settings
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         // The module reads its settings at start: stopping it clears the old remaps, starting it applies the new ones.
         if module.isRunning {
@@ -1778,6 +1780,8 @@ public final class Engine {
             return .failed(message: Loc.string("Could not save the Hyper and Super settings.", comment: "Error when saving the Hyper and Super key settings."))
         }
         moduleSettings[module.id] = settings
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1843,6 +1847,8 @@ public final class Engine {
             return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
         }
         moduleSettings[module.id] = settings
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1891,6 +1897,8 @@ public final class Engine {
             return .failed(message: Loc.string("Could not save the layer settings.", comment: "Error when saving the layers."))
         }
         moduleSettings[module.id] = settings
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)

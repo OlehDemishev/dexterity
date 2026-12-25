@@ -44,18 +44,19 @@ struct KeyboardWindow: View {
         .confirmationDialog(
             confirmationTitle,
             isPresented: Binding(get: { model.confirmation != nil }, set: { if !$0 && model.confirmation != nil { model.cancelConfirmation() } }),
-            titleVisibility: .visible
-        ) {
-            if case .discardDraft(_, _, nil, _)? = model.confirmation {
+            titleVisibility: .visible,
+            presenting: model.confirmation
+        ) { asked in
+            if case .discardDraft(_, _, nil, _) = asked {
                 Button(String(localized: "Discard", comment: "Keyboard window: button that drops actions that were not saved."), role: .destructive) {
-                    model.confirm()
+                    model.confirm(asked)
                 }
             } else {
                 Button(String(localized: "Remove Action", comment: "Keyboard window: button that confirms removing what a key runs."), role: .destructive) {
-                    model.confirm()
+                    model.confirm(asked)
                 }
             }
-        } message: {
+        } message: { _ in
             if let rule = ruleToBeRemoved {
                 Text(verbatim: VisibleText.make(rule.name).text + "\n" + keyRoleText(.role(.action(rule))))
             }

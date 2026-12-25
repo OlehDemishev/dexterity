@@ -222,4 +222,50 @@ let keyboardReviewChecks: [Check] = [
         h.expect(m.draftIsStale && !m.offersDiscard, "Discard beside Start Again")
         m.close()
     },
+    Check(name: "keyboard review: a confirmed Discard for another key leaves no draft") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.action); h.add(m, .runShell, "echo")
+        m.choose(.otherKey)
+        h.expect(m.isUnsaved(rcmd), "lost before the yes")
+        m.confirm(); h.pump()
+        h.expect(!m.isUnsaved(rcmd) && m.actionDraft == nil && m.choice == .otherKey, "the discarded draft stayed")
+        m.close()
+    },
+    Check(name: "keyboard review: a yes counts in either order with the dialog's own closing") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        for closedFirst in [true, false] {
+            m.choose(.action); h.completeOpenApp(m); m.saveAction(); h.pump()
+            m.choose(.asUsual)
+            guard let asked = m.confirmation else { return h.expect(false, "not asked") }
+            // What the binding of the dialog does when it closes.
+            func closes() { if m.confirmation != nil { m.cancelConfirmation() } }
+            if closedFirst { closes() }
+            m.confirm(asked); h.pump()
+            if !closedFirst { closes() }
+            h.expect(h.app.rules.isEmpty && m.confirmation == nil, "the yes was lost, dialog closed first: \(closedFirst)")
+        }
+        m.close()
+    },
+    Check(name: "keyboard review: a change from elsewhere ends the choosing of a key") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.otherKey)
+        h.app.run(.upsertRule(rule: Rule(name: "", trigger: .modifierTap(key: .rightCommand), actions: [.switchLayout(target: .next)])), quiet: true)
+        h.pump()
+        h.expect(m.choice == .language, "shown \(String(describing: m.choice))")
+        m.close()
+    },
+    Check(name: "keyboard review: a key set up elsewhere keeps the draft and warns of nothing") { h in
+        let m = h.openKeyboard()
+        m.selection = 0x04
+        m.choose(.action); h.add(m, .runShell, "echo")
+        h.app.run(.upsertRule(rule: Rule(name: "", enabled: false, trigger: .keyboardShortcut(combo: KeyCombo(key: "a", modifiers: [])),
+                                         actions: [.hideFrontApp])), quiet: true)
+        h.pump()
+        h.expect(m.actionDraft != nil && m.isUnsaved(0x04), "the draft is gone")
+        h.expect(m.choice == nil && m.notes.isEmpty, "choice \(String(describing: m.choice)) notes \(m.notes)")
+        m.close()
+    },
 ]

@@ -157,6 +157,25 @@ final class KeyboardWindowEngineTests: XCTestCase {
         XCTAssertTrue(tap.isRunning)
     }
 
+    /// #129: once the switched-off state is in the file, the file decides again.
+    func testASavedKeyboardSettingEndsTheSessionsOwnOff() throws {
+        XCTAssertEqual(h.engine.execute(.saveKeyRemaps(remaps: []), from: .ui), .ok)
+        let file = h.store.modulesDirectory.appendingPathComponent("keyboard.json")
+        for command: Command in [.saveKeyRemaps(remaps: []), .saveHyperSuper(settings: HyperSuperSettings()),
+                                 .saveKeyPresses(settings: KeyPressSettings()), .saveLayers(settings: LayerSettings())] {
+            try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: h.store.modulesDirectory.path)
+            _ = h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false), from: .ui)
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: h.store.modulesDirectory.path)
+            XCTAssertEqual(h.engine.execute(command, from: .ui), .ok)
+            var written = try JSONDecoder().decode(ModuleSettings.self, from: Data(contentsOf: file))
+            XCTAssertFalse(written.enabled)
+            written.enabled = true
+            try JSONEncoder().encode(written).write(to: file)
+            XCTAssertEqual(h.engine.execute(.reloadConfig, from: .ui), .ok)
+            XCTAssertTrue(tap.isRunning, "\(command)")
+        }
+    }
+
     /// One failed write of the rules costs none of their backups.
     func testAFailedWritePrunesNoBackup() throws {
         let backups = h.store.root.appendingPathComponent("backups")
