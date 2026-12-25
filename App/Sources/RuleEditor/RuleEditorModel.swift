@@ -52,6 +52,8 @@ final class RuleEditorModel: ObservableObject {
     /// The macOS trackpad gestures that are on (#7). Read when the Rules window opens or becomes active,
     /// because that is when the user may come back from Trackpad settings. Never polled.
     @Published private(set) var systemGestures: [SystemGestureUse] = []
+    /// The keyboard layouts switched on (#110), for the action's picker and the rule sentence. Read with the system gestures.
+    @Published private(set) var layouts: [KeyboardLayoutInfo] = []
     /// The Rules window is in front and the app is active. See `windowActivityChanged`.
     private var windowActive = true
 
@@ -62,14 +64,17 @@ final class RuleEditorModel: ObservableObject {
     private var jsonCache: [UnreadableRuleID: UnreadableRuleDisplay.JSONText] = [:]
 
     private unowned let app: AppModel
+    /// Whether closing its window ends a drawing recorded for a new shape: only the Rules window makes shapes.
+    private let recordsShapes: Bool
     private var cancellables: Set<AnyCancellable> = []
     /// Set only while this model's own cancel is being sent: the recording it ends and whether nobody is to be told. The engine
     /// reports a cancel (or the outcome it was holding) synchronously, inside the command; that report belongs to this target.
     /// `discarding`: whatever the engine was holding is not put anywhere.
     private var cancelling: (target: RuleEditorSession.RecordingTarget, silently: Bool, discarding: Bool)?
 
-    init(app: AppModel) {
+    init(app: AppModel, recordsShapes: Bool = true) {
         self.app = app
+        self.recordsShapes = recordsShapes
         session = RuleEditorSession(rules: app.rules)
         app.$rules
             .sink { [weak self] rules in
@@ -88,9 +93,6 @@ final class RuleEditorModel: ObservableObject {
         app.$waitingRules
             .sink { [weak self] rules in self?.waitingRules = rules }
             .store(in: &cancellables)
-        app.onTriggerRecordingFinished = { [weak self] outcome in
-            self?.recordingFinished(outcome)
-        }
         // The shapes in the pickers follow the known shapes (a save, a delete, an edit of the file outside).
         app.$shapes
             .sink { [weak self] _ in self?.objectWillChange.send() }
@@ -108,7 +110,7 @@ final class RuleEditorModel: ObservableObject {
         windowTracker.onClose = { [weak self] in
             self?.cancelRecording(silently: true)
             // A drawing recorded for a new shape ends with the window too (ADR-0046); nothing if none is.
-            self?.app.run(.cancelShapeRecording)
+            if self?.recordsShapes == true { self?.app.run(.cancelShapeRecording) }
         }
     }
 
@@ -149,6 +151,14 @@ final class RuleEditorModel: ObservableObject {
         apps.scan(extraBundleIDs: AppCatalog.bundleIDs(in: session.rules))
         // Trackpad settings may have changed since the window was last open (#7).
         refreshSystemGestures()
+        refreshLayouts()
+    }
+
+    /// Reads the switched-on layouts again through the engine (`listKeyboardLayouts`): the user may have added one.
+    func refreshLayouts() {
+        if case .keyboardLayouts(let list) = app.engine.execute(.listKeyboardLayouts, from: .ui), list != layouts {
+            layouts = list
+        }
     }
 
     // MARK: - Rules that could not be read (#26)
@@ -282,13 +292,18 @@ final class RuleEditorModel: ObservableObject {
 
     func sentence(_ draft: RuleDraft) -> RuleSentence {
         let catalog = apps.catalog
-        return RuleSentence(draft, shapes: app.shapes) { catalog.displayName(for: $0) }
+        return RuleSentence(draft, shapes: app.shapes, layouts: layouts) { catalog.displayName(for: $0) }
     }
 
     // MARK: - Commands
 
     func newRule() {
         selection = session.newDraft()
+    }
+
+    /// A draft that is not selected anywhere (the Keyboard window's action of a key).
+    func newDraft(_ draft: RuleDraft) -> UUID {
+        session.newDraft(draft)
     }
 
     /// Dexterity's ready-made rules that are not in the rules file (#56, ADR-0040): the middle click rules for
@@ -411,6 +426,12 @@ final class RuleEditorModel: ObservableObject {
     func startRecording(_ target: RuleEditorSession.RecordingTarget) {
         // Finish an earlier recording first, so its outcome is never applied to the new target.
         cancelRecording(silently: true)
+        // One recording at a time: another window's ends first, and the outcome comes here.
+        if let other = app.recorder, other !== self { other.cancelRecording(silently: true) }
+        app.recorder = self
+        app.onTriggerRecordingFinished = { [weak self] outcome in
+            self?.recordingFinished(outcome)
+        }
         notice = nil
         recording = target
         recordingStarted = Date()
@@ -440,7 +461,10 @@ final class RuleEditorModel: ObservableObject {
     func windowActivityChanged(active: Bool) {
         windowActive = active
         // Back from Trackpad settings, perhaps: read the gestures again.
-        if active { refreshSystemGestures() }
+        if active {
+            refreshSystemGestures()
+            refreshLayouts()
+        }
         guard !active, recording != nil else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self, !self.windowActive, self.recording != nil else { return }

@@ -102,7 +102,7 @@ keys.
 
 - Apps: quit, force quit (at once, unsaved work is lost) or hide the front app; open an app; open a link.
 - Windows: close (presses ⌘W, so in an app with tabs it closes the tab), minimize, or move the front window to a half, a quarter, the center, or make it fill the screen.
-- Keyboard: press a key combination.
+- Keyboard: press a key combination; switch the keyboard layout (to a chosen one, the next one or the previous one).
 - System: Mission Control, lock screen (presses ⌃⌘Q), sleep display.
 - Scripts: run a shell command (in the background, the next action does not wait for it) or an AppleScript.
 - Mouse: a middle click where the pointer is (opens a link in a new tab, closes a tab).
@@ -334,9 +334,18 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 
 If Dexterity still shows up in **System Settings → General → Login Items**, remove it there.
 
+## Keyboard window
+
+**Keyboard…** (in the menu and in the Rules window's toolbar) shows a drawn Mac keyboard. Click a key and choose what it
+does: **As usual**, **Switches the language** (in turn, as the globe key does; a modifier only when pressed on its own, so its
+shortcuts keep working), **Works as another key**, or **Runs an action**. The first three are saved at once, an action with
+**Save**, all as ordinary rules and key remaps. A key that is already set up in a way the window cannot show (a rule for some apps only, Hyper, a layer, and so on)
+says where it is set up. The Fn (Globe) key cannot be changed, and F1 to F12 work while Fn is held if macOS uses them for
+brightness and volume.
+
 ## Key remaps
 
-**Key Remaps…** in the Rules window's toolbar makes one key act as another (Caps Lock becomes Escape), with ready-made
+**One Keyboard Only…** in the Keyboard window makes one key act as another (Caps Lock becomes Escape), with ready-made
 choices such as swapping Command and Option on a PC keyboard. A remap can be for every keyboard, the built-in one, or one
 external keyboard; the list shows a USB keyboard's own product name ("MX Keys (USB)"), read only to draw the list and never kept,
 logged or saved. Bluetooth and built-in keyboards show their kind and numbers only, because over Bluetooth macOS gives the
@@ -373,6 +382,17 @@ example J and K) run the rule when both go down within the keys-together time (0
 in order. Both times are set in Settings → Keyboard. A key does not wait at all in an app where no rule would run, nor in Dexterity's
 own windows, while paused or asleep, or while a password field has Secure Input on. The tap-hold settings are saved in the keyboard
 module's settings (option `keyPresses`). A key you have remapped yourself, or that is Hyper or Super, cannot also be a tap-hold key.
+
+## A modifier pressed alone
+
+A rule can start with ⌘, ⌥, ⌃ or ⇧ pressed and let go on its own, the left and the right key told apart: for example Right Command
+switches to one keyboard layout and Left Command to another. The key works as usual, nothing is delayed. It counts when the key comes
+up within 0.3 s (Settings → Keyboard, 0.15 to 0.6 s) with no other key, modifier, click or scroll in between. A rule with a double
+press of the same modifier runs too: the single one after the first press, the double one after the second.
+
+**Switch keyboard layout** uses only the layouts switched on in System Settings and never adds or removes one. Input methods that
+compose text (Chinese, Japanese, Korean) may finish the switch only after a click in the text. Nothing switches while Dexterity is
+paused, during Secure Input or while a Dexterity window is in front.
 
 ## Layers
 

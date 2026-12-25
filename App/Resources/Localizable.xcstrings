@@ -42,6 +42,88 @@
         }
       }
     },
+    "%@ Nothing was changed." : {
+      "comment" : "Keyboard window: error when a change could not be written. The value is the reason, a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Es wurde nichts geändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Rien n’a été modifié."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Нічого не змінено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Nic nie zmieniono."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ No se ha cambiado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Ничего не изменено."
+          }
+        }
+      }
+    },
+    "%@ Part of the change could not be taken back: check the key, the Rules window and Key Remaps." : {
+      "comment" : "Keyboard window: error when the second of two writes failed and the first could not be undone. The value is the reason, a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Ein Teil der Änderung konnte nicht zurückgenommen werden: Prüfe die Taste, das Regelfenster und die Tastenzuordnungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Une partie de la modification n’a pas pu être annulée : vérifiez la touche, la fenêtre Règles et la réaffectation des touches."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Частину зміни не вдалося скасувати: перевірте клавішу, вікно «Правила» та перепризначення клавіш."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Części zmiany nie udało się cofnąć: sprawdź klawisz, okno Reguły i przypisania klawiszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ No se ha podido deshacer una parte del cambio: revisa la tecla, la ventana Reglas y la reasignación de teclas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Часть изменения не удалось отменить: проверьте клавишу, окно «Правила» и переназначение клавиш."
+          }
+        }
+      }
+    },
     "%@ Switching channels never installs an older version: you get the next newer release." : {
       "comment" : "Under the update channel picker. The value is the channel's own explanation, one or two sentences.",
       "localizations" : {
@@ -743,6 +825,185 @@
         }
       }
     },
+    "%lld rules use this key with others. They cannot be reached while it works as another key." : {
+      "comment" : "Keyboard window: note when a key works as another key and rules with shortcuts or sequences use it. The value is a number. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rule uses this key with others. It cannot be reached while the key works as another key."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rules use this key with others. They cannot be reached while it works as another key."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regel nutzt diese Taste mit anderen. Sie ist nicht erreichbar, solange die Taste wie eine andere wirkt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regeln nutzen diese Taste mit anderen. Sie sind nicht erreichbar, solange die Taste wie eine andere wirkt."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règle utilise cette touche avec d’autres. Elle est inaccessible tant que la touche agit comme une autre."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles utilisent cette touche avec d’autres. Elles sont inaccessibles tant que la touche agit comme une autre."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles utilisent cette touche avec d’autres. Elles sont inaccessibles tant que la touche agit comme une autre."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правило використовує цю клавішу разом з іншими. Воно недоступне, поки клавіша працює як інша."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила використовують цю клавішу разом з іншими. Вони недоступні, поки клавіша працює як інша."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правил використовують цю клавішу разом з іншими. Вони недоступні, поки клавіша працює як інша."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила використовують цю клавішу разом з іншими. Вони недоступні, поки клавіша працює як інша."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguła używa tego klawisza z innymi. Jest niedostępna, dopóki klawisz działa jak inny."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguły używają tego klawisza z innymi. Są niedostępne, dopóki klawisz działa jak inny."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguł używa tego klawisza z innymi. Są niedostępne, dopóki klawisz działa jak inny."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reguły używa tego klawisza z innymi. Są niedostępne, dopóki klawisz działa jak inny."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld regla usa esta tecla con otras. No se puede activar mientras la tecla funcione como otra."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas usan esta tecla con otras. No se pueden activar mientras funcione como otra."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas usan esta tecla con otras. No se pueden activar mientras funcione como otra."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правило использует эту клавишу вместе с другими. Оно недоступно, пока клавиша работает как другая."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила используют эту клавишу вместе с другими. Они недоступны, пока клавиша работает как другая."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правил используют эту клавишу вместе с другими. Они недоступны, пока клавиша работает как другая."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld правила используют эту клавишу вместе с другими. Они недоступны, пока клавиша работает как другая."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld rules wait for your approval" : {
       "comment" : "Row at the top of the rule list. Plural.",
       "localizations" : {
@@ -1183,6 +1444,47 @@
         }
       }
     },
+    "A key that switches the language or runs an action is set up in the Keyboard window." : {
+      "comment" : "Key Remaps sheet: a line that leads to the Keyboard window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Taste, die die Sprache wechselt oder eine Aktion ausführt, wird im Fenster „Tastatur“ eingerichtet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une touche qui change de langue ou exécute une action se configure dans la fenêtre Clavier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша, яка перемикає мову або виконує дію, налаштовується у вікні «Клавіатура»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz, który przełącza język lub wykonuje czynność, ustawia się w oknie Klawiatura."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tecla que cambia el idioma o ejecuta una acción se configura en la ventana Teclado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша, которая переключает язык или выполняет действие, настраивается в окне «Клавиатура»."
+          }
+        }
+      }
+    },
     "A recording holds finger positions and times, never keys. To record without running rules, turn on Pause in the menu first." : {
       "comment" : "Touch Visualizer: under the recording controls. Pause is the menu's Pause switch.",
       "localizations" : {
@@ -1466,6 +1768,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додати дію…"
+          }
+        }
+      }
+    },
+    "Add an action, or choose “As usual” to remove what the key runs." : {
+      "comment" : "Keyboard window: why Save is off after the last action of a key was removed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge eine Aktion hinzu oder wähle „Wie gewohnt“, um zu entfernen, was die Taste ausführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez une action, ou choisissez « Comme d’habitude » pour retirer ce que la touche exécute."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте дію або виберіть «Як завжди», щоб прибрати те, що виконує клавіша."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj czynność albo wybierz „Jak zwykle”, aby usunąć to, co wykonuje klawisz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una acción o elige «Como siempre» para quitar lo que ejecuta la tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте действие или выберите «Как обычно», чтобы убрать то, что выполняет клавиша."
           }
         }
       }
@@ -1917,6 +2260,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Все"
+          }
+        }
+      }
+    },
+    "American" : {
+      "comment" : "Keyboard window: the shape of a keyboard made for the US (ANSI), with a wide Return key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amerikanisch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Américain"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Американська"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amerykańska"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Americano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Американская"
           }
         }
       }
@@ -2428,6 +2812,47 @@
         }
       }
     },
+    "As usual" : {
+      "comment" : "Keyboard window: a key that does what it always does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie gewohnt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme d’habitude"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як завжди"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak zwykle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como siempre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как обычно"
+          }
+        }
+      }
+    },
     "Attach a touch recording" : {
       "comment" : "Checkbox in the report window.",
       "localizations" : {
@@ -2674,6 +3099,47 @@
         }
       }
     },
+    "Cannot be changed" : {
+      "comment" : "Keyboard window: VoiceOver value of the Fn key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht änderbar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non modifiable"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не можна змінити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można zmienić"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede cambiar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить нельзя"
+          }
+        }
+      }
+    },
     "Cannot save: %@" : {
       "comment" : "VoiceOver label of a problem that stops a rule from being saved.",
       "localizations" : {
@@ -2715,6 +3181,47 @@
         }
       }
     },
+    "Changed keys" : {
+      "comment" : "Keyboard window: heading of the list of keys that are not as usual.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geänderte Tasten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touches modifiées"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінені клавіші"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmienione klawisze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclas cambiadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменённые клавиши"
+          }
+        }
+      }
+    },
     "Changes a variable" : {
       "comment" : "Kind of action shown for approval: it sets or switches a variable (a named switch that other rules test).",
       "localizations" : {
@@ -2752,6 +3259,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменяет переменную"
+          }
+        }
+      }
+    },
+    "Changes are saved at once; an action is saved with Save." : {
+      "comment" : "Keyboard window: note at the bottom. “Save” is the name of the button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen werden sofort gesichert; eine Aktion mit „Sichern“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modifications sont enregistrées immédiatement ; une action avec « Enregistrer »."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зміни зберігаються одразу, а дія — кнопкою «Зберегти»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiany są zachowywane od razu, a czynność przyciskiem „Zachowaj”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios se guardan al momento; una acción, con «Guardar»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения сохраняются сразу, а действие — кнопкой «Сохранить»."
+          }
+        }
+      }
+    },
+    "Changes are saved but do not work yet: the keyboard module is switched off, or Accessibility is not allowed." : {
+      "comment" : "Keyboard window: warning while the keyboard module does not run.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen werden gesichert, wirken aber noch nicht: Das Tastaturmodul ist ausgeschaltet oder die Bedienungshilfen sind nicht erlaubt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modifications sont enregistrées mais n’agissent pas encore : le module Clavier est désactivé ou l’accessibilité n’est pas autorisée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зміни зберігаються, але ще не діють: модуль клавіатури вимкнено або не надано дозвіл «Доступність»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiany są zachowywane, ale jeszcze nie działają: moduł klawiatury jest wyłączony lub nie ma dostępu (Dostępność)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios se guardan, pero aún no funcionan: el módulo de teclado está desactivado o no se ha concedido el permiso de Accesibilidad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения сохраняются, но пока не действуют: модуль клавиатуры выключен или не разрешён Универсальный доступ."
           }
         }
       }
@@ -3084,6 +3673,47 @@
         }
       }
     },
+    "Choose a key" : {
+      "comment" : "A picker of keys before one is chosen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste auswählen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть клавішу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите клавишу"
+          }
+        }
+      }
+    },
     "Choose a variable your rules already use" : {
       "comment" : "Help tag of the menu of variable names in the rule editor.",
       "localizations" : {
@@ -3248,6 +3878,88 @@
         }
       }
     },
+    "Click a key and choose what it does." : {
+      "comment" : "Tooltip of the Keyboard button in the Rules window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf eine Taste klicken und wählen, was sie tut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur une touche et choisissez ce qu’elle fait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацніть клавішу й виберіть, що вона робить."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij klawisz i wybierz, co ma robić."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en una tecla y elige qué hace."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на клавишу и выберите, что она делает."
+          }
+        }
+      }
+    },
+    "Click a key to choose what it does." : {
+      "comment" : "Keyboard window: shown while no key is selected.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf eine Taste, um zu wählen, was sie tut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur une touche pour choisir ce qu’elle fait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацніть клавішу, щоб вибрати, що вона робить."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij klawisz, aby wybrać, co ma robić."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en una tecla para elegir qué hace."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на клавишу, чтобы выбрать, что она делает."
+          }
+        }
+      }
+    },
     "Close without sending anything" : {
       "comment" : "Tooltip of Don’t Send.",
       "localizations" : {
@@ -3326,6 +4038,1605 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Команда"
+          }
+        }
+      }
+    },
+    "Dexterity runs nothing on Caps Lock now." : {
+      "comment" : "Keyboard window: warning when Caps Lock is changed but nothing runs on it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity führt derzeit auf der Feststelltaste nichts aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity n’exécute rien sur Verrouillage majuscules pour le moment."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity зараз нічого не виконує на Caps Lock."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity teraz nic nie wykonuje na klawiszu Caps Lock."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ahora no ejecuta nada en Bloq Mayús."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity сейчас ничего не выполняет на Caps Lock."
+          }
+        }
+      }
+    },
+    "Discard the action you have not saved?" : {
+      "comment" : "Keyboard window: title of the question before unsaved actions are dropped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die nicht gesicherte Aktion verwerfen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner l’action non enregistrée ?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкинути незбережену дію?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucić niezachowaną czynność?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar la acción sin guardar?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить несохранённое действие?"
+          }
+        }
+      }
+    },
+    "Does not switch or run anything in password fields." : {
+      "comment" : "Keyboard window: note for a key that switches the language or runs an action.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Passwortfeldern wechselt sie nichts und führt nichts aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les champs de mot de passe, elle ne change ni n’exécute rien."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У полях пароля нічого не перемикає і не виконує."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W polach hasła niczego nie przełącza ani nie wykonuje."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En los campos de contraseña no cambia ni ejecuta nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В полях пароля ничего не переключает и не выполняет."
+          }
+        }
+      }
+    },
+    "Does nothing in password fields and while Dexterity is paused." : {
+      "comment" : "Keyboard window: note for Caps Lock that switches the language or runs an action.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tut in Passwortfeldern und bei angehaltenem Dexterity nichts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne fait rien dans les champs de mot de passe ni quand Dexterity est en pause."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не робить у полях пароля та коли Dexterity призупинено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie robi w polach hasła ani gdy Dexterity jest wstrzymane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hace nada en los campos de contraseña ni con Dexterity en pausa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не делает в полях пароля и пока Dexterity на паузе."
+          }
+        }
+      }
+    },
+    "European" : {
+      "comment" : "Keyboard window: the shape of a European (ISO) keyboard, with a tall Return key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europäisch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Européen"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Європейська"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europejska"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europeo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Европейская"
+          }
+        }
+      }
+    },
+    "Full-size keyboard" : {
+      "comment" : "Keyboard window: a checkbox; on, the drawing has the number pad and the navigation keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Große Tastatur"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier étendu"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повнорозмірна клавіатура"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pełnowymiarowa klawiatura"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclado completo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полноразмерная клавиатура"
+          }
+        }
+      }
+    },
+    "In turn, as the globe key does" : {
+      "comment" : "Keyboard window: what “Switches the language” means: the next language each time, like the Globe key of a Mac keyboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Reihe nach, wie mit der Globus-Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À tour de rôle, comme avec la touche Globe"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По черзі, як клавіша з глобусом"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po kolei, jak klawisz globusa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por turnos, como la tecla del globo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По очереди, как клавиша с глобусом"
+          }
+        }
+      }
+    },
+    "In turn, when pressed on its own. Shortcuts with it keep working" : {
+      "comment" : "Keyboard window: what “Switches the language” means for Command, Option, Control or Shift.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Reihe nach, wenn sie allein gedrückt wird. Kurzbefehle mit ihr funktionieren weiter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À tour de rôle, quand elle est pressée seule. Les raccourcis avec elle fonctionnent toujours"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По черзі, коли натиснута окремо. Сполучення з нею працюють далі"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po kolei, gdy jest naciśnięty sam. Skróty z nim nadal działają"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por turnos, al pulsarla sola. Las funciones rápidas con ella siguen funcionando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По очереди, если нажать её одну. Сочетания с ней продолжают работать"
+          }
+        }
+      }
+    },
+    "Keyboard layout" : {
+      "comment" : "Label of the layout picker of the action Switch keyboard layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastaturbelegung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition de clavier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладка клавіатури"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ klawiatury"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribución de teclado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладка клавиатуры"
+          }
+        }
+      }
+    },
+    "Keyboard…" : {
+      "comment" : "Opens the Keyboard window, where a key is chosen on a drawn keyboard and given something to do.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіатура…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiatura…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclado…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура…"
+          }
+        }
+      }
+    },
+    "macOS uses this key for brightness, volume and so on: what you choose here works while Fn is held." : {
+      "comment" : "Keyboard window: note for F1 to F12.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nutzt diese Taste für Helligkeit, Lautstärke usw.: Deine Wahl hier wirkt, während Fn gedrückt ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS utilise cette touche pour la luminosité, le volume, etc. : votre choix agit quand Fn est maintenue."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS використовує цю клавішу для яскравості, гучності тощо: вибране тут діє, поки утримується Fn."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tego klawisza do jasności, głośności itp.: wybór stąd działa, gdy przytrzymany jest Fn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS usa esta tecla para el brillo, el volumen, etc.: lo que elijas aquí funciona mientras mantienes pulsada Fn."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует эту клавишу для яркости, громкости и т. п.: выбранное здесь действует, пока удерживается Fn."
+          }
+        }
+      }
+    },
+    "Make one key act as another on one keyboard only." : {
+      "comment" : "Tooltip of the One Keyboard Only button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Taste nur auf einer Tastatur wie eine andere wirken lassen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire agir une touche comme une autre sur un seul clavier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змусити одну клавішу діяти як іншу лише на одній клавіатурі."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawia, że jeden klawisz działa jak inny tylko na jednej klawiaturze."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace que una tecla actúe como otra en un solo teclado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заставить одну клавишу работать как другую только на одной клавиатуре."
+          }
+        }
+      }
+    },
+    "Next" : {
+      "comment" : "Picker of the action Switch keyboard layout: the next layout in the list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivante"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наступна"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующая"
+          }
+        }
+      }
+    },
+    "Not saved" : {
+      "comment" : "Keyboard window: a key has actions that were not saved.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gesichert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не збережено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niezachowane"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin guardar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сохранено"
+          }
+        }
+      }
+    },
+    "One Keyboard Only…" : {
+      "comment" : "Keyboard window: opens the key remaps, where a key can be changed on one keyboard only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur eine Tastatur …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un seul clavier…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише одна клавіатура…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko jedna klawiatura…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo un teclado…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только одна клавиатура…"
+          }
+        }
+      }
+    },
+    "Only one language is switched on. Add another in System Settings → Keyboard → Text Input." : {
+      "comment" : "Keyboard window: note for a key that switches the language when there is nothing to switch to. Use the macOS names of System Settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur eine Sprache ist aktiv. Füge eine weitere unter Systemeinstellungen → Tastatur → Texteingabe hinzu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une seule langue est activée. Ajoutez-en une autre dans Réglages Système → Clavier → Saisie de texte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнено лише одну мову. Додайте ще одну у Системних параметрах → Клавіатура → Введення тексту."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączony jest tylko jeden język. Dodaj kolejny w Ustawieniach systemowych → Klawiatura → Wprowadzanie tekstu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo hay un idioma activado. Añade otro en Ajustes del Sistema → Teclado → Entrada de texto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включён только один язык. Добавьте ещё один в Системных настройках → Клавиатура → Ввод текста."
+          }
+        }
+      }
+    },
+    "Open Key Remaps" : {
+      "comment" : "Keyboard window: button that opens the list of key remaps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenzuordnungen öffnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la réaffectation des touches"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити перепризначення клавіш"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz przypisania klawiszy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir reasignación de teclas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть переназначение клавиш"
+          }
+        }
+      }
+    },
+    "Open Keyboard" : {
+      "comment" : "Button in the Key Remaps sheet: goes to the Keyboard window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur öffnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Clavier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити клавіатуру"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz klawiaturę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Teclado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть клавиатуру"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "comment" : "Keyboard window: button that opens the keyboard settings of the app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les réglages"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити параметри"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz ustawienia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть настройки"
+          }
+        }
+      }
+    },
+    "Pick a trigger from the list" : {
+      "comment" : "Rules window: help tag of the button that opens the list of triggers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Auslöser aus der Liste auswählen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un déclencheur dans la liste"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрати тригер зі списку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz wyzwalacz z listy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir un activador de la lista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать триггер из списка"
+          }
+        }
+      }
+    },
+    "Pressed on its own, the key no longer does what it did before." : {
+      "comment" : "Keyboard window: note for a key that switches the language or runs an action.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allein gedrückt tut die Taste nicht mehr, was sie vorher tat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressée seule, la touche ne fait plus ce qu’elle faisait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натиснута окремо, клавіша більше не робить того, що раніше."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnięty sam, klawisz nie robi już tego, co wcześniej."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al pulsarla sola, la tecla ya no hace lo que hacía."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сама по себе клавиша больше не делает того, что раньше."
+          }
+        }
+      }
+    },
+    "Previous" : {
+      "comment" : "Picker of the action Switch keyboard layout: the layout selected before the present one.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorherige"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précédente"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попередня"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzedni"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущая"
+          }
+        }
+      }
+    },
+    "Not switched on: %@" : {
+      "comment" : "Picker of the action Switch keyboard layout: the layout the rule names is not switched on in System Settings now. The value is its identifier, e.g. com.apple.keylayout.US.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht aktiviert: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non activée : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не ввімкнено: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niewłączony: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No activada: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не включена: %@"
+          }
+        }
+      }
+    },
+    "Put Caps Lock Back to Usual" : {
+      "comment" : "Keyboard window: button for a Caps Lock that does nothing; its rule stays.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feststelltaste wie gewohnt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettre Verrouillage majuscules comme d’habitude"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернути Caps Lock як було"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć zwykłe działanie Caps Lock"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar Bloq Mayús como siempre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть обычный Caps Lock"
+          }
+        }
+      }
+    },
+    "Remove Action" : {
+      "comment" : "Keyboard window: button that confirms removing what a key runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktion entfernen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l’action"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити дію"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń czynność"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar acción"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить действие"
+          }
+        }
+      }
+    },
+    "Remove what this key runs now, and the action you have not saved?" : {
+      "comment" : "Keyboard window: title of the one question before a key's saved action and its unsaved changes are removed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen, was diese Taste jetzt ausführt, samt der nicht gesicherten Aktion?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer ce que cette touche exécute et l’action non enregistrée ?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибрати те, що клавіша виконує зараз, і незбережену дію?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć to, co teraz wykonuje ten klawisz, i niezachowaną czynność?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar lo que ejecuta ahora esta tecla y la acción sin guardar?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать то, что клавиша выполняет сейчас, и несохранённое действие?"
+          }
+        }
+      }
+    },
+    "Remove what this key runs now?" : {
+      "comment" : "Keyboard window: title of the question before a key's action is removed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen, was diese Taste jetzt ausführt?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer ce que cette touche exécute ?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити те, що ця клавіша виконує зараз?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć to, co ten klawisz teraz wykonuje?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar lo que esta tecla ejecuta ahora?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить то, что эта клавиша выполняет сейчас?"
+          }
+        }
+      }
+    },
+    "Review in Rules" : {
+      "comment" : "Keyboard window: button that opens the list of rules that wait for approval.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Regeln prüfen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier dans Règles"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переглянути в правилах"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź w Regułach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar en Reglas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить в «Правилах»"
+          }
+        }
+      }
+    },
+    "Runs an action" : {
+      "comment" : "Keyboard window: a choice for a key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt eine Aktion aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute une action"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконує дію"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykonuje czynność"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta una acción"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполняет действие"
+          }
+        }
+      }
+    },
+    "Runs nothing now" : {
+      "comment" : "Keyboard window: the role of Caps Lock when it is changed but nothing runs on it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt derzeit nichts aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N’exécute rien pour le moment"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз нічого не виконує"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz nic nie wykonuje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no ejecuta nada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас ничего не выполняет"
+          }
+        }
+      }
+    },
+    "Runs: %@" : {
+      "comment" : "Keyboard window: the key runs these actions. The value lists their names.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt aus: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконує: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykonuje: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполняет: %@"
+          }
+        }
+      }
+    },
+    "Search triggers" : {
+      "comment" : "Rules window: the search field of the list of triggers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auslöser suchen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des déclencheurs"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошук тригерів"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukaj wyzwalaczy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar activadores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск триггеров"
+          }
+        }
+      }
+    },
+    "Set up elsewhere" : {
+      "comment" : "Keyboard window: the role of a key that is set up in another place of the app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderswo eingerichtet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurée ailleurs"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштовано в іншому місці"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawiony gdzie indziej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurada en otro sitio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроена в другом месте"
+          }
+        }
+      }
+    },
+    "Shape of the keyboard" : {
+      "comment" : "Keyboard window: picker of the shape of the drawn keyboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form der Tastatur"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forme du clavier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Форма клавіатури"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kształt klawiatury"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forma del teclado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Форма клавиатуры"
+          }
+        }
+      }
+    },
+    "Show in Rules" : {
+      "comment" : "Keyboard window: button that opens the Rules window at the rule of a key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Regeln zeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans Règles"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати в правилах"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż w Regułach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en Reglas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать в «Правилах»"
+          }
+        }
+      }
+    },
+    "Start Again from What Is There Now" : {
+      "comment" : "Keyboard window: button that drops unsaved actions of a key changed elsewhere.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem aktuellen Stand neu beginnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommencer à partir de l’état actuel"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почати знову з поточного стану"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij od nowa od obecnego stanu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo desde lo que hay ahora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать заново с того, что есть сейчас"
+          }
+        }
+      }
+    },
+    "Switches the language" : {
+      "comment" : "Keyboard window: the key selects the next keyboard layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wechselt die Sprache"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change de langue"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемикає мову"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącza język"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia el idioma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключает язык"
+          }
+        }
+      }
+    },
+    "The Fn (Globe) key cannot be changed here. System Settings → Keyboard sets what it does." : {
+      "comment" : "Keyboard window: help tag of the Fn key, which is drawn and cannot be chosen. Use the macOS names.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Fn-Taste (Globus) lässt sich hier nicht ändern. Was sie tut, legst du unter Systemeinstellungen → Tastatur fest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La touche Fn (Globe) ne se modifie pas ici. Son rôle se règle dans Réglages Système → Clavier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавішу Fn (глобус) тут змінити не можна. Її дію задають у Системних параметрах → Клавіатура."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisza Fn (globus) nie można tu zmienić. Jego działanie ustawia się w Ustawieniach systemowych → Klawiatura."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tecla Fn (globo) no se cambia aquí. Lo que hace se ajusta en Ajustes del Sistema → Teclado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавишу Fn (глобус) здесь изменить нельзя. Что она делает, задаётся в Системных настройках → Клавиатура."
+          }
+        }
+      }
+    },
+    "This input method composes text: macOS may finish the switch only after a click in the text." : {
+      "comment" : "Note under the action Switch keyboard layout, for an input method such as Chinese, Japanese or Korean.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Eingabemethode setzt Text zusammen: macOS schließt den Wechsel möglicherweise erst nach einem Klick in den Text ab."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette méthode de saisie compose le texte : macOS peut ne terminer le changement qu’après un clic dans le texte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей метод введення складає текст: macOS може завершити перемикання лише після клацання в тексті."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta metoda wprowadzania składa tekst: macOS może dokończyć przełączenie dopiero po kliknięciu w tekście."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este método de entrada compone el texto: es posible que macOS no complete el cambio hasta que hagas clic en el texto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот метод ввода составляет текст: macOS может завершить переключение только после клика в тексте."
           }
         }
       }
@@ -6174,47 +8485,6 @@
         }
       }
     },
-    "Key Remaps…" : {
-      "comment" : "Toolbar button of the Rules window: opens the list of key remaps (one key acting as another).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tastenzuordnungen …"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réaffectation des touches…"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перепризначення клавіш…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przypisania klawiszy…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reasignar teclas…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Переназначение клавиш…"
-          }
-        }
-      }
-    },
     "Keyboard" : {
       "comment" : "Section of the trigger list: key combos.",
       "localizations" : {
@@ -6867,47 +9137,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сочетания клавиш macOS читаются из его настроек. Dexterity никогда их не изменяет."
-          }
-        }
-      }
-    },
-    "Make one key act as another, for every keyboard or one of them." : {
-      "comment" : "Tooltip of the Key Remaps button in the Rules window.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Taste wie eine andere wirken lassen, für jede Tastatur oder nur eine."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faire agir une touche comme une autre, pour tous les claviers ou pour un seul."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Змусити одну клавішу діяти як іншу — для всіх клавіатур або однієї."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprawia, że jeden klawisz działa jak inny — dla każdej klawiatury lub jednej z nich."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hace que una tecla actúe como otra, en todos los teclados o en uno solo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Заставить одну клавишу работать как другую — для всех клавиатур или для одной."
           }
         }
       }
@@ -9044,47 +11273,6 @@
         }
       }
     },
-    "Pick a gesture from the list" : {
-      "comment" : "Tooltip of the trigger button.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Geste aus der Liste auswählen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir un gesto de la lista"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir un geste dans la liste"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz gest z listy"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбрать жест из списка"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вибрати жест зі списку"
-          }
-        }
-      }
-    },
     "Pinch threshold: %.2f" : {
       "comment" : "Slider label: how much fingers must move together or apart for a pinch.",
       "localizations" : {
@@ -10986,47 +13174,6 @@
         }
       }
     },
-    "Search gestures" : {
-      "comment" : "Placeholder of the search field in the trigger list.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesten suchen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscar gestos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher des gestes"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szukaj gestów"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поиск жестов"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пошук жестів"
-          }
-        }
-      }
-    },
     "Seconds" : {
       "comment" : "Hidden label of the seconds field and stepper of a Wait action (read by VoiceOver).",
       "localizations" : {
@@ -12749,6 +14896,88 @@
         }
       }
     },
+    "This key was changed elsewhere. Your action is kept here and is not saved over that change." : {
+      "comment" : "Keyboard window: shown above unsaved actions of a key that was changed in another place.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste wurde an anderer Stelle geändert. Deine Aktion bleibt hier erhalten und überschreibt die Änderung nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche a été modifiée ailleurs. Votre action reste ici et ne remplace pas cette modification."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цю клавішу змінили в іншому місці. Ваша дія залишається тут і не записується поверх цієї зміни."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz zmieniono gdzie indziej. Twoja czynność zostaje tutaj i nie nadpisze tej zmiany."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla se ha cambiado en otro sitio. Tu acción se conserva aquí y no sobrescribe ese cambio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эту клавишу изменили в другом месте. Ваше действие остаётся здесь и не записывается поверх этого изменения."
+          }
+        }
+      }
+    },
+    "This key was changed in another place in the meantime, so nothing was written. It is shown as it is now." : {
+      "comment" : "Keyboard window: error when a rule or a remap changed elsewhere just before a click.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste wurde inzwischen an anderer Stelle geändert, daher wurde nichts gesichert. Sie wird jetzt so gezeigt, wie sie ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette touche a été modifiée ailleurs entre-temps, rien n’a donc été enregistré. Elle est affichée telle qu’elle est maintenant."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тим часом цю клавішу змінили в іншому місці, тому нічого не записано. Її показано такою, як вона є зараз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W międzyczasie ten klawisz zmieniono gdzie indziej, więc nic nie zapisano. Jest pokazany tak, jak wygląda teraz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tecla se ha cambiado en otro sitio mientras tanto, así que no se ha guardado nada. Se muestra como está ahora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эту клавишу тем временем изменили в другом месте, поэтому ничего не записано. Она показана так, как есть сейчас."
+          }
+        }
+      }
+    },
     "This rule could not be read" : {
       "comment" : "Heading of the detail of a rule that could not be read.",
       "localizations" : {
@@ -14225,6 +16454,88 @@
         }
       }
     },
+    "Works as %@" : {
+      "comment" : "Keyboard window: the key acts as another key. The value is that key, e.g. “Escape ⎋”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wirkt wie %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agit comme %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Працює як %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa jak %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona como %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает как %@"
+          }
+        }
+      }
+    },
+    "Works as another key" : {
+      "comment" : "Keyboard window: a choice for a key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wirkt wie eine andere Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agit comme une autre touche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Працює як інша клавіша"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa jak inny klawisz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona como otra tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает как другая клавиша"
+          }
+        }
+      }
+    },
     "Works in" : {
       "comment" : "Label of the picker for where a rule works: any app, only in some apps, any app except some.",
       "localizations" : {
@@ -14385,6 +16696,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це також можна змінити в розділі «Системні параметри» → Загальні → Автозапуск."
+          }
+        }
+      }
+    },
+    "You type with this key: it no longer does what it did before." : {
+      "comment" : "Keyboard window: warning for a letter, a digit, Space, Return, Delete or Escape that is given something else to do.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dieser Taste schreibst du: Sie tut nicht mehr, was sie vorher tat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous tapez avec cette touche : elle ne fait plus ce qu’elle faisait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цією клавішею ви друкуєте: вона більше не робить того, що раніше."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tym klawiszem piszesz: nie robi już tego, co wcześniej."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribes con esta tecla: ya no hace lo que hacía."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этой клавишей вы печатаете: она больше не делает того, что раньше."
+          }
+        }
+      }
+    },
+    "You type with this key: with this choice it stops doing what it does now." : {
+      "comment" : "Keyboard window: note while something else is being chosen for a letter, a digit, Space, Return, Delete or Escape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dieser Taste schreibst du: Mit dieser Wahl tut sie nicht mehr, was sie jetzt tut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous tapez avec cette touche : avec ce choix, elle ne fera plus ce qu’elle fait."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цією клавішею ви друкуєте: з цим вибором вона перестане робити те, що робить зараз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tym klawiszem piszesz: przy tym wyborze przestanie robić to, co robi teraz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribes con esta tecla: con esta opción dejará de hacer lo que hace ahora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этой клавишей вы печатаете: с этим выбором она перестанет делать то, что делает сейчас."
           }
         }
       }
@@ -19048,6 +21441,170 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Двойное нажатие: %.2f с"
+          }
+        }
+      }
+    },
+    "Longest press: %.2f s" : {
+      "comment" : "Settings → Keyboard → A modifier pressed alone: how long the modifier key may be held and still count. %.2f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längstes Drücken: %.2f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui maximal : %.2f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найдовше натискання: %.2f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najdłuższe naciśnięcie: %.2f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsación máxima: %.2f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самое долгое нажатие: %.2f с"
+          }
+        }
+      }
+    },
+    "A modifier pressed alone" : {
+      "comment" : "Settings → Keyboard: heading of the section about rules that start with Command, Option, Control or Shift pressed and let go on its own.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sondertaste allein gedrückt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche de modification seule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модифікатор, натиснутий окремо"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modyfikator naciśnięty osobno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla de modificación pulsada sola"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модификатор, нажатый отдельно"
+          }
+        }
+      }
+    },
+    "For rules whose trigger is Command, Option, Control or Shift pressed alone. The key works as usual; a longer press, another key, a click or a scroll in between does not count." : {
+      "comment" : "Settings → Keyboard → A modifier pressed alone: what the time is for and what cancels the rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Regeln, deren Auslöser die allein gedrückte Befehls-, Wahl-, Control- oder Umschalttaste ist. Die Taste funktioniert wie gewohnt; ein längeres Drücken, eine andere Taste, ein Klick oder Scrollen dazwischen zählt nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les règles dont le déclencheur est la touche Commande, Option, Contrôle ou Majuscule appuyée seule. La touche fonctionne comme d’habitude ; un appui plus long, une autre touche, un clic ou un défilement entre-temps ne compte pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для правил, тригер яких — Command, Option, Control або Shift, натиснуті окремо. Клавіша працює як зазвичай; довше натискання, інша клавіша, клацання чи прокручування тим часом не зараховуються."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla reguł, których wyzwalaczem jest osobno naciśnięty Command, Option, Control lub Shift. Klawisz działa jak zwykle; dłuższe naciśnięcie, inny klawisz, kliknięcie lub przewinięcie w międzyczasie się nie liczy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para reglas cuyo activador es Comando, Opción, Control o Mayúsculas pulsada sola. La tecla funciona como siempre; una pulsación más larga, otra tecla, un clic o un desplazamiento entretanto no cuentan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для правил, триггер которых — Command, Option, Control или Shift, нажатые отдельно. Клавиша работает как обычно; более долгое нажатие, другая клавиша, клик или прокрутка в это время не засчитываются."
+          }
+        }
+      }
+    },
+    "The key works as usual. The rule runs when it is pressed and let go quickly, with no other key, click or scroll in between." : {
+      "comment" : "Rule editor: note under a trigger of a modifier key pressed alone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Taste funktioniert wie gewohnt. Die Regel wird ausgeführt, wenn die Taste schnell gedrückt und losgelassen wird, ohne andere Taste, Klick oder Scrollen dazwischen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La touche fonctionne comme d’habitude. La règle s’exécute quand elle est appuyée puis relâchée rapidement, sans autre touche, clic ni défilement entre-temps."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша працює як зазвичай. Правило виконується, коли її швидко натиснути й відпустити без іншої клавіші, клацання чи прокручування тим часом."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz działa jak zwykle. Reguła uruchamia się po szybkim naciśnięciu i puszczeniu go bez innego klawisza, kliknięcia ani przewinięcia w międzyczasie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tecla funciona como siempre. La regla se ejecuta cuando se pulsa y se suelta rápido, sin otra tecla, clic ni desplazamiento entretanto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша работает как обычно. Правило выполняется, когда её быстро нажать и отпустить без другой клавиши, клика или прокрутки в это время."
           }
         }
       }

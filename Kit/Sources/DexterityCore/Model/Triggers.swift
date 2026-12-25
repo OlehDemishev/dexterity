@@ -167,6 +167,10 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// itself and starts a mode in which the next keys are not typed but matched; a complete match runs the rule. Picked from lists in
     /// the editor, never recorded. Use `Trigger.sequence` to make one and `canonical` to compare.
     case keySequence(leader: KeyCombo, keys: [String])
+    /// One modifier key pressed and let go with nothing else (#110, ADR-0055), {"modifierTap":{"key":"right_command"}}. It holds
+    /// nothing back: the key goes to the app as always. Within `KeyPressSettings.modifierTapLimit`, with no other key, modifier,
+    /// click or scroll in between.
+    case modifierTap(key: ModifierTapKey)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -201,6 +205,8 @@ public enum Trigger: Codable, Hashable, Sendable {
             return typedTitle
         case .keyDoublePress, .keyChord, .keySequence:
             return keyPressTitle
+        case .modifierTap(let key):
+            return key.tapTitle
         case .trackpadEdgeSlide(let edge):
             switch edge {
             case .left: return Loc.string("Slide along the left edge", comment: "Trigger: one finger lands on the left edge of the trackpad and slides up or down along it. A noun phrase: it also stands first in the rule sentence.")
@@ -277,7 +283,7 @@ public enum Trigger: Codable, Hashable, Sendable {
         case .trackpadTap, .trackpadDoubleTap, .trackpadSwipe, .trackpadPinch, .trackpadEdgeSlide,
              .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate, .trackpadHold,
              .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread, .trackpadShape: return "trackpad"
-        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText: return "keyboard"
+        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap: return "keyboard"
         }
     }
 

@@ -2,16 +2,17 @@
 
 <!-- summary:start -->
 **Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
-**Updated:** 2026-12-23
+**Updated:** 2026-12-25
 
 **Now:**
-- #110: a modifier pressed alone and "Switch keyboard layout" (`feat/keyboard-layouts`, PR 141); the layout per app and the label come after
+- #129: Gemini reads what was merged without it; the findings get their own pull request
+- #110, second part: a layout per app and a label at the text cursor; the layout switch and the Keyboard window (#149) are in main
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 - #146: readable warning texts in all windows (`fix/warning-contrast`): built, waits for Oleh's look at the pictures
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
+- A beta, once #129 is done and CI is green on main (needs Oleh's yes)
 - #144: clashes the editors do not warn about
 - #111, #112, #114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
@@ -25,6 +26,33 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-25 — The Keyboard window (branch `feat/keyboard-window`)
+
+Done: #149 (ADR-0058). A drawn keyboard: click a key and choose as usual, switches the language, works as another key, or runs an action.
+It reads and writes the same rules and remaps as the Rules window and never writes over a key set up elsewhere. Key names in the pickers
+are readable, the keyboard comes first in the trigger list. A module setting that could not be saved is now reported and not taken over.
+Oleh's try on the Mac (25 Dec): Caps Lock and F5 work, but Save was below the edge of the window and not found. Save and Discard now stand in
+the bottom bar, always in sight, and the window opens larger; a check with the smallest window fails with the old place.
+Checked: `./scripts/check.sh` green. Two rounds by an independent Claude Opus 5.6 (not the author; Gemini
+reads it with #129): an unfinished action could overwrite a rule, and a failed save repeated itself and pushed out old backups; fixed with tests.
+Left: a European keyboard; Caps Lock on F18 beside BetterDisplay, which uses F18 for volume up (#151); VoiceOver and moving with the keys. Needs PR 141
+in main first.
+
+## 2026-12-23 — A modifier pressed alone, and "Switch keyboard layout" (branch `feat/keyboard-layouts`)
+
+Done: first part of #110 (ADR-0055). Left or right Command, Option, Control or Shift pressed and let go on its own runs a rule; the key
+works as always, nothing is held back. The action switches to a chosen, the next or the previous layout, of those that are switched on.
+A click, a scroll, a media key or any other key in between means it does not count. Which layouts are used is never logged or shown in
+the status.
+Checked: `./scripts/check.sh` green; pictures in English, German and Russian. Two rounds by an independent Claude Opus 5.6 (not the
+author; Gemini's quota is out, #129): presses played again after a snippet, a letter swallowed by another tool, a key held long; fixed
+with tests.
+Tried by Oleh on the Mac mini (a build of this branch): Right Command alone switches the layout.
+Open doubt: on 2026-12-23 Oleh said the layout also changed with shortcuts and clicks while Right Command was held; on 2026-12-25, with the
+same build, that it does not. No cause was found: in the code any key, click or scroll in between cancels the press. If it comes back,
+start with which of ⌘C, ⌘-click, ⌘-scroll and ⌘Tab does it, and with other tools that have an event tap there (Mos, Logi Options+).
+Left: the second part (a layout per app, a label at the text cursor). Known limits are in the ADR.
 
 ## 2026-12-23 — Readable warnings in all windows (branch `fix/warning-contrast`)
 

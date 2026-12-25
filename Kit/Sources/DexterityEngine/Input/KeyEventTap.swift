@@ -22,6 +22,9 @@ protocol KeyTapping: AnyObject {
     var onKeyEvent: ((KeyEvent) -> KeyDecision)? { get set }
     /// macOS disabled the tap (too slow, or by user input): the key engine ends everything. Input thread.
     var onDisabled: (() -> Void)? { get set }
+    /// A user's key event was held back for a snippet insertion, or one held back was just played again: the times the key
+    /// engine sees for them are not the user's (#110). Input thread.
+    var onDelayedKey: (() -> Void)? { get set }
     /// The abbreviations (ADR-0054). nil (the default): no character is looked at and the tap does what it always did.
     /// Set: it also sees key-ups and modifier changes, so that what must wait while a text is inserted keeps its order.
     /// Input thread only.
@@ -45,6 +48,7 @@ final class KeyEventTap: KeyTapping {
     var onKey: ((KeyCombo) -> Bool)?
     var swallowsKey: (() -> Bool)?
     var onDisabled: (() -> Void)?
+    var onDelayedKey: (() -> Void)?
     var typing: TypedKeySink? {
         didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || onKeyEvent != nil) }
     }
@@ -162,6 +166,8 @@ final class KeyEventTap: KeyTapping {
         if event.getIntegerValueField(.eventSourceUserData) == typingWakeMarker {
             typing?.wake(post: { eventPoster(proxy, $0) }, replay: { held in
                 if let out = handle(type: held.type, event: held, proxy: proxy) { eventPoster(proxy, out.takeUnretainedValue()) }
+                // After: a down played again must not start a press either.
+                onDelayedKey?()
             })
             return nil
         }
@@ -171,9 +177,16 @@ final class KeyEventTap: KeyTapping {
         if event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker {
             return Unmanaged.passUnretained(event)
         }
+        // A key an abandoned insertion gave back is the user's like any other, but it comes late: after it is decided, no
+        // modifier press counts (a down starts one, so before would be too early).
+        let givenBack = event.getIntegerValueField(.eventSourceUserData) == typingGivenBackMarker
+        defer { if givenBack { onDelayedKey?() } }
         guard let typing else { return decide(type: type, event: event, proxy: proxy) }
         // While a text is being inserted every key waits for its turn.
-        if typing.takes(event) { return nil }
+        if typing.takes(event) {
+            onDelayedKey?()
+            return nil
+        }
         guard let out = decide(type: type, event: event, proxy: proxy) else { return nil }
         return typing.goingOn(event) ? out : nil
     }
@@ -274,7 +287,16 @@ extension KeyEvent {
         self.init(code: UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode)), kind: kind,
                   isRepeat: type == .keyDown && event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
                   flags: KeyFlags(rawValue: event.flags.rawValue), time: time)
+        // Judged against the clock the event's own time is counted on, not `time`, which a test may make up.
+        eventTime = EventTimestamp.seconds(event.timestamp, now: TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9,
+                                           nanosecondsPerTick: Self.nanosecondsPerTick)
     }
+
+    private static let nanosecondsPerTick: Double = {
+        var base = mach_timebase_info_data_t()
+        mach_timebase_info(&base)
+        return base.denom == 0 ? 1 : Double(base.numer) / Double(base.denom)
+    }()
 
     /// A keyboard event for this one, marked as Dexterity's own (ADR-0048, rule 8) so the tap lets it through. nil only if it
     /// could not be made (nothing is posted). A modifier change is a `flagsChanged` event with its flags, as the keyboard makes

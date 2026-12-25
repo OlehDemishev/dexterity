@@ -11,7 +11,26 @@ struct KeyPressSections: View {
     var body: some View {
         tapHoldSection
         timingSection
+        modifierTapSection
         sequenceSection
+    }
+
+    // MARK: - A modifier pressed alone (#110)
+
+    private var modifierTapSection: some View {
+        Section {
+            LabeledContent {
+                Slider(value: Binding(get: { settings.modifierTapLimit }, set: { value in model.change { $0.modifierTapLimit = value } }),
+                       in: KeyPressSettings.modifierTapLimitRange, step: 0.05)
+                    .frame(maxWidth: 220)
+            } label: {
+                Text("Longest press: \(settings.modifierTapLimit, specifier: "%.2f") s", comment: "Settings → Keyboard → A modifier pressed alone: how long the modifier key may be held and still count. %.2f is a number of seconds, “s” stands for seconds.")
+            }
+        } header: {
+            Text("A modifier pressed alone", comment: "Settings → Keyboard: heading of the section about rules that start with Command, Option, Control or Shift pressed and let go on its own.")
+        } footer: {
+            Text("For rules whose trigger is Command, Option, Control or Shift pressed alone. The key works as usual; a longer press, another key, a click or a scroll in between does not count.", comment: "Settings → Keyboard → A modifier pressed alone: what the time is for and what cancels the rule.")
+        }
     }
 
     // MARK: - Leader sequences (#107)

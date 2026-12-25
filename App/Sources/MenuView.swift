@@ -110,6 +110,13 @@ struct MenuView: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }
+            Button {
+                openKeyboard()
+            } label: {
+                Text("Keyboard…", comment: "Opens the Keyboard window, where a key is chosen on a drawn keyboard and given something to do.")
+            }
+            .buttonStyle(.link)
+            .font(.caption)
             Button("Snippets…") { openSnippets() }
                 .buttonStyle(.link)
                 .font(.caption)
@@ -182,6 +189,11 @@ struct MenuView: View {
 
     private func openRules() {
         openWindow(id: RulesWindow.id)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func openKeyboard() {
+        openWindow(id: KeyboardWindow.id)
         NSApp.activate(ignoringOtherApps: true)
     }
 

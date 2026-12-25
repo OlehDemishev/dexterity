@@ -36,7 +36,7 @@ struct TriggerField: View {
                         editor.startRecording(target)
                     }
                 }
-                .help("Pick a gesture from the list")
+                .help("Pick a trigger from the list")
 
                 Spacer()
 
@@ -270,6 +270,14 @@ private struct KeyPressOptions: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             switch keys.canonical {
+            case .modifierTap(let key):
+                Picker(selection: Binding(get: { key }, set: { trigger = keys.withModifierTapKey($0) })) {
+                    ForEach(ModifierTapKey.allCases, id: \.self) { Text($0.title).tag($0) }
+                } label: {
+                    Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
+                }
+                Text("The key works as usual. The rule runs when it is pressed and let go quickly, with no other key, click or scroll in between.", comment: "Rule editor: note under a trigger of a modifier key pressed alone.")
+                    .font(.caption).foregroundStyle(.secondary)
             case .keyDoublePress(let key):
                 Picker(selection: Binding(get: { key }, set: { trigger = keys.withDoublePressKey($0) })) {
                     ForEach(Trigger.doublePressChoices(including: key), id: \.self) { name in
@@ -407,7 +415,7 @@ struct RecordingStatus: View {
 }
 
 /// The searchable trigger list. Return picks the first match.
-private struct TriggerPicker: View {
+struct TriggerPicker: View {
     let pick: (Trigger) -> Void
     let record: () -> Void
 
@@ -416,36 +424,17 @@ private struct TriggerPicker: View {
     var body: some View {
         let results = TriggerCatalog.search(query)
         VStack(alignment: .leading, spacing: 8) {
-            TextField("Search gestures", text: $query)
+            TextField("Search triggers", text: $query)
                 .textFieldStyle(.roundedBorder)
-                .onSubmit { if let first = results.first { pick(first.trigger) } }
-
-            List {
-                ForEach(TriggerCatalog.Group.allCases, id: \.self) { group in
-                    let entries = results.filter { $0.group == group }
-                    if !entries.isEmpty {
-                        Section(group.title) {
-                            ForEach(entries) { entry in
-                                Button {
-                                    pick(entry.trigger)
-                                } label: {
-                                    HStack {
-                                        Label(entry.title, systemImage: entry.symbol)
-                                        Spacer()
-                                        if entry.followsFingers {
-                                            Text("Follows fingers", comment: "Rules window, trigger list: marks a gesture whose level (volume, brightness) follows the fingers while they move, instead of acting once.")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
+                // A title that says the words wins over one that only has them among its search words.
+                .onSubmit {
+                    if let first = results.first(where: { $0.title.localizedStandardContains(query) }) ?? results.first {
+                        pick(first.trigger)
                     }
                 }
+
+            List {
+                // One Keyboard section, first (#149): recording a key combo, then the triggers of the keyboard.
                 Section("Keyboard") {
                     Button {
                         record()
@@ -455,11 +444,39 @@ private struct TriggerPicker: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    rows(results.filter { $0.group == .keyboard })
+                }
+                ForEach(TriggerCatalog.Group.allCases.filter { $0 != .keyboard }, id: \.self) { group in
+                    let entries = results.filter { $0.group == group }
+                    if !entries.isEmpty {
+                        Section(group.title) { rows(entries) }
+                    }
                 }
             }
             .listStyle(.inset)
         }
         .padding(10)
         .frame(width: 300, height: 380)
+    }
+
+    private func rows(_ entries: [TriggerCatalog.Entry]) -> some View {
+        ForEach(entries) { entry in
+            Button {
+                pick(entry.trigger)
+            } label: {
+                HStack {
+                    Label(entry.title, systemImage: entry.symbol)
+                    Spacer()
+                    if entry.followsFingers {
+                        Text("Follows fingers", comment: "Rules window, trigger list: marks a gesture whose level (volume, brightness) follows the fingers while they move, instead of acting once.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
     }
 }

@@ -22,7 +22,8 @@ extension Action {
             return executesCode
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows,
-             .setVariable, .toggleVariable, .showSnippets:
+             .setVariable, .toggleVariable, .showSnippets, .switchLayout:
+            // Switching to another layout that is already on runs no code and presses no key (ADR-0055 point 4).
             // The panel of snippets inserts nothing by itself: the user picks on screen, and only an approved snippet goes in
             // (ADR-0054 point 9), so it asks no more than "Switch windows" does.
             // A variable changes what other rules do, but it runs no code and presses no key (ADR-0053 point 2).
@@ -235,6 +236,8 @@ private struct CanonicalWriter {
                 number(keys.count); for key in keys { atom(key) }
             default: break
             }
+        case .modifierTap(let key):
+            atom("modifierTap"); atom(key.rawValue)
         case .typedText:
             // The canonical spelling: composed characters, and the options as they act.
             guard let typed = trigger.typedParts else { return }
@@ -268,6 +271,13 @@ private struct CanonicalWriter {
         case .adjustLevel(let level): atom("adjustLevel"); atom(level.rawValue)
         case .middleClick: atom("middleClick")
         case .showSnippets: atom("showSnippets")
+        case .switchLayout(let target):
+            atom("switchLayout")
+            switch target {
+            case .chosen(let id): atom("id"); atom(id)
+            case .next: atom("next")
+            case .previous: atom("previous")
+            }
         case .switchWindows(let style, let pick): atom("switchWindows"); atom(style.rawValue); atom(pick.rawValue)
         case .pressKeys(let combos):
             atom("pressKeys"); number(combos.count)

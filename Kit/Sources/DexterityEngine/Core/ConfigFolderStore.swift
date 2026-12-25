@@ -148,7 +148,9 @@ public final class ConfigFolderStore {
         return write(snippets, to: snippetsURL)
     }
 
-    public func save(_ module: ModuleSettings, id: String) {
+    /// False if the file could not be written; it is then as it was, and `errors` says why.
+    @discardableResult
+    public func save(_ module: ModuleSettings, id: String) -> Bool {
         write(module, to: modulesDirectory.appendingPathComponent("\(id).json"))
     }
 
@@ -386,6 +388,8 @@ public final class ConfigFolderStore {
             dexLog("Dexterity: not saving \(url.lastPathComponent): it could not be read or moved to backups/")
             return false
         }
+        // The copy made for this write: removed again if the write fails, so a failing write never costs an older backup.
+        var made: URL?
         do {
             if let size = Self.fileSize(url), size > UInt64(Self.maxFileSize) {
                 // Too big to read (D6), so it was never ours: keep it where pruning cannot remove it.
@@ -397,8 +401,7 @@ public final class ConfigFolderStore {
                 errors.append(Loc.format("%1$@: %2$@. Moved to backups/%3$@.", url.lastPathComponent, FileTooLarge().localizedDescription, broken.lastPathComponent, comment: "Error in the menu: a config file could not be read and was moved aside. %1$@ is its file name, %2$@ the system's error text, %3$@ the new file name in the backups folder. Keep “backups/” as it is: it is a folder name."))
             } else if FileManager.default.fileExists(atPath: url.path) {
                 let backup = backupsDirectory.appendingPathComponent("\(url.deletingPathExtension().lastPathComponent)-\(timestamp()).json")
-                try? FileManager.default.copyItem(at: url, to: backup)
-                pruneBackups(prefix: url.deletingPathExtension().lastPathComponent)
+                if (try? FileManager.default.copyItem(at: url, to: backup)) != nil { made = backup }
             }
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
@@ -406,8 +409,10 @@ public final class ConfigFolderStore {
             let data = try (value as? RuleFile)?.fileData(using: encoder) ?? encoder.encode(value)
             try data.write(to: url, options: .atomic)
             knownContents[url] = data
+            pruneBackups(prefix: url.deletingPathExtension().lastPathComponent)
             return true
         } catch {
+            if let made { try? FileManager.default.removeItem(at: made) }
             errors.append(Loc.format("Could not save %1$@: %2$@", url.lastPathComponent, error.localizedDescription, comment: "Error in the menu. %1$@ is a file name, %2$@ the system's error text."))
             return false
         }

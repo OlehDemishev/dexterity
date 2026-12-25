@@ -126,6 +126,7 @@ final class ArmedFakeKeyTap: KeyTapping {
         }
     }
     var onDisabled: (() -> Void)?
+    var onDelayedKey: (() -> Void)?
     private(set) var isRunning = false
     private(set) var stopCount = 0
     private(set) var reinstalls = 0

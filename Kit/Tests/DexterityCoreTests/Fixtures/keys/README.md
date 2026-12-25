@@ -28,3 +28,7 @@ Layers (#107): `layer` (made-up key 12 holds a layer, tap = Escape; 13 becomes t
 Leader sequences (#107): a header with `"sequences": true` arms the plain leader 17 with the sequences 17 then 21, and 17 then 22 then 23
 (1 s for each key); 9 is a key of no sequence, 53 Escape. The mode swallows the leader and every key after it, their ups and repeats too
 (also after it ended), and types nothing when it ends by a miss, Escape or the timeout.
+
+A modifier pressed alone (#110, ADR-0055): a header with `"modifierTaps": ["right_command", …]` arms those keys (0.3 s). `e`:
+`modifier` is a change of a modifier key `k` (54 right Command, 55 left), `on` whether it is down afterwards; `fired` names the key
+whose rule the event runs (none if absent); `"mouse": true` says the mouse was used while the key was down.

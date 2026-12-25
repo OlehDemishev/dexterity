@@ -93,7 +93,10 @@ final class KeyModelTests: XCTestCase {
         var recognizers: [any KeyRecognizer]
         var watchers: [ModifierDoublePressWatcher] = []
         var sequences = SequenceSet.none
-        init(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = [], sequences: SequenceSet = .none) {
+        var taps: [ModifierTapWatcher] = []
+        init(_ recognizers: [any KeyRecognizer], watchers: [ModifierDoublePressWatcher] = [], sequences: SequenceSet = .none,
+             taps: [ModifierTapWatcher] = []) {
+            self.taps = taps
             self.recognizers = recognizers
             self.watchers = watchers
             self.sequences = sequences
@@ -106,6 +109,12 @@ final class KeyModelTests: XCTestCase {
          TapHoldRecognizer(code: 4, modifiers: [.shift, .opt], holdTime: 0.2, decision: decision),
          TapHoldRecognizer(code: 5, modifiers: [.ctrl, .cmd], holdTime: 0.15, decision: decision)]
     }
+    /// Modifiers pressed alone (#110): of the user's modifier keys in this model.
+    private static let tapLimit = 0.3
+    private static let modifierTaps: [ModifierTapWatcher] = [ModifierTapKey.leftShift, .rightShift, .leftControl, .leftOption, .leftCommand].map {
+        ModifierTapWatcher(key: $0, limit: tapLimit, trigger: .modifierTap(key: $0))
+    }
+    nonisolated(unsafe) static var tapsFired = 0
     private static let shiftWatcher = ModifierDoublePressWatcher(modifier: .shift, window: 0.3, trigger: .doublePress("shift"))
 
     func testRandomStreamsKeepEveryInvariant() {
@@ -118,8 +127,9 @@ final class KeyModelTests: XCTestCase {
             failures += run(seed: seed &+ UInt64(round)).map { "seed \(seed) round \(round): \($0)" }
             if failures.count >= 5 { break }
         }
-        print("plain keys typed: \(Self.plainTyped), events with a hold on: \(Self.holdsSeen), rules asked to run: \(Self.triggersSeen), keys a layer mapped: \(Self.layerMapped), ups lost: \(Self.lostUps), leader modes: \(Self.modesStarted), sequences run: \(Self.sequencesRun)")
+        print("plain keys typed: \(Self.plainTyped), events with a hold on: \(Self.holdsSeen), rules asked to run: \(Self.triggersSeen), keys a layer mapped: \(Self.layerMapped), ups lost: \(Self.lostUps), leader modes: \(Self.modesStarted), sequences run: \(Self.sequencesRun), modifiers pressed alone: \(Self.tapsFired)")
         if !failures.isEmpty { print(failures.joined(separator: "\n")) }
+        if failures.isEmpty, rounds >= 600 { XCTAssertGreaterThan(Self.tapsFired, 0, "no modifier was ever pressed alone: the check would pass empty") }
         XCTAssertEqual(failures, [], "re-run with MODEL_SEED=\(seed)")
     }
 
@@ -153,7 +163,11 @@ final class KeyModelTests: XCTestCase {
          ArmedSet([KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: [])))] + Self.realKeyPresses() + [Self.layer(tap: .itself), Self.secondLayer()],
                   watchers: [Self.shiftWatcher], sequences: Self.sequences(timeout: 0.6)),
          ArmedSet([KeyTest.superKey(tap: .nothing, holdTime: 0.1)] + Self.realKeyPresses(decision: .onPress) + [Self.layer(tap: .escape, holdTime: 0.3)],
-                  sequences: Self.sequences(timeout: 0.5))]
+                  sequences: Self.sequences(timeout: 0.5)),
+         // Modifiers pressed alone (#110, ADR-0055): alone, and with everything else.
+         ArmedSet([], taps: Self.modifierTaps), ArmedSet([], watchers: [Self.shiftWatcher], taps: Self.modifierTaps),
+         ArmedSet([KeyTest.hyper(tap: .nothing)] + Self.realKeyPresses() + [Self.layer(tap: .itself)],
+                  watchers: [Self.shiftWatcher], sequences: Self.sequences(timeout: 0.6), taps: Self.modifierTaps)]
     }
 
     private func run(seed: UInt64) -> [String] {
@@ -165,7 +179,14 @@ final class KeyModelTests: XCTestCase {
         let userModifiers = Self.userModifiers.filter { allowCommand || $0 != 55 }
         let firstSet = sets[random.int(sets.count)]
         let firstSetHasTapOrHold = firstSet.recognizers.contains { $0 is KeyTest.TapOrHold }
-        var arbiter = KeyArbiter(recognizers: firstSet.recognizers, watchers: firstSet.watchers, sequences: firstSet.sequences)
+        var arbiter = KeyArbiter(recognizers: firstSet.recognizers, watchers: firstSet.watchers, sequences: firstSet.sequences,
+                                 modifierTaps: firstSet.taps)
+        /// The mouse check, at random; asked only when everything else matched.
+        var mouseQuiet = true
+        arbiter.modifierTapMayFire = { _ in mouseQuiet }
+        /// The model's own view: the modifier whose down was the last event given, with nothing else held then, and when.
+        var alone: (code: UInt16, at: TimeInterval)?
+        var lastTriggers: [Trigger] = []
         /// Whether a rule can run the triggers of recognizers and watchers now: it flips between events and timer ticks (another app
         /// comes to the front, a rule is switched off), as the engine's snapshot does. A trigger may come out only while it is true.
         var canFireNow = true
@@ -360,6 +381,7 @@ final class KeyModelTests: XCTestCase {
             heldWindow = before.union(arbiter.heldModifierFlags)
             // A rule runs only when it can run in the very call that asked for it (the engine's snapshot is taken once per call).
             let triggers = arbiter.takeTriggers()
+            lastTriggers = triggers
             if !triggers.isEmpty { Self.triggersSeen += 1 }
             if !triggers.isEmpty, !canFireNow { failures.append("a rule was asked to run while it could not: \(triggers.map(\.canonical))") }
             Self.sequencesRun += triggers.filter(\.isKeySequence).count
@@ -403,7 +425,26 @@ final class KeyModelTests: XCTestCase {
             let wasTypedBefore = world.down.contains(event.code)
             if event.kind == .up { unknownDown.remove(event.code) }
             var repeatTypesUntyped = false
+            mouseQuiet = !random.chance(20)
+            let heldBefore = !arbiter.heldCodes.isEmpty || arbiter.isInSequence
+            lastTriggers = []
             let decision = call { arbiter.handle(event, canWait: canWait) }
+            for case .modifierTap(let key) in lastTriggers {
+                Self.tapsFired += 1
+                if !(canWait && canFireNow && mouseQuiet) { failures.append("\(key) fired while it could not") }
+                if heldBefore { failures.append("\(key) fired while Dexterity held a key") }
+                if !(event.kind == .flagsChanged && event.code == key.keyCode && event.isDown == false) {
+                    failures.append("\(key) fired on something else than its own up")
+                }
+                if let alone, alone.code == key.keyCode, event.time - alone.at <= Self.tapLimit + 1e-6 {} else {
+                    failures.append("\(key) fired and was not pressed alone")
+                }
+            }
+            alone = nil
+            if event.kind == .flagsChanged, event.isDown == true,
+               Self.userModifiers.allSatisfy({ $0 == event.code || !physical.subtracting([event.code]).contains($0) }) {
+                alone = (event.code, event.time)
+            }
             if !preMode, arbiter.isInSequence { Self.modesStarted += 1 }
             if upOfTaken {
                 // Swallowed, or a flush of keys that waited before it (their own posts), never the up itself.
@@ -692,7 +733,7 @@ final class KeyModelTests: XCTestCase {
                 ending = true
                 takenCodes = []
                     unknownDown.formUnion(world.down)
-                let posts = call { arbiter.configure(chosen.recognizers, watchers: chosen.watchers, sequences: chosen.sequences, flags: systemFlags()) }
+                let posts = call { arbiter.configure(chosen.recognizers, watchers: chosen.watchers, sequences: chosen.sequences, modifierTaps: chosen.taps, flags: systemFlags()) }
                 if arbiter.isInSequence { failures.append("a leader sequence is still on after a new armed set") }
                 armedTargets = Self.layerTargets(chosen.recognizers)
                 receive(posts, isTimer: false)

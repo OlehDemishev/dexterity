@@ -11,11 +11,33 @@ public final class EngineForChecks {
     public let root: URL
     private let module: CheckKeyboardModule
     private let preferences = CheckPreferences()
+    private let layoutList = CheckKeyboardLayouts()
+
+    /// The keyboard layouts the engine lists (#110): made up, none by default, never this Mac's.
+    public var keyboardLayouts: [KeyboardLayoutInfo] {
+        get { layoutList.list }
+        set { layoutList.list = newValue }
+    }
 
     /// What the engine reads as `AppleSymbolicHotKeys` (#113); nil: the Mac has no such preference.
     public var symbolicHotKeys: PreferenceValue? {
         get { preferences.symbolicHotKeys }
         set { preferences.symbolicHotKeys = newValue }
+    }
+
+    /// What the engine reads as "F1 to F12 are function keys" (#149).
+    public var standardFunctionKeys: Bool {
+        get { preferences.standardFunctionKeys }
+        set { preferences.standardFunctionKeys = newValue }
+    }
+
+    /// The keyboard module's settings file, written as something outside the app would write it (#149).
+    public func writeKeyboardSettings(_ options: [String: String]) {
+        var settings = ModuleSettings()
+        settings.options = options
+        let folder = root.appendingPathComponent("modules", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? JSONEncoder().encode(settings).write(to: folder.appendingPathComponent("keyboard.json"))
     }
 
     public init() {
@@ -32,6 +54,7 @@ public final class EngineForChecks {
             triggerRecordingTimeout: 60,
             systemPreferences: preferences,
             ruleApprovals: InMemoryRuleApprovalStore(),
+            keyboardLayouts: layoutList,
             followsFrontApp: false
         ), autoEnableLaunchAtLogin: false)
     }
@@ -52,10 +75,25 @@ public final class EngineForChecks {
 private final class CheckPreferences: SystemPreferencesReading {
     var symbolicHotKeys: PreferenceValue?
 
+    var standardFunctionKeys = false
+
     func values(domain: String, keys: [String]) -> [String: PreferenceValue]? {
+        if domain == SystemGestureMap.globalDomain, keys == ["com.apple.keyboard.fnState"] {
+            return standardFunctionKeys ? ["com.apple.keyboard.fnState": .number(1)] : nil
+        }
         guard domain == SystemShortcutMap.domain, let symbolicHotKeys else { return nil }
         return [SystemShortcutMap.key: symbolicHotKeys]
     }
+}
+
+/// Lists what a check gives it and switches nothing.
+private final class CheckKeyboardLayouts: KeyboardLayoutSwitching {
+    var list: [KeyboardLayoutInfo] = []
+    func layouts() -> [KeyboardLayoutInfo] { list }
+    func currentID() -> String? { nil }
+    func select(id: String) -> Bool { false }
+    func observe(_ changed: @escaping () -> Void) {}
+    func stopObserving() {}
 }
 
 private final class CheckLoginItem: LoginItemControlling {

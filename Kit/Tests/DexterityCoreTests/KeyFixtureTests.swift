@@ -56,8 +56,16 @@ final class KeyFixtureTests: XCTestCase {
             let header = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(try XCTUnwrap(lines.first).utf8)) as? [String: Any])
             let sequences = (header["sequences"] as? Bool) == true
                 ? KeyPressSettings(sequenceTimeout: 1.0).sequenceSet(triggers: [SequenceTests.a, SequenceTests.b]) : SequenceSet.none
-            var arbiter = KeyArbiter(recognizers: try recognizers(try XCTUnwrap(header["recognizers"] as? [String])), sequences: sequences)
+            // Modifiers pressed alone (#110): the header names the keys that have a rule; "fired" says which rule an event ran.
+            let taps = try (header["modifierTaps"] as? [String] ?? []).map { name in
+                let key = try XCTUnwrap(ModifierTapKey(rawValue: name))
+                return ModifierTapWatcher(key: key, limit: 0.3, trigger: .modifierTap(key: key))
+            }
+            var arbiter = KeyArbiter(recognizers: try recognizers(try XCTUnwrap(header["recognizers"] as? [String])), sequences: sequences,
+                                     modifierTaps: taps)
             arbiter.canFire = SequenceTests.noShortcuts
+            var mouseQuiet = true
+            arbiter.modifierTapMayFire = { _ in mouseQuiet }
             var world = KeyWorld()
             for (index, line) in lines.dropFirst().enumerated() {
                 let row = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any], "\(name) line \(index + 2)")
@@ -77,9 +85,18 @@ final class KeyFixtureTests: XCTestCase {
                 case "down": event = .down(code, at: time)
                 case "repeat": event = .down(code, at: time, isRepeat: true)
                 case "up": event = .up(code, at: time)
+                // A change of a modifier key; "on" is what the keyboard shows after it (the key's own bits, or nothing).
+                case "modifier":
+                    let on = try XCTUnwrap(row["on"] as? Bool)
+                    event = KeyEvent(code: code, kind: .flagsChanged, flags: on ? try XCTUnwrap(KeyFlags.flags(forModifierCode: code)) : [], time: time)
                 default: return XCTFail("\(place): unknown event \(kind)")
                 }
+                mouseQuiet = row["mouse"] == nil
                 let decision = arbiter.handle(event)
+                if !taps.isEmpty {
+                    let fired = arbiter.takeTriggers().compactMap { $0.modifierTapKey?.rawValue }.joined(separator: " ")
+                    XCTAssertEqual(fired, row["fired"] as? String ?? "", "\(place): rules run")
+                }
                 world.apply(decision, to: event)
                 switch decision {
                 case .pass: XCTAssertEqual(expect, "pass", place)
@@ -101,7 +118,7 @@ final class KeyFixtureTests: XCTestCase {
         for file in try fixtureFiles() {
             for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n") {
                 let row = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])
-                XCTAssertTrue(Set(row.keys).isSubset(of: ["recognizers", "sequences", "t", "e", "k", "expect", "flags"]), file.lastPathComponent)
+                XCTAssertTrue(Set(row.keys).isSubset(of: ["recognizers", "sequences", "modifierTaps", "t", "e", "k", "expect", "flags", "on", "fired", "mouse"]), file.lastPathComponent)
             }
         }
     }
