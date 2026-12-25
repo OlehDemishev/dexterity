@@ -31,6 +31,14 @@ final class SystemShortcutTests: XCTestCase {
         XCTAssertEqual(found[900]?.globe, true, "on a letter fn is the Globe key, whatever the id")
     }
 
+    /// #129: a Globe shortcut given an arrow or a function key of one's own carries fn because the key does.
+    func testAReboundGlobeShortcutIsNotGlobeForAKeyThatCarriesFn() {
+        let found = parse(["190": entry(code: 111, flags: 8_388_608 | 1_048_576),
+                           "240": entry(code: 123, flags: 8_388_608 | 524_288 | 1_048_576 | 2_097_152)])
+        XCTAssertEqual(found[190]?.globe, false)
+        XCTAssertEqual(found[240]?.globe, false)
+    }
+
     func testMissingIdsUseDefaultsOnlyWhereKnown() {
         let none = SystemShortcutMap.parse(nil, macOSMajor: 0)
         let byID = Dictionary(uniqueKeysWithValues: none.map { ($0.id, $0) })

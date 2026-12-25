@@ -263,7 +263,7 @@
 	<key>Close window</key>
 	<string>Закрити вікно</string>
 	<key>Command</key>
-	<string>Команда</string>
+	<string>Command</string>
 	<key>Command key</key>
 	<string>Command</string>
 	<key>Condition %1$lld: %2$@.</key>

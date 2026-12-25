@@ -263,7 +263,7 @@
 	<key>Close window</key>
 	<string>Zamknij okno</string>
 	<key>Command</key>
-	<string>Polecenie</string>
+	<string>Command</string>
 	<key>Command key</key>
 	<string>Command</string>
 	<key>Condition %1$lld: %2$@.</key>

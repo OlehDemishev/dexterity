@@ -4002,7 +4002,7 @@
       }
     },
     "Command" : {
-      "comment" : "Hidden label of the system command picker of a System command action. Not the ⌘ key.",
+      "comment" : "The Command modifier key, as macOS names it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4025,19 +4025,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Polecenie"
+            "value" : "Command"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Команда"
+            "value" : "Command"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Команда"
+            "value" : "Command"
           }
         }
       }

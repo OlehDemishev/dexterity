@@ -99,7 +99,8 @@ private struct ActionParameterInline: View {
             .fixedSize()
 
         case .systemCommand:
-            Picker("Command", selection: Binding(
+            // Hidden label. Not "Command": that text is the name of the ⌘ key.
+            Picker(action.kind.title, selection: Binding(
                 get: { action.systemCommand ?? .missionControl },
                 set: { action = action.withSystemCommand($0) }
             )) {
