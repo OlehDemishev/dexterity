@@ -6,6 +6,7 @@
 
 **Now:**
 - #110: a modifier pressed alone and "Switch keyboard layout" (`feat/keyboard-layouts`, PR 141); the layout per app and the label come after
+- #149: the Keyboard window (`feat/keyboard-window`), waits for Oleh's try on the Mac
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
@@ -24,6 +25,16 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-25 — The Keyboard window (branch `feat/keyboard-window`)
+
+Done: #149 (ADR-0058). A drawn keyboard: click a key and choose as usual, switches the language, works as another key, or runs an action.
+It reads and writes the same rules and remaps as the Rules window and never writes over a key set up elsewhere. Key names in the pickers
+are readable, the keyboard comes first in the trigger list. A module setting that could not be saved is now reported and not taken over.
+Checked: `./scripts/check.sh` green (by the implementer, on 17f96ba). Two rounds by an independent Claude Opus 5.6 (not the author; Gemini
+reads it with #129): an unfinished action could overwrite a rule, and a failed save repeated itself and pushed out old backups; fixed with tests.
+Left: a try on a real keyboard (Caps Lock, F keys with and without Fn, a European keyboard); VoiceOver and moving with the keys. Needs PR 141
+in main first.
 
 ## 2026-12-23 — A modifier pressed alone, and "Switch keyboard layout" (branch `feat/keyboard-layouts`)
 
