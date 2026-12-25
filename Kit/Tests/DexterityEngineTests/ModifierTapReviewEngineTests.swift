@@ -204,7 +204,7 @@ final class ModifierTapReviewEngineTests: XCTestCase {
     func testKeyDownsOfTheKeyboardScrollingAndHeldButtonsAreActivity() {
         var recent: [(CGEventSourceStateID, CGEventType)] = []
         var activity = SystemPointerActivity()
-        activity.buttonIsDown = { _ in false }
+        activity.buttonState = { _, _ in false }
         activity.secondsSince = { state, type in recent.contains { $0.0 == state && $0.1 == type } ? 0.1 : 50 }
         XCTAssertEqual(activity.secondsSinceActivity(), 50)
         for (state, type) in [(CGEventSourceStateID.hidSystemState, CGEventType.keyDown), (.combinedSessionState, .scrollWheel),
@@ -214,7 +214,7 @@ final class ModifierTapReviewEngineTests: XCTestCase {
         }
         recent = [(.combinedSessionState, .keyDown)]
         XCTAssertEqual(activity.secondsSinceActivity(), 50, "a key an app posted does not count")
-        activity.buttonIsDown = { $0 == .right }
+        activity.buttonState = { _, button in button == .right }
         XCTAssertEqual(activity.secondsSinceActivity(), 0)
     }
 
@@ -369,5 +369,31 @@ final class ModifierTapReviewEngineTests: XCTestCase {
                 XCTAssertTrue(message.localizedCaseInsensitiveContains("identifier"), message)
             }
         }
+    }
+
+    /// #129: an up given back late must not finish a press the user began meanwhile.
+    func testAnUpGivenBackLateDoesNotFinishAFreshPress() {
+        let keys = startWithRealTap()
+        keys.mouse.quiet = 100
+        deliver(command(down: true), to: keys.tap)
+        let late = command(down: false)
+        late.setIntegerValueField(.eventSourceUserData, value: typingGivenBackMarker)
+        deliver(late, to: keys.tap)
+        settle()
+        XCTAssertTrue(h.handler.take().isEmpty)
+    }
+
+    /// #129: a click another app's tap swallows before the session is only in the hardware's state.
+    func testAClickOnlyTheHardwareSawIsActivity() {
+        var activity = SystemPointerActivity()
+        activity.buttonState = { _, _ in false }
+        var recent: CGEventType?
+        activity.secondsSince = { state, type in state == .hidSystemState && type == recent ? 0.1 : 50 }
+        for type in [CGEventType.leftMouseDown, .rightMouseUp, .leftMouseDragged, .scrollWheel] {
+            recent = type
+            XCTAssertEqual(activity.secondsSinceActivity(), 0.1, "\(type.rawValue)")
+        }
+        activity.buttonState = { state, button in state == .hidSystemState && button == .left }
+        XCTAssertEqual(activity.secondsSinceActivity(), 0)
     }
 }

@@ -769,6 +769,32 @@ final class SequenceTests: XCTestCase {
         XCTAssertNotEqual(a, make(timeout: 2.0).arbiter.recognizerIDs, "the time is part of what is armed")
         XCTAssertNotEqual(a, make([Self.a]).arbiter.recognizerIDs)
     }
+
+    /// #129: a modifier of the leader whose release was missed is gone once any real key shows it up.
+    func testALeaderModifierShownUpByAKeyUpIsNotHeldFromTheLeader() {
+        let withCommand = Trigger.keySequence(leader: KeyCombo(key: "keycode:17", modifiers: [.cmd]), keys: ["keycode:21"]).canonical
+        var run = make([withCommand])
+        let command = KeyFlags.flags(forModifierCode: 55)!
+        _ = run.send(KeyEvent(code: 55, kind: .flagsChanged, flags: command, time: 1))
+        XCTAssertEqual(run.send(.down(leader, at: 1.1, flags: command)), .swallow)
+        _ = run.send(.up(leader, at: 1.2))  // ⌘ went up unseen
+        _ = run.send(KeyEvent(code: 55, kind: .flagsChanged, flags: command, time: 1.3))
+        XCTAssertEqual(run.send(.down(one, at: 1.4, flags: command)), .swallow)
+        XCTAssertEqual(run.fired, [], "a new Command makes it a shortcut, not the next key")
+    }
+
+    /// #129 (checked, was right already): Hyper let go and pressed again ends the mode, it is not the Hyper of the leader.
+    func testHyperPressedAgainIsNotTheHyperOfTheLeader() {
+        let hyper: UInt16 = 80
+        var run = make(recognizers: [HeldModifiersRecognizer(code: hyper, modifiers: [.ctrl, .opt, .shift, .cmd], tap: .nothing)])
+        _ = run.send(.down(hyper, at: 1))
+        _ = run.send(.down(leader + 1, at: 1.1))
+        _ = run.send(.up(leader + 1, at: 1.2))
+        _ = run.send(.up(hyper, at: 1.3))
+        _ = run.send(.down(hyper, at: 1.4))
+        _ = run.send(.down(one, at: 1.5))
+        XCTAssertFalse(run.fired.contains(Self.c))
+    }
 }
 
 // MARK: - The editor's warnings

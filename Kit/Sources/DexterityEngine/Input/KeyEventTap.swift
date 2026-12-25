@@ -108,6 +108,8 @@ final class KeyEventTap: KeyTapping {
     private var source: CFRunLoopSource?
     private var runLoop: CFRunLoop?
     private var swallowedCombo: KeyCombo?
+    /// The modifiers Dexterity added to the event being decided (`.passAfter`).
+    private var addedFlags: CGEventFlags = []
 
     var isRunning: Bool { tap != nil || startedWithoutTap }
 
@@ -180,7 +182,15 @@ final class KeyEventTap: KeyTapping {
         // A key an abandoned insertion gave back is the user's like any other, but it comes late: after it is decided, no
         // modifier press counts (a down starts one, so before would be too early).
         let givenBack = event.getIntegerValueField(.eventSourceUserData) == typingGivenBackMarker
+        // Before too: an up given back late must not finish a press the user has begun meanwhile.
+        if givenBack { onDelayedKey?() }
         defer { if givenBack { onDelayedKey?() } }
+        // Its up ends the swallowing of its repeats: the next press may go unseen (Secure Input).
+        if type == .keyUp, let swallowed = swallowedCombo,
+           swallowed.key == KeyCodes.name(for: UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))) {
+            swallowedCombo = nil
+        }
+        addedFlags = []
         guard let typing else { return decide(type: type, event: event, proxy: proxy) }
         // While a text is being inserted every key waits for its turn.
         if typing.takes(event) {
@@ -188,7 +198,8 @@ final class KeyEventTap: KeyTapping {
             return nil
         }
         guard let out = decide(type: type, event: event, proxy: proxy) else { return nil }
-        return typing.goingOn(event) ? out : nil
+        // With Shift or Option added the app reads other characters than the event was made with.
+        return typing.goingOn(event, flagsAdded: !addedFlags.isDisjoint(with: [.maskShift, .maskAlternate])) ? out : nil
     }
 
     /// The decision about a user's event, as it was before there were abbreviations.
@@ -235,6 +246,7 @@ final class KeyEventTap: KeyTapping {
             // The engine holds modifiers for the user (Hyper, Super): these go first, then this event goes on with their flags, so
             // the system's own modifier state, which does not know them, does not matter. The shortcut rules see it as it is now.
             if !events.isEmpty { send(events, proxy: proxy) }
+            addedFlags = CGEventFlags(rawValue: flags.rawValue & ~event.flags.rawValue)
             event.flags = CGEventFlags(rawValue: event.flags.rawValue | flags.rawValue)
             return passed(type: type, event: event, keyEvent: keyEvent)
         case .pass:

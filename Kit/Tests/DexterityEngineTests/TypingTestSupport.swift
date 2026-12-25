@@ -143,6 +143,13 @@ enum TypingKeys {
         }
     }
 
+    /// macOS saying it disabled the tap.
+    static func disabled() -> CGEvent {
+        let event = event(0, down: true)
+        event.type = .tapDisabledByTimeout
+        return event
+    }
+
     static func event(_ code: UInt16, down: Bool, characters: String = "", flags: CGEventFlags = [], isRepeat: Bool = false) -> CGEvent {
         let event = CGEvent(keyboardEventSource: CGEventSource(stateID: .privateState), virtualKey: CGKeyCode(code), keyDown: down)!
         event.flags = flags

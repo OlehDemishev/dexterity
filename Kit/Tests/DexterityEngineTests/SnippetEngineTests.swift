@@ -434,6 +434,79 @@ final class SnippetEngineTests: XCTestCase {
         XCTAssertEqual(t.world.text, "12d")
     }
 
+    /// #129: an end forgets what it took, as the key engine does (ADR-0052): a later up is the app's, or a key whose up was
+    /// missed while the tap was blind would stay down. Repeats of the key still held stay swallowed.
+    func testAfterAnEndTheUpOfATakenKeyGoesOnAndItsRepeatsDoNot() {
+        for tapDisabled in [true, false] {
+            t.save(address)
+            t.type(" ")
+            t.world.before = ""
+            t.keys(";add")
+            let r = TypingKeys.code(for: "r")
+            t.down(r, "r")
+            t.settle()
+            if tapDisabled {
+                t.deliver(TypingKeys.disabled())
+            } else {
+                t.onInput { [module = t.module] in module.typingController?.end() }
+            }
+            t.down(r, "r", isRepeat: true)
+            XCTAssertEqual(t.world.text, "12 Main Street", "the repeat of the held key is not typed")
+            let before = t.world.log.filter { $0 == "\(r)u" }.count
+            t.up(r)
+            XCTAssertEqual(t.world.log.filter { $0 == "\(r)u" }.count, before + 1, "the up goes on")
+            t.press(r, "r")
+            XCTAssertEqual(t.world.text, "12 Main Streetr", "the next press is typed")
+        }
+    }
+
+    /// #129: Super can hold Shift or Option. The event keeps the characters it was made with; the matcher reads what the app
+    /// makes of the flags it goes on with.
+    func testAKeyThatGoesOnWithHeldShiftIsReadAsTheAppGetsIt() {
+        t.save(Snippet(abbreviation: ";A", text: "upper", exactCase: true))
+        t.save(Snippet(abbreviation: ";a", text: "lower", exactCase: true))
+        t.keys(";")
+        let a = TypingKeys.code(for: "a")
+        t.onInput { [tap = t.tap] in
+            tap.onKeyEvent = { $0.kind == .down ? .passAfter([], flags: .shift) : .pass }
+        }
+        t.onInput { [module = t.module] in
+            module.typingController?.environment.translate = { _, flags in flags.contains(.maskShift) ? "A" : "a" }
+        }
+        t.down(a, "a")
+        t.settle()
+        XCTAssertEqual(t.world.text, "upper")
+    }
+
+    /// #129: a key event that cannot be made posts nothing: never a down without its up.
+    func testATextIsNeverTypedWithADownAndNoUp() {
+        t.save(address)
+        t.onInput { [module = t.module] in
+            let real = module.typingController!.makeEvent
+            module.typingController!.makeEvent = { code, down, flags, source in
+                code == 0 && !down ? nil : real(code, down, flags, source)
+            }
+        }
+        t.type(";addr")
+        XCTAssertEqual(t.world.down, [])
+        XCTAssertFalse(t.world.log.contains("0d"))
+    }
+
+    /// #129: with a stay of 0.8 s plus the wait before the text, held keys would reach their one second: a key let go ends
+    /// the stay.
+    func testAKeyLetGoEndsAStayThatWouldUseUpTheWait() {
+        t.save(address)
+        var ended = false
+        t.onInput { [module = t.module] in
+            let controller = module.typingController!
+            XCTAssertTrue(controller.insert(self.address, front: TypingHarness.front, panelStays: 0.8,
+                                            keyTyped: { _ in ended = true }, allowed: { true }))
+            _ = controller.takes(TypingKeys.event(55, down: false))
+            controller.dropPicked()
+        }
+        XCTAssertTrue(ended)
+    }
+
     // MARK: - Privacy
 
     func testNothingTypedStaysInMemory() {
