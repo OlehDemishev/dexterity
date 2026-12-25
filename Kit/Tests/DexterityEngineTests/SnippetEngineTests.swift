@@ -391,7 +391,7 @@ final class SnippetEngineTests: XCTestCase {
     func testAKeyThatWaitedAsATapHoldKeyCompletesAnAbbreviation() {
         t.save(Snippet(abbreviation: ";f", text: "found"))
         t.execute(.saveKeyPresses(settings: KeyPressSettings(tapHold: [TapHoldKey(key: "f", modifiers: .cmd)])))
-        TypingHarness.layout[3] = "f"
+        t.maps(3, to: "f")
         t.front()
         t.type(";")
         t.down(3, "f")

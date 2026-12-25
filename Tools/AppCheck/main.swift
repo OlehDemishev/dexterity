@@ -17,7 +17,15 @@ func runAll() -> Int32 {
     _ = NSApplication.shared
     NSApplication.shared.setActivationPolicy(.prohibited)
     // `-Key value` pairs are the defaults domain of the arguments (a language for --render), not a filter.
-    let arguments = Array(CommandLine.arguments.dropFirst())
+    var arguments: [String] = []
+    var rest = CommandLine.arguments.dropFirst()
+    while let next = rest.popFirst() {
+        if next.hasPrefix("-"), !next.hasPrefix("--") { _ = rest.popFirst() } else { arguments.append(next) }
+    }
+    if arguments.first == "--render", arguments.count < 2 {
+        print("--render needs a folder")
+        return 1
+    }
     if arguments.first == "--render", arguments.count > 1 {
         for dark in [false, true] {
             _ = renderSnippetWindows(into: arguments[1], dark: dark)

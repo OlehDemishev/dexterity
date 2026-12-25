@@ -95,11 +95,19 @@ final class ComplexRulesRound4Tests: XCTestCase {
         let conditional = #"{"conditional": {"trigger": \#(trigger), "conditions": [{"variable": "a", "is": "on"}]}}"#
         let first = try decode(#"{"name": "R", "trigger": \#(conditional), "trigger": \#(trigger), "actions": [{"hideFrontApp": {}}]}"#)
         let second = try decode(#"{"name": "R", "trigger": \#(trigger), "trigger": \#(conditional), "actions": [{"hideFrontApp": {}}]}"#)
-        print("DUPLICATE KEY: conditional then plain ->", first.rules.map(\.conditions.count), first.unreadableRules.count,
-              "; plain then conditional ->", second.rules.map(\.conditions.count), second.unreadableRules.count)
-        // Whichever Foundation keeps, the check and the reading see the same one.
-        XCTAssertEqual(first.rules.count + first.unreadableRules.count, 1)
-        XCTAssertEqual(second.rules.count + second.unreadableRules.count, 1)
+        // Whichever Foundation keeps of two, what was read is one of them as a whole, and the two orders keep different ones.
+        for file in [first, second] {
+            XCTAssertEqual(file.rules.count, 1)
+            XCTAssertEqual(file.rules.first?.trigger, .keyboardShortcut(combo: KeyCombo(key: "j", modifiers: [])))
+        }
+        XCTAssertEqual(first.rules.flatMap(\.conditions).count + second.rules.flatMap(\.conditions).count, 1)
+        // A key that would be refused (conditions beside the trigger) can never pass the check and be the one read.
+        let misplaced = #"{"keyboardShortcut": {"combo": {"key": "j", "modifiers": []}}, "conditions": []}"#
+        let orders = try [(misplaced, trigger), (trigger, misplaced)].map {
+            try decode(#"{"name": "R", "trigger": \#($0.0), "trigger": \#($0.1), "actions": [{"hideFrontApp": {}}]}"#)
+        }
+        XCTAssertEqual(orders.map(\.rules.count).reduce(0, +), 1, "read in one order, refused in the other")
+        XCTAssertEqual(orders.map(\.unreadableRules.count).reduce(0, +), 1)
     }
 
     /// The lenient leader sequence of #133 (no `modifiers`, no `keys`) is read inside `conditional` as well as outside, and the check for

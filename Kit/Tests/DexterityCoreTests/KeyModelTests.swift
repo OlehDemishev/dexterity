@@ -450,9 +450,9 @@ final class KeyModelTests: XCTestCase {
                 // Swallowed, or a flush of keys that waited before it (their own posts), never the up itself.
                 var letGo = false
                 switch decision {
-                case .pass: letGo = true
+                case .pass, .passAfter: letGo = true
                 case .swallow: break
-                case .replace(let events), .passAfter(let events, _): letGo = events.contains { $0.code == event.code && $0.kind == .up }
+                case .replace(let events): letGo = events.contains { $0.code == event.code && $0.kind == .up }
                 }
                 if letGo { failures.append("the up of key \(event.code), which a leader mode took, was not swallowed: \(decision)") }
                 takenCodes.remove(event.code)
@@ -461,18 +461,18 @@ final class KeyModelTests: XCTestCase {
             if event.kind == .down, event.isRepeat, seenDown.contains(event.code), !wasTypedBefore, !(123...126).contains(event.code) {
                 var types = false
                 switch decision {
-                case .pass: types = true
+                case .pass, .passAfter: types = true
                 case .swallow: break
-                case .replace(let events), .passAfter(let events, _): types = events.contains { $0.code == event.code && $0.kind == .down && $0.isRepeat }
+                case .replace(let events): types = events.contains { $0.code == event.code && $0.kind == .down && $0.isRepeat }
                 }
                 repeatTypesUntyped = types
             }
             if event.kind == .down, !event.isRepeat { seenDown.insert(event.code) } else if event.kind == .up { seenDown.remove(event.code) }
             var repeatLetThrough = false
             switch decision {
-            case .pass: repeatLetThrough = true
+            case .pass, .passAfter: repeatLetThrough = true
             case .swallow: break
-            case .replace(let events), .passAfter(let events, _): repeatLetThrough = events.contains { $0.code == event.code && $0.kind == .down && $0.isRepeat }
+            case .replace(let events): repeatLetThrough = events.contains { $0.code == event.code && $0.kind == .down && $0.isRepeat }
             }
             if repeatOfTaken, repeatLetThrough { failures.append("a repeat of key \(event.code), which a leader mode took, was not swallowed: \(decision)") }
             if event.kind == .flagsChanged, modeHolds, !arbiter.isInSequence { failures.append("a modifier change ended a leader sequence") }
@@ -488,9 +488,9 @@ final class KeyModelTests: XCTestCase {
                     // Swallowed; at most the up of an older typed press of Escape whose up never came is let go first (never its down).
                     var typesEscape = false
                     switch decision {
-                    case .pass: typesEscape = true
+                    case .pass, .passAfter: typesEscape = true
                     case .swallow: break
-                    case .replace(let events), .passAfter(let events, _): typesEscape = events.contains { $0.code == 53 && $0.kind != .up }
+                    case .replace(let events): typesEscape = events.contains { $0.code == 53 && $0.kind != .up }
                     }
                     if typesEscape { failures.append("Escape was not swallowed in the leader mode: \(decision)") }
                 }

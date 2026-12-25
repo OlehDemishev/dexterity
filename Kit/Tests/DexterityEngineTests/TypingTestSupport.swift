@@ -84,9 +84,14 @@ final class FakeInputMethods: InputMethodWatching {
 
 /// The app in front: a text with a cursor, to which the events that reach it are applied in order.
 final class TypingWorld {
-    var before = ""
-    var after = ""
-    var text: String { before + after }
+    // Written on the input thread and read by the test on main.
+    private let lock = NSRecursiveLock()
+    private var _before = ""
+    private var _after = ""
+    private func locked<T>(_ body: () -> T) -> T { lock.lock(); defer { lock.unlock() }; return body() }
+    var before: String { get { locked { _before } } set { locked { _before = newValue } } }
+    var after: String { get { locked { _after } } set { locked { _after = newValue } } }
+    var text: String { locked { _before + _after } }
     /// Every key event that reached the app: "<code><d or u>".
     private(set) var log: [String] = []
     /// Keys down in the app's eyes.
@@ -104,7 +109,9 @@ final class TypingWorld {
         return String(decoding: units.prefix(length), as: UTF16.self)
     }
 
-    func apply(_ event: CGEvent) {
+    func apply(_ event: CGEvent) { locked { applyLocked(event) } }
+
+    private func applyLocked(_ event: CGEvent) {
         let code = event.getIntegerValueField(.keyboardEventKeycode)
         guard event.type == .keyDown || event.type == .keyUp else { return }
         marks.append(event.getIntegerValueField(.eventSourceUserData))
@@ -183,29 +190,42 @@ final class TypingHarness {
         world.clipboard = { [clipboard] in clipboard.items.items.first?.first.map { String(decoding: $0.data, as: UTF8.self) } ?? "" }
         tap.eventPoster = { _, event in world.apply(event) }
         // The key engine's replacements carry the character of their made-up code, as a keyboard layout would give it.
-        tap.makeEvent = { event in
-            let cg = TypingKeys.event(event.code, down: event.isDown ?? true, characters: Self.layout[event.code] ?? "",
+        tap.makeEvent = { [layout] event in
+            let cg = TypingKeys.event(event.code, down: event.isDown ?? true, characters: layout.value[event.code] ?? "",
                                       flags: CGEventFlags(rawValue: event.flags.rawValue))
             cg.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
             return cg
         }
-        tap.replacementPoster = { [tap] _, events in for event in events { if let cg = tap.makeEvent(event) { world.apply(cg) } } }
+        tap.replacementPoster = { [weak tap] _, events in
+            guard let tap else { return }
+            for event in events { if let cg = tap.makeEvent(event) { world.apply(cg) } }
+        }
         h.engine.start()
         front()
     }
 
     /// What the made-up layout types for a key code, for replacements.
-    static var layout: [UInt16: String] = {
+    let layout: Atomic<[UInt16: String]> = {
         var map: [UInt16: String] = [49: " "]
         for scalar in "abcdefghijklmnopqrstuvwxyz;:ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#!.,".unicodeScalars {
             map[TypingKeys.code(for: Character(scalar))] = String(scalar)
         }
-        return map
+        return Atomic(map)
     }()
+
+    func maps(_ code: UInt16, to characters: String) {
+        var map = layout.value
+        map[code] = characters
+        layout.set(map)
+    }
 
     func front(_ bundle: String = TypingHarness.front) { h.engine.frontApp.activated(bundle) }
 
-    func tearDown() { h.tearDown() }
+    func tearDown() {
+        h.tearDown()
+        tap.replacementPoster = { _, _ in }
+        tap.eventPoster = { _, _ in }
+    }
 
     func onInput<T>(_ body: @escaping () -> T) -> T { h.engine.inputThread.performSync(body) }
 

@@ -143,11 +143,18 @@ final class ComplexRulesEngineTests: XCTestCase {
         try start([flip])
         let stop = Atomic(false)
         let keyboard = try XCTUnwrap(h.keyboard.context)
+        let exited = DispatchSemaphore(value: 0)
+        let pressed = shortcut("n", [.ctrl])
         let firing = Thread {
-            while !stop.value { _ = keyboard.fire(self.shortcut("n", [.ctrl]), reportUnmatched: false) }
+            while !stop.value { _ = keyboard.fire(pressed, reportUnmatched: false) }
+            exited.signal()
         }
         firing.start()
-        defer { stop.set(true) }
+        // It is gone before the engine is.
+        defer {
+            stop.set(true)
+            XCTAssertEqual(exited.wait(timeout: .now() + 10), .success)
+        }
         for round in 0..<150 {
             XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
             XCTAssertEqual(engine.variables.snapshot(), VariableValues(), "round \(round): off at the moment Pause returns")

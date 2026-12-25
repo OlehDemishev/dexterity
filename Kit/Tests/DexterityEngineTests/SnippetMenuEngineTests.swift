@@ -319,9 +319,11 @@ final class SnippetMenuEngineTests: XCTestCase {
                       { [system = t.system] in system.sinceClick.set(0) },
                       { [t = t!] in t.front("other.app") }] {
             let menu = open()
+            let wakes = t.system.wakes
             XCTAssertEqual(choose(lines.id, menu.session), .ok)
             let end = Date().addingTimeInterval(2)
-            while t.system.wakes == 0, Date() < end { t.pump(0.002) }
+            while t.system.wakes == wakes, Date() < end { t.pump(0.002) }
+            XCTAssertGreaterThan(t.system.wakes, wakes, "the text was never prepared")
             spoil()
             t.settle()
             XCTAssertEqual(t.world.text, "")
