@@ -200,7 +200,7 @@ private struct ActionParameterInline: View {
             .labelsHidden()
             .fixedSize()
 
-        case .keyComboList, .variableName, .url, .text, .shellCommand, .appleScript, .none:
+        case .keyComboList, .variableName, .url, .text, .shellCommand, .appleScript, .layout, .none:
             EmptyView()
         }
     }
@@ -239,6 +239,29 @@ private struct ActionParameterBlock: View {
             // Said honestly under the choice: apps, not windows, and what a forced stop can leave behind (#90).
             if let note = action.windowStyle?.note {
                 Label(note, systemImage: "info.circle")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        case .layout:
+            // On a line of its own: the id of a layout that is not switched on is long, and beside the title it left the
+            // title no room. The layouts switched on, by macOS's names; one named by the rule that is not among them stays.
+            let target = action.layoutTarget ?? .next
+            Picker("Keyboard layout", selection: Binding(
+                get: { target },
+                set: { action = action.withLayoutTarget($0) }
+            )) {
+                Text("Next", comment: "Picker of the action Switch keyboard layout: the next layout in the list.").tag(KeyboardLayoutTarget.next)
+                Text("Previous", comment: "Picker of the action Switch keyboard layout: the layout selected before the present one.").tag(KeyboardLayoutTarget.previous)
+                Divider()
+                ForEach(editor.layouts) { Text(verbatim: $0.name).tag(KeyboardLayoutTarget.chosen(id: $0.id)) }
+                if case .chosen(let id) = target, !editor.layouts.contains(where: { $0.id == id }) {
+                    Text("Not switched on: \(id)", comment: "Picker of the action Switch keyboard layout: the layout the rule names is not switched on in System Settings now. The value is its identifier, e.g. com.apple.keylayout.US.")
+                        .tag(target)
+                }
+            }
+            if case .chosen(let id) = target, editor.layouts.first(where: { $0.id == id })?.composes == true {
+                Label(String(localized: "This input method composes text: macOS may finish the switch only after a click in the text.", comment: "Note under the action Switch keyboard layout, for an input method such as Chinese, Japanese or Korean."), systemImage: "info.circle")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

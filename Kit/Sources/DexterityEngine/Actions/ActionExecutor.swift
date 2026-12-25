@@ -193,6 +193,21 @@ final class SnippetMenuActionHandler: ActionHandler {
     func perform(_ action: Action) { show() }
 }
 
+/// "Switch keyboard layout" (#110): the engine's, since it needs to know whether it may (ADR-0055 point 7).
+final class LayoutActionHandler: ActionHandler {
+    private let perform: (KeyboardLayoutTarget) -> Void
+
+    init(perform: @escaping (KeyboardLayoutTarget) -> Void) {
+        self.perform = perform
+    }
+
+    func handles(_ action: Action) -> Bool { action.isLayoutSwitch }
+
+    func perform(_ action: Action) {
+        if case .switchLayout(let target) = action { perform(target) }
+    }
+}
+
 // MARK: - Helpers
 
 /// Presses one key combination: down and up, both posted or neither. False if nothing was posted.

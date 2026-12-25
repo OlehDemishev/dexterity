@@ -98,6 +98,10 @@
 	<string>Un gesto que sigue a los dedos necesita exactamente una acción: «Ajustar un nivel» o «Cambiar de ventana».</string>
 	<key>A key cannot become itself.</key>
 	<string>Una tecla no puede convertirse en sí misma.</string>
+	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
+	<string>El identificador de una distribución de teclado debe tener entre 1 y 255 caracteres. No se ha guardado ni ejecutado nada.</string>
+	<key>A modifier key pressed alone</key>
+	<string>Tecla de modificación pulsada sola</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Un dedo apoyado se levantó antes que el dedo que tocaba.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -222,6 +226,8 @@
 	<string>Cambiar atención del tabulador</string>
 	<key>Check mark</key>
 	<string>Marca de verificación</string>
+	<key>Choose a keyboard layout</key>
+	<string>Elige una distribución de teclado</string>
 	<key>Choose an app to open</key>
 	<string>Elegir la app que se abrirá</string>
 	<key>Choose at least one app, or choose Any app.</key>
@@ -430,6 +436,22 @@
 	<string>Secuencia con tecla líder %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>%@ izquierda</string>
+	<key>Left Command</key>
+	<string>Comando izquierda</string>
+	<key>Left Command pressed alone</key>
+	<string>Comando izquierda pulsada sola</string>
+	<key>Left Control</key>
+	<string>Control izquierda</string>
+	<key>Left Control pressed alone</key>
+	<string>Control izquierda pulsada sola</string>
+	<key>Left Option</key>
+	<string>Opción izquierda</string>
+	<key>Left Option pressed alone</key>
+	<string>Opción izquierda pulsada sola</string>
+	<key>Left Shift</key>
+	<string>Mayúsculas izquierda</string>
+	<key>Left Shift pressed alone</key>
+	<string>Mayúsculas izquierda pulsada sola</string>
 	<key>Left half</key>
 	<string>Mitad izquierda</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -612,6 +634,22 @@
 	<string>Volver al tamaño anterior</string>
 	<key>Right %@</key>
 	<string>%@ derecha</string>
+	<key>Right Command</key>
+	<string>Comando derecha</string>
+	<key>Right Command pressed alone</key>
+	<string>Comando derecha pulsada sola</string>
+	<key>Right Control</key>
+	<string>Control derecha</string>
+	<key>Right Control pressed alone</key>
+	<string>Control derecha pulsada sola</string>
+	<key>Right Option</key>
+	<string>Opción derecha</string>
+	<key>Right Option pressed alone</key>
+	<string>Opción derecha pulsada sola</string>
+	<key>Right Shift</key>
+	<string>Mayúsculas derecha</string>
+	<key>Right Shift pressed alone</key>
+	<string>Mayúsculas derecha pulsada sola</string>
 	<key>Right half</key>
 	<string>Mitad derecha</string>
 	<key>Rotate</key>
@@ -736,8 +774,16 @@
 	<string>Cambiar de app</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Cambiar entre transcribir el audio del ordenador y el del micrófono</string>
+	<key>Switch keyboard layout</key>
+	<string>Cambiar la distribución de teclado</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Cambiar al escritorio %lld</string>
+	<key>Switch to the next keyboard layout</key>
+	<string>Cambiar a la siguiente distribución de teclado</string>
+	<key>Switch to the previous keyboard layout</key>
+	<string>Volver a la distribución de teclado anterior</string>
+	<key>Switch to “%@”</key>
+	<string>Cambiar a «%@»</string>
 	<key>Switch variable on or off</key>
 	<string>Activar o desactivar variable</string>
 	<key>Switch windows</key>
@@ -774,6 +820,8 @@
 	<string>Toque/mantener en «%@» está desactivado: una de tus reasignaciones de teclas ya cambia esta tecla.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Toques con uno y dos dedos</string>
+	<key>That keyboard layout is not switched on in System Settings.</key>
+	<string>Esa distribución de teclado no está activada en Ajustes del Sistema.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Esa regla ya no está en el archivo de reglas tal como se muestra, así que no se ha eliminado nada. Revisar la lista y volver a intentarlo.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -882,6 +930,10 @@
 	<string>Los dedos giraron %1$.0f°; un giro necesita %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Los dedos estaban demasiado juntos para medir su separación, así que no fue una separación.</string>
+	<key>The keyboard layout did not change.</key>
+	<string>La distribución de teclado no ha cambiado.</string>
+	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
+	<string>La distribución de teclado no se cambia mientras macOS protege el teclado (entrada segura).</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>El archivo de ajustes del teclado cambió en el disco, así que no se guardó nada. La lista muestra ahora el archivo tal como está. Revísalo e inténtalo de nuevo.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -920,8 +972,12 @@
 	<string>La regla “%@” tiene la misma abreviatura.</string>
 	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
 	<string>La regla «%@» tiene la misma abreviatura. Si las mayúsculas coinciden, se ejecuta el fragmento.</string>
+	<key>The rule “%@” is a double press of the same key. Both run: this one right after the first press, that one after the second.</key>
+	<string>La regla «%@» es una doble pulsación de la misma tecla. Se ejecutan las dos: esta justo tras la primera pulsación, aquella tras la segunda.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>La regla «%@» combina esta tecla líder con otra tecla pulsada a la vez. Si se pulsa primero, la tecla líder empieza esta secuencia, así que esa regla solo se ejecuta cuando su otra tecla se pulsa antes.</string>
+	<key>The rule “%@” runs when this key is pressed alone. Both run: that one right after the first press, this one after the second.</key>
+	<string>La regla «%@» se ejecuta cuando esta tecla se pulsa sola. Se ejecutan las dos: aquella justo tras la primera pulsación, esta tras la segunda.</string>
 	<key>The rule “%@” uses the same keys.</key>
 	<string>La regla “%@” usa las mismas teclas.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -978,6 +1034,8 @@
 	<string>Se hizo clic en el trackpad, así que no fue un deslizamiento desde el borde.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Se hizo clic en el trackpad, así que no fue un toque.</string>
+	<key>There is no previous keyboard layout yet.</key>
+	<string>Todavía no hay una distribución de teclado anterior.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
 	<string>No existe la forma «%@», así que esta regla nunca se ejecuta.</string>
 	<key>There is no sound output.</key>
@@ -1268,6 +1326,8 @@
 	<string>tecla doble dos veces pulsación modificador Comando Mayúsculas Opción Control</string>
 	<key>key shortcut combo</key>
 	<string>tecla atajo combinación</string>
+	<key>keyboard layout input source language change</key>
+	<string>distribución teclado fuente de entrada idioma cambiar</string>
 	<key>keys sequence macro type several in order</key>
 	<string>teclas secuencia macro escribir varias orden</string>
 	<key>keys together chord same time simultaneous</key>
@@ -1308,6 +1368,8 @@
 	<string>falta el valor</string>
 	<key>mission control lock sleep display</key>
 	<string>mission control bloquear reposo pantalla</string>
+	<key>modifier alone single tap left right command option control shift</key>
+	<string>tecla de modificación modificadora sola un toque izquierda derecha comando opción control mayúsculas</string>
 	<key>mouse button wheel third tab</key>
 	<string>ratón botón rueda tercer pestaña</string>
 	<key>press button force middle</key>

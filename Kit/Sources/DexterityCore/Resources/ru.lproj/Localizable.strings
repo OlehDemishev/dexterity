@@ -98,6 +98,10 @@
 	<string>Жест, который следует за пальцами, требует ровно одного действия: «Изменить уровень» или «Переключить окно».</string>
 	<key>A key cannot become itself.</key>
 	<string>Клавиша не может стать самой собой.</string>
+	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
+	<string>Идентификатор раскладки клавиатуры должен содержать от 1 до 255 символов. Ничего не сохранено и не выполнено.</string>
+	<key>A modifier key pressed alone</key>
+	<string>Клавиша-модификатор, нажатая отдельно</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Неподвижный палец поднялся раньше, чем касавшийся.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -222,6 +226,8 @@
 	<string>Изменить способ перемещения фокуса клавишей Tab</string>
 	<key>Check mark</key>
 	<string>Галочка</string>
+	<key>Choose a keyboard layout</key>
+	<string>Выберите раскладку клавиатуры</string>
 	<key>Choose an app to open</key>
 	<string>Выберите приложение, которое нужно открыть</string>
 	<key>Choose at least one app, or choose Any app.</key>
@@ -430,6 +436,22 @@
 	<string>Последовательность с лидером %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>Левый %@</string>
+	<key>Left Command</key>
+	<string>Левый Command</string>
+	<key>Left Command pressed alone</key>
+	<string>Левый Command, нажатый отдельно</string>
+	<key>Left Control</key>
+	<string>Левый Control</string>
+	<key>Left Control pressed alone</key>
+	<string>Левый Control, нажатый отдельно</string>
+	<key>Left Option</key>
+	<string>Левый Option</string>
+	<key>Left Option pressed alone</key>
+	<string>Левый Option, нажатый отдельно</string>
+	<key>Left Shift</key>
+	<string>Левый Shift</string>
+	<key>Left Shift pressed alone</key>
+	<string>Левый Shift, нажатый отдельно</string>
 	<key>Left half</key>
 	<string>Левая половина</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -612,6 +634,22 @@
 	<string>Вернуть к предыдущему размеру</string>
 	<key>Right %@</key>
 	<string>Правый %@</string>
+	<key>Right Command</key>
+	<string>Правый Command</string>
+	<key>Right Command pressed alone</key>
+	<string>Правый Command, нажатый отдельно</string>
+	<key>Right Control</key>
+	<string>Правый Control</string>
+	<key>Right Control pressed alone</key>
+	<string>Правый Control, нажатый отдельно</string>
+	<key>Right Option</key>
+	<string>Правый Option</string>
+	<key>Right Option pressed alone</key>
+	<string>Правый Option, нажатый отдельно</string>
+	<key>Right Shift</key>
+	<string>Правый Shift</string>
+	<key>Right Shift pressed alone</key>
+	<string>Правый Shift, нажатый отдельно</string>
 	<key>Right half</key>
 	<string>Правая половина</string>
 	<key>Rotate</key>
@@ -736,8 +774,16 @@
 	<string>Переключить приложение</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Переключение между распознаванием аудио с компьютера и микрофона</string>
+	<key>Switch keyboard layout</key>
+	<string>Сменить раскладку клавиатуры</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Перейти на Рабочий стол %lld</string>
+	<key>Switch to the next keyboard layout</key>
+	<string>Переключить на следующую раскладку клавиатуры</string>
+	<key>Switch to the previous keyboard layout</key>
+	<string>Вернуться к предыдущей раскладке клавиатуры</string>
+	<key>Switch to “%@”</key>
+	<string>Переключить на «%@»</string>
 	<key>Switch variable on or off</key>
 	<string>Включить или выключить переменную</string>
 	<key>Switch windows</key>
@@ -774,6 +820,8 @@
 	<string>Нажатие/удержание для «%@» выключено: одно из ваших переназначений клавиш уже меняет эту клавишу.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Касания одним и двумя пальцами</string>
+	<key>That keyboard layout is not switched on in System Settings.</key>
+	<string>Эта раскладка клавиатуры не включена в Системных настройках.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте еще раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -882,6 +930,10 @@
 	<string>Пальцы повернулись на %1$.0f°; для поворота нужно %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Пальцы были слишком близко, чтобы измерить расстояние между ними, поэтому это не было разведением.</string>
+	<key>The keyboard layout did not change.</key>
+	<string>Раскладка клавиатуры не изменилась.</string>
+	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
+	<string>Раскладка клавиатуры не переключается, пока macOS защищает клавиатуру (защищённый ввод).</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл настроек клавиатуры изменился на диске, поэтому ничего не сохранено. Теперь список показывает файл как есть. Проверьте его и попробуйте ещё раз.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -920,8 +972,12 @@
 	<string>У правила «%@» то же сокращение.</string>
 	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
 	<string>У правила «%@» такое же сокращение. Если регистр букв совпадает, срабатывает фрагмент.</string>
+	<key>The rule “%@” is a double press of the same key. Both run: this one right after the first press, that one after the second.</key>
+	<string>Правило «%@» — это двойное нажатие той же клавиши. Выполняются оба: это сразу после первого нажатия, то — после второго.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Правило «%@» — это эта клавиша-лидер вместе с другой клавишей. Нажатый первым, лидер начинает эту последовательность, поэтому то правило срабатывает, только если первой нажата другая его клавиша.</string>
+	<key>The rule “%@” runs when this key is pressed alone. Both run: that one right after the first press, this one after the second.</key>
+	<string>Правило «%@» выполняется, когда эта клавиша нажата отдельно. Выполняются оба: то сразу после первого нажатия, это — после второго.</string>
 	<key>The rule “%@” uses the same keys.</key>
 	<string>Правило «%@» использует те же клавиши.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -978,6 +1034,8 @@
 	<string>Трекпад был нажат, поэтому это не смахивание от края.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Трекпад был нажат, поэтому это не касание.</string>
+	<key>There is no previous keyboard layout yet.</key>
+	<string>Предыдущей раскладки клавиатуры пока нет.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
 	<string>Фигуры «%@» не существует, поэтому это правило никогда не выполняется.</string>
 	<key>There is no sound output.</key>
@@ -1268,6 +1326,8 @@
 	<string>клавиша двойное дважды нажатие модификатор Команда Command Shift Option Control</string>
 	<key>key shortcut combo</key>
 	<string>клавиша сочетание комбинация</string>
+	<key>keyboard layout input source language change</key>
+	<string>раскладка клавиатуры источник ввода язык сменить</string>
 	<key>keys sequence macro type several in order</key>
 	<string>клавиши последовательность макрос ввести несколько порядок</string>
 	<key>keys together chord same time simultaneous</key>
@@ -1308,6 +1368,8 @@
 	<string>нет значения</string>
 	<key>mission control lock sleep display</key>
 	<string>mission control заблокировать сон экран дисплей</string>
+	<key>modifier alone single tap left right command option control shift</key>
+	<string>модификатор отдельно одно нажатие левый правый command option control shift</string>
 	<key>mouse button wheel third tab</key>
 	<string>мышь кнопка колесо третья вкладка</string>
 	<key>press button force middle</key>

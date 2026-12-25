@@ -98,6 +98,10 @@
 	<string>Eine Geste, die den Fingern folgt, braucht genau eine Aktion: „Stufe ändern“ oder „Fenster wechseln“.</string>
 	<key>A key cannot become itself.</key>
 	<string>Eine Taste kann nicht zu sich selbst werden.</string>
+	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
+	<string>Die Kennung einer Tastaturbelegung muss 1 bis 255 Zeichen haben. Es wurde nichts gesichert oder ausgeführt.</string>
+	<key>A modifier key pressed alone</key>
+	<string>Sondertaste allein gedrückt</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Ein ruhender Finger wurde vor dem tippenden Finger angehoben.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -222,6 +226,8 @@
 	<string>Ändern des Fokus mit Tabulatortaste</string>
 	<key>Check mark</key>
 	<string>Häkchen</string>
+	<key>Choose a keyboard layout</key>
+	<string>Wähle eine Tastaturbelegung</string>
 	<key>Choose an app to open</key>
 	<string>Zu öffnende App auswählen</string>
 	<key>Choose at least one app, or choose Any app.</key>
@@ -430,6 +436,22 @@
 	<string>Leader-Folge %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>%@ links</string>
+	<key>Left Command</key>
+	<string>Linke Befehlstaste</string>
+	<key>Left Command pressed alone</key>
+	<string>Linke Befehlstaste allein gedrückt</string>
+	<key>Left Control</key>
+	<string>Linke Control-Taste</string>
+	<key>Left Control pressed alone</key>
+	<string>Linke Control-Taste allein gedrückt</string>
+	<key>Left Option</key>
+	<string>Linke Wahltaste</string>
+	<key>Left Option pressed alone</key>
+	<string>Linke Wahltaste allein gedrückt</string>
+	<key>Left Shift</key>
+	<string>Linke Umschalttaste</string>
+	<key>Left Shift pressed alone</key>
+	<string>Linke Umschalttaste allein gedrückt</string>
 	<key>Left half</key>
 	<string>Linke Hälfte</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -612,6 +634,22 @@
 	<string>Zur vorherigen Größe wechseln</string>
 	<key>Right %@</key>
 	<string>%@ rechts</string>
+	<key>Right Command</key>
+	<string>Rechte Befehlstaste</string>
+	<key>Right Command pressed alone</key>
+	<string>Rechte Befehlstaste allein gedrückt</string>
+	<key>Right Control</key>
+	<string>Rechte Control-Taste</string>
+	<key>Right Control pressed alone</key>
+	<string>Rechte Control-Taste allein gedrückt</string>
+	<key>Right Option</key>
+	<string>Rechte Wahltaste</string>
+	<key>Right Option pressed alone</key>
+	<string>Rechte Wahltaste allein gedrückt</string>
+	<key>Right Shift</key>
+	<string>Rechte Umschalttaste</string>
+	<key>Right Shift pressed alone</key>
+	<string>Rechte Umschalttaste allein gedrückt</string>
 	<key>Right half</key>
 	<string>Rechte Hälfte</string>
 	<key>Rotate</key>
@@ -736,8 +774,16 @@
 	<string>Apps wechseln</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Zwischen Transkription von Computeraudio und Mikrofon wechseln</string>
+	<key>Switch keyboard layout</key>
+	<string>Tastaturbelegung wechseln</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Zu Schreibtisch %lld wechseln</string>
+	<key>Switch to the next keyboard layout</key>
+	<string>Zur nächsten Tastaturbelegung wechseln</string>
+	<key>Switch to the previous keyboard layout</key>
+	<string>Zur vorherigen Tastaturbelegung wechseln</string>
+	<key>Switch to “%@”</key>
+	<string>Zu „%@“ wechseln</string>
 	<key>Switch variable on or off</key>
 	<string>Variable ein- oder ausschalten</string>
 	<key>Switch windows</key>
@@ -774,6 +820,8 @@
 	<string>Tippen-und-Halten für „%@“ ist aus: Eine deiner Tastenumbelegungen ändert diese Taste bereits.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Tippen mit einem und zwei Fingern</string>
+	<key>That keyboard layout is not switched on in System Settings.</key>
+	<string>Diese Tastaturbelegung ist in den Systemeinstellungen nicht aktiviert.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Diese Regel steht nicht mehr so in der Regeldatei, daher wurde nichts gelöscht. Bitte die Liste prüfen und erneut versuchen.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -882,6 +930,10 @@
 	<string>Die Finger haben sich um %1$.0f° gedreht; Drehen braucht %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Die Finger waren zu nah beieinander, um ihren Abstand zu messen, daher war es kein Spreizen.</string>
+	<key>The keyboard layout did not change.</key>
+	<string>Die Tastaturbelegung wurde nicht gewechselt.</string>
+	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
+	<string>Die Tastaturbelegung wird nicht gewechselt, solange macOS die Tastatur schützt („Sichere Eingabe“).</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Datei mit den Tastatureinstellungen wurde auf dem Datenträger geändert, deshalb wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen Sie sie und versuchen Sie es erneut.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -920,8 +972,12 @@
 	<string>Die Regel „%@“ hat dasselbe Kürzel.</string>
 	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
 	<string>Die Regel „%@“ hat dasselbe Kürzel. Bei passender Großschreibung wird der Textbaustein eingefügt.</string>
+	<key>The rule “%@” is a double press of the same key. Both run: this one right after the first press, that one after the second.</key>
+	<string>Die Regel „%@“ ist ein doppeltes Drücken derselben Taste. Beide werden ausgeführt: diese gleich nach dem ersten Drücken, jene nach dem zweiten.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Die Regel „%@“ besteht aus dieser Leader-Taste und einer weiteren, gleichzeitig gedrückten Taste. Zuerst gedrückt startet der Leader diese Folge, daher läuft jene Regel nur, wenn ihre andere Taste zuerst kommt.</string>
+	<key>The rule “%@” runs when this key is pressed alone. Both run: that one right after the first press, this one after the second.</key>
+	<string>Die Regel „%@“ wird ausgeführt, wenn diese Taste allein gedrückt wird. Beide werden ausgeführt: jene gleich nach dem ersten Drücken, diese nach dem zweiten.</string>
 	<key>The rule “%@” uses the same keys.</key>
 	<string>Die Regel „%@“ verwendet dieselben Tasten.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -978,6 +1034,8 @@
 	<string>Das Trackpad wurde geklickt, daher war es kein Streichen vom Rand.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Das Trackpad wurde geklickt, daher war es kein Tippen.</string>
+	<key>There is no previous keyboard layout yet.</key>
+	<string>Es gibt noch keine vorherige Tastaturbelegung.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
 	<string>Es gibt keine Form „%@“, daher wird diese Regel nie ausgeführt.</string>
 	<key>There is no sound output.</key>
@@ -1268,6 +1326,8 @@
 	<string>Taste doppelt zweimal drücken Umschalt Befehl Wahl Control</string>
 	<key>key shortcut combo</key>
 	<string>taste kurzbefehl tastenkombination</string>
+	<key>keyboard layout input source language change</key>
+	<string>tastaturbelegung eingabequelle sprache wechseln layout</string>
 	<key>keys sequence macro type several in order</key>
 	<string>tasten folge sequenz makro tippen mehrere reihenfolge</string>
 	<key>keys together chord same time simultaneous</key>
@@ -1308,6 +1368,8 @@
 	<string>Wert fehlt</string>
 	<key>mission control lock sleep display</key>
 	<string>mission control sperren ruhezustand bildschirm display</string>
+	<key>modifier alone single tap left right command option control shift</key>
+	<string>sondertaste allein einzeln antippen links rechts befehlstaste wahltaste control umschalttaste</string>
 	<key>mouse button wheel third tab</key>
 	<string>maus taste rad dritte tab</string>
 	<key>press button force middle</key>

@@ -143,7 +143,7 @@ public enum ShortcutSheet {
 
     static func isKeyboard(_ trigger: Trigger) -> Bool {
         switch trigger {
-        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText: return true
+        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap: return true
         default: return false
         }
     }
@@ -158,6 +158,8 @@ public enum ShortcutSheet {
         switch trigger {
         case .keyboardShortcut(let combo): return [combo.key]
         case .keyDoublePress(let key): return [key]
+        // In English words, so "right command" finds it in any language.
+        case .modifierTap(let key): return [key.rawValue.replacingOccurrences(of: "_", with: " ")]
         case .keyChord(let keys): return keys
         case .keySequence(let leader, let keys): return [leader.key] + keys
         default: return []
@@ -200,6 +202,7 @@ private struct ModifierWords {
         case .keyboardShortcut(let combo): return of(ModifierKeys(combo.modifiers))
         case .keySequence(let leader, _): return of(ModifierKeys(leader.modifiers))
         case .keyDoublePress(let key): return PressedKey.modifier(named: key).map { of(ModifierKeys([$0])) } ?? []
+        case .modifierTap(let key): return of(ModifierKeys([key.modifier]))
         default: return []
         }
     }

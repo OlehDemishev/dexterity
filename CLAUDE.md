@@ -231,6 +231,13 @@ Tap-hold, double press, keys together (#106, ADR-0051): `KeyboardModule.rulesDid
 built by `Engine.keyTriggerSession`: pause, sleep, recording, index, front app, approvals) per event and per timer tick: its `canFire`
 is `KeyArbiter.canFire`, and a match's `triggers` are run from the same session (`runTriggers`, through `runIfApproved`). Commands `getKeyPresses` /
 `saveKeyPresses` (app only).
+A modifier pressed alone and keyboard layouts (#110, ADR-0055): `Trigger.modifierTap` (`Keyboard/ModifierTap.swift`: the eight keys
+and `ModifierTapWatcher`, a list of observers beside the double-press watchers, `KeyPressSettings.modifierTaps`, option
+`keyPresses.modifierTapLimit`). At the up, when all else matched, the arbiter asks `modifierTapMayFire` = `KeyEngine.Environment.mayTapModifier`
+(Secure Input, then `PointerActivityReading` in Input/PointerActivity.swift; the default knows nothing, so nothing fires). The action
+`switchLayout` → `LayoutActionHandler` → `Engine.switchLayout` (not while paused, asleep, Secure Input, own window) → `LayoutSwitcher`
+over `KeyboardLayoutSwitching` (System/KeyboardLayouts.swift, TIS, main only; the default does nothing). `updateLayoutWatch` observes the
+input source only while a "previous" rule is on. Command `listKeyboardLayouts` (app only). The layout per app and the label are not built yet.
 Layers (#107, ADR-0052): `KeyboardModule.rulesDidChange` arms `layers.recognizers()` after the tap-hold keys. A `LayerRecognizer` match carries
 `KeyMatch.layer`; `KeyArbiter` keeps it in its `holds` and, in `drain`, turns every key down the layer maps (before any recognizer
 sees it, no waiting), with `Fate.mapped` for its repeats and its up. Commands `getLayers` / `saveLayers` (app only).
@@ -485,6 +492,16 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   key code, so two tap-hold keys on one code are refused (`problems`). Precedence = armed order (see ADR-0051 point 6); a recognizer's
   id holds every parameter. Every new way these can end needs a case in `KeyPressEngineTests`; `KeyModelTests` arms them (random).
   Fixtures: `tap-hold-*`, `chord-*`, `double-press-key*`. The files do not log (`KeyPressEngineTests` scans them).
+- **A modifier pressed alone (#110, ADR-0055).** An observer like the double press: it returns no decision, holds nothing back, is reset
+  by every end and while keys may not wait, and is fed only while its rule can run. A false press is worse than a missed one: anything
+  unknown means no (mouse state, Secure Input). It does not wait for a double press. A new trigger of this kind must not ask the mouse
+  at every event, only at the up. What else the up asks: the last key-down in `.hidSystemState` (another tool's tap may swallow the
+  letter of a shortcut), the keys' real state for those down longer than 2 s, and the events' own times (`KeyEvent.eventTime`: arrivals
+  that disagree with them by more than 0.1 s mean a stalled thread). Keys held back for a snippet insertion spoil the press
+  (`KeyTapping.onDelayedKey`), also those an abandoned insertion posts again (`typingGivenBackMarker`, still the user's keys):
+  anything new that holds keys and plays them later must call it. **Which layouts are used is private**: an action's title, a rule's default name, the status, `lastEvent`
+  (a layout rule shows its trigger only), logs and reports never hold a layout's name or id; names are read for the screen only. Tests use
+  `FakeKeyboardLayouts`/`FakePointerActivity`; no test switches this Mac's layout.
 - **Leader sequences (#107, ADR-0052 part 2): a mode that will not end is a dead keyboard.** The mode (`KeyArbiter.mode`) swallows the
   leader and every key down after it, and **their ups, also after the mode ended** (fate `.swallowed`; an end forgets fates as ever, so
   an up after an end goes on as typed: harmless). A repeat is swallowed and never counts. A modifier change goes on and never ends it. It

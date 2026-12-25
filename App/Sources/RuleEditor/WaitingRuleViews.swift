@@ -239,6 +239,7 @@ private struct ApprovalItemView: View {
         case .conditions: return String(localized: "Only while", comment: "Kind of item shown for approval: the conditions of the rule (a variable is, or is not, a value); the rule runs only while all of them hold.")
         case .abbreviation: return String(localized: "Typing this abbreviation", comment: "Kind of item shown for approval: the abbreviation that runs the rule when it is typed.")
         case .typingOptions: return String(localized: "When it counts", comment: "Kind of item shown for approval: under which conditions the typed abbreviation runs the rule.")
+        case .layout: return String(localized: "Keyboard layout", comment: "Label of the picker of the action Switch keyboard layout, and the kind of item shown for approval for that action. Use the macOS term.")
         case .variable: return String(localized: "Changes a variable", comment: "Kind of action shown for approval: it sets or switches a variable (a named switch that other rules test).")
         }
     }

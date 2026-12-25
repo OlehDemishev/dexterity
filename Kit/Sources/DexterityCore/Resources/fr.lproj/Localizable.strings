@@ -98,6 +98,10 @@
 	<string>Un geste qui suit les doigts exige exactement une action : « Régler un niveau » ou « Changer de fenêtre ».</string>
 	<key>A key cannot become itself.</key>
 	<string>Une touche ne peut pas devenir elle-même.</string>
+	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
+	<string>L’identifiant d’une disposition de clavier doit comporter de 1 à 255 caractères. Rien n’a été enregistré ni exécuté.</string>
+	<key>A modifier key pressed alone</key>
+	<string>Touche de modification appuyée seule</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Un doigt posé s’est levé avant le doigt qui touchait.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -222,6 +226,8 @@
 	<string>Modifier la façon dont la touche Tabulation déplace la cible</string>
 	<key>Check mark</key>
 	<string>Coche</string>
+	<key>Choose a keyboard layout</key>
+	<string>Choisissez une disposition de clavier</string>
 	<key>Choose an app to open</key>
 	<string>Choisir l’app à ouvrir</string>
 	<key>Choose at least one app, or choose Any app.</key>
@@ -430,6 +436,22 @@
 	<string>Séquence leader %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>%@ gauche</string>
+	<key>Left Command</key>
+	<string>Commande gauche</string>
+	<key>Left Command pressed alone</key>
+	<string>Commande gauche appuyée seule</string>
+	<key>Left Control</key>
+	<string>Contrôle gauche</string>
+	<key>Left Control pressed alone</key>
+	<string>Contrôle gauche appuyée seule</string>
+	<key>Left Option</key>
+	<string>Option gauche</string>
+	<key>Left Option pressed alone</key>
+	<string>Option gauche appuyée seule</string>
+	<key>Left Shift</key>
+	<string>Majuscule gauche</string>
+	<key>Left Shift pressed alone</key>
+	<string>Majuscule gauche appuyée seule</string>
 	<key>Left half</key>
 	<string>Moitié gauche</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -612,6 +634,22 @@
 	<string>Rétablir la taille précédente</string>
 	<key>Right %@</key>
 	<string>%@ droite</string>
+	<key>Right Command</key>
+	<string>Commande droite</string>
+	<key>Right Command pressed alone</key>
+	<string>Commande droite appuyée seule</string>
+	<key>Right Control</key>
+	<string>Contrôle droite</string>
+	<key>Right Control pressed alone</key>
+	<string>Contrôle droite appuyée seule</string>
+	<key>Right Option</key>
+	<string>Option droite</string>
+	<key>Right Option pressed alone</key>
+	<string>Option droite appuyée seule</string>
+	<key>Right Shift</key>
+	<string>Majuscule droite</string>
+	<key>Right Shift pressed alone</key>
+	<string>Majuscule droite appuyée seule</string>
 	<key>Right half</key>
 	<string>Moitié droite</string>
 	<key>Rotate</key>
@@ -736,8 +774,16 @@
 	<string>Changer d’app</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Basculer entre la transcription de l’audio de l’ordinateur et celle du micro</string>
+	<key>Switch keyboard layout</key>
+	<string>Changer de disposition de clavier</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Passer au Bureau %lld</string>
+	<key>Switch to the next keyboard layout</key>
+	<string>Passer à la disposition de clavier suivante</string>
+	<key>Switch to the previous keyboard layout</key>
+	<string>Revenir à la disposition de clavier précédente</string>
+	<key>Switch to “%@”</key>
+	<string>Passer à « %@ »</string>
 	<key>Switch variable on or off</key>
 	<string>Activer ou désactiver une variable</string>
 	<key>Switch windows</key>
@@ -774,6 +820,8 @@
 	<string>Appui court/long sur « %@ » est désactivé : une de vos réaffectations de touches modifie déjà cette touche.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Touchers à un et deux doigts</string>
+	<key>That keyboard layout is not switched on in System Settings.</key>
+	<string>Cette disposition de clavier n’est pas activée dans Réglages Système.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Cette règle ne figure plus telle quelle dans le fichier des règles, rien n’a donc été supprimé. Vérifiez la liste et réessayez.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
@@ -882,6 +930,10 @@
 	<string>Les doigts ont tourné de %1$.0f° ; une rotation demande %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Les doigts étaient trop proches pour mesurer leur écart : ce n’était donc pas un écartement.</string>
+	<key>The keyboard layout did not change.</key>
+	<string>La disposition de clavier n’a pas changé.</string>
+	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
+	<string>La disposition de clavier n’est pas changée tant que macOS protège le clavier (saisie sécurisée).</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des réglages du clavier a changé sur le disque : rien n’a été enregistré. La liste montre maintenant le fichier tel qu’il est. Vérifiez-le et réessayez.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -920,8 +972,12 @@
 	<string>La règle « %@ » a la même abréviation.</string>
 	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
 	<string>La règle « %@ » a la même abréviation. C’est l’extrait qui s’exécute quand les majuscules correspondent.</string>
+	<key>The rule “%@” is a double press of the same key. Both run: this one right after the first press, that one after the second.</key>
+	<string>La règle « %@ » est un double appui sur la même touche. Les deux s’exécutent : celle-ci dès le premier appui, l’autre après le second.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>La règle « %@ » associe cette touche leader à une autre touche pressée en même temps. Pressé en premier, le leader démarre cette séquence : cette règle ne s’exécute donc que si son autre touche est pressée d’abord.</string>
+	<key>The rule “%@” runs when this key is pressed alone. Both run: that one right after the first press, this one after the second.</key>
+	<string>La règle « %@ » s’exécute quand cette touche est appuyée seule. Les deux s’exécutent : l’autre dès le premier appui, celle-ci après le second.</string>
 	<key>The rule “%@” uses the same keys.</key>
 	<string>La règle « %@ » utilise les mêmes touches.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -978,6 +1034,8 @@
 	<string>Le trackpad a été cliqué : ce n’était donc pas un balayage depuis le bord.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Le trackpad a été cliqué : ce n’était donc pas un toucher.</string>
+	<key>There is no previous keyboard layout yet.</key>
+	<string>Il n’y a pas encore de disposition de clavier précédente.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
 	<string>Il n’existe pas de forme « %@ » : cette règle ne s’exécute donc jamais.</string>
 	<key>There is no sound output.</key>
@@ -1268,6 +1326,8 @@
 	<string>touche double deux fois appui Majuscule Commande Option Contrôle</string>
 	<key>key shortcut combo</key>
 	<string>touche raccourci combinaison</string>
+	<key>keyboard layout input source language change</key>
+	<string>disposition clavier source de saisie méthode langue changer</string>
 	<key>keys sequence macro type several in order</key>
 	<string>touches séquence macro taper plusieurs ordre</string>
 	<key>keys together chord same time simultaneous</key>
@@ -1308,6 +1368,8 @@
 	<string>valeur manquante</string>
 	<key>mission control lock sleep display</key>
 	<string>mission control verrouiller veille écran</string>
+	<key>modifier alone single tap left right command option control shift</key>
+	<string>modification seule simple appui gauche droite commande option contrôle majuscule</string>
 	<key>mouse button wheel third tab</key>
 	<string>souris bouton molette troisième onglet</string>
 	<key>press button force middle</key>

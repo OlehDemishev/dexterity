@@ -71,6 +71,10 @@ public enum Action: Hashable, Sendable {
     /// Opens the panel of snippets (#109, ADR-0054 point 9): `{"showSnippets":{}}`. It runs no code and presses no key; only
     /// a snippet the user picks in the panel, one that is approved, is inserted.
     case showSnippets
+    /// Switches the keyboard layout (#110, ADR-0055): to a chosen one, the next or the previous one. Only layouts switched on in
+    /// System Settings; none is added or removed. It runs no code and presses no key. `{"switchLayout":{"to":"next"}}` or
+    /// `{"switchLayout":{"id":"com.apple.keylayout.US"}}`.
+    case switchLayout(target: KeyboardLayoutTarget)
 
     /// Whether the action can be written to a rules file and read back: Press several keys has 1 to 32 keys, a variable's name and a
     /// value have 1 to 40 characters. A file that breaks this is unreadable (ADR-0053), so a rule that does is never saved.
@@ -79,8 +83,15 @@ public enum Action: Hashable, Sendable {
         case .pressKeys(let combos): return (1...VariableRules.maxPressedKeys).contains(combos.count)
         case .setVariable(let name, let value): return VariableRules.isValid(name) && VariableRules.isValid(value)
         case .toggleVariable(let name): return VariableRules.isValid(name)
+        case .switchLayout(let target): return target.isStorable
         default: return true
         }
+    }
+
+    /// Switches the keyboard layout.
+    public var isLayoutSwitch: Bool {
+        if case .switchLayout = self { return true }
+        return false
     }
 
     /// Several keys in one go (`pressKeys`): a command that carries one is `execute` risk (ADR-0053).
@@ -103,6 +114,13 @@ public enum Action: Hashable, Sendable {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .runShell, .runAppleScript, .middleClick, .showSnippets:
             return kind.title
+        case .switchLayout(let target):
+            // No layout's name or id: rule names, summaries and logs are made of titles (ADR-0055 point 9).
+            switch target {
+            case .chosen: return kind.title
+            case .next: return Loc.string("Switch to the next keyboard layout", comment: "Action title: select the next keyboard layout (input source) in the list. Use the macOS terms.")
+            case .previous: return Loc.string("Switch to the previous keyboard layout", comment: "Action title: select the keyboard layout (input source) that was selected before. Use the macOS terms.")
+            }
         case .switchWindows(let style, _):
             switch style {
             case .windows: return kind.title
@@ -152,7 +170,7 @@ public enum Action: Hashable, Sendable {
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
-             .pressKeys, .setVariable, .toggleVariable, .showSnippets:
+             .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout:
             return false
         }
     }
@@ -179,7 +197,7 @@ extension Action: Codable {
     private enum Kind: String, CodingKey {
         case quitFrontApp, forceQuitFrontApp, hideFrontApp, closeFrontWindow, minimizeFrontWindow, sendShortcut
         case openApp, openURL, runShell, runAppleScript, snapWindow, system, showHUD, delay, adjustLevel, middleClick
-        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets
+        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout
     }
 
     private enum Parameters: String, CodingKey {
@@ -192,6 +210,10 @@ extension Action: Codable {
             throw DecodingError.typeMismatch(Action.self, DecodingError.Context(
                 codingPath: decoder.codingPath, debugDescription: "Expected exactly one action key"))
         }
+        if kind == .switchLayout {
+            self = .switchLayout(target: try outer.decode(KeyboardLayoutTarget.self, forKey: .switchLayout))
+            return
+        }
         let inner = try outer.nestedContainer(keyedBy: Parameters.self, forKey: kind)
         switch kind {
         case .quitFrontApp: self = .quitFrontApp
@@ -201,6 +223,7 @@ extension Action: Codable {
         case .minimizeFrontWindow: self = .minimizeFrontWindow
         case .middleClick: self = .middleClick
         case .showSnippets: self = .showSnippets
+        case .switchLayout: self = .switchLayout(target: .next)  // never: read above
         case .sendShortcut: self = .sendShortcut(combo: try inner.decode(KeyCombo.self, forKey: .combo))
         case .openApp: self = .openApp(bundleID: try inner.decode(String.self, forKey: .bundleID))
         case .openURL: self = .openURL(url: try inner.decode(String.self, forKey: .url))
@@ -252,6 +275,7 @@ extension Action: Codable {
         case .minimizeFrontWindow: _ = parameters(.minimizeFrontWindow)
         case .middleClick: _ = parameters(.middleClick)
         case .showSnippets: _ = parameters(.showSnippets)
+        case .switchLayout(let target): try outer.encode(target, forKey: .switchLayout)
         case .sendShortcut(let combo):
             var c = parameters(.sendShortcut)
             try c.encode(combo, forKey: .combo)

@@ -26,6 +26,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case setVariable
     case toggleVariable
     case showSnippets
+    case switchLayout
 
     /// What the editor shows inline to edit the action.
     public enum Parameter: Hashable, Sendable {
@@ -49,6 +50,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case variableValue
         /// A variable's name only (#108).
         case variableName
+        /// A keyboard layout: one of those switched on, or the next or previous one (#110).
+        case layout
     }
 
     public enum Category: String, CaseIterable, Sendable {
@@ -90,6 +93,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .pressKeys: return Loc.string("Press several keys", comment: "Action: press a number of key combinations one after the other, in order (up to 32), each one down and up, as if typed. Not the same as “Press keys”, which presses one.")
         case .setVariable: return Loc.string("Set variable", comment: "Action: a variable, a named switch that rules set and test (“navigation”), gets a value: On, Off or a value of one's own.")
         case .toggleVariable: return Loc.string("Switch variable on or off", comment: "Action: a variable, a named switch that rules set and test, goes from off to on, or from on to off.")
+        case .switchLayout: return Loc.string("Switch keyboard layout", comment: "Action: select another keyboard layout (input source): a chosen one, the next or the previous one. Use the macOS terms for input source and keyboard layout.")
         case .showSnippets: return Loc.string("Show snippets", comment: "Action: open the panel of snippets (saved texts) to find one and insert it into the app in front. Also the action's title in rules.")
         case .middleClick: return Loc.string("Middle click", comment: "Action: click the middle mouse button (the wheel) where the pointer is. Opens a link in a new tab in browsers. Also a default rule name.")
         }
@@ -125,6 +129,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .setVariable: words = Loc.string("variable mode state flag set on off", comment: "Search words for the Set variable action, separated by spaces. Not shown.")
         case .toggleVariable: words = Loc.string("variable mode state flag toggle switch on off", comment: "Search words for the Switch variable on or off action, separated by spaces. Not shown.")
         case .showSnippets: words = Loc.string("snippet text template phrase insert paste search", comment: "Search words for the Show snippets action, separated by spaces. Not shown. Add the words people use for saved texts.")
+        case .switchLayout: words = Loc.string("keyboard layout input source language change", comment: "Search words for the Switch keyboard layout action, separated by spaces. Not shown. Add the words people use for changing the keyboard language.")
         case .middleClick: words = Loc.string("mouse button wheel third tab", comment: "Search words for the Middle click action, separated by spaces. Not shown.")
         }
         return words.split(separator: " ").map(String.init)
@@ -154,6 +159,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .setVariable: return "switch.2"
         case .toggleVariable: return "togglepower"
         case .showSnippets: return "text.quote"
+        case .switchLayout: return "globe"
         }
     }
 
@@ -161,7 +167,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
         case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .switchWindows: return .windows
-        case .sendShortcut, .pressKeys, .showSnippets: return .keyboard
+        case .sendShortcut, .pressKeys, .showSnippets, .switchLayout: return .keyboard
         case .middleClick: return .mouse
         case .setVariable, .toggleVariable: return .modes
         case .openURL, .system, .adjustLevel: return .system
@@ -188,6 +194,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .pressKeys: return .keyComboList
         case .setVariable: return .variableValue
         case .toggleVariable: return .variableName
+        case .switchLayout: return .layout
         }
     }
 
@@ -218,6 +225,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .adjustLevel: return .adjustLevel(level: .brightness)
         case .middleClick: return .middleClick
         case .showSnippets: return .showSnippets
+        case .switchLayout: return .switchLayout(target: .next)
         case .switchWindows: return .switchWindows(style: .windows, pick: .lift)
         case .pressKeys: return .pressKeys(combos: [KeyCombo(key: "", modifiers: [])])
         case .setVariable: return .setVariable(name: "", value: VariableRules.on)
@@ -288,6 +296,8 @@ public enum ActionCatalog {
             return valueProblem(value)
         case .toggleVariable(let name):
             return variableProblem(name: name)
+        case .switchLayout(let target):
+            return target.isStorable ? nil : Loc.string("Choose a keyboard layout", comment: "Why a rule cannot be saved: a Switch keyboard layout action has no layout. Shown after “Action 1: ”.")
         default:
             return nil
         }
@@ -359,7 +369,19 @@ extension Action {
         case .setVariable: return .setVariable
         case .toggleVariable: return .toggleVariable
         case .showSnippets: return .showSnippets
+        case .switchLayout: return .switchLayout
         }
+    }
+
+    /// Which layout the Switch keyboard layout action asks for; nil for any other action.
+    public var layoutTarget: KeyboardLayoutTarget? {
+        if case .switchLayout(let target) = self { return target }
+        return nil
+    }
+
+    public func withLayoutTarget(_ target: KeyboardLayoutTarget) -> Action {
+        if case .switchLayout = self { return .switchLayout(target: target) }
+        return self
     }
 
     /// The combinations of Press several keys; nil for any other action.

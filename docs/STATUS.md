@@ -2,7 +2,7 @@
 
 <!-- summary:start -->
 **Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
-**Updated:** 2026-12-23
+**Updated:** 2026-12-25
 
 **Now:**
 - #110: a modifier pressed alone and "Switch keyboard layout" (`feat/keyboard-layouts`, PR 141); the layout per app and the label come after
@@ -24,6 +24,21 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-23 — A modifier pressed alone, and "Switch keyboard layout" (branch `feat/keyboard-layouts`)
+
+Done: first part of #110 (ADR-0055). Left or right Command, Option, Control or Shift pressed and let go on its own runs a rule; the key
+works as always, nothing is held back. The action switches to a chosen, the next or the previous layout, of those that are switched on.
+A click, a scroll, a media key or any other key in between means it does not count. Which layouts are used is never logged or shown in
+the status.
+Checked: `./scripts/check.sh` green; pictures in English, German and Russian. Two rounds by an independent Claude Opus 5.6 (not the
+author; Gemini's quota is out, #129): presses played again after a snippet, a letter swallowed by another tool, a key held long; fixed
+with tests.
+Tried by Oleh on the Mac mini (a build of this branch): Right Command alone switches the layout.
+Open doubt: on 2026-12-23 Oleh said the layout also changed with shortcuts and clicks while Right Command was held; on 2026-12-25, with the
+same build, that it does not. No cause was found: in the code any key, click or scroll in between cancels the press. If it comes back,
+start with which of ⌘C, ⌘-click, ⌘-scroll and ⌘Tab does it, and with other tools that have an event tap there (Mos, Logi Options+).
+Left: the second part (a layout per app, a label at the text cursor). Known limits are in the ADR.
 
 ## 2026-12-23 — Switched-off rules cannot be run from outside (branch `fix/switched-off-rules`)
 

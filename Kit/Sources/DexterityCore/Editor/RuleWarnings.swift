@@ -74,6 +74,11 @@ public enum RuleWarning: Hashable, Sendable {
     /// A plain leader that is also one of the two keys of a chord: pressed first it starts the sequence, so the chord runs only when its
     /// other key comes first. `draftIsTheChord` says which one the draft is; the name is the other rule's.
     case sequenceLeaderIsInChord(ruleID: UUID, ruleName: String, draftIsTheChord: Bool)
+    /// The draft is a modifier pressed alone and another rule is a double press of the same modifier (#110, ADR-0055 point 3):
+    /// both run, this one already at the first press.
+    case tapAlsoDoublePressed(ruleID: UUID, ruleName: String)
+    /// The other way round: the draft is the double press.
+    case doublePressAlsoTapped(ruleID: UUID, ruleName: String)
     /// Why a leader sequence can never run: no keys, more than four, Escape (it leaves the mode), or keys that cannot be used.
     case sequenceUnusable(SequenceUnusable)
     /// Two sequences with the same leader where one is the start of the other, in some of the same apps: the shorter runs at once, so the
@@ -152,6 +157,10 @@ public enum RuleWarning: Hashable, Sendable {
             return draftIsTheChord
                 ? Loc.format("The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.", name, comment: "Warning in the rule editor for a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.")
                 : Loc.format("The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.", name, comment: "Warning in the rule editor for a leader sequence with a plain leader key. %@ is the name of a rule on two keys pressed together, one of them this leader. Use the quotation marks of your language.")
+        case .tapAlsoDoublePressed(_, let name):
+            return Loc.format("The rule “%@” is a double press of the same key. Both run: this one right after the first press, that one after the second.", name, comment: "Warning in the rule editor for a modifier key pressed alone. %@ is the name of a rule that is a double press of the same modifier. Use the quotation marks of your language.")
+        case .doublePressAlsoTapped(_, let name):
+            return Loc.format("The rule “%@” runs when this key is pressed alone. Both run: that one right after the first press, this one after the second.", name, comment: "Warning in the rule editor for a double press of a modifier key. %@ is the name of a rule that runs when that key is pressed once on its own. Use the quotation marks of your language.")
         case .sequenceUnusable(let reason):
             switch reason {
             case .noKeys:
@@ -255,6 +264,16 @@ public enum RuleWarnings {
                 case .keyChord(let keys) where leader.modifiers.isEmpty && keys.contains(where: { KeyCodes.code(for: $0) == leader.code }):
                     list.append(.sequenceLeaderIsInChord(ruleID: other.id, ruleName: other.name, draftIsTheChord: true))
                 default: break
+                }
+            }
+        }
+        if let trigger = draft.trigger, draft.enabled, worksSomewhere {
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
+            for other in rules where other.id != draft.id && other.enabled && other.isWellFormed && AppScope(rule: other).overlaps(scope) {
+                if let key = trigger.modifierTapKey, case .modifier(let modifier)? = other.trigger.doublePressKey, modifier == key.modifier {
+                    list.append(.tapAlsoDoublePressed(ruleID: other.id, ruleName: other.name))
+                } else if case .modifier(let modifier)? = trigger.doublePressKey, let key = other.trigger.modifierTapKey, key.modifier == modifier {
+                    list.append(.doublePressAlsoTapped(ruleID: other.id, ruleName: other.name))
                 }
             }
         }

@@ -3330,6 +3330,211 @@
         }
       }
     },
+    "Keyboard layout" : {
+      "comment" : "Label of the layout picker of the action Switch keyboard layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastaturbelegung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition de clavier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладка клавіатури"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ klawiatury"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribución de teclado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладка клавиатуры"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "comment" : "Picker of the action Switch keyboard layout: the next layout in the list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivante"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наступна"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующая"
+          }
+        }
+      }
+    },
+    "Previous" : {
+      "comment" : "Picker of the action Switch keyboard layout: the layout selected before the present one.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorherige"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précédente"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попередня"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzedni"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущая"
+          }
+        }
+      }
+    },
+    "Not switched on: %@" : {
+      "comment" : "Picker of the action Switch keyboard layout: the layout the rule names is not switched on in System Settings now. The value is its identifier, e.g. com.apple.keylayout.US.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht aktiviert: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non activée : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не ввімкнено: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niewłączony: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No activada: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не включена: %@"
+          }
+        }
+      }
+    },
+    "This input method composes text: macOS may finish the switch only after a click in the text." : {
+      "comment" : "Note under the action Switch keyboard layout, for an input method such as Chinese, Japanese or Korean.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Eingabemethode setzt Text zusammen: macOS schließt den Wechsel möglicherweise erst nach einem Klick in den Text ab."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette méthode de saisie compose le texte : macOS peut ne terminer le changement qu’après un clic dans le texte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей метод введення складає текст: macOS може завершити перемикання лише після клацання в тексті."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta metoda wprowadzania składa tekst: macOS może dokończyć przełączenie dopiero po kliknięciu w tekście."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este método de entrada compone el texto: es posible que macOS no complete el cambio hasta que hagas clic en el texto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот метод ввода составляет текст: macOS может завершить переключение только после клика в тексте."
+          }
+        }
+      }
+    },
     "Common values" : {
       "comment" : "Accessibility label of the menu of common values (on, off) next to a condition's value field.",
       "localizations" : {
@@ -19048,6 +19253,170 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Двойное нажатие: %.2f с"
+          }
+        }
+      }
+    },
+    "Longest press: %.2f s" : {
+      "comment" : "Settings → Keyboard → A modifier pressed alone: how long the modifier key may be held and still count. %.2f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längstes Drücken: %.2f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui maximal : %.2f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найдовше натискання: %.2f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najdłuższe naciśnięcie: %.2f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsación máxima: %.2f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самое долгое нажатие: %.2f с"
+          }
+        }
+      }
+    },
+    "A modifier pressed alone" : {
+      "comment" : "Settings → Keyboard: heading of the section about rules that start with Command, Option, Control or Shift pressed and let go on its own.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sondertaste allein gedrückt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche de modification seule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модифікатор, натиснутий окремо"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modyfikator naciśnięty osobno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla de modificación pulsada sola"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модификатор, нажатый отдельно"
+          }
+        }
+      }
+    },
+    "For rules whose trigger is Command, Option, Control or Shift pressed alone. The key works as usual; a longer press, another key, a click or a scroll in between does not count." : {
+      "comment" : "Settings → Keyboard → A modifier pressed alone: what the time is for and what cancels the rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Regeln, deren Auslöser die allein gedrückte Befehls-, Wahl-, Control- oder Umschalttaste ist. Die Taste funktioniert wie gewohnt; ein längeres Drücken, eine andere Taste, ein Klick oder Scrollen dazwischen zählt nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les règles dont le déclencheur est la touche Commande, Option, Contrôle ou Majuscule appuyée seule. La touche fonctionne comme d’habitude ; un appui plus long, une autre touche, un clic ou un défilement entre-temps ne compte pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для правил, тригер яких — Command, Option, Control або Shift, натиснуті окремо. Клавіша працює як зазвичай; довше натискання, інша клавіша, клацання чи прокручування тим часом не зараховуються."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla reguł, których wyzwalaczem jest osobno naciśnięty Command, Option, Control lub Shift. Klawisz działa jak zwykle; dłuższe naciśnięcie, inny klawisz, kliknięcie lub przewinięcie w międzyczasie się nie liczy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para reglas cuyo activador es Comando, Opción, Control o Mayúsculas pulsada sola. La tecla funciona como siempre; una pulsación más larga, otra tecla, un clic o un desplazamiento entretanto no cuentan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для правил, триггер которых — Command, Option, Control или Shift, нажатые отдельно. Клавиша работает как обычно; более долгое нажатие, другая клавиша, клик или прокрутка в это время не засчитываются."
+          }
+        }
+      }
+    },
+    "The key works as usual. The rule runs when it is pressed and let go quickly, with no other key, click or scroll in between." : {
+      "comment" : "Rule editor: note under a trigger of a modifier key pressed alone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Taste funktioniert wie gewohnt. Die Regel wird ausgeführt, wenn die Taste schnell gedrückt und losgelassen wird, ohne andere Taste, Klick oder Scrollen dazwischen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La touche fonctionne comme d’habitude. La règle s’exécute quand elle est appuyée puis relâchée rapidement, sans autre touche, clic ni défilement entre-temps."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша працює як зазвичай. Правило виконується, коли її швидко натиснути й відпустити без іншої клавіші, клацання чи прокручування тим часом."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz działa jak zwykle. Reguła uruchamia się po szybkim naciśnięciu i puszczeniu go bez innego klawisza, kliknięcia ani przewinięcia w międzyczasie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tecla funciona como siempre. La regla se ejecuta cuando se pulsa y se suelta rápido, sin otra tecla, clic ni desplazamiento entretanto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша работает как обычно. Правило выполняется, когда её быстро нажать и отпустить без другой клавиши, клика или прокрутки в это время."
           }
         }
       }

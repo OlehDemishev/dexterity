@@ -911,6 +911,7 @@ final class KeyboardModule: KeyTapModule {
     private let watchInterval: TimeInterval
     private let modifierFlags: () -> KeyFlags?
     private let typingSystem: TypingSystem
+    let pointerActivity: PointerActivityReading
     /// Matching and inserting (ADR-0054); nil while no abbreviation is armed.
     private var typing: TypingController?
     private(set) var typingPosting: TypingKeyPosting?
@@ -937,6 +938,7 @@ final class KeyboardModule: KeyTapModule {
          watchInterval: TimeInterval = KeyEngine.defaultWatchInterval,
          modifierFlags: @escaping () -> KeyFlags? = { nil },
          typingSystem: TypingSystem = NoTypingSystem(),
+         pointerActivity: PointerActivityReading = NoPointerActivity(),
          recognizers: @escaping (RuleIndex) -> [any KeyRecognizer] = { _ in [] }) {
         self.watchInterval = watchInterval
         self.modifierFlags = modifierFlags
@@ -947,6 +949,7 @@ final class KeyboardModule: KeyTapModule {
         self.now = now
         self.recognizers = recognizers
         self.typingSystem = typingSystem
+        self.pointerActivity = pointerActivity
     }
 
     func start(context: ModuleContext) -> Bool {
@@ -969,6 +972,8 @@ final class KeyboardModule: KeyTapModule {
             mayWait: { [weak context] in context?.keysMayWait() ?? false },
             secureInputIsOn: secureInputIsOn, now: now, watchInterval: watchInterval,
             modifierFlags: modifierFlags)
+        // A modifier pressed alone asks about the mouse once, at its up (#110, ADR-0055).
+        environment.pointerActivity = pointerActivity
         // A double press or keys together take part only while a rule can run them (#106); the rule runs from the input thread.
         environment.triggerSession = { [weak context] in context?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         // The leader hint (#107, ADR-0052): what can follow, from the input thread, newest only.
@@ -988,6 +993,7 @@ final class KeyboardModule: KeyTapModule {
         keyEngine = engine
         // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
         tap.onDisabled = { [weak engine] in engine?.endAll() }
+        tap.onDelayedKey = { [weak engine] in engine?.spoilModifierTaps() }
         engine.onEnd = { [weak self] in self?.typing?.forget() }
         let input = context.inputThread
         let tap = self.tap
@@ -1018,6 +1024,7 @@ final class KeyboardModule: KeyTapModule {
         let triggers = index.activeTriggers
         let armed = hyperSuper.recognizers() + keyPresses.recognizers(triggers: triggers) + layers.recognizers() + recognizers(index)
         let watchers = keyPresses.watchers(triggers: triggers)
+        let modifierTaps = keyPresses.modifierTaps(triggers: triggers)
         // Leader sequences (#107, ADR-0052): a plain leader that is the key of Hyper, Super, tap-hold or a layer is left out (it could
         // never start: that key is already something else).
         var keyHolders = Set(keyPresses.tapHold.compactMap { KeyCodes.code(for: $0.key) })
@@ -1037,7 +1044,7 @@ final class KeyboardModule: KeyTapModule {
         targets += snippets.map(TypingTarget.snippet)
         input.performSync {
             self.armTyping(targets)
-            engine.configure(armed, watchers: watchers, sequences: sequences)
+            engine.configure(armed, watchers: watchers, sequences: sequences, modifierTaps: modifierTaps)
             tap.onKeyEvent = engine.isArmed ? { [weak engine] event in engine?.handle(event) ?? .pass } : nil
         }
         // Changing what the tap listens to installs it again; if that failed, the status shows it.
@@ -1160,6 +1167,7 @@ final class KeyboardModule: KeyTapModule {
                 tap.typing = nil
                 tap.onKeyEvent = nil
                 tap.onDisabled = nil
+                tap.onDelayedKey = nil
                 tap.swallowsKey = nil
             }
         }

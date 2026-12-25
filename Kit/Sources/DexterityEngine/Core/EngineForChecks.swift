@@ -11,6 +11,13 @@ public final class EngineForChecks {
     public let root: URL
     private let module: CheckKeyboardModule
     private let preferences = CheckPreferences()
+    private let layoutList = CheckKeyboardLayouts()
+
+    /// The keyboard layouts the engine lists (#110): made up, none by default, never this Mac's.
+    public var keyboardLayouts: [KeyboardLayoutInfo] {
+        get { layoutList.list }
+        set { layoutList.list = newValue }
+    }
 
     /// What the engine reads as `AppleSymbolicHotKeys` (#113); nil: the Mac has no such preference.
     public var symbolicHotKeys: PreferenceValue? {
@@ -32,6 +39,7 @@ public final class EngineForChecks {
             triggerRecordingTimeout: 60,
             systemPreferences: preferences,
             ruleApprovals: InMemoryRuleApprovalStore(),
+            keyboardLayouts: layoutList,
             followsFrontApp: false
         ), autoEnableLaunchAtLogin: false)
     }
@@ -56,6 +64,16 @@ private final class CheckPreferences: SystemPreferencesReading {
         guard domain == SystemShortcutMap.domain, let symbolicHotKeys else { return nil }
         return [SystemShortcutMap.key: symbolicHotKeys]
     }
+}
+
+/// Lists what a check gives it and switches nothing.
+private final class CheckKeyboardLayouts: KeyboardLayoutSwitching {
+    var list: [KeyboardLayoutInfo] = []
+    func layouts() -> [KeyboardLayoutInfo] { list }
+    func currentID() -> String? { nil }
+    func select(id: String) -> Bool { false }
+    func observe(_ changed: @escaping () -> Void) {}
+    func stopObserving() {}
 }
 
 private final class CheckLoginItem: LoginItemControlling {

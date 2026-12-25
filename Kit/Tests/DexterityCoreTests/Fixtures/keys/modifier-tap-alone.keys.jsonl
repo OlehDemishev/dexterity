@@ -1,0 +1,5 @@
+{"recognizers":[],"modifierTaps":["right_command","left_command"]}
+{"t":1.00,"e":"modifier","k":54,"on":true,"expect":"pass"}
+{"t":1.10,"e":"modifier","k":54,"on":false,"expect":"pass","fired":"right_command"}
+{"t":2.00,"e":"modifier","k":55,"on":true,"expect":"pass"}
+{"t":2.12,"e":"modifier","k":55,"on":false,"expect":"pass","fired":"left_command"}

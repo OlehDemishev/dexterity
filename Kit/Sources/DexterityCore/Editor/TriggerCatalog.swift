@@ -63,7 +63,8 @@ public enum TriggerCatalog {
     /// which key is chosen beside the trigger in the editor. Listed but never recorded: a double press is not a key combo, and
     /// the keys of a recording are the user's own.
     public static let keyPressTriggers: Set<Trigger> = Set(KeyModifier.allCases.map { Trigger.doublePress(PressedKey.name(of: $0)) })
-        .union([Trigger.doublePress("escape"), Trigger.chord("j", "k"), Trigger.defaultSequence])
+        .union([Trigger.doublePress("escape"), Trigger.chord("j", "k"), Trigger.defaultSequence,
+                Trigger.modifierTap(key: .rightCommand)])
 
     /// The abbreviation a new rule starts from (#109, ADR-0054); the editor's field beside the trigger changes it. Listed
     /// but never recorded: what the user types is not a recording.
@@ -118,7 +119,9 @@ public enum TriggerCatalog {
         // pinch out whose English keywords hold "in" (#42 review).
         let english = Loc.inEnglish { CatalogSearch.words(trigger.title) + keywords(for: trigger) }
         // The list offers the kind, not one abbreviation: the one is edited beside the chosen trigger.
-        let title = trigger.typedParts == nil ? trigger.title
+        let title = trigger.modifierTapKey != nil
+            ? Loc.string("A modifier key pressed alone", comment: "Entry of the list of triggers: the rule runs when Command, Option, Control or Shift is pressed and let go with nothing else. A noun phrase, like the other entries.")
+            : trigger.typedParts == nil ? trigger.title
             : Loc.string("Typing an abbreviation", comment: "Entry of the list of triggers: the rule runs when a short text the user chooses is typed. A noun phrase, like the other entries.")
         return Entry(trigger: trigger, title: title,
                      keywords: localized == english ? localized : localized + english,
@@ -169,6 +172,8 @@ public enum TriggerCatalog {
             keywords = [Loc.string("leader sequence key then keys hyper hint", comment: "Search words for a leader sequence (a leader key, then a few keys, with a hint of what can follow), separated by spaces. Not shown. Hyper is the name of a modifier combination.")]
         case .typedText:
             keywords = [Loc.string("typing typed text abbreviation snippet expand word", comment: "Search words for the trigger “an abbreviation is typed” (text expansion), separated by spaces. Not shown.")]
+        case .modifierTap:
+            keywords = [Loc.string("modifier alone single tap left right command option control shift", comment: "Search words for a modifier key (Command, Option, Control, Shift, left or right) pressed on its own, separated by spaces. Not shown. Use the macOS names of the modifier keys.")]
         case .keyChord:
             keywords = [Loc.string("keys together chord same time simultaneous", comment: "Search words for two keys pressed together, separated by spaces. Not shown.")]
         case .trackpadSlide(_, let axis):
@@ -210,7 +215,7 @@ public enum TriggerCatalog {
         case .trackpadHold: return .hold
         case .trackpadEdgeSlide: return .edge
         case .trackpadShape: return .shape
-        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText: return .keyboard
+        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap: return .keyboard
         }
     }
 
@@ -266,6 +271,7 @@ public enum TriggerCatalog {
         case .keyboardShortcut: return "keyboard"
         case .keyDoublePress: return "keyboard.badge.ellipsis"
         case .keyChord: return "keyboard.chevron.compact.down"
+        case .modifierTap: return "command.square"
         case .keySequence: return "list.bullet.indent"
         case .typedText: return "character.cursor.ibeam"
         case .trackpadEdgeSlide(let edge):
