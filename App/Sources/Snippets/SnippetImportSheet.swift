@@ -51,6 +51,7 @@ struct SnippetImportSheet: View {
                             }
                             .labelsHidden()
                             .frame(width: Self.columnWidth)
+                            .disabled(importer.isWorking)
                         }
                     }
                     ForEach(Array(importer.csv.prefix(SnippetImportModel.previewRows).enumerated()), id: \.offset) { number, row in
@@ -100,6 +101,7 @@ struct SnippetImportSheet: View {
                 }
                 .pickerStyle(.radioGroup)
                 .horizontalRadioGroupLayout()
+                .disabled(importer.isWorking)
             }
             warnings(preview)
         }

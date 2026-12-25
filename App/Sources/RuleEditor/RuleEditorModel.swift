@@ -487,6 +487,10 @@ final class RuleEditorModel: ObservableObject {
         // Entering again is safe: `cancelRecording` clears `recording` before its command goes out, and the command's refresh of the
         // rules (which sets `session`) finds nothing recording (#134).
         guard let target = recording, target.isStale(in: session.draft(for: target.ruleID)) else { return }
+        // The action or the rule is gone: there is no place for a notice, and one put back later must not show it.
+        guard session.draft(for: target.ruleID)?.actions.contains(where: { $0.id == target.actionID }) == true else {
+            return cancelRecording(silently: true, discarding: true)
+        }
         end(target, saying: .keysChanged)
     }
 

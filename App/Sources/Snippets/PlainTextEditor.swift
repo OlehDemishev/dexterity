@@ -18,6 +18,8 @@ struct PlainTextEditor: NSViewRepresentable {
     @Binding var text: String
     let insertion: TextInsertion
     let label: String
+    /// Whose text this is: another one starts without the undo of the one before.
+    var owner = ""
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -51,16 +53,20 @@ struct PlainTextEditor: NSViewRepresentable {
         guard let view = scroll.documentView as? NSTextView else { return }
         insertion.view = view
         // Byte for byte: an equivalent spelling is another text (`Snippet ==`).
-        if !view.string.utf8.elementsEqual(text.utf8) {
-            view.string = text
-            view.undoManager?.removeAllActions()
-        }
+        let changed = !view.string.utf8.elementsEqual(text.utf8)
+        if changed { view.string = text }
+        if changed || context.coordinator.owner != owner { view.undoManager?.removeAllActions() }
+        context.coordinator.owner = owner
     }
 
     final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: PlainTextEditor
+        var owner: String
 
-        init(_ parent: PlainTextEditor) { self.parent = parent }
+        init(_ parent: PlainTextEditor) {
+            self.parent = parent
+            owner = parent.owner
+        }
 
         func textDidChange(_ note: Notification) {
             if let view = note.object as? NSTextView { parent.text = view.string }

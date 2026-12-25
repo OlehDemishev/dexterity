@@ -152,7 +152,8 @@ final class SnippetsModel: ObservableObject {
 
     var isDirty: Bool {
         guard let draft else { return false }
-        guard let original else { return true }
+        // A new one nobody has touched is nothing to lose.
+        guard let original else { return draft != Snippet(id: draft.id, text: "") }
         return draft != original
     }
 
@@ -177,7 +178,8 @@ final class SnippetsModel: ObservableObject {
 
     /// Asked for by a click in the list: a draft with changes is not thrown away without a word.
     func request(_ target: Selection?) {
-        guard target != selection else { return }
+        // "New" over a new draft with changes is a fresh one, asked about like any other leave.
+        guard target != selection || (target == .draft && isDirty) else { return }
         if isDirty {
             pendingSelection = target ?? .draft
         } else {
@@ -257,6 +259,8 @@ final class SnippetsModel: ObservableObject {
         guard conflict == nil, let snippet = cleaned, snippet.problem == nil else { return false }
         let basedOn = original?.fingerprint.value
         guard run(.saveSnippet(snippet: snippet, basedOn: basedOn)) else { return false }
+        // The list was followed while the draft was still as typed: what differs is the cleaning, not a change from outside.
+        conflict = nil
         draft = snippet
         original = list.snippets.first { $0.id == snippet.id } ?? snippet
         draft = original

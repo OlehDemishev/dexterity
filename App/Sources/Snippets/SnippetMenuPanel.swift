@@ -21,6 +21,9 @@ final class SnippetMenuModel: ObservableObject {
     /// Return went down: the choice is made as it comes up, so neither it nor its repeats reach the app the text goes to.
     private var returnDown = false
 
+    /// The key that is down now, for a command that more keys than Return send.
+    var currentKeyCode: () -> UInt16? = { NSApp.currentEvent.flatMap { $0.type == .keyDown ? $0.keyCode : nil } }
+
     /// How long the panel stays after a choice made with the mouse: a double click's second one must end on it.
     var doubleClickTime: () -> TimeInterval = { NSEvent.doubleClickInterval }
 
@@ -59,7 +62,12 @@ final class SnippetMenuModel: ObservableObject {
         switch selector {
         case #selector(NSResponder.moveUp(_:)): move(by: -1)
         case #selector(NSResponder.moveDown(_:)): move(by: 1)
-        case #selector(NSResponder.insertNewline(_:)): returnDown = true
+        case #selector(NSResponder.insertNewline(_:)):
+            // Control-M and Control-J send it too: only Return and Enter, whose release chooses, arm the choice.
+            if let code = currentKeyCode(), code != 36, code != 76 { break }
+            returnDown = true
+        // There is nothing else to move to.
+        case #selector(NSResponder.insertTab(_:)), #selector(NSResponder.insertBacktab(_:)): break
         case #selector(NSResponder.cancelOperation(_:)): cancel()
         default: return false
         }
@@ -333,7 +341,17 @@ private struct SnippetMenuRow: View {
 
 /// A plain text field that takes the keyboard when it is put in the panel. No completion, no spelling: what is typed here
 /// stays here.
-private struct SnippetSearchField: NSViewRepresentable {
+struct SnippetSearchField: NSViewRepresentable {
+    /// Nothing typed here is completed, corrected, rewritten or checked.
+    static func plain(_ editor: NSTextView) {
+        editor.isAutomaticQuoteSubstitutionEnabled = false
+        editor.isAutomaticDashSubstitutionEnabled = false
+        editor.isGrammarCheckingEnabled = false
+        editor.isContinuousSpellCheckingEnabled = false
+        editor.isAutomaticSpellingCorrectionEnabled = false
+        editor.isAutomaticTextReplacementEnabled = false
+    }
+
     @Binding var text: String
     let prompt: String
     let command: (Selector) -> Bool
@@ -373,6 +391,12 @@ private struct SnippetSearchField: NSViewRepresentable {
     }
 
     private final class FocusingTextField: NSTextField {
+        override func becomeFirstResponder() -> Bool {
+            let became = super.becomeFirstResponder()
+            if became, let editor = currentEditor() as? NSTextView { SnippetSearchField.plain(editor) }
+            return became
+        }
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             guard let window else { return }
@@ -381,9 +405,7 @@ private struct SnippetSearchField: NSViewRepresentable {
                 guard let self, self.window === window else { return }
                 window.makeFirstResponder(self)
                 if let editor = self.currentEditor() as? NSTextView {
-                    editor.isContinuousSpellCheckingEnabled = false
-                    editor.isAutomaticSpellingCorrectionEnabled = false
-                    editor.isAutomaticTextReplacementEnabled = false
+                    SnippetSearchField.plain(editor)
                 }
             }
         }

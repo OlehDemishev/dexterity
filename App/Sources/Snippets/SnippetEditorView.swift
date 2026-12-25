@@ -113,7 +113,7 @@ struct SnippetEditorView: View {
             variableMenu
         }
         PlainTextEditor(text: field.text, insertion: insertion,
-                        label: String(localized: "Text", comment: "Snippet editor: the text that is inserted."))
+                        label: String(localized: "Text", comment: "Snippet editor: the text that is inserted."), owner: draft.id)
             .frame(minHeight: 100, idealHeight: 120)
         VStack(alignment: .leading, spacing: 6) {
             if SnippetApprovalDisplay.mayRunLines(draft.text) {

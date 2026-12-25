@@ -149,6 +149,8 @@ let complexRulesChecks: [Check] = [
         h.expect(h.editor.recording == nil && !h.engineRecording, "still recording for an action that is gone")
         h.expect(h.cancels == 1, "cancelled \(h.cancels) times, not once")
         h.expect(!h.fake.press(.keyboardShortcut(combo: z)), "the next key was taken")
+        // #129: the action is gone, so nothing is said under it; one put back later must not show an old notice.
+        h.expect(h.editor.notice(for: .keys(ruleID: rule.id, actionID: rule.actionID)) == nil, "a notice is kept for an action that is gone")
     },
     Check(name: "keys: the saved rule changes from outside while a key is recorded") { h in
         let rule = h.savedKeysRule([a, b, c])
