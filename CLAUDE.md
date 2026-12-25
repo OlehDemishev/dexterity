@@ -389,7 +389,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   trigger) must be added to that reading, or the window will write over it. Before a write the model reloads the config and
   writes only if the key still reads as shown. Two writes are one change: the second failing takes the first back. A rule
   with an action (or a name, or run from outside) is removed only after a yes. One dialog at a time: a button of the confirmation
-  never sets another one (the closing dialog cancels it), so one question covers everything it removes. Actions are written only with Save; an unsaved
+  never sets another one (the closing dialog cancels it), so one question covers everything it removes. Actions are written only with Save (in the footer,
+  never inside the part that scrolls: there it was below the edge and not found); an unsaved
   draft stays with its key and is never saved over a change from elsewhere. **Nothing writes or reloads without a click** (an
   autosave once retried a failing write for ever and pruned every backup). Caps Lock on F18 without a working rule does nothing:
   `KeyRoles.capsLockDoesNothing`.

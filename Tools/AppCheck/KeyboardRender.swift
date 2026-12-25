@@ -61,7 +61,9 @@ func renderKeyboardViews(into directory: String, dark: Bool) -> Int32 {
     model.selection = 0x3E
     model.choose(.action)
     harness.add(model, .runShell, "open ~/Documents")
-    draw("keyboard-action", KeyboardWindow(), NSSize(width: 760, height: 980))
+    // As it opens, and the smallest it gets: Save is in sight in both.
+    draw("keyboard-action", KeyboardWindow(), NSSize(width: 820, height: 940))
+    draw("keyboard-action-smallest", KeyboardWindow(), NSSize(width: 640, height: 560))
     app.run(.upsertRule(rule: Rule(name: "Backup", trigger: .keyboardShortcut(combo: KeyCombo(key: "f5", modifiers: [])),
                                    actions: [.hideFrontApp])), quiet: true)
     harness.pump()

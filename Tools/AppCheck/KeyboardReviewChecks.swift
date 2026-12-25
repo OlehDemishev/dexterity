@@ -14,6 +14,18 @@ private final class FreeWindow: NSWindow {
 }
 private func buttons(_ v: NSView) -> [NSButton] { (v as? NSButton).map { [$0] } ?? v.subviews.flatMap(buttons) }
 
+/// The elements of a window as VoiceOver finds them. SwiftUI's own buttons are no NSButtons, and their elements answer the
+/// accessibility methods without declaring the protocol, so they are asked as plain objects.
+@MainActor private func elements(_ element: AnyObject, depth: Int = 0) -> [AnyObject] {
+    guard depth < 40 else { return [] }
+    let children = (element.accessibilityChildren?() ?? nil) ?? []
+    return [element] + children.flatMap { elements($0 as AnyObject, depth: depth + 1) }
+}
+@MainActor private func shownButton(_ title: String, in window: NSWindow) -> AnyObject? {
+    guard let content = window.contentView else { return nil }
+    return elements(content).first { ($0.accessibilityRole?() ?? nil) == .button && ($0.accessibilityLabel?() ?? nil) == title }
+}
+
 let keyboardReviewChecks: [Check] = [
     Check(name: "keyboard review: S back from Runs an action to the other key it already is") { h in
         h.app.run(.saveKeyRemaps(remaps: [KeyRemap(fromUsage: rcmd, toUsage: esc)]), quiet: true)
@@ -173,6 +185,32 @@ let keyboardReviewChecks: [Check] = [
         h.expect(m.notes == [.typingKeyChosen] && m.warnedNote == nil, "notes \(m.notes)")
         m.choose(target: esc)
         h.expect(m.warnedNote == .typingKey, "notes \(m.notes)")
+        m.close()
+    },
+    Check(name: "keyboard: Save is in sight in the smallest window, however long the actions are") { h in
+        let m = h.openKeyboard()
+        m.selection = rcmd
+        m.choose(.action)
+        for number in 1...3 { h.add(m, .runShell, "echo \(number)") }
+        let view = KeyboardWindow().environmentObject(h.app).environmentObject(m).environmentObject(m.editor).environmentObject(m.editor.apps)
+        let w = FreeWindow(contentRect: NSRect(x: -20000, y: -20000, width: 640, height: 560), styleMask: [.titled], backing: .buffered, defer: false)
+        w.alphaValue = 0
+        w.contentView = NSHostingView(rootView: view.frame(width: 640, height: 560))
+        w.orderBack(nil)
+        h.pump(0.5)
+        // SwiftUI makes its elements only for an app that is being read.
+        NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+        h.pump(0.3)
+        for title in ["Save", "Discard"] {
+            guard let button = shownButton(title, in: w) else { h.expect(false, "no \(title)"); continue }
+            let frame = button.accessibilityFrame?() ?? .zero
+            h.expect(!frame.isEmpty && w.frame.contains(frame), "\(title) is out of sight: \(frame) in \(w.frame)")
+        }
+        h.expect(m.savingNote == "Not saved", "note \(m.savingNote ?? "-")")
+        _ = shownButton("Save", in: w)?.accessibilityPerformPress?()
+        h.pump(0.5)
+        h.expect(h.app.rules.first?.actions.count == 3 && m.savingNote == nil, "Save did not save, or still says so")
+        w.orderOut(nil); w.contentView = nil
         m.close()
     },
     Check(name: "keyboard review: a stale draft offers to start again, not to discard") { h in

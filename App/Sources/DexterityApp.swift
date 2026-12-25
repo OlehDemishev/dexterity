@@ -45,7 +45,7 @@ struct DexterityApp: App {
                 .environmentObject(model.keyboard.editor.apps)
                 .environment(\.locale, Loc.locale)
         }
-        .defaultSize(width: 760, height: 720)
+        .defaultSize(width: 820, height: 940)
 
         // Snippets (#109): from the menu and the Rules window.
         Window("Snippets", id: SnippetsWindow.id) {

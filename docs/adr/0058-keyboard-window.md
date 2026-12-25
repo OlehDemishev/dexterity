@@ -25,7 +25,7 @@ the language, that is too much to look for. The owner did not find the keyboard 
 4. **One role per key.** Changing it removes what the old role had made. Removing a rule that does anything but switch the language asks first.
    If the second of two writes fails, the first one is taken back and the window says what happened. *As usual*, *switches the language*
    and *another key* are written at once. **Actions are written only with a Save button**, of every kind: until then they are a draft of
-   that key, kept while the app runs (the key is marked), and never saved over a key that was changed elsewhere meanwhile. Nothing is
+   that key, kept while the app runs (the key is marked; Save stands at the bottom of the window, always in sight), and never saved over a key that was changed elsewhere meanwhile. Nothing is
    written or retried without a click. A role whose write would be refused is not offered, and the window says why. Only *next layout*
    reads as *switches the language*; a switch to one particular layout is an action.
 5. **Fn (the globe) is drawn but cannot be chosen:** hidutil's keyboard page does not have it. F1 to F12 carry a note while macOS uses them

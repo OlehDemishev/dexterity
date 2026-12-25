@@ -155,6 +155,26 @@ struct KeyboardWindow: View {
         return parts.joined(separator: " · ")
     }
 
+    /// Save for the actions of the selected key. In the footer, not under the actions: there it was below the edge of the window,
+    /// and nothing showed that the actions were not saved yet.
+    @ViewBuilder private var saving: some View {
+        if let text = model.savingNote {
+            Text(verbatim: text)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+                .multilineTextAlignment(.trailing)
+                .help(Text(verbatim: text))
+        }
+        if model.offersDiscard {
+            Button(String(localized: "Discard", comment: "Keyboard window: button that drops actions that were not saved.")) {
+                model.discardDraft()
+            }
+        }
+        Button("Save") { model.saveAction() }
+            .buttonStyle(.borderedProminent)
+            .disabled(!model.canSaveAction)
+    }
+
     private var footer: some View {
         VStack(spacing: 0) {
             Divider()
@@ -164,8 +184,12 @@ struct KeyboardWindow: View {
                 }
                 .help(Text("Make one key act as another on one keyboard only.", comment: "Tooltip of the One Keyboard Only button."))
                 Spacer()
-                Text("Changes are saved at once; an action is saved with Save.", comment: "Keyboard window: note at the bottom. “Save” is the name of the button.")
-                    .foregroundStyle(.secondary)
+                if model.actionDraft != nil {
+                    saving
+                } else {
+                    Text("Changes are saved at once; an action is saved with Save.", comment: "Keyboard window: note at the bottom. “Save” is the name of the button.")
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(12)
         }
@@ -300,20 +324,8 @@ private struct KeyPanel: View {
                         model.discardDraft()
                     }
                 }
+                // Save and Discard are in the footer, where they are always in sight.
                 ActionListEditor(ruleID: id, draft: editor.binding(id))
-                if let problem = model.actionProblem {
-                    QuietLine(text: problem)
-                }
-                HStack {
-                    Button("Save") { model.saveAction() }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!model.canSaveAction)
-                    if model.offersDiscard {
-                        Button(String(localized: "Discard", comment: "Keyboard window: button that drops actions that were not saved.")) {
-                            model.discardDraft()
-                        }
-                    }
-                }
             }
             .padding(.leading, 26)
         }

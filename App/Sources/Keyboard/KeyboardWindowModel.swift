@@ -350,6 +350,13 @@ final class KeyboardWindowModel: ObservableObject {
         return rule.problems.first?.message ?? (draftIsStale ? nil : refusal(.action))
     }
 
+    /// What stands beside Save: what went wrong, why Save is off, or that the actions are not saved yet.
+    var savingNote: String? {
+        guard let usage = selection, isUnsaved(usage) else { return nil }
+        return error ?? actionProblem
+            ?? String(localized: "Not saved", comment: "Keyboard window: a key has actions that were not saved.")
+    }
+
     func saveAction() {
         guard let usage = selection, let draft = drafts[usage], canSaveAction else { return }
         apply(.action(actions(draft)), to: usage, expected: draft.began)
