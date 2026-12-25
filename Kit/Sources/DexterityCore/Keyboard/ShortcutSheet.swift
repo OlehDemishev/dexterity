@@ -75,12 +75,17 @@ public enum ShortcutSheet {
     /// together; which of the two acts is said only where the engine fixes it. Snippets are no rows.
     public static func rows(rules: [Rule], waiting: Set<UUID>, system: [SystemShortcut], snippets: [Snippet] = []) -> [ShortcutRow] {
         let listed = rules.filter { isKeyboard($0.trigger) }
-        let conflicts = ShortcutConflicts(rules: listed.filter(canRun), system: system, snippets: snippets)
+        // A rule that waits for approval does not run: it takes no keys from the others.
+        let conflicts = ShortcutConflicts(rules: listed.filter { canRun($0) && !waiting.contains($0.id) }, system: system, snippets: snippets)
         let words = ModifierWords()
         let own = listed.map { rule -> ShortcutRow in
             let keys: String
             if case .keyboardShortcut(let combo) = rule.trigger {
-                keys = KeyCodes.code(for: combo.key).map { self.keys(code: $0, modifiers: ModifierKeys(combo.modifiers)) } ?? visible(combo.title)
+                // A spelling the key tap never asks for ("keycode:49") is shown as written, not as the key it names.
+                var code: UInt16?
+                if case .keyboardShortcut(let asked) = rule.trigger.matchKey, let found = KeyCodes.code(for: asked.key),
+                   KeyCodes.name(for: found) == asked.key.lowercased() { code = found }
+                keys = code.map { self.keys(code: $0, modifiers: ModifierKeys(combo.modifiers)) } ?? visible(combo.title)
             } else {
                 keys = visible(rule.trigger.title)
             }
@@ -125,7 +130,8 @@ public enum ShortcutSheet {
                         || (!character.isLetter && !character.isNumber && keys.contains(word))
                 }
                 if named.contains(where: { $0.hasPrefix(word) }) {
-                    return beginsAWord || own.contains { $0.hasPrefix(word) }
+                    // A whole key name too: "comma" begins "command" and is a key of its own.
+                    return beginsAWord || keyNames.contains(word) || own.contains { $0.hasPrefix(word) }
                 }
                 return text.contains(word)
             }
@@ -162,6 +168,7 @@ public enum ShortcutSheet {
         case .modifierTap(let key): return [key.rawValue.replacingOccurrences(of: "_", with: " ")]
         case .keyChord(let keys): return keys
         case .keySequence(let leader, let keys): return [leader.key] + keys
+        case .typedText(let text, _, _): return [text]
         default: return []
         }
     }

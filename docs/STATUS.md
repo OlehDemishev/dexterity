@@ -2,17 +2,16 @@
 
 <!-- summary:start -->
 **Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
-**Updated:** 2026-12-25
+**Updated:** 2026-12-26
 
 **Now:**
-- #129: Gemini reads what was merged without it; the findings get their own pull request
+- A beta: everything merged without Gemini is read and fixed (#129); CI has to be green on main, then Oleh's yes
 - #110, second part: a layout per app and a label at the text cursor; the layout switch and the Keyboard window (#149) are in main
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
-- #146: readable warning texts in all windows (`fix/warning-contrast`): built, waits for Oleh's look at the pictures
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- A beta, once #129 is done and CI is green on main (needs Oleh's yes)
+- #151: Caps Lock as F18 beside BetterDisplay, which uses F18 for volume up (needs a decision)
 - #144: clashes the editors do not warn about
 - #111, #112, #114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
@@ -26,6 +25,19 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-25 — Fixes for the late reviews (branch `fix/late-review-findings`)
+
+Done: #129. Gemini read the twelve pull requests merged without it; what was real is fixed, each with a test where one is possible. Keys: the up
+of a key a snippet took could be lost after Pause; the first press of a modifier alone after a leader sequence ran out was not seen; a shortcut's
+repeats could swallow the next press of its key. The clipboard is never taken for a snippet that was given up. A key's rule that becomes the
+language switch may no longer be run from outside; a discarded draft is gone; Caps Lock beside other uses of F18 is shown as set up elsewhere.
+Clash warnings follow what the matcher really does. General settings that cannot be saved are reported and not taken over.
+Checked: `./scripts/check.sh` green; the random model test of the key engine with 20,000 rounds; one of its checks was wrong about a key
+a layer holds for another key and is corrected. CI had failed once on main on a test that depended on the machine's speed: those tests no
+longer do. Gemini read these fixes as well: one had made the import take the wrong delimiter for a CSV file with a doubled quotation mark in
+its first line; corrected, with a test.
+Left: nothing of this was tried by hand. Neither the Rules nor the Keyboard window shows that a saved rule may be run from outside.
 
 ## 2026-12-25 — The Keyboard window (branch `feat/keyboard-window`)
 

@@ -478,6 +478,23 @@ final class SequenceTests: XCTestCase {
         XCTAssertEqual(r.fired, [long])
     }
 
+    /// #129: a key whose rule would not run any more has no row, so it does not read as "More keys follow (0)".
+    func testAHintKeyWhoseRuleHasNoNameHasNoRow() {
+        let hyper = SequenceLeader(code: 13, modifiers: [.cmd])
+        let gone = SequenceStep(leader: hyper, typed: [], options: [SequenceStep.Option(code: 37, trigger: .trackpadTap(fingers: 3), below: 0)])
+        let content = SequenceHintContent.make(step: gone, name: { _ in nil })
+        guard case .open(_, _, let rows, _) = content else { return XCTAssertEqual(content, .closed) }
+        XCTAssertFalse(rows.contains { $0.name == nil && $0.count == 0 }, "\(rows)")
+    }
+
+    /// #129: the picker shows a key it cannot use instead of being blank.
+    func testAnUnusableSequenceKeyStaysInItsPicker() {
+        for key in ["escape", "cmd"] where KeyCodes.code(for: key) != nil {
+            XCTAssertTrue(Trigger.sequenceKeyChoices(including: key).contains(key), key)
+        }
+        XCTAssertTrue(Trigger.sequenceKeyChoices(including: "escape").contains("escape"))
+    }
+
     func testHintOptionsFollowTheKeysTyped() {
         var r = make()
         _ = r.send(.down(leader, at: 1.0))
@@ -768,6 +785,32 @@ final class SequenceTests: XCTestCase {
         XCTAssertEqual(a, make().arbiter.recognizerIDs)
         XCTAssertNotEqual(a, make(timeout: 2.0).arbiter.recognizerIDs, "the time is part of what is armed")
         XCTAssertNotEqual(a, make([Self.a]).arbiter.recognizerIDs)
+    }
+
+    /// #129: a modifier of the leader whose release was missed is gone once any real key shows it up.
+    func testALeaderModifierShownUpByAKeyUpIsNotHeldFromTheLeader() {
+        let withCommand = Trigger.keySequence(leader: KeyCombo(key: "keycode:17", modifiers: [.cmd]), keys: ["keycode:21"]).canonical
+        var run = make([withCommand])
+        let command = KeyFlags.flags(forModifierCode: 55)!
+        _ = run.send(KeyEvent(code: 55, kind: .flagsChanged, flags: command, time: 1))
+        XCTAssertEqual(run.send(.down(leader, at: 1.1, flags: command)), .swallow)
+        _ = run.send(.up(leader, at: 1.2))  // ⌘ went up unseen
+        _ = run.send(KeyEvent(code: 55, kind: .flagsChanged, flags: command, time: 1.3))
+        XCTAssertEqual(run.send(.down(one, at: 1.4, flags: command)), .swallow)
+        XCTAssertEqual(run.fired, [], "a new Command makes it a shortcut, not the next key")
+    }
+
+    /// #129 (checked, was right already): Hyper let go and pressed again ends the mode, it is not the Hyper of the leader.
+    func testHyperPressedAgainIsNotTheHyperOfTheLeader() {
+        let hyper: UInt16 = 80
+        var run = make(recognizers: [HeldModifiersRecognizer(code: hyper, modifiers: [.ctrl, .opt, .shift, .cmd], tap: .nothing)])
+        _ = run.send(.down(hyper, at: 1))
+        _ = run.send(.down(leader + 1, at: 1.1))
+        _ = run.send(.up(leader + 1, at: 1.2))
+        _ = run.send(.up(hyper, at: 1.3))
+        _ = run.send(.down(hyper, at: 1.4))
+        _ = run.send(.down(one, at: 1.5))
+        XCTAssertFalse(run.fired.contains(Self.c))
     }
 }
 

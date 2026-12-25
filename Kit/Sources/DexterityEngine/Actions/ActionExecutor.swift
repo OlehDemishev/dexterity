@@ -25,6 +25,11 @@ final class ActionExecutor {
         queue.async { self.handlers = newHandlers }
     }
 
+    /// Runs `body` after every action queued so far (tests wait with it instead of a pause).
+    func afterQueuedActions(_ body: @escaping () -> Void) {
+        queue.async(execute: body)
+    }
+
     func run(_ actions: [Action]) {
         queue.async {
             for action in actions {

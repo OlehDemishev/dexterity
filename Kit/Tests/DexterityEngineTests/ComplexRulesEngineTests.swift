@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 import DexterityCore
 @testable import DexterityEngine
@@ -142,11 +143,18 @@ final class ComplexRulesEngineTests: XCTestCase {
         try start([flip])
         let stop = Atomic(false)
         let keyboard = try XCTUnwrap(h.keyboard.context)
+        let exited = DispatchSemaphore(value: 0)
+        let pressed = shortcut("n", [.ctrl])
         let firing = Thread {
-            while !stop.value { _ = keyboard.fire(self.shortcut("n", [.ctrl]), reportUnmatched: false) }
+            while !stop.value { _ = keyboard.fire(pressed, reportUnmatched: false) }
+            exited.signal()
         }
         firing.start()
-        defer { stop.set(true) }
+        // It is gone before the engine is.
+        defer {
+            stop.set(true)
+            XCTAssertEqual(exited.wait(timeout: .now() + 10), .success)
+        }
         for round in 0..<150 {
             XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
             XCTAssertEqual(engine.variables.snapshot(), VariableValues(), "round \(round): off at the moment Pause returns")
@@ -163,11 +171,12 @@ final class ComplexRulesEngineTests: XCTestCase {
     }
 
     func testARuleThatReachesItsVariableActionsAfterPauseSetsNothing() throws {
-        // The deterministic form of the race: the decision is made before Pause, the actions are applied after it. A rule run by name
-        // gets to that point while paused, which `fire` never does; the store refuses under its own lock.
-        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: [.toggleVariable(name: nav), .setVariable(name: "x", value: "on"), .hideFrontApp])])
+        // The deterministic form of the race: the decision is made before Pause, the actions are applied after it, so what runs them
+        // is called here as the input thread would; the store refuses under its own lock.
+        let actions: [Action] = [.toggleVariable(name: nav), .setVariable(name: "x", value: "on"), .hideFrontApp]
+        try start([Rule(name: "Mode", trigger: shortcut("n", [.ctrl]), actions: actions)])
         XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
-        XCTAssertEqual(engine.execute(.runRule(name: "Mode"), from: .ui), .ok)
+        engine.runActions(actions)
         XCTAssertEqual(variables(), [], "nothing set while Pause is on")
         XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
         XCTAssertEqual(engine.execute(.runRule(name: "Mode"), from: .ui), .ok)
@@ -185,8 +194,9 @@ final class ComplexRulesEngineTests: XCTestCase {
         XCTAssertEqual(engine.execute(.runActions(actions: [.setVariable(name: nav, value: "on")]), from: .ui), paused)
         XCTAssertEqual(engine.execute(.runActions(actions: [.pressKeys(combos: combos("a"))]), from: .ui), paused)
         XCTAssertEqual(engine.execute(.runRule(name: "ModeOnly"), from: .ui), paused, "a rule that only changes variables")
-        // A rule that does something else too is run as before.
-        XCTAssertEqual(engine.execute(.runRule(name: "Mixed"), from: .ui), .ok)
+        // A rule that changes a variable and does something else too does nothing either (#129), like `runActions`.
+        XCTAssertEqual(engine.execute(.runRule(name: "Mixed"), from: .ui), paused)
+        XCTAssertEqual(drainActions(), [], "and nothing of it ran")
         XCTAssertEqual(engine.execute(.runActions(actions: [.hideFrontApp]), from: .ui), .ok)
         // Permission first: a transport that may not do it is told so, not that Dexterity is paused.
         guard case .denied = engine.execute(.runActions(actions: [.setVariable(name: nav, value: "on")]), from: .cli) else { return XCTFail("denied expected") }
@@ -492,6 +502,26 @@ final class ComplexRulesEngineTests: XCTestCase {
         executor.run([.openApp(bundleID: "x")])
         wait(for: [after], timeout: 5)
         XCTAssertEqual(handler.performed.filter { $0 == .hideFrontApp }.count, 1, "only the complete sequence's hide ran")
+    }
+
+    /// #129: no variable changes while the Mac is asleep, by name or by a gesture decided just before.
+    func testNoVariableChangesWhileAsleep() throws {
+        let mixed = Rule(name: "Mixed", trigger: shortcut("m", [.ctrl]), actions: [.setVariable(name: nav, value: "on"), .hideFrontApp])
+        let empty = Rule(name: "Empty", trigger: shortcut("e", [.ctrl]), actions: [])
+        try start([mixed, empty])
+        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.willSleepNotification, object: nil)
+        defer {
+            NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didWakeNotification, object: nil)
+            flushMain()
+        }
+        flushMain()
+        XCTAssertEqual(engine.execute(.runRule(name: "Mixed"), from: .ui), .failed(message: Engine.pausedMessage))
+        XCTAssertNotEqual(engine.execute(.runRule(name: "Empty"), from: .ui), .failed(message: Engine.pausedMessage), "it changes and presses nothing")
+        _ = fire(shortcut("m", [.ctrl]))
+        XCTAssertEqual(variables(), [])
+        // Decided just before the Mac went to sleep: the actions arrive after it.
+        engine.runActions([.setVariable(name: nav, value: "on")])
+        XCTAssertEqual(variables(), [])
     }
 
     func testRunningARuleByNameThatPressesKeysDoesNotSayOkWhilePaused() throws {

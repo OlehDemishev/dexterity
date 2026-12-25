@@ -16,7 +16,7 @@ extension SnippetTransfer {
 
     /// The columns the window starts with; the user changes them.
     public static func guessColumns(_ rows: [[String]]) -> [Column] {
-        let count = rows.prefix(20).map(\.count).max() ?? 0
+        let count = rows.map(\.count).max() ?? 0
         let order: [Column]
         switch count {
         case 0: order = []

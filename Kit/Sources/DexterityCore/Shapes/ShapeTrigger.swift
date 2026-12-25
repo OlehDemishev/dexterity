@@ -35,7 +35,7 @@ extension Trigger {
         let trigger = canonical
         // An abbreviation that ignores case is one trigger however it is written.
         if let typed = trigger.typedParts, !typed.exactCase {
-            return .typed(typed.text.lowercased(), wordStart: typed.wordStart, exactCase: false)
+            return .typed(Abbreviation.folded(typed.text), wordStart: typed.wordStart, exactCase: false)
         }
         if case .keyboardShortcut(let combo) = trigger, let code = KeyCodes.readOnlyCode(named: combo.key) {
             return .keyboardShortcut(combo: KeyCombo(key: "keycode:\(code)", modifiers: combo.modifiers))

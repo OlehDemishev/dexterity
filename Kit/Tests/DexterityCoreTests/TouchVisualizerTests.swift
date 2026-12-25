@@ -253,6 +253,31 @@ final class TouchDiagnosticsTests: XCTestCase {
         XCTAssertTrue(end.latest?.verdict.ran == true)
     }
 
+    /// #129: a tap of the touch before, that waited for a second one, is not held against the touch under way.
+    func testATapThatWaitedIsNotBlamedOnTheNextTouch() {
+        let tap = Trigger.trackpadTap(fingers: 2)
+        let rules = [Rule(name: "s", trigger: tap, onlyInApps: ["other.app"], actions: [.hideFrontApp]),
+                     Rule(name: "d", trigger: .trackpadDoubleTap(fingers: 2), actions: [.hideFrontApp])]
+        let diagnostics = TouchDiagnostics(settings: settings)
+        diagnostics.configure(realTriggers: Set(rules.map(\.trigger)), settings: settings)
+        var real = TouchDiagnostics.Real()
+        real.rules = TouchRules(index: RuleIndex(rules: rules, excludedApps: []),
+                                context: RuleContext(frontBundleID: "test.front", variables: VariableValues()))
+        // Frames that say what a tap needs: each finger's state and that the button is up.
+        func live(_ t: Double, _ points: [(Double, Double)]) -> TouchFrame {
+            var f = frame(t, points)
+            f.touches = f.touches.map { var p = $0; p.phase = .touching; return p }
+            f.pressed = false
+            return f
+        }
+        for f in [live(0, row(2)), live(0.05, row(2)), live(0.1, [])] { _ = diagnostics.observe(f, real: real) }
+        var last: TouchVisualizerUpdate?
+        for f in [live(2, row(1)), live(2.05, row(1, x: 0.5)), live(2.1, row(1, x: 0.7)), live(2.15, [])] {
+            last = diagnostics.observe(f, real: real)
+        }
+        XCTAssertNotEqual(last?.latest?.verdict, .handled(tap, .onlyInOtherApps))
+    }
+
     func testARefusedSlideSaysWhy() {
         let diagnostics = TouchDiagnostics(settings: settings)
         let edge = Trigger.trackpadEdgeSlide(edge: .right)

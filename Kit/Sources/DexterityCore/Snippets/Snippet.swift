@@ -95,7 +95,7 @@ public struct Snippet: Codable, Hashable, Identifiable, Sendable {
         // import asks for a new one instead: the places of two files say nothing about their snippets being the same.
         id = try c.decodeIfPresent(String.self, forKey: .id)
             ?? (decoder.userInfo[Snippet.newIDsKey] != nil ? UUID().uuidString
-                : String(format: "00000000-0000-4000-8000-%012X", decoder.codingPath.last?.intValue ?? 0))
+                : Snippet.id(at: decoder.codingPath.last?.intValue ?? 0))
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
         abbreviation = try c.decodeIfPresent(String.self, forKey: .abbreviation) ?? ""
         text = try c.decode(String.self, forKey: .text)
@@ -106,6 +106,11 @@ public struct Snippet: Codable, Hashable, Identifiable, Sendable {
         wordStart = try c.decodeIfPresent(Bool.self, forKey: .wordStart) ?? true
         exactCase = try c.decodeIfPresent(Bool.self, forKey: .exactCase) ?? false
         if let problem { throw problem }
+    }
+
+    /// The id of an entry that has none, from its place.
+    static func id(at place: Int) -> String {
+        String(format: "00000000-0000-4000-8000-%012llX", UInt64(max(0, place)))
     }
 
     public var problem: SnippetProblem? {
@@ -193,6 +198,11 @@ public struct SnippetFile: Codable, Hashable, Sendable {
             json = try? RawJSON(from: decoder)
             result = Result { try Snippet(from: decoder) }
         }
+
+        var writtenID: String? {
+            guard case .object(let object)? = json, case .string(let id)? = object["id"] else { return nil }
+            return id
+        }
     }
 
     public init(from decoder: Decoder) throws {
@@ -202,11 +212,23 @@ public struct SnippetFile: Codable, Hashable, Sendable {
         unreadable = []
         guard c.contains(.snippets), try !c.decodeNil(forKey: .snippets) else { return }
         var list = try c.nestedUnkeyedContainer(forKey: .snippets)
+        var slots: [Slot] = []
+        while !list.isAtEnd { slots.append(try list.decode(Slot.self)) }
+        // The ids written in the file: one made up from a place never takes one of them (entries move when saved).
+        let written = Set(slots.compactMap(\.writtenID))
+        let givesNewIDs = decoder.userInfo[Snippet.newIDsKey] != nil
         var seen = Set<String>()
-        var position = 0
-        while !list.isAtEnd {
-            let slot = try list.decode(Slot.self)
-            switch slot.result {
+        for (position, slot) in slots.enumerated() {
+            var result = slot.result
+            if !givesNewIDs, slot.writtenID == nil, case .success(var snippet) = result {
+                var place = position
+                while written.contains(snippet.id) || seen.contains(snippet.id) {
+                    place += 1
+                    snippet.id = Snippet.id(at: place)
+                }
+                result = .success(snippet)
+            }
+            switch result {
             case .success(let snippet) where seen.contains(snippet.id):
                 unreadable.append(UnreadableSnippet(position: position, reason: SnippetProblem.duplicateID.rawValue, json: slot.json))
             case .success(let snippet):
@@ -217,7 +239,6 @@ public struct SnippetFile: Codable, Hashable, Sendable {
                     ?? "not a snippet: text is missing, or a value is of the wrong kind"
                 unreadable.append(UnreadableSnippet(position: position, reason: reason, json: slot.json))
             }
-            position += 1
         }
     }
 

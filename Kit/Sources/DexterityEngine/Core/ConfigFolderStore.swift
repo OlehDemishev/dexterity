@@ -118,7 +118,8 @@ public final class ConfigFolderStore {
 
     // MARK: - Save
 
-    public func save(_ settings: AppSettings) {
+    @discardableResult
+    public func save(_ settings: AppSettings) -> Bool {
         write(settings, to: configURL)
     }
 

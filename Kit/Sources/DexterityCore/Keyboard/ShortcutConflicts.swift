@@ -8,16 +8,17 @@ struct ShortcutConflicts {
     /// The kinds of sentences, in the order a row shows them: macOS first, so it is never among the ones left out.
     enum Kind: Int, CaseIterable {
         case macOS, macOSWithFn, runsWithFn
-        case sameKeys, sameAbbreviation, abbreviationStartsWith, abbreviationStartOf, abbreviationEndOf, abbreviationEndsWith
+        case sameKeys, sameAbbreviation, abbreviationStartsWith, abbreviationStartOf, abbreviationEndOf, abbreviationEndsWith, abbreviationPartOf, abbreviationContains
         case sequenceAfterShorter, sequenceBeforeLonger, leaderIsDoublePress, doublePressIsLeader, leaderIsInChord, chordHasLeader
         /// A plain key held back by a double press or by keys pressed together: the shortcut on it does not run.
         case shortcutWaitsForDouble, doubleHoldsShortcut, shortcutWaitsForChord, chordHoldsShortcut
-        case snippetSame, snippetCapitalsDecide, snippetStartsWith, snippetStartOf, snippetEndOf, snippetEndsWith
+        case snippetSame, snippetCapitalsDecide, snippetStartsWith, snippetStartOf, snippetEndOf, snippetEndsWith, snippetPartOf, snippetContains
     }
 
     private struct Abbreviated: Hashable {
         var text: String
         var exactCase: Bool
+        var wordStart: Bool
     }
 
     /// The members of one group, or of several: rules that compare the same way.
@@ -103,7 +104,7 @@ struct ShortcutConflicts {
             let name = ShortcutSheet.visible(rule.name), scope = intern(AppScope(rule: rule))
             let member = Member(order: order, name: name, scope: scope)
             if let typed = rule.trigger.typedParts {
-                let key = Abbreviated(text: typed.text, exactCase: typed.exactCase)
+                let key = Abbreviated(text: typed.text, exactCase: typed.exactCase, wordStart: typed.wordStart)
                 note(key)
                 groups[.rulesAbbreviated(key), default: []].append(member)
                 prepared[rule.id] = Prepared(name: name, scope: scope, matchKey: rule.trigger, typed: key, claims: [])
@@ -138,7 +139,8 @@ struct ShortcutConflicts {
             }
         }
         for (order, snippet) in snippets.enumerated() where snippet.enabled && !snippet.abbreviation.isEmpty {
-            let key = Abbreviated(text: Abbreviation.canonical(snippet.abbreviation), exactCase: snippet.exactCase)
+            let key = Abbreviated(text: Abbreviation.canonical(snippet.abbreviation), exactCase: snippet.exactCase,
+                                  wordStart: snippet.wordStart)
             note(key)
             let name = snippet.name.isEmpty ? snippet.abbreviation : snippet.name
             groups[.snippetsAbbreviated(key), default: []].append(Member(
@@ -158,28 +160,33 @@ struct ShortcutConflicts {
     /// regard to capitals, are asked; `SnippetAbbreviationClash.find` then says how.
     private mutating func relate(_ keys: [Abbreviated]) {
         var byText: [String: [Abbreviated]] = [:]
-        for key in keys { byText[key.text.lowercased(), default: []].append(key) }
+        for key in keys { byText[Abbreviation.folded(key.text), default: []].append(key) }
         func ask(_ a: Abbreviated, _ b: Abbreviated) {
-            let other = SnippetAbbreviationClash.Other(name: "", abbreviation: b.text, exactCase: b.exactCase)
-            guard let clash = SnippetAbbreviationClash.find(a.text, exactCase: a.exactCase, others: [other]).first?.clash else { return }
+            let other = SnippetAbbreviationClash.Other(name: "", abbreviation: b.text, exactCase: b.exactCase, wordStart: b.wordStart)
+            guard let clash = SnippetAbbreviationClash.find(a.text, exactCase: a.exactCase, wordStart: a.wordStart, others: [other]).first?.clash else { return }
             let kind: Kind
             switch clash {
             case .same, .sameCapitalsDecide: kind = .sameAbbreviation
             case .startOf: kind = .abbreviationStartOf
             case .startsWith: kind = .abbreviationStartsWith
+            case .partOf: kind = .abbreviationPartOf
+            case .contains: kind = .abbreviationContains
             case .endOf: kind = .abbreviationEndOf
             case .endsWith: kind = .abbreviationEndsWith
             }
             related[a, default: [:]][kind, default: []].append(b)
         }
         for key in keys {
-            let text = key.text.lowercased()
+            let text = Abbreviation.folded(key.text)
             // Each pair once: keys of one text ask from their own side, a shorter one is found only by the longer.
             for other in byText[text] ?? [] { ask(key, other) }
             var parts = Set<String>()
-            for length in 1..<max(text.count, 1) {
-                parts.insert(String(text.prefix(length)))
-                parts.insert(String(text.suffix(length)))
+            for start in text.indices {
+                var end = start
+                while end < text.endIndex {
+                    text.formIndex(after: &end)
+                    parts.insert(String(text[start..<end]))
+                }
             }
             parts.remove(text)
             for part in parts {
@@ -207,6 +214,7 @@ struct ShortcutConflicts {
             }
             let snippetKinds: [Kind: Kind] = [.sameAbbreviation: .snippetSame, .abbreviationStartsWith: .snippetStartsWith,
                                               .abbreviationStartOf: .snippetStartOf, .abbreviationEndOf: .snippetEndOf,
+                                              .abbreviationPartOf: .snippetPartOf, .abbreviationContains: .snippetContains,
                                               .abbreviationEndsWith: .snippetEndsWith]
             for (kind, others) in related[key] ?? [:] {
                 guard let snippetKind = snippetKinds[kind] else { continue }
@@ -371,6 +379,10 @@ struct ShortcutConflicts {
             return Loc.format("The rule “%@” has the same abbreviation.", name, comment: "Conflict in the list of the Shortcuts window, for a rule that runs when an abbreviation is typed. %@ is the name of another rule with the same abbreviation. Use the quotation marks of your language.")
         case .abbreviationStartsWith:
             return Loc.format("The abbreviation of “%@” is the start of this one and fires first.", name, comment: "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
+        case .abbreviationPartOf, .snippetPartOf:
+            return Loc.format("This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end.", name, comment: "Warning about abbreviations: this one is found in the middle of the other, so it fires while the other is typed. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
+        case .abbreviationContains, .snippetContains:
+            return Loc.format("The abbreviation of “%@” is part of this one and fires first.", name, comment: "Warning about abbreviations: the other one is found in the middle of this one, so it fires while this one is typed. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
         case .abbreviationStartOf:
             return Loc.format("This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.", name, comment: "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
         case .abbreviationEndOf:

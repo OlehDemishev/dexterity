@@ -162,12 +162,14 @@ public enum VariableRules {
 
     /// The name with the letters that look like Latin ones turned into them, lower case: two names with the same skeleton look alike.
     public static func skeleton(_ text: String) -> String {
-        var out = String.UnicodeScalarView()
-        // Compatibility forms (fullwidth, mathematical) become the plain letter; the three apostrophes are one.
-        for scalar in text.precomposedStringWithCompatibilityMapping.lowercased().unicodeScalars {
-            if apostrophes.contains(scalar) { out.append("'"); continue }
-            out.append(lookAlikes[scalar] ?? scalar)
+        // Compatibility forms (fullwidth, mathematical) become the plain letter; the three apostrophes are one. Look-alikes are
+        // replaced before lower case is taken (a capital Н looks like H, its small н does not) and again after it.
+        var plain = String.UnicodeScalarView()
+        for scalar in text.precomposedStringWithCompatibilityMapping.unicodeScalars {
+            plain.append(apostrophes.contains(scalar) ? "'" : lookAlikes[scalar] ?? scalar)
         }
+        var out = String.UnicodeScalarView()
+        for scalar in String(plain).lowercased().unicodeScalars { out.append(lookAlikes[scalar] ?? scalar) }
         return String(out)
     }
 }

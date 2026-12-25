@@ -21,7 +21,8 @@ struct NoPointerActivity: PointerActivityReading {
 
 /// The system's event state (`EngineDependencies.live` only). The closures are the reads themselves; tests replace them.
 struct SystemPointerActivity: PointerActivityReading {
-    /// The mouse in the session's state, then the keyboard in the hardware's: a key another app's tap swallowed (the C of a
+    /// The mouse in the session's state and in the hardware's (a click another app's tap swallowed is only there), the
+    /// keyboard in the hardware's: a key another app's tap swallowed (the C of a
     /// ⌘C it took) is still there, a key an app posted is not meant to count. A key Dexterity posts is made with the HID source
     /// and may show up here; then the press does not count, which is the safe side.
     /// 14 is NX_SYSDEFINED: the volume, brightness and media keys, which are no key events and never reach the key tap (⌥ with a
@@ -29,19 +30,20 @@ struct SystemPointerActivity: PointerActivityReading {
     static let counted: [(CGEventSourceStateID, CGEventType)] = ([
         .leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDown, .rightMouseUp, .rightMouseDragged,
         .otherMouseDown, .otherMouseUp, .otherMouseDragged, .scrollWheel
-    ] + [CGEventType(rawValue: 14)].compactMap { $0 }).map { (CGEventSourceStateID.combinedSessionState, $0) }
-        + [(.hidSystemState, .keyDown)]
+    ] + [CGEventType(rawValue: 14)].compactMap { $0 }).flatMap { type in
+        [(CGEventSourceStateID.combinedSessionState, type), (.hidSystemState, type)]
+    } + [(.hidSystemState, .keyDown)]
     /// Buttons beyond the two and the wheel too: a thumb button held counts.
     private static let buttons: [CGMouseButton] = (0..<8).compactMap { CGMouseButton(rawValue: $0) }
 
     var secondsSince: (CGEventSourceStateID, CGEventType) -> TimeInterval = {
         CGEventSource.secondsSinceLastEventType($0, eventType: $1)
     }
-    var buttonIsDown: (CGMouseButton) -> Bool = { CGEventSource.buttonState(.combinedSessionState, button: $0) }
+    var buttonState: (CGEventSourceStateID, CGMouseButton) -> Bool = { CGEventSource.buttonState($0, button: $1) }
     var keyState: (CGEventSourceStateID, CGKeyCode) -> Bool = { CGEventSource.keyState($0, key: $1) }
 
     func secondsSinceActivity() -> TimeInterval? {
-        if Self.buttons.contains(where: buttonIsDown) { return 0 }
+        if Self.buttons.contains(where: { buttonState(.combinedSessionState, $0) || buttonState(.hidSystemState, $0) }) { return 0 }
         let times = Self.counted.map { secondsSince($0.0, $0.1) }
         guard let least = times.min(), least.isFinite, least >= 0 else { return nil }
         return least

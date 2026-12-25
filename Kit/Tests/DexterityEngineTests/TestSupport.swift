@@ -326,3 +326,20 @@ final class EngineHarness {
         try? FileManager.default.removeItem(at: root)
     }
 }
+
+extension EngineHarness {
+    /// Waits until the actions queue and what it put on main are done, however slow the machine is: an action may wait for
+    /// main, so main is run meanwhile. After it, nothing that was queued is still to come.
+    func drainActions(file: StaticString = #filePath, line: UInt = #line) {
+        let limit = Date().addingTimeInterval(10)
+        // Each round also takes what the one before it queued (a layout switch is confirmed one main turn later).
+        for _ in 0..<5 {
+            let actions = Atomic(false), main = Atomic(false)
+            engine.afterQueuedActions { actions.set(true) }
+            while !actions.value, Date() < limit { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.001)) }
+            DispatchQueue.main.async { main.set(true) }
+            while !main.value, Date() < limit { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.001)) }
+            guard actions.value && main.value else { return XCTFail("the actions queue did not finish", file: file, line: line) }
+        }
+    }
+}

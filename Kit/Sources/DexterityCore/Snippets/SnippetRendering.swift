@@ -147,8 +147,12 @@ public enum SnippetTemplate {
     /// any other control character, whatever the snippet asks for. A text longer than `SnippetLimits.maxTypedLength` is pasted
     /// too: typing it would keep the key tap busy. So is one with U+F700 to U+F8FE, which AppKit takes for function and cursor
     /// keys (U+F8FF, the Apple logo, is typed).
+    /// The most UTF-16 units one key event carries; macOS cuts off the rest.
+    public static let maxChunkUnits = 20
+
     public static func isTyped(_ rendered: String, insert: SnippetInsertion) -> Bool {
         if insert == .paste || rendered.utf16.count > SnippetLimits.maxTypedLength { return false }
+        if rendered.contains(where: { $0.utf16.count > maxChunkUnits }) { return false }
         for scalar in rendered.unicodeScalars {
             if (0xF700...0xF8FE).contains(scalar.value) { return false }
             switch scalar.properties.generalCategory {
@@ -161,7 +165,7 @@ public enum SnippetTemplate {
 
     /// The text in pieces for key events of at most `maxUnits` UTF-16 units, never splitting a character (a longer one is
     /// a piece of its own).
-    public static func chunks(_ text: String, maxUnits: Int = 20) -> [String] {
+    public static func chunks(_ text: String, maxUnits: Int = maxChunkUnits) -> [String] {
         var chunks: [String] = []
         var current = ""
         var units = 0

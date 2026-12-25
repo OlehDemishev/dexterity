@@ -140,7 +140,7 @@ public struct ModifierTapWatcher: Sendable {
         pressedAt = nil
         guard event.time - at.arrival <= limit + 1e-9 else { return nil }
         if let start = at.event, let end = event.eventTime,
-           abs((event.time - at.arrival) - (end - start)) > Self.timeAgreement {
+           end - start > limit + 1e-9 || abs((event.time - at.arrival) - (end - start)) > Self.timeAgreement {
             return nil
         }
         // Whatever is still remembered is older than the memory: a younger key would have stopped the press at its down.

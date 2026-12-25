@@ -921,6 +921,9 @@ final class KeyboardModule: KeyTapModule {
     private var keyEngine: KeyEngine?
     /// Keys whose repeats stay swallowed across a restart of the engine (a settings change stops and starts it, the key may be held).
     private var carriedRepeatGuard: Set<UInt16> = []
+    private var carriedAt: TimeInterval = 0
+    /// A restart follows its stop at once; a guard older than this is from a module that was off, and is dropped.
+    private static let repeatGuardMemory: TimeInterval = 1
     /// Hyper and Super as they are used (#105): switched on and without a problem. Read at start (a save restarts the module).
     private var hyperSuper = HyperSuperSettings()
     /// Tap-hold keys and the times of double presses and chords (#106), as used: keys without a problem. Read at start too.
@@ -989,7 +992,8 @@ final class KeyboardModule: KeyTapModule {
         let posting = TypingKeyPosting(keyPosting)
         typingPosting = posting
         let engine = KeyEngine(poster: posting, environment: environment)
-        engine.repeatGuard = carriedRepeatGuard
+        engine.repeatGuard = now() - carriedAt <= Self.repeatGuardMemory ? carriedRepeatGuard : []
+        carriedRepeatGuard = []
         keyEngine = engine
         // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
         tap.onDisabled = { [weak engine] in engine?.endAll() }
@@ -1058,7 +1062,8 @@ final class KeyboardModule: KeyTapModule {
     /// Input thread. Without an abbreviation there is no controller, and the tap looks at no character.
     private func armTyping(_ targets: [TypingTarget]) {
         guard !targets.isEmpty, let context else {
-            typing?.end()
+            // Not an end: the tap saw everything, so the up of a key that was taken is still taken.
+            typing?.drop()
             typing?.configure([])
             // One that still owes the up of a key it took (Escape after a choice in the panel) stays until then.
             retire(typing)
@@ -1157,6 +1162,7 @@ final class KeyboardModule: KeyTapModule {
             input.performSync {
                 engine?.endAll()
                 self.carriedRepeatGuard = engine?.repeatGuard ?? []
+                self.carriedAt = self.now()
                 engine?.close()
                 // After the engine's ups, so they go out with what waited.
                 self.typing?.end()

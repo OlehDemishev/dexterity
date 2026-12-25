@@ -73,8 +73,9 @@ struct TypingEnvironment {
     var session: () -> KeyEngine.KeyTriggerSession = { KeyEngine.KeyTriggerSession() }
     var now: () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
     /// Renders the snippet on the main thread (it needs the clipboard, or has many variables), puts it on the clipboard if it
-    /// is to be pasted, and answers on the input thread; nil: it cannot be inserted.
-    var prepare: (Snippet, @escaping (SnippetPlan?) -> Void) -> Void = { _, done in done(nil) }
+    /// is to be pasted, and answers on the input thread; nil: it cannot be inserted. `wanted` is false once the insertion is
+    /// over: then nothing is rendered and the clipboard is left alone.
+    var prepare: (Snippet, _ wanted: Atomic<Bool>, @escaping (SnippetPlan?) -> Void) -> Void = { _, _, done in done(nil) }
     /// The paste of `token` was posted (restore the clipboard in a moment) or will not be (restore it now). Every plan that
     /// pastes is ended exactly once, also a late one.
     var pasteEnded: (_ token: Int, _ posted: Bool) -> Void = { _, _ in }
@@ -147,11 +148,17 @@ protocol TypedKeySink: AnyObject {
     func takes(_ event: CGEvent) -> Bool
     /// An event that is about to go on to the app. False: it must not (it completes an abbreviation, or waits).
     func goingOn(_ event: CGEvent) -> Bool
+    /// As `goingOn(_:)`, for an event Dexterity added modifiers to on its way: what it types is no longer what it carries.
+    func goingOn(_ event: CGEvent, flagsAdded: Bool) -> Bool
     /// The wake event came: insert, then give back what waited. `post` sends through the tap, in order; `replay` runs a
     /// user's event through the tap again.
     func wake(post: (CGEvent) -> Void, replay: (CGEvent) -> Void)
     /// Keys were missed (the tap was disabled).
     func tapFailed()
+}
+
+extension TypedKeySink {
+    func goingOn(_ event: CGEvent, flagsAdded: Bool) -> Bool { goingOn(event) }
 }
 
 /// Matches typing against the abbreviations and inserts (ADR-0054). Lives on the input thread.
@@ -167,7 +174,8 @@ protocol TypedKeySink: AnyObject {
 final class TypingController: TypedKeySink {
     static let watchdog: TimeInterval = 1.0
     static let maxHeld = 200
-    static let longStay: TimeInterval = 0.8
+    /// Below `watchdog` less the wait before the text goes (0.15 s) and what the main thread may be late.
+    static let longStay: TimeInterval = 0.6
     /// More dates and times than this in one text are rendered on the main thread, not in the tap's callback.
     static let maxVariablesOnInput = 5
 
@@ -194,12 +202,16 @@ final class TypingController: TypedKeySink {
         var panelStays = false
         /// It would stay so long (a slow double-click setting) that a held key's one second could run out meanwhile.
         var staysLong = false
+        /// Told false when the insertion is given up while the main thread still prepares it.
+        var wanted: Atomic<Bool>?
         /// A picked snippet: a key-down was taken while its panel stayed (false), or Escape before the text could go (true).
         var keyTyped: ((_ escape: Bool) -> Void)?
     }
 
     private let system: TypingSystem
-    private var environment: TypingEnvironment
+    var environment: TypingEnvironment
+    /// Makes one of Dexterity's own key events (a test replaces it to have one fail).
+    var makeEvent: (_ code: UInt16, _ down: Bool, _ flags: CGEventFlags, _ source: CGEventSource?) -> CGEvent? = TypingController.event
     private var targets: [TypingTarget] = []
     private var reader = TypedTextReader()
     private var lastGeneration = 0
@@ -211,6 +223,9 @@ final class TypingController: TypedKeySink {
     private var waitingTyped: [CGEvent] = []
     /// Keys whose down was taken: their repeats and their up are taken too.
     private var takenKeys: Set<UInt16> = []
+    /// Keys that were taken when an end came and may still be held: their repeats stay taken until the up or the next real
+    /// press, their ups go on as typed (as `KeyArbiter.repeatGuard`, ADR-0052).
+    private var repeatGuard: Set<UInt16> = []
     private var timer: CFRunLoopTimer?
 
     init(system: TypingSystem, environment: TypingEnvironment) {
@@ -222,7 +237,7 @@ final class TypingController: TypedKeySink {
     var onIdle: (() -> Void)?
     var hasTargets: Bool { !targets.isEmpty }
     /// The up of a key whose down was taken is still to come.
-    var owesUps: Bool { !takenKeys.isEmpty }
+    var owesUps: Bool { !takenKeys.isEmpty || !repeatGuard.isEmpty }
     var isEmpty: Bool { reader.isEmpty }
     /// Tests: an insertion is under way.
     var isInserting: Bool { pending != nil }
@@ -242,9 +257,18 @@ final class TypingController: TypedKeySink {
         lastKeyTime = nil
     }
 
-    /// Pause, sleep, the module stopping: nothing is inserted, what waited is given back.
+    /// The abbreviations are gone: an insertion under way gives back its keys, and nothing typed counts any more.
+    func drop() {
+        abort()
+        forget()
+    }
+
+    /// Pause, sleep, the module stopping, a disabled tap: nothing is inserted, what waited is given back.
     func end() {
         abort()
+        // An up that was missed meanwhile must never make a later, real one disappear.
+        repeatGuard.formUnion(takenKeys)
+        takenKeys = []
         forget()
     }
 
@@ -287,7 +311,9 @@ final class TypingController: TypedKeySink {
         startWatchdog()
     }
 
-    func goingOn(_ event: CGEvent) -> Bool {
+    func goingOn(_ event: CGEvent) -> Bool { goingOn(event, flagsAdded: false) }
+
+    func goingOn(_ event: CGEvent, flagsAdded: Bool) -> Bool {
         if pending != nil {
             guard let copy = event.copy() else { return true }
             startHolding()
@@ -297,19 +323,21 @@ final class TypingController: TypedKeySink {
         let code = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
         switch event.type {
         case .keyUp:
-            guard takenKeys.remove(code) != nil else { return true }
+            let taken = takenKeys.remove(code) != nil
+            let guarded = repeatGuard.remove(code) != nil
             // With no abbreviation the controller stayed only for this up.
-            if takenKeys.isEmpty, !hasTargets { onIdle?() }
-            return false
+            if taken || guarded, !owesUps, !hasTargets { onIdle?() }
+            return !taken
         case .keyDown:
             let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
-            if takenKeys.contains(code) {
+            if takenKeys.contains(code) || repeatGuard.contains(code) {
                 if isRepeat { return false }
                 // Its up was lost: this is a new press.
                 takenKeys.remove(code)
-                if takenKeys.isEmpty, !hasTargets { onIdle?() }
+                repeatGuard.remove(code)
+                if !owesUps, !hasTargets { onIdle?() }
             }
-            return !completes(event, code: code, isRepeat: isRepeat)
+            return !completes(event, code: code, isRepeat: isRepeat, flagsAdded: flagsAdded)
         default:
             return true
         }
@@ -318,7 +346,7 @@ final class TypingController: TypedKeySink {
     func tapFailed() { end() }
 
     /// Reads the key; true if it completed an abbreviation and was taken.
-    private func completes(_ event: CGEvent, code: UInt16, isRepeat: Bool) -> Bool {
+    private func completes(_ event: CGEvent, code: UInt16, isRepeat: Bool, flagsAdded: Bool) -> Bool {
         guard !reader.isEmpty else { return false }
         guard environment.mayMatch(), !system.secureInputIsOn(), !environment.inputMethodIsOn() else {
             forget()
@@ -337,7 +365,7 @@ final class TypingController: TypedKeySink {
         let front = environment.frontApp()
         var session: KeyEngine.KeyTriggerSession?
         let key = TypedKey(code: code, flags: KeyFlags(rawValue: event.flags.rawValue), isRepeat: isRepeat,
-                           characters: characters(of: event, code: code), time: now)
+                           characters: characters(of: event, code: code, flagsAdded: flagsAdded), time: now)
         let match = reader.read(key) { index in
             switch targets[index] {
             case .snippet(let snippet):
@@ -354,8 +382,8 @@ final class TypingController: TypedKeySink {
 
     /// A key of the user's carries its characters. One Dexterity posts itself (it waited, or a layer made it) is
     /// translated with its own flags.
-    private func characters(of event: CGEvent, code: UInt16) -> String {
-        if event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker,
+    private func characters(of event: CGEvent, code: UInt16, flagsAdded: Bool) -> String {
+        if flagsAdded || event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker,
            let translated = environment.translate(code, event.flags) {
             return translated
         }
@@ -443,7 +471,9 @@ final class TypingController: TypedKeySink {
 
     private func prepare(_ snippet: Snippet, token: Int) {
         let end = environment.pasteEnded
-        environment.prepare(snippet) { [weak self] plan in
+        let wanted = Atomic(true)
+        pending?.wanted = wanted
+        environment.prepare(snippet, wanted) { [weak self] plan in
             if let self {
                 self.prepared(token, plan)
             } else if let paste = plan?.pasteToken {
@@ -524,6 +554,7 @@ final class TypingController: TypedKeySink {
     private func abort(silently: Bool = false) {
         guard let insertion = pending else { return }
         pending = nil
+        insertion.wanted?.set(false)
         // What goes out here is not read.
         forget()
         cancelTimer()
@@ -559,8 +590,9 @@ final class TypingController: TypedKeySink {
         case .type(let text):
             for chunk in SnippetTemplate.chunks(text) {
                 let units = Array(chunk.utf16)
-                for down in [true, false] {
-                    guard let event = Self.event(code: 0, down: down, source: source) else { continue }
+                // Both are made before either is posted: never a down without its up.
+                guard let down = makeEvent(0, true, [], source), let up = makeEvent(0, false, [], source) else { break }
+                for event in [down, up] {
                     event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
                     post(event)
                 }
@@ -575,8 +607,8 @@ final class TypingController: TypedKeySink {
                        source: CGEventSource? = CGEventSource(stateID: .privateState), post: (CGEvent) -> Void) {
         for _ in 0..<max(0, times) {
             // Down and up together, so nothing can stay down. Both are made before either is posted.
-            guard let down = Self.event(code: code, down: true, flags: flags, source: source),
-                  let up = Self.event(code: code, down: false, flags: flags, source: source) else { return }
+            guard let down = makeEvent(code, true, flags, source),
+                  let up = makeEvent(code, false, flags, source) else { return }
             post(down)
             post(up)
         }

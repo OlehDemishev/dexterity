@@ -298,6 +298,8 @@
 	<string>Nie udało się zachować pliku reguł, więc reguła nie została zachowana.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Nie udało się zachować reguł: nazwa profilu jest nieprawidłowa.</string>
+	<key>Could not save the settings, so nothing was changed.</key>
+	<string>Nie udało się zachować ustawień, więc nic nie zmieniono.</string>
 	<key>Could not save the shapes file, so nothing was deleted.</key>
 	<string>Nie udało się zachować pliku kształtów, więc nic nie usunięto.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
@@ -888,6 +890,8 @@
 	<string>Skrót musi mieć od %1$lld do %2$lld znaków bez spacji albo być pusty.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
 	<string>Skrót fragmentu „%@” jest początkiem tego i zadziała pierwszy.</string>
+	<key>The abbreviation of “%@” is part of this one and fires first.</key>
+	<string>Skrót „%@” jest częścią tego i zadziała pierwszy.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Skrót „%@” jest początkiem tego i zadziała pierwszy.</string>
 	<key>The built-in keyboard</key>
@@ -1108,6 +1112,8 @@
 	<string>Ten skrót kończy się skrótem „%@”: wpisanie tego uruchamia tylko tę regułę.</string>
 	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
 	<string>Ten skrót kończy się skrótem fragmentu „%@”: wpisanie tego uruchamia tę regułę, a nie fragment.</string>
+	<key>This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Ten skrót jest częścią skrótu „%@”, którego nie da się więc wpisać do końca.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Ten skrót jest końcówką skrótu „%@”: wpisanie tamtego wstawia tamten, nie ten.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>

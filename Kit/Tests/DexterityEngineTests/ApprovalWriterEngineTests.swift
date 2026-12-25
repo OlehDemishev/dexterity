@@ -211,6 +211,22 @@ final class ApprovalWriterEngineTests: XCTestCase {
         XCTAssertNil(h.engine.status.approvalStoreProblem)
     }
 
+    /// #129: a failure whose approval was withdrawn since is not said again for later ones that are only being written.
+    func testAWithdrawnApprovalTakesItsFailureWithIt() {
+        store.inner.writeFailure = "refused"
+        let one = snippets(1, text: "gone")
+        execute(.importSnippets(snippets: one))
+        execute(.deleteSnippet(id: one[0].id))
+        store.inner.writeFailure = nil
+        store.inner.unreadableReason = "locked"
+        execute(.reloadConfig)
+        execute(.importSnippets(snippets: snippets(30)))
+        store.inner.unreadableReason = nil
+        store.block()
+        execute(.reloadConfig)
+        XCTAssertNil(h.engine.status.approvalStoreProblem, "they are only being written")
+    }
+
     func testQuitWritesOnForALimitedTime() {
         store.delay = 0.01
         let many = snippets(1000)

@@ -298,6 +298,8 @@
 	<string>No se ha podido guardar el archivo de reglas, así que la regla no se ha guardado.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>No se han podido guardar las reglas: el nombre del perfil no es válido.</string>
+	<key>Could not save the settings, so nothing was changed.</key>
+	<string>No se han podido guardar los ajustes, así que no se ha cambiado nada.</string>
 	<key>Could not save the shapes file, so nothing was deleted.</key>
 	<string>No se pudo guardar el archivo de formas, así que no se eliminó nada.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
@@ -888,6 +890,8 @@
 	<string>La abreviatura debe tener entre %1$lld y %2$lld caracteres sin espacios, o estar vacía.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
 	<string>La abreviatura del fragmento «%@» es el principio de esta y se activa primero.</string>
+	<key>The abbreviation of “%@” is part of this one and fires first.</key>
+	<string>La abreviatura de «%@» forma parte de esta y se activa primero.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>La abreviatura de «%@» es el principio de esta y se activa primero.</string>
 	<key>The built-in keyboard</key>
@@ -1108,6 +1112,8 @@
 	<string>Esta abreviatura termina con la de «%@»: al escribir esta solo se ejecuta esta regla.</string>
 	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
 	<string>Esta abreviatura termina con la del fragmento «%@»: al escribir esta se ejecuta esta regla, no el fragmento.</string>
+	<key>This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Esta abreviatura forma parte de la de «%@», que así nunca se podrá escribir entera.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Esta abreviatura es el final de la de «%@»: al escribir aquella se inserta aquella, no esta.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>

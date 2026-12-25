@@ -348,4 +348,29 @@ final class ModifierTapTests: XCTestCase {
         XCTAssertEqual(warnings(.modifierTap(key: .rightCommand), against: .doublePress("shift")).count, 0)
         XCTAssertEqual(warnings(.modifierTap(key: .rightCommand), against: .doublePress("command"), apps: ["test.one"]).count, 0, "never in the same app")
     }
+
+    /// #129: a sequence whose time is up (the timer not yet run) holds nothing: the next press alone counts.
+    func testThePressAfterAnExpiredSequenceCounts() {
+        let sequence = Trigger.keySequence(leader: KeyCombo(key: "keycode:17", modifiers: []), keys: ["keycode:21"]).canonical
+        var arbiter = KeyArbiter(sequences: KeyPressSettings(sequenceTimeout: 1).sequenceSet(triggers: [sequence]),
+                                 modifierTaps: [watcher()])
+        arbiter.canFire = { if case .keyboardShortcut = $0 { return false } else { return true } }
+        arbiter.modifierTapMayFire = { _ in true }
+        _ = arbiter.handle(.down(17, at: 1))
+        _ = arbiter.handle(.up(17, at: 1.05))
+        _ = arbiter.handle(down(at: 5))
+        _ = arbiter.handle(up(at: 5.1))
+        XCTAssertEqual(arbiter.takeTriggers(), [.modifierTap(key: right)])
+    }
+
+    /// #129: macOS's own times say it was held too long, although the down reached the thread late.
+    func testAPressTooLongByTheEventsOwnTimesDoesNotCount() {
+        var watcher = watcher()
+        var pressed = down(at: 20.09)
+        pressed.eventTime = 20
+        var released = up(at: 20.38)
+        released.eventTime = 20.38
+        _ = watcher.see(pressed, dexterityHolds: false)
+        XCTAssertNil(watcher.see(released, dexterityHolds: false), "0.38 s, the limit is 0.3")
+    }
 }

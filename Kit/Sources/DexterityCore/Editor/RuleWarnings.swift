@@ -240,12 +240,10 @@ public enum RuleWarnings {
             let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
             for other in rules where other.id != draft.id && other.enabled && other.isWellFormed && AppScope(rule: other).overlaps(scope) {
                 guard let theirs = other.trigger.typedParts, Abbreviation.isValid(parts.text) else { continue }
-                // Compared without case unless both keep it.
-                let exact = parts.exactCase && theirs.exactCase
-                let mine = exact ? parts.text : parts.text.lowercased(), their = exact ? theirs.text : theirs.text.lowercased()
-                if mine != their, mine.hasPrefix(their) {
+                // As the matcher does it: at the start of the longer one or inside it.
+                if SnippetAbbreviationClash.firesInside(theirs.pattern, parts.pattern) != nil {
                     list.append(.abbreviationShadowed(ruleID: other.id, ruleName: other.name, draftIsTheLonger: true))
-                } else if mine != their, their.hasPrefix(mine) {
+                } else if SnippetAbbreviationClash.firesInside(parts.pattern, theirs.pattern) != nil {
                     list.append(.abbreviationShadowed(ruleID: other.id, ruleName: other.name, draftIsTheLonger: false))
                 }
             }

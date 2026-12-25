@@ -44,11 +44,18 @@ struct SystemPreferencesReader: SystemPreferencesReading {
     /// (#113: symbolic hotkeys are about a hundred entries, four deep), and a bound for a hostile file.
     static let maxDepth = 6
     static let maxEntries = 2000
+    /// And in the whole tree: lists shared many times over would otherwise unfold without end.
+    static let maxValues = 20_000
 
     /// Numbers and booleans as numbers, a string holding a whole number too; anything else is unknown. With `nested`
     /// (only the symbolic hotkeys, #113), other strings, lists and dictionaries are read as they are, within `maxDepth`
     /// and `maxEntries`.
-    static func convert(_ value: CFPropertyList, nested: Bool = false, depth: Int = 0) -> PreferenceValue {
+    static func convert(_ value: CFPropertyList, nested: Bool = false) -> PreferenceValue {
+        var left = maxValues
+        return convert(value, nested: nested, depth: 0, left: &left)
+    }
+
+    private static func convert(_ value: CFPropertyList, nested: Bool, depth: Int, left: inout Int) -> PreferenceValue {
         let type = CFGetTypeID(value)
         if type == CFBooleanGetTypeID(), let flag = value as? Bool {
             return .number(flag ? 1 : 0)
@@ -63,11 +70,18 @@ struct SystemPreferencesReader: SystemPreferencesReading {
             return nested && string.utf8.count <= 200 ? .text(string) : .other
         }
         guard nested, depth < maxDepth else { return .other }
-        if type == CFArrayGetTypeID(), let list = value as? [CFPropertyList] {
-            return list.count <= maxEntries ? .array(list.map { convert($0, nested: true, depth: depth + 1) }) : .other
+        // Counted before they are bridged: a list too large is not copied.
+        if type == CFArrayGetTypeID() {
+            let count = CFArrayGetCount((value as! CFArray))
+            guard count <= maxEntries, count <= left, let list = value as? [CFPropertyList] else { return .other }
+            left -= count
+            return .array(list.map { convert($0, nested: true, depth: depth + 1, left: &left) })
         }
-        if type == CFDictionaryGetTypeID(), let table = value as? [String: CFPropertyList] {
-            return table.count <= maxEntries ? .dictionary(table.mapValues { convert($0, nested: true, depth: depth + 1) }) : .other
+        if type == CFDictionaryGetTypeID() {
+            let count = CFDictionaryGetCount((value as! CFDictionary))
+            guard count <= maxEntries, count <= left, let table = value as? [String: CFPropertyList] else { return .other }
+            left -= count
+            return .dictionary(table.mapValues { convert($0, nested: true, depth: depth + 1, left: &left) })
         }
         return .other
     }

@@ -309,6 +309,9 @@ public struct KeyArbiter {
                 watchers[index].reset()
             }
         }
+        // A leader sequence whose time is up, or that no rule can finish any more, or that may not go on, is over before this event is
+        // looked at: the event is then decided as if it had never been on.
+        validateSequence(at: event.time, canWait: canWait)
         // A modifier pressed alone: seen in the same way. Whatever Dexterity holds for the user (Hyper, Super, tap-hold, a layer,
         // a leader sequence) means the key is not alone. The mouse is asked about last, and only when all else matched.
         let dexterityHolds = !holds.isEmpty || !held.isEmpty || mode != nil
@@ -322,9 +325,6 @@ public struct KeyArbiter {
                 taps[index].reset()
             }
         }
-        // A leader sequence whose time is up, or that no rule can finish any more, or that may not go on, is over before this event is
-        // looked at: the event is then decided as if it had never been on.
-        validateSequence(at: event.time, canWait: canWait)
         var out = drain(now: event.time, canWait: canWait)
         if event.isRepeat, event.kind == .down {
             let waiting = queue.contains { $0.code == event.code && $0.isDown == true }
@@ -488,8 +488,9 @@ public struct KeyArbiter {
         while let head = queue.first {
             // A sequence that ran out of time (or cannot go on) before this key came is over: the key is decided outside it.
             validateSequence(at: head.time, canWait: canWait)
-            // The leader's modifiers the user still holds are the ones the real flags still show (a modifier change ends nothing).
-            if mode != nil, head.kind == .flagsChanged { mode?.userModifiers.formIntersection(head.flags.modifierKeys) }
+            // The leader's modifiers the user still holds are the ones the real flags still show: any event's, a key's up too (the
+            // modifier's own up may have been missed).
+            if mode != nil { mode?.userModifiers.formIntersection(head.flags.modifierKeys) }
             // A modifier change is never part of a sequence: it goes on and never ends it.
             if mode != nil, head.kind == .flagsChanged, head.isDown == true {
                 // Never an open fate overwritten (a holder's hold would be orphaned): a key that holds modifiers is counted as

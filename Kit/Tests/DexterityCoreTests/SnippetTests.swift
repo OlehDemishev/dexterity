@@ -200,5 +200,11 @@ final class SnippetTests: XCTestCase {
         XCTAssertNotNil(draft.rule)
         let other = Rule(name: "short", trigger: .typed(";A"), actions: [.hideFrontApp])
         XCTAssertTrue(RuleWarnings.check(draft, against: [other]).contains(.abbreviationShadowed(ruleID: other.id, ruleName: "short", draftIsTheLonger: true)))
+        // #129: inside counts too, and capitals that keep them apart do not.
+        let within = Rule(name: "within", trigger: .typed("em"), actions: [.hideFrontApp])
+        draft.trigger = .typed(";email")
+        XCTAssertTrue(RuleWarnings.check(draft, against: [within]).contains(.abbreviationShadowed(ruleID: within.id, ruleName: "within", draftIsTheLonger: true)))
+        let capital = Rule(name: "capital", trigger: .typed(";EM", exactCase: true), actions: [.hideFrontApp])
+        XCTAssertFalse(RuleWarnings.check(draft, against: [capital]).contains(.abbreviationShadowed(ruleID: capital.id, ruleName: "capital", draftIsTheLonger: true)))
     }
 }

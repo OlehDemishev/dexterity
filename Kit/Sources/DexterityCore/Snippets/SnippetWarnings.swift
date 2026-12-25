@@ -10,6 +10,10 @@ public enum SnippetAbbreviationClash: Hashable, Sendable {
     case startOf(String)
     /// The other is the start of this one.
     case startsWith(String)
+    /// This abbreviation is inside the other, not at its start: it fires while the other is being typed.
+    case partOf(String)
+    /// The other is inside this one.
+    case contains(String)
     /// This abbreviation is the end of the other: the longer one wins.
     case endOf(String)
     /// The other is the end of this one.
@@ -21,8 +25,10 @@ public enum SnippetAbbreviationClash: Hashable, Sendable {
         public var abbreviation: String
         public var exactCase: Bool
         public var isRule: Bool
+        public var wordStart: Bool
 
-        public init(name: String, abbreviation: String, exactCase: Bool = false, isRule: Bool = false) {
+        public init(name: String, abbreviation: String, exactCase: Bool = false, isRule: Bool = false, wordStart: Bool = true) {
+            self.wordStart = wordStart
             self.name = name
             self.abbreviation = abbreviation
             self.exactCase = exactCase
@@ -30,22 +36,42 @@ public enum SnippetAbbreviationClash: Hashable, Sendable {
         }
     }
 
+    /// Where `shorter` fires while `longer` is still being typed, as `AbbreviationMatcher` would have it: the place in `longer`
+    /// at which it begins, nil when `longer` can be typed to the end. Capitals count as `shorter` asks, a word start too.
+    public static func firesInside(_ shorter: AbbreviationPattern, _ longer: AbbreviationPattern) -> Int? {
+        let short = Array(Abbreviation.canonical(shorter.text)), long = Array(Abbreviation.canonical(longer.text))
+        guard !short.isEmpty, short.count < long.count else { return nil }
+        // A longer one in any capitals is typed in other ones as well, unless there are none to differ in.
+        if shorter.exactCase, !longer.exactCase, shorter.text.lowercased() != shorter.text.uppercased() { return nil }
+        func same(_ a: Character, _ b: Character) -> Bool {
+            shorter.exactCase ? a == b : AbbreviationMatcher.fold(a) == AbbreviationMatcher.fold(b)
+        }
+        return (0..<long.count - short.count).first { start in
+            guard zip(short, long[start...]).allSatisfy(same) else { return false }
+            guard shorter.wordStart else { return true }
+            // At its start the longer one must itself begin a word, or it can be typed inside one.
+            return start == 0 ? longer.wordStart : !AbbreviationMatcher.isWord(long[start - 1])
+        }
+    }
+
     /// The clashes of `abbreviation` with the others, in their order. Capital letters count only where both ask for them.
-    public static func find(_ abbreviation: String, exactCase: Bool, others: [Other]) -> [(clash: SnippetAbbreviationClash, isRule: Bool)] {
+    public static func find(_ abbreviation: String, exactCase: Bool, wordStart: Bool = true, others: [Other]) -> [(clash: SnippetAbbreviationClash, isRule: Bool)] {
         guard Abbreviation.isValid(abbreviation) else { return [] }
         let mine = Abbreviation.canonical(abbreviation)
         var result: [(clash: SnippetAbbreviationClash, isRule: Bool)] = []
         for other in others where Abbreviation.isValid(other.abbreviation) {
             var a = mine, b = Abbreviation.canonical(other.abbreviation)
+            let own = AbbreviationPattern(text: a, wordStart: wordStart, exactCase: exactCase)
+            let their = AbbreviationPattern(text: b, wordStart: other.wordStart, exactCase: other.exactCase)
             if !(exactCase && other.exactCase) {
-                a = a.lowercased()
-                b = b.lowercased()
+                a = Abbreviation.folded(a)
+                b = Abbreviation.folded(b)
             }
             let clash: SnippetAbbreviationClash
             // Of two abbreviations as long, the matcher takes the one that keeps capitals, before any rule's turn comes.
             if a == b { clash = other.isRule && exactCase && !other.exactCase ? .sameCapitalsDecide(other.name) : .same(other.name) }
-            else if b.hasPrefix(a) { clash = .startOf(other.name) }
-            else if a.hasPrefix(b) { clash = .startsWith(other.name) }
+            else if let start = firesInside(own, their) { clash = start == 0 ? .startOf(other.name) : .partOf(other.name) }
+            else if let start = firesInside(their, own) { clash = start == 0 ? .startsWith(other.name) : .contains(other.name) }
             else if b.hasSuffix(a) { clash = .endOf(other.name) }
             else if a.hasSuffix(b) { clash = .endsWith(other.name) }
             else { continue }
@@ -61,6 +87,8 @@ public enum SnippetAbbreviationClash: Hashable, Sendable {
         case .sameCapitalsDecide(let key): return .sameCapitalsDecide(name(key))
         case .startOf(let key): return .startOf(name(key))
         case .startsWith(let key): return .startsWith(name(key))
+        case .partOf(let key): return .partOf(name(key))
+        case .contains(let key): return .contains(name(key))
         case .endOf(let key): return .endOf(name(key))
         case .endsWith(let key): return .endsWith(name(key))
         }
@@ -79,6 +107,12 @@ public enum SnippetAbbreviationClash: Hashable, Sendable {
             return Loc.format("This abbreviation is the start of the abbreviation of “%@”, which can then never be typed to the end.", name, comment: "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
         case .startsWith(let name):
             return Loc.format("The abbreviation of “%@” is the start of this one and fires first.", name, comment: "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
+        case .partOf(let name):
+            return Loc.format("This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end.", name, comment: "Warning about abbreviations: this one is found in the middle of the other, so it fires while the other is typed. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
+        case .contains(let name):
+            return Loc.format("The abbreviation of “%@” is part of this one and fires first.", name, comment: "Warning about abbreviations: the other one is found in the middle of this one, so it fires while this one is typed. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
+        case .endOf(let name) where isRule:
+            return Loc.format("This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.", name, comment: "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose longer abbreviation ends with this one. Use the quotation marks of your language.")
         case .endOf(let name):
             return Loc.format("This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.", name, comment: "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
         case .endsWith(let name):

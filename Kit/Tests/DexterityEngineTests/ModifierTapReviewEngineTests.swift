@@ -32,10 +32,7 @@ final class ModifierTapReviewEngineTests: XCTestCase {
         h.engine.frontApp.activated("test.front")
     }
 
-    private func settle() {
-        Thread.sleep(forTimeInterval: 0.1)
-        RunLoop.main.run(until: Date().addingTimeInterval(0.15))
-    }
+    private func settle() { h.drainActions() }
 
     // MARK: - Events held back and played again
 
@@ -61,12 +58,13 @@ final class ModifierTapReviewEngineTests: XCTestCase {
         h.engine.inputThread.performSync { _ = tap.handle(type: event.type, event: event) }
     }
 
-    private func command(down: Bool, stampedSecondsAgo: TimeInterval? = nil) -> CGEvent {
+    private func command(down: Bool, stampedSecondsAgo: TimeInterval? = nil,
+                         from now: UInt64 = DispatchTime.now().uptimeNanoseconds) -> CGEvent {
         let flags = down ? KeyFlags.flags(forModifierCode: 54)! : []
         let event = TypingKeys.event(54, down: true, flags: CGEventFlags(rawValue: flags.rawValue))
         event.type = .flagsChanged
         if let stampedSecondsAgo {
-            event.timestamp = DispatchTime.now().uptimeNanoseconds - UInt64(stampedSecondsAgo * 1e9)
+            event.timestamp = now - UInt64(stampedSecondsAgo * 1e9)
         }
         return event
     }
@@ -81,9 +79,9 @@ final class ModifierTapReviewEngineTests: XCTestCase {
             deliver(TypingKeys.event(z, down: false), to: keys.tap)
         }
         XCTAssertTrue(h.engine.inputThread.performSync { keys.module.typingController?.isInserting ?? false })
-        deliver(command(down: true), to: keys.tap)
-        Thread.sleep(forTimeInterval: held)
-        deliver(command(down: false), to: keys.tap)
+        // Held for `held` by the events' own times; no real pause, which a slow machine would stretch past the watchdog.
+        deliver(command(down: true, stampedSecondsAgo: held), to: keys.tap)
+        deliver(command(down: false, stampedSecondsAgo: 0), to: keys.tap)
         let wake = TypingKeys.event(127, down: false)
         wake.setIntegerValueField(.eventSourceUserData, value: typingWakeMarker)
         deliver(wake, to: keys.tap)
@@ -112,9 +110,8 @@ final class ModifierTapReviewEngineTests: XCTestCase {
             deliver(TypingKeys.event(z, down: true, characters: "z"), to: keys.tap)
             deliver(TypingKeys.event(z, down: false), to: keys.tap)
         }
-        deliver(command(down: true), to: keys.tap)
-        Thread.sleep(forTimeInterval: 0.6)
-        deliver(command(down: false), to: keys.tap)
+        deliver(command(down: true, stampedSecondsAgo: 0.6), to: keys.tap)
+        deliver(command(down: false, stampedSecondsAgo: 0), to: keys.tap)
         for down in [true, false] {
             deliver(TypingKeys.event(KeyCodes.code(for: "k")!, down: down, flags: [.maskControl, .maskAlternate]), to: keys.tap)
         }
@@ -183,12 +180,15 @@ final class ModifierTapReviewEngineTests: XCTestCase {
     func testEventsThatArriveSqueezedTogetherAreNoQuickPress() {
         let keys = startWithRealTap()
         keys.mouse.quiet = 100
-        deliver(command(down: true, stampedSecondsAgo: 0.6), to: keys.tap)
-        deliver(command(down: false, stampedSecondsAgo: 0), to: keys.tap)
+        // One moment for the arrivals and the stamps: a pause of the machine between two lines changes nothing.
+        let now = DispatchTime.now().uptimeNanoseconds
+        h.engine.inputThread.performSync { keys.tap.clock = { TimeInterval(now) / 1e9 } }
+        deliver(command(down: true, stampedSecondsAgo: 0.6, from: now), to: keys.tap)
+        deliver(command(down: false, stampedSecondsAgo: 0, from: now), to: keys.tap)
         settle()
         XCTAssertTrue(h.handler.take().isEmpty, "held 0.6 s, delivered at once after a stall")
-        deliver(command(down: true, stampedSecondsAgo: 0), to: keys.tap)
-        deliver(command(down: false, stampedSecondsAgo: 0), to: keys.tap)
+        deliver(command(down: true, stampedSecondsAgo: 0, from: now), to: keys.tap)
+        deliver(command(down: false, stampedSecondsAgo: 0, from: now), to: keys.tap)
         settle()
         XCTAssertFalse(h.handler.take().isEmpty, "the control")
     }
@@ -204,7 +204,7 @@ final class ModifierTapReviewEngineTests: XCTestCase {
     func testKeyDownsOfTheKeyboardScrollingAndHeldButtonsAreActivity() {
         var recent: [(CGEventSourceStateID, CGEventType)] = []
         var activity = SystemPointerActivity()
-        activity.buttonIsDown = { _ in false }
+        activity.buttonState = { _, _ in false }
         activity.secondsSince = { state, type in recent.contains { $0.0 == state && $0.1 == type } ? 0.1 : 50 }
         XCTAssertEqual(activity.secondsSinceActivity(), 50)
         for (state, type) in [(CGEventSourceStateID.hidSystemState, CGEventType.keyDown), (.combinedSessionState, .scrollWheel),
@@ -214,7 +214,7 @@ final class ModifierTapReviewEngineTests: XCTestCase {
         }
         recent = [(.combinedSessionState, .keyDown)]
         XCTAssertEqual(activity.secondsSinceActivity(), 50, "a key an app posted does not count")
-        activity.buttonIsDown = { $0 == .right }
+        activity.buttonState = { _, button in button == .right }
         XCTAssertEqual(activity.secondsSinceActivity(), 0)
     }
 
@@ -369,5 +369,31 @@ final class ModifierTapReviewEngineTests: XCTestCase {
                 XCTAssertTrue(message.localizedCaseInsensitiveContains("identifier"), message)
             }
         }
+    }
+
+    /// #129: an up given back late must not finish a press the user began meanwhile.
+    func testAnUpGivenBackLateDoesNotFinishAFreshPress() {
+        let keys = startWithRealTap()
+        keys.mouse.quiet = 100
+        deliver(command(down: true), to: keys.tap)
+        let late = command(down: false)
+        late.setIntegerValueField(.eventSourceUserData, value: typingGivenBackMarker)
+        deliver(late, to: keys.tap)
+        settle()
+        XCTAssertTrue(h.handler.take().isEmpty)
+    }
+
+    /// #129: a click another app's tap swallows before the session is only in the hardware's state.
+    func testAClickOnlyTheHardwareSawIsActivity() {
+        var activity = SystemPointerActivity()
+        activity.buttonState = { _, _ in false }
+        var recent: CGEventType?
+        activity.secondsSince = { state, type in state == .hidSystemState && type == recent ? 0.1 : 50 }
+        for type in [CGEventType.leftMouseDown, .rightMouseUp, .leftMouseDragged, .scrollWheel] {
+            recent = type
+            XCTAssertEqual(activity.secondsSinceActivity(), 0.1, "\(type.rawValue)")
+        }
+        activity.buttonState = { state, button in state == .hidSystemState && button == .left }
+        XCTAssertEqual(activity.secondsSinceActivity(), 0)
     }
 }

@@ -467,8 +467,7 @@ public final class Engine {
             )
 
         case .markCrashReportShown(let crashDate):
-            markCrashReportShown(crashDate)
-            return .ok
+            return markCrashReportShown(crashDate) ? .ok : .failed(message: Self.settingsNotSavedMessage)
 
         case .listUnreadableRules:
             return .unreadableRules(ruleFile.unreadableRules)
@@ -526,10 +525,11 @@ public final class Engine {
                     ? "Rule “\(name)” is not allowed to run from links"
                     : "\(transport.rawValue) may not run rule “\(name)”: it runs code")
             }
-            // Permission first; then, while paused or asleep, a rule that would only press keys or change variables does nothing and
-            // does not say ok.
+            // Permission first; then, while paused or asleep, a rule that would press keys, change variables or only switch the
+            // layout does nothing and does not say ok.
             if gate.value.allows(rule, fingerprint: rule.fingerprint), paused.value || asleep.value,
-               rule.actions.contains(where: \.isKeySequence) || rule.actions.allSatisfy({ $0.changesVariable || $0.isLayoutSwitch }) {
+               rule.actions.contains(where: { $0.isKeySequence || $0.changesVariable })
+                || !rule.actions.isEmpty && rule.actions.allSatisfy(\.isLayoutSwitch) {
                 return .failed(message: Self.pausedMessage)
             }
             guard runIfApproved(rule, fingerprint: rule.fingerprint) else {
@@ -614,8 +614,10 @@ public final class Engine {
             return .ok
 
         case .updateGestureSettings(let gestures):
-            settings.gestures = gestures
-            store.save(settings)
+            var changed = settings
+            changed.gestures = gestures
+            guard store.save(changed) else { return .failed(message: Self.settingsNotSavedMessage) }
+            settings = changed
             rebuildIndex()
             return .ok
 
@@ -764,6 +766,11 @@ public final class Engine {
         }
     }
 
+    /// Said when config.json could not be written: the old settings stay.
+    static var settingsNotSavedMessage: String {
+        Loc.string("Could not save the settings, so nothing was changed.", comment: "Error when a general setting is changed and config.json cannot be written.")
+    }
+
     /// Said when keys or variables were asked for while Dexterity is paused or the Mac sleeps: nothing was done.
     static var pausedMessage: String {
         Loc.string("Dexterity is paused or the Mac is asleep, so nothing was done.", comment: "Error when keys were to be pressed or variables changed (by a rule run by name, a link or a script) while Pause is on or the Mac sleeps: nothing was pressed or changed.")
@@ -813,8 +820,9 @@ public final class Engine {
     private func startCrashReportScan() {
         guard let source = dependencies.crashLogs else { return }
         guard let shownUntil = settings.crashReportsShownUntil else {
-            settings.crashReportsShownUntil = Timestamp(dependencies.now())
-            store.save(settings)
+            var changed = settings
+            changed.crashReportsShownUntil = Timestamp(dependencies.now())
+            if store.save(changed) { settings = changed }
             return
         }
         // The private words are read on the scan's queue, not at launch on main.
@@ -832,19 +840,24 @@ public final class Engine {
     }
 
     /// Shown once, whether sent or not: the mark moves to the crash's date and never back.
-    private func markCrashReportShown(_ requested: Date) {
+    /// False if the mark could not be saved: it is then as it was, and the reminder is hidden for this run only.
+    private func markCrashReportShown(_ requested: Date) -> Bool {
+        var saved = true
         // A date in the future would hide every crash until then.
         let date = min(requested, dependencies.now())
         let current = settings.crashReportsShownUntil?.date ?? .distantPast
         if date > current {
-            settings.crashReportsShownUntil = Timestamp(date)
-            store.save(settings)
+            var changed = settings
+            changed.crashReportsShownUntil = Timestamp(date)
+            saved = store.save(changed)
+            if saved { settings = changed }
         }
         if let crash = pendingCrash, crash.crash.date <= max(date, current) {
             pendingCrash = nil
             status.crashReportPending = false
             publish()
         }
+        return saved
     }
 
     // MARK: - Trigger recording (#5)
@@ -1602,14 +1615,14 @@ public final class Engine {
         }
         environment.session = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         let clipboard = self.clipboard, input = inputThread
-        environment.prepare = { [weak self] snippet, done in
+        environment.prepare = { [weak self] snippet, wanted, done in
             DispatchQueue.main.async {
                 self?.preparations += 1
                 let number = self?.preparations
                 // The end of the paste before came first on this queue, so the wait is known here.
                 DispatchQueue.main.asyncAfter(deadline: .now() + clipboard.waitBeforePut) {
                     // Two waits can end in either order: an insertion given up meanwhile must not take the clipboard.
-                    let plan = self?.preparations == number ? self?.prepare(snippet) : nil
+                    let plan = self?.preparations == number && wanted.value ? self?.prepare(snippet) : nil
                     input.perform { done(plan) }
                 }
             }
@@ -1724,6 +1737,8 @@ public final class Engine {
             return .failed(message: Loc.string("Could not save the key remaps.", comment: "Error when saving key remaps."))
         }
         moduleSettings[module.id] = settings
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         // The module reads its settings at start: stopping it clears the old remaps, starting it applies the new ones.
         if module.isRunning {
@@ -1766,6 +1781,8 @@ public final class Engine {
             return .failed(message: Loc.string("Could not save the Hyper and Super settings.", comment: "Error when saving the Hyper and Super key settings."))
         }
         moduleSettings[module.id] = settings
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1831,6 +1848,8 @@ public final class Engine {
             return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
         }
         moduleSettings[module.id] = settings
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1879,6 +1898,8 @@ public final class Engine {
             return .failed(message: Loc.string("Could not save the layer settings.", comment: "Error when saving the layers."))
         }
         moduleSettings[module.id] = settings
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -2128,14 +2149,19 @@ public final class Engine {
         return true
     }
 
+    /// Runs `body` on the actions queue once everything queued so far is done. For tests.
+    func afterQueuedActions(_ body: @escaping () -> Void) {
+        executor.afterQueuedActions(body)
+    }
+
     /// Changes the variables the actions name, then queues the others. Any thread.
-    private func runActions(_ actions: [Action]) {
+    func runActions(_ actions: [Action]) {
         ruleRuns.increment()
         guard actions.contains(where: \.changesVariable) else {
             executor.run(actions)
             return
         }
-        if variables.apply(actions, while: { !paused.value }) { variablesDidChange() }
+        if variables.apply(actions, while: { !paused.value && !asleep.value }) { variablesDidChange() }
         let rest = actions.filter { !$0.changesVariable }
         if !rest.isEmpty { executor.run(rest) }
     }
@@ -2413,6 +2439,7 @@ public final class Engine {
         }
         if storedApprovals.isReadable { storedApprovals = .loaded(set) }
         queueApprovals(queued, approve: false)
+        if sessionApprovals.isEmpty { approvalWriteProblem = nil }
         updateGate()
     }
 
@@ -2579,8 +2606,9 @@ public final class Engine {
 
     private func markLaunchAtLoginDefaultApplied() {
         guard !settings.launchAtLoginDefaultApplied else { return }
-        settings.launchAtLoginDefaultApplied = true
-        store.save(settings)
+        var changed = settings
+        changed.launchAtLoginDefaultApplied = true
+        if store.save(changed) { settings = changed }
     }
 
     /// Why the key remaps are not all on (#67), as the menu says it. Main thread.

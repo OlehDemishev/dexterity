@@ -353,6 +353,7 @@ let keyboardChecks: [Check] = [
     },
     Check(name: "keyboard: two editors record one at a time, and each gets its own outcome") { h in
         let model = h.openKeyboard()
+        defer { model.close() }
         h.editor.newRule()
         guard let id = h.editor.selection else { return h.expect(false, "no draft") }
         h.editor.startRecording(.trigger(ruleID: id))
@@ -360,7 +361,7 @@ let keyboardChecks: [Check] = [
         model.choose(.action)
         guard let draft = model.actionDraft else { return h.expect(false, "no draft") }
         model.editor.update(draft) { _ = $0.addAction(.sendShortcut) }
-        guard let action = model.editor.draft(draft)?.actions.first else { return }
+        guard let action = model.editor.draft(draft)?.actions.first else { return h.expect(false, "no action") }
         model.editor.startRecording(.keys(ruleID: draft, actionID: action.id))
         h.expect(h.editor.recording == nil, "two recordings at once")
         h.press(KeyCombo(key: "c", modifiers: [.cmd]))
@@ -370,6 +371,5 @@ let keyboardChecks: [Check] = [
         h.expect(h.app.rules.map(\.actions) == [[.sendShortcut(combo: KeyCombo(key: "c", modifiers: [.cmd]))]],
                  "the recorded key is not in the rule: \(h.app.rules.map(\.actions))")
         h.expect(h.editor.draft(id)?.trigger == nil, "the other window got the key")
-        model.close()
     }
 ]
