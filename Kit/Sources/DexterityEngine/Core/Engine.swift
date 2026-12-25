@@ -766,11 +766,12 @@ public final class Engine {
         }
     }
 
-    /// Said when keys or variables were asked for while Dexterity is paused or the Mac sleeps: nothing was done.
+    /// Said when config.json could not be written: the old settings stay.
     static var settingsNotSavedMessage: String {
         Loc.string("Could not save the settings, so nothing was changed.", comment: "Error when a general setting is changed and config.json cannot be written.")
     }
 
+    /// Said when keys or variables were asked for while Dexterity is paused or the Mac sleeps: nothing was done.
     static var pausedMessage: String {
         Loc.string("Dexterity is paused or the Mac is asleep, so nothing was done.", comment: "Error when keys were to be pressed or variables changed (by a rule run by name, a link or a script) while Pause is on or the Mac sleeps: nothing was pressed or changed.")
     }

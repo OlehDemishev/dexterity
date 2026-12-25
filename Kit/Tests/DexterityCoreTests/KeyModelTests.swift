@@ -534,7 +534,10 @@ final class KeyModelTests: XCTestCase {
             // (A repeat that comes out of a flush of waiting keys is the key's own press typed late: then it is in the world by now.)
             if repeatTypesUntyped, !world.down.contains(event.code) { failures.append("a repeat of key \(event.code), whose press was never typed, started typing: \(decision)") }
             // A key the mode took in this call is not down in the app: an older typed press of it (its up was lost) was let go first.
-            if event.kind == .down, !event.isRepeat, takenNow.contains(event.code), !wasUnknown, world.down.contains(event.code) {
+            // Unless the arbiter holds that code for another key that is still down (a layer's target): its own up lets it go, and every
+            // run ends with the check that nothing stays down.
+            if event.kind == .down, !event.isRepeat, takenNow.contains(event.code), !wasUnknown, world.down.contains(event.code),
+               !arbiter.heldCodes.contains(event.code) {
                 failures.append("key \(event.code) is down in the app although the leader mode took its press: the old press was not let go")
             }
             // A press of a plain key that is not typed yet is waiting in the arbiter, nowhere else: none is taken for a recognizer.
