@@ -2128,6 +2128,11 @@ public final class Engine {
         return true
     }
 
+    /// Runs `body` on the actions queue once everything queued so far is done. For tests.
+    func afterQueuedActions(_ body: @escaping () -> Void) {
+        executor.afterQueuedActions(body)
+    }
+
     /// Changes the variables the actions name, then queues the others. Any thread.
     private func runActions(_ actions: [Action]) {
         ruleRuns.increment()

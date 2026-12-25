@@ -16,6 +16,8 @@ final class ModifierTapEngineTests: XCTestCase {
     private let front = "test.front"
     private let right: UInt16 = 54
     private var clock: TimeInterval = 0
+    /// The module's clock and the events' times: it moves only when `press` moves it, so a slow machine changes nothing.
+    private let time = Atomic<TimeInterval>(1000)
 
     override func tearDown() {
         h?.tearDown()
@@ -24,9 +26,9 @@ final class ModifierTapEngineTests: XCTestCase {
     }
 
     private func start() {
-        let secure = self.secure
+        let secure = self.secure, time = self.time
         module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: poster,
-                                secureInputIsOn: { secure.value }, now: KeyTest.now, watchInterval: 0.02,
+                                secureInputIsOn: { secure.value }, now: { time.value }, watchInterval: 0.02,
                                 modifierFlags: { [keyboard = tap.keyboard] in keyboard.flags }, pointerActivity: mouse)
         h = EngineHarness(keyboardModule: module, secureInput: { secure.value }, keyboardLayouts: layouts)
         h.engine.onShowHUD = { [weak self] in self?.notices.append($0) }
@@ -44,9 +46,9 @@ final class ModifierTapEngineTests: XCTestCase {
     }
 
     private func press(_ code: UInt16 = 54, down: Bool, after: TimeInterval = 0.05) {
-        // Real time between the events: the mouse check compares with the clock.
-        Thread.sleep(forTimeInterval: after)
-        clock = KeyTest.now()
+        // `after` seconds since the event before, on the module's clock: the limit and the mouse check compare with it.
+        time.set(time.value + after)
+        clock = time.value
         let flags = down ? KeyFlags.flags(forModifierCode: code)! : []
         XCTAssertEqual(tap.deliver(KeyEvent(code: code, kind: .flagsChanged, flags: flags, time: clock)), .pass, "the key goes on as typed")
     }
@@ -58,14 +60,11 @@ final class ModifierTapEngineTests: XCTestCase {
 
     /// Whether the last press ran the rule: the recorded handler's actions, after the actions queue is done.
     private func ran() -> Bool {
-        Thread.sleep(forTimeInterval: 0.1)
+        h.drainActions()
         return !h.handler.take().isEmpty
     }
 
-    private func settle() {
-        Thread.sleep(forTimeInterval: 0.1)
-        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
-    }
+    private func settle() { h.drainActions() }
 
     // MARK: - The trigger
 
