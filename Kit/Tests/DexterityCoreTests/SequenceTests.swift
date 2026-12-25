@@ -478,6 +478,23 @@ final class SequenceTests: XCTestCase {
         XCTAssertEqual(r.fired, [long])
     }
 
+    /// #129: a key whose rule would not run any more has no row, so it does not read as "More keys follow (0)".
+    func testAHintKeyWhoseRuleHasNoNameHasNoRow() {
+        let hyper = SequenceLeader(code: 13, modifiers: [.cmd])
+        let gone = SequenceStep(leader: hyper, typed: [], options: [SequenceStep.Option(code: 37, trigger: .trackpadTap(fingers: 3), below: 0)])
+        let content = SequenceHintContent.make(step: gone, name: { _ in nil })
+        guard case .open(_, _, let rows, _) = content else { return XCTAssertEqual(content, .closed) }
+        XCTAssertFalse(rows.contains { $0.name == nil && $0.count == 0 }, "\(rows)")
+    }
+
+    /// #129: the picker shows a key it cannot use instead of being blank.
+    func testAnUnusableSequenceKeyStaysInItsPicker() {
+        for key in ["escape", "cmd"] where KeyCodes.code(for: key) != nil {
+            XCTAssertTrue(Trigger.sequenceKeyChoices(including: key).contains(key), key)
+        }
+        XCTAssertTrue(Trigger.sequenceKeyChoices(including: "escape").contains("escape"))
+    }
+
     func testHintOptionsFollowTheKeysTyped() {
         var r = make()
         _ = r.send(.down(leader, at: 1.0))

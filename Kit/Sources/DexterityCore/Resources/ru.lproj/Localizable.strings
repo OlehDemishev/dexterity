@@ -888,6 +888,8 @@
 	<string>Сокращение должно содержать от %1$lld до %2$lld символов без пробелов или быть пустым.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
 	<string>Сокращение фрагмента «%@» — начало этого и сработает первым.</string>
+	<key>The abbreviation of “%@” is part of this one and fires first.</key>
+	<string>Сокращение «%@» — часть этого и сработает первым.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Сокращение «%@» — начало этого и сработает первым.</string>
 	<key>The built-in keyboard</key>
@@ -1108,6 +1110,8 @@
 	<string>Это сокращение заканчивается сокращением «%@»: при наборе этого запустится только это правило.</string>
 	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
 	<string>Это сокращение заканчивается сокращением фрагмента «%@»: при наборе этого запустится это правило, а не фрагмент.</string>
+	<key>This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Это сокращение — часть сокращения «%@», поэтому то никогда не удастся набрать целиком.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Это сокращение — конец сокращения «%@»: при наборе того вставится то, а не это.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>

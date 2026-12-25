@@ -302,6 +302,8 @@ final class ShortcutConflictTests: XCTestCase {
             case .startsWith: return (.abbreviationStartsWith, .snippetStartsWith)
             case .endOf: return (.abbreviationEndOf, .snippetEndOf)
             case .endsWith: return (.abbreviationEndsWith, .snippetEndsWith)
+            case .partOf: return (.abbreviationPartOf, .snippetPartOf)
+            case .contains: return (.abbreviationContains, .snippetContains)
             }
         }
         let live = rules.filter(ShortcutSheet.canRun)
@@ -310,13 +312,13 @@ final class ShortcutConflictTests: XCTestCase {
             if let typed = rule.trigger.typedParts {
                 for other in live where other.id != rule.id && AppScope(rule: other).overlaps(scope) {
                     guard let theirs = other.trigger.typedParts else { continue }
-                    let found = SnippetAbbreviationClash.find(typed.text, exactCase: typed.exactCase, others: [
-                        .init(name: other.name, abbreviation: theirs.text, exactCase: theirs.exactCase)])
+                    let found = SnippetAbbreviationClash.find(typed.text, exactCase: typed.exactCase, wordStart: typed.wordStart, others: [
+                        .init(name: other.name, abbreviation: theirs.text, exactCase: theirs.exactCase, wordStart: theirs.wordStart)])
                     for clash in found { add(kinds(clash.clash).0, other.name, to: id) }
                 }
                 for snippet in snippets where snippet.enabled && AppScope(only: snippet.onlyInApps, except: snippet.exceptApps).overlaps(scope) {
-                    let found = SnippetAbbreviationClash.find(typed.text, exactCase: typed.exactCase, others: [
-                        .init(name: snippet.name, abbreviation: snippet.abbreviation, exactCase: snippet.exactCase)])
+                    let found = SnippetAbbreviationClash.find(typed.text, exactCase: typed.exactCase, wordStart: typed.wordStart, others: [
+                        .init(name: snippet.name, abbreviation: snippet.abbreviation, exactCase: snippet.exactCase, wordStart: snippet.wordStart)])
                     for clash in found {
                         var kind = kinds(clash.clash).1
                         if kind == .snippetSame, snippet.exactCase, !typed.exactCase { kind = .snippetCapitalsDecide }

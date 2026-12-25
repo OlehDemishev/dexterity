@@ -4,8 +4,9 @@
 #
 #   scripts/render-snippets.sh OUTPUT_DIR [language...]
 set -euo pipefail
-cd "$(dirname "$0")/.."
+# The folder first: a relative one is meant from where the script was called.
 out=$(mkdir -p "$1" && cd "$1" && pwd)
+cd "$(dirname "$0")/.."
 shift
 languages=("$@")
 [ ${#languages[@]} -gt 0 ] || languages=(en de ru)

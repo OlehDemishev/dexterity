@@ -888,6 +888,8 @@
 	<string>L’abréviation doit compter de %1$lld à %2$lld caractères sans espaces, ou être vide.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
 	<string>L’abréviation de l’extrait « %@ » est le début de celle-ci et se déclenche en premier.</string>
+	<key>The abbreviation of “%@” is part of this one and fires first.</key>
+	<string>L’abréviation de « %@ » fait partie de celle-ci et se déclenche en premier.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>L’abréviation de « %@ » est le début de celle-ci et se déclenche en premier.</string>
 	<key>The built-in keyboard</key>
@@ -1108,6 +1110,8 @@
 	<string>Cette abréviation se termine par celle de « %@ » : la taper n’exécute que cette règle-ci.</string>
 	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
 	<string>Cette abréviation se termine par celle de l’extrait « %@ » : la taper exécute cette règle, pas l’extrait.</string>
+	<key>This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Cette abréviation fait partie de celle de « %@ », qui ne pourra donc jamais être tapée en entier.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Cette abréviation est la fin de celle de « %@ » : taper celle-là insère celle-là, pas celle-ci.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>

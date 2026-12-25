@@ -888,6 +888,8 @@
 	<string>Скорочення має містити від %1$lld до %2$lld символів без пробілів або бути порожнім.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
 	<string>Скорочення фрагмента «%@» — це початок цього, тож воно спрацює першим.</string>
+	<key>The abbreviation of “%@” is part of this one and fires first.</key>
+	<string>Скорочення «%@» — це частина цього, тож воно спрацює першим.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Скорочення «%@» — це початок цього, тож воно спрацює першим.</string>
 	<key>The built-in keyboard</key>
@@ -1108,6 +1110,8 @@
 	<string>Це скорочення закінчується скороченням «%@»: набір цього запускає лише це правило.</string>
 	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
 	<string>Це скорочення закінчується скороченням фрагмента «%@»: набір цього запускає це правило, а не фрагмент.</string>
+	<key>This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Це скорочення — частина скорочення «%@», тож те ніколи не вдасться набрати до кінця.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Це скорочення — кінець скорочення «%@»: набір того вставляє те, а не це.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>

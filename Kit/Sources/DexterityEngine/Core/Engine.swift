@@ -526,10 +526,11 @@ public final class Engine {
                     ? "Rule “\(name)” is not allowed to run from links"
                     : "\(transport.rawValue) may not run rule “\(name)”: it runs code")
             }
-            // Permission first; then, while paused or asleep, a rule that would only press keys or change variables does nothing and
-            // does not say ok.
+            // Permission first; then, while paused or asleep, a rule that would press keys, change variables or only switch the
+            // layout does nothing and does not say ok.
             if gate.value.allows(rule, fingerprint: rule.fingerprint), paused.value || asleep.value,
-               rule.actions.contains(where: \.isKeySequence) || rule.actions.allSatisfy({ $0.changesVariable || $0.isLayoutSwitch }) {
+               rule.actions.contains(where: { $0.isKeySequence || $0.changesVariable })
+                || !rule.actions.isEmpty && rule.actions.allSatisfy(\.isLayoutSwitch) {
                 return .failed(message: Self.pausedMessage)
             }
             guard runIfApproved(rule, fingerprint: rule.fingerprint) else {
@@ -2134,13 +2135,13 @@ public final class Engine {
     }
 
     /// Changes the variables the actions name, then queues the others. Any thread.
-    private func runActions(_ actions: [Action]) {
+    func runActions(_ actions: [Action]) {
         ruleRuns.increment()
         guard actions.contains(where: \.changesVariable) else {
             executor.run(actions)
             return
         }
-        if variables.apply(actions, while: { !paused.value }) { variablesDidChange() }
+        if variables.apply(actions, while: { !paused.value && !asleep.value }) { variablesDidChange() }
         let rest = actions.filter { !$0.changesVariable }
         if !rest.isEmpty { executor.run(rest) }
     }

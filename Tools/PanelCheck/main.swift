@@ -270,6 +270,13 @@ func run() -> Int32 {
         print("\(verdict) \(item.name) [\(language)] \(Int(item.size.width)) x \(Int(item.size.height))" + (problems.isEmpty ? "" : "  \(problems.joined(separator: "; "))"))
         if !problems.isEmpty { failures += 1 }
     }
+    // A hint as tall as it may be stays on the screen (#129).
+    let tight = CGRect(x: 0, y: 0, width: 1024, height: 400)
+    let tallest = NSSize(width: 400, height: floor(tight.height * 0.8))
+    if SequenceHintPanel.origin(for: tallest, area: tight).y + tallest.height > tight.maxY {
+        print("FAIL a tall leader hint reaches past the top of the screen")
+        failures += 1
+    }
     print(failures == 0 ? "PanelCheck: \(cases.count) panels measured, all plausible" : "PanelCheck: \(failures) of \(cases.count) panels FAILED")
     return failures == 0 ? 0 : 1
 }

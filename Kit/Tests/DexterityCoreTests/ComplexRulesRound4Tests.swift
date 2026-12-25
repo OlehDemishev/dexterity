@@ -44,6 +44,13 @@ final class ComplexRulesRound4Tests: XCTestCase {
         XCTAssertEqual(VariableRules.skeleton("ａbc"), VariableRules.skeleton("abc"))
     }
 
+    /// #129: capitals of other alphabets look like Latin ones too.
+    func testCapitalLookAlikesAreSeen() {
+        XCTAssertEqual(VariableRules.skeleton("НОМЕ"), VariableRules.skeleton("HOME"))
+        XCTAssertEqual(VariableRules.skeleton("ΖΟΟΜ"), VariableRules.skeleton("zoom"))
+        XCTAssertEqual(VariableRules.skeleton("Υ"), VariableRules.skeleton("y"))
+    }
+
     /// Texts of the problems end without a full stop, because the frames add one ("Condition 1: …."), in every language.
     func testTheProblemTextsFitTheirFramesInEveryLanguage() {
         let id = UUID()

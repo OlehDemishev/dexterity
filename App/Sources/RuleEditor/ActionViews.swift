@@ -186,7 +186,10 @@ private struct ActionParameterInline: View {
         case .variableValue:
             // On, Off, or a value of one's own, which is typed under the action (#108).
             Picker("Set to", selection: Binding(
-                get: { (valueChoice ?? VariableValueChoice(value: action.variableValue ?? VariableRules.on)).kind },
+                get: {
+                    let value = action.variableValue ?? VariableRules.on
+                    return valueChoice?.kind(showing: value) ?? VariableValueChoice(value: value).kind
+                },
                 set: { kind in
                     var choice = valueChoice ?? VariableValueChoice(value: action.variableValue ?? VariableRules.on)
                     action = action.withVariableValue(choice.pick(kind, current: action.variableValue ?? ""))
@@ -271,13 +274,13 @@ private struct ActionParameterBlock: View {
         case .variableValue:
             VariableNameField(ruleID: ruleID, name: Binding(
                 get: { action.variableName ?? "" }, set: { action = action.withVariableName($0) }))
-            if (valueChoice ?? VariableValueChoice(value: action.variableValue ?? "")).kind == .other {
+            if (valueChoice?.kind(showing: action.variableValue ?? "") ?? VariableValueChoice(value: action.variableValue ?? "").kind) == .other {
                 TextField("Value", text: Binding(
                     get: { action.variableValue ?? "" },
                     set: { text in
                         // Typing keeps "Another value" chosen, whatever the text is, until On or Off is picked.
                         var choice = valueChoice ?? VariableValueChoice(value: text)
-                        choice.edited()
+                        choice.edited(to: text)
                         valueChoice = choice
                         action = action.withVariableValue(text)
                     }),

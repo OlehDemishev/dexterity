@@ -888,6 +888,8 @@
 	<string>Das Kürzel muss %1$lld bis %2$lld Zeichen ohne Leerzeichen haben oder leer sein.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
 	<string>Das Kürzel des Textbausteins „%@“ ist der Anfang von diesem und löst zuerst aus.</string>
+	<key>The abbreviation of “%@” is part of this one and fires first.</key>
+	<string>Das Kürzel von „%@“ ist Teil von diesem und löst zuerst aus.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Das Kürzel von „%@“ ist der Anfang von diesem und löst zuerst aus.</string>
 	<key>The built-in keyboard</key>
@@ -1108,6 +1110,8 @@
 	<string>Dieses Kürzel endet mit dem Kürzel von „%@“: Wer dieses tippt, führt nur diese Regel aus.</string>
 	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
 	<string>Dieses Kürzel endet mit dem des Textbausteins „%@“: Wer dieses tippt, führt diese Regel aus und fügt den Textbaustein nicht ein.</string>
+	<key>This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Dieses Kürzel ist Teil des Kürzels von „%@“, das sich dann nie zu Ende tippen lässt.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Dieses Kürzel ist das Ende des Kürzels von „%@“: Wer jenes tippt, fügt jenes ein, nicht dieses.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>

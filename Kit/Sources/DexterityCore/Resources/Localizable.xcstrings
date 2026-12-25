@@ -21366,6 +21366,47 @@
         }
       }
     },
+    "The abbreviation of “%@” is part of this one and fires first." : {
+      "comment" : "Warning about abbreviations: the other one is found in the middle of this one, so it fires while this one is typed. %@ is the name of another snippet or rule. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Kürzel von „%@“ ist Teil von diesem und löst zuerst aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’abréviation de « %@ » fait partie de celle-ci et se déclenche en premier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення «%@» — це частина цього, тож воно спрацює першим."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót „%@” jest częścią tego i zadziała pierwszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La abreviatura de «%@» forma parte de esta y se activa primero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сокращение «%@» — часть этого и сработает первым."
+          }
+        }
+      }
+    },
     "The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted." : {
       "comment" : "Error when a module is switched off and its settings file cannot be written.",
       "localizations" : {
@@ -28817,6 +28858,47 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end." : {
+      "comment" : "Warning about abbreviations: this one is found in the middle of the other, so it fires while the other is typed. %@ is the name of another snippet or rule. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Kürzel ist Teil des Kürzels von „%@“, das sich dann nie zu Ende tippen lässt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette abréviation fait partie de celle de « %@ », qui ne pourra donc jamais être tapée en entier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це скорочення — частина скорочення «%@», тож те ніколи не вдасться набрати до кінця."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest częścią skrótu „%@”, którego nie da się więc wpisać do końca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta abreviatura forma parte de la de «%@», que así nunca se podrá escribir entera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сокращение — часть сокращения «%@», поэтому то никогда не удастся набрать целиком."
           }
         }
       }
