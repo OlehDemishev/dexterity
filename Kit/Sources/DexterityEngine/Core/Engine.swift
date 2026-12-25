@@ -1602,14 +1602,14 @@ public final class Engine {
         }
         environment.session = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         let clipboard = self.clipboard, input = inputThread
-        environment.prepare = { [weak self] snippet, done in
+        environment.prepare = { [weak self] snippet, wanted, done in
             DispatchQueue.main.async {
                 self?.preparations += 1
                 let number = self?.preparations
                 // The end of the paste before came first on this queue, so the wait is known here.
                 DispatchQueue.main.asyncAfter(deadline: .now() + clipboard.waitBeforePut) {
                     // Two waits can end in either order: an insertion given up meanwhile must not take the clipboard.
-                    let plan = self?.preparations == number ? self?.prepare(snippet) : nil
+                    let plan = self?.preparations == number && wanted.value ? self?.prepare(snippet) : nil
                     input.perform { done(plan) }
                 }
             }
@@ -2418,6 +2418,7 @@ public final class Engine {
         }
         if storedApprovals.isReadable { storedApprovals = .loaded(set) }
         queueApprovals(queued, approve: false)
+        if sessionApprovals.isEmpty { approvalWriteProblem = nil }
         updateGate()
     }
 

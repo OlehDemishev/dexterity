@@ -73,8 +73,9 @@ struct TypingEnvironment {
     var session: () -> KeyEngine.KeyTriggerSession = { KeyEngine.KeyTriggerSession() }
     var now: () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
     /// Renders the snippet on the main thread (it needs the clipboard, or has many variables), puts it on the clipboard if it
-    /// is to be pasted, and answers on the input thread; nil: it cannot be inserted.
-    var prepare: (Snippet, @escaping (SnippetPlan?) -> Void) -> Void = { _, done in done(nil) }
+    /// is to be pasted, and answers on the input thread; nil: it cannot be inserted. `wanted` is false once the insertion is
+    /// over: then nothing is rendered and the clipboard is left alone.
+    var prepare: (Snippet, _ wanted: Atomic<Bool>, @escaping (SnippetPlan?) -> Void) -> Void = { _, _, done in done(nil) }
     /// The paste of `token` was posted (restore the clipboard in a moment) or will not be (restore it now). Every plan that
     /// pastes is ended exactly once, also a late one.
     var pasteEnded: (_ token: Int, _ posted: Bool) -> Void = { _, _ in }
@@ -201,6 +202,8 @@ final class TypingController: TypedKeySink {
         var panelStays = false
         /// It would stay so long (a slow double-click setting) that a held key's one second could run out meanwhile.
         var staysLong = false
+        /// Told false when the insertion is given up while the main thread still prepares it.
+        var wanted: Atomic<Bool>?
         /// A picked snippet: a key-down was taken while its panel stayed (false), or Escape before the text could go (true).
         var keyTyped: ((_ escape: Bool) -> Void)?
     }
@@ -468,7 +471,9 @@ final class TypingController: TypedKeySink {
 
     private func prepare(_ snippet: Snippet, token: Int) {
         let end = environment.pasteEnded
-        environment.prepare(snippet) { [weak self] plan in
+        let wanted = Atomic(true)
+        pending?.wanted = wanted
+        environment.prepare(snippet, wanted) { [weak self] plan in
             if let self {
                 self.prepared(token, plan)
             } else if let paste = plan?.pasteToken {
@@ -549,6 +554,7 @@ final class TypingController: TypedKeySink {
     private func abort(silently: Bool = false) {
         guard let insertion = pending else { return }
         pending = nil
+        insertion.wanted?.set(false)
         // What goes out here is not read.
         forget()
         cancelTimer()
