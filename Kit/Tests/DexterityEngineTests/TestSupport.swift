@@ -339,7 +339,7 @@ extension EngineHarness {
             while !actions.value, Date() < limit { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.001)) }
             DispatchQueue.main.async { main.set(true) }
             while !main.value, Date() < limit { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.001)) }
-            XCTAssertTrue(actions.value && main.value, "the actions queue did not finish", file: file, line: line)
+            guard actions.value && main.value else { return XCTFail("the actions queue did not finish", file: file, line: line) }
         }
     }
 }

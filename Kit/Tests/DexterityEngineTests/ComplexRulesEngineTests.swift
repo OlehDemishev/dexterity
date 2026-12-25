@@ -510,12 +510,18 @@ final class ComplexRulesEngineTests: XCTestCase {
         let empty = Rule(name: "Empty", trigger: shortcut("e", [.ctrl]), actions: [])
         try start([mixed, empty])
         NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.willSleepNotification, object: nil)
+        defer {
+            NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didWakeNotification, object: nil)
+            flushMain()
+        }
         flushMain()
         XCTAssertEqual(engine.execute(.runRule(name: "Mixed"), from: .ui), .failed(message: Engine.pausedMessage))
         XCTAssertNotEqual(engine.execute(.runRule(name: "Empty"), from: .ui), .failed(message: Engine.pausedMessage), "it changes and presses nothing")
         _ = fire(shortcut("m", [.ctrl]))
         XCTAssertEqual(variables(), [])
-        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didWakeNotification, object: nil)
+        // Decided just before the Mac went to sleep: the actions arrive after it.
+        engine.runActions([.setVariable(name: nav, value: "on")])
+        XCTAssertEqual(variables(), [])
     }
 
     func testRunningARuleByNameThatPressesKeysDoesNotSayOkWhilePaused() throws {

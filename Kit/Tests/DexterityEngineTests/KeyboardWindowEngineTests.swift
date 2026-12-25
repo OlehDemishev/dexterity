@@ -166,6 +166,8 @@ final class KeyboardWindowEngineTests: XCTestCase {
             try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: h.store.modulesDirectory.path)
             _ = h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false), from: .ui)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: h.store.modulesDirectory.path)
+            XCTAssertFalse(tap.isRunning, "off for this session")
+            XCTAssertTrue(try JSONDecoder().decode(ModuleSettings.self, from: Data(contentsOf: file)).enabled, "not written")
             XCTAssertEqual(h.engine.execute(command, from: .ui), .ok)
             var written = try JSONDecoder().decode(ModuleSettings.self, from: Data(contentsOf: file))
             XCTAssertFalse(written.enabled)

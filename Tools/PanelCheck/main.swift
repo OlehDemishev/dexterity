@@ -277,7 +277,7 @@ func run() -> Int32 {
         print("FAIL a tall leader hint reaches past the top of the screen")
         failures += 1
     }
-    print(failures == 0 ? "PanelCheck: \(cases.count) panels measured, all plausible" : "PanelCheck: \(failures) of \(cases.count) panels FAILED")
+    print(failures == 0 ? "PanelCheck: \(cases.count) panels measured, all plausible" : "PanelCheck: \(failures) checks FAILED (\(cases.count) panels measured)")
     return failures == 0 ? 0 : 1
 }
 

@@ -63,14 +63,21 @@ public enum SnippetTransfer {
         var counts: [Unicode.Scalar: Int] = [",": 0, ";": 0, "\t": 0]
         var quoted = false
         var fieldStarts = true
-        for scalar in scalars {
-            // As below: a quotation mark opens a field only at its start; inside one it is text.
+        var place = 0
+        while place < scalars.count {
+            let scalar = scalars[place]
+            // As below: a quotation mark opens a field only at its start; inside one a doubled one is text.
+            if scalar == "\"", quoted, place + 1 < scalars.count, scalars[place + 1] == "\"" {
+                place += 2
+                continue
+            }
             if scalar == "\"", quoted || fieldStarts { quoted.toggle() }
             fieldStarts = !quoted && counts[scalar] != nil
             if !quoted {
                 if scalar == "\n" || scalar == "\r" { break }
                 if counts[scalar] != nil { counts[scalar]! += 1 }
             }
+            place += 1
         }
         var delimiter: Unicode.Scalar = ","
         for candidate: Unicode.Scalar in [";", "\t"] where counts[candidate]! > counts[delimiter]! { delimiter = candidate }

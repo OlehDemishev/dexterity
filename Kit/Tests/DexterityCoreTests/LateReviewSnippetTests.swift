@@ -42,6 +42,18 @@ final class LateReviewSnippetTests: XCTestCase {
         XCTAssertThrowsError(try SnippetTransfer.csvRows(data))
     }
 
+    /// A doubled quotation mark is text: it neither ends the field nor lets what follows count (#129).
+    func testDoubledQuotesInTheFirstLineDoNotDecideTheDelimiter() throws {
+        for (text, rows) in [
+            ("\"12\"\" screen; 4K; IPS\",price\n", [["12\" screen; 4K; IPS", "price"]]),
+            ("\"a\"\"\nb\";c;d\n", [["a\"\nb", "c", "d"]]),
+            ("\"a\"\";\";b;c\nd,e;f;g\n", [["a\";", "b", "c"], ["d,e", "f", "g"]]),
+            ("\"\"\"a;b;c\"\"\",d\n", [["\"a;b;c\"", "d"]])
+        ] {
+            XCTAssertEqual(try SnippetTransfer.csvRows(Data(text.utf8)), rows, text)
+        }
+    }
+
     func testAUTF32FileIsNotReadAsUTF16() {
         let data = Data([0xFF, 0xFE, 0x00, 0x00, 0x61, 0x00, 0x00, 0x00])
         XCTAssertThrowsError(try SnippetTransfer.csvRows(data)) { XCTAssertEqual($0 as? SnippetTransfer.ImportError, .encoding) }

@@ -234,6 +234,7 @@ let keyboardReviewChecks: [Check] = [
     },
     Check(name: "keyboard review: a yes counts in either order with the dialog's own closing") { h in
         let m = h.openKeyboard()
+        defer { m.close() }
         m.selection = rcmd
         for closedFirst in [true, false] {
             m.choose(.action); h.completeOpenApp(m); m.saveAction(); h.pump()
@@ -246,7 +247,6 @@ let keyboardReviewChecks: [Check] = [
             if !closedFirst { closes() }
             h.expect(h.app.rules.isEmpty && m.confirmation == nil, "the yes was lost, dialog closed first: \(closedFirst)")
         }
-        m.close()
     },
     Check(name: "keyboard review: a change from elsewhere ends the choosing of a key") { h in
         let m = h.openKeyboard()

@@ -93,14 +93,18 @@ final class TypingWorld {
     var after: String { get { locked { _after } } set { locked { _after = newValue } } }
     var text: String { locked { _before + _after } }
     /// Every key event that reached the app: "<code><d or u>".
-    private(set) var log: [String] = []
+    private var _log: [String] = []
+    var log: [String] { locked { _log } }
     /// Keys down in the app's eyes.
-    private(set) var down: Set<Int64> = []
+    private var _down: Set<Int64> = []
+    var down: Set<Int64> { locked { _down } }
     var clipboard: () -> String = { "" }
     /// Every key that went down in the app, with what it typed.
-    private(set) var downs: [(code: Int64, characters: String, command: Bool)] = []
+    private var _downs: [(code: Int64, characters: String, command: Bool)] = []
+    var downs: [(code: Int64, characters: String, command: Bool)] { locked { _downs } }
     /// The mark (`eventSourceUserData`) of every key event that reached the app.
-    private(set) var marks: [Int64] = []
+    private var _marks: [Int64] = []
+    var marks: [Int64] { locked { _marks } }
 
     static func characters(of event: CGEvent) -> String {
         var length = 0
@@ -114,14 +118,14 @@ final class TypingWorld {
     private func applyLocked(_ event: CGEvent) {
         let code = event.getIntegerValueField(.keyboardEventKeycode)
         guard event.type == .keyDown || event.type == .keyUp else { return }
-        marks.append(event.getIntegerValueField(.eventSourceUserData))
-        log.append("\(code)\(event.type == .keyDown ? "d" : "u")")
+        _marks.append(event.getIntegerValueField(.eventSourceUserData))
+        _log.append("\(code)\(event.type == .keyDown ? "d" : "u")")
         guard event.type == .keyDown else {
-            down.remove(code)
+            _down.remove(code)
             return
         }
-        down.insert(code)
-        downs.append((code, Self.characters(of: event), event.flags.contains(.maskCommand)))
+        _down.insert(code)
+        _downs.append((code, Self.characters(of: event), event.flags.contains(.maskCommand)))
         if event.flags.contains(.maskCommand) {
             if code == 9 { before += clipboard() }
             return

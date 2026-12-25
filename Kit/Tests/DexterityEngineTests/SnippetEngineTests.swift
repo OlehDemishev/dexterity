@@ -496,15 +496,20 @@ final class SnippetEngineTests: XCTestCase {
     /// the stay.
     func testAKeyLetGoEndsAStayThatWouldUseUpTheWait() {
         t.save(address)
-        var ended = false
-        t.onInput { [module = t.module] in
-            let controller = module.typingController!
-            XCTAssertTrue(controller.insert(self.address, front: TypingHarness.front, panelStays: 0.8,
-                                            keyTyped: { _ in ended = true }, allowed: { true }))
-            _ = controller.takes(TypingKeys.event(55, down: false))
-            controller.dropPicked()
+        // A key's up, and a modifier's: macOS reports that one as a change of the flags.
+        for type: CGEventType in [.keyUp, .flagsChanged] {
+            var ended = false
+            t.onInput { [module = t.module] in
+                let controller = module.typingController!
+                XCTAssertTrue(controller.insert(self.address, front: TypingHarness.front, panelStays: 0.8,
+                                                keyTyped: { _ in ended = true }, allowed: { true }))
+                let event = TypingKeys.event(type == .keyUp ? TypingKeys.returnKey : 55, down: false)
+                event.type = type
+                _ = controller.takes(event)
+                controller.dropPicked()
+            }
+            XCTAssertTrue(ended, "\(type.rawValue)")
         }
-        XCTAssertTrue(ended)
     }
 
     // MARK: - Privacy
