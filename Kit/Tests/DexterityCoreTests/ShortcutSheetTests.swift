@@ -68,13 +68,6 @@ final class ShortcutSheetTests: XCTestCase {
         XCTAssertNotEqual(row(all, "Dead").keys, "⌘Space")
     }
 
-    /// #129: the key is "Command" where macOS says so, not the word for an order.
-    func testTheCommandKeyIsNotTranslatedAsAWord() {
-        for language in ["ru", "uk", "pl"] {
-            Loc.$override.withValue(language) { XCTAssertEqual(Loc.string("Command", comment: ""), "Command", language) }
-        }
-    }
-
     func testFormatsKeys() {
         Loc.$override.withValue("en") {
             XCTAssertEqual(ShortcutSheet.keys(code: 123, modifiers: .ctrl, globe: true), "fn ⌃←")

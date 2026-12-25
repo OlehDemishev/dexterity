@@ -15206,13 +15206,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Command"
+            "value" : "Команда"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Command"
+            "value" : "Polecenie"
           }
         },
         "es" : {
@@ -15224,7 +15224,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Command"
+            "value" : "Команда"
           }
         }
       }
