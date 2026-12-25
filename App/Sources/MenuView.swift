@@ -40,8 +40,8 @@ struct MenuView: View {
             }
             if let problem = model.status.keyRemapProblem {
                 // Key remaps that another app already maps, or a mapping that cannot be read (#67).
-                Text(problem)
-                    .font(.caption).foregroundStyle(.orange)
+                WarningLabel(problem)
+                    .font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !model.status.accessibilityGranted {
@@ -60,16 +60,20 @@ struct MenuView: View {
                 .lineLimit(2)
 
             if let error = model.status.configError {
-                Text(error).font(.caption).foregroundStyle(.red)
+                WarningLabel.failure(error).font(.caption)
             }
             if !model.status.unreadableRules.isEmpty {
                 // Leads to the rules that could not be read in the Rules window (#26).
-                Button("Could not read \(model.status.unreadableRules.count) rules; they are off and kept in the file. Show…") {
+                Button {
                     model.editor.selectFirstUnreadable()
                     openRules()
+                } label: {
+                    WarningLabel {
+                        Text("Could not read \(model.status.unreadableRules.count) rules; they are off and kept in the file. Show…")
+                    }
                 }
                 .buttonStyle(.link)
-                .font(.caption).foregroundStyle(.orange)
+                .font(.caption)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .help(model.status.unreadableRules.joined(separator: "\n"))
@@ -80,11 +84,13 @@ struct MenuView: View {
                     model.editor.selectWaitingList()
                     openRules()
                 } label: {
-                    Text("\(model.status.waitingRules) rules wait for your approval before they can run. Review…",
-                         comment: "Link in the menu when rules wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.")
+                    WarningLabel(symbol: "hand.raised.fill") {
+                        Text("\(model.status.waitingRules) rules wait for your approval before they can run. Review…",
+                             comment: "Link in the menu when rules wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.")
+                    }
                 }
                 .buttonStyle(.link)
-                .font(.caption).foregroundStyle(.orange)
+                .font(.caption)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -94,11 +100,13 @@ struct MenuView: View {
                     model.snippets.request(.waiting)
                     openSnippets()
                 } label: {
-                    Text("\(model.status.waitingSnippets ?? 0) snippets wait for your approval. Review…",
-                         comment: "Link in the menu when snippets wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.")
+                    WarningLabel(symbol: "hand.raised.fill") {
+                        Text("\(model.status.waitingSnippets ?? 0) snippets wait for your approval. Review…",
+                             comment: "Link in the menu when snippets wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.")
+                    }
                 }
                 .buttonStyle(.link)
-                .font(.caption).foregroundStyle(.orange)
+                .font(.caption)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }

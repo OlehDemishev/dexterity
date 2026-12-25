@@ -9,7 +9,7 @@ struct WaitingSnippetsRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "hand.raised.fill").foregroundStyle(.orange).accessibilityHidden(true)
+            WarningSign(symbol: "hand.raised.fill")
             Text("\(count) snippets wait for your approval", comment: "Row at the top of the snippet list. Plural.")
                 .font(.headline)
                 .fixedSize(horizontal: false, vertical: true)
@@ -28,7 +28,7 @@ struct WaitingSnippetsDetail: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     if let failure = snippets.failure {
-                        Text(verbatim: failure).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                        WarningLabel.failure(failure).fixedSize(horizontal: false, vertical: true)
                     }
                     Text("These snippets have no approval as they are now, so they are not inserted until you approve them. A snippet types into whatever app is in front. Approve only snippets you wrote yourself. If you do not know one, delete it.")
                         .foregroundStyle(.secondary)
@@ -166,7 +166,7 @@ struct SnippetFullDisplay: View {
     }
 
     private func note(_ text: LocalizedStringKey, _ symbol: String) -> some View {
-        Label { Text(text) } icon: { Image(systemName: symbol).foregroundStyle(.orange) }
+        WarningLabel(symbol: symbol) { Text(text) }
             .font(.caption.weight(.semibold))
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -194,7 +194,7 @@ struct SnippetFlagNotes: View {
     }
 
     private func note(_ text: Text, _ symbol: String) -> some View {
-        Label { text } icon: { Image(systemName: symbol).foregroundStyle(.orange) }
+        WarningLabel(symbol: symbol) { text }
             .font(.caption)
             .fixedSize(horizontal: false, vertical: true)
     }

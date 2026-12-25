@@ -110,7 +110,7 @@ struct ShortcutRowView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(row.conflicts, id: \.self) { conflict in
                     // Only the sign is orange: orange text on white has a contrast of 2.3 to 1.
-                    Label { Text(verbatim: conflict) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+                    WarningLabel(conflict)
                         .font(.caption)
                         .fixedSize(horizontal: false, vertical: true)
                 }

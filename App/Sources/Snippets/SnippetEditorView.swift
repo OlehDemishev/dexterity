@@ -23,7 +23,7 @@ struct SnippetEditorView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
-                    Image(systemName: "hand.raised.fill").foregroundStyle(.orange).accessibilityHidden(true)
+                    WarningSign(symbol: "hand.raised.fill")
                     Text("This snippet waits for your approval and is not inserted until then.")
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
@@ -57,8 +57,7 @@ struct SnippetEditorView: View {
 
     @ViewBuilder private var banners: some View {
         if let failure = snippets.failure {
-            Label { Text(verbatim: failure) } icon: { Image(systemName: "exclamationmark.octagon.fill") }
-                .foregroundStyle(.red)
+            WarningLabel.failure(failure)
                 .fixedSize(horizontal: false, vertical: true)
         }
         if let conflict = snippets.conflict {
@@ -142,8 +141,7 @@ struct SnippetEditorView: View {
     }
 
     private func warning(_ text: String) -> some View {
-        // Only the sign is orange: orange text on white has a contrast of 2.3 to 1.
-        Label { Text(verbatim: text) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+        WarningLabel(text)
             .font(.caption)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -172,22 +170,24 @@ struct SnippetEditorView: View {
     }
 
     private func buttons(_ draft: Snippet) -> some View {
-        HStack {
-            if snippets.original != nil {
-                Button("Delete…", role: .destructive) { confirmDelete = true }
-            }
-            Spacer()
+        VStack(alignment: .leading, spacing: 8) {
+            // On a line of its own: beside three buttons a long sentence would have no room.
             if let problem = snippets.problem, snippets.isDirty, !draft.text.isEmpty {
-                Text(verbatim: problem.message)
+                WarningLabel.failure(problem.message)
                     .font(.caption)
-                    .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button("Revert") { snippets.useSaved() }
-                .disabled(!snippets.isDirty || snippets.original == nil)
-            Button("Save") { snippets.save() }
-                .keyboardShortcut("s", modifiers: .command)
-                .disabled(!snippets.canSave)
+            HStack {
+                if snippets.original != nil {
+                    Button("Delete…", role: .destructive) { confirmDelete = true }
+                }
+                Spacer()
+                Button("Revert") { snippets.useSaved() }
+                    .disabled(!snippets.isDirty || snippets.original == nil)
+                Button("Save") { snippets.save() }
+                    .keyboardShortcut("s", modifiers: .command)
+                    .disabled(!snippets.canSave)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)

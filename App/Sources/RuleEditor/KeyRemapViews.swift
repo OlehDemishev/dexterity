@@ -103,7 +103,7 @@ private struct Notice: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: systemImage).foregroundStyle(tint).accessibilityHidden(true)
+            WarningSign(symbol: systemImage, tint: tint)
             Text(verbatim: text).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             Spacer(minLength: 0)
         }
@@ -166,9 +166,8 @@ private struct RemapRow: View {
                 .accessibilityLabel("Delete")
             }
             if let problem {
-                Text(verbatim: problem.message)
+                WarningLabel.failure(problem.message)
                     .font(.caption)
-                    .foregroundStyle(.red)
             }
         }
         .opacity(remap.enabled ? 1 : 0.6)
