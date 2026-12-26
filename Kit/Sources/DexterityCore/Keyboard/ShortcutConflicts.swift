@@ -365,7 +365,7 @@ struct ShortcutConflicts {
 
     /// A shortcut's keys, only as the key tap would ask for it (`Trigger.matchKey`): a hand-written "keycode:49" never
     /// runs, so it shares nothing with ⌘Space.
-    private static func combination(shortcut matchKey: Trigger) -> SequenceLeader? {
+    static func combination(shortcut matchKey: Trigger) -> SequenceLeader? {
         guard case .keyboardShortcut(let combo) = matchKey, let code = KeyCodes.code(for: combo.key),
               KeyCodes.name(for: code) == combo.key.lowercased() else { return nil }
         return SequenceLeader(code: code, modifiers: ModifierKeys(combo.modifiers))
