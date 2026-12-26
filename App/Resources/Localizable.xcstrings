@@ -2259,7 +2259,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Все программы, кроме этих"
+            "value" : "Все приложения, кроме этих"
           }
         }
       }
@@ -4816,7 +4816,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Только эти программы"
+            "value" : "Только эти приложения"
           }
         }
       }
@@ -5185,7 +5185,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Защищённые программы"
+            "value" : "Защищённые приложения"
           }
         }
       }
@@ -5290,7 +5290,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Захист від завершення та закриття"
+            "value" : "Захист від випадкового завершення та закриття"
           }
         },
         "pl" : {
@@ -5308,7 +5308,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Защита от завершения и закрытия"
+            "value" : "Защита от случайного завершения и закрытия"
           }
         }
       }
@@ -5917,13 +5917,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La función se retiene hasta que la mantengas pulsada o la pulses dos veces; con Mayúsculas, Opción o Control no se toca. Tu propia regla para las mismas teclas va primero. Salir desde un menú o con una regla no se retiene."
+            "value" : "La función rápida se retiene hasta que la mantengas pulsada o la pulses dos veces; con Mayúsculas, Opción o Control no se toca. Tu propia regla para las mismas teclas va primero. Salir desde un menú o con una regla no se retiene."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сочетание задерживается, пока вы не удержите его или не нажмёте дважды; с Shift, Option или Control оно не меняется. Ваше собственное правило для тех же клавиш действует первым. Завершение из меню или правилом не задерживается."
+            "value" : "Сочетание сработает, только если удержать его или нажать дважды. Сочетания с Shift, Option или Control не затрагиваются. Ваше собственное правило для тех же клавиш важнее. Завершение из меню или правилом не задерживается."
           }
         }
       }

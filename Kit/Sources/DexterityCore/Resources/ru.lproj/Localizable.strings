@@ -303,7 +303,7 @@
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не удалось сохранить настройки модуля, поэтому ничего не изменено.</string>
 	<key>Could not save the quit and close protection settings.</key>
-	<string>Не удалось сохранить настройки защиты от завершения и закрытия.</string>
+	<string>Не удалось сохранить настройки защиты от случайного завершения и закрытия.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не удалось сохранить файл правил, поэтому ничего не удалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -615,7 +615,7 @@
 	<key>Not shown: %lld.</key>
 	<string>Не показано: %lld.</string>
 	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
-	<string>Ничего не защищено: выбрано «Только эти программы», а список пуст.</string>
+	<string>Ничего не защищено: выбрано «Только эти приложения», а список пуст.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Ничего не распознано: палец не выполнил касание.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -929,7 +929,7 @@
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Сокращение «%@» — начало этого и сработает первым.</string>
 	<key>The app “%@” is in the list more than once.</key>
-	<string>Программа «%@» есть в списке более одного раза.</string>
+	<string>Приложение «%@» есть в списке более одного раза.</string>
 	<key>The built-in keyboard</key>
 	<string>Встроенная клавиатура</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>

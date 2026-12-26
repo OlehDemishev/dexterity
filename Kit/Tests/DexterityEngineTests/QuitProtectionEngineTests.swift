@@ -257,6 +257,30 @@ final class QuitProtectionEngineTests: XCTestCase {
         XCTAssertEqual(replaced.codes + poster.codes, [])
     }
 
+    func testCommandLetGoWhileTheKeyStillWaitedEndsIt() {
+        start(recognizers: [waitsOnQ()])
+        save(hold)
+        XCTAssertFalse(key(q, true))
+        modifiers([])
+        pass()
+        XCTAssertEqual(replaced.codes + poster.codes, ["55u"], "⌘ goes up; it was up before the late ⌘Q was typed, so no ⌘Q")
+        XCTAssertFalse(key(q, false), "the press was kept back, so its up is")
+    }
+
+    func testTheLayoutsKeysAreKnownWhenTheModuleIsSwitchedOnLater() {
+        start()
+        XCTAssertEqual(h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false), from: .ui), .ok)
+        save(hold)
+        XCTAssertEqual(h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: true), from: .ui), .ok)
+        h.engine.frontApp.bundleID.set(front)
+        guard let changed = inputMethods.changed else { return XCTFail("the layout is not watched") }
+        changed(InputSource(composes: false, layout: Data([1])))
+        XCTAssertFalse(key(7, true), "the key that types q")
+        XCTAssertFalse(key(7, false))
+        XCTAssertTrue(key(q, true), "types x in this layout")
+        XCTAssertTrue(key(q, false))
+    }
+
     func testAnotherProgramsEventsAndARulesKeysAreNeverKeptBack() {
         start()
         save(hold)

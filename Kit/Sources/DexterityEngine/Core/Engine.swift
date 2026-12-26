@@ -639,6 +639,7 @@ public final class Engine {
             cancelTriggerRecordingIfNothingListens()
             endShapeRecordingIfNothingListens()
             updateActionHandlers()
+            updateInputWatch()
             updateLayoutWatch()
             refreshStatus()
             guard saved else {
@@ -1784,8 +1785,7 @@ public final class Engine {
         layoutSwitcher.perform(target) { [weak self] problem in self?.onShowHUD?(problem.message) }
     }
 
-    /// Main thread. The input source is watched only while something typed is matched.
-    /// The input source is watched while abbreviations are armed, or the protection needs to know which keys type q and w.
+    /// Main thread. The input source is watched only while abbreviations are armed, or the protection needs to know which keys type q and w.
     private func updateInputWatch() {
         let protects = QuitProtectionSettings(settings: moduleSettings[Self.keyboardModuleID] ?? ModuleSettings()).isOn
             && modules.contains { $0.id == Self.keyboardModuleID && $0.isRunning }

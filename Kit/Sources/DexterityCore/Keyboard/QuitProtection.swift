@@ -228,6 +228,10 @@ public struct QuitProtection: Sendable {
     private var pending: Pending?
     private var fates: [UInt16: Fate] = [:]
     private var passedDown: Set<UInt16> = []
+    /// When the newest press of a key other than the shortcut's arrived, and when ⌘ alone was last over. Times only. A shortcut the
+    /// key engine held for a while and types late may be older than what ended it (`keepsBack`).
+    private var otherPress: [ProtectedShortcut: TimeInterval] = [:]
+    private var commandOver = -TimeInterval.infinity
     /// Keys taken before an end that may still be held: their repeats stay kept back.
     public var repeatGuard: Set<UInt16> = []
 
@@ -247,7 +251,11 @@ public struct QuitProtection: Sendable {
     }
 
     /// A key went down on the keyboard, whatever becomes of it: another key ends what waits.
-    public mutating func sawPress(_ code: UInt16) {
+    /// `time`: when it arrived.
+    public mutating func sawPress(_ code: UInt16, at time: TimeInterval = -.infinity) {
+        for shortcut in ProtectedShortcut.allCases where keys.shortcut(of: code) != shortcut {
+            otherPress[shortcut] = max(time, otherPress[shortcut] ?? time)
+        }
         fates[code] = nil
         repeatGuard.remove(code)
         if let pending, pending.code != code { self.pending = nil }
@@ -259,7 +267,8 @@ public struct QuitProtection: Sendable {
     }
 
     /// The modifiers changed: letting go of ⌘, or adding one, ends a hold.
-    public mutating func sawModifiers(_ flags: KeyFlags) {
+    public mutating func sawModifiers(_ flags: KeyFlags, at time: TimeInterval = -.infinity) {
+        if !Self.isExactlyCommand(flags) { commandOver = max(time, commandOver) }
         if pending?.mode == .hold, !Self.isExactlyCommand(flags) { pending = nil }
     }
 
@@ -294,7 +303,7 @@ public struct QuitProtection: Sendable {
                 return fates[code] != nil || repeatGuard.contains(code) || applies
             }
             let was = pending
-            sawPress(code)
+            sawPress(code, at: event.time)
             pending = nil
             if let was, was.mode == .pressTwice, was.code == code, was.shortcut == shortcut, was.app == app, event.time < was.deadline {
                 fates[code] = .noRepeat
@@ -306,10 +315,12 @@ public struct QuitProtection: Sendable {
                 return false
             }
             let mode = settings.mode(of: shortcut)
+            fates[code] = .kept
+            // It waited in the key engine, and another key came, or ⌘ was let go, before it was typed: kept back, and over.
+            if event.time < otherPress[shortcut] ?? -.infinity || (mode == .hold && event.time < commandOver) { return true }
             let time = mode == .hold ? settings.holdTime : settings.secondPressTime
             pending = Pending(code: code, shortcut: shortcut, mode: mode, app: app, deadline: event.time + time,
                               commandFlags: event.flags.intersection(KeyFlags(rawValue: KeyFlags.command.rawValue | 0x8 | 0x10)))
-            fates[code] = .kept
             return true
         }
     }

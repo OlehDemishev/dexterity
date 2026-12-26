@@ -242,4 +242,31 @@ final class QuitProtectionTests: XCTestCase {
             XCTAssertEqual(QuitHint(shortcut: .close, mode: .pressTwice, letter: "W").text, "Press ⌘W again to close")
         }
     }
+
+    // MARK: - Typed late by the key engine
+
+    func testAShortcutOlderThanWhatEndedItIsKeptBackAndWaitsForNothing() {
+        for (what, ending) in [("another key", { (m: inout QuitProtection) in m.sawPress(48, at: 1.2) }),
+                               ("⌘ let go", { (m: inout QuitProtection) in m.sawModifiers([], at: 1.2) })] {
+            var late = machine()
+            ending(&late)
+            XCTAssertTrue(late.keepsBack(.down(q, at: 1.1, flags: cmd), app: app), what)
+            XCTAssertNil(late.deadline, what)
+            XCTAssertNil(late.hint, what)
+            XCTAssertTrue(late.keepsBack(.up(q, at: 1.3, flags: []), app: app), "\(what): its up")
+            XCTAssertTrue(late.keepsBack(.down(q, at: 1.4, flags: cmd), app: app), what)
+            XCTAssertEqual(late.deadline, 2.0, "\(what): the next press is a new one")
+        }
+    }
+
+    func testPressTwiceDoesNotMindCommandLetGoButAnotherKey() {
+        var machine = machine()
+        machine.sawModifiers([], at: 1.2)
+        XCTAssertTrue(machine.keepsBack(.down(w, at: 1.1, flags: cmd), app: app))
+        XCTAssertNotNil(machine.hint)
+        machine.end()
+        machine.sawPress(tab, at: 1.6)
+        XCTAssertTrue(machine.keepsBack(.down(w, at: 1.5, flags: cmd), app: app))
+        XCTAssertNil(machine.hint)
+    }
 }

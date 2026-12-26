@@ -46,9 +46,12 @@ final class KeyProtection: KeyProtecting {
 
     func saw(_ event: KeyEvent) {
         switch event.kind {
-        case .down: if !event.isRepeat { machine.sawPress(event.code) }
+        case .down:
+            guard !event.isRepeat else { break }
+            machine.keys = environment.keys()
+            machine.sawPress(event.code, at: event.time)
         case .up: machine.sawRelease(event.code)
-        case .flagsChanged: machine.sawModifiers(event.flags)
+        case .flagsChanged: machine.sawModifiers(event.flags, at: event.time)
         }
         update()
     }

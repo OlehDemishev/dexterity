@@ -70,7 +70,8 @@ struct QuitProtectionSections: View {
                 AppLabel(bundleID: bundleID)
                 Spacer()
                 Button {
-                    model.change { $0.apps.remove(at: index) }
+                    // The row may be gone already (a second click, a change of the file).
+                    model.change { if $0.apps.indices.contains(index), $0.apps[index] == bundleID { $0.apps.remove(at: index) } }
                 } label: {
                     Label("Remove \(apps.catalog.displayName(for: bundleID))", systemImage: "minus.circle")
                         .labelStyle(.iconOnly)
