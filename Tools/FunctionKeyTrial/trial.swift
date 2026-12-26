@@ -89,7 +89,7 @@ final class Trial: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var step = Step.start
     var lines: [String] = []
     var downs = 0, repeats = 0, ups = 0
-    var switchPlanned = false, waitingToStart = false, changed = false
+    var switchPlanned = false, waitingToStart = false, changed = false, restored = true
     var signals: [DispatchSourceSignal] = []
 
     let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 330), styleMask: [.titled, .closable],
@@ -130,7 +130,9 @@ final class Trial: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if let mode = next.mode { apply(mode) }
         if next == .done { finish() }
         title.stringValue = next == .start || next == .done ? "Проба F1–F12" : "Шаг \(next.rawValue) из 6"
-        body.stringValue = next.text
+        body.stringValue = next == .done && !restored
+            ? "macOS не приняла возврат режима. Перезагрузи Mac, и он станет прежним.\n\nНажми «Скопировать итог» и пришли его мне."
+            : next.text
         setButtons(waitingToStart ? ["Начать"] : next.answers)
         updateSeen()
     }
@@ -158,8 +160,8 @@ final class Trial: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func restore() {
         guard changed else { return }
         changed = false
-        let taken = keyboards.set(systemMode())
-        lines.append("Режим возвращён: \(taken ? "да" : "НЕТ")")
+        restored = keyboards.set(systemMode())
+        lines.append("Режим возвращён: \(restored ? "да" : "НЕТ")")
     }
 
     func finish() {
@@ -241,7 +243,6 @@ final class Trial: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let view = window.contentView!
         view.layoutSubtreeIfNeeded()
         let image = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
-        window.backgroundColor.setFill()
         view.cacheDisplay(in: view.bounds, to: image)
         try image.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: file))
     }
@@ -256,6 +257,7 @@ if arguments.first == "--check" {
 let app = NSApplication.shared
 if arguments.first == "--pictures", arguments.count == 2 {
     app.setActivationPolicy(.prohibited)
+    app.appearance = NSAppearance(named: .aqua) // the picture has no background: dark text shows on white
     let trial = Trial(keyboards: keyboards, dry: true)
     while true {
         try trial.draw(to: "\(arguments[1])/step-\(trial.step.rawValue).png")
