@@ -12,7 +12,7 @@ final class SnippetMenuKeyEngineTests: XCTestCase {
     private var huds: [String] = []
 
     private let a: UInt16 = 0, h: UInt16 = 4, j: UInt16 = 38, k: UInt16 = 40, w: UInt16 = 13, x: UInt16 = 7
-    private let space: UInt16 = 49, f18: UInt16 = 79, down: UInt16 = 125
+    private let space: UInt16 = 49, f19: UInt16 = 80, down: UInt16 = 125
 
     override func setUp() {
         super.setUp()
@@ -65,9 +65,9 @@ final class SnippetMenuKeyEngineTests: XCTestCase {
     /// Every way a rule can be run from the keyboard here.
     private func pressEveryRule() {
         // Hyper and W.
-        t.down(f18)
+        t.down(f19)
         t.press(w, "w")
-        t.up(f18)
+        t.up(f19)
         t.pump(0.05)
         t.press(k, "k", flags: .maskCommand)
         t.pump(0.05)
@@ -134,12 +134,12 @@ final class SnippetMenuKeyEngineTests: XCTestCase {
     }
 
     func testWhatHyperHoldsIsLetGoWhenThePanelOpens() {
-        t.down(f18)
+        t.down(f19)
         t.down(h, "h")
         assertLetGo(holding: 4)
         XCTAssertEqual(Array(t.poster.codes.suffix(4)).map { $0.last }, ["u", "u", "u", "u"])
         t.up(h)
-        t.up(f18)
+        t.up(f19)
         XCTAssertEqual(held, 0)
     }
 
@@ -166,11 +166,11 @@ final class SnippetMenuKeyEngineTests: XCTestCase {
     /// "Show snippets" bound to a Hyper shortcut: the panel opens while Hyper is still held, and nothing of it stays down.
     func testAHyperShortcutOpensItAndHyperIsLetGo() {
         rule("panel", .keyboardShortcut(combo: KeyCombo(key: "j", modifiers: [.ctrl, .opt, .shift, .cmd])), .showSnippets)
-        t.down(f18)
+        t.down(f19)
         t.press(j, "j")
         waitOpen()
         XCTAssertEqual(held, 0)
-        t.up(f18)
+        t.up(f19)
         XCTAssertEqual(held, 0)
     }
 
@@ -192,11 +192,11 @@ final class SnippetMenuKeyEngineTests: XCTestCase {
 
     func testRepeatsOfAHyperShortcutDoNotReachThePanel() {
         panelRule([.ctrl, .opt, .shift, .cmd])
-        t.down(f18)
+        t.down(f19)
         t.down(j, "j")
         assertNoRepeatReachesThePanel()
         t.up(j)
-        t.up(f18)
+        t.up(f19)
     }
 
     func testRepeatsOfATapHoldShortcutDoNotReachThePanel() {

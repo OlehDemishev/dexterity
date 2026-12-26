@@ -197,7 +197,7 @@ final class KeyModelTests: XCTestCase {
         var now: TimeInterval = 0
         /// Keys the user holds: code → whether the arbiter has been told of its down.
         var physical: Set<UInt16> = []
-        /// How many keyboards hold a key down (a second keyboard can press the same key: Caps Lock is F18 on every one).
+        /// How many keyboards hold a key down (a second keyboard can press the same key: Caps Lock is F19 on every one).
         var pressCount: [UInt16: Int] = [:]
         /// The modifiers held for the user before and after the arbiter call whose posts are being looked at.
         var heldWindow: KeyFlags = []

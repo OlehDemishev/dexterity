@@ -98,8 +98,8 @@ enum KeyTest {
         func evaluate(_ window: [KeyEvent]) -> KeyVerdict { verdict(window) }
     }
 
-    /// Hyper on a made-up key (79 is F18 in real life, but nothing here is a real key press) and a Super on 105.
-    static let hyperKey: UInt16 = 79
+    /// Hyper on a made-up key (80 is F19 in real life, but nothing here is a real key press) and a Super on 105.
+    static let hyperKey: UInt16 = 80
     static let superKey: UInt16 = 105
     static func hyper(tap: HeldModifiersRecognizer.Tap, holdTime: TimeInterval = 0.5) -> HeldModifiersRecognizer {
         HeldModifiersRecognizer(code: hyperKey, modifiers: [.ctrl, .opt, .shift, .cmd], tap: tap, holdTime: holdTime)

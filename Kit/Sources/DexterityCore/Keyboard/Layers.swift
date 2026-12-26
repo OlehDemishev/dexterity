@@ -27,7 +27,7 @@ public struct LayerKey: Hashable, Sendable {
 /// What a layer key does when it is pressed and let go alone.
 public enum LayerTap: String, Codable, CaseIterable, Sendable {
     case nothing
-    /// The key as it is typed. Not for Caps Lock (it is F18 to Dexterity, which would only type F18).
+    /// The key as it is typed. Not for Caps Lock (it is F19 to Dexterity, which would only type F19).
     case itself
     case escape
 }
@@ -59,7 +59,7 @@ public struct LayerRemap: Codable, Hashable, Sendable, Identifiable {
 
 /// One layer: the key that holds it on, what that key does when tapped, and its remaps.
 public struct Layer: Codable, Hashable, Sendable, Identifiable {
-    /// A `KeyCodes` name, or `capslock` (Caps Lock, remapped to F18 as for Hyper), `f13`, `f16`, `f17`, `f20`.
+    /// A `KeyCodes` name, or `capslock` (Caps Lock, remapped to F19 as for Hyper), `f13`, `f16`, `f17`, `f20`.
     public var key: String
     public var tap: LayerTap
     public var remaps: [LayerRemap]
@@ -74,7 +74,7 @@ public struct Layer: Codable, Hashable, Sendable, Identifiable {
         self.remaps = Array(LayerSettings.cleaned(remaps).prefix(Self.maxRemaps))
     }
 
-    /// Caps Lock is F18 to the engine: typing "itself" would only type F18, so a tap does Escape there (as Hyper does).
+    /// Caps Lock is F19 to the engine: typing "itself" would only type F19, so a tap does Escape there (as Hyper does).
     static func coerced(_ tap: LayerTap, key: String) -> LayerTap {
         tap == .itself && key == "capslock" ? .escape : tap
     }
@@ -260,7 +260,7 @@ public struct LayerSettings: Codable, Hashable, Sendable {
         current.isEmpty || list.contains(current) ? list : list + [current]
     }
 
-    /// The key code of a layer's key: the key the engine sees. Caps Lock is F18 there (remapped by hidutil, ADR-0050).
+    /// The key code of a layer's key: the key the engine sees. Caps Lock is F19 there (remapped by hidutil, ADR-0050).
     public static func holderCode(for name: String) -> UInt16? {
         switch name.lowercased() {
         case "capslock": return HyperKeyChoice.capsLock.eventCode
@@ -294,7 +294,7 @@ public struct LayerSettings: Codable, Hashable, Sendable {
 
     public static func displayName(for name: String) -> String { KeyCodes.displayName(for: name) }
 
-    /// The hidutil remaps layers need (Caps Lock → F18), for the layers that are on.
+    /// The hidutil remaps layers need (Caps Lock → F19), for the layers that are on.
     public var remaps: [HIDKeyRemap] {
         layers.contains { $0.key == "capslock" } ? HyperKeyChoice.capsLock.remappedTo.map { [$0] } ?? [] : []
     }
@@ -308,7 +308,7 @@ public struct LayerSettings: Codable, Hashable, Sendable {
     }
 
     /// The layers that work, each with the remaps that work, and everything that is wrong. A layer whose remaps are all refused is
-    /// dropped (`noRemaps`): it installs nothing (no Caps Lock → F18) and keeps no key for itself, so what its key meant for the
+    /// dropped (`noRemaps`): it installs nothing (no Caps Lock → F19) and keeps no key for itself, so what its key meant for the
     /// remaps of the others is let go and they are looked at again, until nothing changes.
     private func resolve(remaps userRemaps: [KeyRemap], holders: [UInt16], tapHold: [UInt16]) -> (layers: [Layer], problems: [LayerProblem]) {
         var (valid, problems) = checkLayers(remaps: userRemaps, holders: holders, tapHold: tapHold)
@@ -359,7 +359,7 @@ public struct LayerSettings: Codable, Hashable, Sendable {
             }
             if !seen.insert(code).inserted { problem(.duplicateKey); continue }
             if let usage = Self.usage(forHolder: layer.key), userRemaps.contains(where: { remap in
-                remap.fromUsage == usage || (layer.key == "capslock" && (remap.toUsage == HyperKeyChoice.f18Usage || remap.fromUsage == HyperKeyChoice.f18Usage))
+                remap.fromUsage == usage || (layer.key == "capslock" && (remap.toUsage == HyperKeyChoice.f19Usage || remap.fromUsage == HyperKeyChoice.f19Usage))
             }) { problem(.keyRemapped); continue }
             if holders.contains(code) { problem(.usedByHyperOrSuper); continue }
             if tapHold.contains(code) { problem(.usedByTapHold); continue }
@@ -520,8 +520,8 @@ public struct LayerRecognizer: KeyRecognizer {
         return on(consuming: taken)
     }
 
-    /// The key pressed with the user's Command, Control or Option is a shortcut of its own (⌘Space) and never waits. Not Caps Lock (F18
-    /// here): nobody means ⌘F18, and ⌘ held first, then the layer, then H must be ⌘← and not ⌘H, which hides the app.
+    /// The key pressed with the user's Command, Control or Option is a shortcut of its own (⌘Space) and never waits. Not Caps Lock (F19
+    /// here): nobody means ⌘F19, and ⌘ held first, then the layer, then H must be ⌘← and not ⌘H, which hides the app.
     private func isShortcut(_ first: KeyEvent, held: KeyFlags) -> Bool {
         code != HyperKeyChoice.capsLock.eventCode && KeyPressGuard.isShortcut(first.flags.subtracting(held))
     }

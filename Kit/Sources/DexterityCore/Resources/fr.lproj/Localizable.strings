@@ -228,8 +228,8 @@
 	<string>Verrouillage majuscules devient Contrôle</string>
 	<key>Caps Lock becomes Escape</key>
 	<string>Verrouillage majuscules devient échap</string>
-	<key>Caps Lock needs the F18 key for this, and something else already uses F18.</key>
-	<string>Pour cela, Verrouillage majuscules a besoin de la touche F18, déjà utilisée ailleurs.</string>
+	<key>Caps Lock needs the F19 key for this, and something else already uses F19.</key>
+	<string>Pour cela, Verrouillage majuscules a besoin de la touche F19, déjà utilisée ailleurs.</string>
 	<key>Caps Lock uses this key.</key>
 	<string>Verrouillage majuscules utilise cette touche.</string>
 	<key>Caret</key>

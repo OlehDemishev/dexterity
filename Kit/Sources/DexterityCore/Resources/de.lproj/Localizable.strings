@@ -228,8 +228,8 @@
 	<string>Feststelltaste wird zu Control</string>
 	<key>Caps Lock becomes Escape</key>
 	<string>Feststelltaste wird zu esc</string>
-	<key>Caps Lock needs the F18 key for this, and something else already uses F18.</key>
-	<string>Dafür braucht die Feststelltaste die Taste F18, und F18 wird schon anders verwendet.</string>
+	<key>Caps Lock needs the F19 key for this, and something else already uses F19.</key>
+	<string>Dafür braucht die Feststelltaste die Taste F19, und F19 wird schon anders verwendet.</string>
 	<key>Caps Lock uses this key.</key>
 	<string>Die Feststelltaste verwendet diese Taste.</string>
 	<key>Caret</key>

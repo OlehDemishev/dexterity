@@ -6,7 +6,7 @@ real typing** (ADR-0015): the key codes are made-up test codes (100 = a key tapp
 
 One JSON object per line. The first line names the recognizers armed (`tap-or-hold`, `double-press`; they are made up
 for the tests, in `KeyTestSupport.swift`; and `hyper`, `hyper-nothing`, `hyper-itself`, `super`: the real Hyper and Super recognizer on
-the made-up keys 79 and 105). Each next line is an event and what the arbiter must answer:
+the made-up keys 80 and 105). Each next line is an event and what the arbiter must answer:
 
     {"t": 1.00, "e": "down", "k": 100, "expect": "swallow"}
 

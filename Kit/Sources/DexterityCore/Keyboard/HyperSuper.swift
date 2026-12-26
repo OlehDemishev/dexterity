@@ -12,14 +12,15 @@ public enum HyperSuperRole: String, Codable, Sendable {
 
 /// A key that can be Hyper or Super. Only keys that are no modifier: a modifier key's state is known to the system, which would put
 /// it on every key typed, whatever Dexterity does. Caps Lock is a toggle with a light and a delay, so it is remapped (hidutil, the
-/// same way as every simple remap, #67) to F18, which nothing uses, and Dexterity looks for F18 (ADR-0008).
+/// same way as every simple remap, #67) to F19, and Dexterity looks for F19 (ADR-0008). Not F14 to F18: BetterDisplay turns the
+/// brightness and volume keys into those (#151).
 public enum HyperKeyChoice: String, Codable, CaseIterable, Sendable {
     case capsLock, f13, f16, f17, f20
 
     /// The key code of the event the key engine sees.
     public var eventCode: UInt16 {
         switch self {
-        case .capsLock: return Self.f18Code
+        case .capsLock: return Self.f19Code
         case .f13: return 105
         case .f16: return 106
         case .f17: return 64
@@ -38,13 +39,13 @@ public enum HyperKeyChoice: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    /// Caps Lock only: the key it is remapped to, which nothing else uses (F18). It is never a choice itself.
+    /// Caps Lock only: the key it is remapped to (F19). It is never a choice itself.
     public var remappedTo: HIDKeyRemap? {
-        self == .capsLock ? HIDKeyRemap(fromUsage: HIDKeyRemap.capsLock, toUsage: Self.f18Usage) : nil
+        self == .capsLock ? HIDKeyRemap(fromUsage: HIDKeyRemap.capsLock, toUsage: Self.f19Usage) : nil
     }
 
-    public static let f18Usage: UInt32 = 0x6D
-    public static let f18Code: UInt16 = 79
+    public static let f19Usage: UInt32 = 0x6E
+    public static let f19Code: UInt16 = 80
 
     public var title: String {
         switch self {
@@ -60,7 +61,7 @@ public enum HyperKeyChoice: String, Codable, CaseIterable, Sendable {
 /// What a Hyper key does when it is pressed and let go alone.
 public enum HyperTap: String, Codable, CaseIterable, Sendable {
     case escape, nothing
-    /// The key as it is typed (F13 and so on). Not for Caps Lock, which becomes F18: that would only type F18.
+    /// The key as it is typed (F13 and so on). Not for Caps Lock, which becomes F19: that would only type F19.
     case itself
 }
 
@@ -259,7 +260,7 @@ public struct HyperSuperSettings: Codable, Hashable, Sendable {
         func remapped(_ key: HyperKeyChoice) -> Bool {
             remaps.contains { remap in
                 // The key itself changed, or (Caps Lock) the key it becomes taken by another remap.
-                remap.fromUsage == key.usage || (key == .capsLock && (remap.toUsage == HyperKeyChoice.f18Usage || remap.fromUsage == HyperKeyChoice.f18Usage))
+                remap.fromUsage == key.usage || (key == .capsLock && (remap.toUsage == HyperKeyChoice.f19Usage || remap.fromUsage == HyperKeyChoice.f19Usage))
             }
         }
         if hyper.enabled, remapped(hyper.key) { result.append(HyperSuperProblem(role: .hyper, reason: .keyRemapped)) }
@@ -289,7 +290,7 @@ public struct HyperSuperSettings: Codable, Hashable, Sendable {
         return result
     }
 
-    /// The hidutil remaps Hyper and Super need (Caps Lock → F18), for the settings that are on.
+    /// The hidutil remaps Hyper and Super need (Caps Lock → F19), for the settings that are on.
     public var remaps: [HIDKeyRemap] {
         var list: [HIDKeyRemap] = []
         for (enabled, key) in [(hyper.enabled, hyper.key), (self.super.enabled, self.super.key)] {

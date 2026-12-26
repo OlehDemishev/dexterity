@@ -6,7 +6,7 @@ final class KeyRolesTests: XCTestCase {
     private let rightCommand: UInt32 = 0xE7
     private let caps: UInt32 = 0x39
     private let escape: UInt32 = 0x29
-    private let f18: UInt32 = 0x6D
+    private let f19: UInt32 = 0x6E
     private let letterA: UInt32 = 0x04
     private let next = Action.switchLayout(target: .next)
 
@@ -71,7 +71,7 @@ final class KeyRolesTests: XCTestCase {
         XCTAssertEqual(KeyNames.code(of: 0x1E), KeyCodes.byName["1"])
         XCTAssertEqual(KeyNames.code(of: 0x27), KeyCodes.byName["0"])
         XCTAssertEqual(KeyNames.code(of: 0x45), KeyCodes.byName["f12"])
-        XCTAssertEqual(KeyNames.code(of: f18), HyperKeyChoice.f18Code)
+        XCTAssertEqual(KeyNames.code(of: f19), HyperKeyChoice.f19Code)
         for key in ModifierTapKey.allCases {
             XCTAssertTrue((0xE0...0xE7).contains { KeyNames.modifier(of: $0) == key && KeyNames.code(of: $0) == key.keyCode })
         }
@@ -131,16 +131,16 @@ final class KeyRolesTests: XCTestCase {
         XCTAssertEqual(apply([plan[0].write, plan[0].undo], to: sources), sources)
     }
 
-    func testCapsLockWithALanguageIsARemapToF18AndARule() {
+    func testCapsLockWithALanguageIsARemapToF19AndARule() {
         let sources = KeyRoleSources()
         let plan = steps(caps, .language, sources)
         XCTAssertEqual(plan.count, 2)
         let after = apply(plan.map(\.write), to: sources)
-        XCTAssertEqual(after.remaps.map(\.toUsage), [f18])
-        XCTAssertEqual(after.rules.first?.trigger, .keyboardShortcut(combo: KeyCombo(key: "keycode:79", modifiers: [])))
+        XCTAssertEqual(after.remaps.map(\.toUsage), [f19])
+        XCTAssertEqual(after.rules.first?.trigger, .keyboardShortcut(combo: KeyCombo(key: "keycode:80", modifiers: [])))
         XCTAssertEqual(reading(caps, after), .role(.language))
-        // F18 itself says who has it.
-        guard case .elsewhere(.usedByCapsLock, _, _) = reading(f18, after) else { return XCTFail("\(reading(f18, after))") }
+        // F19 itself says who has it.
+        guard case .elsewhere(.usedByCapsLock, _, _) = reading(f19, after) else { return XCTFail("\(reading(f19, after))") }
         // Back to usual removes both.
         XCTAssertEqual(apply(steps(caps, .asUsual, after).map(\.write), to: after), sources)
         // To another key: the remap changes, the rule goes.
@@ -255,11 +255,11 @@ final class KeyRolesTests: XCTestCase {
         XCTAssertTrue(KeyRoles.capsLockDoesNothing(in: made))
     }
 
-    /// F18 held by a setting and by no rule or remap.
-    func testCapsLockNeverTakesF18FromATapHoldKey() {
-        let sources = KeyRoleSources(keyPresses: KeyPressSettings(tapHold: [TapHoldKey(key: "keycode:79", modifiers: [.ctrl])]))
+    /// F19 held by a setting and by no rule or remap.
+    func testCapsLockNeverTakesF19FromATapHoldKey() {
+        let sources = KeyRoleSources(keyPresses: KeyPressSettings(tapHold: [TapHoldKey(key: "keycode:80", modifiers: [.ctrl])]))
         for choice: KeyRoleChoice in [.language, .action([.hideFrontApp])] {
-            guard case .failure(.f18Taken) = KeyRoles.plan(for: caps, to: choice, in: sources) else { return XCTFail("\(choice)") }
+            guard case .failure(.f19Taken) = KeyRoles.plan(for: caps, to: choice, in: sources) else { return XCTFail("\(choice)") }
         }
     }
 
@@ -381,7 +381,7 @@ final class KeyRolesTests: XCTestCase {
         var hyper = HyperSuperSettings()
         hyper.hyper.enabled = true
         assertElsewhere(caps, .hyperSuper, KeyRoleSources(hyperSuper: hyper))
-        assertElsewhere(f18, .hyperSuper, KeyRoleSources(hyperSuper: hyper))
+        assertElsewhere(f19, .hyperSuper, KeyRoleSources(hyperSuper: hyper))
         var other = HyperSuperSettings()
         other.super.enabled = true
         assertElsewhere(0x68, .hyperSuper, KeyRoleSources(hyperSuper: other))
@@ -392,25 +392,39 @@ final class KeyRolesTests: XCTestCase {
         assertElsewhere(0x0B, .layer, KeyRoleSources(layers: layers))  // H
     }
 
-    func testCapsLockNeverTakesF18FromAnotherUser() {
-        let rule = Rule(name: "", trigger: .keyboardShortcut(combo: KeyCombo(key: "f18", modifiers: [])), actions: [.hideFrontApp])
-        // Only the roles that need F18 are refused.
+    func testCapsLockNeverTakesF19FromAnotherUser() {
+        let rule = Rule(name: "", trigger: .keyboardShortcut(combo: KeyCombo(key: "f19", modifiers: [])), actions: [.hideFrontApp])
+        // Only the roles that need F19 are refused.
         let real = KeyRoleSources(rules: [rule])
         XCTAssertEqual(reading(caps, real), .role(.asUsual))
         for choice: KeyRoleChoice in [.language, .action([.hideFrontApp])] {
-            guard case .failure(.f18Taken) = KeyRoles.plan(for: caps, to: choice, in: real) else { return XCTFail("\(choice)") }
+            guard case .failure(.f19Taken) = KeyRoles.plan(for: caps, to: choice, in: real) else { return XCTFail("\(choice)") }
         }
         XCTAssertEqual(steps(caps, .otherKey(escape), real).count, 1)
-        // Another key remapped to F18 does not change Caps Lock as it is, only what it may become.
-        let remapped = KeyRoleSources(remaps: [KeyRemap(fromUsage: letterA, toUsage: f18)])
-        guard case .failure(.f18Taken) = KeyRoles.plan(for: caps, to: .language, in: remapped) else { return XCTFail() }
+        // Another key remapped to F19 does not change Caps Lock as it is, only what it may become.
+        let remapped = KeyRoleSources(remaps: [KeyRemap(fromUsage: letterA, toUsage: f19)])
+        guard case .failure(.f19Taken) = KeyRoles.plan(for: caps, to: .language, in: remapped) else { return XCTFail() }
     }
 
-    private func f18Rule() -> Rule {
-        Rule(name: "", trigger: .keyboardShortcut(combo: KeyCombo(key: "f18", modifiers: [])), actions: [.hideFrontApp])
+    /// #151: F18 is a key like any other. Caps Lock made F18 by hand, with a rule on F18, stays what the user made.
+    func testCapsLockMadeF18ByHandIsAnotherKeyAndItsRuleIsF18s() {
+        let f18: UInt32 = 0x6D
+        let rule = Rule(name: "", trigger: .keyboardShortcut(combo: KeyCombo(key: "keycode:79", modifiers: [])), actions: [.hideFrontApp])
+        let made = KeyRoleSources(rules: [rule], remaps: [KeyRemap(fromUsage: caps, toUsage: f18)])
+        XCTAssertEqual(reading(caps, made), .role(.otherKey(f18)))
+        XCTAssertFalse(KeyRoles.capsLockDoesNothing(in: made))
+        guard case .role(.action) = reading(f18, made) else { return XCTFail("\(reading(f18, made))") }
+        XCTAssertEqual(apply(steps(caps, .asUsual, made).map(\.write), to: made).rules, [rule], "F18's rule is not Caps Lock's to remove")
+        // A rule or remap on F18 does not keep Caps Lock from switching the language.
+        let taken = KeyRoleSources(rules: [rule], remaps: [KeyRemap(fromUsage: letterA, toUsage: f18)])
+        XCTAssertEqual(reading(caps, apply(steps(caps, .language, taken).map(\.write), to: taken)), .role(.language))
     }
 
-    private var capsToF18: KeyRemap { KeyRemap(fromUsage: caps, toUsage: f18) }
+    private func f19Rule() -> Rule {
+        Rule(name: "", trigger: .keyboardShortcut(combo: KeyCombo(key: "f19", modifiers: [])), actions: [.hideFrontApp])
+    }
+
+    private var capsToF19: KeyRemap { KeyRemap(fromUsage: caps, toUsage: f19) }
 
     /// #129: a rule that now switches the language keeps neither the permission nor the name of what it did before.
     func testARuleThatBecomesALanguageRuleLosesItsNameAndPermission() {
@@ -422,47 +436,47 @@ final class KeyRolesTests: XCTestCase {
         XCTAssertNotEqual(after.rules.first?.name, "My script")
     }
 
-    /// #129: a rule on the Caps Lock key itself never runs while Caps Lock is F18.
+    /// #129: a rule on the Caps Lock key itself never runs while Caps Lock is F19.
     func testARuleOnCapsLockItselfIsNotShownAsWhatCapsLockRuns() {
         for actions in [[next], [.hideFrontApp]] {
             let own = Rule(name: "", trigger: .keyboardShortcut(combo: KeyCombo(key: "capslock", modifiers: [])), actions: actions)
-            assertElsewhere(caps, .remapAndRule, KeyRoleSources(rules: [own], remaps: [capsToF18]))
+            assertElsewhere(caps, .remapAndRule, KeyRoleSources(rules: [own], remaps: [capsToF19]))
         }
     }
 
-    /// #129: F18 held by a tap-hold key or a layer: Caps Lock is not what a rule on F18 says, and its remap may be working.
-    func testCapsLockOnF18WithF18HeldBySettingsIsElsewhere() {
-        let tapHold = KeyPressSettings(tapHold: [TapHoldKey(key: "keycode:79", modifiers: [.ctrl])])
-        let layer = LayerSettings(layers: [Layer(key: "semicolon", remaps: [LayerRemap(from: "keycode:79", to: "left")])])
-        for rules in [[], [f18Rule()]] {
-            for sources in [KeyRoleSources(rules: rules, remaps: [capsToF18], keyPresses: tapHold),
-                            KeyRoleSources(rules: rules, remaps: [capsToF18], layers: layer)] {
-                assertElsewhere(caps, .f18Taken, sources)
+    /// #129: F19 held by a tap-hold key or a layer: Caps Lock is not what a rule on F19 says, and its remap may be working.
+    func testCapsLockOnF19WithF19HeldBySettingsIsElsewhere() {
+        let tapHold = KeyPressSettings(tapHold: [TapHoldKey(key: "keycode:80", modifiers: [.ctrl])])
+        let layer = LayerSettings(layers: [Layer(key: "semicolon", remaps: [LayerRemap(from: "keycode:80", to: "left")])])
+        for rules in [[], [f19Rule()]] {
+            for sources in [KeyRoleSources(rules: rules, remaps: [capsToF19], keyPresses: tapHold),
+                            KeyRoleSources(rules: rules, remaps: [capsToF19], layers: layer)] {
+                assertElsewhere(caps, .f19Taken, sources)
                 XCTAssertFalse(KeyRoles.capsLockDoesNothing(in: sources))
             }
         }
     }
 
-    /// #129: an F18 that is remapped itself is in use, and its remap is not hidden behind Caps Lock's rule.
-    func testAnF18ThatIsRemappedIsNotTakenByCapsLockNorHidden() {
-        let away = KeyRemap(fromUsage: f18, toUsage: escape)
-        guard case .failure(.f18Taken) = KeyRoles.plan(for: caps, to: .language, in: KeyRoleSources(remaps: [away])) else { return XCTFail() }
-        let made = KeyRoleSources(rules: [f18Rule()], remaps: [capsToF18, away])
-        assertElsewhere(f18, .remapAndRule, made)
-        XCTAssertTrue(KeyRoles.changedKeys(in: made).map(\.usage).contains(f18))
+    /// #129: an F19 that is remapped itself is in use, and its remap is not hidden behind Caps Lock's rule.
+    func testAnF19ThatIsRemappedIsNotTakenByCapsLockNorHidden() {
+        let away = KeyRemap(fromUsage: f19, toUsage: escape)
+        guard case .failure(.f19Taken) = KeyRoles.plan(for: caps, to: .language, in: KeyRoleSources(remaps: [away])) else { return XCTFail() }
+        let made = KeyRoleSources(rules: [f19Rule()], remaps: [capsToF19, away])
+        assertElsewhere(f19, .remapAndRule, made)
+        XCTAssertTrue(KeyRoles.changedKeys(in: made).map(\.usage).contains(f19))
     }
 
-    /// #129: Caps Lock changed for one keyboard does not stand for F18's rule in the list.
-    func testF18IsListedWhileCapsLockDoesNotShowItsRule() {
-        let one = KeyRemap(fromUsage: caps, toUsage: f18, keyboards: .builtIn)
-        let made = KeyRoleSources(rules: [f18Rule()], remaps: [one])
-        XCTAssertEqual(KeyRoles.changedKeys(in: made).map(\.usage).sorted(), [caps, f18])
+    /// #129: Caps Lock changed for one keyboard does not stand for F19's rule in the list.
+    func testF19IsListedWhileCapsLockDoesNotShowItsRule() {
+        let one = KeyRemap(fromUsage: caps, toUsage: f19, keyboards: .builtIn)
+        let made = KeyRoleSources(rules: [f19Rule()], remaps: [one])
+        XCTAssertEqual(KeyRoles.changedKeys(in: made).map(\.usage).sorted(), [caps, f19])
     }
 
-    /// #129: another key is not given F18 while Caps Lock's rule is on it.
-    func testNoOtherKeyBecomesF18WhileCapsLockUsesIt() {
-        let sources = KeyRoleSources(rules: [f18Rule()], remaps: [capsToF18])
-        guard case .failure(.usedByCapsLock) = KeyRoles.plan(for: letterA, to: .otherKey(f18), in: sources) else { return XCTFail() }
+    /// #129: another key is not given F19 while Caps Lock's rule is on it.
+    func testNoOtherKeyBecomesF19WhileCapsLockUsesIt() {
+        let sources = KeyRoleSources(rules: [f19Rule()], remaps: [capsToF19])
+        guard case .failure(.usedByCapsLock) = KeyRoles.plan(for: letterA, to: .otherKey(f19), in: sources) else { return XCTFail() }
     }
 
     func testARemapNeverSwitchesOffHyperOrALayer() {

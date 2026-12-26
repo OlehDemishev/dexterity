@@ -78,7 +78,7 @@ public enum Command: Codable, Hashable, Sendable {
     /// The Hyper and Super settings with what is wrong with them, as `CommandResult.hyperSuper`. The app's windows only.
     case getHyperSuper
     /// Replaces the Hyper and Super settings (the keyboard module's options `hyper` and `super`) and applies them: Caps Lock
-    /// becomes F18 for Dexterity, and the keys it holds act as modifiers. Refused for settings that cannot be used (`problems`
+    /// becomes F19 for Dexterity, and the keys it holds act as modifiers. Refused for settings that cannot be used (`problems`
     /// are not refused: they are shown). The app's windows only: a transport that could change it could take a key away.
     case saveHyperSuper(settings: HyperSuperSettings)
 

@@ -4,11 +4,11 @@ import DexterityCore
 
 /// Hyper and Super on the key engine, with the keyboard module and the engine (#105, ADR-0048): what is armed, what hidutil
 /// is asked, what reaches the tap, and every way out that must leave no modifier down. A fake tap, a fake poster, a fake hidutil:
-/// no real key is ever posted and the Mac's keyboards are never remapped. Key codes are the engine's (79 is F18, 105 is F13).
+/// no real key is ever posted and the Mac's keyboards are never remapped. Key codes are the engine's (80 is F19, 105 is F13).
 final class HyperSuperEngineTests: XCTestCase {
     private let boot = "6478DCB3-0000-4000-8000-000000000001"
     private let keyboardService = FakeHIDUtil.Service(registryID: "300000a01", vendorID: 0x46d, productID: 0xc33c, locationID: 0x100_0000)
-    private let capsToF18 = HIDMappingEntry(HIDKeyRemap(fromUsage: 0x39, toUsage: 0x6D))
+    private let capsToF19 = HIDMappingEntry(HIDKeyRemap(fromUsage: 0x39, toUsage: 0x6E))
 
     private var h: EngineHarness!
     private var tap = ArmedFakeKeyTap()
@@ -58,11 +58,11 @@ final class HyperSuperEngineTests: XCTestCase {
 
     private var hyperOn: HyperSuperSettings { HyperSuperSettings(hyper: HyperSettings(enabled: true, key: .capsLock)) }
     private func now() -> TimeInterval { KeyTest.now() }
-    private let f18: UInt16 = 79
+    private let f19: UInt16 = 80
 
     /// Hyper held with a key typed: the modifiers are down.
     private func holdHyper(file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertEqual(tap.deliver(.down(f18, at: now())), .swallow, file: file, line: line)
+        XCTAssertEqual(tap.deliver(.down(f19, at: now())), .swallow, file: file, line: line)
         guard case .passAfter(let events, let flags)? = tap.deliver(.down(4, at: now())) else { return XCTFail("Hyper did not take hold", file: file, line: line) }
         XCTAssertEqual(events.map(\.code), [59, 58, 56, 55], file: file, line: line)
         XCTAssertTrue(flags.contains([.control, .option, .shift, .command]), file: file, line: line)
@@ -85,11 +85,11 @@ final class HyperSuperEngineTests: XCTestCase {
         XCTAssertEqual(try state().problems, [])
     }
 
-    func testSwitchingHyperOnRemapsCapsLockToF18AndArmsTheTap() throws {
+    func testSwitchingHyperOnRemapsCapsLockToF19AndArmsTheTap() throws {
         start()
         save(hyperOn)
         XCTAssertTrue(tap.isArmed)
-        XCTAssertEqual(hidutil.mapping(of: keyboardService.registryID), [capsToF18])
+        XCTAssertEqual(hidutil.mapping(of: keyboardService.registryID), [capsToF19])
         XCTAssertTrue(FileManager.default.fileExists(atPath: h.store.hidRemapMarkerURL.path), "a crash leaves a marker that the next start clears")
         let shown = try state()
         XCTAssertEqual(shown.settings, hyperOn)
@@ -145,11 +145,11 @@ final class HyperSuperEngineTests: XCTestCase {
         XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
         XCTAssertTrue(tap.isArmed)
         XCTAssertEqual(try state().problems, [])
-        XCTAssertEqual(hidutil.mapping(of: keyboardService.registryID), [capsToF18])
+        XCTAssertEqual(hidutil.mapping(of: keyboardService.registryID), [capsToF19])
     }
 
     func testAKeyAnotherAppMapsIsNotTakenOver() {
-        let theirs = HIDMappingEntry(src: capsToF18.src, dst: 0x7_0000_0004)
+        let theirs = HIDMappingEntry(src: capsToF19.src, dst: 0x7_0000_0004)
         hidutil.services[0].mapping = [theirs]
         start()
         save(hyperOn)
@@ -160,13 +160,29 @@ final class HyperSuperEngineTests: XCTestCase {
         XCTAssertTrue(h.engine.status.keyRemapProblem?.contains("⇪") == true, "and the menu says so")
     }
 
+    /// #151: BetterDisplay turns the brightness and volume keys into F14 to F18 (0x69 to 0x6D), for every keyboard.
+    func testCapsLockSharesNoKeyWithBetterDisplay() {
+        let consumer: UInt64 = 0xC_0000_0000, keyboard: UInt64 = 0x7_0000_0000
+        let theirs = zip([0x70, 0x6F, 0xE2, 0xEA, 0xE9] as [UInt64], [0x69, 0x6A, 0x6B, 0x6C, 0x6D] as [UInt64])
+            .map { HIDMappingEntry(src: consumer | $0, dst: keyboard | $1) }
+        hidutil.services[0].mapping = theirs
+        start()
+        save(hyperOn)
+        XCTAssertEqual(Set(hidutil.mapping(of: keyboardService.registryID) ?? []), Set(theirs + [capsToF19]))
+        XCTAssertFalse(theirs.map(\.dst).contains(capsToF19.dst), "no key of theirs becomes the key Caps Lock becomes")
+        XCTAssertEqual(tap.deliver(.down(79, at: now())), .pass, "volume up (F18) is not Hyper")
+        XCTAssertEqual(tap.deliver(.up(79, at: now())), .pass)
+        save(HyperSuperSettings())
+        XCTAssertEqual(hidutil.mapping(of: keyboardService.registryID), theirs, "and only Hyper's entry is cleared")
+    }
+
     func testTheUsersRemapsAndHyperShareOneMapping() {
         start()
         let theirs = KeyRemap(fromUsage: 0xE3, toUsage: 0xE2)
         XCTAssertEqual(h.engine.execute(.saveKeyRemaps(remaps: [theirs]), from: .ui), .ok)
         save(hyperOn)
         XCTAssertEqual(Set(hidutil.mapping(of: keyboardService.registryID) ?? []),
-                       [HIDMappingEntry(HIDKeyRemap(fromUsage: 0xE3, toUsage: 0xE2)), capsToF18])
+                       [HIDMappingEntry(HIDKeyRemap(fromUsage: 0xE3, toUsage: 0xE2)), capsToF19])
         save(HyperSuperSettings())
         XCTAssertEqual(hidutil.mapping(of: keyboardService.registryID), [HIDMappingEntry(HIDKeyRemap(fromUsage: 0xE3, toUsage: 0xE2))],
                        "only Hyper's entry is cleared")
@@ -180,7 +196,7 @@ final class HyperSuperEngineTests: XCTestCase {
         holdHyper()
         let carried = [59, 58, 56, 55].reduce(into: KeyFlags()) { $0.formUnion(KeyFlags.flags(forModifierCode: $1)!) }
         XCTAssertEqual(tap.deliver(.up(4, at: now())), .passAfter([], flags: carried), "the key's up carries them too")
-        let up = tap.deliver(.up(f18, at: now()))
+        let up = tap.deliver(.up(f19, at: now()))
         guard case .replace(let events)? = up else { return XCTFail("\(String(describing: up))") }
         XCTAssertEqual(events.map(\.code), [55, 56, 58, 59])
         XCTAssertEqual(poster.codes, [], "inside the tap's callback nothing goes through the poster")
@@ -190,8 +206,8 @@ final class HyperSuperEngineTests: XCTestCase {
     func testHyperTappedAloneGivesEscape() {
         start()
         save(hyperOn)
-        XCTAssertEqual(tap.deliver(.down(f18, at: now())), .swallow)
-        guard case .replace(let events)? = tap.deliver(.up(f18, at: now())) else { return XCTFail() }
+        XCTAssertEqual(tap.deliver(.down(f19, at: now())), .swallow)
+        guard case .replace(let events)? = tap.deliver(.up(f19, at: now())) else { return XCTFail() }
         XCTAssertEqual(events.map(\.code), [53, 53])
         XCTAssertEqual(events.map(\.isDown), [true, false])
     }
@@ -201,7 +217,7 @@ final class HyperSuperEngineTests: XCTestCase {
         var settings = hyperOn
         settings.hyper.holdTime = 0.1
         save(settings)
-        XCTAssertEqual(tap.deliver(.down(f18, at: now())), .swallow)
+        XCTAssertEqual(tap.deliver(.down(f19, at: now())), .swallow)
         let done = expectation(description: "held")
         DispatchQueue.global().async {
             while self.poster.codes.count < 4 { Thread.sleep(forTimeInterval: 0.005) }
@@ -212,7 +228,7 @@ final class HyperSuperEngineTests: XCTestCase {
         XCTAssertEqual(poster.threadNames, ["app.dexterity.input"])
         guard case .passAfter(let before, _)? = tap.deliver(.down(4, at: now())) else { return XCTFail() }
         XCTAssertEqual(before, [], "a key typed later only carries them")
-        guard case .replace(let ups)? = tap.deliver(.up(f18, at: now())) else { return XCTFail() }
+        guard case .replace(let ups)? = tap.deliver(.up(f19, at: now())) else { return XCTFail() }
         XCTAssertEqual(ups.map(\.code), [55, 56, 58, 59], "and no Escape after a long hold")
     }
 
@@ -263,7 +279,7 @@ final class HyperSuperEngineTests: XCTestCase {
         XCTAssertNotNil(tap.deliver(.down(105, at: now())))
         XCTAssertEqual(module.heldKeyCount, 4, "Hyper's modifiers are still down")
         _ = tap.deliver(.up(105, at: now()))
-        _ = tap.deliver(.up(f18, at: now()))
+        _ = tap.deliver(.up(f19, at: now()))
         XCTAssertEqual(module.heldKeyCount, 0)
     }
 
@@ -272,14 +288,14 @@ final class HyperSuperEngineTests: XCTestCase {
         var settings = hyperOn
         settings.super = SuperSettings(enabled: true, key: .f13, ordinaryApps: ["test.front"])
         save(settings)
-        XCTAssertEqual(tap.deliver(.down(f18, at: now())), .swallow, "Hyper waits for the next key")
+        XCTAssertEqual(tap.deliver(.down(f19, at: now())), .swallow, "Hyper waits for the next key")
         // F13 in an app where Super is not used: only F13 is left out of Super; Hyper is not cut short.
         guard case .passAfter(let events, let flags)? = tap.deliver(.down(105, at: now())) else { return XCTFail("Hyper did not take hold") }
-        XCTAssertEqual(events.map(\.code), [59, 58, 56, 55], "Hyper's modifiers went down, no F18 reached the app")
+        XCTAssertEqual(events.map(\.code), [59, 58, 56, 55], "Hyper's modifiers went down, no F19 reached the app")
         XCTAssertTrue(flags.contains([.control, .option, .shift, .command]), "F13 carries them")
         XCTAssertEqual(module.heldKeyCount, 4)
         _ = tap.deliver(.up(105, at: now()))
-        _ = tap.deliver(.up(f18, at: now()))
+        _ = tap.deliver(.up(f19, at: now()))
         XCTAssertEqual(module.heldKeyCount, 0)
     }
 
@@ -297,7 +313,7 @@ final class HyperSuperEngineTests: XCTestCase {
         tap.keyboard.userEvent(modifierChange(59, down: false))
         holdHyper()
         _ = tap.deliver(.up(4, at: now()))
-        _ = tap.deliver(.up(f18, at: now()))
+        _ = tap.deliver(.up(f19, at: now()))
         XCTAssertEqual(tap.keyboard.flags, [], "everything Hyper put down is let go, including Control and Command")
         XCTAssertEqual(module.heldKeyCount, 0)
     }
@@ -438,7 +454,7 @@ final class HyperSuperEngineTests: XCTestCase {
         save(hyperOn)
         holdHyper()
         tap.disable()
-        XCTAssertEqual(tap.deliver(.up(f18, at: now())), .pass, "the up of Hyper's key after an end: nothing is waiting for it")
+        XCTAssertEqual(tap.deliver(.up(f19, at: now())), .pass, "the up of Hyper's key after an end: nothing is waiting for it")
     }
 
     // MARK: - The tap puts the flags on (the system does not know the modifiers)

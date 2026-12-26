@@ -18,9 +18,9 @@ public enum KeyElsewhere: Hashable, Sendable {
     case hyperSuper, tapHold, layer
     case oneKeyboardRemap, severalRemaps, remapAndRule
     case severalRules, otherTrigger, switchedOff, limited, waiting, unreadable
-    /// Caps Lock with a language or an action is a remap to F18 and a rule on F18: something else already uses F18.
-    case f18Taken
-    /// F18 itself while Caps Lock's rule is on it.
+    /// Caps Lock with a language or an action is a remap to F19 and a rule on F19: something else already uses F19.
+    case f19Taken
+    /// F19 itself while Caps Lock's rule is on it.
     case usedByCapsLock
 
     public enum Place: Hashable, Sendable { case rules, waiting, unreadable, keyRemaps, settings }
@@ -29,7 +29,7 @@ public enum KeyElsewhere: Hashable, Sendable {
         switch self {
         case .hyperSuper, .tapHold, .layer: return .settings
         case .oneKeyboardRemap, .severalRemaps, .remapAndRule: return .keyRemaps
-        case .severalRules, .otherTrigger, .switchedOff, .limited, .f18Taken, .usedByCapsLock: return .rules
+        case .severalRules, .otherTrigger, .switchedOff, .limited, .f19Taken, .usedByCapsLock: return .rules
         case .waiting: return .waiting
         case .unreadable: return .unreadable
         }
@@ -49,8 +49,8 @@ public enum KeyElsewhere: Hashable, Sendable {
         case .limited: return Loc.string("A rule for this key works only in some apps or modes.", comment: "Keyboard window: why a key cannot be changed here.")
         case .waiting: return Loc.string("A rule for this key waits for your approval.", comment: "Keyboard window: why a key cannot be changed here.")
         case .unreadable: return Loc.string("A rule for this key cannot be read by this version of Dexterity.", comment: "Keyboard window: why a key cannot be changed here.")
-        case .f18Taken: return Loc.string("Caps Lock needs the F18 key for this, and something else already uses F18.", comment: "Keyboard window: why Caps Lock cannot be changed here. F18 is a key's name.")
-        case .usedByCapsLock: return Loc.string("Caps Lock uses this key.", comment: "Keyboard window: why the F18 key cannot be changed here.")
+        case .f19Taken: return Loc.string("Caps Lock needs the F19 key for this, and something else already uses F19.", comment: "Keyboard window: why Caps Lock cannot be changed here. F19 is a key's name.")
+        case .usedByCapsLock: return Loc.string("Caps Lock uses this key.", comment: "Keyboard window: why the F19 key cannot be changed here.")
         }
     }
 }
@@ -113,9 +113,9 @@ public enum KeyPlanError: Error, Equatable {
     case wouldSwitchOff
     /// No key of this kind (Fn, or a key a rule cannot name).
     case notPossible
-    /// Caps Lock needs F18 for this and it is taken.
-    case f18Taken
-    /// Another key cannot be F18: Caps Lock's rule is on it.
+    /// Caps Lock needs F19 for this and it is taken.
+    case f19Taken
+    /// Another key cannot be F19: Caps Lock's rule is on it.
     case usedByCapsLock
     /// The list of remaps as it would be saved is one the engine refuses.
     case remaps(KeyRemapProblem)
@@ -125,7 +125,7 @@ public enum KeyPlanError: Error, Equatable {
         case .elsewhere: return Loc.string("This key was set up elsewhere in the meantime, so nothing was changed.", comment: "Keyboard window: error after a click.")
         case .wouldSwitchOff: return Loc.string("This would switch off Hyper, a tap-hold key or a layer, so nothing was changed.", comment: "Keyboard window: error after a click. Hyper is a name.")
         case .notPossible: return Loc.string("This key cannot do that.", comment: "Keyboard window: error after a click.")
-        case .f18Taken: return KeyElsewhere.f18Taken.message
+        case .f19Taken: return KeyElsewhere.f19Taken.message
         case .usedByCapsLock: return KeyElsewhere.usedByCapsLock.message
         case .remaps(.tooMany): return KeyRemapProblem.tooMany.message
         case .remaps(let problem):
@@ -137,8 +137,8 @@ public enum KeyPlanError: Error, Equatable {
 
 public enum KeyRoles {
     private static let capsUsage = HIDKeyRemap.capsLock
-    private static let f18Code = HyperKeyChoice.f18Code
-    private static let f18Usage = HyperKeyChoice.f18Usage
+    private static let f19Code = HyperKeyChoice.f19Code
+    private static let f19Usage = HyperKeyChoice.f19Usage
 
     // MARK: Reading
 
@@ -157,33 +157,33 @@ public enum KeyRoles {
         if mine.count > 1 { return .elsewhere(.severalRemaps) }
         let remap = mine.first
 
-        // Caps Lock with a language or an action is a remap to F18 and a rule on F18, shown as one (ADR-0058 point 2).
-        let capsOnF18 = isCaps && remap?.toUsage == f18Usage
-        // A rule on F18 is Caps Lock's only while Caps Lock is remapped to F18; otherwise it is a real F18 key's (and only the
-        // roles that would need F18 are refused, by `plan`).
-        let codes: [UInt16] = (capsOnF18 ? [f18Code] : []) + (code.map { [$0] } ?? [])
+        // Caps Lock with a language or an action is a remap to F19 and a rule on F19, shown as one (ADR-0058 point 2).
+        let capsOnF19 = isCaps && remap?.toUsage == f19Usage
+        // A rule on F19 is Caps Lock's only while Caps Lock is remapped to F19; otherwise it is a real F19 key's (and only the
+        // roles that would need F19 are refused, by `plan`).
+        let codes: [UInt16] = (capsOnF19 ? [f19Code] : []) + (code.map { [$0] } ?? [])
         if let found = sources.unreadable.first(where: { mentions($0, codes: codes, usage: usage) }) {
             return .elsewhere(.unreadable, unreadable: found.id)
         }
-        // F18 held by a setting: what Caps Lock does then is not what a rule on F18 says.
-        if capsOnF18, settingsUseF18(sources) {
-            return .elsewhere(.f18Taken, rule: sources.rules.first { touches($0.trigger, codes: [f18Code], modifier: nil) }?.id)
+        // F19 held by a setting: what Caps Lock does then is not what a rule on F19 says.
+        if capsOnF19, settingsUseF19(sources) {
+            return .elsewhere(.f19Taken, rule: sources.rules.first { touches($0.trigger, codes: [f19Code], modifier: nil) }?.id)
         }
         let modifier = KeyNames.modifier(of: usage)
         let rules = sources.rules.filter { touches($0.trigger, codes: codes, modifier: modifier) }
 
-        // An F18 remapped to another key is said as such below, not hidden behind Caps Lock.
-        if usage == f18Usage, remap == nil, sources.remaps.contains(where: { $0.enabled && $0.fromUsage == capsUsage && $0.toUsage == f18Usage }),
+        // An F19 remapped to another key is said as such below, not hidden behind Caps Lock.
+        if usage == f19Usage, remap == nil, sources.remaps.contains(where: { $0.enabled && $0.fromUsage == capsUsage && $0.toUsage == f19Usage }),
            let rule = rules.first {
             return .elsewhere(.usedByCapsLock, rule: rule.id)
         }
-        if capsOnF18, rules.isEmpty { return .role(.otherKey(f18Usage)) }
-        if capsOnF18, sources.remaps.contains(where: { $0.enabled && $0.fromUsage != capsUsage && $0.toUsage == f18Usage }) {
-            return .elsewhere(.f18Taken, rule: rules.first?.id)
+        if capsOnF19, rules.isEmpty { return .role(.otherKey(f19Usage)) }
+        if capsOnF19, sources.remaps.contains(where: { $0.enabled && $0.fromUsage != capsUsage && $0.toUsage == f19Usage }) {
+            return .elsewhere(.f19Taken, rule: rules.first?.id)
         }
-        if let remap, !capsOnF18 {
-            // For Caps Lock only rules that name Caps Lock matter here: F18's rules are another key's.
-            let own = isCaps ? rules.filter { !touches($0.trigger, codes: [f18Code], modifier: nil) } : rules
+        if let remap, !capsOnF19 {
+            // For Caps Lock only rules that name Caps Lock matter here: F19's rules are another key's.
+            let own = isCaps ? rules.filter { !touches($0.trigger, codes: [f19Code], modifier: nil) } : rules
             if let rule = own.first { return .elsewhere(.remapAndRule, rule: rule.id) }
             return .role(.otherKey(remap.toUsage))
         }
@@ -200,8 +200,8 @@ public enum KeyRoles {
         default: return .elsewhere(.otherTrigger, rule: rule.id)
         }
         // A rule on the Caps Lock key itself is not how this window gives Caps Lock a role.
-        if isCaps, !(capsOnF18 && touches(rule.trigger, codes: [f18Code], modifier: nil)) {
-            return .elsewhere(capsOnF18 ? .remapAndRule : .otherTrigger, rule: rule.id)
+        if isCaps, !(capsOnF19 && touches(rule.trigger, codes: [f19Code], modifier: nil)) {
+            return .elsewhere(capsOnF19 ? .remapAndRule : .otherTrigger, rule: rule.id)
         }
         guard rule.isWellFormed else { return .elsewhere(.otherTrigger, rule: rule.id) }
         if rule.actions == [.switchLayout(target: .next)] { return .role(.language) }
@@ -215,13 +215,13 @@ public enum KeyRoles {
         return keys.contains { $0.usage == usage || $0.eventCode == code }
     }
 
-    /// F18 as a tap-hold key, a layer's key or a key a layer changes. The Hyper, Super and layer keys that are Caps Lock are sent
-    /// as F18 and are not another use of it.
-    private static func settingsUseF18(_ sources: KeyRoleSources) -> Bool {
-        sources.keyPresses.tapHold.contains { KeyCodes.code(for: $0.key) == f18Code }
+    /// F19 as a tap-hold key, a layer's key or a key a layer changes. The Hyper, Super and layer keys that are Caps Lock are sent
+    /// as F19 and are not another use of it.
+    private static func settingsUseF19(_ sources: KeyRoleSources) -> Bool {
+        sources.keyPresses.tapHold.contains { KeyCodes.code(for: $0.key) == f19Code }
             || sources.layers.layers.contains { layer in
-                if layer.code == f18Code, LayerSettings.usage(forHolder: layer.key) != capsUsage { return true }
-                return layer.remaps.contains { LayerSettings.remapCode(for: $0.from) == f18Code }
+                if layer.code == f19Code, LayerSettings.usage(forHolder: layer.key) != capsUsage { return true }
+                return layer.remaps.contains { LayerSettings.remapCode(for: $0.from) == f19Code }
             }
     }
 
@@ -287,7 +287,7 @@ public enum KeyRoles {
     /// The trigger of a language or action rule for this key.
     public static func trigger(for usage: UInt32) -> Trigger? {
         if let modifier = KeyNames.modifier(of: usage) { return .modifierTap(key: modifier) }
-        let code = usage == capsUsage ? f18Code : KeyNames.code(of: usage)
+        let code = usage == capsUsage ? f19Code : KeyNames.code(of: usage)
         guard let code else { return nil }
         return .keyboardShortcut(combo: KeyCombo(key: KeyCodes.name(for: code), modifiers: []))
     }
@@ -298,7 +298,7 @@ public enum KeyRoles {
         switch role {
         case .action(let rule): return rule
         case .language:
-            let code = usage == capsUsage ? f18Code : KeyNames.code(of: usage)
+            let code = usage == capsUsage ? f19Code : KeyNames.code(of: usage)
             return sources.rules.first { touches($0.trigger, codes: code.map { [$0] } ?? [], modifier: KeyNames.modifier(of: usage)) }
         case .asUsual, .otherKey: return nil
         }
@@ -324,23 +324,23 @@ public enum KeyRoles {
         RuleDraft(actions: actions.map { DraftAction(action: $0) }).effectiveName
     }
 
-    /// Caps Lock is remapped to F18 and no rule that can run takes F18: the key does nothing.
+    /// Caps Lock is remapped to F19 and no rule that can run takes F19: the key does nothing.
     public static func capsLockDoesNothing(in sources: KeyRoleSources) -> Bool {
-        guard remapsCapsToF18(sources), !settingsUseF18(sources) else { return false }
+        guard remapsCapsToF19(sources), !settingsUseF19(sources) else { return false }
         return !sources.rules.contains { rule in
-            touches(rule.trigger, codes: [f18Code], modifier: nil) && rule.enabled && !sources.waiting.contains(rule.id) && rule.isWellFormed
+            touches(rule.trigger, codes: [f19Code], modifier: nil) && rule.enabled && !sources.waiting.contains(rule.id) && rule.isWellFormed
         }
     }
 
-    private static func remapsCapsToF18(_ sources: KeyRoleSources) -> Bool {
+    private static func remapsCapsToF19(_ sources: KeyRoleSources) -> Bool {
         let mine = sources.remaps.filter { $0.enabled && $0.fromUsage == capsUsage && $0.toUsage != capsUsage }
-        return mine.count == 1 && mine[0].keyboards == .all && mine[0].toUsage == f18Usage
+        return mine.count == 1 && mine[0].keyboards == .all && mine[0].toUsage == f19Usage
     }
 
     /// Puts a Caps Lock that does nothing back: only its remap goes, every rule stays. Empty if there is no such remap.
     public static func releaseCapsLock(in sources: KeyRoleSources) -> [KeyWriteStep] {
-        guard remapsCapsToF18(sources) else { return [] }
-        let remaps = sources.remaps.filter { !($0.enabled && $0.fromUsage == capsUsage && $0.toUsage == f18Usage) }
+        guard remapsCapsToF19(sources) else { return [] }
+        let remaps = sources.remaps.filter { !($0.enabled && $0.fromUsage == capsUsage && $0.toUsage == f19Usage) }
         return [KeyWriteStep(write: .saveRemaps(remaps), undo: .saveRemaps(sources.remaps))]
     }
 
@@ -373,7 +373,7 @@ public enum KeyRoles {
         switch role {
         case .action(let rule): old = rule
         case .language:
-            let code = usage == capsUsage ? f18Code : KeyNames.code(of: usage)
+            let code = usage == capsUsage ? f19Code : KeyNames.code(of: usage)
             old = sources.rules.first { touches($0.trigger, codes: code.map { [$0] } ?? [], modifier: KeyNames.modifier(of: usage)) }
         default: old = nil
         }
@@ -393,20 +393,20 @@ public enum KeyRoles {
             if to == usage { return plan(for: usage, to: .asUsual, in: sources, newID: newID) }
             if case .otherKey(to) = role { return .success([]) }
             guard KeyRemap.usageRange.contains(to), KeyRemap.usageRange.contains(usage) else { return .failure(.notPossible) }
-            // Nor does another key become F18 while Caps Lock's rule is on it.
-            if to == f18Usage, usage != capsUsage, remapsCapsToF18(sources),
-               sources.rules.contains(where: { touches($0.trigger, codes: [f18Code], modifier: nil) }) {
+            // Nor does another key become F19 while Caps Lock's rule is on it.
+            if to == f19Usage, usage != capsUsage, remapsCapsToF19(sources),
+               sources.rules.contains(where: { touches($0.trigger, codes: [f19Code], modifier: nil) }) {
                 return .failure(.usedByCapsLock)
             }
             target = to
         }
         if wanted != nil, usage == capsUsage {
-            // A new remap to F18 must not meet something that already uses F18.
+            // A new remap to F19 must not meet something that already uses F19.
             if old == nil {
-                if !reading(of: f18Usage, in: sources).isAsUsual { return .failure(.f18Taken) }
-                if sources.rules.contains(where: { touches($0.trigger, codes: [f18Code], modifier: nil) })
-                    || sources.remaps.contains(where: { $0.enabled && $0.fromUsage != capsUsage && $0.toUsage == f18Usage }) {
-                    return .failure(.f18Taken)
+                if !reading(of: f19Usage, in: sources).isAsUsual { return .failure(.f19Taken) }
+                if sources.rules.contains(where: { touches($0.trigger, codes: [f19Code], modifier: nil) })
+                    || sources.remaps.contains(where: { $0.enabled && $0.fromUsage != capsUsage && $0.toUsage == f19Usage }) {
+                    return .failure(.f19Taken)
                 }
             }
         }
@@ -416,7 +416,7 @@ public enum KeyRoles {
         if let target {
             remaps.append(KeyRemap(fromUsage: usage, toUsage: target))
         } else if wanted != nil, usage == capsUsage {
-            remaps.append(KeyRemap(fromUsage: usage, toUsage: f18Usage))
+            remaps.append(KeyRemap(fromUsage: usage, toUsage: f19Usage))
         }
         // A remap that says the same as before is the same remap.
         if let previous = sources.remaps.first(where: { $0.enabled && $0.fromUsage == usage && $0.keyboards == .all }),
@@ -482,8 +482,8 @@ public enum KeyRoles {
         for remap in sources.remaps where remap.enabled && !usages.contains(remap.fromUsage) { usages.append(remap.fromUsage) }
         return usages.compactMap { usage in
             let reading = reading(of: usage, in: sources)
-            // Caps Lock's own rule on F18 is listed once, as Caps Lock.
-            if case .elsewhere(.usedByCapsLock, _, _) = reading, remapsCapsToF18(sources) { return nil }
+            // Caps Lock's own rule on F19 is listed once, as Caps Lock.
+            if case .elsewhere(.usedByCapsLock, _, _) = reading, remapsCapsToF19(sources) { return nil }
             return reading.isAsUsual ? nil : (usage, reading)
         }
     }

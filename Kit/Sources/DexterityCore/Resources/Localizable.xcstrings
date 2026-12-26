@@ -15106,49 +15106,49 @@
         }
       }
     },
-    "Caps Lock needs the F18 key for this, and something else already uses F18." : {
-      "comment" : "Keyboard window: why Caps Lock cannot be changed here. F18 is a key's name.",
+    "Caps Lock needs the F19 key for this, and something else already uses F19." : {
+      "comment" : "Keyboard window: why Caps Lock cannot be changed here. F19 is a key's name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dafür braucht die Feststelltaste die Taste F18, und F18 wird schon anders verwendet."
+            "value" : "Dafür braucht die Feststelltaste die Taste F19, und F19 wird schon anders verwendet."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour cela, Verrouillage majuscules a besoin de la touche F18, déjà utilisée ailleurs."
+            "value" : "Pour cela, Verrouillage majuscules a besoin de la touche F19, déjà utilisée ailleurs."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для цього Caps Lock потрібна клавіша F18, а її вже використовують."
+            "value" : "Для цього Caps Lock потрібна клавіша F19, а її вже використовують."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do tego Caps Lock potrzebuje klawisza F18, a F18 jest już zajęty."
+            "value" : "Do tego Caps Lock potrzebuje klawisza F19, a F19 jest już zajęty."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para esto Bloq Mayús necesita la tecla F18, y F18 ya se usa en otra cosa."
+            "value" : "Para esto Bloq Mayús necesita la tecla F19, y F19 ya se usa en otra cosa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для этого Caps Lock нужна клавиша F18, а она уже занята."
+            "value" : "Для этого Caps Lock нужна клавиша F19, а она уже занята."
           }
         }
       }
     },
     "Caps Lock uses this key." : {
-      "comment" : "Keyboard window: why the F18 key cannot be changed here.",
+      "comment" : "Keyboard window: why the F19 key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

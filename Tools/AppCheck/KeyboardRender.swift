@@ -75,7 +75,7 @@ func renderKeyboardViews(into directory: String, dark: Bool) -> Int32 {
     // Caps Lock whose rule is off.
     model.selection = 0x39
     model.choose(.language)
-    if let rule = app.rules.first(where: { $0.trigger == .keyboardShortcut(combo: KeyCombo(key: "keycode:79", modifiers: [])) }) {
+    if let rule = app.rules.first(where: { $0.trigger == .keyboardShortcut(combo: KeyCombo(key: "keycode:80", modifiers: [])) }) {
         app.run(.setRuleEnabled(id: rule.id, enabled: false), quiet: true)
     }
     harness.pump()

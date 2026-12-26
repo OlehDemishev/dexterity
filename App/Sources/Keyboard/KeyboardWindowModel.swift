@@ -201,7 +201,7 @@ final class KeyboardWindowModel: ObservableObject {
         KeyState(reading: reading(usage), rule: KeyRoles.rule(of: usage, in: sources))
     }
 
-    /// Caps Lock is on F18 with nothing to run: said as it is.
+    /// Caps Lock is on F19 with nothing to run: said as it is.
     func doesNothing(_ usage: UInt32) -> Bool {
         // While the keyboard module does not run, Caps Lock is as usual whatever is saved.
         usage == HIDKeyRemap.capsLock && moduleRunning && KeyRoles.capsLockDoesNothing(in: sources)

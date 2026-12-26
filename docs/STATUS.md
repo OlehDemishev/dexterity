@@ -5,13 +5,12 @@
 **Updated:** 2026-12-26
 
 **Now:**
-- A beta: everything merged without Gemini is read and fixed (#129); CI has to be green on main, then Oleh's yes
+- #151: Caps Lock becomes F19 instead of F18, which BetterDisplay uses (branch `fix/caps-lock-f19`); then a beta, with Oleh's yes
 - #110, second part: a layout per app and a label at the text cursor; the layout switch and the Keyboard window (#149) are in main
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #151: Caps Lock as F18 beside BetterDisplay, which uses F18 for volume up (needs a decision)
 - #144: clashes the editors do not warn about
 - #111, #112, #114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
@@ -25,6 +24,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
 <!-- summary:end -->
+
+## 2026-12-26 — Caps Lock becomes F19, not F18 (branch `fix/caps-lock-f19`)
+
+Done: #151. Wherever Dexterity takes Caps Lock over (Hyper, Super, a layer, a language or an action in the Keyboard window) it now
+makes it F19. BetterDisplay turns the brightness and volume keys into F14 to F18 on every keyboard, so Caps Lock and volume up were
+one key. ADR-0050 point 2 is changed (approved by Oleh), ADR-0052 and 0058 follow. Nothing to carry over: Hyper is stored as
+`capsLock`, the Keyboard window was in no beta yet, and entries an older version left in hidutil are cleared by the marker. A Caps
+Lock made F18 by hand, with a rule on F18, stays as the user made it.
+Checked: new tests with BetterDisplay's mapping beside Hyper and with a hand-made F18; `check.sh` on the Mac mini.
+Left: not tried beside the real BetterDisplay. Whoever has a real F19 key presses Caps Lock's role with it too. F16 and F17, offered as
+Hyper keys, are BetterDisplay's mute and volume down.
 
 ## 2026-12-25 — Fixes for the late reviews (branch `fix/late-review-findings`)
 
