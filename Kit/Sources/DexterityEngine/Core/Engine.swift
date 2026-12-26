@@ -44,6 +44,10 @@ public final class Engine {
     /// texts go to the app's own panel only. Without a handler the panel never opens.
     public var onSnippetMenu: ((SnippetMenuState) -> Void)?
 
+    /// The label with the layout's short name (ADR-0055 point 6): show it, or take it away. Main thread. Only for the app's own
+    /// panel; never stored or logged.
+    public var onLayoutLabel: ((LayoutLabelState) -> Void)?
+
     public private(set) var status = EngineStatus()
     public private(set) var settings = AppSettings()
     public private(set) var ruleFile = RuleFile(profile: "default", rules: [])
@@ -184,6 +188,9 @@ public final class Engine {
     private let modules: [DexterityModule]
     private var trackpad: TouchSourceModule? { modules.lazy.compactMap { $0 as? TouchSourceModule }.first }
     private var keyboard: KeyTapModule? { modules.lazy.compactMap { $0 as? KeyTapModule }.first }
+    private var layoutsModule: LayoutsModule? { modules.lazy.compactMap { $0 as? LayoutsModule }.first }
+    /// Whether the module is switched on: the user's choice, else the module's own default.
+    private func isEnabled(_ module: DexterityModule) -> Bool { moduleSettings[module.id]?.enabled ?? module.enabledByDefault }
     /// Modules switched off whose choice could not be saved: off until the app quits, also after a reload.
     private var offForSession: Set<String> = []
     private var moduleSettings: [String: ModuleSettings] = [:]
@@ -278,6 +285,7 @@ public final class Engine {
             guard new != old else { return }
             // The panel inserts into the app it was opened over: another app ends it (ADR-0054 point 9).
             self?.closeSnippetMenu()
+            self?.layoutsModule?.appCameToFront(new)
             guard old == Self.systemSettingsBundleID else { return }
             self?.refreshStatus()
         }
@@ -323,6 +331,7 @@ public final class Engine {
                 self.trackpad?.dropWaitingTaps()
                 // Keys held back or held down by the key engine do not outlive sleep either (ADR-0048).
                 self.keyboard?.endKeys()
+                self.layoutsModule?.hold()
                 self.updateTouchVisualizer()
             })
             sleepObservers.append(center.addObserver(forName: condition.end, object: nil, queue: .main) { [weak self] _ in
@@ -460,7 +469,7 @@ public final class Engine {
             return .problemReport(
                 ProblemReport.make(
                     system: systemInfo,
-                    modules: modules.filter { moduleSettings[$0.id]?.enabled ?? true }.map(\.id),
+                    modules: modules.filter(isEnabled).map(\.id),
                     crashLog: pendingCrash
                 ),
                 latestTouchRecording: store.latestRecording()?.lastPathComponent
@@ -510,6 +519,12 @@ public final class Engine {
 
         case .listKeyboardLayouts:
             return .keyboardLayouts(layoutSwitcher.layouts())
+
+        case .getLayoutSettings:
+            return .layoutSettings(layoutState())
+
+        case .saveLayoutSettings(let settings):
+            return saveLayoutSettings(settings)
 
         case .runRule(let name):
             // Outside the app a switched-off rule does not hide a switched-on one of the same name.
@@ -632,6 +647,7 @@ public final class Engine {
             // Resuming when nothing is paused changes nothing (no clear of the variables, no new flags).
             if !value, !userPaused { return .ok }
             userPaused = value
+            if value { layoutsModule?.hold() }
             // Pause ends a recording of a shape (ADR-0046).
             if value { endShapeRecording() }
             // The user's Pause, and only it (ADR-0053 point 8), turns every variable off, going in and coming out. Going in: the flag
@@ -1673,6 +1689,61 @@ public final class Engine {
         layoutSwitcher.watch(needed)
     }
 
+    /// What the module "Keyboard layouts" may use. Main thread.
+    private func layoutsHost() -> LayoutsHost {
+        var host = LayoutsHost()
+        host.layouts = { [weak self] in self?.layoutSwitcher.layouts() ?? [] }
+        host.current = { [weak self] in self?.layoutSwitcher.currentID() }
+        host.select = { [weak self] id in self?.layoutSwitcher.perform(.chosen(id: id)) { _ in } }
+        host.follow = { [weak self] changed in self?.layoutSwitcher.follow(changed) }
+        host.frontApp = { [weak self] in self?.frontApp.bundleID.value }
+        host.maySwitch = { [weak self] app in
+            guard let self, !self.quitting.value, !self.paused.value, !self.asleep.value, app != self.ownBundleID,
+                  !self.excludedApps.value.contains(app) else { return false }
+            return !self.dependencies.secureInputIsOn()
+        }
+        host.mayShowLabel = { [weak self] in
+            guard let self, !self.quitting.value, !self.paused.value, !self.asleep.value else { return false }
+            return !self.excludedApps.value.contains(self.frontApp.bundleID.value ?? "")
+        }
+        host.mayAskCaret = { [weak self] in
+            guard let self, self.dependencies.isAccessibilityTrusted(), !self.dependencies.secureInputIsOn(),
+                  self.snippetMenu == nil else { return false }
+            let front = self.frontApp.bundleID.value
+            return front == nil || front != self.ownBundleID
+        }
+        host.label = { [weak self] state in self?.onLayoutLabel?(state) }
+        return host
+    }
+
+    private func layoutState() -> LayoutSettingsState {
+        let module = moduleSettings[LayoutsModule.moduleID]
+        let settings = LayoutModuleSettings(settings: module ?? ModuleSettings())
+        let layouts = layoutSwitcher.layouts()
+        return LayoutSettingsState(settings: settings, problems: settings.problems(available: Set(layouts.map(\.id))),
+                                   layouts: layouts, enabled: layoutsModule.map(isEnabled) ?? false)
+    }
+
+    /// Writes the settings into the module's own file. A running module takes them as they are: what it remembers stays.
+    private func saveLayoutSettings(_ asked: LayoutModuleSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the keyboard layout settings.", comment: "Error when saving the settings of keyboard layouts per app."))
+        guard let module = layoutsModule else {
+            return .failed(message: Loc.format("No module “%@”", LayoutsModule.moduleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.", comment: "Error when saving the settings of keyboard layouts per app."))
+        }
+        // Saving never switches the module on.
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard LayoutModuleSettings(settings: settings) == asked, store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.update(settings)
+        return .ok
+    }
+
     /// The action "Switch keyboard layout". Fail open (ADR-0055 point 7): nothing is switched while Dexterity is paused or the
     /// Mac sleeps, while Secure Input is on (the user is told), or while one of Dexterity's own windows is in front. Main thread.
     private func switchLayout(_ target: KeyboardLayoutTarget) {
@@ -2011,13 +2082,13 @@ public final class Engine {
         snippetFile = store.loadSnippets()
         if snippetFile != snippetsBefore { snippetsRevision += 1 }
         snippetPrints.keep(only: snippetFile.snippets)
-        let remapsBefore = keyRemapList()
+        let settingsBefore = moduleSettings
         for module in modules {
-            moduleSettings[module.id] = store.loadModuleSettings(id: module.id)
+            moduleSettings[module.id] = store.loadModuleSettings(id: module.id, enabledByDefault: module.enabledByDefault)
             if offForSession.contains(module.id) { moduleSettings[module.id]?.enabled = false }
         }
-        // The keyboard module's file edited outside: the Rules window lists the remaps again.
-        if keyRemapList() != remapsBefore { keyRemapsRevision += 1 }
+        // A module's file edited outside: the Rules window and Settings read the remaps and the keyboard settings again.
+        if moduleSettings != settingsBefore { keyRemapsRevision += 1 }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
         unreadableRulesChanged(saved: false)
         loadApprovals()
@@ -2027,13 +2098,15 @@ public final class Engine {
         loadConfiguration()
         // Start or stop modules whose enabled flag changed in the files.
         for module in modules {
-            let enabled = moduleSettings[module.id]?.enabled ?? true
+            let enabled = isEnabled(module)
             if enabled && !module.isRunning { startModule(module) }
             if !enabled && module.isRunning {
                 stopModule(module)
             }
         }
         rebuildIndex()
+        // A running module reads its settings again.
+        layoutsModule?.update(moduleSettings[LayoutsModule.moduleID] ?? ModuleSettings(enabled: false))
         updateTouchVisualizer()
         cancelTriggerRecordingIfNothingListens()
         endShapeRecordingIfNothingListens()
@@ -2453,7 +2526,7 @@ public final class Engine {
     // MARK: - Modules
 
     private func startEnabledModules() {
-        for module in modules where (moduleSettings[module.id]?.enabled ?? true) {
+        for module in modules where isEnabled(module) {
             startModule(module)
         }
     }
@@ -2498,6 +2571,7 @@ public final class Engine {
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.sequenceHint = { [weak self] content in self?.sequenceHintFeed.post(content) }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
+        context.layouts = layoutsHost()
         context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }
         context.touchRules = { [weak self] in self?.touchRules() }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
@@ -2544,7 +2618,7 @@ public final class Engine {
         ModuleInfo(
             id: module.id,
             title: module.title,
-            enabled: moduleSettings[module.id]?.enabled ?? true,
+            enabled: isEnabled(module),
             running: module.isRunning,
             missingPermissions: module.missingPermissions.map(\.rawValue)
         )
@@ -2566,7 +2640,7 @@ public final class Engine {
             }
             timer.invalidate()
             // Start the modules that were waiting for Accessibility.
-            for module in self.modules where !module.isRunning && (self.moduleSettings[module.id]?.enabled ?? true) {
+            for module in self.modules where !module.isRunning && self.isEnabled(module) {
                 self.startModule(module)
             }
             self.rebuildIndex()

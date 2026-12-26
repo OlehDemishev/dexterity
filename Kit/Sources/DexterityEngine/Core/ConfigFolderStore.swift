@@ -105,8 +105,9 @@ public final class ConfigFolderStore {
         read(snippetsURL, default: SnippetFile(), createsMissing: false)
     }
 
-    public func loadModuleSettings(id: String) -> ModuleSettings {
-        read(modulesDirectory.appendingPathComponent("\(id).json"), default: ModuleSettings())
+    /// `enabledByDefault`: what a module without a file of its own is.
+    public func loadModuleSettings(id: String, enabledByDefault: Bool = true) -> ModuleSettings {
+        read(modulesDirectory.appendingPathComponent("\(id).json"), default: ModuleSettings(enabled: enabledByDefault))
     }
 
     /// Always inside rules/: a name that is not valid (`RuleFile.isValidProfileName`) gives the default file,

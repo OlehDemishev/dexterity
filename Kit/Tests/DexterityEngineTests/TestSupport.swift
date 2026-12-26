@@ -282,7 +282,9 @@ final class EngineHarness {
         /// Secure Input (#109): never asked of this Mac.
         secureInput: @escaping () -> Bool = { false },
         /// The keyboard layouts (#110): never this Mac's.
-        keyboardLayouts: KeyboardLayoutSwitching = NoKeyboardLayouts()
+        keyboardLayouts: KeyboardLayoutSwitching = NoKeyboardLayouts(),
+        /// The module "Keyboard layouts" (ADR-0055), with a fake caret reader.
+        layoutsModule: DexterityModule? = nil
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -290,11 +292,12 @@ final class EngineHarness {
         permissions = FakePermissions(trusted: accessibilityTrusted)
         let keyboardModule = keyboardModule ?? keyboard
         let modules: [DexterityModule] = withTouchModule ? [touchModule ?? trackpad, keyboardModule, windows] : [keyboardModule, windows]
+        let allModules = modules + (layoutsModule.map { [$0] } ?? [])
         let handler = self.handler
         let permissions = self.permissions
         let systemPreferences = self.systemPreferences
         engine = Engine(store: store, dependencies: EngineDependencies(
-            makeModules: { modules },
+            makeModules: { allModules },
             // The real HUD handler only calls back into the engine; everything else is recorded.
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD), handler] },
             isAccessibilityTrusted: { permissions.trusted },

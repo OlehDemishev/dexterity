@@ -102,6 +102,8 @@
 	<string>Identyfikator układu klawiatury musi mieć od 1 do 255 znaków. Nic nie zostało zachowane ani uruchomione.</string>
 	<key>A layer uses this key.</key>
 	<string>Tego klawisza używa warstwa.</string>
+	<key>A line of the list in the settings file has no app or no layout and is not used.</key>
+	<string>Jeden wiersz listy w pliku ustawień nie ma aplikacji lub układu i nie jest używany.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Klawisz modyfikujący naciśnięty osobno</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -294,6 +296,8 @@
 	<string>Nie udało się zapisać ustawień Hyper i Super.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Nie udało się zapisać przypisań klawiszy.</string>
+	<key>Could not save the keyboard layout settings.</key>
+	<string>Nie udało się zapisać ustawień układów klawiatury.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Nie udało się zapisać ustawień warstw.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
@@ -472,6 +476,8 @@
 	<string>Klawiatura %@</string>
 	<key>Keyboard Settings…</key>
 	<string>Ustawienia klawiatury…</string>
+	<key>Keyboard layouts</key>
+	<string>Układy klawiatury</string>
 	<key>Keypad %@</key>
 	<string>Klawiatura numeryczna %@</string>
 	<key>Keypad Clear</key>
@@ -1008,6 +1014,8 @@
 	<string>Układ klawiatury się nie zmienił.</string>
 	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
 	<string>Układ klawiatury nie jest przełączany, gdy macOS chroni klawiaturę (bezpieczne wprowadzanie).</string>
+	<key>The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Plik ustawień układów klawiatury zmienił się na dysku, więc nic nie zapisano. Ustawienia pokazują teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik ustawień klawiatury zmienił się na dysku, więc nic nie zapisano. Lista pokazuje teraz plik w obecnej postaci. Sprawdź go i spróbuj ponownie.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -1028,6 +1036,10 @@
 	<string>Warstwa na „%@” jest wyłączona: to klawisz modyfikujący.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Warstwa na „%@” jest wyłączona: jedno z twoich przypisań klawiszy już zmienia ten klawisz.</string>
+	<key>The layout chosen for all other apps is not switched on in System Settings, so nothing is switched for them.</key>
+	<string>Układ wybrany dla wszystkich innych aplikacji nie jest włączony w Ustawieniach systemowych, więc nic się dla nich nie przełącza.</string>
+	<key>The layout chosen for “%@” is not switched on in System Settings, so nothing is switched for it.</key>
+	<string>Układ wybrany dla „%@” nie jest włączony w Ustawieniach systemowych, więc nic się dla niej nie przełącza.</string>
 	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
 	<string>Leader jest obsługiwany pierwszy, więc podwójne naciśnięcie „%@” nigdy się nie uruchomi tam, gdzie działa ta sekwencja.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
@@ -1548,6 +1560,8 @@
 	<string>„%1$@” wygląda jak „%2$@”, której używa inna reguła, ale to dwie różne zmienne. Sprawdź litery.</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>„%@” ma ten sam wyzwalacz w tych samych aplikacjach. Zadziała tylko jedna z reguł.</string>
+	<key>“%@” is in the list twice. Only the first line is used.</key>
+	<string>„%@” jest na liście dwa razy. Używany jest tylko pierwszy wiersz.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>
 	<string>„%@” nie jest pełnym łączem, takim jak https://example.com</string>
 	<key>…</key>

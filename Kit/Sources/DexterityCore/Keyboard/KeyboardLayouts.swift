@@ -61,11 +61,26 @@ public struct KeyboardLayoutInfo: Codable, Hashable, Identifiable, Sendable {
     public var name: String
     /// An input method that composes text (Chinese, Japanese, Korean, …), not a plain layout.
     public var composes: Bool
+    /// The first language macOS gives for the source ("de", "zh-Hans"), if any.
+    public var language: String?
 
-    public init(id: String, name: String, composes: Bool = false) {
+    public init(id: String, name: String, composes: Bool = false, language: String? = nil) {
         self.id = id
         self.name = name
         self.composes = composes
+        self.language = language
+    }
+
+    /// The name of the label at the text cursor (ADR-0055 point 6): "DE", "UK". From the language if there is one, else from the
+    /// name; at most 3 characters and never empty.
+    public var shortName: String {
+        let code = (language ?? "").prefix { $0 != "-" && $0 != "_" }
+        if (2...3).contains(code.count), code.allSatisfy({ $0.isASCII && $0.isLetter }) { return code.uppercased() }
+        let letters = name.filter { $0.isLetter || $0.isNumber }
+        let source = letters.isEmpty ? name.filter { !$0.isWhitespace } : letters
+        // Upper-casing can make a text longer ("ß"), so it is cut afterwards.
+        let short = String(source.prefix(2).uppercased().prefix(3))
+        return short.isEmpty ? "?" : short
     }
 }
 

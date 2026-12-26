@@ -102,6 +102,8 @@
 	<string>Идентификатор раскладки клавиатуры должен содержать от 1 до 255 символов. Ничего не сохранено и не выполнено.</string>
 	<key>A layer uses this key.</key>
 	<string>Эту клавишу использует слой.</string>
+	<key>A line of the list in the settings file has no app or no layout and is not used.</key>
+	<string>В одной строке списка в файле настроек нет приложения или раскладки, и она не используется.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Клавиша-модификатор, нажатая отдельно</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -294,6 +296,8 @@
 	<string>Не удалось сохранить настройки Hyper и Super.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Не удалось сохранить переназначения клавиш.</string>
+	<key>Could not save the keyboard layout settings.</key>
+	<string>Не удалось сохранить настройки раскладок клавиатуры.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Не удалось сохранить настройки слоёв.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
@@ -472,6 +476,8 @@
 	<string>Клавиатура %@</string>
 	<key>Keyboard Settings…</key>
 	<string>Настройки клавиатуры…</string>
+	<key>Keyboard layouts</key>
+	<string>Раскладки клавиатуры</string>
 	<key>Keypad %@</key>
 	<string>Цифровой блок %@</string>
 	<key>Keypad Clear</key>
@@ -1008,6 +1014,8 @@
 	<string>Раскладка клавиатуры не изменилась.</string>
 	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
 	<string>Раскладка клавиатуры не переключается, пока macOS защищает клавиатуру (защищённый ввод).</string>
+	<key>The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл настроек раскладок изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и повторите попытку.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл настроек клавиатуры изменился на диске, поэтому ничего не сохранено. Теперь список показывает файл как есть. Проверьте его и попробуйте ещё раз.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -1028,6 +1036,10 @@
 	<string>Слой на «%@» выключен: это клавиша-модификатор.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Слой на «%@» выключен: одно из ваших переназначений клавиш уже меняет эту клавишу.</string>
+	<key>The layout chosen for all other apps is not switched on in System Settings, so nothing is switched for them.</key>
+	<string>Раскладка, выбранная для всех остальных приложений, не включена в «Системных настройках», поэтому для них ничего не переключается.</string>
+	<key>The layout chosen for “%@” is not switched on in System Settings, so nothing is switched for it.</key>
+	<string>Раскладка, выбранная для «%@», не включена в «Системных настройках», поэтому для него ничего не переключается.</string>
 	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
 	<string>Лидер обрабатывается первым, поэтому двойное нажатие «%@» никогда не сработает там, где действует эта последовательность.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
@@ -1548,6 +1560,8 @@
 	<string>«%1$@» похоже на «%2$@», которую использует другое правило, но это две разные переменные. Проверьте буквы.</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>У правила «%@» тот же триггер в тех же приложениях. Сработает только одно из этих правил.</string>
+	<key>“%@” is in the list twice. Only the first line is used.</key>
+	<string>«%@» есть в списке дважды. Используется только первая строка.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>
 	<string>«%@» — не полная ссылка вида https://example.com</string>
 	<key>…</key>

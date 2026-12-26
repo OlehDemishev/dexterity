@@ -92,7 +92,9 @@ struct EngineDependencies {
             KeyboardModule(keyPosting: SystemKeyPosting(), secureInputIsOn: { SecureInput.isOn },
                          modifierFlags: { SessionModifierFlags.read() }, typingSystem: SystemTypingSystem(),
                          pointerActivity: SystemPointerActivity()),
-            WindowsModule()
+            WindowsModule(),
+            // Asks Accessibility where the text cursor is only here; every other LayoutsModule asks nothing.
+            LayoutsModule(caret: AXCaretReader())
         ] },
         makeActionHandlers: { showHUD in
             [

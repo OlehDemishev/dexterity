@@ -248,7 +248,14 @@ and `ModifierTapWatcher`, a list of observers beside the double-press watchers, 
 (Secure Input, then `PointerActivityReading` in Input/PointerActivity.swift; the default knows nothing, so nothing fires). The action
 `switchLayout` → `LayoutActionHandler` → `Engine.switchLayout` (not while paused, asleep, Secure Input, own window) → `LayoutSwitcher`
 over `KeyboardLayoutSwitching` (System/KeyboardLayouts.swift, TIS, main only; the default does nothing). `updateLayoutWatch` observes the
-input source only while a "previous" rule is on. Command `listKeyboardLayouts` (app only). The layout per app and the label are not built yet.
+input source only while a "previous" rule is on or the layouts module follows it. Command `listKeyboardLayouts` (app only).
+A layout per app and the label (#110, ADR-0055 points 5 to 9): `Modules/LayoutsModule.swift` (off by default:
+`DexterityModule.enabledByDefault`; what it uses from the engine is `LayoutsHost` in `ModuleContext.layouts`), pure parts
+`Keyboard/LayoutSettings.swift` (option `layouts` of modules/layouts.json, which layout, problems) and `LayoutLabelPlacement.swift`
+(where the label goes), `Input/CaretReader.swift` (AX on its own queue, one question at a time, newest only; positions only; the
+default asks nothing), `App/Sources/LayoutLabel.swift` (the panel) and `LayoutSettingsViews.swift` (Settings → Keyboard).
+`frontApp.onChange` → `appCameToFront`; `engine.onLayoutLabel` → the panel. Commands `getLayoutSettings` / `saveLayoutSettings`
+(app only).
 Layers (#107, ADR-0052): `KeyboardModule.rulesDidChange` arms `layers.recognizers()` after the tap-hold keys. A `LayerRecognizer` match carries
 `KeyMatch.layer`; `KeyArbiter` keeps it in its `holds` and, in `drain`, turns every key down the layer maps (before any recognizer
 sees it, no waiting), with `Fate.mapped` for its repeats and its up. Commands `getLayers` / `saveLayers` (app only).
@@ -527,6 +534,12 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   anything new that holds keys and plays them later must call it. **Which layouts are used is private**: an action's title, a rule's default name, the status, `lastEvent`
   (a layout rule shows its trigger only), logs and reports never hold a layout's name or id; names are read for the screen only. Tests use
   `FakeKeyboardLayouts`/`FakePointerActivity`; no test switches this Mac's layout.
+- **A layout per app (#110, ADR-0055).** `LayoutSwitcher` is the ONE observer of the input source (`watch` for "previous",
+  `follow` for the module): never add another TIS observer. What an app had is read as it is left (`appCameToFront`), never from the
+  input-source notification, which can come late; a switch still under way is not remembered, and asking for what is still selected
+  takes its place (`unsettled`). Every switch goes through `maySwitch` (paused, asleep, Secure Input, own window, excluded app,
+  quitting). Every new way the module can stop needs `hold()`/`stop()` and a case in `LayoutModuleEngineTests`. AX is never asked of
+  Dexterity's own process (it would run AppKit off main). Module settings files that are missing take `enabledByDefault`.
 - **Leader sequences (#107, ADR-0052 part 2): a mode that will not end is a dead keyboard.** The mode (`KeyArbiter.mode`) swallows the
   leader and every key down after it, and **their ups, also after the mode ended** (fate `.swallowed`; an end forgets fates as ever, so
   an up after an end goes on as typed: harmless). A repeat is swallowed and never counts. A modifier change goes on and never ends it. It

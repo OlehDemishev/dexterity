@@ -102,6 +102,8 @@
 	<string>Ідентифікатор розкладки клавіатури має містити від 1 до 255 символів. Нічого не збережено й не виконано.</string>
 	<key>A layer uses this key.</key>
 	<string>Цю клавішу використовує шар.</string>
+	<key>A line of the list in the settings file has no app or no layout and is not used.</key>
+	<string>Один рядок списку у файлі параметрів не має програми або розкладки й не використовується.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Клавіша-модифікатор, натиснута окремо</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -294,6 +296,8 @@
 	<string>Не вдалося зберегти налаштування Hyper і Super.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Не вдалося зберегти перепризначення клавіш.</string>
+	<key>Could not save the keyboard layout settings.</key>
+	<string>Не вдалося зберегти параметри розкладок клавіатури.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Не вдалося зберегти налаштування шарів.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
@@ -472,6 +476,8 @@
 	<string>Клавіатура %@</string>
 	<key>Keyboard Settings…</key>
 	<string>Параметри клавіатури…</string>
+	<key>Keyboard layouts</key>
+	<string>Розкладки клавіатури</string>
 	<key>Keypad %@</key>
 	<string>Цифрова клавіатура %@</string>
 	<key>Keypad Clear</key>
@@ -1008,6 +1014,8 @@
 	<string>Розкладка клавіатури не змінилася.</string>
 	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
 	<string>Розкладка клавіатури не перемикається, поки macOS захищає клавіатуру (захищений ввід).</string>
+	<key>The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл параметрів розкладок змінився на диску, тож нічого не збережено. Тепер параметри показують файл як є. Перевірте його та спробуйте ще раз.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл налаштувань клавіатури змінився на диску, тож нічого не збережено. Тепер список показує файл як є. Перевірте його й спробуйте ще раз.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -1028,6 +1036,10 @@
 	<string>Шар на «%@» вимкнено: це клавіша-модифікатор.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Шар на «%@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу.</string>
+	<key>The layout chosen for all other apps is not switched on in System Settings, so nothing is switched for them.</key>
+	<string>Розкладку, вибрану для всіх інших програм, не ввімкнено в Системних параметрах, тож для них нічого не перемикається.</string>
+	<key>The layout chosen for “%@” is not switched on in System Settings, so nothing is switched for it.</key>
+	<string>Розкладку, вибрану для «%@», не ввімкнено в Системних параметрах, тож для неї нічого не перемикається.</string>
 	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
 	<string>Лідер обробляється першим, тож подвійне натискання «%@» ніколи не спрацює там, де діє ця послідовність.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
@@ -1548,6 +1560,8 @@
 	<string>«%1$@» схоже на «%2$@», яку використовує інше правило, але це дві різні змінні. Перевірте літери.</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>«%@» має той самий тригер у тих самих програмах. Спрацює лише одне з правил.</string>
+	<key>“%@” is in the list twice. Only the first line is used.</key>
+	<string>«%@» є в списку двічі. Використовується лише перший рядок.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>
 	<string>«%@» — не повне посилання, як-от https://example.com</string>
 	<key>…</key>

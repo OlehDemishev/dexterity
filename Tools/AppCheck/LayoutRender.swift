@@ -69,11 +69,40 @@ func renderLayoutViews(into directory: String, dark: Bool) -> Int32 {
 
     app.keyPresses.open()
     draw("layout-settings", Form { KeyPressSections(model: app.keyPresses) }.formStyle(.grouped), NSSize(width: 680, height: 900))
+
+    // The module "Keyboard layouts" (#110): a list with an input method, a layout that is gone and an app listed twice.
+    app.layoutSettings.setEnabled(true)
+    app.layoutSettings.change {
+        $0 = LayoutModuleSettings(apps: [AppLayout(app: "com.apple.TextEdit", layout: "com.example.layout.german"),
+                                         AppLayout(app: "com.apple.Terminal", layout: "com.example.input.pinyin"),
+                                         AppLayout(app: "com.apple.Safari", layout: "com.example.layout.gone"),
+                                         AppLayout(app: "com.apple.TextEdit", layout: "com.example.layout.us")],
+                                  otherApps: "com.example.layout.us", remember: true)
+    }
+    draw("layouts-per-app", Form { LayoutSettingsSections(model: app.layoutSettings) }.formStyle(.grouped),
+         NSSize(width: 680, height: 1150))
     return 0
 }
 
 /// The picker of the action must not change a rule just by being shown (#110).
 let layoutChecks: [Check] = [
+    Check(name: "layouts: the settings of keyboard layouts per app are saved and read back, and saving does not switch the module on") { h in
+        h.fake.keyboardLayouts = madeUpLayouts
+        let model = h.app.layoutSettings
+        model.load()
+        h.expect(!model.state.enabled, "the module is on by itself")
+        h.expect(model.state.layouts == madeUpLayouts, "the layouts were not listed")
+        model.change { $0.apps = [AppLayout(app: "com.example.app", layout: "com.example.layout.german")] }
+        h.expect(model.settings.apps.count == 1, "the list was not saved")
+        h.expect(!model.state.enabled, "saving switched the module on")
+        model.setEnabled(true)
+        h.expect(model.state.enabled, "the switch did not switch the module on")
+        model.change { $0.labelPlace = .middle; $0.labelSeconds = 2 }
+        h.expect(model.settings.labelPlace == .middle && model.settings.labelSeconds == 2, "the label settings were not saved")
+        model.setEnabled(false)
+        h.expect(!model.state.enabled, "the module stayed on")
+        h.expect(h.app.message == nil, "an error was shown: \(h.app.message ?? "")")
+    },
     Check(name: "layouts: a rule naming a layout that is not switched on keeps it through the editor") { h in
         h.fake.keyboardLayouts = madeUpLayouts
         h.editor.refreshLayouts()

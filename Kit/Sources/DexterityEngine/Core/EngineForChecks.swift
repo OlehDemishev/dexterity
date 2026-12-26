@@ -46,7 +46,7 @@ public final class EngineForChecks {
         let module = CheckKeyboardModule()
         self.module = module
         engine = Engine(store: ConfigFolderStore(root: root), dependencies: EngineDependencies(
-            makeModules: { [module] },
+            makeModules: { [module, LayoutsModule()] },
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
             isAccessibilityTrusted: { true },
             requestAccessibility: {},

@@ -3,7 +3,7 @@ import DexterityCore
 import SwiftUI
 
 // PanelCheck (#130): builds every kind of content of the app's floating panels (the HUD, the leader hint, the window switcher,
-// the snippets panel)
+// the snippets panel, the keyboard layout label)
 // through the very functions the app uses, measures it, and fails on an empty or implausible size. It shows no window, posts no key
 // and needs no permission: the views are laid out and, with --render, drawn into an image of their own, off screen.
 //
@@ -230,6 +230,12 @@ func run() -> Int32 {
                 let fit = HUD.fitText(text)
                 add(name, fit, blank: HUD.fitText(" "), minInk: 100, min: NSSize(width: w, height: 24), dark: dark,
                     arrange: { HUD.arrange(fit.host, size: fit.size, on: $0, visible: screens[0].1) })
+            }
+            // The label with the layout's short name (#110): the shortest and the widest.
+            for (name, text) in [("layout-label", "DE"), ("layout-label-wide", "WWW")] {
+                let fit = LayoutLabelPanel.fit(text)
+                add(name, fit, blank: LayoutLabelPanel.fit(" "), minInk: 30, min: NSSize(width: 40, height: 24),
+                    max: NSSize(width: 90, height: 40), dark: dark, arrange: { LayoutLabelPanel.arrange(fit, on: $0, at: .zero) })
             }
             for (name, indicator) in levels {
                 let fit = HUD.fitLevel(indicator)

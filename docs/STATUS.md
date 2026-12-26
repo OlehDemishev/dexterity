@@ -6,16 +6,17 @@
 
 **Now:**
 - v0.1.0-beta.409 waits for its hand check; the window that leads through macOS 27.3's permission (#156) goes into the next beta
-- #110, second part: a layout per app and a label at the text cursor; the layout switch and the Keyboard window (#149) are in main
+- #110, second part (PR 158): a layout per app and a label at the text cursor, reviewed, waits for Oleh's look at the pictures
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #144: clashes the editors do not warn about
+- #144: clashes the editors do not warn about; #159, #160: backups lost to a dragged slider, an unreadable option written over
 - #111, #112, #114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
+- #110: look at the settings and the label (PR 158)
 - #156: try the permission window where Dexterity has no access yet (the MacBook Air), with the next beta
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
@@ -25,6 +26,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-26 — A keyboard layout per app and a label after a change (branch `feat/layout-per-app`)
+
+Done: #110, second part (ADR-0055 points 5 to 9): the module "Keyboard layouts", off until it is switched on in Settings → Keyboard. An
+app gets its layout when it comes to the front, a switch by hand then stays; a choice for all other apps; the last layout of each app
+remembered in memory only, if wanted; a short label (DE, UK) at the text cursor, the pointer or in the middle, or none.
+Checked: tests with fake layouts and a fake text cursor; pictures in en, de, ru; Gemini's review (fixed: a range from another app that
+could crash Dexterity, an incomplete line hiding a complete one, a refused switch forgetting the one under way, Settings not
+following a file changed outside); `check.sh` on the Mac mini.
+Left: not tried on a real Mac: the label's place in real apps, macOS's own "switch to a document's input source" beside it. A
+layouts.json written by hand without `enabled` switches the module on. Found on the way and older than this: #159, #160.
 
 ## 2026-12-26 — The renamed Accessibility permission (branch `fix/accessibility-pane-name`)
 

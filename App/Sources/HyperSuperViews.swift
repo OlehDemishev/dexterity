@@ -8,13 +8,18 @@ struct KeyboardTab: View {
     @StateObject private var apps = InstalledApps()
 
     var body: some View {
-        HyperSuperForm(model: model.hyperSuper, keyPresses: model.keyPresses, layers: model.layers)
+        HyperSuperForm(model: model.hyperSuper, keyPresses: model.keyPresses, layers: model.layers, layouts: model.layoutSettings)
             .environmentObject(apps)
             .onAppear {
                 model.hyperSuper.open()
                 model.keyPresses.open()
                 model.layers.open()
-                apps.scan(extraBundleIDs: model.hyperSuper.settings.super.ordinaryApps)
+                model.layoutSettings.load()
+                apps.scan(extraBundleIDs: model.hyperSuper.settings.super.ordinaryApps + model.layoutSettings.settings.apps.map(\.app))
+            }
+            // Layouts may have been switched on or off in System Settings meanwhile.
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                model.layoutSettings.load()
             }
     }
 }
@@ -23,6 +28,7 @@ struct HyperSuperForm: View {
     @ObservedObject var model: HyperSuperModel
     @ObservedObject var keyPresses: KeyPressModel
     @ObservedObject var layers: LayerModel
+    @ObservedObject var layouts: LayoutSettingsModel
     @EnvironmentObject var app: AppModel
     @EnvironmentObject var apps: InstalledApps
     @State private var showPicker = false
@@ -36,6 +42,7 @@ struct HyperSuperForm: View {
             superSection
             KeyPressSections(model: keyPresses)
             LayerSections(model: layers)
+            LayoutSettingsSections(model: layouts)
             if let text = app.status.keyRemapProblem, hyper.enabled || superKey.enabled || layers.settings.layers.contains(where: { $0.key == "capslock" }) {
                 Section {
                     WarningLabel(text, symbol: "exclamationmark.triangle")

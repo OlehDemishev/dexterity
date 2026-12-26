@@ -75,6 +75,8 @@ final class AppModel: ObservableObject {
     private(set) lazy var keyPresses = KeyPressModel(app: self)
     /// Settings → Keyboard: layers (#107).
     private(set) lazy var layers = LayerModel(app: self)
+    /// Settings → Keyboard: keyboard layouts per app and the label (#110).
+    private(set) lazy var layoutSettings = LayoutSettingsModel(app: self)
     /// The permission window of macOS 27.3 (#156).
     private(set) lazy var access = AccessModel(app: self)
     /// The Touch Visualizer window's state (#54).
@@ -117,6 +119,10 @@ final class AppModel: ObservableObject {
         // The leader hint (#107, ADR-0052): what can follow the leader; rule names only, closed by every end.
         engine.onSequenceHint = { state in
             MainActor.assumeIsolated { SequenceHintPanel.show(state) }
+        }
+        // The label with the layout's short name (#110, ADR-0055): drawn only.
+        engine.onLayoutLabel = { state in
+            MainActor.assumeIsolated { LayoutLabelPanel.show(state) }
         }
         // The "Show snippets" panel (#109): texts go to the panel only, the choice back as a command.
         engine.onSnippetMenu = { [weak self] state in

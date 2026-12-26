@@ -47630,6 +47630,293 @@
           }
         }
       }
+    },
+    "Keyboard layouts" : {
+      "comment" : "Module name in Settings → Modules: a keyboard layout (input source) per app, and a label that shows the layout after a change.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastaturlayouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositions de clavier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладки клавіатури"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układy klawiatury"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribuciones de teclado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладки клавиатуры"
+          }
+        }
+      }
+    },
+    "“%@” is in the list twice. Only the first line is used." : {
+      "comment" : "Settings → Keyboard → layouts: a problem with the list of apps and their keyboard layouts. %@ is the app's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ steht zweimal in der Liste. Nur die erste Zeile gilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » figure deux fois dans la liste. Seule la première ligne est utilisée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» є в списку двічі. Використовується лише перший рядок."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@” jest na liście dwa razy. Używany jest tylko pierwszy wiersz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” aparece dos veces en la lista. Solo se usa la primera línea."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» есть в списке дважды. Используется только первая строка."
+          }
+        }
+      }
+    },
+    "The layout chosen for “%@” is not switched on in System Settings, so nothing is switched for it." : {
+      "comment" : "Settings → Keyboard → layouts: the keyboard layout (input source) chosen for an app is no longer switched on. %@ is the app's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das für „%@“ gewählte Layout ist in den Systemeinstellungen nicht aktiviert, daher wird dafür nichts umgeschaltet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La disposition choisie pour « %@ » n’est pas activée dans Réglages Système : rien n’est changé pour cette app."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладку, вибрану для «%@», не ввімкнено в Системних параметрах, тож для неї нічого не перемикається."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ wybrany dla „%@” nie jest włączony w Ustawieniach systemowych, więc nic się dla niej nie przełącza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distribución elegida para “%@” no está activada en Ajustes del Sistema, así que no se cambia nada para ella."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладка, выбранная для «%@», не включена в «Системных настройках», поэтому для него ничего не переключается."
+          }
+        }
+      }
+    },
+    "The layout chosen for all other apps is not switched on in System Settings, so nothing is switched for them." : {
+      "comment" : "Settings → Keyboard → layouts: the keyboard layout (input source) chosen for all apps not in the list is no longer switched on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das für alle anderen Apps gewählte Layout ist in den Systemeinstellungen nicht aktiviert, daher wird für sie nichts umgeschaltet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La disposition choisie pour toutes les autres apps n’est pas activée dans Réglages Système : rien n’est changé pour elles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладку, вибрану для всіх інших програм, не ввімкнено в Системних параметрах, тож для них нічого не перемикається."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ wybrany dla wszystkich innych aplikacji nie jest włączony w Ustawieniach systemowych, więc nic się dla nich nie przełącza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distribución elegida para las demás apps no está activada en Ajustes del Sistema, así que no se cambia nada para ellas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладка, выбранная для всех остальных приложений, не включена в «Системных настройках», поэтому для них ничего не переключается."
+          }
+        }
+      }
+    },
+    "A line of the list in the settings file has no app or no layout and is not used." : {
+      "comment" : "Settings → Keyboard → layouts: a line of the list of apps with a keyboard layout, written by hand into the file, is incomplete.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Zeile der Liste in der Einstellungsdatei hat keine App oder kein Layout und wird nicht verwendet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une ligne de la liste, dans le fichier de réglages, n’a pas d’app ou pas de disposition et n’est pas utilisée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Один рядок списку у файлі параметрів не має програми або розкладки й не використовується."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden wiersz listy w pliku ustawień nie ma aplikacji lub układu i nie jest używany."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una línea de la lista del archivo de ajustes no tiene app o distribución y no se usa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В одной строке списка в файле настроек нет приложения или раскладки, и она не используется."
+          }
+        }
+      }
+    },
+    "Could not save the keyboard layout settings." : {
+      "comment" : "Error when saving the settings of keyboard layouts per app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen der Tastaturlayouts konnten nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages des dispositions de clavier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти параметри розкладок клавіатури."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać ustawień układów klawiatury."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido guardar los ajustes de las distribuciones de teclado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки раскладок клавиатуры."
+          }
+        }
+      }
+    },
+    "The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again." : {
+      "comment" : "Error when saving the settings of keyboard layouts per app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei der Tastaturlayout-Einstellungen wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier des réglages de disposition a changé sur le disque : rien n’a été enregistré. Les réglages montrent maintenant le fichier tel qu’il est. Vérifiez-le et réessayez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл параметрів розкладок змінився на диску, тож нічого не збережено. Тепер параметри показують файл як є. Перевірте його та спробуйте ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik ustawień układów klawiatury zmienił się na dysku, więc nic nie zapisano. Ustawienia pokazują teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo de ajustes de las distribuciones cambió en el disco, así que no se ha guardado nada. Los ajustes muestran ahora el archivo tal como está. Revísalo e inténtalo de nuevo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл настроек раскладок изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и повторите попытку."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

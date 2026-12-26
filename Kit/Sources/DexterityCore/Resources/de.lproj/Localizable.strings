@@ -102,6 +102,8 @@
 	<string>Die Kennung einer Tastaturbelegung muss 1 bis 255 Zeichen haben. Es wurde nichts gesichert oder ausgeführt.</string>
 	<key>A layer uses this key.</key>
 	<string>Eine Ebene verwendet diese Taste.</string>
+	<key>A line of the list in the settings file has no app or no layout and is not used.</key>
+	<string>Eine Zeile der Liste in der Einstellungsdatei hat keine App oder kein Layout und wird nicht verwendet.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Sondertaste allein gedrückt</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -294,6 +296,8 @@
 	<string>Die Einstellungen für Hyper und Super konnten nicht gesichert werden.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Die Neuzuordnungen konnten nicht gesichert werden.</string>
+	<key>Could not save the keyboard layout settings.</key>
+	<string>Die Einstellungen der Tastaturlayouts konnten nicht gesichert werden.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Die Einstellungen für die Ebenen konnten nicht gesichert werden.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
@@ -472,6 +476,8 @@
 	<string>Tastatur %@</string>
 	<key>Keyboard Settings…</key>
 	<string>Tastatureinstellungen …</string>
+	<key>Keyboard layouts</key>
+	<string>Tastaturlayouts</string>
 	<key>Keypad %@</key>
 	<string>Ziffernblock %@</string>
 	<key>Keypad Clear</key>
@@ -1008,6 +1014,8 @@
 	<string>Die Tastaturbelegung wurde nicht gewechselt.</string>
 	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
 	<string>Die Tastaturbelegung wird nicht gewechselt, solange macOS die Tastatur schützt („Sichere Eingabe“).</string>
+	<key>The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Die Datei der Tastaturlayout-Einstellungen wurde auf dem Datenträger geändert, daher wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Die Datei mit den Tastatureinstellungen wurde auf dem Datenträger geändert, deshalb wurde nichts gesichert. Die Liste zeigt jetzt die Datei, wie sie ist. Prüfen Sie sie und versuchen Sie es erneut.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -1028,6 +1036,10 @@
 	<string>Die Ebene auf „%@“ ist aus: Das ist eine Sondertaste.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Die Ebene auf „%@“ ist aus: Eine deiner Neuzuordnungen ändert diese Taste bereits.</string>
+	<key>The layout chosen for all other apps is not switched on in System Settings, so nothing is switched for them.</key>
+	<string>Das für alle anderen Apps gewählte Layout ist in den Systemeinstellungen nicht aktiviert, daher wird für sie nichts umgeschaltet.</string>
+	<key>The layout chosen for “%@” is not switched on in System Settings, so nothing is switched for it.</key>
+	<string>Das für „%@“ gewählte Layout ist in den Systemeinstellungen nicht aktiviert, daher wird dafür nichts umgeschaltet.</string>
 	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
 	<string>Der Leader hat Vorrang, daher läuft das doppelte Drücken von „%@“ nie, wo diese Folge gilt.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
@@ -1548,6 +1560,8 @@
 	<string>„%1$@“ sieht aus wie „%2$@“, das eine andere Regel verwendet, ist aber eine andere Variable. Die Buchstaben prüfen.</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>„%@“ hat denselben Auslöser in denselben Apps. Nur eine der Regeln wird ausgeführt.</string>
+	<key>“%@” is in the list twice. Only the first line is used.</key>
+	<string>„%@“ steht zweimal in der Liste. Nur die erste Zeile gilt.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>
 	<string>„%@“ ist kein vollständiger Link wie https://example.com</string>
 	<key>…</key>
