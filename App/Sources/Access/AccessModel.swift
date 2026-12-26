@@ -8,7 +8,8 @@ import DexterityEngine
 final class AccessModel: ObservableObject {
     /// The status of the first launch was looked at: the window never opens by itself after that.
     private var lookedAtLaunch = false
-    private var openedByUser = false
+    /// The window opened by itself and may still have to be put in front. False for a window nobody presented (pictures).
+    private var showsQuietly = false
     private let windowTracker = SceneWindowTracker()
 
     private unowned let app: AppModel
@@ -19,6 +20,8 @@ final class AccessModel: ObservableObject {
 
     /// The "Allow Access…" buttons: asks macOS, and on 27.3 and later also opens the window.
     func allow(open: () -> Void) {
+        // From here on the user has seen to it: nothing opens by itself any more.
+        lookedAtLaunch = true
         app.run(.requestAccessibility)
         if AccessibilityPane.current == .protectionOverride { present(byUser: true, open: open) }
     }
@@ -31,13 +34,18 @@ final class AccessModel: ObservableObject {
     }
 
     private func present(byUser: Bool, open: () -> Void) {
-        openedByUser = byUser
+        showsQuietly = !byUser
         open()
         if byUser {
             NSApp.activate(ignoringOtherApps: true)
         } else {
             // SwiftUI orders the window a moment after `openWindow` returns.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.showQuietly() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+                guard let self else { return }
+                showQuietly()
+                // Shown: later changes of the status never put it over System Settings. Without a window yet, `attach` shows it.
+                if windowTracker.window != nil { showsQuietly = false }
+            }
         }
     }
 
@@ -49,7 +57,7 @@ final class AccessModel: ObservableObject {
 
     /// At launch Dexterity is not the active app: the window is put in front without taking the keyboard.
     private func showQuietly() {
-        if !openedByUser { windowTracker.window?.orderFrontRegardless() }
+        if showsQuietly { windowTracker.window?.orderFrontRegardless() }
     }
 
     func openSettings() {

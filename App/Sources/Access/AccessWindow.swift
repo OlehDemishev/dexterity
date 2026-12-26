@@ -52,7 +52,7 @@ struct AccessWindow: View {
     }
 
     @ViewBuilder private var state: some View {
-        switch model.status.accessibility ?? .none {
+        switch model.status.accessibility ?? (model.status.accessibilityGranted ? .all : .none) {
         case .none:
             Label {
                 paragraph(Text("Waiting for access…", comment: "Permission window: the permission is not given yet."))
