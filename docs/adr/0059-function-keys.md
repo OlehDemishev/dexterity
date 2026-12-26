@@ -1,6 +1,6 @@
 # 0059. Function keys: the mode of a keyboard per app, media keys on keyboards that have none
 
-Status: Proposed, 2026-12-26 (#111)
+Status: Accepted, 2026-12-26 (#111; approved by Oleh; built only after the trial below)
 
 ## Context
 
