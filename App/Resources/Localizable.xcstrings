@@ -29717,47 +29717,6 @@
         }
       }
     },
-    "A short name of the layout, such as DE or UK, after every change. Where the text cursor is not known (without Accessibility access, or in some apps), the label is at the text field or at the pointer." : {
-      "comment" : "Settings → Keyboard → layout label: what it shows and where it goes when the text cursor cannot be found.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein kurzer Name des Layouts, etwa DE oder UK, nach jedem Wechsel. Ist die Einfügemarke nicht bekannt (ohne Zugriff auf die Bedienungshilfen oder in manchen Apps), erscheint der Hinweis am Textfeld oder am Zeiger."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un nom court de la disposition, par exemple DE ou UK, après chaque changement. Quand le point d’insertion n’est pas connu (sans accès à Accessibilité, ou dans certaines apps), l’étiquette apparaît au champ de texte ou près du pointeur."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Коротка назва розкладки, наприклад DE чи UK, після кожної зміни. Якщо положення текстового курсора невідоме (без доступу до «Доступності» або в деяких програмах), мітка з’являється біля текстового поля чи вказівника."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Krótka nazwa układu, np. DE lub UK, po każdej zmianie. Gdy położenie kursora tekstowego nie jest znane (bez dostępu do funkcji Dostępność lub w niektórych aplikacjach), etykieta pojawia się przy polu tekstowym lub przy wskaźniku."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un nombre corto de la distribución, como DE o UK, tras cada cambio. Si no se conoce el cursor de texto (sin acceso a Accesibilidad o en algunas apps), la etiqueta aparece en el campo de texto o en el puntero."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Краткое название раскладки, например DE или UK, после каждой смены. Если положение текстового курсора неизвестно (без доступа к «Универсальному доступу» или в некоторых приложениях), метка появляется у текстового поля или у указателя."
-          }
-        }
-      }
-    },
     "Not switched on" : {
       "comment" : "Settings → Keyboard → keyboard layouts: shown in a picker for a chosen layout (input source) that is no longer switched on in System Settings.",
       "localizations" : {
@@ -29795,6 +29754,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не включена"
+          }
+        }
+      }
+    },
+    "A short name of the layout, such as DE or UK, after every change. Where the text cursor is not known (without “%@”, or in some apps), the label is at the text field or at the pointer." : {
+      "comment" : "Settings → Keyboard → layout label: what it shows and where it goes when the text cursor cannot be found. The value is the name of the pane in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein kurzer Name des Layouts, etwa DE oder UK, nach jedem Wechsel. Ist die Einfügemarke nicht bekannt (ohne „%@“ oder in manchen Apps), erscheint der Hinweis am Textfeld oder am Zeiger."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nom court de la disposition, par exemple DE ou UK, après chaque changement. Quand le point d’insertion n’est pas connu (sans « %@ », ou dans certaines apps), l’étiquette apparaît au champ de texte ou près du pointeur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коротка назва розкладки, наприклад DE чи UK, після кожної зміни. Якщо положення текстового курсора невідоме (без дозволу «%@» або в деяких програмах), мітка з’являється біля текстового поля чи вказівника."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krótka nazwa układu, np. DE lub UK, po każdej zmianie. Gdy położenie kursora tekstowego nie jest znane (bez uprawnienia „%@” lub w niektórych aplikacjach), etykieta pojawia się przy polu tekstowym lub przy wskaźniku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nombre corto de la distribución, como DE o UK, tras cada cambio. Si no se conoce el cursor de texto (sin «%@» o en algunas apps), la etiqueta aparece en el campo de texto o en el puntero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Краткое название раскладки, например DE или UK, после каждой смены. Если положение текстового курсора неизвестно (без разрешения «%@» или в некоторых приложениях), метка появляется у текстового поля или у указателя."
           }
         }
       }

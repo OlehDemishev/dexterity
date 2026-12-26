@@ -161,7 +161,7 @@ struct LayoutSettingsSections: View {
         } header: {
             Text("Layout label", comment: "Settings → Keyboard: heading of the section about the small label with the layout's short name.")
         } footer: {
-            Text("A short name of the layout, such as DE or UK, after every change. Where the text cursor is not known (without Accessibility access, or in some apps), the label is at the text field or at the pointer.", comment: "Settings → Keyboard → layout label: what it shows and where it goes when the text cursor cannot be found.")
+            Text("A short name of the layout, such as DE or UK, after every change. Where the text cursor is not known (without “\(AccessibilityPane.current.name)”, or in some apps), the label is at the text field or at the pointer.", comment: "Settings → Keyboard → layout label: what it shows and where it goes when the text cursor cannot be found. The value is the name of the pane in System Settings → Privacy & Security.")
         }
     }
 
