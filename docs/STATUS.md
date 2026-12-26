@@ -7,15 +7,17 @@
 **Now:**
 - v0.1.0-beta.409 waits for its hand check; the window that leads through macOS 27.3's permission (#156) goes into the next beta
 - #110, second part: a layout per app and a label at the text cursor is in main (off by default), to be tried with the next beta
+- #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #159, #160: backups lost to a dragged slider, an unreadable option written over
-- #111, #112, #114 in the order of `docs/plan/step-3.md`
+- #112, #114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
+- #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
 - #110: try the layout per app and the label's place in a few apps, with the next beta
 - #156: try the permission window where Dexterity has no access yet (the MacBook Air), with the next beta
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
@@ -26,6 +28,13 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-26 — Function keys per app: the decision (branch `docs/function-keys-decision`)
+
+Done: ADR-0059, accepted by Oleh: the mode is set in each keyboard's own filter in macOS and put back afterwards; media keys through the
+remaps for keyboards that have none. A small program for the trial is on `feat/function-keys` (PR 162); it does not go into main.
+Checked: Apple's published source; the program's window and steps on the Mac mini, where it changes nothing (no Apple keyboard there).
+Left: the trial itself. Until it has run, nobody has seen macOS 27.3 take the value.
 
 ## 2026-12-26 — The rule editor warns about clashes it was silent on (branch `fix/editor-clash-warnings`)
 
