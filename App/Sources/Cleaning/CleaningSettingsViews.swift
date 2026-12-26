@@ -11,7 +11,7 @@ struct CleaningSections: View {
         Section {
             LabeledContent {
                 Slider(value: Binding(get: { settings.minutes }, set: { value in model.change { $0.minutes = value } }),
-                       in: CleaningLockSettings.minutesRange, step: 0.5)
+                       in: CleaningLockSettings.timeRange, step: 0.5)
                     .frame(maxWidth: 220)
             } label: {
                 Text("Ends by itself after \(settings.minutes, specifier: "%.1f") min", comment: "Settings → Keyboard → Cleaning: how long the lock lasts. %.1f is a number of minutes, “min” stands for minutes.")
