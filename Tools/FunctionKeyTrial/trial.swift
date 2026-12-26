@@ -17,11 +17,13 @@ final class Keyboards {
     private let client = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
     let withMap: [IOHIDServiceClient]
     let keyboardCount: Int
+    let numbers: Set<UInt64>
 
     init() {
         let all = (IOHIDEventSystemClientCopyServices(client) as? [IOHIDServiceClient]) ?? []
         let keyboards = all.filter { IOHIDServiceClientConformsTo($0, 1, 6) != 0 }
         keyboardCount = keyboards.count
+        numbers = Set(keyboards.compactMap { (IOHIDServiceClientGetRegistryID($0) as? NSNumber)?.uint64Value })
         withMap = keyboards.filter { service in
             guard let map = IOHIDServiceClientCopyProperty(service, mapKey) as? String else { return false }
             return !map.isEmpty
@@ -40,6 +42,17 @@ func systemMode() -> Int {
     let name = "com.apple.keyboard.fnState" as CFString
     CFPreferencesAppSynchronize(kCFPreferencesAnyApplication)
     return (CFPreferencesCopyAppValue(name, kCFPreferencesAnyApplication) as? Bool) == true ? 1 : 0
+}
+
+/// Which keyboard an event came from, by the number macOS gives the service (for #112: a time per keyboard, the built-in keyboard off).
+/// Two functions Apple does not document, looked up by name; nil when they are missing or the event does not say.
+func sender(of event: CGEvent) -> UInt64? {
+    typealias Copy = @convention(c) (CGEvent) -> Unmanaged<CFTypeRef>?
+    typealias Sender = @convention(c) (CFTypeRef) -> UInt64
+    let anyLibrary = UnsafeMutableRawPointer(bitPattern: -2)
+    guard let copy = dlsym(anyLibrary, "CGEventCopyIOHIDEvent"), let ask = dlsym(anyLibrary, "IOHIDEventGetSenderID"),
+          let source = unsafeBitCast(copy, to: Copy.self)(event)?.takeRetainedValue() else { return nil }
+    return unsafeBitCast(ask, to: Sender.self)(source)
 }
 
 enum Step: Int, CaseIterable {
@@ -90,6 +103,7 @@ final class Trial: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var lines: [String] = []
     var downs = 0, repeats = 0, ups = 0
     var switchPlanned = false, waitingToStart = false, changed = false, restored = true
+    var sources = (known: 0, unknown: 0, none: 0)
     var signals: [DispatchSourceSignal] = []
 
     let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 330), styleMask: [.titled, .closable],
@@ -166,6 +180,7 @@ final class Trial: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func finish() {
         restore()
+        lines.append("С какой клавиатуры нажато: известно \(sources.known), другая \(sources.unknown), неизвестно \(sources.none)")
         let now = systemMode()
         lines.append("Режим в Системных настройках после пробы: \(now)\(now == modeBefore ? " (не изменился)" : " (ИЗМЕНИЛСЯ)")")
         print(lines.joined(separator: "\n"))
@@ -221,6 +236,12 @@ final class Trial: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             let down = event.type == .keyDown
+            if let self, functionKeyCodes.contains(event.keyCode), let cg = event.cgEvent {
+                switch sender(of: cg) {
+                case nil, 0?: self.sources.none += 1
+                case let number?: if self.keyboards.numbers.contains(number) { self.sources.known += 1 } else { self.sources.unknown += 1 }
+                }
+            }
             return self?.key(event.keyCode, down: down, isRepeat: down && event.isARepeat) == true ? nil : event
         }
         // Ctrl+C, a closed Terminal window or a kill: the mode is put back too.
@@ -251,7 +272,7 @@ final class Trial: NSObject, NSApplicationDelegate, NSWindowDelegate {
 let arguments = Array(CommandLine.arguments.dropFirst())
 let keyboards = Keyboards()
 if arguments.first == "--check" {
-    print("keyboards: \(keyboards.keyboardCount), with a map of media keys: \(keyboards.withMap.count), System Settings mode: \(systemMode())")
+    print("keyboards: \(keyboards.keyboardCount), with a number: \(keyboards.numbers.count), with a map of media keys: \(keyboards.withMap.count), System Settings mode: \(systemMode())")
     exit(0)
 }
 let app = NSApplication.shared
