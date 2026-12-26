@@ -94,6 +94,20 @@ public struct KeyEvent: Equatable, Sendable {
     /// When macOS says it happened, on the same clock (`EventTimestamp`); nil if the event carries no usable time. Only the
     /// modifier pressed alone reads it: a stalled thread gets events late and squeezed together (#110).
     public var eventTime: TimeInterval?
+    /// The user's own key going on as typed, though the key engine posts it (it waited, or a tap typed it): what keeps keys
+    /// back from apps (⌘Q, ADR-0060) must see it too. Not part of equality.
+    public var isTyped = false
+
+    public var typed: KeyEvent {
+        var event = self
+        event.isTyped = true
+        return event
+    }
+
+    public static func == (a: KeyEvent, b: KeyEvent) -> Bool {
+        a.code == b.code && a.kind == b.kind && a.isRepeat == b.isRepeat && a.flags == b.flags && a.time == b.time
+            && a.eventTime == b.eventTime
+    }
 
     public init(code: UInt16, kind: Kind, isRepeat: Bool = false, flags: KeyFlags = [], time: TimeInterval) {
         self.code = code

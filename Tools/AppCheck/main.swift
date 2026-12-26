@@ -34,6 +34,7 @@ func runAll() -> Int32 {
             _ = renderLayoutViews(into: arguments[1], dark: dark)
             _ = renderKeyboardViews(into: arguments[1], dark: dark)
             _ = renderAccessWindow(into: arguments[1], dark: dark)
+            _ = renderQuitProtection(into: arguments[1], dark: dark)
         }
         return 0
     }

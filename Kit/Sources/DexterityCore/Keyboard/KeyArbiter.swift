@@ -238,9 +238,9 @@ public struct KeyArbiter {
     /// its own flags say whether it is down.
     private func carrying(_ event: KeyEvent) -> KeyEvent {
         guard event.kind != .flagsChanged else { return event }
+        var event = event.typed
         let extra = heldModifierFlags
         guard !extra.isEmpty else { return event }
-        var event = event
         event.flags.formUnion(extra)
         return event
     }
@@ -439,7 +439,7 @@ public struct KeyArbiter {
         let extra = heldModifierFlags
         if passes, !extra.isEmpty, current.kind != .flagsChanged { return .passAfter(out, flags: extra) }
         if out.isEmpty { return passes ? .pass : .swallow }
-        return .replace(passes ? out + [current] : out)
+        return .replace(passes ? out + [current.typed] : out)
     }
 
     /// What the waiting window is. A recognizer whose own time is up is out (its `.maybe` and a new match count for nothing), the

@@ -97,6 +97,10 @@ public enum Command: Codable, Hashable, Sendable {
     /// Replaces them (the keyboard module's option `layers`) and applies them by starting the module again: a layer turns keys into
     /// other keys, so only the app's windows may send it. A layer or remap with a problem is not refused: it is shown, and stays off.
     case saveLayers(settings: LayerSettings)
+    /// The protection from ⌘Q and ⌘W (#112, ADR-0060), with its problems. The Keyboard settings.
+    case getQuitProtection
+    /// Replaces the settings of the protection from ⌘Q and ⌘W and applies them.
+    case saveQuitProtection(settings: QuitProtectionSettings)
 
     // Snippets (#109, ADR-0054). The app's windows only: the texts are the user's, and a snippet types into whatever app is
     // in front.
@@ -186,7 +190,7 @@ public enum Command: Codable, Hashable, Sendable {
     public var risk: RiskLevel {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
-             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers,
+             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection,
              .getVariables, .listSnippets, .listShortcuts, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings:
             return .read
         case .requestAccessibility:
@@ -215,7 +219,7 @@ public enum Command: Codable, Hashable, Sendable {
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
-             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveLayoutSettings,
+             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
         }
@@ -278,6 +282,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .turnAllVariablesOff: return "Turn all variables (modes) off"
         case .getLayers: return "Read the layer settings"
         case .saveLayers: return "Save the layer settings"
+        case .getQuitProtection: return "Read the quit and close protection settings"
+        case .saveQuitProtection: return "Save the quit and close protection settings"
         case .getProblemReport:
             return "Read the problem report: Dexterity and macOS versions, Mac model, modules on, "
                 + "the last crash (time, exception, stack) and the newest touch recording's file name"
@@ -345,7 +351,7 @@ public enum Command: Codable, Hashable, Sendable {
     /// could otherwise take a key away.
     public var isKeyRemapCommand: Bool {
         switch self {
-        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper, .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers, .getFunctionKeys: return true
+        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper, .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers, .getQuitProtection, .saveQuitProtection, .getFunctionKeys: return true
         default: return false
         }
     }
@@ -684,6 +690,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case snippets(SnippetList)
     /// `getLayers`: the layers, and why a layer or a remap that is on does not work (#107).
     case layers(LayerState)
+    /// `getQuitProtection`.
+    case quitProtection(QuitProtectionState)
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)
     case denied(reason: String)

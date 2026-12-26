@@ -919,6 +919,9 @@ final class KeyboardModule: KeyTapModule {
     private var context: ModuleContext?
     private var appliedRemaps = false
     private var keyEngine: KeyEngine?
+    /// Protection from ⌘Q and ⌘W (ADR-0060), while one of them is on. Input thread.
+    private var protection: KeyProtection?
+    private var carriedProtectionGuard: Set<UInt16> = []
     /// Keys whose repeats stay swallowed across a restart of the engine (a settings change stops and starts it, the key may be held).
     private var carriedRepeatGuard: Set<UInt16> = []
     private var carriedAt: TimeInterval = 0
@@ -991,17 +994,39 @@ final class KeyboardModule: KeyTapModule {
         }
         let posting = TypingKeyPosting(keyPosting)
         typingPosting = posting
-        let engine = KeyEngine(poster: posting, environment: environment)
+        var enginePoster: KeyPosting = posting
+        let protectionSettings = QuitProtectionSettings(settings: context.settings)
+        if protectionSettings.isOn {
+            var protectionEnvironment = KeyProtection.Environment(now: now)
+            protectionEnvironment.app = { [weak context] in context?.protectedApp() }
+            protectionEnvironment.keys = { [weak context] in context?.protectedKeys() ?? .ansi }
+            protectionEnvironment.secureInputIsOn = secureInputIsOn
+            protectionEnvironment.modifierFlags = modifierFlags
+            protectionEnvironment.hint = { [weak context] hint in context?.quitHint(hint) }
+            let made = KeyProtection(settings: protectionSettings, poster: posting, environment: protectionEnvironment)
+            made.repeatGuard = now() - carriedAt <= Self.repeatGuardMemory ? carriedProtectionGuard : []
+            protection = made
+            enginePoster = ProtectedKeyPosting(posting, protection: made)
+        }
+        carriedProtectionGuard = []
+        let engine = KeyEngine(poster: enginePoster, environment: environment)
         engine.repeatGuard = now() - carriedAt <= Self.repeatGuardMemory ? carriedRepeatGuard : []
         carriedRepeatGuard = []
         keyEngine = engine
         // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
-        tap.onDisabled = { [weak engine] in engine?.endAll() }
+        tap.onDisabled = { [weak engine, weak self] in
+            engine?.endAll()
+            self?.protection?.end()
+        }
         tap.onDelayedKey = { [weak engine] in engine?.spoilModifierTaps() }
         engine.onEnd = { [weak self] in self?.typing?.forget() }
         let input = context.inputThread
         let tap = self.tap
-        let started = input.performSync { tap.start(on: CFRunLoopGetCurrent()) }
+        let protection = self.protection
+        let started = input.performSync {
+            tap.protection = protection
+            return tap.start(on: CFRunLoopGetCurrent())
+        }
 
         // Simple 1:1 remaps through hidutil, made in the Rules window (#103): option "keyRemaps" = JSON array of KeyRemap
         // (the older "hidRemaps" still reads). Does not wait; a marker covers a crash before `stop` (HIDRemapController).
@@ -1150,7 +1175,23 @@ final class KeyboardModule: KeyTapModule {
         guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
         input.perform { [weak self, engine] in
             engine.endAll()
+            self?.protection?.end()
             self?.typing?.end()
+        }
+    }
+
+    func endProtection() {
+        onProtection { $0.end() }
+    }
+
+    func frontAppChanged() {
+        onProtection { $0.appChanged() }
+    }
+
+    private func onProtection(_ body: @escaping (KeyProtection) -> Void) {
+        guard isRunning, let input = context?.inputThread else { return }
+        input.perform { [weak self] in
+            if let protection = self?.protection { body(protection) }
         }
     }
 
@@ -1164,6 +1205,10 @@ final class KeyboardModule: KeyTapModule {
                 self.carriedRepeatGuard = engine?.repeatGuard ?? []
                 self.carriedAt = self.now()
                 engine?.close()
+                // After the engine's ups, which pass through it.
+                self.protection?.end()
+                self.carriedProtectionGuard = self.protection?.repeatGuard ?? []
+                self.protection = nil
                 // After the engine's ups, so they go out with what waited.
                 self.typing?.end()
                 self.typing = nil
@@ -1171,6 +1216,7 @@ final class KeyboardModule: KeyTapModule {
                 // Stopped first: clearing `onKeyEvent` on a running tap would install it again.
                 tap.stop()
                 tap.typing = nil
+                tap.protection = nil
                 tap.onKeyEvent = nil
                 tap.onDisabled = nil
                 tap.onDelayedKey = nil

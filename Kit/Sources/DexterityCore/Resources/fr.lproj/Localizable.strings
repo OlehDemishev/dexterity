@@ -302,6 +302,8 @@
 	<string>Impossible d’enregistrer les réglages des couches.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Impossible d’enregistrer les réglages du module, rien n’a donc été modifié.</string>
+	<key>Could not save the quit and close protection settings.</key>
+	<string>Impossible d’enregistrer les réglages de la protection contre la fermeture.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Impossible d’enregistrer le fichier des règles, rien n’a donc été supprimé.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -430,6 +432,10 @@
 	<string>Afficher ou masquer les expressions</string>
 	<key>Hold</key>
 	<string>Maintien</string>
+	<key>Hold %@ to close</key>
+	<string>Maintenez %@ pour fermer</string>
+	<key>Hold %@ to quit</key>
+	<string>Maintenez %@ pour quitter</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Maintiens et touchers à côté de doigts posés</string>
 	<key>Holds with your rules</key>
@@ -608,6 +614,8 @@
 	<string>Aucune fenêtre vers laquelle basculer</string>
 	<key>Not shown: %lld.</key>
 	<string>Non affichées : %lld.</string>
+	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
+	<string>Rien n’est protégé : « Uniquement ces apps » est choisi et la liste est vide.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Rien de reconnu : le doigt n’a pas fait de toucher.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -660,6 +668,10 @@
 	<string>Pincez sans soin, en laissant les doigts tourner un peu.</string>
 	<key>Press %@</key>
 	<string>Appuyer sur %@</string>
+	<key>Press %@ again to close</key>
+	<string>Appuyez à nouveau sur %@ pour fermer</string>
+	<key>Press %@ again to quit</key>
+	<string>Appuyez à nouveau sur %@ pour quitter</string>
 	<key>Press %@ in turn</key>
 	<string>Appuyer sur %@ à la suite</string>
 	<key>Press at most %lld keys</key>
@@ -916,6 +928,8 @@
 	<string>L’abréviation de « %@ » fait partie de celle-ci et se déclenche en premier.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>L’abréviation de « %@ » est le début de celle-ci et se déclenche en premier.</string>
+	<key>The app “%@” is in the list more than once.</key>
+	<string>L’app « %@ » figure plusieurs fois dans la liste.</string>
 	<key>The built-in keyboard</key>
 	<string>Le clavier intégré</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>

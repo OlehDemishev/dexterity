@@ -430,6 +430,19 @@ in Dexterity's own windows, while paused or asleep, or in a password field (Secu
 a tap-hold key cannot also be a layer key or be remapped by a layer: the setting says so and stays off. Saved in the keyboard module's
 settings (option `layers`).
 
+## Quit and close protection
+
+**Quit and close protection** (Settings → Keyboard) keeps ⌘Q and ⌘W from quitting an app or closing a window by accident. It is off
+until you switch it on, for each of the two on its own:
+
+- **Hold:** the shortcut must be held for 0.6 s (0.3 to 1.5); it is then sent once. Letting go earlier does nothing.
+- **Press twice:** the second press within 1 s (0.5 to 2) goes to the app.
+
+A small hint says what to do. Choose the apps: all but the listed, or only the listed. ⇧⌘Q, ⌥⌘W and the like are other shortcuts
+and are left alone; the keys are those that type Q and W in your keyboard layout. Your own rule on ⌘Q or ⌘W comes first. Quitting
+from a menu, from a rule or from another program is not held back, and it does not work in password fields, in Dexterity's own
+windows, in apps Dexterity is switched off for, or while paused. Saved in the keyboard module's settings (option `quitProtection`).
+
 ## Leader sequences
 
 A **leader sequence** (rule trigger "Key sequence") is a leader key followed by one to four more keys, for example Hyper+Space, then L.

@@ -302,6 +302,8 @@
 	<string>Не вдалося зберегти налаштування шарів.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не вдалося зберегти параметри модуля, тому нічого не змінено.</string>
+	<key>Could not save the quit and close protection settings.</key>
+	<string>Не вдалося зберегти параметри захисту від завершення та закриття.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не вдалося зберегти файл правил, тому нічого не видалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -430,6 +432,10 @@
 	<string>Сховати чи показати фрази</string>
 	<key>Hold</key>
 	<string>Утримання</string>
+	<key>Hold %@ to close</key>
+	<string>Утримуйте %@, щоб закрити</string>
+	<key>Hold %@ to quit</key>
+	<string>Утримуйте %@, щоб завершити</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Утримання й дотики поруч із нерухомими пальцями</string>
 	<key>Holds with your rules</key>
@@ -608,6 +614,8 @@
 	<string>Немає вікон для перемикання</string>
 	<key>Not shown: %lld.</key>
 	<string>Не показано: %lld.</string>
+	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
+	<string>Нічого не захищено: вибрано «Лише ці програми», а список порожній.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Нічого не розпізнано: палець не виконав дотик.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -660,6 +668,10 @@
 	<string>Зводьте чи розводьте пальці недбало, дозволяючи їм трохи повертатися.</string>
 	<key>Press %@</key>
 	<string>Натиснути %@</string>
+	<key>Press %@ again to close</key>
+	<string>Натисніть %@ ще раз, щоб закрити</string>
+	<key>Press %@ again to quit</key>
+	<string>Натисніть %@ ще раз, щоб завершити</string>
 	<key>Press %@ in turn</key>
 	<string>Натиснути %@ по черзі</string>
 	<key>Press at most %lld keys</key>
@@ -916,6 +928,8 @@
 	<string>Скорочення «%@» — це частина цього, тож воно спрацює першим.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Скорочення «%@» — це початок цього, тож воно спрацює першим.</string>
+	<key>The app “%@” is in the list more than once.</key>
+	<string>Програма «%@» є у списку більше одного разу.</string>
 	<key>The built-in keyboard</key>
 	<string>Вбудована клавіатура</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>

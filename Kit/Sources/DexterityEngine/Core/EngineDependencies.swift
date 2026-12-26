@@ -73,6 +73,9 @@ struct EngineDependencies {
     var clipboard: ClipboardAccess = NoClipboard()
     /// Whether an input method is selected (ADR-0054 point 2). The default never says so.
     var inputMethods: InputMethodWatching = NoInputMethods()
+    /// What a key of a layout types with ⌘ held (ADR-0060). Pure: it reads the layout's data only, which the default
+    /// `inputMethods` never gives.
+    var commandCharacter: (Data, UInt16) -> String = { KeyboardLayout.commandCharacter(layout: $0, code: $1) }
     /// Whether a password field or Secure Input is active (ADR-0054 point 9). The default says no; `live` asks macOS.
     var secureInputIsOn: () -> Bool = { false }
     /// The keyboard layouts and the switch between them (#110, ADR-0055). The default lists none and switches nothing; only `live`
@@ -176,6 +179,10 @@ protocol KeyTapModule: DexterityModule {
     /// the work runs on the input thread, after the flag that stops new waits. Stopping the module and a changed armed set
     /// end it by themselves.
     func endKeys()
+    /// The protection from ⌘Q and ⌘W forgets what it waits for (ADR-0060): a trigger recording begins. Main thread.
+    func endProtection()
+    /// Another app came to the front: what the protection waits for is over. Main thread.
+    func frontAppChanged()
     /// Begins inserting a snippet picked in the "Show snippets" panel into `front` (ADR-0054 point 9): the user's keys are
     /// held from now on. The text waits for `releaseSnippet`; `panelStays` is how long the panel is still there. `allowed`
     /// is asked again as the text goes. `keyTyped` is called on the input thread for a key taken while the panel stays
@@ -190,6 +197,8 @@ protocol KeyTapModule: DexterityModule {
 
 extension KeyTapModule {
     func endKeys() {}
+    func endProtection() {}
+    func frontAppChanged() {}
     func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval,
                        keyTyped: @escaping (_ escape: Bool) -> Void, allowed: @escaping () -> Bool) -> Bool { false }
     func snippetPanelClosed() {}

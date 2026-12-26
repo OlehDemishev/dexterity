@@ -3,7 +3,7 @@ import DexterityCore
 import SwiftUI
 
 // PanelCheck (#130): builds every kind of content of the app's floating panels (the HUD, the leader hint, the window switcher,
-// the snippets panel, the keyboard layout label)
+// the snippets panel, the keyboard layout label, the quit hint)
 // through the very functions the app uses, measures it, and fails on an empty or implausible size. It shows no window, posts no key
 // and needs no permission: the views are laid out and, with --render, drawn into an image of their own, off screen.
 //
@@ -225,6 +225,16 @@ func run() -> Int32 {
                     }
                 }
                 _ = limit
+                // The hint of the protection from ⌘Q and ⌘W (#112): the longest of the four sentences has room.
+                for (name, hint) in [("quit-hold", QuitHint(shortcut: .quit, mode: .hold, letter: "Q")),
+                                     ("quit-twice", QuitHint(shortcut: .quit, mode: .pressTwice, letter: "Q")),
+                                     ("close-hold", QuitHint(shortcut: .close, mode: .hold, letter: "W")),
+                                     ("close-twice", QuitHint(shortcut: .close, mode: .pressTwice, letter: "W"))] {
+                    let fit = QuitHintPanel.fit(hint.text, area: area)
+                    add("\(name)-\(screenName)", fit, blank: QuitHintPanel.fit(" ", area: area), minInk: 100,
+                        min: NSSize(width: 100, height: 30), max: limit, dark: dark,
+                        arrange: { QuitHintPanel.arrange(fit, on: $0, area: area) })
+                }
             }
             for (name, text, w) in [("hud-text-short", "Tile left", CGFloat(60)), ("hud-text-long", "Open the project in the editor, then tile the windows", 150)] {
                 let fit = HUD.fitText(text)

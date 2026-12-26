@@ -2223,6 +2223,47 @@
         }
       }
     },
+    "All apps except these" : {
+      "comment" : "Settings → Keyboard → Quit and close protection: every app is protected but the listed ones.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Apps außer diesen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les apps sauf celles-ci"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі програми, крім цих"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie aplikacje oprócz tych"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las apps excepto estas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все приложения, кроме этих"
+          }
+        }
+      }
+    },
     "American" : {
       "comment" : "Keyboard window: the shape of a keyboard made for the US (ANSI), with a wide Return key.",
       "localizations" : {
@@ -3878,6 +3919,47 @@
         }
       }
     },
+    "Close (⌘W)" : {
+      "comment" : "Settings → Keyboard → Quit and close protection: picker for what ⌘W needs before it closes a window. Use macOS's own word for Close.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen (⌘W)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer (⌘W)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрити (⌘W)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij (⌘W)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar (⌘W)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть (⌘W)"
+          }
+        }
+      }
+    },
     "Close without sending anything" : {
       "comment" : "Tooltip of Don’t Send.",
       "localizations" : {
@@ -4202,6 +4284,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Полноразмерная клавиатура"
+          }
+        }
+      }
+    },
+    "Hold" : {
+      "comment" : "Settings → Keyboard → Quit and close protection: the shortcut must be held.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedrückt halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримувати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener pulsado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживать"
+          }
+        }
+      }
+    },
+    "Hold time: %.1f s" : {
+      "comment" : "Settings → Keyboard → Quit and close protection: how long ⌘Q or ⌘W must be held. %.1f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haltezeit: %.1f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée d’appui : %.1f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час утримання: %.1f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas przytrzymania: %.1f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de pulsación: %.1f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время удержания: %.1f с"
           }
         }
       }
@@ -4616,6 +4780,47 @@
         }
       }
     },
+    "Only these apps" : {
+      "comment" : "Settings → Keyboard → Quit and close protection: only the listed apps are protected.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur diese Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement ces apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише ці програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko te aplikacje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo estas apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только эти приложения"
+          }
+        }
+      }
+    },
     "Open Key Remaps" : {
       "comment" : "Keyboard window: button that opens the list of key remaps.",
       "localizations" : {
@@ -4780,6 +4985,47 @@
         }
       }
     },
+    "Press twice" : {
+      "comment" : "Settings → Keyboard → Quit and close protection: the shortcut must be pressed twice.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zweimal drücken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyer deux fois"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натиснути двічі"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwa naciśnięcia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsar dos veces"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажать дважды"
+          }
+        }
+      }
+    },
     "Pressed on its own, the key no longer does what it did before." : {
       "comment" : "Keyboard window: note for a key that switches the language or runs an action.",
       "localizations" : {
@@ -4903,6 +5149,47 @@
         }
       }
     },
+    "Protected apps" : {
+      "comment" : "Settings → Keyboard → Quit and close protection: picker for which apps are protected.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschützte Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps protégées"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Захищені програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chronione aplikacje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps protegidas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защищённые приложения"
+          }
+        }
+      }
+    },
     "Put Caps Lock Back to Usual" : {
       "comment" : "Keyboard window: button for a Caps Lock that does nothing; its rule stays.",
       "localizations" : {
@@ -4940,6 +5227,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вернуть обычный Caps Lock"
+          }
+        }
+      }
+    },
+    "Quit (⌘Q)" : {
+      "comment" : "Settings → Keyboard → Quit and close protection: picker for what ⌘Q needs before it quits an app. Use macOS's own word for Quit.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden (⌘Q)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter (⌘Q)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершити (⌘Q)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ (⌘Q)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir (⌘Q)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить (⌘Q)"
+          }
+        }
+      }
+    },
+    "Quit and close protection" : {
+      "comment" : "Settings → Keyboard: heading of the section that keeps ⌘Q and ⌘W from quitting or closing by accident.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schutz beim Beenden und Schließen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protection pour Quitter et Fermer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Захист від випадкового завершення та закриття"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ochrona przed zakończeniem i zamknięciem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protección al salir y cerrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защита от случайного завершения и закрытия"
           }
         }
       }
@@ -5514,6 +5883,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавишу Fn (глобус) здесь изменить нельзя. Что она делает, задаётся в Системных настройках → Клавиатура."
+          }
+        }
+      }
+    },
+    "The shortcut is held back until you hold it or press it twice; with Shift, Option or Control added it is left alone. Your own rule for the same keys comes first. Quitting from a menu or a rule is not held back." : {
+      "comment" : "Settings → Keyboard → Quit and close protection: what it does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kurzbefehl wird zurückgehalten, bis du ihn gedrückt hältst oder zweimal drückst; mit Umschalt-, Wahl- oder Control-Taste bleibt er unberührt. Deine eigene Regel für dieselben Tasten geht vor. Beenden über ein Menü oder eine Regel wird nicht zurückgehalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le raccourci est retenu jusqu’à ce que vous le mainteniez ou appuyiez deux fois ; avec Maj, Option ou Contrôle en plus, il n’est pas touché. Votre propre règle pour les mêmes touches passe avant. Quitter depuis un menu ou par une règle n’est pas retenu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення затримується, доки ви не утримаєте його або не натиснете двічі; з Shift, Option чи Control воно не змінюється. Ваше власне правило для тих самих клавіш має перевагу. Завершення з меню або правилом не затримується."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót jest wstrzymywany, dopóki go nie przytrzymasz lub nie naciśniesz dwa razy; z dodanym Shift, Option lub Control działa bez zmian. Twoja własna reguła dla tych samych klawiszy ma pierwszeństwo. Zakończenie z menu lub przez regułę nie jest wstrzymywane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La función rápida se retiene hasta que la mantengas pulsada o la pulses dos veces; con Mayúsculas, Opción o Control no se toca. Tu propia regla para las mismas teclas va primero. Salir desde un menú o con una regla no se retiene."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сочетание сработает, только если удержать его или нажать дважды. Сочетания с Shift, Option или Control не затрагиваются. Ваше собственное правило для тех же клавиш важнее. Завершение из меню или правилом не задерживается."
           }
         }
       }
@@ -15015,6 +15425,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це правило ніколи не зберігалося."
+          }
+        }
+      }
+    },
+    "Time for the second press: %.1f s" : {
+      "comment" : "Settings → Keyboard → Quit and close protection: how soon after the first press of ⌘Q or ⌘W the second must come. %.1f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit für das zweite Drücken: %.1f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Délai pour le second appui : %.1f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час на друге натискання: %.1f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas na drugie naciśnięcie: %.1f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo para la segunda pulsación: %.1f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время на второе нажатие: %.1f с"
           }
         }
       }

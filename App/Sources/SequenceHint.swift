@@ -84,7 +84,7 @@ enum SequenceHintPanel {
     }
 
     /// The screen of the window the person is working in: the front app's top window; else the screen of the pointer.
-    private static func activeScreen() -> NSScreen? {
+    static func activeScreen() -> NSScreen? {
         if let bounds = frontWindowBounds() {
             // Window bounds are in the display coordinates of Quartz (origin top left of the main display).
             let primaryHeight = NSScreen.screens.first?.frame.height ?? 0

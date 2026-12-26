@@ -302,6 +302,8 @@
 	<string>Die Einstellungen für die Ebenen konnten nicht gesichert werden.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Die Einstellungen des Moduls konnten nicht gesichert werden, daher wurde nichts geändert.</string>
+	<key>Could not save the quit and close protection settings.</key>
+	<string>Die Einstellungen für den Schutz beim Beenden und Schließen konnten nicht gesichert werden.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde nichts gelöscht.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -430,6 +432,10 @@
 	<string>Sätze ein- oder ausblenden</string>
 	<key>Hold</key>
 	<string>Halten</string>
+	<key>Hold %@ to close</key>
+	<string>Zum Schließen %@ gedrückt halten</string>
+	<key>Hold %@ to quit</key>
+	<string>Zum Beenden %@ gedrückt halten</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Halten und Tippen neben ruhenden Fingern</string>
 	<key>Holds with your rules</key>
@@ -608,6 +614,8 @@
 	<string>Keine Fenster zum Wechseln</string>
 	<key>Not shown: %lld.</key>
 	<string>Nicht angezeigt: %lld.</string>
+	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
+	<string>Nichts ist geschützt: „Nur diese Apps“ ist gewählt und die Liste ist leer.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Nichts erkannt: Der Finger hat nicht getippt.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -660,6 +668,10 @@
 	<string>Ziehe die Finger beiläufig zusammen oder auseinander und lass sie sich dabei ein wenig drehen.</string>
 	<key>Press %@</key>
 	<string>%@ drücken</string>
+	<key>Press %@ again to close</key>
+	<string>Zum Schließen %@ erneut drücken</string>
+	<key>Press %@ again to quit</key>
+	<string>Zum Beenden %@ erneut drücken</string>
 	<key>Press %@ in turn</key>
 	<string>%@ nacheinander drücken</string>
 	<key>Press at most %lld keys</key>
@@ -916,6 +928,8 @@
 	<string>Das Kürzel von „%@“ ist Teil von diesem und löst zuerst aus.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Das Kürzel von „%@“ ist der Anfang von diesem und löst zuerst aus.</string>
+	<key>The app “%@” is in the list more than once.</key>
+	<string>Die App „%@“ steht mehrfach in der Liste.</string>
 	<key>The built-in keyboard</key>
 	<string>Die integrierte Tastatur</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>

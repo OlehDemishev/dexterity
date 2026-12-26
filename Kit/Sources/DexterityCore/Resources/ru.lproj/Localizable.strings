@@ -302,6 +302,8 @@
 	<string>Не удалось сохранить настройки слоёв.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не удалось сохранить настройки модуля, поэтому ничего не изменено.</string>
+	<key>Could not save the quit and close protection settings.</key>
+	<string>Не удалось сохранить настройки защиты от случайного завершения и закрытия.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не удалось сохранить файл правил, поэтому ничего не удалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -430,6 +432,10 @@
 	<string>Скрыть или показать фразы</string>
 	<key>Hold</key>
 	<string>Удержание</string>
+	<key>Hold %@ to close</key>
+	<string>Удерживайте %@, чтобы закрыть</string>
+	<key>Hold %@ to quit</key>
+	<string>Удерживайте %@, чтобы завершить</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Удержания и касания рядом с неподвижными пальцами</string>
 	<key>Holds with your rules</key>
@@ -608,6 +614,8 @@
 	<string>Нет окон для переключения</string>
 	<key>Not shown: %lld.</key>
 	<string>Не показано: %lld.</string>
+	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
+	<string>Ничего не защищено: выбрано «Только эти приложения», а список пуст.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Ничего не распознано: палец не выполнил касание.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -660,6 +668,10 @@
 	<string>Сводите или разводите пальцы небрежно, позволяя им немного поворачиваться.</string>
 	<key>Press %@</key>
 	<string>Нажать %@</string>
+	<key>Press %@ again to close</key>
+	<string>Нажмите %@ ещё раз, чтобы закрыть</string>
+	<key>Press %@ again to quit</key>
+	<string>Нажмите %@ ещё раз, чтобы завершить</string>
 	<key>Press %@ in turn</key>
 	<string>Нажать %@ по очереди</string>
 	<key>Press at most %lld keys</key>
@@ -916,6 +928,8 @@
 	<string>Сокращение «%@» — часть этого и сработает первым.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Сокращение «%@» — начало этого и сработает первым.</string>
+	<key>The app “%@” is in the list more than once.</key>
+	<string>Приложение «%@» есть в списке более одного раза.</string>
 	<key>The built-in keyboard</key>
 	<string>Встроенная клавиатура</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>

@@ -256,6 +256,12 @@ A layout per app and the label (#110, ADR-0055 points 5 to 9): `Modules/LayoutsM
 default asks nothing), `App/Sources/LayoutLabel.swift` (the panel) and `LayoutSettingsViews.swift` (Settings → Keyboard).
 `frontApp.onChange` → `appCameToFront`; `engine.onLayoutLabel` → the panel. Commands `getLayoutSettings` / `saveLayoutSettings`
 (app only).
+Quit and close protection (#112, ADR-0060 point 1): `Keyboard/QuitProtection.swift` (option `quitProtection`, `ProtectedKeys` = which
+key types q and w with ⌘, the pure `QuitProtection` machine: given events and times, `deadline`, never a clock), `Input/KeyProtection`
+(its one timer and hint, `ProtectedKeyPosting` for the key engine's late keys), armed by `KeyboardModule.start` while one kind is on
+(`tap.protection`; off, the tap is as without it). The tap asks it LAST: after `swallowsKey`, the key engine and the rules, before the
+abbreviations' matcher. The engine gives `protectedApp` (nil: keep nothing back) and the keys of the layout (`updateInputWatch`).
+`Engine.onQuitHint` → `App/Sources/QuitHint.swift`. Commands `getQuitProtection` / `saveQuitProtection` (app only).
 Layers (#107, ADR-0052): `KeyboardModule.rulesDidChange` arms `layers.recognizers()` after the tap-hold keys. A `LayerRecognizer` match carries
 `KeyMatch.layer`; `KeyArbiter` keeps it in its `holds` and, in `drain`, turns every key down the layer maps (before any recognizer
 sees it, no waiting), with `Fate.mapped` for its repeats and its up. Commands `getLayers` / `saveLayers` (app only).
@@ -585,6 +591,13 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   flags a real keyboard gives a key (Fn on the arrows) and the autorepeat field of a repeat. `KeyModelTests` arms layers (random, two
   keyboards, blind gaps, canFire flipping): every press of a mapped key reaches the world once, as itself or as its key, and none stays down.
   Fixtures: `layer-*`. The files do not log (`LayerEngineTests` scans them).
+- **Quit and close protection (#112, ADR-0060): an up follows its down.** A down that went on never has its up kept back
+  (`passedDown`). An end (`QuitProtection.end`: module stop, settings, Pause, sleep, Secure Input, disabled tap, trigger recording,
+  Quit) sends nothing and forgets everything but the repeats of a taken key (`repeatGuard`, carried over a module restart), or a
+  held ⌘Q would repeat into an app. A new way the engine can stop needs a case in `QuitProtectionEngineTests`;
+  `QuitProtectionModelTests` (random, `MODEL_SEED`) must stay green. A key the key engine types late is marked `KeyEvent.isTyped`
+  by the arbiter and meets the protection in `send` / `ProtectedKeyPosting`: a new way the arbiter lets a user's key go on as
+  typed must go through `carrying` (or `.typed`), or it gets past the protection. A rule's or a layer's keys are never marked.
 - **Complex rules (#108, ADR-0053).** A rule whose conditions do not hold does not exist: a new place that asks "is there a rule for this
   trigger?" must take the `RuleContext` (never the bare bundle id) from the same snapshot as the decision that follows. `VariableRules.problem` is the one rule for names and values (ADR-0053 point 2: letters and digits, 2 marks per letter at most, single inner spaces, `- _ . : / +`, apostrophes between letters, nothing `VisibleText` shows as a code point; compared and fingerprinted in NFC; `Rule.hasMisplacedConditionKey` refuses the word `conditions` anywhere but `trigger.conditional.conditions`): quotation marks and invisible characters
   in a name once let a name pass for two conditions in the approval list; `ApprovalDisplay` also escapes each part alone (`oneLine`). Every clash warning goes through

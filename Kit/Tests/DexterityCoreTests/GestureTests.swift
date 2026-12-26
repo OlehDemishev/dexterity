@@ -321,6 +321,18 @@ final class CommandPolicyTests: XCTestCase {
         }
     }
 
+    /// #112: what ⌘Q and ⌘W need is changed in the app's windows only.
+    func testOnlyTheAppChangesTheQuitAndCloseProtection() {
+        XCTAssertEqual(Command.getQuitProtection.risk, .read)
+        XCTAssertEqual(Command.saveQuitProtection(settings: QuitProtectionSettings()).risk, .modify)
+        for command in [Command.getQuitProtection, .saveQuitProtection(settings: QuitProtectionSettings())] {
+            XCTAssertEqual(Transport.ui.decision(for: command), .allow)
+            for transport in [Transport.cli, .url, .http, .mcp] {
+                XCTAssertEqual(transport.decision(for: command), .deny, "\(transport)")
+            }
+        }
+    }
+
     /// ADR-0034: only the user in the Rules window approves rules. Denied on every other transport,
     /// with no confirmation a program could click itself, whatever the fingerprints.
     func testOnlyTheRulesWindowMayApproveRules() {
