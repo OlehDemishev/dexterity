@@ -6,17 +6,17 @@
 
 **Now:**
 - v0.1.0-beta.409 waits for its hand check; the window that leads through macOS 27.3's permission (#156) goes into the next beta
-- #110, second part (PR 158): a layout per app and a label at the text cursor, reviewed, waits for Oleh's look at the pictures
+- #110, second part: a layout per app and a label at the text cursor is in main (off by default), to be tried with the next beta
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #144: clashes the editors do not warn about; #159, #160: backups lost to a dragged slider, an unreadable option written over
+- #159, #160: backups lost to a dragged slider, an unreadable option written over
 - #111, #112, #114 in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
-- #110: look at the settings and the label (PR 158)
+- #110: try the layout per app and the label's place in a few apps, with the next beta
 - #156: try the permission window where Dexterity has no access yet (the MacBook Air), with the next beta
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
@@ -26,6 +26,16 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-26 — The rule editor warns about clashes it was silent on (branch `fix/editor-clash-warnings`)
+
+Done: #144. The rule editor now says when another rule has the same abbreviation with other options, when one abbreviation is the end
+of another, and when a shortcut's key is held back by a double press or by keys pressed together. The sentences are those of the list of
+all shortcuts, so they were already in every language. The first point of the issue (one abbreviation inside another) was done with #129.
+Checked: for every pair of 21 triggers the editor and the list say the same; random pairs against the real abbreviation matcher and
+every holder against the real key arbiter; `check.sh` on the Mac mini.
+Left: the rule editor does not look at snippets (the snippet editor and the list do). A hand-written `keycode:96` for F5 is still
+compared with a sequence that begins with F5, although it never runs.
 
 ## 2026-12-26 — A keyboard layout per app and a label after a change (branch `feat/layout-per-app`)
 

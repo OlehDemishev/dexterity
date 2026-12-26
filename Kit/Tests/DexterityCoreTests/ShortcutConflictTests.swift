@@ -52,6 +52,106 @@ final class ShortcutConflictTests: XCTestCase {
             ["This abbreviation ends with the abbreviation of “A”: typing this one runs only this rule."]))
     }
 
+    // MARK: - The rule editor says it too (#144)
+
+    /// For every pair, the editor warns about exactly what the list marks, with the list's sentence for the new warnings.
+    func testTheRuleEditorWarnsWhereTheListMarks() {
+        let triggers: [Trigger] = [
+            .typed(";x"), .typed(";X", exactCase: true), .typed(";x", exactCase: true), .typed(";x", wordStart: false), .typed(";xy"),
+            .typed("x;"), .typed(";x;"), .typed("a;xb"), .typed(";;x"), .typed("Ab", exactCase: true), .typed("ab", wordStart: false), .typed("cab"),
+            .keyboardShortcut(combo: KeyCombo(key: "f5", modifiers: [])), .keyboardShortcut(combo: KeyCombo(key: "f5", modifiers: [.shift])),
+            .keyboardShortcut(combo: KeyCombo(key: "f5", modifiers: [.cmd])),
+            .keyboardShortcut(combo: KeyCombo(key: "j", modifiers: [])), .doublePress("f5"), .doublePress("j"), .chord("j", "k"), .chord("f5", "f6"),
+            .keySequence(leader: KeyCombo(key: "f5", modifiers: []), keys: ["w"]),
+        ]
+        Loc.$override.withValue("en") {
+            for (i, a) in triggers.enumerated() {
+                for (j, b) in triggers.enumerated() where i != j {
+                    let other = rule("B", b)
+                    let draft = RuleDraft(name: "A", trigger: a, actions: [DraftAction(action: .hideFrontApp)])
+                    let marks = conflicts(rows([rule("A", a), other]), "A")
+                    let warnings = RuleWarnings.check(draft, against: [other]).filter { $0.message.contains("“B”") }
+                    XCTAssertEqual(warnings.count, marks.count, "\(a) \(b): \(warnings.map(\.message)) \(marks)")
+                    for warning in warnings {
+                        switch warning {
+                        case .abbreviationMeets, .keyHeldBack: XCTAssertTrue(marks.contains(warning.message), "\(a) \(b): \(warning.message) \(marks)")
+                        default: break
+                        }
+                    }
+                }
+            }
+            // A hand-written spelling the key tap never asks for: that shortcut runs for no key, so nothing holds it back.
+            let odd = RuleDraft(name: "A", trigger: .keyboardShortcut(combo: KeyCombo(key: "keycode:96", modifiers: [])),
+                                actions: [DraftAction(action: .hideFrontApp)])
+            XCTAssertEqual(RuleWarnings.check(odd, against: [rule("B", .doublePress("f5"))]).filter { $0.message.contains("“B”") }, [])
+            // Apps that never meet, and a rule that is off: nothing.
+            let draft = RuleDraft(name: "A", trigger: triggers[12], scope: .onlyIn, apps: ["a.b"], actions: [DraftAction(action: .hideFrontApp)])
+            var far = rule("B", .doublePress("f5"), only: ["c.d"])
+            XCTAssertEqual(RuleWarnings.check(draft, against: [far]).filter { $0.message.contains("“B”") }, [])
+            far = rule("B", .doublePress("f5"))
+            far.enabled = false
+            XCTAssertEqual(RuleWarnings.check(draft, against: [far]).filter { $0.message.contains("“B”") }, [])
+        }
+    }
+
+    /// "Fires first" against the real matcher: random pairs, every way to type the longer one.
+    func testWhatFiresInsideIsWhatTheMatcherDoes() {
+        let seed = ProcessInfo.processInfo.environment["MODEL_SEED"].flatMap { UInt64($0) } ?? UInt64.random(in: 1...UInt64.max)
+        var random = TestRandom(seed: seed)
+        let letters: [Character] = [";", "a", "b", "A", "B"]
+        func pattern(_ lengths: ClosedRange<Int>) -> AbbreviationPattern {
+            AbbreviationPattern(text: String((0..<Int.random(in: lengths, using: &random)).map { _ in letters.randomElement(using: &random)! }),
+                                wordStart: Bool.random(using: &random), exactCase: Bool.random(using: &random))
+        }
+        func variants(_ text: String) -> [String] {
+            text.reduce([""]) { all, c in
+                let ways = Set([String(c), c.lowercased(), c.uppercased()])
+                return all.flatMap { start in ways.map { start + $0 } }
+            }
+        }
+        /// The pattern that fires at each character of `text`, typed after `before`.
+        func fired(_ patterns: [AbbreviationPattern], _ before: String, _ text: String) -> [Int?] {
+            var matcher = AbbreviationMatcher(patterns: patterns)
+            before.forEach { _ = matcher.type($0) }
+            return text.map { matcher.type($0)?.pattern }
+        }
+        var inside = 0
+        for round in 0..<3000 {
+            let short = pattern(2...3), long = pattern(3...5)
+            guard Abbreviation.isValid(short.text), Abbreviation.isValid(long.text), short.text.count < long.text.count else { continue }
+            let canBeTyped = ["", "z"].contains { before in
+                variants(long.text).contains { typed in
+                    fired([long], before, typed).last! == 0 && !fired([short, long], before, typed).dropLast().contains(0)
+                }
+            }
+            let found = SnippetAbbreviationClash.firesInside(short, long)
+            if found != nil { inside += 1 }
+            XCTAssertEqual(found == nil, canBeTyped, "MODEL_SEED=\(seed) round \(round): \(short) in \(long)")
+        }
+        XCTAssertGreaterThan(inside, 50, "MODEL_SEED=\(seed): the pairs must hit both answers")
+    }
+
+    /// "Held back" against the real arbiter: a shortcut's key goes on at once, or waits, for every holder.
+    func testWhatIsHeldBackIsWhatTheArbiterHoldsBack() throws {
+        let holders: [Trigger] = [.doublePress("f5"), .doublePress("j"), .doublePress("escape"), .chord("j", "k"), .chord("f5", "f6")]
+        let flags: [([KeyModifier], KeyFlags)] = [([], []), ([.shift], .shift), ([.cmd], .command), ([.shift, .cmd], [.shift, .command])]
+        for holder in holders {
+            for key in ["f5", "f6", "j", "k", "escape", "a"] {
+                for (modifiers, held) in flags {
+                    var arbiter = KeyArbiter(recognizers: KeyPressSettings().recognizers(triggers: [holder]))
+                    let code = try XCTUnwrap(KeyCodes.code(for: key))
+                    let goesOn = arbiter.handle(.down(code, at: 1, flags: held)) == .pass
+                    let draft = RuleDraft(name: "A", trigger: .keyboardShortcut(combo: KeyCombo(key: key, modifiers: modifiers)),
+                                          actions: [DraftAction(action: .hideFrontApp)])
+                    let warned = RuleWarnings.check(draft, against: [rule("B", holder)]).contains {
+                        if case .keyHeldBack = $0 { return true } else { return false }
+                    }
+                    XCTAssertEqual(warned, !goesOn, "\(holder) \(modifiers) \(key)")
+                }
+            }
+        }
+    }
+
     // MARK: - Snippets
 
     func testARuleAndASnippetWithAClashingAbbreviation() {
