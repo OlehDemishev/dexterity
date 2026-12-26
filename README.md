@@ -415,7 +415,7 @@ off macOS's own “Automatically switch to a document’s input source” (Syste
   remember the last layout of each app. An app in the list always gets its own layout. It is set when the app comes to the front; a
   layout you then choose yourself stays until the app comes to the front again. What is remembered is kept in memory only.
 - After every change a small label shows the layout's short name (“DE”, “UK”): at the text cursor, at the pointer, in the middle of
-  the screen, or not at all, for 0.8 s (0.3 to 3 s). Where the text cursor is not known (no Accessibility access, a password field,
+  the screen, or not at all, for 0.8 s (0.3 to 3 s). Where the text cursor is not known (macOS has not allowed Dexterity to control the Mac, a password field,
   some apps), the label is at the text field or at the pointer. Only the cursor's position is asked for, never the text.
 
 ## Layers
