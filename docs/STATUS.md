@@ -7,15 +7,18 @@
 **Now:**
 - v0.1.0-beta.409 waits for its hand check; the window that leads through macOS 27.3's permission (#156) goes into the next beta
 - #110, second part: a layout per app and a label at the text cursor is in main (off by default), to be tried with the next beta
+- #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
+- #112, first part: protection from ⌘Q and ⌘W (ADR-0060) is in main, off by default, to be tried with a beta
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #159, #160: backups lost to a dragged slider, an unreadable option written over
-- #111, #112, #114 in the order of `docs/plan/step-3.md`
+- #112: the cleaning lock, then repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number); #114, in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
+- #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
 - #110: try the layout per app and the label's place in a few apps, with the next beta
 - #156: try the permission window where Dexterity has no access yet (the MacBook Air), with the next beta
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
@@ -26,6 +29,23 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-26 — Protection from an accidental ⌘Q or ⌘W (branch `feat/keyboard-protection`)
+
+Done: ADR-0060, accepted by Oleh, and its point 1: ⌘Q and ⌘W can each need a hold or a second press, with a small hint on screen, times and
+a list of apps (Settings → Keyboard, off by default). It works on the key that types Q or W in the layout in use, and also on a key the
+key engine held for a while. The user's own rule on the same keys comes first.
+Checked: tests with fakes for every end, a random model test, `check.sh` on the Mac mini, pictures in en, de, ru; the ⌘ key of Q and W
+in the 264 layouts of macOS; Gemini's review (fixed: a late ⌘Q after ⌘ was let go; the layout unknown when the keyboard module is switched
+on later; a second click on Remove).
+Left: never tried with real keys. With a tap-hold on Q or W, "hold" cannot be reached. Points 2 to 4 of the ADR.
+
+## 2026-12-26 — Function keys per app: the decision (branch `docs/function-keys-decision`)
+
+Done: ADR-0059, accepted by Oleh: the mode is set in each keyboard's own filter in macOS and put back afterwards; media keys through the
+remaps for keyboards that have none. A small program for the trial is on `feat/function-keys` (PR 162); it does not go into main.
+Checked: Apple's published source; the program's window and steps on the Mac mini, where it changes nothing (no Apple keyboard there).
+Left: the trial itself. Until it has run, nobody has seen macOS 27.3 take the value.
 
 ## 2026-12-26 — The rule editor warns about clashes it was silent on (branch `fix/editor-clash-warnings`)
 
