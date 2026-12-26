@@ -501,6 +501,13 @@ public final class Engine {
             // Absent is macOS's default: the keys do what is printed on them.
             return .functionKeys(standard: value == .number(1))
 
+        case .requestAccessibility:
+            dependencies.requestAccessibility()
+            // Watched again also after it was taken back while Dexterity runs.
+            if !dependencies.isAccessibilityTrusted() { pollPermissions() }
+            refreshStatus()
+            return .ok
+
         case .listKeyboardLayouts:
             return .keyboardLayouts(layoutSwitcher.layouts())
 
@@ -2552,7 +2559,11 @@ public final class Engine {
                 timer.invalidate()
                 return
             }
-            guard self.dependencies.isAccessibilityTrusted() else { return }
+            guard self.dependencies.isAccessibilityTrusted() else {
+                // Allowed for single apps meanwhile (#156): the app says which step is missing.
+                if self.dependencies.readAccessibility() != self.status.accessibility { self.refreshStatus() }
+                return
+            }
             timer.invalidate()
             // Start the modules that were waiting for Accessibility.
             for module in self.modules where !module.isRunning && (self.moduleSettings[module.id]?.enabled ?? true) {
@@ -2645,7 +2656,9 @@ public final class Engine {
         status.keyRemapsRevision = keyRemapsRevision
         status.variablesOn = variables.snapshot().active.count
         status.snippetsRevision = snippetsRevision
-        status.accessibilityGranted = dependencies.isAccessibilityTrusted()
+        let access = dependencies.readAccessibility()
+        status.accessibility = access
+        status.accessibilityGranted = access == .all
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         // Trackpad settings, read on main, here only (start, reload, every refresh), never per event.
         let preferences = dependencies.systemPreferences.trackpadPreferences()

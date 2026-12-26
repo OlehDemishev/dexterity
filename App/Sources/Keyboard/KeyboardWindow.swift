@@ -8,6 +8,7 @@ struct KeyboardWindow: View {
 
     @EnvironmentObject var model: KeyboardWindowModel
     @EnvironmentObject var app: AppModel
+    @Environment(\.openWindow) private var openWindow
     @EnvironmentObject var editor: RuleEditorModel
     @Environment(\.controlActiveState) private var controlActiveState
 
@@ -95,7 +96,9 @@ struct KeyboardWindow: View {
                     }
                 }
                 if !model.moduleRunning && !app.status.accessibilityGranted {
-                    Button("Grant Accessibility…") { Permissions.requestAccessibility() }
+                    Button(String(localized: "Allow Access…", comment: "Button: asks macOS for the permission Dexterity needs, and shows how to give it.")) {
+                        app.access.allow { openWindow(id: AccessWindow.id) }
+                    }
                 }
             }
         }

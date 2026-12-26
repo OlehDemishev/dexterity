@@ -1690,47 +1690,6 @@
         }
       }
     },
-    "Accessibility" : {
-      "comment" : "macOS privacy permission and System Settings pane. Use the macOS name.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bedienungshilfen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accesibilidad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accessibilité"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dostępność"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Универсальный доступ"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доступність"
-          }
-        }
-      }
-    },
     "Add Action…" : {
       "comment" : "Button under a rule's actions: opens the action list.",
       "localizations" : {
@@ -3300,47 +3259,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменения сохраняются сразу, а действие — кнопкой «Сохранить»."
-          }
-        }
-      }
-    },
-    "Changes are saved but do not work yet: the keyboard module is switched off, or Accessibility is not allowed." : {
-      "comment" : "Keyboard window: warning while the keyboard module does not run.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Änderungen werden gesichert, wirken aber noch nicht: Das Tastaturmodul ist ausgeschaltet oder die Bedienungshilfen sind nicht erlaubt."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les modifications sont enregistrées mais n’agissent pas encore : le module Clavier est désactivé ou l’accessibilité n’est pas autorisée."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Зміни зберігаються, але ще не діють: модуль клавіатури вимкнено або не надано дозвіл «Доступність»."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zmiany są zachowywane, ale jeszcze nie działają: moduł klawiatury jest wyłączony lub nie ma dostępu (Dostępność)."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los cambios se guardan, pero aún no funcionan: el módulo de teclado está desactivado o no se ha concedido el permiso de Accesibilidad."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Изменения сохраняются, но пока не действуют: модуль клавиатуры выключен или не разрешён Универсальный доступ."
           }
         }
       }
@@ -7706,47 +7624,6 @@
         }
       }
     },
-    "Grant Accessibility…" : {
-      "comment" : "Button in the menu: asks macOS for the Accessibility permission.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zugriff auf Bedienungshilfen erlauben …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conceder permiso de Accesibilidad…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser l’accessibilité…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zezwól na dostęp (Dostępność)…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Разрешить Универсальный доступ…"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Надати дозвіл «Доступність»…"
-          }
-        }
-      }
-    },
     "How it ends" : {
       "comment" : "Accessibility label of the choice, in the Switch windows action of a rule, of what ends the switching: lifting the fingers or resting on a window. The two choices are written in full next to it.",
       "localizations" : {
@@ -8563,47 +8440,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавіатура: активна"
-          }
-        }
-      }
-    },
-    "Keyboard: needs Accessibility" : {
-      "comment" : "In the menu: the keyboard module needs the Accessibility permission. Use the macOS name of the permission.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tastatur: benötigt Bedienungshilfen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teclado: requiere Accesibilidad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clavier : nécessite Accessibilité"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klawiatura: wymaga Dostępności"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Клавиатура: нужен Универсальный доступ"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Клавіатура: потрібен дозвіл «Доступність»"
           }
         }
       }
@@ -14441,47 +14277,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не то."
-          }
-        }
-      }
-    },
-    "The keyboard module is not running (it is switched off, or Accessibility is not allowed yet), so remaps are not applied." : {
-      "comment" : "Key Remaps sheet: shown while the keyboard module does not run, so the remaps in the list are saved but not on.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Tastaturmodul läuft nicht (es ist ausgeschaltet oder der Bedienungshilfen-Zugriff fehlt noch), deshalb sind die Zuordnungen nicht aktiv."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le module Clavier ne tourne pas (il est désactivé, ou l’accès Accessibilité n’est pas encore accordé) : les réaffectations ne sont donc pas appliquées."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Модуль клавіатури не працює (він вимкнений або ще немає дозволу Універсального доступу), тому перепризначення не застосовані."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moduł klawiatury nie działa (jest wyłączony albo nie ma jeszcze zgody w Dostępności), więc przypisania nie są stosowane."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El módulo de teclado no está en marcha (está desactivado o aún falta el permiso de Accesibilidad), así que las reasignaciones no se aplican."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Модуль клавиатуры не работает (он выключен или ещё нет доступа в «Универсальном доступе»), поэтому переназначения не применяются."
           }
         }
       }
@@ -28442,6 +28237,785 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Allow Access…" : {
+      "comment" : "Button: asks macOS for the permission Dexterity needs, and shows how to give it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff erlauben …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l’accès…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надати доступ…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na dostęp…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir acceso…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить доступ…"
+          }
+        }
+      }
+    },
+    "Keyboard: needs “%@”" : {
+      "comment" : "In the menu: the keyboard module needs the permission. The value is the name of the pane in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur: benötigt „%@“"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier : nécessite « %@ »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіатура: потрібен дозвіл «%@»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiatura: wymaga uprawnienia „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclado: requiere «%@»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура: нужно разрешение «%@»"
+          }
+        }
+      }
+    },
+    "Changes are saved but do not work yet: the keyboard module is switched off, or “%@” is not allowed." : {
+      "comment" : "Keyboard window: warning while the keyboard module does not run. The value is the name of the pane in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen werden gesichert, wirken aber noch nicht: Das Tastaturmodul ist ausgeschaltet oder „%@“ ist nicht erlaubt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modifications sont enregistrées mais n’agissent pas encore : le module Clavier est désactivé ou « %@ » n’est pas autorisé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зміни зберігаються, але ще не діють: модуль клавіатури вимкнено або не надано дозвіл «%@»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiany są zachowywane, ale jeszcze nie działają: moduł klawiatury jest wyłączony lub nie ma uprawnienia „%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios se guardan, pero aún no funcionan: el módulo de teclado está desactivado o no se ha concedido el permiso «%@»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения сохраняются, но пока не действуют: модуль клавиатуры выключен или нет разрешения «%@»."
+          }
+        }
+      }
+    },
+    "The keyboard module is not running (it is switched off, or “%@” is not allowed yet), so remaps are not applied." : {
+      "comment" : "Key Remaps sheet: shown while the keyboard module does not run. The value is the name of the pane in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Tastaturmodul läuft nicht (es ist ausgeschaltet oder „%@“ ist noch nicht erlaubt), deshalb sind die Zuordnungen nicht aktiv."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le module Clavier ne tourne pas (il est désactivé, ou « %@ » n’est pas encore autorisé) : les réaffectations ne sont donc pas appliquées."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавіатури не працює (він вимкнений або ще немає дозволу «%@»), тому перепризначення не застосовані."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduł klawiatury nie działa (jest wyłączony albo nie ma jeszcze uprawnienia „%@”), więc przypisania nie są stosowane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El módulo de teclado no está en marcha (está desactivado o aún falta el permiso «%@»), así que las reasignaciones no se aplican."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавиатуры не работает (он выключен или ещё нет разрешения «%@»), поэтому переназначения не применяются."
+          }
+        }
+      }
+    },
+    "only single apps" : {
+      "comment" : "Permissions tab: macOS allows Dexterity for single apps only, which is not enough.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nur einzelne Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "certaines apps seulement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лише окремі програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tylko pojedyncze aplikacje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo algunas apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "только отдельные приложения"
+          }
+        }
+      }
+    },
+    "Allow Access" : {
+      "comment" : "Title of the permission window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff erlauben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l’accès"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надання доступу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwalanie na dostęp"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir acceso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешение доступа"
+          }
+        }
+      }
+    },
+    "Allow Dexterity to work in every app" : {
+      "comment" : "Heading of the window that leads through allowing Dexterity in System Settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity in jeder App arbeiten lassen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permettre à Dexterity de fonctionner dans toutes les apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте Dexterity працювати в кожній програмі"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól Dexterity działać w każdej aplikacji"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite que Dexterity funcione en todas las apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите Dexterity работать во всех приложениях"
+          }
+        }
+      }
+    },
+    "Dexterity needs this to see shortcuts, press keys and move windows in every app. Without it, trackpad gestures are still recognized, but clicks, and actions that press keys or move windows, do not work." : {
+      "comment" : "Permission window: why the permission is needed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity braucht das, um in jeder App Kurzbefehle zu erkennen, Tasten zu drücken und Fenster zu bewegen. Ohne diesen Zugriff werden Trackpad-Gesten weiterhin erkannt, aber Klicks und Aktionen, die Tasten drücken oder Fenster bewegen, funktionieren nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity en a besoin pour détecter les raccourcis, appuyer sur des touches et déplacer des fenêtres dans toutes les apps. Sans cela, les gestes du trackpad sont toujours reconnus, mais les clics et les actions qui appuient sur des touches ou déplacent des fenêtres ne fonctionnent pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity потрібен цей дозвіл, щоб бачити комбінації клавіш, натискати клавіші й переміщувати вікна в кожній програмі. Без нього жести трекпеда розпізнаються, але клацання та дії, що натискають клавіші чи переміщують вікна, не працюють."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity potrzebuje tego, aby w każdej aplikacji widzieć skróty klawiszowe, naciskać klawisze i przesuwać okna. Bez tego gesty na gładziku są nadal rozpoznawane, ale kliknięcia oraz czynności, które naciskają klawisze lub przesuwają okna, nie działają."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity lo necesita para detectar funciones rápidas, pulsar teclas y mover ventanas en todas las apps. Sin ello, los gestos del trackpad se siguen reconociendo, pero los clics y las acciones que pulsan teclas o mueven ventanas no funcionan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это нужно Dexterity, чтобы видеть сочетания клавиш, нажимать клавиши и перемещать окна во всех приложениях. Без этого жесты трекпада по-прежнему распознаются, но щелчки и действия, которые нажимают клавиши или перемещают окна, не работают."
+          }
+        }
+      }
+    },
+    "macOS will warn that an app with this access can read everything. That is true of any app with this access. On its own, Dexterity does not open or read what is inside your mail, messages, photos or web pages. To switch windows it reads their titles, only to show them. Keys you type that match no rule are never saved or sent." : {
+      "comment" : "Permission window: what the access allows and what Dexterity does with it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS warnt, dass eine App mit diesem Zugriff alles lesen kann. Das gilt für jede App mit diesem Zugriff. Von sich aus öffnet oder liest Dexterity keine Inhalte deiner E-Mails, Nachrichten, Fotos oder Webseiten. Zum Wechseln von Fenstern liest es deren Titel, nur um sie anzuzeigen. Tasten, die du tippst und zu denen keine Regel passt, werden nie gesichert oder gesendet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS va avertir qu’une app disposant de cet accès peut tout lire. C’est vrai de toute app qui dispose de cet accès. De lui-même, Dexterity n’ouvre pas et ne lit pas le contenu de vos e-mails, messages, photos ou pages web. Pour changer de fenêtre, il lit leurs titres, uniquement pour les afficher. Les touches que vous tapez et qui ne correspondent à aucune règle ne sont jamais enregistrées ni envoyées."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS попередить, що програма з таким доступом може читати все. Це стосується будь-якої програми з таким доступом. Сам по собі Dexterity не відкриває й не читає вміст вашої пошти, повідомлень, фотографій чи вебсторінок. Щоб перемикати вікна, він читає їхні заголовки лише для того, щоб показати їх. Натиснуті клавіші, які не відповідають жодному правилу, ніколи не зберігаються й не надсилаються."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ostrzeże, że aplikacja z takim dostępem może czytać wszystko. Dotyczy to każdej aplikacji z takim dostępem. Sam z siebie Dexterity nie otwiera ani nie czyta zawartości Twojej poczty, wiadomości, zdjęć ani stron internetowych. Aby przełączać okna, odczytuje ich tytuły, tylko po to, by je pokazać. Wpisywane klawisze, które nie pasują do żadnej reguły, nigdy nie są zapisywane ani wysyłane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS avisará de que una app con este acceso puede leerlo todo. Eso vale para cualquier app con este acceso. Por sí mismo, Dexterity no abre ni lee el contenido de tu correo, tus mensajes, tus fotos ni las páginas web. Para cambiar de ventana lee sus títulos, solo para mostrarlos. Las teclas que escribes y que no coinciden con ninguna regla nunca se guardan ni se envían."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS предупредит, что приложение с таким доступом может читать всё. Это относится к любому приложению с таким доступом. Сам по себе Dexterity не открывает и не читает содержимое вашей почты, сообщений, фотографий и веб-страниц. Чтобы переключать окна, он читает их заголовки только для того, чтобы показать их. Нажатые клавиши, не подходящие ни под одно правило, никогда не сохраняются и не отправляются."
+          }
+        }
+      }
+    },
+    "Click “Open System Settings” below. In the list “%@”, click +." : {
+      "comment" : "Permission window, step 1. The value is the name of the pane in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke unten auf „Systemeinstellungen öffnen“. Klicke in der Liste „%@“ auf +."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur « Ouvrir Réglages Système » ci-dessous. Dans la liste « %@ », cliquez sur +."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть «Відкрити Системні параметри» нижче. У списку «%@» натисніть +."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij poniżej „Otwórz Ustawienia systemowe”. Na liście „%@” kliknij +."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic abajo en «Abrir Ajustes del Sistema». En la lista «%@», haz clic en +."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите ниже «Открыть Системные настройки». В списке «%@» нажмите +."
+          }
+        }
+      }
+    },
+    "Choose Dexterity: under “%@”, or with “%@”. If a file dialog opens at once, choose it there. “Show Dexterity in Finder” shows where it is." : {
+      "comment" : "Permission window, step 2. The values are texts of the macOS menu behind +.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Dexterity aus: unter „%1$@“ oder mit „%2$@“. Öffnet sich sofort ein Dateidialog, wähle es dort aus. „Dexterity im Finder zeigen“ zeigt, wo es liegt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez Dexterity : sous « %1$@ », ou avec « %2$@ ». Si une fenêtre de sélection de fichier s’ouvre directement, choisissez-le là. « Afficher Dexterity dans le Finder » montre où il se trouve."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть Dexterity: у розділі «%1$@» або через «%2$@». Якщо одразу відкриється вікно вибору файлу, виберіть його там. «Показати Dexterity у Finder» покаже, де він."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz Dexterity: w sekcji „%1$@” albo za pomocą „%2$@”. Jeśli od razu otworzy się okno wyboru pliku, wybierz go tam. „Pokaż Dexterity w Finderze” pokazuje, gdzie się znajduje."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Dexterity: en «%1$@» o con «%2$@». Si se abre directamente un cuadro de diálogo de archivos, elígelo ahí. «Mostrar Dexterity en el Finder» indica dónde está."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите Dexterity: в разделе «%1$@» или через «%2$@». Если сразу откроется окно выбора файла, выберите его там. «Показать Dexterity в Finder» покажет, где он находится."
+          }
+        }
+      }
+    },
+    "Click “%@”, not “%@”: Dexterity needs the keys in every app." : {
+      "comment" : "Permission window, step 3. The values are the two buttons of a macOS sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf „%1$@“, nicht auf „%2$@“: Dexterity braucht die Tasten in jeder App."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur « %1$@ », et non sur « %2$@ » : Dexterity a besoin des touches dans toutes les apps."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть «%1$@», а не «%2$@»: Dexterity потрібні клавіші в кожній програмі."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij „%1$@”, a nie „%2$@”: Dexterity potrzebuje klawiszy w każdej aplikacji."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en «%1$@», no en «%2$@»: Dexterity necesita las teclas en todas las apps."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «%1$@», а не «%2$@»: Dexterity нужны клавиши во всех приложениях."
+          }
+        }
+      }
+    },
+    "Confirm each item with OK, then click “%@”. Enter your password if macOS asks." : {
+      "comment" : "Permission window, step 4. The value is the last button of the macOS sheets.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestätige jeden Punkt mit OK und klicke dann auf „%@“. Gib dein Passwort ein, wenn macOS danach fragt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmez chaque élément avec OK, puis cliquez sur « %@ ». Saisissez votre mot de passe si macOS le demande."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підтвердьте кожен пункт кнопкою OK, потім натисніть «%@». Введіть пароль, якщо macOS запитає."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potwierdź każdy punkt przyciskiem OK, a potem kliknij „%@”. Jeśli macOS poprosi, podaj hasło."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma cada punto con OK y después haz clic en «%@». Introduce tu contraseña si macOS la pide."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтвердите каждый пункт кнопкой OK, затем нажмите «%@». Введите пароль, если macOS попросит."
+          }
+        }
+      }
+    },
+    "Is Dexterity in the list already, but does not work? Select it, click −, then add it again." : {
+      "comment" : "Permission window: what to do if an earlier entry does not work.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steht Dexterity schon in der Liste, funktioniert aber nicht? Wähle es aus, klicke auf − und füge es erneut hinzu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity est déjà dans la liste mais ne fonctionne pas ? Sélectionnez-le, cliquez sur −, puis ajoutez-le à nouveau."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity вже є в списку, але не працює? Виберіть його, натисніть −, а потім додайте знову."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity jest już na liście, ale nie działa? Zaznacz go, kliknij −, a potem dodaj ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dexterity ya está en la lista pero no funciona? Selecciónalo, haz clic en − y vuelve a añadirlo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity уже есть в списке, но не работает? Выберите его, нажмите −, затем добавьте снова."
+          }
+        }
+      }
+    },
+    "Show Dexterity in Finder" : {
+      "comment" : "Button of the permission window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity im Finder zeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher Dexterity dans le Finder"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати Dexterity у Finder"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż Dexterity w Finderze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar Dexterity en el Finder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать Dexterity в Finder"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "comment" : "Button that closes the permission window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
+        }
+      }
+    },
+    "Waiting for access…" : {
+      "comment" : "Permission window: the permission is not given yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf den Zugriff …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de l’accès…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очікування доступу…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oczekiwanie na dostęp…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el acceso…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание доступа…"
+          }
+        }
+      }
+    },
+    "macOS allows only single apps so far, which is not enough. Remove Dexterity from the list with −, add it again and click “%@”." : {
+      "comment" : "Permission window: allowed for single apps only. The value is the button of the macOS sheet that is needed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS erlaubt bisher nur einzelne Apps, das reicht nicht. Entferne Dexterity mit − aus der Liste, füge es erneut hinzu und klicke auf „%@“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour l’instant, macOS n’autorise que certaines apps, ce qui ne suffit pas. Retirez Dexterity de la liste avec −, ajoutez-le à nouveau et cliquez sur « %@ »."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки що macOS дозволяє лише окремі програми, цього замало. Вилучіть Dexterity зі списку кнопкою −, додайте знову й натисніть «%@»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS na razie zezwala tylko na pojedyncze aplikacje, a to za mało. Usuń Dexterity z listy przyciskiem −, dodaj go ponownie i kliknij „%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por ahora macOS solo permite algunas apps, y eso no basta. Quita Dexterity de la lista con −, vuelve a añadirlo y haz clic en «%@»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока macOS разрешает только отдельные приложения, этого недостаточно. Удалите Dexterity из списка кнопкой −, добавьте снова и нажмите «%@»."
+          }
+        }
+      }
+    },
+    "Done. Dexterity has access in every app." : {
+      "comment" : "Permission window: the permission is given.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig. Dexterity hat in jeder App Zugriff."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé. Dexterity a accès à toutes les apps."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово. Dexterity має доступ у всіх програмах."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe. Dexterity ma dostęp w każdej aplikacji."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo. Dexterity tiene acceso en todas las apps."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово. У Dexterity есть доступ во всех приложениях."
           }
         }
       }

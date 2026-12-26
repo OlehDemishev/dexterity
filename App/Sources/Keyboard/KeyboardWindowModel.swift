@@ -306,8 +306,8 @@ final class KeyboardWindowModel: ObservableObject {
         var list: [String] = []
         if let error { list.append(error) }
         if !moduleRunning {
-            list.append(String(localized: "Changes are saved but do not work yet: the keyboard module is switched off, or Accessibility is not allowed.",
-                               comment: "Keyboard window: warning while the keyboard module does not run."))
+            list.append(String(localized: "Changes are saved but do not work yet: the keyboard module is switched off, or “\(AccessibilityPane.current.name)” is not allowed.",
+                               comment: "Keyboard window: warning while the keyboard module does not run. The value is the name of the pane in System Settings → Privacy & Security."))
         }
         if let problem = app.status.keyRemapProblem { list.append(problem) }
         if let reason = app.status.approvalStoreProblem { list.append(reason) }

@@ -166,7 +166,7 @@ permissions you gave Dexterity, and a file put into the folder works at once, wi
    `v0.1.0-beta.N`. Each build is signed and notarized by Apple.
 2. Unzip it and move **Dexterity** to your **Applications** folder.
 3. Open it. A hand icon appears in the menu bar; there is no Dock icon.
-4. Grant Accessibility when macOS asks (see [Permissions](#permissions)).
+4. Allow Dexterity to see and press keys (see [Permissions](#permissions)).
 
 Requirements: macOS 14 Sonoma or newer. The app is a universal build for Apple silicon and Intel Macs;
 it is developed and tested on Apple silicon, and Intel has not been tested yet.
@@ -192,13 +192,25 @@ is checked before it is unpacked. Dexterity asks on its second launch whether to
 | **Input Monitoring** | Not used yet. It is listed in Settings because later versions need it for mouse buttons and trackpad clicks. | Nothing changes today. |
 | **Automation** (per app) | Only if one of your rules runs an AppleScript, or a command, that controls another app. macOS asks the first time. | That script fails. |
 
-On first launch Dexterity asks for Accessibility. Turn **Dexterity** on in
-**System Settings → Privacy & Security → Accessibility**; the keyboard starts working within a few seconds,
-no restart needed. The menu shows **Keyboard: active** or **Keyboard: needs Accessibility**, and
+macOS 27 renamed this permission twice. In **System Settings → Privacy & Security** it is called
+**Accessibility** before macOS 27, **Device Control and Data Access** on macOS 27.0–27.2 and
+**System & App Protection Override** on macOS 27.3 and later. (macOS 27.3 also has a pane called
+**Accessibility**; it is for assistive apps only and is not the one Dexterity needs.) Below and elsewhere in this
+document, "Accessibility" means this permission.
+
+On first launch Dexterity asks for it. Before macOS 27.3, turn **Dexterity** on in that list. On macOS 27.3 and
+later Dexterity also opens a window with the steps:
+
+1. In **System & App Protection Override**, click **+** and choose Dexterity (**Choose App…** or **Recently Requested**).
+2. Click **Override System Protections**, not the highlighted **Choose Apps**: access to single apps is not enough.
+3. Confirm each item with **OK**, then click **Allow System & App Protection Override**; enter your password if asked.
+
+If Dexterity is in the list but does not work, select it, click **–** and add it again. The keyboard starts working
+within a few seconds, no restart needed. The menu shows **Keyboard: active** or **Keyboard: needs Accessibility**, and
 **Settings… → Permissions** shows the status with buttons that open the right place in System Settings.
 
 To revoke a permission, turn Dexterity off (or remove it with **–**) in the same list in
-**System Settings → Privacy & Security**.
+**System Settings → Privacy & Security** (the macOS 27.3 list has no switches: remove it with **–**).
 
 Trackpad gestures need no permission, except clicks (Accessibility).
 
@@ -326,8 +338,8 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 
 1. Turn off **Open Dexterity at login** in **Settings… → General**, then choose **Quit** in the menu.
 2. Move **Dexterity** from Applications to the Trash.
-3. Remove it from **System Settings → Privacy & Security → Accessibility** (select it, press **–**), and
-   from **Input Monitoring** and **Automation** if it is listed there.
+3. Remove it from the **System Settings → Privacy & Security** list named under [Permissions](#permissions)
+   (select it, press **–**), and from **Input Monitoring** and **Automation** if it is listed there.
 4. Delete your rules and settings: the folder `~/Library/Application Support/Dexterity`, and the
    preferences file `~/Library/Preferences/app.dexterity.plist`. Sparkle may also have left
    `~/Library/Caches/app.dexterity`.

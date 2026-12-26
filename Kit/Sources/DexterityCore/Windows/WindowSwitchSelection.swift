@@ -51,7 +51,7 @@ public enum AppSwitchRefusal: String, Equatable, Sendable, CaseIterable {
         switch self {
         case .modifierHeld: return Loc.string("Let go of Shift, Control, Option and Command to switch apps.", comment: "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because a modifier key is held. Use the macOS names of the keys.")
         case .secureInput: return Loc.string("Switching apps is off while Secure Input is on, for example in a password field.", comment: "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because macOS has Secure Input on, which hides typed keys from other apps. Secure Input is the macOS term.")
-        case .accessibility: return Loc.string("Dexterity needs the Accessibility permission to switch apps.", comment: "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because Dexterity may not press keys. Accessibility is the name of the permission in System Settings → Privacy & Security.")
+        case .accessibility: return Loc.format("Dexterity needs the “%@” permission to switch apps.", AccessibilityPane.current.name, comment: "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because Dexterity may not press keys. %@ is the name of the pane in System Settings → Privacy & Security.")
         case .keyTapOff: return Loc.string("Switching apps needs the Keyboard module to be on.", comment: "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because the Keyboard module (Settings → Modules) is off.")
         case .cannotProtect: return Loc.string("Dexterity cannot make sure the Command key is let go again, so it does not switch apps.", comment: "Shown in a small panel when a gesture that switches apps cannot begin because Dexterity could not write the small file that lets it release the Command key (⌘) after a crash. Use the macOS name of the Command key.")
         }
@@ -72,9 +72,9 @@ public enum WindowSwitchPanelState: Equatable, Sendable {
 
     public var isOpen: Bool { self != .closed }
 
-    /// "Dexterity needs the Accessibility permission to switch windows."
+    /// "Dexterity needs the “Accessibility” permission to switch windows.", with the pane's name on this macOS.
     public static var accessibilityMessage: String {
-        Loc.string("Dexterity needs the Accessibility permission to switch windows.", comment: "Shown in the window switcher's panel when Dexterity may not use Accessibility, so it cannot list or raise windows. Accessibility is the name of the permission in System Settings → Privacy & Security.")
+        Loc.format("Dexterity needs the “%@” permission to switch windows.", AccessibilityPane.current.name, comment: "Shown in the window switcher's panel when Dexterity may not use Accessibility, so it cannot list or raise windows. %@ is the name of the pane in System Settings → Privacy & Security.")
     }
 
     /// For VoiceOver: what the panel is and which window is selected.

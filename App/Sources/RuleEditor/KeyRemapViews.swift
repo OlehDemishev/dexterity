@@ -29,8 +29,8 @@ struct KeyRemapSheet: View {
             }
 
             if !model.moduleRunning {
-                Notice(text: String(localized: "The keyboard module is not running (it is switched off, or Accessibility is not allowed yet), so remaps are not applied.",
-                                    comment: "Key Remaps sheet: shown while the keyboard module does not run, so the remaps in the list are saved but not on."),
+                Notice(text: String(localized: "The keyboard module is not running (it is switched off, or “\(AccessibilityPane.current.name)” is not allowed yet), so remaps are not applied.",
+                                    comment: "Key Remaps sheet: shown while the keyboard module does not run, so the remaps in the list are saved but not on. The value is the name of the pane in System Settings → Privacy & Security."),
                        systemImage: "exclamationmark.triangle.fill", tint: .orange)
             }
             if let problem = app.status.keyRemapProblem {

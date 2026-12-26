@@ -12,6 +12,12 @@ struct EngineDependencies {
     var makeActionHandlers: (_ showHUD: @escaping (String) -> Void) -> [ActionHandler]
     var isAccessibilityTrusted: () -> Bool
     var requestAccessibility: () -> Void
+    /// How far the permission goes (#156). nil (fakes): all or none, as `isAccessibilityTrusted` says.
+    var accessibilityAccess: (() -> AccessibilityAccess)? = nil
+
+    func readAccessibility() -> AccessibilityAccess {
+        accessibilityAccess?() ?? (isAccessibilityTrusted() ? .all : .none)
+    }
     /// Opening Dexterity at login (SMAppService). Tests pass a fake, so they never register a real login item.
     var loginItem: LoginItemControlling
     /// How long a trigger recording waits before it times out (#5). Tests make it short.
@@ -100,6 +106,7 @@ struct EngineDependencies {
         },
         isAccessibilityTrusted: { Permissions.isAccessibilityTrusted },
         requestAccessibility: { Permissions.requestAccessibility() },
+        accessibilityAccess: { Permissions.accessibilityAccess },
         loginItem: SystemLoginItem(),
         crashLogs: DiagnosticReportsReader(),
         systemInfo: { SystemInfo.current() },

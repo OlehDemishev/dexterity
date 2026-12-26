@@ -535,7 +535,9 @@ final class SwitchWindowsEngineTests: XCTestCase {
         h.permissions.trusted = false
         XCTAssertTrue(begin(lifting), "the slide begins")
         XCTAssertEqual(states, [.needsAccessibility(axis: .horizontal)])
-        XCTAssertEqual(WindowSwitchPanelState.accessibilityMessage, "Dexterity needs the Accessibility permission to switch windows.")
+        AccessibilityPane.$override.withValue(.accessibility) {
+            XCTAssertEqual(WindowSwitchPanelState.accessibilityMessage, "Dexterity needs the “Accessibility” permission to switch windows.")
+        }
         XCTAssertEqual(list.listCalls, 0, "no window is even listed without the permission")
         move(to: 0.5)
         lift()

@@ -19205,129 +19205,6 @@
         }
       }
     },
-    "Dexterity needs the Accessibility permission to press the brightness keys." : {
-      "comment" : "Shown by the edge slider and in Settings when another app (such as BetterDisplay) changes the display's brightness through the brightness keys, and Dexterity may not press keys yet. Accessibility is the name of the permission in System Settings → Privacy & Security.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity braucht die Berechtigung „Bedienungshilfen“, um die Helligkeitstasten zu drücken."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity necesita el permiso de Accesibilidad para pulsar las teclas de brillo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity a besoin de l’autorisation « Accessibilité » pour appuyer sur les touches de luminosité."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity potrzebuje uprawnienia Dostępność, aby naciskać klawisze jasności."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity нужно разрешение «Универсальный доступ», чтобы нажимать клавиши яркости."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity потрібен дозвіл «Доступність», щоб натискати клавіші яскравості."
-          }
-        }
-      }
-    },
-    "Dexterity needs the Accessibility permission to switch apps." : {
-      "comment" : "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because Dexterity may not press keys. Accessibility is the name of the permission in System Settings → Privacy & Security.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity braucht die Berechtigung „Bedienungshilfen“, um Apps zu wechseln."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity a besoin de l’autorisation « Accessibilité » pour changer d’app."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity потрібен дозвіл «Доступність», щоб перемикати програми."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity potrzebuje uprawnienia Dostępność, aby przełączać aplikacje."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity necesita el permiso de Accesibilidad para cambiar de app."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity нужно разрешение «Универсальный доступ», чтобы переключать приложения."
-          }
-        }
-      }
-    },
-    "Dexterity needs the Accessibility permission to switch windows." : {
-      "comment" : "Shown in the window switcher's panel when Dexterity may not use Accessibility, so it cannot list or raise windows. Accessibility is the name of the permission in System Settings → Privacy & Security.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity braucht die Berechtigung „Bedienungshilfen“, um Fenster zu wechseln."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity a besoin de l’autorisation « Accessibilité » pour changer de fenêtre."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity потрібен дозвіл «Доступність», щоб перемикати вікна."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity potrzebuje uprawnienia Dostępność, aby przełączać okna."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity necesita el permiso de Accesibilidad para cambiar de ventana."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity нужно разрешение «Универсальный доступ», чтобы переключать окна."
-          }
-        }
-      }
-    },
     "Dexterity uses at most %lld remaps." : {
       "comment" : "Key remaps: error when there are too many. %lld is a number (64).",
       "localizations" : {
@@ -47299,6 +47176,457 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В файле больше %lld столбцов — больше импортировать нельзя."
+          }
+        }
+      }
+    },
+    "Dexterity needs the “%@” permission to switch apps." : {
+      "comment" : "%@ is the name of the pane in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity braucht die Berechtigung „%@“, um Apps zu wechseln."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity a besoin de l’autorisation « %@ » pour changer d’app."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity потрібен дозвіл «%@», щоб перемикати програми."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity potrzebuje uprawnienia „%@”, aby przełączać aplikacje."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity necesita el permiso «%@» para cambiar de app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity нужно разрешение «%@», чтобы переключать приложения."
+          }
+        }
+      }
+    },
+    "Dexterity needs the “%@” permission to switch windows." : {
+      "comment" : "%@ is the name of the pane in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity braucht die Berechtigung „%@“, um Fenster zu wechseln."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity a besoin de l’autorisation « %@ » pour changer de fenêtre."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity потрібен дозвіл «%@», щоб перемикати вікна."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity potrzebuje uprawnienia „%@”, aby przełączać okna."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity necesita el permiso «%@» para cambiar de ventana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity нужно разрешение «%@», чтобы переключать окна."
+          }
+        }
+      }
+    },
+    "Dexterity needs the “%@” permission to press the brightness keys." : {
+      "comment" : "%@ is the name of the pane in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity braucht die Berechtigung „%@“, um die Helligkeitstasten zu drücken."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity a besoin de l’autorisation « %@ » pour appuyer sur les touches de luminosité."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity потрібен дозвіл «%@», щоб натискати клавіші яскравості."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity potrzebuje uprawnienia „%@”, aby naciskać klawisze jasności."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity necesita el permiso «%@» para pulsar las teclas de brillo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity нужно разрешение «%@», чтобы нажимать клавиши яркости."
+          }
+        }
+      }
+    },
+    "Accessibility" : {
+      "comment" : "Name of the pane in System Settings → Privacy & Security. Use the macOS name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedienungshilfen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibilité"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступність"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostępność"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesibilidad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Универсальный доступ"
+          }
+        }
+      }
+    },
+    "Device Control and Data Access" : {
+      "comment" : "Name of the pane in System Settings → Privacy & Security. Use the macOS name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerätesteuerung und Datenzugriff"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle de l’appareil et accès aux données"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керування пристроєм і доступ до даних"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterowanie urządzeniami i dostęp do danych"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control de dispositivos y acceso a datos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управление устройством и доступ к данным"
+          }
+        }
+      }
+    },
+    "System & App Protection Override" : {
+      "comment" : "Name of the pane in System Settings → Privacy & Security. Use the macOS name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgehen von Schutzfunktionen für System und Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les protections du système et des apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обхід захисту системи та програм"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejście ochrony systemowej i aplikacji"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulación de las protecciones del sistema y las apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обход защиты системы и приложений"
+          }
+        }
+      }
+    },
+    "Choose App…" : {
+      "comment" : "Text of a control in the macOS 27.3 pane, word for word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App auswählen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une app…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обрати програму…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz aplikację…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar app…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать приложение…"
+          }
+        }
+      }
+    },
+    "Recently Requested" : {
+      "comment" : "Text of a control in the macOS 27.3 pane, word for word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt angefordert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande récente"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недавні запити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie prośby"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitudes recientes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недавно запрошено"
+          }
+        }
+      }
+    },
+    "Override System Protections" : {
+      "comment" : "Text of a control in the macOS 27.3 pane, word for word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schutzfunktionen des Systems umgehen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les protections système"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обхід системних захистів"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejście ochrony systemowej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anular protecciones del sistema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обойти защиту системы"
+          }
+        }
+      }
+    },
+    "Choose Apps" : {
+      "comment" : "Text of a control in the macOS 27.3 pane, word for word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir des apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оберіть програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz aplikacje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбор приложений"
+          }
+        }
+      }
+    },
+    "Allow System & App Protection Override" : {
+      "comment" : "Text of a control in the macOS 27.3 pane, word for word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgehen der Schutzfunktionen für System und Apps erlauben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permettre d’ignorer les protections du système et des apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити обхід захисту системи та програм"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól na obchodzenie ochrony systemowej i aplikacji"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir anular las protecciones del sistema y las apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить обход защиты системы и приложений"
           }
         }
       }

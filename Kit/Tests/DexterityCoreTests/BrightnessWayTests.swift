@@ -135,9 +135,13 @@ final class BrightnessWayTests: XCTestCase {
     }
 
     func testTheAccessibilitySentenceIsTranslated() {
+        AccessibilityPane.$override.withValue(.accessibility) { checkTheAccessibilitySentence() }
+    }
+
+    private func checkTheAccessibilitySentence() {
         Loc.$override.withValue("en") {
             XCTAssertEqual(LevelUnavailable.needsAccessibilityForKeys.message,
-                           "Dexterity needs the Accessibility permission to press the brightness keys.")
+                           "Dexterity needs the “Accessibility” permission to press the brightness keys.")
         }
         Loc.$override.withValue("ru") {
             XCTAssertTrue(LevelUnavailable.needsAccessibilityForKeys.message.contains("Универсальный доступ"))
