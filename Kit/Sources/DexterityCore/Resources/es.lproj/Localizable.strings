@@ -106,6 +106,8 @@
 	<string>Una línea de la lista del archivo de ajustes no tiene app o distribución y no se usa.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Tecla de modificación pulsada sola</string>
+	<key>A password field has the keyboard, so nothing was locked.</key>
+	<string>Un campo de contraseña tiene el teclado, así que no se ha bloqueado nada.</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Un dedo apoyado se levantó antes que el dedo que tocaba.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -294,6 +296,8 @@
 	<string>No se ha podido guardar %1$@: %2$@</string>
 	<key>Could not save the Hyper and Super settings.</key>
 	<string>No se pudieron guardar los ajustes de Hyper y Super.</string>
+	<key>Could not save the cleaning lock settings.</key>
+	<string>No se han podido guardar los ajustes del bloqueo para limpiar.</string>
 	<key>Could not save the key remaps.</key>
 	<string>No se pudieron guardar las reasignaciones de teclas.</string>
 	<key>Could not save the keyboard layout settings.</key>
@@ -528,6 +532,8 @@
 	<string>Letra S</string>
 	<key>Lifting the fingers picks the window</key>
 	<string>Levantar los dedos elige la ventana</string>
+	<key>Lock for cleaning</key>
+	<string>Bloquear para limpiar</string>
 	<key>Lock screen</key>
 	<string>Bloquear pantalla</string>
 	<key>Look up</key>
@@ -932,6 +938,8 @@
 	<string>La app «%@» aparece más de una vez en la lista.</string>
 	<key>The built-in keyboard</key>
 	<string>El teclado integrado</string>
+	<key>The cleaning window could not be shown, so nothing was locked.</key>
+	<string>No se ha podido mostrar la ventana de limpieza, así que no se ha bloqueado nada.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>El contacto era más grande que un dedo, como una palma, así que no fue mantener.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -1030,6 +1038,8 @@
 	<string>La distribución de teclado no se cambia mientras macOS protege el teclado (entrada segura).</string>
 	<key>The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>El archivo de ajustes de las distribuciones cambió en el disco, así que no se ha guardado nada. Los ajustes muestran ahora el archivo tal como está. Revísalo e inténtalo de nuevo.</string>
+	<key>The keyboard module is not running, so nothing was locked.</key>
+	<string>El módulo del teclado no se está ejecutando, así que no se ha bloqueado nada.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>El archivo de ajustes del teclado cambió en el disco, así que no se guardó nada. La lista muestra ahora el archivo tal como está. Revísalo e inténtalo de nuevo.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -1122,6 +1132,8 @@
 	<string>El dedo que tocaba se movió más de %.1f mm, demasiado para un toque.</string>
 	<key>The tapping finger moved more than %@ of the trackpad, too far for a tap.</key>
 	<string>El dedo que tocaba se movió más del %@ del trackpad, demasiado para un toque.</string>
+	<key>The trackpad and mouse could not be locked, so nothing was locked.</key>
+	<string>No se han podido bloquear el trackpad y el ratón, así que no se ha bloqueado nada.</string>
 	<key>The trackpad module is not running</key>
 	<string>El módulo del trackpad no está en marcha</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
@@ -1414,6 +1426,8 @@
 	<string>cuarto inferior derecho</string>
 	<key>brightness volume sound display slider edge</key>
 	<string>brillo volumen sonido pantalla control borde</string>
+	<key>clean wipe lock keyboard trackpad screen</key>
+	<string>limpiar limpieza bloquear teclado trackpad pantalla</string>
 	<key>click</key>
 	<string>clic</string>
 	<key>close exit front</key>

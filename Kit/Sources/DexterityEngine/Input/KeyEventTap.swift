@@ -32,6 +32,12 @@ protocol KeyTapping: AnyObject {
     /// Protection from ⌘Q and ⌘W (ADR-0060). nil (the default): off, and the tap does what it always did. Set: it also sees
     /// key-ups and modifier changes. Input thread only.
     var protection: KeyProtecting? { get set }
+    /// The cleaning lock (ADR-0060), asked before everything else. nil (the default): there is none, and the tap does what it
+    /// always did. Set: it also sees key-ups and modifier changes. Input thread only.
+    var cleaning: KeyCleaning? { get set }
+    /// An event left the cleaning lock with nothing to watch any more: it may be taken away. Input thread, from inside the
+    /// callback: do not touch the tap before it returns.
+    var onCleaningIdle: (() -> Void)? { get set }
     var isRunning: Bool { get }
     /// Call on the thread that owns `runLoop`.
     func start(on runLoop: CFRunLoop) -> Bool
@@ -47,6 +53,16 @@ extension KeyTapping {
 
     /// A tap that keeps nothing back.
     var protection: KeyProtecting? {
+        get { nil }
+        set {}
+    }
+
+    /// A tap that cannot lock. The module sees that and no lock starts.
+    var cleaning: KeyCleaning? {
+        get { nil }
+        set {}
+    }
+    var onCleaningIdle: (() -> Void)? {
         get { nil }
         set {}
     }
@@ -67,10 +83,10 @@ final class KeyEventTap: KeyTapping {
     var onDisabled: (() -> Void)?
     var onDelayedKey: (() -> Void)?
     var typing: TypedKeySink? {
-        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || onKeyEvent != nil || protection != nil) }
+        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || onKeyEvent != nil || protection != nil || cleaning != nil) }
     }
     var protection: KeyProtecting? {
-        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || onKeyEvent != nil || typing != nil) }
+        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || onKeyEvent != nil || typing != nil || cleaning != nil) }
     }
     /// Sends one event in order with the typed ones, through the tap's proxy. Tests replace it.
     var eventPoster: (CGEventTapProxy?, CGEvent) -> Void = { proxy, event in
@@ -88,10 +104,15 @@ final class KeyEventTap: KeyTapping {
     }
     /// Armed (ADR-0048) while set. Changing it on a running tap installs the tap again with the other mask.
     var onKeyEvent: ((KeyEvent) -> KeyDecision)? {
-        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || typing != nil || protection != nil) }
+        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || typing != nil || protection != nil || cleaning != nil) }
     }
 
-    private var listensToAll: Bool { onKeyEvent != nil || typing != nil || protection != nil }
+    var cleaning: KeyCleaning? {
+        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || onKeyEvent != nil || typing != nil || protection != nil) }
+    }
+    var onCleaningIdle: (() -> Void)?
+
+    private var listensToAll: Bool { onKeyEvent != nil || typing != nil || protection != nil || cleaning != nil }
 
     private func reinstallIfMaskChanged(wasAll: Bool) {
         guard wasAll != listensToAll, let runLoop, tap != nil else { return }
@@ -188,6 +209,7 @@ final class KeyEventTap: KeyTapping {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             onDisabled?()
             typing?.tapFailed()
+            cleaning?.tapFailed()
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return Unmanaged.passUnretained(event)
         }
@@ -216,6 +238,26 @@ final class KeyEventTap: KeyTapping {
         if type == .keyUp, let swallowed = swallowedCombo,
            swallowed.key == KeyCodes.name(for: UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))) {
             swallowedCombo = nil
+        }
+        // First of all (ADR-0060 point 6): the cleaning lock.
+        if let cleaning {
+            // A key an insertion gives back was typed before the lock: it goes where it was meant to.
+            if givenBack, cleaning.isLocked { return Unmanaged.passUnretained(event) }
+            let verdict = cleaning.judge(KeyEvent(type: type, event: event, time: clock()))
+            if !cleaning.watches { onCleaningIdle?() }
+            switch verdict {
+            case .swallow:
+                return nil
+            case .pass(let clearing):
+                // The app never got these modifiers' presses: their flags must not show.
+                if !clearing.isEmpty {
+                    var flags = KeyFlags(rawValue: event.flags.rawValue)
+                    for code in clearing { flags = flags.releasing(modifierCode: code) }
+                    event.flags = CGEventFlags(rawValue: flags.rawValue)
+                }
+                // While locked nothing else looks at any key.
+                if cleaning.isLocked { return Unmanaged.passUnretained(event) }
+            }
         }
         // Told of the key at once, also one that waits for an insertion or that something else takes: another key, or ⌘ let
         // go, ends what the protection waits for.

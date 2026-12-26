@@ -198,6 +198,19 @@ final class SnippetMenuActionHandler: ActionHandler {
     func perform(_ action: Action) { show() }
 }
 
+/// "Lock for cleaning" (#112): the engine's, since it shows windows and ends what is under way.
+final class CleaningActionHandler: ActionHandler {
+    private let start: () -> Void
+
+    init(start: @escaping () -> Void) {
+        self.start = start
+    }
+
+    func handles(_ action: Action) -> Bool { action == .lockForCleaning }
+
+    func perform(_ action: Action) { start() }
+}
+
 /// "Switch keyboard layout" (#110): the engine's, since it needs to know whether it may (ADR-0055 point 7).
 final class LayoutActionHandler: ActionHandler {
     private let perform: (KeyboardLayoutTarget) -> Void

@@ -14,6 +14,9 @@ extension Action {
         case .pressKeys:
             // Several key presses in one go: as much as "Send shortcut", and more (ADR-0053).
             return true
+        case .lockForCleaning:
+            // It takes the keyboard away (ADR-0060): a rules file from elsewhere must not do that by itself.
+            return true
         case .middleClick:
             // It clicks in whatever app is in front; a middle click pastes the selection in some terminals,
             // where a line with a return runs a command (#56, ADR-0040). Like pressing keys.
@@ -271,6 +274,7 @@ private struct CanonicalWriter {
         case .adjustLevel(let level): atom("adjustLevel"); atom(level.rawValue)
         case .middleClick: atom("middleClick")
         case .showSnippets: atom("showSnippets")
+        case .lockForCleaning: atom("lockForCleaning")
         case .switchLayout(let target):
             atom("switchLayout")
             switch target {

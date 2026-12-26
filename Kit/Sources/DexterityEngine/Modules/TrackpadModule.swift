@@ -1180,6 +1180,41 @@ final class KeyboardModule: KeyTapModule {
         }
     }
 
+    /// The cleaning lock takes hold (ADR-0060): everything under way ends, then the tap asks `lock` first, then `begin`
+    /// starts it, all in one turn of the input thread. False: there is no tap, and nothing was begun.
+    func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return false }
+        return input.performSync { [weak self] in
+            guard let self, self.tap.isRunning else { return false }
+            engine.endAll()
+            self.protection?.end()
+            self.typing?.end()
+            self.tap.onCleaningIdle = { [weak self] in
+                // Later, not from inside the tap's callback: taking the lock away installs the tap again.
+                input.perform { self?.dropIdleCleaning() }
+            }
+            self.tap.cleaning = lock
+            guard self.tap.isRunning, self.tap.cleaning != nil else {
+                self.tap.cleaning = nil
+                return false
+            }
+            begin()
+            return true
+        }
+    }
+
+    /// The lock is over: the tap goes back to what it did, once no release is owed.
+    func retireCleaning() {
+        guard isRunning, let input = context?.inputThread else { return }
+        input.perform { [weak self] in self?.dropIdleCleaning() }
+    }
+
+    /// Input thread.
+    private func dropIdleCleaning() {
+        guard let cleaning = tap.cleaning, !cleaning.watches else { return }
+        tap.cleaning = nil
+    }
+
     func endProtection() {
         onProtection { $0.end() }
     }
@@ -1217,6 +1252,8 @@ final class KeyboardModule: KeyTapModule {
                 tap.stop()
                 tap.typing = nil
                 tap.protection = nil
+                tap.cleaning = nil
+                tap.onCleaningIdle = nil
                 tap.onKeyEvent = nil
                 tap.onDisabled = nil
                 tap.onDelayedKey = nil
