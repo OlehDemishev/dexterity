@@ -406,6 +406,18 @@ press of the same modifier runs too: the single one after the first press, the d
 compose text (Chinese, Japanese, Korean) may finish the switch only after a click in the text. Nothing switches while Dexterity is
 paused, during Secure Input or while a Dexterity window is in front.
 
+## A keyboard layout per app, and a label
+
+**Keyboard layouts** is a module of its own, off until you switch it on (Settings → Keyboard, or Settings → Modules). First turn
+off macOS's own “Automatically switch to a document’s input source” (System Settings → Keyboard → Text Input → Edit).
+
+- Give apps a layout in a list, choose one for all other apps (or leave the layout as it is), and, if you like, have Dexterity
+  remember the last layout of each app. An app in the list always gets its own layout. It is set when the app comes to the front; a
+  layout you then choose yourself stays until the app comes to the front again. What is remembered is kept in memory only.
+- After every change a small label shows the layout's short name (“DE”, “UK”): at the text cursor, at the pointer, in the middle of
+  the screen, or not at all, for 0.8 s (0.3 to 3 s). Where the text cursor is not known (no Accessibility access, a password field,
+  some apps), the label is at the text field or at the pointer. Only the cursor's position is asked for, never the text.
+
 ## Layers
 
 **Layers** (Settings → Keyboard → Layers): while a key is held, other keys turn into keys of your choice. For example, hold Caps Lock or

@@ -29019,6 +29019,785 @@
           }
         }
       }
+    },
+    "Keyboard layout per app, and a label after a change" : {
+      "comment" : "Settings → Keyboard: switch of the module “Keyboard layouts”. A keyboard layout is what macOS calls an input source.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastaturlayout pro App und ein Hinweis nach jedem Wechsel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une disposition de clavier par app, et une étiquette après un changement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладка для кожної програми та мітка після зміни"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ klawiatury dla każdej aplikacji i etykieta po zmianie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribución de teclado por app y una etiqueta tras cada cambio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладка для каждого приложения и метка после смены"
+          }
+        }
+      }
+    },
+    "In System Settings → Keyboard → Text Input → Edit, turn off “Automatically switch to a document’s input source”. With it on, macOS and Dexterity switch against each other." : {
+      "comment" : "Settings → Keyboard → keyboard layouts: a macOS setting that must be off. Use the names exactly as System Settings shows them in this language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deaktiviere unter Systemeinstellungen → Tastatur → Texteingabe → Bearbeiten „Automatisch zur Eingabequelle eines Dokuments wechseln“. Andernfalls schalten macOS und Dexterity gegeneinander um."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Réglages Système → Clavier → Entrée de texte → Modifier, désactivez « Basculer automatiquement vers la méthode de saisie du document ». Sinon, macOS et Dexterity changent de méthode l’un contre l’autre."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У Системних параметрах → Клавіатура → Введення тексту → Змінити вимкніть «Автоматично перемикатися на розкладку документа». Інакше macOS і Dexterity перемикатимуть одна проти одної."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W Ustawieniach systemowych → Klawiatura → Wprowadzanie tekstu → Edycja wyłącz „Automatycznie przełączaj na źródło wprowadzania dokumentu”. W przeciwnym razie macOS i Dexterity będą przełączać sobie nawzajem."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Ajustes del Sistema → Teclado → Entrada de texto → Editar, desactiva “Cambiar automáticamente a la fuente de entrada de un documento”. Si no, macOS y Dexterity cambiarán uno en contra del otro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Системные настройки» → «Клавиатура» → «Ввод текста» → «Изменить» выключите «Автоматически переключаться на источник ввода документа». Иначе macOS и Dexterity будут переключать наперекор друг другу."
+          }
+        }
+      }
+    },
+    "Open Keyboard Settings" : {
+      "comment" : "Settings → Keyboard → keyboard layouts: button that opens System Settings → Keyboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatureinstellungen öffnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les réglages Clavier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити параметри клавіатури"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz ustawienia klawiatury"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir los ajustes de Teclado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть настройки клавиатуры"
+          }
+        }
+      }
+    },
+    "Keyboard layouts" : {
+      "comment" : "Settings → Keyboard: heading of the section about keyboard layouts (input sources).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastaturlayouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositions de clavier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладки клавіатури"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układy klawiatury"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribuciones de teclado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладки клавиатуры"
+          }
+        }
+      }
+    },
+    "Leave the layout as it is" : {
+      "comment" : "Settings → Keyboard → keyboard layouts: the choice for all apps that are not in the list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout nicht ändern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas changer de disposition"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не змінювати розкладку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zmieniaj układu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cambiar la distribución"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не менять раскладку"
+          }
+        }
+      }
+    },
+    "All other apps" : {
+      "comment" : "Settings → Keyboard → keyboard layouts: picker for the layout of every app that is not in the list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anderen Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les autres apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі інші програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie inne aplikacje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las demás apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все остальные приложения"
+          }
+        }
+      }
+    },
+    "Remember the last layout of each app" : {
+      "comment" : "Settings → Keyboard → keyboard layouts: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Layout jeder App merken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mémoriser la dernière disposition de chaque app"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пам’ятати останню розкладку кожної програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamiętaj ostatni układ każdej aplikacji"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordar la última distribución de cada app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запоминать последнюю раскладку каждого приложения"
+          }
+        }
+      }
+    },
+    "Kept in memory only, and forgotten when Dexterity quits or this module is switched off." : {
+      "comment" : "Settings → Keyboard → keyboard layouts: under “Remember the last layout of each app”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur im Arbeitsspeicher und vergessen, sobald Dexterity beendet oder dieses Modul ausgeschaltet wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservée uniquement en mémoire, et oubliée quand vous quittez Dexterity ou désactivez ce module."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберігається лише в пам’яті й забувається після виходу з Dexterity або вимкнення цього модуля."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przechowywane tylko w pamięci i zapominane po zakończeniu Dexterity lub wyłączeniu tego modułu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se guarda en memoria y se olvida al salir de Dexterity o desactivar este módulo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранится только в памяти и забывается при выходе из Dexterity или выключении этого модуля."
+          }
+        }
+      }
+    },
+    "Layout for each app" : {
+      "comment" : "Settings → Keyboard → keyboard layouts: heading of the list of apps with a layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout pro App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition pour chaque app"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладка для кожної програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ dla każdej aplikacji"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribución para cada app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладка для каждого приложения"
+          }
+        }
+      }
+    },
+    "An app gets its layout when it comes to the front. A layout you then choose yourself stays until the app comes to the front again. An app in the list always gets its own layout, also while the last layout of each app is remembered." : {
+      "comment" : "Settings → Keyboard → keyboard layouts: how the list works.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine App erhält ihr Layout, sobald sie nach vorne kommt. Ein danach selbst gewähltes Layout bleibt, bis die App erneut nach vorne kommt. Eine App in der Liste erhält immer ihr eigenes Layout, auch wenn das letzte Layout jeder App gemerkt wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une app reçoit sa disposition quand elle passe au premier plan. Une disposition que vous choisissez ensuite reste jusqu’à ce que l’app revienne au premier plan. Une app de la liste reçoit toujours sa propre disposition, même si la dernière disposition de chaque app est mémorisée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програма отримує свою розкладку, коли переходить на передній план. Розкладка, яку ви потім виберете самі, залишається, доки програма знову не перейде на передній план. Програма зі списку завжди отримує власну розкладку, навіть коли запам’ятовується остання розкладка кожної програми."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja dostaje swój układ, gdy przechodzi na pierwszy plan. Układ wybrany potem samodzielnie zostaje, dopóki aplikacja nie przejdzie na pierwszy plan ponownie. Aplikacja z listy zawsze dostaje własny układ, także gdy zapamiętywany jest ostatni układ każdej aplikacji."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una app recibe su distribución al pasar a primer plano. La que elijas después se mantiene hasta que la app vuelva a primer plano. Una app de la lista recibe siempre su propia distribución, aunque se recuerde la última de cada app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение получает свою раскладку, когда выходит на передний план. Раскладка, которую вы затем выберете сами, остаётся, пока приложение снова не выйдет на передний план. Приложение из списка всегда получает свою раскладку, даже если запоминается последняя раскладка каждого приложения."
+          }
+        }
+      }
+    },
+    "At the text cursor" : {
+      "comment" : "Settings → Keyboard → layout label: where the label is shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An der Einfügemarke"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au point d’insertion"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Біля текстового курсора"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy kursorze tekstowym"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el cursor de texto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У текстового курсора"
+          }
+        }
+      }
+    },
+    "At the pointer" : {
+      "comment" : "Settings → Keyboard → layout label: where the label is shown. The pointer is the mouse pointer.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Zeiger"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Près du pointeur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Біля вказівника"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy wskaźniku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el puntero"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У указателя"
+          }
+        }
+      }
+    },
+    "In the middle of the screen" : {
+      "comment" : "Settings → Keyboard → layout label: where the label is shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Bildschirmmitte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au centre de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посередині екрана"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na środku ekranu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el centro de la pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В центре экрана"
+          }
+        }
+      }
+    },
+    "Do not show" : {
+      "comment" : "Settings → Keyboard → layout label: the label is not shown at all.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas afficher"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не показувати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pokazuj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mostrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не показывать"
+          }
+        }
+      }
+    },
+    "Show the label" : {
+      "comment" : "Settings → Keyboard → layout label: picker for where the label is shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinweis anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher l’étiquette"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показувати мітку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj etykietę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la etiqueta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать метку"
+          }
+        }
+      }
+    },
+    "Label time: %.1f s" : {
+      "comment" : "Settings → Keyboard → layout label: how long the label stays. %.1f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigedauer: %.1f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée d’affichage : %.1f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час показу мітки: %.1f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas wyświetlania: %.1f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración de la etiqueta: %.1f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время показа метки: %.1f с"
+          }
+        }
+      }
+    },
+    "Layout label" : {
+      "comment" : "Settings → Keyboard: heading of the section about the small label with the layout's short name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout-Hinweis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquette de disposition"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мітка розкладки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etykieta układu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiqueta de distribución"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Метка раскладки"
+          }
+        }
+      }
+    },
+    "A short name of the layout, such as DE or UK, after every change. Where the text cursor is not known (without Accessibility access, or in some apps), the label is at the text field or at the pointer." : {
+      "comment" : "Settings → Keyboard → layout label: what it shows and where it goes when the text cursor cannot be found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein kurzer Name des Layouts, etwa DE oder UK, nach jedem Wechsel. Ist die Einfügemarke nicht bekannt (ohne Zugriff auf die Bedienungshilfen oder in manchen Apps), erscheint der Hinweis am Textfeld oder am Zeiger."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nom court de la disposition, par exemple DE ou UK, après chaque changement. Quand le point d’insertion n’est pas connu (sans accès à Accessibilité, ou dans certaines apps), l’étiquette apparaît au champ de texte ou près du pointeur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коротка назва розкладки, наприклад DE чи UK, після кожної зміни. Якщо положення текстового курсора невідоме (без доступу до «Доступності» або в деяких програмах), мітка з’являється біля текстового поля чи вказівника."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krótka nazwa układu, np. DE lub UK, po każdej zmianie. Gdy położenie kursora tekstowego nie jest znane (bez dostępu do funkcji Dostępność lub w niektórych aplikacjach), etykieta pojawia się przy polu tekstowym lub przy wskaźniku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nombre corto de la distribución, como DE o UK, tras cada cambio. Si no se conoce el cursor de texto (sin acceso a Accesibilidad o en algunas apps), la etiqueta aparece en el campo de texto o en el puntero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Краткое название раскладки, например DE или UK, после каждой смены. Если положение текстового курсора неизвестно (без доступа к «Универсальному доступу» или в некоторых приложениях), метка появляется у текстового поля или у указателя."
+          }
+        }
+      }
+    },
+    "Not switched on" : {
+      "comment" : "Settings → Keyboard → keyboard layouts: shown in a picker for a chosen layout (input source) that is no longer switched on in System Settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht aktiviert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non activée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не увімкнено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niewłączony"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No activada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не включена"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -39,7 +39,8 @@ final class SystemKeyboardLayouts: NSObject, KeyboardLayoutSwitching {
             guard let id = Self.string(source, kTISPropertyInputSourceID),
                   let name = Self.string(source, kTISPropertyLocalizedName) else { return nil }
             return KeyboardLayoutInfo(id: id, name: name,
-                                      composes: Self.string(source, kTISPropertyInputSourceType) != (kTISTypeKeyboardLayout as String))
+                                      composes: Self.string(source, kTISPropertyInputSourceType) != (kTISTypeKeyboardLayout as String),
+                                      language: Self.strings(source, kTISPropertyInputSourceLanguages).first)
         }
     }
 
@@ -80,15 +81,21 @@ final class SystemKeyboardLayouts: NSObject, KeyboardLayoutSwitching {
         return createList(filter, false)
     }
 
+    private static func strings(_ source: TISInputSource, _ key: CFString) -> [String] {
+        guard let pointer = TISGetInputSourceProperty(source, key) else { return [] }
+        return Unmanaged<CFArray>.fromOpaque(pointer).takeUnretainedValue() as? [String] ?? []
+    }
+
     private static func string(_ source: TISInputSource, _ key: CFString) -> String? {
         guard let pointer = TISGetInputSourceProperty(source, key) else { return nil }
         return Unmanaged<CFString>.fromOpaque(pointer).takeUnretainedValue() as String
     }
 }
 
-/// The action "Switch keyboard layout". Main thread only. It remembers the layout selected before the present one only while
-/// something needs it (`watch(true)`); "previous" with nothing seen yet (just started, or no change since) switches nothing and says
-/// so. Nothing about which layouts are used is stored or logged.
+/// The switch between layouts, for the action "Switch keyboard layout" and the module "Keyboard layouts". Main thread only. It
+/// observes the input source once, while "previous" needs the history (`watch(true)`) or the module follows the changes (`follow`).
+/// It remembers the layout selected before the present one only for the former; "previous" with nothing seen yet (just started, or
+/// no change since) switches nothing and says so. Nothing about which layouts are used is stored or logged.
 final class LayoutSwitcher {
     enum Problem: Equatable {
         /// The chosen layout is not switched on (any more).
@@ -110,6 +117,12 @@ final class LayoutSwitcher {
     private let backend: KeyboardLayoutSwitching
     private(set) var history = KeyboardLayoutHistory()
     private(set) var isWatching = false
+    private var follower: ((String) -> Void)?
+    /// The last one the follower knows of.
+    private var seen: String?
+    private var isObserving = false
+    /// A switch macOS has not shown yet: asking for what is still selected must take its place.
+    private var unsettled: String?
     /// Numbers the switches asked for, so only the newest one is read again.
     private var requests = 0
     /// How "one main turn later" is scheduled; a test may replace it.
@@ -122,20 +135,45 @@ final class LayoutSwitcher {
     /// The enabled layouts.
     func layouts() -> [KeyboardLayoutInfo] { backend.layouts() }
 
+    /// The id of the one selected now, if known.
+    func currentID() -> String? { backend.currentID() }
+
     /// Starts or stops remembering the one before.
     func watch(_ wanted: Bool) {
         guard wanted != isWatching else { return }
         isWatching = wanted
         history = KeyboardLayoutHistory()
+        if wanted { history.note(backend.currentID()) }
+        observeIfNeeded()
+    }
+
+    /// Calls `changed` with the new id after every change of the selected layout (nil: stop).
+    func follow(_ changed: ((String) -> Void)?) {
+        follower = changed
+        seen = changed == nil ? nil : backend.currentID()
+        observeIfNeeded()
+    }
+
+    private func observeIfNeeded() {
+        let wanted = isWatching || follower != nil
+        guard wanted != isObserving else { return }
+        isObserving = wanted
         if wanted {
-            history.note(backend.currentID())
             backend.observe { [weak self] in
                 guard let self else { return }
-                self.history.note(self.backend.currentID())
+                self.note(self.backend.currentID())
             }
         } else {
             backend.stopObserving()
         }
+    }
+
+    /// The selected layout is `id` now.
+    private func note(_ id: String?) {
+        if isWatching { history.note(id) }
+        guard let follower, let id, id != seen else { return }
+        seen = id
+        follower(id)
     }
 
     /// Switches. `report` is told what went wrong, if anything; nothing is said when it is done or there was nothing to do
@@ -150,7 +188,7 @@ final class LayoutSwitcher {
         let list = backend.layouts()
         let current = backend.currentID()
         // A change the notification has not told yet (or never did) is noticed here.
-        if isWatching { history.note(current) }
+        note(current)
         let wanted: String
         switch target {
         case .chosen(let id):
@@ -164,16 +202,19 @@ final class LayoutSwitcher {
             guard list.contains(where: { $0.id == previous }) else { return report(.notAvailable) }
             wanted = previous
         }
-        if wanted == current { return }
+        if wanted == current, unsettled == nil || unsettled == wanted { return }
         guard backend.select(id: wanted) else { return report(.failed) }
         if backend.currentID() == wanted {
-            if isWatching { history.note(wanted) }
+            unsettled = nil
+            note(wanted)
             return
         }
+        unsettled = wanted
         later { [weak self] in
             guard let self, self.requests == request else { return }
+            self.unsettled = nil
             guard self.backend.currentID() == wanted else { return report(.failed) }
-            if self.isWatching { self.history.note(wanted) }
+            self.note(wanted)
         }
     }
 }

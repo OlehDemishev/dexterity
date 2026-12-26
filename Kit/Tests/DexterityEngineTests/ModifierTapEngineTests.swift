@@ -326,6 +326,15 @@ final class FakeKeyboardLayouts: KeyboardLayoutSwitching {
         changed?()
     }
 
-    func observe(_ changed: @escaping () -> Void) { self.changed = changed }
+    /// How often an observer was added.
+    private(set) var observes = 0
+    /// Changes the selection and tells no one yet (the notification is still to come).
+    func selectsSilently(_ id: String) { current = id }
+    func notify() { changed?() }
+
+    func observe(_ changed: @escaping () -> Void) {
+        observes += 1
+        self.changed = changed
+    }
     func stopObserving() { changed = nil }
 }

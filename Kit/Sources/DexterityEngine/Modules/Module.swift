@@ -26,6 +26,8 @@ public protocol DexterityModule: AnyObject {
     var title: String { get }
     var requiredPermissions: [Permission] { get }
     var isRunning: Bool { get }
+    /// Whether it runs while the user never switched it on or off.
+    var enabledByDefault: Bool { get }
 
     /// Returns false if the module could not start (missing permission, no device).
     func start(context: ModuleContext) -> Bool
@@ -49,6 +51,7 @@ public protocol DexterityModule: AnyObject {
 
 public extension DexterityModule {
     var actionHandlers: [ActionHandler] { [] }
+    var enabledByDefault: Bool { true }
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {}
     func shapesDidChange(_ shapes: ShapeLibrary) {}
     func snippetsDidChange(_ snippets: [Snippet]) {}
@@ -84,6 +87,9 @@ public final class ModuleContext {
     var sequenceHint: (SequenceHintContent) -> Void = { _ in }
     /// What matching and inserting abbreviations needs from the engine (ADR-0054). Without one nothing is ever matched.
     var typingEnvironment: () -> TypingEnvironment = { TypingEnvironment() }
+    /// For the module "Keyboard layouts" (ADR-0055): switching and showing its label. The engine sets it; without one the module
+    /// does not start.
+    var layouts: LayoutsHost?
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

@@ -132,6 +132,11 @@ public enum Command: Codable, Hashable, Sendable {
     /// The keyboard layouts switched on now, as `CommandResult.keyboardLayouts`, for the rule editor. The app's windows only:
     /// which layouts someone uses is theirs.
     case listKeyboardLayouts
+    /// The settings of the module "Keyboard layouts" (ADR-0055 point 8), what is wrong with them and the layouts switched on, as
+    /// `CommandResult.layoutSettings`. The app's windows only: which apps get which layout is the user's own (point 9).
+    case getLayoutSettings
+    /// Replaces those settings and applies them. The app's windows only.
+    case saveLayoutSettings(settings: LayoutModuleSettings)
 
     // The Accessibility permission (#156)
     /// Asks macOS for the permission and watches for it. The app's windows and menu only: no other program makes macOS prompt.
@@ -182,7 +187,7 @@ public enum Command: Codable, Hashable, Sendable {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers,
-             .getVariables, .listSnippets, .listShortcuts, .listKeyboardLayouts, .getFunctionKeys:
+             .getVariables, .listSnippets, .listShortcuts, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings:
             return .read
         case .requestAccessibility:
             return .modify
@@ -210,7 +215,7 @@ public enum Command: Codable, Hashable, Sendable {
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
-             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers,
+             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveLayoutSettings,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
         }
@@ -266,6 +271,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .insertSnippetFromMenu: return "Insert a snippet"
         case .closeSnippetMenu: return "Close the snippets panel"
         case .listKeyboardLayouts: return "Read which keyboard layouts are switched on"
+        case .getLayoutSettings: return "Read the settings of keyboard layouts per app"
+        case .saveLayoutSettings: return "Save the settings of keyboard layouts per app"
         case .requestAccessibility: return "Ask macOS for the Accessibility permission"
         case .getVariables: return "Read which variables (modes) are on"
         case .turnAllVariablesOff: return "Turn all variables (modes) off"
@@ -355,8 +362,10 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// The user's keyboard layouts (ADR-0055 point 9).
     public var isLayoutList: Bool {
-        if case .listKeyboardLayouts = self { return true }
-        return false
+        switch self {
+        case .listKeyboardLayouts, .getLayoutSettings, .saveLayoutSettings: return true
+        default: return false
+        }
     }
 
     /// The list of shortcuts says which rules the user has and how macOS is set up (#113).
@@ -643,6 +652,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case shortcuts([ShortcutRow])
     /// `listKeyboardLayouts` (#110): the layouts switched on, in macOS's order.
     case keyboardLayouts([KeyboardLayoutInfo])
+    /// `getLayoutSettings` (ADR-0055).
+    case layoutSettings(LayoutSettingsState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
     case systemLevels([SystemLevelInfo])
     case recordingSaved(path: String)

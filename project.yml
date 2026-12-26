@@ -90,6 +90,7 @@ targets:
       - path: Tools/PanelCheck
       - path: App/Sources/PanelSizing.swift
       - path: App/Sources/HUD.swift
+      - path: App/Sources/LayoutLabel.swift
       - path: App/Sources/SequenceHint.swift
       - path: App/Sources/WindowSwitcher.swift
       - path: App/Sources/Snippets/SnippetMenuPanel.swift
