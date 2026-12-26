@@ -75,6 +75,13 @@ final class AXCaretReader: CaretReading {
         }
     }
 
+    /// Where the selection ends; nil for a range no text has. The numbers are another app's: adding them unchecked could trap.
+    static func caretLocation(of range: CFRange) -> CFIndex? {
+        guard range.location >= 0, range.length >= 0 else { return nil }
+        let (end, overflow) = range.location.addingReportingOverflow(range.length)
+        return overflow ? nil : end
+    }
+
     /// Stops at the first call that did not answer, so a hung app costs one timeout.
     private static func askApp(_ pid: pid_t) -> CaretAnswer {
         let app = AXUIElementCreateApplication(pid)
@@ -93,8 +100,8 @@ final class AXCaretReader: CaretReading {
         var subrole: CFTypeRef?
         let subroleError = AXUIElementCopyAttributeValue(focused, kAXSubroleAttribute as CFString, &subrole)
         if AXHelpers.isFatal(subroleError) { return answer }
-        if (subrole as? String) != (kAXSecureTextFieldSubrole as String) {
-            var end = CFRange(location: range.location + range.length, length: 0)
+        if (subrole as? String) != (kAXSecureTextFieldSubrole as String), let location = caretLocation(of: range) {
+            var end = CFRange(location: location, length: 0)
             if let asked = AXValueCreate(.cfRange, &end) {
                 var bounds: CFTypeRef?
                 let error = AXUIElementCopyParameterizedAttributeValue(

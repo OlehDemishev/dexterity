@@ -214,6 +214,71 @@ final class LayoutModuleEngineTests: XCTestCase {
         XCTAssertEqual(layouts.selections, [two])
     }
 
+    func testAnExcludedAppGetsNothingIsNotRememberedAndShowsNoLabel() {
+        start()
+        var app = h.store.loadSettings()
+        app.excludedApps = [editor]
+        XCTAssertTrue(h.store.save(app))
+        XCTAssertEqual(h.engine.execute(.reloadConfig, from: .ui), .ok)
+        var settings = listed
+        settings.remember = true
+        save(settings)
+        labels = []
+        front(editor)
+        XCTAssertEqual(layouts.selections, [])
+        layouts.userSelects(one)
+        layouts.userSelects(two)
+        XCTAssertEqual(shown, [])
+        front(chat)
+        XCTAssertNil(module.remembered[editor])
+        XCTAssertEqual(layouts.current, three, "the next app gets its own")
+    }
+
+    /// Settings read the file again: the revision they follow counts up.
+    func testAFileChangedOutsideIsToldToTheWindows() throws {
+        start(settings: listed)
+        let before = h.engine.status.keyRemapsRevision
+        var settings = ModuleSettings(enabled: true)
+        LayoutModuleSettings(otherApps: two).write(into: &settings)
+        try JSONEncoder().encode(settings).write(to: h.store.modulesDirectory.appendingPathComponent("layouts.json"))
+        XCTAssertEqual(h.engine.execute(.reloadConfig, from: .ui), .ok)
+        XCTAssertNotEqual(h.engine.status.keyRemapsRevision, before)
+        let after = h.engine.status.keyRemapsRevision
+        XCTAssertEqual(h.engine.execute(.reloadConfig, from: .ui), .ok)
+        XCTAssertEqual(h.engine.status.keyRemapsRevision, after, "nothing changed")
+    }
+
+    // MARK: - The switcher
+
+    /// A second switch that is refused must not make the first one forgotten.
+    func testARefusedSwitchLeavesTheOneUnderWay() {
+        layouts.late = true
+        layouts.silent = true
+        let switcher = LayoutSwitcher(layouts)
+        var later: [() -> Void] = []
+        switcher.later = { later.append($0) }
+        var seen: [String] = []
+        switcher.follow { seen.append($0) }
+        switcher.perform(.chosen(id: two)) { XCTFail("\($0)") }
+        var problems: [LayoutSwitcher.Problem] = []
+        switcher.perform(.chosen(id: "test.gone")) { problems.append($0) }
+        XCTAssertEqual(problems, [.notAvailable])
+        turnMain()
+        later.forEach { $0() }
+        XCTAssertEqual(seen, [two])
+        // Settled: asking for what is selected does nothing.
+        switcher.perform(.chosen(id: two)) { XCTFail("\($0)") }
+        XCTAssertEqual(layouts.selections, [two])
+    }
+
+    func testARangeNoTextHasIsNotAdded() {
+        XCTAssertEqual(AXCaretReader.caretLocation(of: CFRange(location: 3, length: 4)), 7)
+        XCTAssertNil(AXCaretReader.caretLocation(of: CFRange(location: .max, length: 1)))
+        XCTAssertNil(AXCaretReader.caretLocation(of: CFRange(location: 1, length: .max)))
+        XCTAssertNil(AXCaretReader.caretLocation(of: CFRange(location: -1, length: 0)))
+        XCTAssertNil(AXCaretReader.caretLocation(of: CFRange(location: .min, length: -1)))
+    }
+
     func testSleepStopsSwitchingAndTheLabelAndWakeBringsThemBack() {
         start(settings: listed)
         let center = NSWorkspace.shared.notificationCenter
@@ -223,6 +288,7 @@ final class LayoutModuleEngineTests: XCTestCase {
         turnMain()
         XCTAssertEqual(labels.last, .closed)
         caret.answer()
+        caret.answerStale()
         XCTAssertEqual(shown, [], "an answer after sleep shows nothing")
         front(chat)
         layouts.userSelects(one)
@@ -241,6 +307,7 @@ final class LayoutModuleEngineTests: XCTestCase {
         XCTAssertEqual(h.engine.execute(.setPaused(paused: true), from: .ui), .ok)
         XCTAssertEqual(labels.last, .closed)
         caret.answer()
+        caret.answerStale()
         layouts.userSelects(one)
         XCTAssertEqual(shown, [])
     }
@@ -347,6 +414,7 @@ final class LayoutModuleEngineTests: XCTestCase {
         layouts.userSelects(one)
         front(other)
         caret.answer()
+        caret.answerStale()
         XCTAssertEqual(shown.count, 1)
     }
 

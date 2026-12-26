@@ -13,10 +13,10 @@ final class LayoutSettingsModel: ObservableObject {
 
     init(app: AppModel) {
         self.app = app
-        // A module switched elsewhere, or the file changed outside.
-        app.$modules
-            .removeDuplicates()
-            .dropFirst()
+        // A module switched elsewhere, or a module's file changed outside.
+        app.$modules.removeDuplicates().map { _ in () }
+            .merge(with: app.$status.map(\.keyRemapsRevision).removeDuplicates().map { _ in () })
+            .dropFirst(2)
             .sink { [weak self] _ in DispatchQueue.main.async { self?.load() } }
             .store(in: &cancellables)
     }

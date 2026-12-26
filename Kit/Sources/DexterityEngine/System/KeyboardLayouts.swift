@@ -170,6 +170,7 @@ final class LayoutSwitcher {
 
     /// The selected layout is `id` now.
     private func note(_ id: String?) {
+        if let id, id == unsettled { unsettled = nil }
         if isWatching { history.note(id) }
         guard let follower, let id, id != seen else { return }
         seen = id
@@ -183,8 +184,6 @@ final class LayoutSwitcher {
     /// so a mismatch is read once more on the next main turn before it is called a failure; nothing is polled. Something slower
     /// than that still gets the notice although it switches.
     func perform(_ target: KeyboardLayoutTarget, report: @escaping (Problem) -> Void) {
-        requests += 1
-        let request = requests
         let list = backend.layouts()
         let current = backend.currentID()
         // A change the notification has not told yet (or never did) is noticed here.
@@ -204,6 +203,9 @@ final class LayoutSwitcher {
         }
         if wanted == current, unsettled == nil || unsettled == wanted { return }
         guard backend.select(id: wanted) else { return report(.failed) }
+        // Only a switch that was made takes the place of the one before: a refused one leaves that one to be read again.
+        requests += 1
+        let request = requests
         if backend.currentID() == wanted {
             unsettled = nil
             note(wanted)

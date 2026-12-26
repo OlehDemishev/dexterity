@@ -47,6 +47,12 @@ final class LayoutSettingsTests: XCTestCase {
         XCTAssertNil(settings.layout(for: "mail", remembered: [:], available: all))
     }
 
+    func testAnIncompleteLineDoesNotHideTheCompleteOne() {
+        let settings = LayoutModuleSettings(apps: [AppLayout(app: "editor", layout: ""), AppLayout(app: "editor", layout: "uk")])
+        XCTAssertEqual(settings.layout(for: "editor", remembered: [:], available: all), "uk")
+        XCTAssertEqual(settings.problems(available: all), [.incomplete])
+    }
+
     func testProblems() {
         let settings = LayoutModuleSettings(apps: [AppLayout(app: "a", layout: "de"), AppLayout(app: "A", layout: "uk"),
                                                    AppLayout(app: "a", layout: "us"), AppLayout(app: "b", layout: "fr"),

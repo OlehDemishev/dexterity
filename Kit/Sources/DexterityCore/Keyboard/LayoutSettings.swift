@@ -94,9 +94,9 @@ public struct LayoutModuleSettings: Codable, Hashable, Sendable {
 
     // MARK: - Which layout
 
-    /// The line of the list that counts for `app`: the first one.
+    /// The line of the list that counts for `app`: the first complete one.
     private func listed(_ app: String) -> AppLayout? {
-        apps.first { !$0.app.isEmpty && $0.app.caseInsensitiveCompare(app) == .orderedSame }
+        apps.first { !$0.app.isEmpty && !$0.layout.isEmpty && $0.app.caseInsensitiveCompare(app) == .orderedSame }
     }
 
     /// The layout `app` gets as it comes to the front, or nil for "leave it". `available` are the ids that are switched on.
@@ -104,7 +104,7 @@ public struct LayoutModuleSettings: Codable, Hashable, Sendable {
     /// A listed app always gets its layout, also with "remember" on; if that layout is gone, nothing is switched for it. Any other
     /// app gets the remembered one, if "remember" is on and it is still there, else the choice for all other apps.
     public func layout(for app: String, remembered: [String: String], available: Set<String>) -> String? {
-        if let line = listed(app), !line.layout.isEmpty { return available.contains(line.layout) ? line.layout : nil }
+        if let line = listed(app) { return available.contains(line.layout) ? line.layout : nil }
         if remember, let last = remembered[app], available.contains(last) { return last }
         return otherApps.flatMap { available.contains($0) ? $0 : nil }
     }

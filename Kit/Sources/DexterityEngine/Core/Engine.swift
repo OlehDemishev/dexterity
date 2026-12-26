@@ -2082,13 +2082,13 @@ public final class Engine {
         snippetFile = store.loadSnippets()
         if snippetFile != snippetsBefore { snippetsRevision += 1 }
         snippetPrints.keep(only: snippetFile.snippets)
-        let remapsBefore = keyRemapList()
+        let settingsBefore = moduleSettings
         for module in modules {
             moduleSettings[module.id] = store.loadModuleSettings(id: module.id, enabledByDefault: module.enabledByDefault)
             if offForSession.contains(module.id) { moduleSettings[module.id]?.enabled = false }
         }
-        // The keyboard module's file edited outside: the Rules window lists the remaps again.
-        if keyRemapList() != remapsBefore { keyRemapsRevision += 1 }
+        // A module's file edited outside: the Rules window and Settings read the remaps and the keyboard settings again.
+        if moduleSettings != settingsBefore { keyRemapsRevision += 1 }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
         unreadableRulesChanged(saved: false)
         loadApprovals()
