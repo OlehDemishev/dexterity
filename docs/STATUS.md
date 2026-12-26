@@ -1,11 +1,11 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
+**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.409 is out (Keyboard window, snippets, layers, sequences, conditions, layouts)
 **Updated:** 2026-12-26
 
 **Now:**
-- #151: Caps Lock becomes F19 instead of F18, which BetterDisplay uses (branch `fix/caps-lock-f19`); then a beta, with Oleh's yes
+- v0.1.0-beta.409 waits for its hand check
 - #110, second part: a layout per app and a label at the text cursor; the layout switch and the Keyboard window (#149) are in main
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -17,13 +17,24 @@
 
 **Needs Oleh:**
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
-- try snippets on a real Mac (list in PR 142) before the next beta
+- v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
-- v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
+- hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-26 — v0.1.0-beta.409 (branch `chore/status-beta-409`)
+
+Done: `release.sh beta` on the Mac mini from 7de81f4, with Oleh's yes: signed, notarized, stapled, Sparkle-signed.
+GitHub release https://github.com/OlehDemishev/dexterity/releases/tag/v0.1.0-beta.409 (pre-release), appcast updated. New since
+beta.237: the Keyboard window, a modifier pressed alone and the layout switch, snippets, tap-hold, double presses and keys together,
+layers, leader sequences, conditions and variables, the list of all shortcuts, readable warnings, gestures that leave out rules that do
+not apply, and the fix of the crash while a key is recorded. Caps Lock is F19 for Dexterity now.
+Checked: CI green on main at that commit; the zip downloaded from GitHub has the length the appcast says, is accepted as Notarized
+Developer ID and is build 409; the served appcast is the one on gh-pages.
+Left: updating an installed beta.237 through Check for Updates… was not tried; most of the new parts were never tried by hand.
 
 ## 2026-12-26 — Caps Lock becomes F19, not F18 (branch `fix/caps-lock-f19`)
 
