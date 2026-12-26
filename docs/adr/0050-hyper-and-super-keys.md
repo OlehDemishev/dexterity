@@ -1,6 +1,6 @@
 # 0050. Hyper and Super keys: modifiers held for the user
 
-Status: Accepted, 2026-12-21 (#105; approved by Oleh)
+Status: Accepted, 2026-12-21 (#105; approved by Oleh); point 2 changed 2026-12-26, F18 → F19 (#151; approved by Oleh)
 
 ## Context
 
@@ -18,11 +18,14 @@ engine (ADR-0048) that hold keys down which the user never pressed. Four things 
 1. **Settings of the keyboard module arm them, not rules** (a narrow amendment to ADR-0048 point 2). The options `hyper` and `super`
    (lenient JSON, none = off, no schema change) are read when the module starts; a save stops and starts the module. With both off
    nothing is armed and the tap stays on the key-down-only path. A rule can still use Hyper as a modifier (`⌃⌥⇧⌘W`).
-2. **Caps Lock becomes F18 through `HIDRemapController`**, in the same call as the user's remaps (ADR-0008, #67), and Dexterity
-   recognizes F18. Hyper's entry is cleared with the others on every way off, and after a crash by the marker. A user remap of
-   Caps Lock (or onto F18) switches Hyper off and the settings say so; another app's mapping of Caps Lock is a conflict the menu
+2. **Caps Lock becomes F19 through `HIDRemapController`**, in the same call as the user's remaps (ADR-0008, #67), and Dexterity
+   recognizes F19. Hyper's entry is cleared with the others on every way off, and after a crash by the marker. A user remap of
+   Caps Lock (or onto F19) switches Hyper off and the settings say so; another app's mapping of Caps Lock is a conflict the menu
    shows. Nothing is replaced silently. The keys offered are Caps Lock, F13, F16, F17, F20, never a modifier key: the system knows a
    modifier key's state and would put it on every key whatever Dexterity does.
+   Until 2026-12-26 it was F18. BetterDisplay turns the brightness and volume keys into F14 to F18 on every keyboard, F18 being
+   volume up, so Caps Lock and volume up would have been one key. Nothing has to be carried over: Hyper is stored as `capsLock`,
+   and an entry an older version left behind is listed in the marker and cleared by it.
 3. **Modifiers held for the user are put on every key that goes on.** A match can say what it `carries` (the modifiers it stands for,
    whether it put them down itself or found them down); while its key is down, every key down or up the arbiter lets go on has
    their flags, added at the moment it goes on (never at arrival: keys that waited before it are decided first), and a modifier

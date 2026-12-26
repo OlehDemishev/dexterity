@@ -68,11 +68,11 @@ let keyboardChecks: [Check] = [
         h.expect(model.choice == .language && model.error == nil, "shown: \(String(describing: model.choice)) \(model.error ?? "")")
         model.close()
     },
-    Check(name: "keyboard: Caps Lock is a remap to F18 with its rule, and another key replaces both") { h in
+    Check(name: "keyboard: Caps Lock is a remap to F19 with its rule, and another key replaces both") { h in
         let model = h.openKeyboard()
         model.selection = capsLock
         model.choose(.language)
-        h.expect(h.savedRemaps.map(\.toUsage) == [HyperKeyChoice.f18Usage] && h.app.rules.count == 1,
+        h.expect(h.savedRemaps.map(\.toUsage) == [HyperKeyChoice.f19Usage] && h.app.rules.count == 1,
                  "remaps \(h.savedRemaps), rules \(h.app.rules.count) \(model.error ?? "")")
         h.expect(model.choice == .language && model.notes.contains(.capsIdle), "shown: \(String(describing: model.choice))")
         model.choose(.otherKey)
@@ -279,13 +279,13 @@ let keyboardChecks: [Check] = [
         h.expect(h.savedRemaps.isEmpty && model.choice == .asUsual, "not repaired: \(model.error ?? "")")
         model.close()
     },
-    Check(name: "keyboard: a real F18 rule leaves Caps Lock free to be another key") { h in
+    Check(name: "keyboard: a real F19 rule leaves Caps Lock free to be another key") { h in
         let model = h.openKeyboard()
-        h.app.run(.upsertRule(rule: Rule(name: "x", trigger: .keyboardShortcut(combo: KeyCombo(key: "f18", modifiers: [])), actions: [.hideFrontApp])), quiet: true)
+        h.app.run(.upsertRule(rule: Rule(name: "x", trigger: .keyboardShortcut(combo: KeyCombo(key: "f19", modifiers: [])), actions: [.hideFrontApp])), quiet: true)
         h.pump()
         model.selection = capsLock
         h.expect(model.choice == .asUsual && model.refusal(.otherKey) == nil, "Caps Lock cannot become another key")
-        h.expect(model.refusal(.language) != nil, "a role that needs F18 is offered")
+        h.expect(model.refusal(.language) != nil, "a role that needs F19 is offered")
         model.choose(.otherKey)
         model.choose(target: escape)
         h.expect(h.savedRemaps.map(\.toUsage) == [escape] && h.app.rules.count == 1, "not remapped: \(model.error ?? "")")

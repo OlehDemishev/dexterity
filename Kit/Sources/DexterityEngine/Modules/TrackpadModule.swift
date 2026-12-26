@@ -1005,7 +1005,7 @@ final class KeyboardModule: KeyTapModule {
 
         // Simple 1:1 remaps through hidutil, made in the Rules window (#103): option "keyRemaps" = JSON array of KeyRemap
         // (the older "hidRemaps" still reads). Does not wait; a marker covers a crash before `stop` (HIDRemapController).
-        // Caps Lock for Hyper or Super is one more remap of the same kind (to F18), cleared with the others on every way off.
+        // Caps Lock for Hyper or Super is one more remap of the same kind (to F19), cleared with the others on every way off.
         var remaps = HIDRemapController.configuredKeyRemaps(context.settings)
         remaps += hyperSuper.remaps.map { ($0, KeyboardTarget.all) }
         for remap in layers.remaps where !remaps.contains(where: { $0.0 == remap }) { remaps.append((remap, KeyboardTarget.all)) }

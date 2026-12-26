@@ -2,13 +2,13 @@ import XCTest
 import DexterityCore
 @testable import DexterityEngine
 
-/// What the Keyboard window (#149) relies on in the engine: Caps Lock as a remap to F18 with its rule on the real keyboard
+/// What the Keyboard window (#149) relies on in the engine: Caps Lock as a remap to F19 with its rule on the real keyboard
 /// module, and saves that fail leaving everything as it was. A fake tap and a fake hidutil: no real key, no real remap.
 final class KeyboardWindowEngineTests: XCTestCase {
     private let boot = "6478DCB3-0000-4000-8000-000000000001"
     private let service = FakeHIDUtil.Service(registryID: "300000a01", vendorID: 0x46d, productID: 0xc33c, locationID: 0x100_0000)
-    private let capsToF18 = HIDMappingEntry(HIDKeyRemap(fromUsage: 0x39, toUsage: 0x6D))
-    private let f18 = KeyCombo(key: "keycode:79", modifiers: [])
+    private let capsToF19 = HIDMappingEntry(HIDKeyRemap(fromUsage: 0x39, toUsage: 0x6E))
+    private let f19 = KeyCombo(key: "keycode:80", modifiers: [])
 
     private var h: EngineHarness!
     private let tap = ArmedFakeKeyTap()
@@ -61,25 +61,25 @@ final class KeyboardWindowEngineTests: XCTestCase {
         XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5), file: file, line: line)
     }
 
-    private func fires() -> Bool { tap.onKey?(f18) ?? false }
+    private func fires() -> Bool { tap.onKey?(f19) ?? false }
 
     func testCapsLockWithItsRuleThroughPauseADeletedRuleAndTheModuleStopping() {
         make(.action([.hideFrontApp]), for: 0x39)
-        XCTAssertEqual(hidutil.mapping(of: service.registryID), [capsToF18])
+        XCTAssertEqual(hidutil.mapping(of: service.registryID), [capsToF19])
         XCTAssertTrue(fires())
         XCTAssertFalse(KeyRoles.capsLockDoesNothing(in: sources()))
 
         // Paused: the remap stays, nothing runs.
         XCTAssertEqual(h.engine.execute(.setPaused(paused: true), from: .ui), .ok)
         XCTAssertTrue(h.engine.hidRemaps.waitUntilIdle(timeout: 5))
-        XCTAssertEqual(hidutil.mapping(of: service.registryID), [capsToF18])
+        XCTAssertEqual(hidutil.mapping(of: service.registryID), [capsToF19])
         XCTAssertFalse(fires())
         XCTAssertEqual(h.engine.execute(.setPaused(paused: false), from: .ui), .ok)
         XCTAssertTrue(fires())
 
-        // The rule deleted: Caps Lock is still on F18 and does nothing; "as usual" repairs it.
+        // The rule deleted: Caps Lock is still on F19 and does nothing; "as usual" repairs it.
         XCTAssertEqual(h.engine.execute(.deleteRule(id: rules()[0].id), from: .ui), .ok)
-        XCTAssertEqual(hidutil.mapping(of: service.registryID), [capsToF18])
+        XCTAssertEqual(hidutil.mapping(of: service.registryID), [capsToF19])
         XCTAssertFalse(fires())
         XCTAssertTrue(KeyRoles.capsLockDoesNothing(in: sources()))
         make(.asUsual, for: 0x39)

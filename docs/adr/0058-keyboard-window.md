@@ -17,7 +17,7 @@ the language, that is too much to look for. The owner did not find the keyboard 
    - another key: a `KeyRemap` for every keyboard;
    - language or action, a modifier key: a rule with `modifierTap`; the key keeps working in shortcuts;
    - language or action, any other key: a rule with the plain key as its key combo; the key no longer does what it did, and the window says so;
-   - language or action, Caps Lock: a remap to F18, as for Hyper (ADR-0050), and a rule on F18. The window shows the two as one.
+   - language or action, Caps Lock: a remap to F19, as for Hyper (ADR-0050), and a rule on F19. The window shows the two as one.
    What is made here can be edited in the Rules window and the other way round.
 3. **It shows only what it understands and overwrites nothing else.** A key is "set up elsewhere" when it has a rule with conditions, an
    app filter or that is switched off, more than one rule, a remap for one keyboard only, a rule that waits for approval or cannot be read, or
@@ -35,10 +35,10 @@ the language, that is too much to look for. The owner did not find the keyboard 
 ## Consequences
 
 - The reading and the plan of writes are pure and in DexterityCore, tested without a window.
-- A keyboard that has a real F18 key runs the Caps Lock rule with it too. A rule on F18 while Caps Lock is not remapped to it is the
-  real key's: only Caps Lock's language and action, which need F18, are refused then.
+- A keyboard that has a real F19 key runs the Caps Lock rule with it too. A rule on F19 while Caps Lock is not remapped to it is the
+  real key's: only Caps Lock's language and action, which need F19, are refused then.
 - In password fields (Secure Input) remaps work, rules do not. An ordinary key with a language or an action switches and runs nothing
-  there; Caps Lock, remapped to F18, **does nothing** there and while Dexterity is paused.
-- Caps Lock on F18 whose rule is gone, switched off, unreadable or waiting does nothing at all. The window says so as a warning and puts
+  there; Caps Lock, remapped to F19, **does nothing** there and while Dexterity is paused.
+- Caps Lock on F19 whose rule is gone, switched off, unreadable or waiting does nothing at all. The window says so as a warning and puts
   it back to usual in one click; a switched-off or waiting rule is never deleted by that.
 - Double presses, chords, sequences, layers and tap-hold stay where they are.

@@ -113,7 +113,7 @@ final class HyperSuperTests: XCTestCase {
     func testTheTapCanBeTheKeyItself() {
         var a = arbiter(.itself)
         XCTAssertEqual(a.handle(.down(hyper, at: 1)), .swallow)
-        XCTAssertEqual(tokens(a.handle(.up(hyper, at: 1.1))), ["replace", "79d", "79u"])
+        XCTAssertEqual(tokens(a.handle(.up(hyper, at: 1.1))), ["replace", "80d", "80u"])
     }
 
     func testHeldAloneForTheWholeTimeTheModifiersGoDownAndAUpGivesNoEscape() {
@@ -134,7 +134,7 @@ final class HyperSuperTests: XCTestCase {
         var a = arbiter()
         _ = a.handle(.down(hyper, at: 1))
         let posted = a.timeUp(now: 5)
-        XCTAssertFalse(posted.contains { $0.code == hyper }, "F18 never reaches an app because the user held the key a while")
+        XCTAssertFalse(posted.contains { $0.code == hyper }, "F19 never reaches an app because the user held the key a while")
     }
 
     // MARK: - The other keys
@@ -231,13 +231,13 @@ final class HyperSuperTests: XCTestCase {
     // MARK: - The recognizer's id
 
     func testTheIdChangesWithEveryParameterAndNeverNamesAKey() {
-        let base = HeldModifiersRecognizer(code: 79, modifiers: [.ctrl], tap: .nothing, holdTime: 0.5)
-        let others = [HeldModifiersRecognizer(code: 80, modifiers: [.ctrl], tap: .nothing, holdTime: 0.5),
-                      HeldModifiersRecognizer(code: 79, modifiers: [.ctrl, .opt], tap: .nothing, holdTime: 0.5),
-                      HeldModifiersRecognizer(code: 79, modifiers: [.ctrl], tap: .itself, holdTime: 0.5),
-                      HeldModifiersRecognizer(code: 79, modifiers: [.ctrl], tap: .key(KeyCombo(key: "escape", modifiers: [])), holdTime: 0.5),
-                      HeldModifiersRecognizer(code: 79, modifiers: [.ctrl], tap: .key(KeyCombo(key: "escape", modifiers: [.cmd])), holdTime: 0.5),
-                      HeldModifiersRecognizer(code: 79, modifiers: [.ctrl], tap: .nothing, holdTime: 0.4)]
+        let base = HeldModifiersRecognizer(code: 80, modifiers: [.ctrl], tap: .nothing, holdTime: 0.5)
+        let others = [HeldModifiersRecognizer(code: 79, modifiers: [.ctrl], tap: .nothing, holdTime: 0.5),
+                      HeldModifiersRecognizer(code: 80, modifiers: [.ctrl, .opt], tap: .nothing, holdTime: 0.5),
+                      HeldModifiersRecognizer(code: 80, modifiers: [.ctrl], tap: .itself, holdTime: 0.5),
+                      HeldModifiersRecognizer(code: 80, modifiers: [.ctrl], tap: .key(KeyCombo(key: "escape", modifiers: [])), holdTime: 0.5),
+                      HeldModifiersRecognizer(code: 80, modifiers: [.ctrl], tap: .key(KeyCombo(key: "escape", modifiers: [.cmd])), holdTime: 0.5),
+                      HeldModifiersRecognizer(code: 80, modifiers: [.ctrl], tap: .nothing, holdTime: 0.4)]
         XCTAssertEqual(Set(others.map(\.id) + [base.id]).count, 7)
         XCTAssertNil(others[3].id.range(of: "escape"))
     }
@@ -283,7 +283,7 @@ final class HyperSuperTests: XCTestCase {
         XCTAssertFalse(sparse.super.enabled)
         XCTAssertEqual(sparse.super.modifiers, SuperSettings.defaultModifiers)
         XCTAssertEqual(HyperSettings(holdTime: .nan).holdTime, HyperSettings.defaultHoldTime)
-        // The key itself is no tap for Caps Lock (it would type F18).
+        // The key itself is no tap for Caps Lock (it would type F19).
         let caps = HyperSuperSettings(settings: ModuleSettings(options: ["hyper": #"{"key":"capsLock","tap":"itself"}"#]))
         XCTAssertEqual(caps.hyper.tap, .escape)
     }
@@ -301,14 +301,14 @@ final class HyperSuperTests: XCTestCase {
         XCTAssertEqual(ConfigSchema.currentVersion, 1)
     }
 
-    func testCapsLockIsRemappedToF18OnlyWhileItIsUsed() {
+    func testCapsLockIsRemappedToF19OnlyWhileItIsUsed() {
         var settings = HyperSuperSettings(hyper: HyperSettings(enabled: true, key: .capsLock))
-        XCTAssertEqual(settings.remaps, [HIDKeyRemap(fromUsage: 0x39, toUsage: 0x6D)])
+        XCTAssertEqual(settings.remaps, [HIDKeyRemap(fromUsage: 0x39, toUsage: 0x6E)])
         settings.hyper.enabled = false
         XCTAssertEqual(settings.remaps, [])
         settings.hyper = HyperSettings(enabled: true, key: .f13)
         XCTAssertEqual(settings.remaps, [], "another key needs no remap")
-        XCTAssertEqual(HyperKeyChoice.capsLock.eventCode, 79, "F18")
+        XCTAssertEqual(HyperKeyChoice.capsLock.eventCode, 80, "F19")
         for key in HyperKeyChoice.allCases where key != .capsLock { XCTAssertNil(key.remappedTo) }
     }
 
@@ -330,8 +330,8 @@ final class HyperSuperTests: XCTestCase {
         XCTAssertFalse(settings.effective(remaps: [remap]).hyper.enabled)
         XCTAssertEqual(settings.effective(remaps: [remap]).remaps, [], "and nothing of it is applied")
         XCTAssertEqual(settings.problems(remaps: []), [])
-        // F18 taken by a remap of the user's makes Caps Lock unusable too.
-        XCTAssertEqual(settings.problems(remaps: [KeyRemap(fromUsage: 0x04, toUsage: 0x6D)]).count, 1)
+        // F19 taken by a remap of the user's makes Caps Lock unusable too.
+        XCTAssertEqual(settings.problems(remaps: [KeyRemap(fromUsage: 0x04, toUsage: 0x6E)]).count, 1)
         XCTAssertEqual(settings.problems(remaps: [KeyRemap(fromUsage: 0xE3, toUsage: 0xE2)]), [], "an unrelated remap is fine")
     }
 
@@ -365,7 +365,7 @@ final class HyperSuperTests: XCTestCase {
     func testRecognizersAreHyperThenSuperAndOnlyTheOnesThatAreOn() {
         var settings = HyperSuperSettings(hyper: HyperSettings(enabled: true), super: SuperSettings(enabled: true))
         XCTAssertEqual(settings.recognizers().count, 2)
-        XCTAssertTrue(settings.recognizers()[0].id.hasPrefix("held-modifiers-79-15-"), "Hyper first, all four modifiers")
+        XCTAssertTrue(settings.recognizers()[0].id.hasPrefix("held-modifiers-80-15-"), "Hyper first, all four modifiers")
         settings.hyper.enabled = false
         XCTAssertEqual(settings.recognizers().count, 1)
     }

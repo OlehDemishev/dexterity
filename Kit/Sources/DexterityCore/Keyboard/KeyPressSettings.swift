@@ -190,7 +190,7 @@ public struct KeyPressSettings: Codable, Hashable, Sendable {
                 result.append(Problem(key: entry.key, reason: .unknownKey))
                 continue
             }
-            if !PressedKey.usableCode(code) || code == HyperKeyChoice.f18Code {
+            if !PressedKey.usableCode(code) || code == HyperKeyChoice.f19Code {
                 result.append(Problem(key: entry.key, reason: .notOrdinaryKey))
             } else if !seenCodes.insert(code).inserted {
                 result.append(Problem(key: entry.key, reason: .duplicateKey))

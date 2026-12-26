@@ -146,7 +146,7 @@ Kit/                        Swift package
                             decision per key event, a wait with a limit capped at 1 s, ups that follow their downs,
                             `timeUp`, `deadline`, `endAll`; modifiers held for the user go on every key typed meanwhile,
                             `KeyDecision.passAfter`) and the `KeyRecognizer` protocol that #105/#106 implement;
-                            HyperSuper (#105, ADR-0050): HyperKeyChoice (Caps Lock → F18, F13/F16/F17/F20),
+                            HyperSuper (#105, ADR-0050): HyperKeyChoice (Caps Lock → F19, F13/F16/F17/F20),
                             HyperSettings/SuperSettings/HyperSuperSettings (the keyboard module's options `hyper` and
                             `super`, lenient, no schema change), problems (shown, never fixed silently), and
                             `HeldModifiersRecognizer` (one recognizer for both: waits for the next key or the up);
@@ -227,7 +227,7 @@ Key engine (ADR-0048): KeyEventTap (armed only while some recognizer is armed, e
 proxy, in order with the typed keys). A key waits only while a recognizer can still match it; the engine's timer decides it
 (posted through `KeyPosting`, input thread). `KeyboardModule.rulesDidChange` arms Hyper and Super (from the module's own
 settings, read at start, `HyperSuperSettings.effective`) and `recognizers(index)` (none yet).
-Hyper and Super (#105, ADR-0050): Caps Lock is remapped to F18 through `HIDRemapController` together with the
+Hyper and Super (#105, ADR-0050): Caps Lock is remapped to F19 (not F14 to F18: BetterDisplay's keys, #151) through `HIDRemapController` together with the
 user's remaps (a user remap of the same key switches Hyper off and is shown, `HyperSuperSettings.problems`; another app's
 mapping is never replaced); the held key waits for the next key (modifiers go down, `KeyMatch.carries`), its up
 (the tap: Escape, nothing, itself; for Super a key) or its `holdTime` (`KeyRecognizer.timedOut`, from the arbiter's timer);
@@ -394,7 +394,7 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   never sets another one (the closing dialog cancels it), so one question covers everything it removes. Actions are written only with Save (in the footer,
   never inside the part that scrolls: there it was below the edge and not found); an unsaved
   draft stays with its key and is never saved over a change from elsewhere. **Nothing writes or reloads without a click** (an
-  autosave once retried a failing write for ever and pruned every backup). Caps Lock on F18 without a working rule does nothing:
+  autosave once retried a failing write for ever and pruned every backup). Caps Lock on F19 without a working rule does nothing:
   `KeyRoles.capsLockDoesNothing`.
 - **Typing (#109, ADR-0054).** Nothing but the matcher's position is remembered of what is typed: no character, no key, in any
   property, log, status, recording or report (a test walks the state with `Mirror`; files are scanned for `dexLog`/`print`).
@@ -554,7 +554,7 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   posts its target's down and every mapped up its up, whatever else holds that target; the target may come up early, never stay
   down, so every posted down (repeats too) is in `held` and the source's up and every end let it go. A stale "typed" fate
   (`.passed`) changes only where the key's own up goes. `endAll` clears the counts after the waiting ups are decided.
-  A layer whose remaps are all refused is dropped (`noRemaps`): no F18, no key kept from others. A roll that ends in the tap of the
+  A layer whose remaps are all refused is dropped (`noRemaps`): no F19, no key kept from others. A roll that ends in the tap of the
   layer key consumes everything up to the first pressed key (earlier ups come first, a Hyper let go meanwhile has let go).
   Modifiers on the output go down and up around the key's DOWN in the same post (`mappedEvents`); the up and the repeats are the key
   alone (one press = one Command tap to other apps), and the flags the SOURCE key carries on a real keyboard (Fn, keypad:

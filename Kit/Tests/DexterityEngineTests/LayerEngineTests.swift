@@ -5,11 +5,11 @@ import DexterityCore
 /// Layers with the keyboard module and the engine (#107): what is armed (only what a setting asks for), what hidutil is asked for
 /// Caps Lock, what reaches the tap, and every way out that must leave no key down. A fake tap, a fake poster, a fake hidutil: no
 /// real key is ever posted and the Mac's keyboards are never remapped. Key codes are the keyboard's (49 Space, 4 H, 38 J, 123 Left,
-/// 125 Down, 79 F18).
+/// 125 Down, 80 F19).
 final class LayerEngineTests: XCTestCase {
     private let boot = "6478DCB3-0000-4000-8000-000000000002"
     private let keyboardService = FakeHIDUtil.Service(registryID: "300000a01", vendorID: 0x46d, productID: 0xc33c, locationID: 0x100_0000)
-    private let capsToF18 = HIDMappingEntry(HIDKeyRemap(fromUsage: 0x39, toUsage: 0x6D))
+    private let capsToF19 = HIDMappingEntry(HIDKeyRemap(fromUsage: 0x39, toUsage: 0x6E))
 
     private var h: EngineHarness!
     private var tap = ArmedFakeKeyTap()
@@ -107,14 +107,14 @@ final class LayerEngineTests: XCTestCase {
         XCTAssertNil(h.store.loadModuleSettings(id: "keyboard").options[LayerSettings.optionKey], "the defaults leave no option")
     }
 
-    func testACapsLockLayerRemapsItToF18AndSwitchingItOffClearsIt() {
+    func testACapsLockLayerRemapsItToF19AndSwitchingItOffClearsIt() {
         start()
         save(LayerSettings(layers: [Layer(key: "capslock", remaps: arrows)]))
-        XCTAssertEqual(hidutil.mapping(of: keyboardService.registryID), [capsToF18])
+        XCTAssertEqual(hidutil.mapping(of: keyboardService.registryID), [capsToF19])
         XCTAssertTrue(FileManager.default.fileExists(atPath: h.store.hidRemapMarkerURL.path), "a crash leaves a marker that the next start clears")
-        // The layer key is F18 to the engine: tapped, it does Escape.
-        XCTAssertEqual(tap.deliver(.down(79, at: now())), .swallow)
-        guard case .replace(let tapped)? = tap.deliver(.up(79, at: now())) else { return XCTFail() }
+        // The layer key is F19 to the engine: tapped, it does Escape.
+        XCTAssertEqual(tap.deliver(.down(80, at: now())), .swallow)
+        guard case .replace(let tapped)? = tap.deliver(.up(80, at: now())) else { return XCTFail() }
         XCTAssertEqual(t(tapped), ["53d", "53u"])
         save(LayerSettings())
         XCTAssertEqual(hidutil.mapping(of: keyboardService.registryID), [], "Dexterity's entry is gone")

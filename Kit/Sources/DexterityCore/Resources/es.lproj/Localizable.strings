@@ -228,8 +228,8 @@
 	<string>Bloq Mayús se convierte en Control</string>
 	<key>Caps Lock becomes Escape</key>
 	<string>Bloq Mayús se convierte en esc</string>
-	<key>Caps Lock needs the F18 key for this, and something else already uses F18.</key>
-	<string>Para esto Bloq Mayús necesita la tecla F18, y F18 ya se usa en otra cosa.</string>
+	<key>Caps Lock needs the F19 key for this, and something else already uses F19.</key>
+	<string>Para esto Bloq Mayús necesita la tecla F19, y F19 ya se usa en otra cosa.</string>
 	<key>Caps Lock uses this key.</key>
 	<string>Bloq Mayús usa esta tecla.</string>
 	<key>Caret</key>

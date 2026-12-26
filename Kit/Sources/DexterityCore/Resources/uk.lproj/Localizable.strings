@@ -228,8 +228,8 @@
 	<string>Caps Lock стає Control</string>
 	<key>Caps Lock becomes Escape</key>
 	<string>Caps Lock стає Escape</string>
-	<key>Caps Lock needs the F18 key for this, and something else already uses F18.</key>
-	<string>Для цього Caps Lock потрібна клавіша F18, а її вже використовують.</string>
+	<key>Caps Lock needs the F19 key for this, and something else already uses F19.</key>
+	<string>Для цього Caps Lock потрібна клавіша F19, а її вже використовують.</string>
 	<key>Caps Lock uses this key.</key>
 	<string>Цю клавішу використовує Caps Lock.</string>
 	<key>Caret</key>

@@ -379,10 +379,10 @@ final class LayerTests: XCTestCase {
         }
     }
 
-    func testCapsLockNeedsTheF18RemapAndOtherKeysNeedNone() {
+    func testCapsLockNeedsTheF19RemapAndOtherKeysNeedNone() {
         XCTAssertEqual(LayerSettings(layers: [Layer(key: "capslock", remaps: [LayerRemap(from: "h", to: "left")])]).remaps.count, 1)
         XCTAssertEqual(LayerSettings(layers: [Layer(key: "space", remaps: [LayerRemap(from: "h", to: "left")])]).remaps.count, 0)
-        XCTAssertEqual(LayerSettings.holderCode(for: "capslock"), HyperKeyChoice.f18Code)
+        XCTAssertEqual(LayerSettings.holderCode(for: "capslock"), HyperKeyChoice.f19Code)
     }
 
     func testNothingIsArmedWithNoLayer() {
