@@ -60,3 +60,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0055. Keyboard layouts: a modifier pressed alone, a layout per app, a label at the text cursor](0055-keyboard-layouts.md)
 - [0056. A rule that is switched off cannot be run from outside the app](0056-switched-off-rules.md)
 - [0058. A Keyboard window: click a key, choose what it does](0058-keyboard-window.md)
+- [0060. Protection from ⌘Q and ⌘W, repeated letters, the cleaning lock, the built-in keyboard off](0060-keyboard-protection.md)
