@@ -5,7 +5,7 @@
 **Updated:** 2026-12-26
 
 **Now:**
-- v0.1.0-beta.409 waits for its hand check
+- v0.1.0-beta.409 waits for its hand check; the window that leads through macOS 27.3's permission (#156) goes into the next beta
 - #110, second part: a layout per app and a label at the text cursor; the layout switch and the Keyboard window (#149) are in main
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -16,6 +16,7 @@
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
+- #156: try the permission window where Dexterity has no access yet (the MacBook Air), with the next beta
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
 - #65: try brightness on the MacBook Air (its own display)
@@ -24,6 +25,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-26 — The renamed Accessibility permission (branch `fix/accessibility-pane-name`)
+
+Done: #156. macOS 27.0 calls the pane "Device Control and Data Access", 27.3 "System & App Protection Override", and there it can allow an app
+for single apps only and may show no prompt. Dexterity names the pane as the running macOS does, in all languages; on 27.3 it opens a
+window with the steps when access is missing, says why it needs it, and counts "single apps only" as not allowed (Apple's check for all
+applications, looked up at run time). New UI-only command `requestAccessibility`. Looks and texts approved by Oleh.
+Checked: names compared with macOS's own texts in every language; tests with fakes; pictures in en, de, ru; Gemini's review;
+`check.sh` on the Mac mini.
+Left: the window was never followed on a real macOS 27.3 screen; macOS before 27.3 not tried; a permission taken back while Dexterity
+runs shows only at the next status refresh, as before.
 
 ## 2026-12-26 — v0.1.0-beta.409 (branch `chore/status-beta-409`)
 

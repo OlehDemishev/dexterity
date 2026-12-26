@@ -58,6 +58,8 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
   Keyboard/                 Keyboard window (#149, ADR-0058): a drawn keyboard (KeyboardBoardView), one role per key; the
                             thin views + KeyboardWindowModel, which reads `KeyRoles` and writes only with existing commands. Its
                             action drafts are a second `RuleEditorModel` (`AppModel.recorder` = the one that records)
+  Access/                   the permission window of macOS 27.3 (#156): AccessModel + AccessWindow; "Allow Access…" sends
+                            `requestAccessibility`; the state comes with the status (the engine's permission poll, no timer)
   Shortcuts/                Shortcuts window (#113): ShortcutsModel + view; reads `listShortcuts` when the window opens or comes
                             to the front and when the rules change (no polling), holds nothing once closed
   Tools/AppCheck            command-line check of the app's models (see Commands); `AppModel.run` stops a command nested over 16 deep
@@ -173,6 +175,7 @@ Kit/                        Swift package
                             (records a drawing for a new shape: 1 finger with or without keys, or 3-5 fingers)
     Reports/                crash log (.ips) parsing, ReportScrubber, ProblemReport text + issue link (ADR-0015)
     Updates/                update channel, feed URL, "may the updater run?" (ADR-0032)
+    Access/                 the permission's pane by macOS version and its controls' texts, none / some apps / all (#156)
     Localization/Loc.swift  translated texts of the core and engine, the app's language (ADR-0013, #41)
     Localization/AppLanguage.swift  language choice ↔ stored AppleLanguages, restart needed?, relaunch helper (#51)
   Sources/DexterityCore/Resources/Localizable.xcstrings   the Kit's string catalog (edit this one)
@@ -432,6 +435,10 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   visualizer takes the reason from `TouchDiagnostics.ruled` (armed with exactly the rules' gestures) and
   `TouchRules.whyNot`. The engine still asks again when a gesture fires.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
+- The Accessibility permission (#156): never name the pane in a text, use `AccessibilityPane.current.name` (tests and
+  pictures pin it with `$override`; macOS 27.3's "Accessibility" pane is another one). On 27.3 `AXIsProcessTrusted()` is
+  true when a single app may be allowed: ask `Permissions.isAccessibilityTrusted` (all apps). Only the window
+  actions keep the plain call, because a chosen app may work there.
 - AX coordinates have their origin top-left of the primary screen; Cocoa bottom-left (`WindowManager`).
 - TCC grants are tied to the signature: always sign local builds with the team certificate.
 - Log with `dexLog("…")` (Core/Log.swift), never `NSLog(text)`: NSLog's first argument is a format, and a `%@`

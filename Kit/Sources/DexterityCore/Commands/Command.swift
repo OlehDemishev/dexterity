@@ -133,6 +133,10 @@ public enum Command: Codable, Hashable, Sendable {
     /// which layouts someone uses is theirs.
     case listKeyboardLayouts
 
+    // The Accessibility permission (#156)
+    /// Asks macOS for the permission and watches for it. The app's windows and menu only: no other program makes macOS prompt.
+    case requestAccessibility
+
     // Problem reports (#10, ADR-0015)
     /// The report "Report a Problem…" shows: this Mac, the modules that are on and the crash from the
     /// previous run if it was not shown yet. Answered with `CommandResult.problemReport`.
@@ -180,6 +184,8 @@ public enum Command: Codable, Hashable, Sendable {
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers,
              .getVariables, .listSnippets, .listShortcuts, .listKeyboardLayouts, .getFunctionKeys:
             return .read
+        case .requestAccessibility:
+            return .modify
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
             return .read
@@ -260,6 +266,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .insertSnippetFromMenu: return "Insert a snippet"
         case .closeSnippetMenu: return "Close the snippets panel"
         case .listKeyboardLayouts: return "Read which keyboard layouts are switched on"
+        case .requestAccessibility: return "Ask macOS for the Accessibility permission"
         case .getVariables: return "Read which variables (modes) are on"
         case .turnAllVariablesOff: return "Turn all variables (modes) off"
         case .getLayers: return "Read the layer settings"
@@ -338,7 +345,13 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest }
+
+    /// A system prompt is for the user's own click (#156).
+    public var isAccessibilityRequest: Bool {
+        if case .requestAccessibility = self { return true }
+        return false
+    }
 
     /// The user's keyboard layouts (ADR-0055 point 9).
     public var isLayoutList: Bool {
@@ -489,6 +502,8 @@ public struct ActiveVariable: Codable, Hashable, Sendable {
 public struct EngineStatus: Codable, Hashable, Sendable {
     public var paused: Bool
     public var accessibilityGranted: Bool
+    /// How far the permission goes (#156): `accessibilityGranted` is true only for `.all`. nil while not known (an older engine).
+    public var accessibility: AccessibilityAccess?
     public var trackpadDevices: Int
     public var keyboardTapActive: Bool
     public var recordingTouches: Bool

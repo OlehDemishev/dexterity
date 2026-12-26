@@ -77,6 +77,14 @@ struct DexterityApp: App {
         .defaultSize(width: 560, height: 620)
         .windowResizability(.contentMinSize)
 
+        // Allowing Dexterity on macOS 27.3 and later (#156): at launch while access is missing, and from "Allow Access…".
+        Window("Allow Access", id: AccessWindow.id) {
+            AccessWindow()
+                .environmentObject(model)
+                .environment(\.locale, Loc.locale)
+        }
+        .windowResizability(.contentSize)
+
         // The Touch Visualizer (#54): from the menu and Settings → Gestures. Reads touches only while open.
         Window("Touch Visualizer", id: TouchVisualizerWindow.id) {
             TouchVisualizerWindow()
@@ -110,6 +118,9 @@ private struct MenuBarIcon: View {
             .onChange(of: model.status.crashReportPending, initial: true) {
                 guard model.status.crashReportPending else { return }
                 model.problemReport.present(byUser: false) { openWindow(id: ProblemReportWindow.id) }
+            }
+            .onChange(of: model.status.accessibility, initial: true) {
+                model.access.presentAtLaunch { openWindow(id: AccessWindow.id) }
             }
     }
 }

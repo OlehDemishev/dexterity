@@ -75,6 +75,8 @@ final class AppModel: ObservableObject {
     private(set) lazy var keyPresses = KeyPressModel(app: self)
     /// Settings → Keyboard: layers (#107).
     private(set) lazy var layers = LayerModel(app: self)
+    /// The permission window of macOS 27.3 (#156).
+    private(set) lazy var access = AccessModel(app: self)
     /// The Touch Visualizer window's state (#54).
     private(set) lazy var touchVisualizer = TouchVisualizerModel(app: self)
 

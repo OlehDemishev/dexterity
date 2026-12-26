@@ -34,7 +34,11 @@ struct MenuView: View {
 
             Label("Multitouch devices: \(model.status.trackpadDevices)", systemImage: "hand.point.up.left")
             Label {
-                model.status.keyboardTapActive ? Text("Keyboard: active") : Text("Keyboard: needs Accessibility")
+                (model.status.keyboardTapActive
+                    ? Text("Keyboard: active")
+                    : Text("Keyboard: needs “\(AccessibilityPane.current.name)”",
+                           comment: "In the menu: the keyboard module needs the permission. The value is the name of the pane in System Settings → Privacy & Security."))
+                    .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "keyboard")
             }
@@ -45,7 +49,9 @@ struct MenuView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !model.status.accessibilityGranted {
-                Button("Grant Accessibility…") { Permissions.requestAccessibility() }
+                Button(String(localized: "Allow Access…", comment: "Button: asks macOS for the permission Dexterity needs, and shows how to give it.")) {
+                    model.access.allow { openWindow(id: AccessWindow.id) }
+                }
             }
             if (model.status.variablesOn ?? 0) > 0 {
                 // A mode that is on is always visible, and always has a way out with the mouse (#108, ADR-0053).

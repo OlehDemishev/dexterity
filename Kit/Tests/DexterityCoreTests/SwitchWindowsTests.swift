@@ -269,8 +269,10 @@ final class SwitchWindowsTests: XCTestCase {
         let b = WindowSwitchEntry(windowNumber: 2, pid: 2, appName: "Safari")
         XCTAssertEqual(WindowSwitchPanelState.open(windows: [a, b], selected: 1, axis: .horizontal).accessibilityLabel,
                        "Window 2 of 2: Safari")
-        XCTAssertEqual(WindowSwitchPanelState.needsAccessibility(axis: .vertical).accessibilityLabel,
-                       "Dexterity needs the Accessibility permission to switch windows.")
+        AccessibilityPane.$override.withValue(.accessibility) {
+            XCTAssertEqual(WindowSwitchPanelState.needsAccessibility(axis: .vertical).accessibilityLabel,
+                           "Dexterity needs the “Accessibility” permission to switch windows.")
+        }
         XCTAssertFalse(WindowSwitchPanelState.closed.isOpen)
         XCTAssertTrue(WindowSwitchPanelState.needsAccessibility(axis: .vertical).isOpen)
     }

@@ -134,6 +134,8 @@
 	<string>Текст фрагмента — не более %lld символов.</string>
 	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
 	<string>Имя и значение переменной должны содержать от 1 до 40 символов, а «Нажать несколько клавиш» — от 1 до 32 клавиш. Ничего не сохранено и не выполнено.</string>
+	<key>Accessibility</key>
+	<string>Универсальный доступ</string>
 	<key>Accessibility Settings…</key>
 	<string>Настройки Универсального доступа…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -152,6 +154,8 @@
 	<string>Изменить громкость</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Изменить громкость кручением 3 пальцами</string>
+	<key>Allow System &amp; App Protection Override</key>
+	<string>Разрешить обход защиты системы и приложений</string>
 	<key>Also inside a word.</key>
 	<string>Также внутри слова.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
@@ -244,6 +248,10 @@
 	<string>Изменить способ перемещения фокуса клавишей Tab</string>
 	<key>Check mark</key>
 	<string>Галочка</string>
+	<key>Choose Apps</key>
+	<string>Выбор приложений</string>
+	<key>Choose App…</key>
+	<string>Выбрать приложение…</string>
 	<key>Choose a keyboard layout</key>
 	<string>Выберите раскладку клавиатуры</string>
 	<key>Choose an app to open</key>
@@ -316,6 +324,8 @@
 	<string>Delete</string>
 	<key>Deleted shape</key>
 	<string>Удалённая фигура</string>
+	<key>Device Control and Data Access</key>
+	<string>Управление устройством и доступ к данным</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
 	<string>Dexterity не может гарантировать, что клавиша Command будет отпущена, поэтому приложения не переключаются.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
@@ -324,12 +334,12 @@
 	<string>Dexterity приостановлен или Mac спит, поэтому ничего не сделано.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity на паузе: касания показываются и распознаются, но ни одно правило не срабатывает.</string>
-	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
-	<string>Dexterity нужно разрешение «Универсальный доступ», чтобы нажимать клавиши яркости.</string>
-	<key>Dexterity needs the Accessibility permission to switch apps.</key>
-	<string>Dexterity нужно разрешение «Универсальный доступ», чтобы переключать приложения.</string>
-	<key>Dexterity needs the Accessibility permission to switch windows.</key>
-	<string>Dexterity нужно разрешение «Универсальный доступ», чтобы переключать окна.</string>
+	<key>Dexterity needs the “%@” permission to press the brightness keys.</key>
+	<string>Dexterity нужно разрешение «%@», чтобы нажимать клавиши яркости.</string>
+	<key>Dexterity needs the “%@” permission to switch apps.</key>
+	<string>Dexterity нужно разрешение «%@», чтобы переключать приложения.</string>
+	<key>Dexterity needs the “%@” permission to switch windows.</key>
+	<string>Dexterity нужно разрешение «%@», чтобы переключать окна.</string>
 	<key>Dexterity uses at most %lld remaps.</key>
 	<string>Dexterity использует не более %lld переназначений.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
@@ -628,6 +638,8 @@
 	<string>Необязательно: добавьте правило для сильного нажатия 1 пальцем и сильно нажмите одним пальцем. Правило срабатывает? Затем удалите правило.</string>
 	<key>Other</key>
 	<string>Другое</string>
+	<key>Override System Protections</key>
+	<string>Обойти защиту системы</string>
 	<key>Page Down</key>
 	<string>Page Down</string>
 	<key>Page Up</key>
@@ -656,6 +668,8 @@
 	<string>Короткая заметка</string>
 	<key>Quit app</key>
 	<string>Завершить приложение</string>
+	<key>Recently Requested</key>
+	<string>Недавно запрошено</string>
 	<key>Record every key to press</key>
 	<string>Запишите каждую клавишу, которую нужно нажать</string>
 	<key>Record the keys to press</key>
@@ -854,6 +868,8 @@
 	<string>Для переключения приложений должен быть включён модуль «Клавиатура».</string>
 	<key>System</key>
 	<string>Система</string>
+	<key>System &amp; App Protection Override</key>
+	<string>Обход защиты системы и приложений</string>
 	<key>System command</key>
 	<string>Системная команда</string>
 	<key>Tab</key>

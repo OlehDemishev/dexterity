@@ -149,7 +149,7 @@ struct ModulesTab: View {
 /// A permission's name as System Settings → Privacy & Security shows it. `raw` is `Permission.rawValue`.
 private func permissionName(_ raw: String) -> String {
     switch raw {
-    case "accessibility": return String(localized: "Accessibility", comment: "macOS privacy permission, as named in System Settings → Privacy & Security.")
+    case "accessibility": return AccessibilityPane.current.name
     case "inputMonitoring": return String(localized: "Input Monitoring", comment: "macOS privacy permission, as named in System Settings → Privacy & Security.")
     case "screenRecording": return String(localized: "Screen Recording", comment: "macOS privacy permission, as named in System Settings → Privacy & Security.")
     default: return raw
@@ -289,18 +289,25 @@ struct EdgeSlidersSection: View {
 
 private struct PermissionsTab: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Form {
-            Section("Accessibility") {
+            Section(AccessibilityPane.current.name) {
                 LabeledContent("Status") {
-                    model.status.accessibilityGranted ? Text("granted") : Text("not granted")
+                    if model.status.accessibility == .someApps {
+                        Text("only single apps", comment: "Permissions tab: macOS allows Dexterity for single apps only, which is not enough.")
+                    } else {
+                        model.status.accessibilityGranted ? Text("granted") : Text("not granted")
+                    }
                 }
                 Text("Needed for keyboard shortcuts, pressing keys, locking the screen, and closing, minimizing or moving windows. Trackpad gestures work without it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack {
-                    Button("Request") { Permissions.requestAccessibility() }
+                    Button(String(localized: "Allow Access…", comment: "Button: asks macOS for the permission Dexterity needs, and shows how to give it.")) {
+                        model.access.allow { openWindow(id: AccessWindow.id) }
+                    }
                     Button("Open System Settings") { Permissions.openSettings(for: .accessibility) }
                 }
             }

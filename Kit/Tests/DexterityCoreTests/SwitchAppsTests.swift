@@ -74,7 +74,9 @@ final class SwitchAppsTests: XCTestCase {
             XCTAssertEqual(state.accessibilityLabel, refusal.message, "VoiceOver reads the same sentence")
             XCTAssertFalse(refusal.message.isEmpty)
         }
-        XCTAssertEqual(AppSwitchRefusal.accessibility.message, "Dexterity needs the Accessibility permission to switch apps.")
+        AccessibilityPane.$override.withValue(.accessibility) {
+            XCTAssertEqual(AppSwitchRefusal.accessibility.message, "Dexterity needs the “Accessibility” permission to switch apps.")
+        }
     }
 
     func testSelectionOfApps() {

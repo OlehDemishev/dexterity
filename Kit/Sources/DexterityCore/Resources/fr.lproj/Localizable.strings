@@ -134,6 +134,8 @@
 	<string>Le texte d’un extrait compte au maximum %lld caractères.</string>
 	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
 	<string>Le nom et la valeur d’une variable doivent comporter de 1 à 40 caractères, et « Appuyer sur plusieurs touches » de 1 à 32 touches. Rien n’a été enregistré ni exécuté.</string>
+	<key>Accessibility</key>
+	<string>Accessibilité</string>
 	<key>Accessibility Settings…</key>
 	<string>Réglages d’accessibilité…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -152,6 +154,8 @@
 	<string>Régler le volume</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Régler le volume en tournant avec 3 doigts</string>
+	<key>Allow System &amp; App Protection Override</key>
+	<string>Permettre d’ignorer les protections du système et des apps</string>
 	<key>Also inside a word.</key>
 	<string>Aussi à l’intérieur d’un mot.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
@@ -244,6 +248,10 @@
 	<string>Modifier la façon dont la touche Tabulation déplace la cible</string>
 	<key>Check mark</key>
 	<string>Coche</string>
+	<key>Choose Apps</key>
+	<string>Choisir des apps</string>
+	<key>Choose App…</key>
+	<string>Choisir une app…</string>
 	<key>Choose a keyboard layout</key>
 	<string>Choisissez une disposition de clavier</string>
 	<key>Choose an app to open</key>
@@ -316,6 +324,8 @@
 	<string>Supprimer</string>
 	<key>Deleted shape</key>
 	<string>Forme supprimée</string>
+	<key>Device Control and Data Access</key>
+	<string>Contrôle de l’appareil et accès aux données</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
 	<string>Dexterity ne peut pas garantir que la touche Commande sera relâchée, donc il ne change pas d’app.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
@@ -324,12 +334,12 @@
 	<string>Dexterity est en pause ou le Mac est en veille, donc rien n’a été fait.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity est en pause : les contacts sont affichés et reconnus, mais aucune règle ne s’exécute.</string>
-	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
-	<string>Dexterity a besoin de l’autorisation « Accessibilité » pour appuyer sur les touches de luminosité.</string>
-	<key>Dexterity needs the Accessibility permission to switch apps.</key>
-	<string>Dexterity a besoin de l’autorisation « Accessibilité » pour changer d’app.</string>
-	<key>Dexterity needs the Accessibility permission to switch windows.</key>
-	<string>Dexterity a besoin de l’autorisation « Accessibilité » pour changer de fenêtre.</string>
+	<key>Dexterity needs the “%@” permission to press the brightness keys.</key>
+	<string>Dexterity a besoin de l’autorisation « %@ » pour appuyer sur les touches de luminosité.</string>
+	<key>Dexterity needs the “%@” permission to switch apps.</key>
+	<string>Dexterity a besoin de l’autorisation « %@ » pour changer d’app.</string>
+	<key>Dexterity needs the “%@” permission to switch windows.</key>
+	<string>Dexterity a besoin de l’autorisation « %@ » pour changer de fenêtre.</string>
 	<key>Dexterity uses at most %lld remaps.</key>
 	<string>Dexterity utilise au plus %lld réaffectations.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
@@ -628,6 +638,8 @@
 	<string>Facultatif : ajoutez une règle pour un clic forcé avec 1 doigt et faites un clic forcé avec un doigt. La règle s’exécute-t-elle ? Supprimez ensuite la règle.</string>
 	<key>Other</key>
 	<string>Autres</string>
+	<key>Override System Protections</key>
+	<string>Ignorer les protections système</string>
 	<key>Page Down</key>
 	<string>Page suivante</string>
 	<key>Page Up</key>
@@ -656,6 +668,8 @@
 	<string>Note rapide</string>
 	<key>Quit app</key>
 	<string>Quitter l’app</string>
+	<key>Recently Requested</key>
+	<string>Demande récente</string>
 	<key>Record every key to press</key>
 	<string>Enregistrez chaque touche à presser</string>
 	<key>Record the keys to press</key>
@@ -854,6 +868,8 @@
 	<string>Pour changer d’app, le module « Clavier » doit être activé.</string>
 	<key>System</key>
 	<string>Système</string>
+	<key>System &amp; App Protection Override</key>
+	<string>Ignorer les protections du système et des apps</string>
 	<key>System command</key>
 	<string>Commande système</string>
 	<key>Tab</key>

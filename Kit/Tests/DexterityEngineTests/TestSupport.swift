@@ -182,6 +182,8 @@ final class FakeKeyboardModule: FakeModule, KeyTapModule {
 /// The Accessibility permission as the fake engine sees it.
 final class FakePermissions {
     var trusted: Bool
+    /// Allowed for single apps only (#156).
+    var someApps = false
     private(set) var requests = 0
 
     init(trusted: Bool) { self.trusted = trusted }
@@ -297,6 +299,7 @@ final class EngineHarness {
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD), handler] },
             isAccessibilityTrusted: { permissions.trusted },
             requestAccessibility: { permissions.request() },
+            accessibilityAccess: { permissions.trusted ? .all : permissions.someApps ? .someApps : .none },
             loginItem: loginItem,
             triggerRecordingTimeout: triggerRecordingTimeout,
             systemPreferences: systemPreferences,

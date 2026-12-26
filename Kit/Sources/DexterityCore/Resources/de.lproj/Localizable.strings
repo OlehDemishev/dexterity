@@ -134,6 +134,8 @@
 	<string>Der Text eines Textbausteins hat höchstens %lld Zeichen.</string>
 	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
 	<string>Der Name und der Wert einer Variable müssen 1 bis 40 Zeichen haben, und „Mehrere Tasten drücken“ 1 bis 32 Tasten. Nichts wurde gesichert oder ausgeführt.</string>
+	<key>Accessibility</key>
+	<string>Bedienungshilfen</string>
 	<key>Accessibility Settings…</key>
 	<string>Bedienungshilfen-Einstellungen …</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -152,6 +154,8 @@
 	<string>Lautstärke ändern</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Lautstärke mit 3 Fingern drehen</string>
+	<key>Allow System &amp; App Protection Override</key>
+	<string>Umgehen der Schutzfunktionen für System und Apps erlauben</string>
 	<key>Also inside a word.</key>
 	<string>Auch innerhalb eines Wortes.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
@@ -244,6 +248,10 @@
 	<string>Ändern des Fokus mit Tabulatortaste</string>
 	<key>Check mark</key>
 	<string>Häkchen</string>
+	<key>Choose Apps</key>
+	<string>Apps</string>
+	<key>Choose App…</key>
+	<string>App auswählen …</string>
 	<key>Choose a keyboard layout</key>
 	<string>Wähle eine Tastaturbelegung</string>
 	<key>Choose an app to open</key>
@@ -316,6 +324,8 @@
 	<string>Rückschritt</string>
 	<key>Deleted shape</key>
 	<string>Gelöschte Form</string>
+	<key>Device Control and Data Access</key>
+	<string>Gerätesteuerung und Datenzugriff</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
 	<string>Dexterity kann nicht sicherstellen, dass die Befehlstaste wieder losgelassen wird, und wechselt deshalb keine Apps.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
@@ -324,12 +334,12 @@
 	<string>Dexterity ist pausiert oder der Mac ist im Ruhezustand, daher wurde nichts ausgeführt.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity ist pausiert: Berührungen werden angezeigt und erkannt, aber keine Regel wird ausgeführt.</string>
-	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
-	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um die Helligkeitstasten zu drücken.</string>
-	<key>Dexterity needs the Accessibility permission to switch apps.</key>
-	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um Apps zu wechseln.</string>
-	<key>Dexterity needs the Accessibility permission to switch windows.</key>
-	<string>Dexterity braucht die Berechtigung „Bedienungshilfen“, um Fenster zu wechseln.</string>
+	<key>Dexterity needs the “%@” permission to press the brightness keys.</key>
+	<string>Dexterity braucht die Berechtigung „%@“, um die Helligkeitstasten zu drücken.</string>
+	<key>Dexterity needs the “%@” permission to switch apps.</key>
+	<string>Dexterity braucht die Berechtigung „%@“, um Apps zu wechseln.</string>
+	<key>Dexterity needs the “%@” permission to switch windows.</key>
+	<string>Dexterity braucht die Berechtigung „%@“, um Fenster zu wechseln.</string>
 	<key>Dexterity uses at most %lld remaps.</key>
 	<string>Dexterity verwendet höchstens %lld Neuzuordnungen.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
@@ -628,6 +638,8 @@
 	<string>Optional: Füge eine Regel für einen kräftigen Klick mit 1 Finger hinzu und klicke kräftig mit einem Finger. Wird die Regel ausgeführt? Lösche die Regel danach.</string>
 	<key>Other</key>
 	<string>Sonstiges</string>
+	<key>Override System Protections</key>
+	<string>Schutzfunktionen des Systems umgehen</string>
 	<key>Page Down</key>
 	<string>Bild ab</string>
 	<key>Page Up</key>
@@ -656,6 +668,8 @@
 	<string>Schnellnotiz</string>
 	<key>Quit app</key>
 	<string>App beenden</string>
+	<key>Recently Requested</key>
+	<string>Zuletzt angefordert</string>
 	<key>Record every key to press</key>
 	<string>Jede zu drückende Taste aufnehmen</string>
 	<key>Record the keys to press</key>
@@ -854,6 +868,8 @@
 	<string>Für den App-Wechsel muss das Modul „Tastatur“ eingeschaltet sein.</string>
 	<key>System</key>
 	<string>System</string>
+	<key>System &amp; App Protection Override</key>
+	<string>Umgehen von Schutzfunktionen für System und Apps</string>
 	<key>System command</key>
 	<string>Systembefehl</string>
 	<key>Tab</key>
