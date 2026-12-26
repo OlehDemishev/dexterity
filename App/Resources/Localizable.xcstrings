@@ -30249,6 +30249,703 @@
           }
         }
       }
+    },
+    "Keyboard, trackpad and mouse locked for cleaning" : {
+      "comment" : "Cleaning lock window: heading, when the trackpad and mouse are locked too.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur, Trackpad und Maus zur Reinigung gesperrt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier, trackpad et souris verrouillés pour le nettoyage"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіатуру, трекпед і мишу заблоковано для чищення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiatura, gładzik i mysz zablokowane na czas czyszczenia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclado, trackpad y ratón bloqueados para limpiarlos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура, трекпад и мышь заблокированы для чистки"
+          }
+        }
+      }
+    },
+    "Keyboard locked for cleaning" : {
+      "comment" : "Cleaning lock window: heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur zur Reinigung gesperrt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier verrouillé pour le nettoyage"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіатуру заблоковано для чищення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiatura zablokowana na czas czyszczenia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclado bloqueado para limpiarlo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура заблокирована для чистки"
+          }
+        }
+      }
+    },
+    "Hold both ⌘ keys for 3 seconds to finish" : {
+      "comment" : "Cleaning lock window: how to end the lock. Both Command keys, the one left and the one right of the space bar.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beenden beide ⌘-Tasten 3 Sekunden lang gedrückt halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez les deux touches ⌘ pendant 3 secondes pour terminer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб завершити, утримуйте обидві клавіші ⌘ 3 секунди"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby zakończyć, przytrzymaj oba klawisze ⌘ przez 3 sekundy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsadas las dos teclas ⌘ durante 3 segundos para terminar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы завершить, удерживайте обе клавиши ⌘ 3 секунды"
+          }
+        }
+      }
+    },
+    "%@ left" : {
+      "comment" : "Cleaning lock window: the time until the lock ends by itself. The value is minutes and seconds, such as 1:59.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишилося %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostało %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось %@"
+          }
+        }
+      }
+    },
+    "Finish" : {
+      "comment" : "Cleaning lock window: button that ends the lock.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finalizar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить"
+          }
+        }
+      }
+    },
+    "The power button, Touch ID, volume, brightness and media keys and trackpad system gestures go on working." : {
+      "comment" : "Cleaning lock window: what the lock cannot stop. Use macOS's own words for Touch ID and the power button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein-/Ausschalter, Touch ID, die Tasten für Lautstärke, Helligkeit und Medien sowie die Trackpad-Gesten des Systems funktionieren weiterhin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bouton d’alimentation, Touch ID, les touches de volume, de luminosité et multimédia ainsi que les gestes système du trackpad continuent de fonctionner."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка живлення, Touch ID, клавіші гучності, яскравості та медіа, а також системні жести трекпеда й далі працюють."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przycisk zasilania, Touch ID, klawisze głośności, jasności i multimediów oraz gesty systemowe gładzika nadal działają."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El botón de encendido, Touch ID, las teclas de volumen, brillo y multimedia y los gestos del sistema del trackpad siguen funcionando."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка питания, Touch ID, клавиши громкости, яркости и мультимедиа, а также системные жесты трекпада продолжают работать."
+          }
+        }
+      }
+    },
+    "Progress of holding both ⌘ keys" : {
+      "comment" : "Cleaning lock window: what VoiceOver calls the progress bar.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortschritt beim Gedrückthalten beider ⌘-Tasten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progression du maintien des deux touches ⌘"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поступ утримування обох клавіш ⌘"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postęp przytrzymywania obu klawiszy ⌘"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progreso al mantener pulsadas las dos teclas ⌘"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ход удержания обеих клавиш ⌘"
+          }
+        }
+      }
+    },
+    "The cleaning lock has ended" : {
+      "comment" : "Said by VoiceOver when the lock for cleaning the keyboard ends.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sperre zur Reinigung ist beendet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le verrouillage pour le nettoyage est terminé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокування для чищення завершено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokada na czas czyszczenia zakończona"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El bloqueo para limpiar ha terminado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокировка для чистки завершена"
+          }
+        }
+      }
+    },
+    "Lock Keyboard for Cleaning" : {
+      "comment" : "Menu item and button: locks the keyboard for a while, so it can be wiped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur zur Reinigung sperren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller le clavier pour le nettoyer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заблокувати клавіатуру для чищення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokuj klawiaturę do czyszczenia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear el teclado para limpiarlo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заблокировать клавиатуру для чистки"
+          }
+        }
+      }
+    },
+    "Ends by itself after %.1f min" : {
+      "comment" : "Settings → Keyboard → Cleaning: how long the lock lasts. %.1f is a number of minutes, “min” stands for minutes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endet von selbst nach %.1f Min."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se termine tout seul après %.1f min"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершується сама через %.1f хв"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kończy się sama po %.1f min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina solo al cabo de %.1f min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершается сама через %.1f мин"
+          }
+        }
+      }
+    },
+    "Lock the trackpad and mouse too" : {
+      "comment" : "Settings → Keyboard → Cleaning: switch; then clicks and scrolling do nothing while the lock lasts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch Trackpad und Maus sperren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller aussi le trackpad et la souris"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокувати також трекпед і мишу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokuj także gładzik i mysz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear también el trackpad y el ratón"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокировать также трекпад и мышь"
+          }
+        }
+      }
+    },
+    "Black screens" : {
+      "comment" : "Settings → Keyboard → Cleaning: every screen turns black, so dirt can be seen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwarze Bildschirme"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrans noirs"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чорні екрани"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czarne ekrany"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantallas en negro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чёрные экраны"
+          }
+        }
+      }
+    },
+    "A small sign" : {
+      "comment" : "Settings → Keyboard → Cleaning: only a small window says that the keyboard is locked.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleiner Hinweis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit panneau"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невелика табличка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mała informacja"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un pequeño aviso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Небольшая табличка"
+          }
+        }
+      }
+    },
+    "While locked" : {
+      "comment" : "Settings → Keyboard → Cleaning: picker for what the screen shows while the lock lasts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während der Sperre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant le verrouillage"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Під час блокування"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podczas blokady"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante el bloqueo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во время блокировки"
+          }
+        }
+      }
+    },
+    "The keyboard module is off or has no access, so nothing can be locked." : {
+      "comment" : "Settings → Keyboard → Cleaning: why the button does nothing.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Tastaturmodul ist aus oder hat keinen Zugriff, daher kann nichts gesperrt werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le module clavier est désactivé ou n’a pas accès : rien ne peut être verrouillé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавіатури вимкнено або він не має доступу, тому нічого заблокувати не можна."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduł klawiatury jest wyłączony lub nie ma dostępu, więc niczego nie można zablokować."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El módulo del teclado está desactivado o no tiene acceso, así que no se puede bloquear nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавиатуры выключен или не имеет доступа, поэтому ничего заблокировать нельзя."
+          }
+        }
+      }
+    },
+    "Cleaning" : {
+      "comment" : "Settings → Keyboard: heading of the section of the lock for cleaning the keyboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinigung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettoyage"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чищення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czyszczenie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpieza"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чистка"
+          }
+        }
+      }
+    },
+    "While locked, keys do nothing and no rule runs. Holding both ⌘ keys for 3 seconds ends it early. The power button, Touch ID, volume, brightness and media keys and trackpad system gestures go on working." : {
+      "comment" : "Settings → Keyboard → Cleaning: what the lock does. Use macOS's own words for Touch ID and the power button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während der Sperre bewirken Tasten nichts und keine Regel wird ausgeführt. Beide ⌘-Tasten 3 Sekunden lang gedrückt halten beendet sie vorzeitig. Ein-/Ausschalter, Touch ID, die Tasten für Lautstärke, Helligkeit und Medien sowie die Trackpad-Gesten des Systems funktionieren weiterhin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant le verrouillage, les touches ne font rien et aucune règle ne s’exécute. Maintenir les deux touches ⌘ pendant 3 secondes le termine plus tôt. Le bouton d’alimentation, Touch ID, les touches de volume, de luminosité et multimédia ainsi que les gestes système du trackpad continuent de fonctionner."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Під час блокування клавіші нічого не роблять і жодне правило не спрацьовує. Утримування обох клавіш ⌘ 3 секунди завершує його раніше. Кнопка живлення, Touch ID, клавіші гучності, яскравості та медіа, а також системні жести трекпеда й далі працюють."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podczas blokady klawisze nic nie robią i żadna reguła się nie uruchamia. Przytrzymanie obu klawiszy ⌘ przez 3 sekundy kończy ją wcześniej. Przycisk zasilania, Touch ID, klawisze głośności, jasności i multimediów oraz gesty systemowe gładzika nadal działają."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante el bloqueo, las teclas no hacen nada y no se ejecuta ninguna regla. Mantener pulsadas las dos teclas ⌘ durante 3 segundos lo termina antes. El botón de encendido, Touch ID, las teclas de volumen, brillo y multimedia y los gestos del sistema del trackpad siguen funcionando."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во время блокировки клавиши ничего не делают и ни одно правило не срабатывает. Удержание обеих клавиш ⌘ в течение 3 секунд завершает её раньше. Кнопка питания, Touch ID, клавиши громкости, яркости и мультимедиа, а также системные жесты трекпада продолжают работать."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

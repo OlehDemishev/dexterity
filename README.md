@@ -443,6 +443,19 @@ and are left alone; the keys are those that type Q and W in your keyboard layout
 from a menu, from a rule or from another program is not held back, and it does not work in password fields, in Dexterity's own
 windows, in apps Dexterity is switched off for, or while paused. Saved in the keyboard module's settings (option `quitProtection`).
 
+## Lock for cleaning
+
+**Lock Keyboard for Cleaning** (the menu bar menu, Settings → Keyboard, or a rule with the action "Lock for cleaning") makes keys
+do nothing, so you can wipe the keyboard. No rule runs meanwhile, from the keyboard, the trackpad or the mouse. In Settings →
+Keyboard → Cleaning you choose how long it lasts (2 minutes; 0.5 to 10), whether clicks and scrolling are blocked too (off), and
+whether every screen turns black or a small sign shows.
+
+It ends by itself after that time, earlier when you hold **both ⌘ keys** for 3 seconds, or with the Finish button (not there while
+the mouse is locked). It also ends on Pause, sleep, the screens sleeping, a user switch, a password field, and when Dexterity quits.
+
+It cannot block the power button, Touch ID, the volume, brightness and media keys, or the trackpad's system gestures, and the
+pointer still moves. It does not start while a password field is active or Dexterity is paused.
+
 ## Leader sequences
 
 A **leader sequence** (rule trigger "Key sequence") is a leader key followed by one to four more keys, for example Hyper+Space, then L.
