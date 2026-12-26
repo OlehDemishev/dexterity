@@ -1,6 +1,6 @@
 # 0060. Protection from ⌘Q and ⌘W, repeated letters, the cleaning lock, the built-in keyboard off
 
-Status: Proposed, 2026-12-26 (#112)
+Status: Accepted, 2026-12-26 (#112; approved by Oleh)
 
 ## Context
 
