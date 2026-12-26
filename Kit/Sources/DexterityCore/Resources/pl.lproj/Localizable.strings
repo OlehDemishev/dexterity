@@ -302,6 +302,8 @@
 	<string>Nie udało się zapisać ustawień warstw.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Nie udało się zachować ustawień modułu, więc nic nie zmieniono.</string>
+	<key>Could not save the quit and close protection settings.</key>
+	<string>Nie udało się zachować ustawień ochrony przed zakończeniem i zamknięciem.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Nie udało się zachować pliku reguł, więc nic nie usunięto.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -430,6 +432,10 @@
 	<string>Ukryj lub pokaż frazy</string>
 	<key>Hold</key>
 	<string>Przytrzymanie</string>
+	<key>Hold %@ to close</key>
+	<string>Przytrzymaj %@, aby zamknąć</string>
+	<key>Hold %@ to quit</key>
+	<string>Przytrzymaj %@, aby zakończyć</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Przytrzymania i stuknięcia obok nieruchomych palców</string>
 	<key>Holds with your rules</key>
@@ -608,6 +614,8 @@
 	<string>Brak okien do przełączenia</string>
 	<key>Not shown: %lld.</key>
 	<string>Nie pokazano: %lld.</string>
+	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
+	<string>Nic nie jest chronione: wybrano „Tylko te aplikacje”, a lista jest pusta.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Nic nie rozpoznano: palec nie wykonał stuknięcia.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -660,6 +668,10 @@
 	<string>Szczypaj niedbale, pozwalając palcom trochę się obracać.</string>
 	<key>Press %@</key>
 	<string>Naciśnij %@</string>
+	<key>Press %@ again to close</key>
+	<string>Naciśnij %@ jeszcze raz, aby zamknąć</string>
+	<key>Press %@ again to quit</key>
+	<string>Naciśnij %@ jeszcze raz, aby zakończyć</string>
 	<key>Press %@ in turn</key>
 	<string>Naciśnij kolejno %@</string>
 	<key>Press at most %lld keys</key>
@@ -916,6 +928,8 @@
 	<string>Skrót „%@” jest częścią tego i zadziała pierwszy.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Skrót „%@” jest początkiem tego i zadziała pierwszy.</string>
+	<key>The app “%@” is in the list more than once.</key>
+	<string>Aplikacja „%@” występuje na liście więcej niż raz.</string>
 	<key>The built-in keyboard</key>
 	<string>Wbudowana klawiatura</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>

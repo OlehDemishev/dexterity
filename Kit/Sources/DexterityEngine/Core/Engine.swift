@@ -28,6 +28,16 @@ public final class Engine {
         set { sequenceHintFeed.onHint = newValue }
     }
     private let sequenceHintFeed = SequenceHintFeed()
+    /// What the hint of the protection from ⌘Q and ⌘W says (ADR-0060), newest only, on main.
+    public var onQuitHint: ((QuitHintState) -> Void)? {
+        get { quitHintFeed.onHint }
+        set { quitHintFeed.onHint = newValue }
+    }
+    private let quitHintFeed = QuitHintFeed()
+    /// The keys that type q and w with ⌘ in the layout in use. Written on main, read by the input thread.
+    private let protectedKeys = Atomic(ProtectedKeys.ansi)
+    /// What `watchInputMethods` was last asked for on account of typing.
+    private var typingNeedsInputSource = false
     /// A trigger recording ended: exactly once per accepted `startTriggerRecording`. Main thread.
     /// A recorded key combo is a key press (ADR-0015): it goes only here, never to status or logs.
     public var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
@@ -286,6 +296,7 @@ public final class Engine {
             // The panel inserts into the app it was opened over: another app ends it (ADR-0054 point 9).
             self?.closeSnippetMenu()
             self?.layoutsModule?.appCameToFront(new)
+            self?.keyboard?.frontAppChanged()
             guard old == Self.systemSettingsBundleID else { return }
             self?.refreshStatus()
         }
@@ -739,6 +750,12 @@ public final class Engine {
         case .saveKeyPresses(let settings):
             return saveKeyPresses(settings)
 
+        case .getQuitProtection:
+            return .quitProtection(quitProtectionState())
+
+        case .saveQuitProtection(let settings):
+            return saveQuitProtection(settings)
+
         case .getLayers:
             return .layers(layerState())
 
@@ -912,6 +929,7 @@ public final class Engine {
         }
         let id = triggerRecording.begin()
         trackpad?.setTriggerRecording(true)
+        keyboard?.endProtection()
         status.recordingTrigger = true
         publish()
         DispatchQueue.main.asyncAfter(deadline: .now() + dependencies.triggerRecordingTimeout) { [weak self] in
@@ -1131,6 +1149,16 @@ public final class Engine {
         let front = frontApp.bundleID.value
         if front == nil || front == ownBundleID { return false }
         return !appKeys.isHolding
+    }
+
+    /// Called by the protection from ⌘Q and ⌘W on the input thread (ADR-0060): the app in front, or nil where nothing may be
+    /// kept back: unknown, Dexterity (its own windows), an excluded app, paused, asleep, recording a trigger, the snippets panel,
+    /// the key tap stopping, the app switcher holding Command. Snapshots only.
+    private func protectedApp() -> String? {
+        if paused.value || asleep.value || keyTapStopping.value || quitting.value || snippetMenuOpen.value { return nil }
+        if triggerRecording.state != .idle || appKeys.isHolding { return nil }
+        guard let front = frontApp.bundleID.value, front != ownBundleID, !excludedApps.value.contains(front) else { return nil }
+        return front
     }
 
     /// Called by the key engine on the input thread once for each event or timer tick (#106, ADR-0051): one snapshot of pause,
@@ -1757,6 +1785,22 @@ public final class Engine {
     }
 
     /// Main thread. The input source is watched only while something typed is matched.
+    /// The input source is watched while abbreviations are armed, or the protection needs to know which keys type q and w.
+    private func updateInputWatch() {
+        let protects = QuitProtectionSettings(settings: moduleSettings[Self.keyboardModuleID] ?? ModuleSettings()).isOn
+            && modules.contains { $0.id == Self.keyboardModuleID && $0.isRunning }
+        watchInputMethods(typingNeedsInputSource || protects)
+        updateProtectedKeys()
+    }
+
+    private func updateProtectedKeys() {
+        guard let layout = inputSource.value.layout else {
+            protectedKeys.set(.ansi)
+            return
+        }
+        protectedKeys.set(ProtectedKeys { [dependencies] in dependencies.commandCharacter(layout, $0) })
+    }
+
     private func watchInputMethods(_ wanted: Bool) {
         guard wanted != watchesInputMethods else { return }
         watchesInputMethods = wanted
@@ -1764,6 +1808,7 @@ public final class Engine {
             inputMethods.start { [weak self] source in
                 guard let self else { return }
                 self.inputSource.set(source)
+                self.updateProtectedKeys()
                 self.inputSourceChanges.increment()
             }
         } else {
@@ -1935,6 +1980,44 @@ public final class Engine {
             module.rulesDidChange(index.value, settings: self.settings)
             updateActionHandlers()
         }
+        refreshStatus()
+        return .ok
+    }
+
+    // MARK: - Protection from ⌘Q and ⌘W (#112, ADR-0060)
+
+    private func quitProtectionState() -> QuitProtectionState {
+        let settings = QuitProtectionSettings(settings: moduleSettings[Self.keyboardModuleID] ?? ModuleSettings())
+        return QuitProtectionState(settings: settings, problems: settings.problems,
+                                   moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false)
+    }
+
+    /// Writes the option and applies it by starting the module again, which forgets whatever the protection waited for.
+    private func saveQuitProtection(_ asked: QuitProtectionSettings) -> CommandResult {
+        let requested = asked.normalized
+        guard let module = modules.first(where: { $0.id == Self.keyboardModuleID }) else {
+            return .failed(message: Loc.format("No module “%@”", Self.keyboardModuleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving key remaps."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings()
+        requested.write(into: &settings)
+        guard QuitProtectionSettings(settings: settings) == requested, store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the quit and close protection settings.", comment: "Error when saving the protection from ⌘Q and ⌘W."))
+        }
+        moduleSettings[module.id] = settings
+        offForSession.remove(module.id)
+        keyRemapsRevision += 1
+        if module.isRunning {
+            stopModule(module)
+            startModule(module)
+            module.rulesDidChange(index.value, settings: self.settings)
+            updateActionHandlers()
+        }
+        updateInputWatch()
         refreshStatus()
         return .ok
     }
@@ -2190,7 +2273,8 @@ public final class Engine {
             }
         }
         status.waitingSnippets = waiting
-        watchInputMethods(!snippets.isEmpty || newIndex.activeTriggers.contains { $0.typedParts != nil })
+        typingNeedsInputSource = !snippets.isEmpty || newIndex.activeTriggers.contains { $0.typedParts != nil }
+        updateInputWatch()
         updateLayoutWatch()
         // A variable no rule mentions any more is forgotten; one a rule still mentions keeps its value (ADR-0053 point 8). Every rule
         // of the file counts, also one that is off or waits: it may be switched on again.
@@ -2570,6 +2654,9 @@ public final class Engine {
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.sequenceHint = { [weak self] content in self?.sequenceHintFeed.post(content) }
+        context.protectedApp = { [weak self] in self?.protectedApp() }
+        context.protectedKeys = { [weak self] in self?.protectedKeys.value ?? .ansi }
+        context.quitHint = { [weak self] hint in self?.quitHintFeed.post(hint) }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
         context.layouts = layoutsHost()
         context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }

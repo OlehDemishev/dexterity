@@ -83,6 +83,12 @@ public final class ModuleContext {
     /// A snapshot of what decides whether a rule can run a key trigger, and the way to run it from that same snapshot (#106, ADR-0051).
     /// Input thread. The engine sets it; without one nothing can fire (fail open).
     var keyTriggerSession: () -> KeyEngine.KeyTriggerSession = { KeyEngine.KeyTriggerSession() }
+    /// For the protection from ⌘Q and ⌘W (ADR-0060): the app in front, nil when nothing may be kept back (unknown, Dexterity,
+    /// paused, asleep, recording); the keys that type q and w with ⌘; its hint. Input thread; snapshots only. Without them
+    /// nothing is kept back.
+    var protectedApp: () -> String? = { nil }
+    var protectedKeys: () -> ProtectedKeys = { .ansi }
+    var quitHint: (QuitHint?) -> Void = { _ in }
     /// Tells the leader hint panel what to show (#107, ADR-0052). Input thread; never blocks. The default shows nothing.
     var sequenceHint: (SequenceHintContent) -> Void = { _ in }
     /// What matching and inserting abbreviations needs from the engine (ADR-0054). Without one nothing is ever matched.

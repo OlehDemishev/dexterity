@@ -279,6 +279,8 @@ final class EngineHarness {
         /// The clipboard a snippet is pasted through (#109): never this Mac's.
         clipboard: ClipboardAccess = NoClipboard(),
         inputMethods: InputMethodWatching = NoInputMethods(),
+        /// What a layout's keys type with ⌘ (ADR-0060): made up, never this Mac's layout.
+        commandCharacter: @escaping (Data, UInt16) -> String = { _, _ in "" },
         /// Secure Input (#109): never asked of this Mac.
         secureInput: @escaping () -> Bool = { false },
         /// The keyboard layouts (#110): never this Mac's.
@@ -320,6 +322,7 @@ final class EngineHarness {
             keySender: keySender,
             clipboard: clipboard,
             inputMethods: inputMethods,
+            commandCharacter: commandCharacter,
             secureInputIsOn: secureInput,
             keyboardLayouts: keyboardLayouts,
             snippetMenuDelay: 0.02,

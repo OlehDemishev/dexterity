@@ -19,6 +19,7 @@ final class SecurityAuditTests: XCTestCase {
         case setGestureCheck, saveGestureCheck
         case listShapes, startShapeRecording, cancelShapeRecording, saveShape, deleteShape
         case listKeyRemaps, refreshKeyboards, saveKeyRemaps, getHyperSuper, saveHyperSuper, getKeyPresses, saveKeyPresses, getLayers, saveLayers
+        case getQuitProtection, saveQuitProtection
         case getVariables, turnAllVariablesOff
         case listSnippets, saveSnippet, deleteSnippet, setSnippetEnabled, approveSnippets, importSnippets
         case insertSnippetFromMenu, closeSnippetMenu
@@ -70,6 +71,8 @@ final class SecurityAuditTests: XCTestCase {
         case .saveKeyPresses: return .saveKeyPresses
         case .getLayers: return .getLayers
         case .saveLayers: return .saveLayers
+        case .getQuitProtection: return .getQuitProtection
+        case .saveQuitProtection: return .saveQuitProtection
         case .getVariables: return .getVariables
         case .turnAllVariablesOff: return .turnAllVariablesOff
         case .listSnippets: return .listSnippets
@@ -129,6 +132,7 @@ final class SecurityAuditTests: XCTestCase {
             .getHyperSuper, .saveHyperSuper(settings: HyperSuperSettings()),
             .getKeyPresses, .saveKeyPresses(settings: KeyPressSettings()),
             .getLayers, .saveLayers(settings: LayerSettings()),
+            .getQuitProtection, .saveQuitProtection(settings: QuitProtectionSettings()),
             .getVariables, .listShortcuts, .listKeyboardLayouts, .getLayoutSettings, .saveLayoutSettings(settings: LayoutModuleSettings()), .getFunctionKeys, .requestAccessibility, .listSnippets, .saveSnippet(snippet: Snippet(text: "x")), .deleteSnippet(id: "x"), .setSnippetEnabled(id: "x", enabled: true),
          .approveSnippets(fingerprints: []), .importSnippets(snippets: []),
             .insertSnippetFromMenu(id: "x", session: 1), .closeSnippetMenu(session: 1),
@@ -151,7 +155,7 @@ final class SecurityAuditTests: XCTestCase {
     private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck,
                                          .listShapes, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
                                          .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper,
-                                         .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers, .getLayoutSettings, .saveLayoutSettings,
+                                         .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers, .getQuitProtection, .saveQuitProtection, .getLayoutSettings, .saveLayoutSettings,
                                          .getVariables, .turnAllVariablesOff,
                                          .listSnippets, .saveSnippet, .deleteSnippet, .setSnippetEnabled, .approveSnippets, .importSnippets,
                                          .insertSnippetFromMenu, .closeSnippetMenu,

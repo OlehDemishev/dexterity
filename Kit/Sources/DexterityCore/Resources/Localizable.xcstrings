@@ -15270,6 +15270,47 @@
         }
       }
     },
+    "Could not save the quit and close protection settings." : {
+      "comment" : "Error when saving the protection from ⌘Q and ⌘W.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen für den Schutz beim Beenden und Schließen konnten nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages de la protection contre la fermeture."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти параметри захисту від завершення та закриття."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować ustawień ochrony przed zakończeniem i zamknięciem."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido guardar los ajustes de la protección al salir y cerrar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки защиты от завершения и закрытия."
+          }
+        }
+      }
+    },
     "Could not save the settings, so nothing was changed." : {
       "comment" : "Error when a general setting is changed and config.json cannot be written.",
       "localizations" : {
@@ -15557,6 +15598,88 @@
         }
       }
     },
+    "Hold %@ to close" : {
+      "comment" : "Hint on screen while a close shortcut is kept back: it must be held. %@ is the shortcut, e.g. ⌘W. Use macOS's own word for Close.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Schließen %@ gedrückt halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez %@ pour fermer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте %@, щоб закрити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj %@, aby zamknąć"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado %@ para cerrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте %@, чтобы закрыть"
+          }
+        }
+      }
+    },
+    "Hold %@ to quit" : {
+      "comment" : "Hint on screen while a quit shortcut is kept back: it must be held. %@ is the shortcut, e.g. ⌘Q. Use macOS's own word for Quit.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beenden %@ gedrückt halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez %@ pour quitter"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте %@, щоб завершити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj %@, aby zakończyć"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado %@ para salir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте %@, чтобы завершить"
+          }
+        }
+      }
+    },
     "Home" : {
       "comment" : "The Home key of a keyboard, as macOS names it.",
       "localizations" : {
@@ -15803,6 +15926,47 @@
         }
       }
     },
+    "Nothing is protected: “only the listed apps” is chosen and the list is empty." : {
+      "comment" : "Quit and close protection: shown when only the listed apps are protected and no app is listed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts ist geschützt: „Nur diese Apps“ ist gewählt und die Liste ist leer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’est protégé : « Uniquement ces apps » est choisi et la liste est vide."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не захищено: вибрано «Лише ці програми», а список порожній."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest chronione: wybrano „Tylko te aplikacje”, a lista jest pusta."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nada protegido: se ha elegido «Solo estas apps» y la lista está vacía."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не защищено: выбрано «Только эти программы», а список пуст."
+          }
+        }
+      }
+    },
     "Page Down" : {
       "comment" : "The Page Down key, as macOS names it.",
       "localizations" : {
@@ -15881,6 +16045,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Page Up"
+          }
+        }
+      }
+    },
+    "Press %@ again to close" : {
+      "comment" : "Hint on screen after the first press of a close shortcut. %@ is the shortcut, e.g. ⌘W. Use macOS's own word for Close.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Schließen %@ erneut drücken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez à nouveau sur %@ pour fermer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть %@ ще раз, щоб закрити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij %@ jeszcze raz, aby zamknąć"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa %@ de nuevo para cerrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите %@ ещё раз, чтобы закрыть"
+          }
+        }
+      }
+    },
+    "Press %@ again to quit" : {
+      "comment" : "Hint on screen after the first press of a quit shortcut. %@ is the shortcut, e.g. ⌘Q. Use macOS's own word for Quit.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beenden %@ erneut drücken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez à nouveau sur %@ pour quitter"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть %@ ще раз, щоб завершити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij %@ jeszcze raz, aby zakończyć"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa %@ de nuevo para salir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите %@ ещё раз, чтобы завершить"
           }
         }
       }
@@ -21321,6 +21567,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сокращение «%@» — часть этого и сработает первым."
+          }
+        }
+      }
+    },
+    "The app “%@” is in the list more than once." : {
+      "comment" : "Quit and close protection: shown when an app is listed twice. %@ is the app's identifier.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App „%@“ steht mehrfach in der Liste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app « %@ » figure plusieurs fois dans la liste."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програма «%@» є у списку більше одного разу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja „%@” występuje na liście więcej niż raz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app «%@» aparece más de una vez en la lista."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Программа «%@» есть в списке более одного раза."
           }
         }
       }

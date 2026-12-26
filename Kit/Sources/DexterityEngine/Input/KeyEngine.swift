@@ -164,7 +164,7 @@ final class KeyEngine {
             return event
         }
         switch decision {
-        case .pass: return .replace(ended + [stripped(event)])
+        case .pass: return .replace(ended + [stripped(event).typed])
         case .swallow: return .replace(ended)
         case .replace(let events): return .replace(ended + events.map(stripped))
         case .passAfter(let events, let flags): return .passAfter(ended + events.map(stripped), flags: flags)
