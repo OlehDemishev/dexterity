@@ -14,6 +14,7 @@ public enum ModuleOptions {
         CleaningLockSettings.optionKey: reads(CleaningLockSettings.self),
         KeepAwakeSettings.optionKey: reads(KeepAwakeSettings.self),
         MacLoadSettings.optionKey: reads(MacLoadSettings.self),
+        QuickActionsSettings.optionKey: reads(QuickActionsSettings.self),
         KeyRemapList.optionKey: { KeyRemapList.isReadable($0) },
         KeyRemapList.legacyOptionKey: { KeyRemapList.isReadable($0) }
     ]

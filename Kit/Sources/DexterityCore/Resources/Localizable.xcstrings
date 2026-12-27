@@ -1436,6 +1436,185 @@
         }
       }
     },
+    "%lld disks ejected." : {
+      "comment" : "Shown after “Eject disks”. The value is how many disks were ejected. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld disk ejected."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld disks ejected."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Volume ausgeworfen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Volumes ausgeworfen."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld disque éjecté."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld disques éjectés."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld disques éjectés."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld disco expulsado."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld discos expulsados."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld discos expulsados."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вийнято %lld диск."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вийнято %lld диски."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вийнято %lld дисків."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вийнято %lld диска."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wysunięto %lld dysk."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wysunięto %lld dyski."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wysunięto %lld dysków."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wysunięto %lld dysku."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Извлечён %lld диск."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Извлечено %lld диска."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Извлечено %lld дисков."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Извлечено %lld диска."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld fingers touched: more than this gesture uses." : {
       "comment" : "Touch Visualizer: why a gesture was not recognized. The number of fingers that touched. Plural.",
       "localizations" : {
@@ -15434,6 +15613,47 @@
         }
       }
     },
+    "Could not save the quick actions settings." : {
+      "comment" : "Error when saving the settings of the feature Quick actions.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen der Schnellaktionen konnten nicht gesichert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar los ajustes de las acciones rápidas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages des actions rapides."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować ustawień szybkich czynności."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки быстрых действий."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти параметри швидких дій."
+          }
+        }
+      }
+    },
     "Could not save the quit and close protection settings." : {
       "comment" : "Error when saving the protection from ⌘Q and ⌘W.",
       "localizations" : {
@@ -15512,6 +15732,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить настройки, поэтому ничего не изменено."
+          }
+        }
+      }
+    },
+    "Dark Mode could not be switched." : {
+      "comment" : "Shown after “Switch Dark Mode on or off” when it did not work. Use the macOS name for Dark Mode.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dunkelmodus konnte nicht umgeschaltet werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo activar o desactivar el modo oscuro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’activer ou de désactiver le mode sombre."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się przełączyć trybu ciemnego."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось переключить тёмный режим."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перемкнути темний режим."
           }
         }
       }
@@ -15598,6 +15859,88 @@
         }
       }
     },
+    "Eject disks" : {
+      "comment" : "System command: eject every external and removable disk, as Finder's Eject does. Use Finder's word for Eject.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volumes auswerfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expulsar discos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éjecter les disques"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysuń dyski"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Извлечь диски"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вийняти диски"
+          }
+        }
+      }
+    },
+    "Empty Trash" : {
+      "comment" : "System command: empty the Trash; Dexterity asks first. Use Finder's words, as in its menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb entleeren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaciar papelera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vider la corbeille"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opróżnij Kosz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить Корзину"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистити Смітник"
+          }
+        }
+      }
+    },
     "End" : {
       "comment" : "The End key of a keyboard, as macOS names it.",
       "localizations" : {
@@ -15676,6 +16019,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escape"
+          }
+        }
+      }
+    },
+    "Finder did not answer in time. The Trash may still be emptying." : {
+      "comment" : "Shown after “Empty Trash” when Finder took too long. Use macOS's names for Finder and the Trash.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Finder hat nicht rechtzeitig geantwortet. Der Papierkorb wird vielleicht noch entleert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Finder no respondió a tiempo. Puede que la papelera aún se esté vaciando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Finder n’a pas répondu à temps. La corbeille est peut-être encore en train de se vider."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder nie odpowiedział na czas. Kosz może być nadal opróżniany."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder не ответил вовремя. Корзина, возможно, ещё очищается."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder не відповів вчасно. Смітник, можливо, ще очищається."
           }
         }
       }
@@ -16582,6 +16966,129 @@
         }
       }
     },
+    "macOS did not answer in time, so Dark Mode may not have changed." : {
+      "comment" : "Shown after “Switch Dark Mode on or off” when macOS took too long. Use the macOS name for Dark Mode.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat nicht rechtzeitig geantwortet; der Dunkelmodus wurde vielleicht nicht umgeschaltet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no respondió a tiempo, así que puede que el modo oscuro no haya cambiado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS n’a pas répondu à temps : le mode sombre n’a peut-être pas changé."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nie odpowiedział na czas, więc tryb ciemny mógł się nie zmienić."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не ответила вовремя, поэтому тёмный режим мог не переключиться."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не відповіла вчасно, тож темний режим міг не змінитися."
+          }
+        }
+      }
+    },
+    "macOS does not let Dexterity control Finder. Allow it in System Settings → Privacy & Security → Automation." : {
+      "comment" : "Shown after “Empty Trash” when macOS refused. Use macOS's own names for System Settings, Privacy & Security, Automation and Finder.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS erlaubt Dexterity nicht, den Finder zu steuern. Erlaube es unter Systemeinstellungen → Datenschutz & Sicherheit → Automation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no permite que Dexterity controle el Finder. Autorízalo en Ajustes del Sistema → Privacidad y seguridad → Automatización."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS n’autorise pas Dexterity à contrôler le Finder. Autorisez-le dans Réglages Système → Confidentialité et sécurité → Automatisation."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nie pozwala Dexterity sterować Finderem. Zezwól na to w Ustawieniach systemowych → Prywatność i ochrona → Automatyzacja."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не разрешает Dexterity управлять Finder. Разрешите это в приложении «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не дає Dexterity керувати Finder. Дозвольте це у програмі «Системні параметри» → «Приватність і безпека» → «Автоматизація»."
+          }
+        }
+      }
+    },
+    "macOS does not let Dexterity control System Events. Allow it in System Settings → Privacy & Security → Automation." : {
+      "comment" : "Shown after “Switch Dark Mode on or off” when macOS refused. Use macOS's own names for System Settings, Privacy & Security and Automation. “System Events” is the name of a part of macOS and is not translated.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS erlaubt Dexterity nicht, „System Events“ zu steuern. Erlaube es unter Systemeinstellungen → Datenschutz & Sicherheit → Automation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no permite que Dexterity controle System Events. Autorízalo en Ajustes del Sistema → Privacidad y seguridad → Automatización."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS n’autorise pas Dexterity à contrôler System Events. Autorisez-le dans Réglages Système → Confidentialité et sécurité → Automatisation."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nie pozwala Dexterity sterować System Events. Zezwól na to w Ustawieniach systemowych → Prywatność i ochrona → Automatyzacja."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не разрешает Dexterity управлять System Events. Разрешите это в приложении «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не дає Dexterity керувати System Events. Дозвольте це у програмі «Системні параметри» → «Приватність і безпека» → «Автоматизація»."
+          }
+        }
+      }
+    },
     "macOS refused to keep the Mac awake." : {
       "comment" : "Error and short on-screen notice: macOS did not accept the request that stops the Mac from going to sleep.",
       "localizations" : {
@@ -16660,6 +17167,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нажатие средней кнопкой"
+          }
+        }
+      }
+    },
+    "mission control lock sleep display dark mode appearance eject disk trash empty" : {
+      "comment" : "Search words for the System command action, separated by spaces. Not shown. Add the words people use for these commands.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mission control sperren ruhezustand display bildschirm dunkelmodus erscheinungsbild auswerfen festplatte papierkorb entleeren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mission control bloquear reposo pantalla modo oscuro aspecto expulsar disco papelera vaciar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mission control verrouiller veille écran mode sombre apparence éjecter disque corbeille vider"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mission control zablokuj uśpij ekran tryb ciemny wygląd wysuń dysk kosz opróżnij"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mission control блокировка сон экран дисплей тёмный режим тема оформление извлечь диск корзина очистить"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mission control замкнути сон дисплей екран темний режим вигляд вийняти диск смітник очистити"
           }
         }
       }
@@ -16992,6 +17540,47 @@
         }
       }
     },
+    "Not ejected, may still be in use: %@" : {
+      "comment" : "Shown after “Eject disks” when some disks could not be ejected, probably because an app uses them. The value is the disks' names, separated by commas. Use Finder's words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht ausgeworfen, eventuell noch in Verwendung: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin expulsar, posiblemente aún en uso: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éjection impossible, peut-être encore en cours d’utilisation : %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wysunięto, być może nadal w użyciu: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось извлечь: %@. Возможно, с этим ещё работает какое-то приложение."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося вийняти: %@. Можливо, з цим ще працює якась програма."
+          }
+        }
+      }
+    },
     "Nothing is protected: “only the listed apps” is chosen and the list is empty." : {
       "comment" : "Quit and close protection: shown when only the listed apps are protected and no app is listed.",
       "localizations" : {
@@ -17234,6 +17823,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чтобы выключить, нажмите %@ или Escape"
+          }
+        }
+      }
+    },
+    "Quick actions" : {
+      "comment" : "The name of the feature with buttons for Dark Mode, locking the screen, turning the display off, ejecting disks and emptying the Trash: the module in Settings and the card in the menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellaktionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acciones rápidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions rapides"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkie czynności"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые действия"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидкі дії"
           }
         }
       }
@@ -22801,6 +23431,47 @@
         }
       }
     },
+    "Switch Dark Mode on or off" : {
+      "comment" : "System command: the Mac's appearance goes from light to dark or back. Use the macOS name for Dark Mode.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dunkelmodus ein- oder ausschalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar el modo oscuro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver le mode sombre"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz tryb ciemny"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить тёмный режим"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути темний режим"
+          }
+        }
+      }
+    },
     "Switch Keep Awake off" : {
       "comment" : "Action title: end the hold of the feature “Keep Awake”. Use the feature's name in your language.",
       "localizations" : {
@@ -23207,6 +23878,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Модуль сейчас выключен, но выбор не удалось сохранить: после перезапуска Dexterity он снова будет включён."
+          }
+        }
+      }
+    },
+    "The question about the Trash is no longer open, so nothing was emptied." : {
+      "comment" : "Error when the button that empties the Trash was pressed after the question had been closed. Use macOS's name for the Trash.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Frage zum Papierkorb ist nicht mehr offen, deshalb wurde nichts entleert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pregunta sobre la papelera ya no está abierta, así que no se ha vaciado nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La question sur la corbeille n’est plus ouverte : rien n’a été vidé."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pytanie o Kosz nie jest już otwarte, więc niczego nie opróżniono."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вопрос о Корзине уже закрыт, поэтому ничего не очищено."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запитання про Смітник уже закрито, тому нічого не очищено."
+          }
+        }
+      }
+    },
+    "The quick actions settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again." : {
+      "comment" : "Error when saving the settings of the feature Quick actions.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungsdatei der Schnellaktionen wurde auf der Festplatte geändert, deshalb wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo de ajustes de las acciones rápidas cambió en el disco, así que no se guardó nada. Los ajustes muestran ahora el archivo tal como está. Revísalo e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier de réglages des actions rapides a été modifié sur le disque : rien n’a été enregistré. Les réglages montrent maintenant le fichier tel qu’il est. Vérifiez-le et réessayez."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik ustawień szybkich czynności zmienił się na dysku, więc niczego nie zachowano. Ustawienia pokazują teraz plik takim, jaki jest. Sprawdź go i spróbuj ponownie."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл настроек быстрых действий изменился на диске, поэтому ничего не сохранено. Теперь настройки показывают файл как он есть. Проверьте его и попробуйте ещё раз."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл параметрів швидких дій змінився на диску, тому нічого не збережено. Тепер параметри показують файл таким, яким він є. Перевірте його та спробуйте ще раз."
           }
         }
       }
@@ -30621,6 +31374,88 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "The Trash could not be emptied." : {
+      "comment" : "Shown after “Empty Trash” when it did not work. Use macOS's name for the Trash.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Papierkorb konnte nicht entleert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo vaciar la papelera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vider la corbeille."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się opróżnić Kosza."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось очистить Корзину."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося очистити Смітник."
+          }
+        }
+      }
+    },
+    "There are no disks to eject." : {
+      "comment" : "Shown after “Eject disks” when no external or removable disk is connected.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Volumes zum Auswerfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay discos que expulsar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun disque à éjecter."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma dysków do wysunięcia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет дисков, которые можно извлечь."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає дисків, які можна вийняти."
           }
         }
       }
@@ -38666,47 +39501,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "немає значення"
-          }
-        }
-      }
-    },
-    "mission control lock sleep display" : {
-      "comment" : "Search words for the System command action, separated by spaces. Not shown.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mission control sperren ruhezustand bildschirm display"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mission control bloquear reposo pantalla"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mission control verrouiller veille écran"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mission control zablokuj uśpij ekran monitor"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mission control заблокировать сон экран дисплей"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mission control замкнути сон екран дисплей"
           }
         }
       }

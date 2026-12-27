@@ -56,6 +56,24 @@
 			<string>%lld clics avec ⌘, ⌥, ⌃ ou ⇧ enfoncée</string>
 		</dict>
 	</dict>
+	<key>%lld disks ejected.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld disques éjectés.</string>
+			<key>one</key>
+			<string>%lld disque éjecté.</string>
+			<key>other</key>
+			<string>%lld disques éjectés.</string>
+		</dict>
+	</dict>
 	<key>%lld drags or held buttons</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

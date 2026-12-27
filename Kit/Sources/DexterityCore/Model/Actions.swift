@@ -8,6 +8,16 @@ public enum SnapPosition: String, Codable, CaseIterable, Sendable {
 
 public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     case missionControl, lockScreen, sleepDisplay
+    /// Quick actions (#172, ADR-0062 point 6). A file of this version with one of them is unreadable (kept) for an older one.
+    case toggleDarkMode, ejectDisks, emptyTrash
+
+    /// One of those three: the engine performs them itself, and they stop while Dexterity is paused.
+    public var isQuickAction: Bool {
+        switch self {
+        case .toggleDarkMode, .ejectDisks, .emptyTrash: return true
+        case .missionControl, .lockScreen, .sleepDisplay: return false
+        }
+    }
 }
 
 /// A level of the system that a continuous gesture can follow (#65, ADR-0036): the same levels as the
@@ -111,6 +121,11 @@ public enum Action: Hashable, Sendable {
         case .pressKeys, .playMacro: return true
         default: return false
         }
+    }
+
+    public var isQuickAction: Bool {
+        if case .system(let command) = self { return command.isQuickAction }
+        return false
     }
 
     public var isMacro: Bool {

@@ -16,6 +16,24 @@ public final class EngineForChecks {
     private let awake = CheckKeepAwakeSystem()
     private let secure = Atomic(false)
     private let load = CheckMacLoadSystem()
+    private let quick = CheckQuickActionSystem()
+
+    /// The scripts the made-up Mac was asked to run (#172), oldest first. None of them ever runs.
+    public var quickScripts: [QuickScript] { quick.waiting.map(\.script) }
+
+    /// The oldest script that waits ends like this.
+    public func answerQuickScript(_ run: QuickScriptRun) {
+        guard !quick.waiting.isEmpty else { return }
+        quick.waiting.removeFirst().done(run)
+    }
+
+    /// The made-up mounted volumes, and those that cannot be ejected. Set them before ejecting.
+    public func setVolumes(_ volumes: [MountedVolume], inUse: Set<String> = []) {
+        quick.lock.lock()
+        defer { quick.lock.unlock() }
+        quick.mounted = volumes
+        quick.inUse = inUse
+    }
 
     /// How often the made-up Mac was read for "Mac load" (#172), and in how long the next reading is due (nil: no timer). Both
     /// after the module's own queue is done.
@@ -97,7 +115,7 @@ public final class EngineForChecks {
             makeModules: { [module, awake, load] in
                 let macLoad = MacLoadModule(system: load)
                 load.queue = macLoad.worker.queue
-                return [module, LayoutsModule(), KeepAwakeModule(system: awake), macLoad] },
+                return [module, LayoutsModule(), KeepAwakeModule(system: awake), macLoad, QuickActionsModule()] },
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
             isAccessibilityTrusted: { true },
             requestAccessibility: {},
@@ -108,6 +126,7 @@ public final class EngineForChecks {
             macroPointer: pointer,
             secureInputIsOn: { secure.value },
             keyboardLayouts: layoutList,
+            quickActions: quick,
             followsFrontApp: false
         ), autoEnableLaunchAtLogin: false)
         engine.frontApp.bundleID.set("test.front")
@@ -181,6 +200,28 @@ private final class CheckMacLoadSystem: MacLoadSystem {
     func readProcesses(_ done: @escaping (String?, Int32?) -> Void) { done("1 2.0 /bin/made-up", nil) }
     func setTimer(_ delay: TimeInterval?, on queue: DispatchQueue, _ fire: @escaping () -> Void) {
         self.delay = delay
+    }
+}
+
+/// Scripts nothing and ejects nothing of this Mac: it keeps what it was asked, and takes a volume off its own list.
+private final class CheckQuickActionSystem: QuickActionSystem {
+    var waiting: [(script: QuickScript, done: (QuickScriptRun) -> Void)] = []
+    let lock = NSLock()
+    var mounted: [MountedVolume] = []
+    var inUse: Set<String> = []
+
+    func run(_ script: QuickScript, done: @escaping (QuickScriptRun) -> Void) { waiting.append((script, done)) }
+    func volumes() -> [MountedVolume] {
+        lock.lock()
+        defer { lock.unlock() }
+        return mounted
+    }
+    func eject(path: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !inUse.contains(path) else { return false }
+        mounted.removeAll { $0.path == path }
+        return true
     }
 }
 

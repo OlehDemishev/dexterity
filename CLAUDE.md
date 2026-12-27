@@ -320,6 +320,16 @@ behind `System/KeepAwakeSystem.swift` (default asserts and reads nothing; `MacKe
 `keepAwake` (no approval: no code, no key, no input taken away). Commands `getKeepAwake` / `saveKeepAwake` (app only), `holdAwake` /
 `releaseAwake`. App: `App/Sources/System` (model, menu part, Settings → System, the menu bar mark).
 
+Quick actions (#172, ADR-0062 points 2, 3, 6): `DexterityCore/QuickActions` (the five buttons, settings = option `quickActions` of
+modules/quickactions.json, `EjectChoice` = which volumes, pure, `QuickScript` = the two fixed scripts and the reading of their
+failure, `QuickNotice`), `Actions/QuickActionsRunner.swift` (Dark Mode, ejecting on its own queue, the Trash question; one run of
+each) behind `System/QuickActionSystem.swift` (default does nothing; `LiveQuickActionSystem` only in `.live`),
+`System/CommandOutput.swift` (shared with Mac load). The module `quickactions` (off by default) only decides whether the menu has
+the card. In rules they are `SystemCommand`s (`QuickActionHandler`); lock screen and display off go the old way. Commands
+`getQuickActions` / `saveQuickActions` / `performQuickAction` / `dismissQuickNotice` / `confirmEmptyTrash` / `cancelEmptyTrash`
+(app only). `Engine.onTrashQuestion`, `onQuickNotice`. App: `App/Sources/QuickActions` (model, card, Settings → System, the
+question window).
+
 Recording a macro (#114, ADR-0061 part 2): `Macro/MacroRecorder.swift` (pure, events and times in, never a clock: what is a step, what
 is left out and counted, `MacroRecordingEnd`). `Input/MacroRecording.swift`: `MacroRecordingController` (the recorder under a lock, its own
 short timer for the time limit, Secure Input and the permission) behind `KeyTapping.recording` (the key tap) and `MacroPointerTapping` (a
@@ -713,6 +723,12 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   stop or sleep reaches the module and gets a case in `MacLoadEngineTests`; its random test (`MODEL_SEED`) must stay green. Readings
   and process names are never in `dexLog`, the status, a file or a report (a test scans the files). Tests use
   `FakeMacLoadSystem` and a fake notification sender; no test posts a notification or asks for the permission.
+- **Quick actions (#172, ADR-0062): the Trash cannot be brought back.** The engine never empties by itself: only
+  `confirmEmptyTrash` with the number of the open question, sent by the app's own window, once. Pause, sleep and Quit answer no.
+  No default button; Return, repeating keys and keys Dexterity presses itself are ignored (`TrashQuestionPanel`). A rule with `emptyTrash` needs approval and only the
+  app starts it. Ejecting never by force, never on main; `EjectChoice` leaves the startup disk and the disks of the app and the
+  config folder. Names of volumes go only into a `QuickNotice` (card, on screen). Tests use fakes: no test runs a script, ejects
+  or empties.
 - A module option that holds JSON text needs an entry in `ModuleOptions.readers` (#160): text that cannot be read is then copied to
   backups/broken-… and named in the menu, before a save in Settings writes over it.
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
@@ -839,6 +855,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   never run. The executor skips `adjustLevel`, `runRule` refuses edge rules: a level only follows a finger.
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh
   refuses. The private key is in the Mac Mini Keychain only; never run `generate_keys` without the owner.
+- CI compiles with an older Xcode (26.3) than the Mac mini, so a green check.sh does not prove that CI compiles: give a literal like
+  `.max - 9` its type, and no long chain of `+` or `??` in one expression (an array with a type and `compactMap`/`flatMap` instead).
 - The skeleton was written without a compiler. Expect a first round of compile fixes (issue #1).
 
 ## Definition of done

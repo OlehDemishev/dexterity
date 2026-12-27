@@ -128,7 +128,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .sendShortcut: words = Loc.string("shortcut send keyboard combo", comment: "Search words for the Press keys action, separated by spaces. Not shown.")
         case .openApp: words = Loc.string("launch start application", comment: "Search words for the Open app action, separated by spaces. Not shown.")
         case .openURL: words = Loc.string("url web website browser", comment: "Search words for the Open link action, separated by spaces. Not shown.")
-        case .system: words = Loc.string("mission control lock sleep display", comment: "Search words for the System command action, separated by spaces. Not shown.")
+        case .system: words = Loc.string("mission control lock sleep display dark mode appearance eject disk trash empty", comment: "Search words for the System command action, separated by spaces. Not shown. Add the words people use for these commands.")
         case .showHUD: words = Loc.string("hud message notify", comment: "Search words for the Show text action, separated by spaces. Not shown.")
         case .delay: words = Loc.string("delay pause seconds", comment: "Search words for the Wait action, separated by spaces. Not shown.")
         case .runShell: words = Loc.string("terminal bash zsh script", comment: "Search words for the Run shell command action, separated by spaces. Not shown.")
@@ -637,6 +637,21 @@ extension SystemCommand {
         case .missionControl: return Loc.string("Mission Control", comment: "System command and macOS feature name. Use the name macOS uses in your language.")
         case .lockScreen: return Loc.string("Lock screen", comment: "System command: lock the screen, like Lock Screen in the Apple menu.")
         case .sleepDisplay: return Loc.string("Turn display off", comment: "System command: put the display to sleep.")
+        case .toggleDarkMode: return Loc.string("Switch Dark Mode on or off", comment: "System command: the Mac's appearance goes from light to dark or back. Use the macOS name for Dark Mode.")
+        case .ejectDisks: return Loc.string("Eject disks", comment: "System command: eject every external and removable disk, as Finder's Eject does. Use Finder's word for Eject.")
+        case .emptyTrash: return Loc.string("Empty Trash", comment: "System command: empty the Trash; Dexterity asks first. Use Finder's words, as in its menu.")
+        }
+    }
+
+    /// SF Symbol name.
+    public var symbol: String {
+        switch self {
+        case .missionControl: return "rectangle.3.group"
+        case .lockScreen: return "lock"
+        case .sleepDisplay: return "display"
+        case .toggleDarkMode: return "circle.lefthalf.filled"
+        case .ejectDisks: return "eject"
+        case .emptyTrash: return "trash"
         }
     }
 }

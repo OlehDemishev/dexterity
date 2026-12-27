@@ -4,6 +4,11 @@ import DexterityCore
 /// Marks events Dexterity posts itself so the tap does not catch them again.
 let syntheticEventMarker: Int64 = 0x4445_5854 // "DEXT"
 
+/// Whether Dexterity posted this event itself: a question that cannot be undone takes no answer from a rule's keys or a macro (#172).
+public func isPostedByDexterity(_ event: CGEvent) -> Bool {
+    event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker
+}
+
 /// Global key-down tap (ADR-0008). Lives on the input thread's run loop (ADR-0006).
 /// Needs Accessibility; without it tapCreate returns nil.
 ///

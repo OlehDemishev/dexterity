@@ -62,6 +62,26 @@
 			<string>%lld нажатия мышью с нажатой ⌘, ⌥, ⌃ или ⇧</string>
 		</dict>
 	</dict>
+	<key>%lld disks ejected.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Извлечено %lld диска.</string>
+			<key>many</key>
+			<string>Извлечено %lld дисков.</string>
+			<key>one</key>
+			<string>Извлечён %lld диск.</string>
+			<key>other</key>
+			<string>Извлечено %lld диска.</string>
+		</dict>
+	</dict>
 	<key>%lld drags or held buttons</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

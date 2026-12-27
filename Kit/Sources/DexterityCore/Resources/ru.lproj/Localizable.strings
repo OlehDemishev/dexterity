@@ -336,6 +336,8 @@
 	<string>Не удалось сохранить настройки слоёв.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не удалось сохранить настройки модуля, поэтому ничего не изменено.</string>
+	<key>Could not save the quick actions settings.</key>
+	<string>Не удалось сохранить настройки быстрых действий.</string>
 	<key>Could not save the quit and close protection settings.</key>
 	<string>Не удалось сохранить настройки защиты от случайного завершения и закрытия.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
@@ -356,6 +358,8 @@
 	<string>Не удалось сохранить файл фрагментов, поэтому ничего не изменено. Файл вмещает не более 10 МБ.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Не удалось сохранить настройки клавиш с нажатием и удержанием.</string>
+	<key>Dark Mode could not be switched.</key>
+	<string>Не удалось переключить тёмный режим.</string>
 	<key>Decrease contrast</key>
 	<string>Уменьшить контрастность</string>
 	<key>Decrease display brightness</key>
@@ -422,6 +426,10 @@
 	<string>Каждая из этих клавиш задерживается ради другой, поэтому сочетание «%@» не срабатывает там, где действуют оба правила.</string>
 	<key>Edge slide</key>
 	<string>Скольжение вдоль края</string>
+	<key>Eject disks</key>
+	<string>Извлечь диски</string>
+	<key>Empty Trash</key>
+	<string>Очистить Корзину</string>
 	<key>End</key>
 	<string>End</string>
 	<key>Enter a link to open</key>
@@ -446,6 +454,8 @@
 	<string>Все клавиатуры</string>
 	<key>Fill</key>
 	<string>Заполнить</string>
+	<key>Finder did not answer in time. The Trash may still be emptying.</key>
+	<string>Finder не ответил вовремя. Корзина, возможно, ещё очищается.</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (глобус)</string>
 	<key>For 1 hour</key>
@@ -696,6 +706,8 @@
 	<string>Не подключены ни трекпад, ни Magic Mouse.</string>
 	<key>No windows to switch to</key>
 	<string>Нет окон для переключения</string>
+	<key>Not ejected, may still be in use: %@</key>
+	<string>Не удалось извлечь: %@. Возможно, с этим ещё работает какое-то приложение.</string>
 	<key>Not shown: %lld.</key>
 	<string>Не показано: %lld.</string>
 	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
@@ -776,6 +788,8 @@
 	<string>Нажатый первым, лидер запускает эту последовательность вместо одновременного нажатия «%@».</string>
 	<key>Quick Note</key>
 	<string>Короткая заметка</string>
+	<key>Quick actions</key>
+	<string>Быстрые действия</string>
 	<key>Quit app</key>
 	<string>Завершить приложение</string>
 	<key>Recently Requested</key>
@@ -962,6 +976,8 @@
 	<string>Проведите к этому углу трекпада.</string>
 	<key>Swipes</key>
 	<string>Смахивания</string>
+	<key>Switch Dark Mode on or off</key>
+	<string>Включить или выключить тёмный режим</string>
 	<key>Switch Keep Awake off</key>
 	<string>Выключить «Не спать»</string>
 	<key>Switch Keep Awake on or off</key>
@@ -1038,6 +1054,8 @@
 	<string>Модуль «Трекпад и Magic Mouse» не работает, поэтому касания не считываются.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули».</string>
+	<key>The Trash could not be emptied.</key>
+	<string>Не удалось очистить Корзину.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Сокращение должно содержать от %1$lld до %2$lld символов без пробелов или быть пустым.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
@@ -1228,6 +1246,10 @@
 	<string>Ближайший палец коснулся в %1$.0f мм от края, который использует правило; смахивание от края начинается не дальше %2$.0f мм от него.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Остальные пальцы лежали %1$.2f с, когда коснулся этот; сначала нужно %2$.2f с покоя.</string>
+	<key>The question about the Trash is no longer open, so nothing was emptied.</key>
+	<string>Вопрос о Корзине уже закрыт, поэтому ничего не очищено.</string>
+	<key>The quick actions settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл настроек быстрых действий изменился на диске, поэтому ничего не сохранено. Теперь настройки показывают файл как он есть. Проверьте его и попробуйте ещё раз.</string>
 	<key>The recording ended after 60 seconds.</key>
 	<string>Запись закончилась через 60 секунд.</string>
 	<key>The recording ended because Dexterity lost the permission to control the Mac.</key>
@@ -1326,6 +1348,8 @@
 	<string>Трекпад был нажат, поэтому это не смахивание от края.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Трекпад был нажат, поэтому это не касание.</string>
+	<key>There are no disks to eject.</key>
+	<string>Нет дисков, которые можно извлечь.</string>
 	<key>There is no previous keyboard layout yet.</key>
 	<string>Предыдущей раскладки клавиатуры пока нет.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
@@ -1670,6 +1694,12 @@
 	<string>macOS не может менять громкость этого устройства вывода звука.</string>
 	<key>macOS clicks where the pointer is</key>
 	<string>macOS выполнит нажатие там, где находится указатель</string>
+	<key>macOS did not answer in time, so Dark Mode may not have changed.</key>
+	<string>macOS не ответила вовремя, поэтому тёмный режим мог не переключиться.</string>
+	<key>macOS does not let Dexterity control Finder. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
+	<string>macOS не разрешает Dexterity управлять Finder. Разрешите это в приложении «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация».</string>
+	<key>macOS does not let Dexterity control System Events. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
+	<string>macOS не разрешает Dexterity управлять System Events. Разрешите это в приложении «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация».</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS покажет значение слова под указателем</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
@@ -1690,8 +1720,8 @@
 	<string>отсутствует</string>
 	<key>missing value</key>
 	<string>нет значения</string>
-	<key>mission control lock sleep display</key>
-	<string>mission control заблокировать сон экран дисплей</string>
+	<key>mission control lock sleep display dark mode appearance eject disk trash empty</key>
+	<string>mission control блокировка сон экран дисплей тёмный режим тема оформление извлечь диск корзина очистить</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>модификатор отдельно одно нажатие левый правый command option control shift</string>
 	<key>mouse button wheel third tab</key>

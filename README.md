@@ -194,7 +194,7 @@ is checked before it is unpacked. Dexterity asks on its second launch whether to
 | --- | --- | --- |
 | **Accessibility** | To see keyboard shortcuts and trackpad clicks, to press keys and click for you (also to close windows and lock the screen), and to move and minimize windows. | Keyboard shortcuts and click rules do nothing (every click happens as usual); "Press keys", "Middle click", "Close window", "Lock screen" and the window actions do not work. Trackpad gestures and the other actions still work. |
 | **Input Monitoring** | Not used yet. It is listed in Settings because later versions need it for mouse buttons and trackpad clicks. | Nothing changes today. |
-| **Automation** (per app) | Only if one of your rules runs an AppleScript, or a command, that controls another app. macOS asks the first time. | That script fails. |
+| **Automation** (per app) | Only if one of your rules runs an AppleScript, or a command, that controls another app, or to switch Dark Mode (System Events) and empty the Trash (Finder). macOS asks the first time. | That script or action fails, and Dexterity says so. |
 
 macOS 27 renamed this permission twice. In **System Settings → Privacy & Security** it is called
 **Accessibility** before macOS 27, **Device Control and Data Access** on macOS 27.0–27.2 and
@@ -520,6 +520,23 @@ Network speed counts the real interfaces (Wi-Fi, Ethernet, adapters), not VPN tu
 again. Readings and process names are shown and forgotten: they are never written to a file, a log or a problem report. The
 logic is adapted from AI Hub Bar.
 
+## Quick actions
+
+Five things as buttons in the menu and as actions for any gesture or key: **Dark Mode** on or off, **Lock screen**, **Display
+off**, **Eject disks** and **Empty Trash** (in a rule: System command). **Quick actions in the menu** (Settings → System) adds the
+buttons to the menu's Now section; it is off until you switch it on, and you choose which buttons it shows. The actions work in
+rules whether it is on or not. The buttons work also while Dexterity is paused; rules do not.
+
+- **Eject disks** ejects every local disk that is ejectable, removable or external, as Finder does, never by force. It leaves the
+  startup disk, its other volumes, network shares, and the disk that holds Dexterity or its settings. A disk that stays is named
+  on screen; names of disks are never written to a file or a log.
+- **Empty Trash** cannot be undone, so it always asks, also from a rule, and only Dexterity itself can start it: not a link, a
+  script or an agent. A rule with it waits for your approval.
+- **Dark Mode** and **Empty Trash** are done by System Events and Finder: macOS asks for its Automation permission at the first
+  use.
+
+The logic is adapted from AI Hub Bar.
+
 ## Leader sequences
 
 A **leader sequence** (rule trigger "Key sequence") is a leader key followed by one to four more keys, for example Hyper+Space, then L.
@@ -670,7 +687,7 @@ change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when
 
 - Ideas and, where noted in file headers, adapted code from [Vorssaint](https://github.com/vorssaint/vorssaint-utils) (GPL-3.0).
 - The MultitouchSupport struct layout comes from the work of the MiddleClick and OpenMultitouchSupport projects.
-- Keep Awake and Mac load are adapted from AI Hub Bar (MIT, Copyright (c) 2026 Oleh Demishev).
+- Keep Awake, Mac load and Quick actions are adapted from AI Hub Bar (MIT, Copyright (c) 2026 Oleh Demishev).
 - Updates by [Sparkle](https://github.com/sparkle-project/Sparkle) (MIT); licence notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Inspired by BetterTouchTool, Karabiner-Elements and Rectangle.
 

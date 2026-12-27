@@ -10,11 +10,13 @@ struct SystemTab: View {
         Form {
             KeepAwakeSettingsSections(model: model.keepAwake)
             MacLoadSettingsSections(model: model.macLoad)
+            QuickActionsSettingsSections(model: model.quickActions)
         }
         .formStyle(.grouped)
         .environmentObject(apps)
         .onAppear {
             model.keepAwake.load()
+            model.quickActions.load()
             apps.scan(extraBundleIDs: model.keepAwake.settings.whileApps)
             model.macLoad.load()
             model.macLoad.refreshPermission()

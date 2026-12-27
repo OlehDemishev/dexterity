@@ -336,6 +336,8 @@
 	<string>Не вдалося зберегти налаштування шарів.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не вдалося зберегти параметри модуля, тому нічого не змінено.</string>
+	<key>Could not save the quick actions settings.</key>
+	<string>Не вдалося зберегти параметри швидких дій.</string>
 	<key>Could not save the quit and close protection settings.</key>
 	<string>Не вдалося зберегти параметри захисту від завершення та закриття.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
@@ -356,6 +358,8 @@
 	<string>Не вдалося зберегти файл фрагментів, тому нічого не змінено. Файл вміщує щонайбільше 10 МБ.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Не вдалося зберегти налаштування клавіш із дотиком і утриманням.</string>
+	<key>Dark Mode could not be switched.</key>
+	<string>Не вдалося перемкнути темний режим.</string>
 	<key>Decrease contrast</key>
 	<string>Зменшити контрастність</string>
 	<key>Decrease display brightness</key>
@@ -422,6 +426,10 @@
 	<string>Кожна з цих клавіш затримується заради іншої, тому сполучення «%@» не спрацьовує там, де діють обидва правила.</string>
 	<key>Edge slide</key>
 	<string>Ковзання вздовж краю</string>
+	<key>Eject disks</key>
+	<string>Вийняти диски</string>
+	<key>Empty Trash</key>
+	<string>Очистити Смітник</string>
 	<key>End</key>
 	<string>End</string>
 	<key>Enter a link to open</key>
@@ -446,6 +454,8 @@
 	<string>Усі клавіатури</string>
 	<key>Fill</key>
 	<string>Заповнити</string>
+	<key>Finder did not answer in time. The Trash may still be emptying.</key>
+	<string>Finder не відповів вчасно. Смітник, можливо, ще очищається.</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (глобус)</string>
 	<key>For 1 hour</key>
@@ -696,6 +706,8 @@
 	<string>Не під’єднано ні трекпеда, ні Magic Mouse.</string>
 	<key>No windows to switch to</key>
 	<string>Немає вікон для перемикання</string>
+	<key>Not ejected, may still be in use: %@</key>
+	<string>Не вдалося вийняти: %@. Можливо, з цим ще працює якась програма.</string>
 	<key>Not shown: %lld.</key>
 	<string>Не показано: %lld.</string>
 	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
@@ -776,6 +788,8 @@
 	<string>Натиснутий першим, лідер запускає цю послідовність замість одночасного натискання «%@».</string>
 	<key>Quick Note</key>
 	<string>Швидка нотатка</string>
+	<key>Quick actions</key>
+	<string>Швидкі дії</string>
 	<key>Quit app</key>
 	<string>Завершити програму</string>
 	<key>Recently Requested</key>
@@ -962,6 +976,8 @@
 	<string>Проведіть у бік цього кута трекпеда.</string>
 	<key>Swipes</key>
 	<string>Проведення</string>
+	<key>Switch Dark Mode on or off</key>
+	<string>Увімкнути або вимкнути темний режим</string>
 	<key>Switch Keep Awake off</key>
 	<string>Вимкнути «Не спати»</string>
 	<key>Switch Keep Awake on or off</key>
@@ -1038,6 +1054,8 @@
 	<string>Модуль «Трекпед і Magic Mouse» не працює, тому дотики не зчитуються.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Модуль «Трекпед і Magic Mouse» вимкнено, тому дотики не зчитуються. Увімкніть його в «Параметри → Модулі».</string>
+	<key>The Trash could not be emptied.</key>
+	<string>Не вдалося очистити Смітник.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Скорочення має містити від %1$lld до %2$lld символів без пробілів або бути порожнім.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
@@ -1228,6 +1246,10 @@
 	<string>Найближчий палець торкнувся за %1$.0f мм від краю, який використовує правило; проведення від краю починається не далі ніж за %2$.0f мм від нього.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Інші пальці лежали %1$.2f с, коли торкнувся цей; спершу потрібно %2$.2f с спокою.</string>
+	<key>The question about the Trash is no longer open, so nothing was emptied.</key>
+	<string>Запитання про Смітник уже закрито, тому нічого не очищено.</string>
+	<key>The quick actions settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл параметрів швидких дій змінився на диску, тому нічого не збережено. Тепер параметри показують файл таким, яким він є. Перевірте його та спробуйте ще раз.</string>
 	<key>The recording ended after 60 seconds.</key>
 	<string>Запис завершився через 60 секунд.</string>
 	<key>The recording ended because Dexterity lost the permission to control the Mac.</key>
@@ -1326,6 +1348,8 @@
 	<string>Трекпед було натиснуто, тож це не проведення від краю.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Трекпед було натиснуто, тож це не дотик.</string>
+	<key>There are no disks to eject.</key>
+	<string>Немає дисків, які можна вийняти.</string>
 	<key>There is no previous keyboard layout yet.</key>
 	<string>Попередньої розкладки клавіатури ще немає.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
@@ -1670,6 +1694,12 @@
 	<string>macOS не може змінювати гучність цього пристрою виведення звуку.</string>
 	<key>macOS clicks where the pointer is</key>
 	<string>macOS клацне там, де розташований курсор</string>
+	<key>macOS did not answer in time, so Dark Mode may not have changed.</key>
+	<string>macOS не відповіла вчасно, тож темний режим міг не змінитися.</string>
+	<key>macOS does not let Dexterity control Finder. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
+	<string>macOS не дає Dexterity керувати Finder. Дозвольте це у програмі «Системні параметри» → «Приватність і безпека» → «Автоматизація».</string>
+	<key>macOS does not let Dexterity control System Events. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
+	<string>macOS не дає Dexterity керувати System Events. Дозвольте це у програмі «Системні параметри» → «Приватність і безпека» → «Автоматизація».</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS шукає тлумачення слова під вказівником</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
@@ -1690,8 +1720,8 @@
 	<string>відсутнє</string>
 	<key>missing value</key>
 	<string>немає значення</string>
-	<key>mission control lock sleep display</key>
-	<string>mission control замкнути сон екран дисплей</string>
+	<key>mission control lock sleep display dark mode appearance eject disk trash empty</key>
+	<string>mission control замкнути сон дисплей екран темний режим вигляд вийняти диск смітник очистити</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>модифікатор окремо один дотик ліва права command option control shift</string>
 	<key>mouse button wheel third tab</key>

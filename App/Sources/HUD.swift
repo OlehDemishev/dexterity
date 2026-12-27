@@ -22,6 +22,14 @@ enum HUD {
         present(fit.host, size: fit.size)
     }
 
+    /// A sentence or two that must be read (#172: what a quick action of a rule has to say): wraps, and stays longer.
+    static func showNotice(_ text: String) {
+        levelHost = nil
+        levelLayout = nil
+        let fit = fitNotice(text)
+        present(fit.host, size: fit.size, seconds: 6)
+    }
+
     /// Shows or updates the level indicator. Called for every change of a slide, coalesced to the newest.
     static func showLevel(_ indicator: LevelIndicator) {
         let layout = "\(indicator.level.rawValue)-\(indicator.unavailable?.rawValue ?? "bar")"
@@ -41,7 +49,9 @@ enum HUD {
     static func fitText(_ text: String) -> PanelSizing.Fit<HUDView> { MainActor.assumeIsolated { PanelSizing.fit(HUDView(text: text)) } }
     static func fitLevel(_ indicator: LevelIndicator) -> PanelSizing.Fit<LevelHUDView> { MainActor.assumeIsolated { PanelSizing.fit(LevelHUDView(indicator: indicator)) } }
 
-    private static func present(_ host: NSView, size: NSSize) {
+    static func fitNotice(_ text: String) -> PanelSizing.Fit<NoticeHUDView> { MainActor.assumeIsolated { PanelSizing.fit(NoticeHUDView(text: text)) } }
+
+    private static func present(_ host: NSView, size: NSSize, seconds: Double = 0.9) {
         let panel = self.panel ?? makePanel()
         self.panel = panel
 
@@ -50,7 +60,7 @@ enum HUD {
         // `PanelSizing` measured it and cleared its sizing options, so it adds no size constraints either.
         arrange(host, size: size, on: panel, visible: (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame)
         panel.orderFrontRegardless()
-        keepShowing(panel)
+        keepShowing(panel, for: seconds)
     }
 
     /// Puts the measured view into the panel (`PanelSizing.apply`) without showing it: also what the check tool runs.
@@ -67,8 +77,8 @@ enum HUD {
         }
     }
 
-    /// Fully visible now, and fades out 0.9 s after the last call.
-    private static func keepShowing(_ panel: NSPanel) {
+    /// Fully visible now, and fades out `seconds` after the last call.
+    private static func keepShowing(_ panel: NSPanel, for seconds: Double = 0.9) {
         generation += 1
         let shown = generation
         // Through the animator, to replace a fade-out that may still be running.
@@ -91,7 +101,7 @@ enum HUD {
             })
         }
         hideWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }
 
     /// A translucent capsule: Liquid Glass on macOS 26 and later, a blur of what is behind the window before.
@@ -149,6 +159,20 @@ struct HUDView: View {
             .font(.system(size: 15, weight: .semibold))
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
+    }
+}
+
+struct NoticeHUDView: View {
+    let text: String
+
+    var body: some View {
+        WrapLayout(maxWidth: 380) {
+            Text(text)
+                .font(.system(size: 15, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 22)
+        .padding(.vertical, 14)
     }
 }
 

@@ -95,6 +95,10 @@ struct EngineDependencies {
     /// The keyboard layouts and the switch between them (#110, ADR-0055). The default lists none and switches nothing; only `live`
     /// touches the system.
     var keyboardLayouts: KeyboardLayoutSwitching = NoKeyboardLayouts()
+    /// What the quick actions do to the Mac (#172): scripts of other apps and ejecting. The default does nothing, so a test
+    /// never changes the appearance, empties the Trash or ejects a disk; `live` does.
+    var quickActions: QuickActionSystem = NoQuickActionSystem()
+
     /// How long after the snippets panel closed the text goes, so the keyboard is back at the app. Tests make it short.
     var snippetMenuDelay: TimeInterval = 0.15
 
@@ -115,7 +119,8 @@ struct EngineDependencies {
             // Takes real power assertions only here; every other KeepAwakeModule holds nothing.
             KeepAwakeModule(system: MacKeepAwakeSystem()),
             // Reads the Mac's counters and runs `ps` only here; every other MacLoadModule reads nothing.
-            MacLoadModule(system: LiveMacLoadSystem())
+            MacLoadModule(system: LiveMacLoadSystem()),
+            QuickActionsModule()
         ] },
         makeActionHandlers: { showHUD in
             [
@@ -150,7 +155,8 @@ struct EngineDependencies {
         clipboard: SystemClipboard(),
         inputMethods: SystemInputMethods(),
         secureInputIsOn: { SecureInput.isOn },
-        keyboardLayouts: SystemKeyboardLayouts()
+        keyboardLayouts: SystemKeyboardLayouts(),
+        quickActions: LiveQuickActionSystem()
     )
 }
 

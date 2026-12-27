@@ -24,6 +24,7 @@ struct NowSection: View {
                 if model.status.keepAwake != nil {
                     KeepAwakeCard(model: model.keepAwake, apps: model.editor.apps)
                 }
+                QuickActionsSlot(model: model.quickActions)
                 if MenuSection.moduleOn("keyboard", model.modules) {
                     MenuRow(symbol: "sparkles", action: { model.cleaning.start() }) {
                         Text("Lock Keyboard for Cleaning", comment: "Menu item and button: locks the keyboard for a while, so it can be wiped.")
