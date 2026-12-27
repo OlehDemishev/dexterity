@@ -53833,6 +53833,129 @@
           }
         }
       }
+    },
+    "Mac load" : {
+      "comment" : "Name of the feature that shows how busy the Mac is (processor, memory, disk, network, battery): in Settings → Modules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-Auslastung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge du Mac"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Навантаження Mac"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obciążenie Maca"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga del Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка Mac"
+          }
+        }
+      }
+    },
+    "Could not save the Mac load settings." : {
+      "comment" : "Error when saving the settings of the feature that shows how busy the Mac is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen der Mac-Auslastung konnten nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages de la charge du Mac."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти параметри навантаження Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować ustawień obciążenia Maca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido guardar los ajustes de la carga del Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки загрузки Mac."
+          }
+        }
+      }
+    },
+    "The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again." : {
+      "comment" : "Error when saving the settings of the feature that shows how busy the Mac is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei mit den Einstellungen der Mac-Auslastung wurde auf der Festplatte geändert, daher wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier des réglages de la charge du Mac a changé sur le disque, rien n’a donc été enregistré. Les réglages affichent maintenant le fichier tel qu’il est. Vérifiez-le et réessayez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл параметрів навантаження Mac змінився на диску, тому нічого не збережено. Тепер параметри показують файл таким, який він є. Перевірте його і спробуйте ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik z ustawieniami obciążenia Maca zmienił się na dysku, więc nic nie zachowano. Ustawienia pokazują teraz plik w obecnym stanie. Sprawdź go i spróbuj ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo de ajustes de la carga del Mac ha cambiado en el disco, así que no se ha guardado nada. Los ajustes muestran ahora el archivo tal como está. Revísalo e inténtalo de nuevo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл настроек загрузки Mac изменился на диске, поэтому ничего не сохранено. Теперь настройки показывают файл таким, какой он есть. Проверьте его и повторите попытку."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

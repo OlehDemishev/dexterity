@@ -117,6 +117,9 @@ final class AppModel: ObservableObject {
     private(set) lazy var layoutSettings = LayoutSettingsModel(app: self)
     /// Keep awake (#172): the menu and Settings → System.
     private(set) lazy var keepAwake = KeepAwakeModel(app: self)
+    /// Mac load (#172): the menu, the menu bar and Settings → System.
+    private(set) lazy var macLoad = MacLoadModel(app: self, notifications: notifications)
+    private let notifications: NotificationSending
     /// The window under the menu bar icon: which section is chosen (#175).
     private(set) lazy var menu = MenuModel()
     /// The permission window of macOS 27.3 (#156).
@@ -138,11 +141,18 @@ final class AppModel: ObservableObject {
     }
 
     /// `engine`: the app's own; `Tools/AppCheck` passes one with fakes in a temp folder (#134).
-    init(engine given: Engine? = nil) {
+    init(engine given: Engine? = nil, notifications: NotificationSending = NoNotifications()) {
+        self.notifications = notifications
         self.engine = given ?? Engine(autoEnableLaunchAtLogin: AppModel.autoEnableLaunchAtLogin)
         self.engine.onStatusChange = { [weak self] status in
             self?.status = status
             self?.refreshLists()
+        }
+        engine.onMacLoad = { [weak self] state in
+            self?.macLoad.receive(state)
+        }
+        engine.onMacAlert = { [weak self] alert in
+            self?.macLoad.alert(alert)
         }
         engine.onRuleFired = { rule in
             HUD.show(rule.name)

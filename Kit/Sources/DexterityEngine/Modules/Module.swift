@@ -105,6 +105,8 @@ public final class ModuleContext {
     var layouts: LayoutsHost?
     /// For the module "Keep Awake" (#172). The engine sets it; without one the module does not start.
     var keepAwake: KeepAwakeHost?
+    /// For the module "Mac load" (#172). The engine sets it; without one the module does not start.
+    var macLoad: MacLoadHost?
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

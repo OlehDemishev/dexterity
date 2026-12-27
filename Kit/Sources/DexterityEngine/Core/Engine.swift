@@ -241,6 +241,14 @@ public final class Engine {
     private var keepAwakeModule: KeepAwakeModule? { modules.lazy.compactMap { $0 as? KeepAwakeModule }.first }
     /// Counts up whenever anything of "Keep Awake" changes (#172). Main thread.
     private var keepAwakeRevision = 0
+    private var macLoadModule: MacLoadModule? { modules.lazy.compactMap { $0 as? MacLoadModule }.first }
+    /// Counts up whenever the settings of "Mac load" change (#172). Never a reading. Main thread.
+    private var macLoadRevision = 0
+    /// The menu's section "Mac" is on screen. Main thread.
+    private var macSectionOnScreen = false
+    /// A reading of "Mac load" (#172), newest only, and a notification it asks for. Main thread. Only while the module runs.
+    public var onMacLoad: ((MacLoadState) -> Void)?
+    public var onMacAlert: ((MacAlert) -> Void)?
     /// Whether the module is switched on: the user's choice, else the module's own default.
     private func isEnabled(_ module: DexterityModule) -> Bool { moduleSettings[module.id]?.enabled ?? module.enabledByDefault }
     /// Modules switched off whose choice could not be saved: off until the app quits, also after a reload.
@@ -395,6 +403,7 @@ public final class Engine {
                 // A drawing being recorded is not carried over a sleep (ADR-0046).
                 self.endShapeRecording()
                 condition.set(self, true)
+                self.macLoadModule?.setAsleep(self.macAsleep)
                 // A tap waiting for a second one never fires after sleep (#55). The flag first: from now on no
                 // tap begins to wait, and the drop, queued after it, takes the one that may just have begun.
                 self.asleep.set(true)
@@ -408,6 +417,7 @@ public final class Engine {
             sleepObservers.append(center.addObserver(forName: condition.end, object: nil, queue: .main) { [weak self] _ in
                 guard let self else { return }
                 condition.set(self, false)
+                self.macLoadModule?.setAsleep(self.macAsleep)
                 self.asleep.set(self.systemAsleep || self.screensAsleep || self.sessionInactive)
                 self.updateTouchVisualizer()
             })
@@ -440,6 +450,7 @@ public final class Engine {
         // The Command key of the app switcher is let go before Quit goes on (#90), for half a second at most.
         slider.waitForKeys()
         touchVisualizerWanted = false
+        macSectionOnScreen = false
         updateTouchVisualizer()
         // The gesture check ends with the window (#79): nothing is held back or armed after Quit.
         endGestureCheck()
@@ -625,6 +636,17 @@ public final class Engine {
 
         case .releaseAwake:
             return changeHold { $0.releaseHold() }
+
+        case .getMacLoad:
+            return .macLoad(macLoadState())
+
+        case .saveMacLoad(let settings):
+            return saveMacLoad(settings)
+
+        case .setMacSectionOnScreen(let active):
+            macSectionOnScreen = active
+            macLoadModule?.setOnScreen(active)
+            return .ok
 
         case .listKeyboardLayouts:
             return .keyboardLayouts(layoutSwitcher.layouts())
@@ -1108,7 +1130,7 @@ public final class Engine {
         switch command {
         case .upsertRule, .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings, .reloadConfig,
              .deleteUnreadableRule, .approveRules, .saveShape, .deleteShape, .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses,
-             .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveCleaningLock, .saveKeepAwake, .saveSnippet, .deleteSnippet,
+             .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveCleaningLock, .saveKeepAwake, .saveMacLoad, .saveSnippet, .deleteSnippet,
              .setSnippetEnabled, .approveSnippets, .importSnippets:
             return true
         default:
@@ -2563,6 +2585,50 @@ public final class Engine {
         return .ok
     }
 
+    // MARK: - Mac load (#172, ADR-0062)
+
+    private var macAsleep: Bool { systemAsleep || screensAsleep }
+
+    private func macLoadState() -> MacLoadState {
+        guard let module = macLoadModule else { return MacLoadState() }
+        if module.isRunning {
+            return MacLoadState(enabled: true, settings: module.settings, snapshot: module.latest.snapshot,
+                                processes: module.latest.processes)
+        }
+        return MacLoadState(enabled: isEnabled(module),
+                            settings: MacLoadSettings(settings: moduleSettings[module.id] ?? ModuleSettings()))
+    }
+
+    private func macLoadHost() -> MacLoadHost {
+        MacLoadHost(onScreen: macSectionOnScreen, asleep: macAsleep, readings: { [weak self] in
+            guard let self else { return }
+            self.onMacLoad?(self.macLoadState())
+        }, alert: { [weak self] alert in
+            self?.onMacAlert?(alert)
+        })
+    }
+
+    /// Writes the settings into the module's own file. Saving never switches the module on.
+    private func saveMacLoad(_ asked: MacLoadSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the Mac load settings.", comment: "Error when saving the settings of the feature that shows how busy the Mac is."))
+        guard let module = macLoadModule else {
+            return .failed(message: Loc.format("No module “%@”", MacLoadModule.moduleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.", comment: "Error when saving the settings of the feature that shows how busy the Mac is."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard MacLoadSettings(settings: settings) == asked, store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.update(settings)
+        macLoadRevision += 1
+        refreshStatus()
+        return .ok
+    }
+
     // MARK: - Layers (#107)
 
     private func layerState() -> LayerState {
@@ -2715,6 +2781,7 @@ public final class Engine {
         if moduleSettings != settingsBefore { keyRemapsRevision += 1 }
         // Also while the module is off: Settings shows them then too.
         if moduleSettings[KeepAwakeModule.moduleID] != settingsBefore[KeepAwakeModule.moduleID] { keepAwakeRevision += 1 }
+        if moduleSettings[MacLoadModule.moduleID] != settingsBefore[MacLoadModule.moduleID] { macLoadRevision += 1 }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
         forgetHoldIfSwitchedOff()
         unreadableRulesChanged(saved: false)
@@ -2738,6 +2805,7 @@ public final class Engine {
         // A running module reads its settings again.
         layoutsModule?.update(moduleSettings[LayoutsModule.moduleID] ?? ModuleSettings(enabled: false))
         keepAwakeModule?.update(moduleSettings[KeepAwakeModule.moduleID] ?? ModuleSettings(enabled: false))
+        macLoadModule?.update(moduleSettings[MacLoadModule.moduleID] ?? ModuleSettings(enabled: false))
         updateTouchVisualizer()
         cancelTriggerRecordingIfNothingListens()
         endShapeRecordingIfNothingListens()
@@ -3227,6 +3295,7 @@ public final class Engine {
             self?.keepAwakeRevision += 1
             self?.refreshStatus()
         })
+        context.macLoad = macLoadHost()
         context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }
         context.touchRules = { [weak self] in self?.touchRules() }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
@@ -3398,6 +3467,7 @@ public final class Engine {
         status.snippetsRevision = snippetsRevision
         status.keepAwake = keepAwakeModule.flatMap { $0.isRunning ? $0.status : nil }
         status.keepAwakeRevision = keepAwakeRevision
+        status.macLoadRevision = macLoadRevision
         let access = dependencies.readAccessibility()
         status.accessibility = access
         status.accessibilityGranted = access == .all

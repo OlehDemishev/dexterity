@@ -15,6 +15,12 @@ public final class EngineForChecks {
     private let layoutList = CheckKeyboardLayouts()
     private let awake = CheckKeepAwakeSystem()
     private let secure = Atomic(false)
+    private let load = CheckMacLoadSystem()
+
+    /// How often the made-up Mac was read for "Mac load" (#172), and in how long the next reading is due (nil: no timer). Both
+    /// after the module's own queue is done.
+    public var macLoadReads: Int { load.settled { $0.reads } }
+    public var macLoadDelay: TimeInterval? { load.settled { $0.delay } }
 
     /// A password field has the keyboard, or not (#114): made up.
     public var secureInput: Bool {
@@ -88,7 +94,8 @@ public final class EngineForChecks {
         self.module = module
         let secure = self.secure
         engine = Engine(store: ConfigFolderStore(root: root), dependencies: EngineDependencies(
-            makeModules: { [module, awake] in [module, LayoutsModule(), KeepAwakeModule(system: awake)] },
+            makeModules: { [module, awake, load] in
+                [module, LayoutsModule(), KeepAwakeModule(system: awake), MacLoadModule(system: load)] },
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
             isAccessibilityTrusted: { true },
             requestAccessibility: {},
@@ -150,6 +157,29 @@ private final class CheckKeepAwakeSystem: KeepAwakeSystem {
     func release(_ id: UInt32) { held.remove(id) }
     func observe(_ event: KeepAwakeEvent, _ changed: (() -> Void)?) {}
     func setTimer(_ date: Date?, _ fire: @escaping () -> Void) {}
+}
+
+/// Gives made-up readings, runs no `ps` and keeps no real timer.
+private final class CheckMacLoadSystem: MacLoadSystem {
+    private(set) var reads = 0
+    private(set) var delay: TimeInterval?
+    private var queue: DispatchQueue?
+
+    func settled<T>(_ value: (CheckMacLoadSystem) -> T) -> T {
+        queue?.sync {}
+        return value(self)
+    }
+
+    func now() -> TimeInterval { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }
+    func read() -> MacRawReading {
+        reads += 1
+        return MacRawReading(memoryUsed: 9 << 30, memoryTotal: 16 << 30, pressure: .normal)
+    }
+    func readProcesses(_ done: @escaping (String?, Int32?) -> Void) { done("1 2.0 /bin/made-up", nil) }
+    func setTimer(_ delay: TimeInterval?, on queue: DispatchQueue, _ fire: @escaping () -> Void) {
+        self.queue = queue
+        self.delay = delay
+    }
 }
 
 /// Lists what a check gives it and switches nothing.

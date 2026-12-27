@@ -295,6 +295,8 @@ final class EngineHarness {
         macroTiming: MacroRunner.Timing = MacroRunner.Timing(),
         /// The module "Keep Awake" (ADR-0062), with a fake system: never a real power assertion.
         keepAwakeModule: DexterityModule? = nil,
+        /// The module "Mac load" (#172), with a fake system: never a reading of this Mac.
+        macLoadModule: DexterityModule? = nil,
         /// The listen-only tap of a macro recording (#114): never a real one.
         macroPointer: MacroPointerTapping = NoMacroPointerTap(),
         recordingWatchInterval: TimeInterval = 0.005
@@ -306,6 +308,7 @@ final class EngineHarness {
         let keyboardModule = keyboardModule ?? keyboard
         let modules: [DexterityModule] = withTouchModule ? [touchModule ?? trackpad, keyboardModule, windows] : [keyboardModule, windows]
         let allModules = modules + (layoutsModule.map { [$0] } ?? []) + (keepAwakeModule.map { [$0] } ?? [])
+            + (macLoadModule.map { [$0] } ?? [])
         let handler = self.handler
         let permissions = self.permissions
         let systemPreferences = self.systemPreferences

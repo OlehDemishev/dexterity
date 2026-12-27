@@ -344,6 +344,15 @@ the click check, `releaseSnippet` lets the text go `snippetMenuDelay` later; aft
 panel closing) and never started again; with none held the insertion ends by itself 1 s after the panel should be gone. Escape between
 the choice and the text takes it back and is swallowed with its up. A composing input method selected at the choice: pasted, never typed. With no abbreviation armed a controller with no patterns exists for that one insertion only.
 
+Mac load (#172, ADR-0062 point 5): `MacLoad/` (pure: `MacSampler` turns two raw readings into numbers, `MacAlerts` decides the
+notifications, `MacLoadRhythm` says how often to read: 2 s with the menu's section on screen, 30 s for menu bar numbers or
+notifications, else never; `MacProcessList` reads `ps`; settings are the module option `macLoad`). `Modules/MacLoadModule.swift`
+does all reading on a serial queue of its own (`MacLoadWorker`, one one-shot timer) over `MacLoadSystem` (default reads nothing;
+`LiveMacLoadSystem` only in `.live`; the free-space question costs 20 ms, so it is asked at most every 30 s). Commands `getMacLoad`,
+`saveMacLoad`, `setMacSectionOnScreen` (app only); readings go to main newest only through `Engine.onMacLoad`, alerts through
+`onMacAlert`. App: `System/MacLoad*.swift`, `System/MacNotifications.swift` (default sends nothing; `UserNotificationSender` is made
+only by `DexterityApp`), `Menu/MacSection.swift`; `WindowVisibility` (SceneWindow.swift) says when the section is on screen.
+
 Data flow: device → MultitouchSource (FrameRouter) / KeyEventTap → (input thread) module → TouchSessions →
 the device's GestureArbiter (keeps to the rules that apply, #132) → Trigger →
 `Engine.fire` → RuleIndex snapshot → `runIfApproved` (ApprovalGate snapshot) → ActionExecutor (actions
@@ -697,6 +706,12 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   case in `KeepAwakeEngineTests`, whose random test (`MODEL_SEED`) must stay green. It never touches the lid, `pmset` or `sudo`.
   The chosen apps are private: never in `dexLog`, the status, `lastEvent`, a summary or a report. Tests use `FakeKeepAwakeSystem`;
   no test takes a real assertion.
+- **Mac load (#172): a tool that watches the load must not be the load.** With nothing asking (`MacLoadRhythm`) there is no timer
+  and nothing is read. Nothing of it runs on main or the input thread. The menu's window keeps its views when it goes, so the
+  section follows the window's visibility, never `onDisappear`: if it failed, the 2 s reading would go on. A new way the engine can
+  stop or sleep reaches the module and gets a case in `MacLoadEngineTests`; its random test (`MODEL_SEED`) must stay green. Readings
+  and process names are never in `dexLog`, the status, a file or a report (a test scans the files). Tests use
+  `FakeMacLoadSystem` and a fake notification sender; no test posts a notification or asks for the permission.
 - A module option that holds JSON text needs an entry in `ModuleOptions.readers` (#160): text that cannot be read is then copied to
   backups/broken-… and named in the menu, before a save in Settings writes over it.
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after

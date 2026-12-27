@@ -177,6 +177,16 @@ public enum Command: Codable, Hashable, Sendable {
     /// Ends the hold by hand; a rule of the module that applies keeps holding.
     case releaseAwake
 
+    // Mac load (#172, ADR-0062)
+    /// The settings of the module "Mac load" and its newest reading, as `CommandResult.macLoad`. The app's windows only:
+    /// readings and process names are the user's (ADR-0015).
+    case getMacLoad
+    /// Replaces those settings and applies them. The app's windows only.
+    case saveMacLoad(settings: MacLoadSettings)
+    /// The menu's section "Mac" appeared or went: while it is there, the Mac is read every 2 s and each reading goes to
+    /// `Engine.onMacLoad`. The app's windows only.
+    case setMacSectionOnScreen(active: Bool)
+
     // The Accessibility permission (#156)
     /// Asks macOS for the permission and watches for it. The app's windows and menu only: no other program makes macOS prompt.
     case requestAccessibility
@@ -226,7 +236,7 @@ public enum Command: Codable, Hashable, Sendable {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
-             .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getKeepAwake:
+             .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen:
             return .read
         case .requestAccessibility:
             return .modify
@@ -256,7 +266,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
         }
@@ -323,6 +333,9 @@ public enum Command: Codable, Hashable, Sendable {
         case .holdAwake(let duration):
             return duration.seconds.map { "Keep the Mac awake for \(Int($0 / 60)) minutes" } ?? "Keep the Mac awake until switched off"
         case .releaseAwake: return "Stop keeping the Mac awake by hand"
+        case .getMacLoad: return "Read the Mac load settings and readings"
+        case .saveMacLoad: return "Save the Mac load settings"
+        case .setMacSectionOnScreen(let active): return active ? "Read the Mac's load while it is shown" : "Stop reading the Mac's load for the menu"
         case .requestAccessibility: return "Ask macOS for the Accessibility permission"
         case .getVariables: return "Read which variables (modes) are on"
         case .turnAllVariablesOff: return "Turn all variables (modes) off"
@@ -408,7 +421,7 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand }
 
     /// Recording a macro writes down what the user types (ADR-0061 part 2): never for a link, a script, a local program or
     /// an agent.
@@ -437,6 +450,14 @@ public enum Command: Codable, Hashable, Sendable {
     public var isKeepAwakeSettings: Bool {
         switch self {
         case .getKeepAwake, .saveKeepAwake: return true
+        default: return false
+        }
+    }
+
+    /// What the Mac is busy with, and which apps (#172).
+    public var isMacLoadCommand: Bool {
+        switch self {
+        case .getMacLoad, .saveMacLoad, .setMacSectionOnScreen: return true
         default: return false
         }
     }
@@ -651,6 +672,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var keepAwake: KeepAwakeStatus?
     /// Counts up whenever anything of the module "Keep Awake" changes: the menu and Settings read it again then.
     public var keepAwakeRevision: Int?
+    /// Counts up whenever the settings of "Mac load" change. Never a reading (ADR-0015).
+    public var macLoadRevision: Int?
 
     public init(
         paused: Bool = false,
@@ -745,6 +768,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case layoutSettings(LayoutSettingsState)
     /// `getKeepAwake`.
     case keepAwake(KeepAwakeState)
+    /// `getMacLoad`.
+    case macLoad(MacLoadState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
     case systemLevels([SystemLevelInfo])
     case recordingSaved(path: String)

@@ -27,6 +27,7 @@ final class SecurityAuditTests: XCTestCase {
         case listShortcuts, listKeyboardLayouts, getFunctionKeys, requestAccessibility
         case getLayoutSettings, saveLayoutSettings
         case getKeepAwake, saveKeepAwake, holdAwake, releaseAwake
+        case getMacLoad, saveMacLoad, setMacSectionOnScreen
         case startMacroRecording, stopMacroRecording, cancelMacroRecording, getMacroRecording
     }
 
@@ -98,6 +99,9 @@ final class SecurityAuditTests: XCTestCase {
         case .saveKeepAwake: return .saveKeepAwake
         case .holdAwake: return .holdAwake
         case .releaseAwake: return .releaseAwake
+        case .getMacLoad: return .getMacLoad
+        case .saveMacLoad: return .saveMacLoad
+        case .setMacSectionOnScreen: return .setMacSectionOnScreen
         case .getFunctionKeys: return .getFunctionKeys
         case .requestAccessibility: return .requestAccessibility
         case .startMacroRecording: return .startMacroRecording
@@ -158,6 +162,8 @@ final class SecurityAuditTests: XCTestCase {
          .turnAllVariablesOff,
             .getKeepAwake, .saveKeepAwake(settings: KeepAwakeSettings(whileApps: ["com.example.app"])), .holdAwake(duration: .hour),
             .releaseAwake, .runActions(actions: [.keepAwake(request: .untilOff)]),
+            .getMacLoad, .saveMacLoad(settings: MacLoadSettings(notifications: true)), .setMacSectionOnScreen(active: true),
+            .setMacSectionOnScreen(active: false),
             .runActions(actions: [.setVariable(name: "mode", value: "on")]), .runActions(actions: [.toggleVariable(name: "mode")]),
             .runActions(actions: [.pressKeys(combos: [KeyCombo(key: "a", modifiers: [])])])
         ]
@@ -183,7 +189,8 @@ final class SecurityAuditTests: XCTestCase {
                                          .listShortcuts, .listKeyboardLayouts, .getFunctionKeys, .requestAccessibility,
                                          .getCleaningLock, .saveCleaningLock, .startCleaningLock, .endCleaningLock,
                                          .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording,
-                                         .getKeepAwake, .saveKeepAwake]
+                                         .getKeepAwake, .saveKeepAwake,
+                                         .getMacLoad, .saveMacLoad, .setMacSectionOnScreen]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).

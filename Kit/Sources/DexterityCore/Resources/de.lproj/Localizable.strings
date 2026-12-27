@@ -324,6 +324,8 @@
 	<string>Die Einstellungen für Hyper und Super konnten nicht gesichert werden.</string>
 	<key>Could not save the Keep Awake settings.</key>
 	<string>Die Einstellungen für „Wach halten“ konnten nicht gesichert werden.</string>
+	<key>Could not save the Mac load settings.</key>
+	<string>Die Einstellungen der Mac-Auslastung konnten nicht gesichert werden.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Die Einstellungen der Reinigungssperre konnten nicht gesichert werden.</string>
 	<key>Could not save the key remaps.</key>
@@ -594,6 +596,8 @@
 	<string>Bildschirm sperren</string>
 	<key>Look up</key>
 	<string>Nachschlagen</string>
+	<key>Mac load</key>
+	<string>Mac-Auslastung</string>
 	<key>Magic Mouse</key>
 	<string>Magic Mouse</string>
 	<key>Magic Trackpad</key>
@@ -1028,6 +1032,8 @@
 	<string>Das war eine Geste. Eine zu drückende Tastenkombination aufnehmen.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Die Einstellungsdatei von „Wach halten“ wurde geändert, daher wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
+	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Die Datei mit den Einstellungen der Mac-Auslastung wurde auf der Festplatte geändert, daher wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ läuft nicht, daher werden keine Berührungen gelesen.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>

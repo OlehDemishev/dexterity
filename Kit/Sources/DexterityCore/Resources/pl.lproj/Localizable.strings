@@ -324,6 +324,8 @@
 	<string>Nie udało się zapisać ustawień Hyper i Super.</string>
 	<key>Could not save the Keep Awake settings.</key>
 	<string>Nie udało się zapisać ustawień „Nie usypiaj”.</string>
+	<key>Could not save the Mac load settings.</key>
+	<string>Nie udało się zachować ustawień obciążenia Maca.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Nie udało się zachować ustawień blokady na czas czyszczenia.</string>
 	<key>Could not save the key remaps.</key>
@@ -594,6 +596,8 @@
 	<string>Zablokuj ekran</string>
 	<key>Look up</key>
 	<string>Sprawdzanie</string>
+	<key>Mac load</key>
+	<string>Obciążenie Maca</string>
 	<key>Magic Mouse</key>
 	<string>Magic Mouse</string>
 	<key>Magic Trackpad</key>
@@ -1028,6 +1032,8 @@
 	<string>To był gest. Nagraj kombinację klawiszy.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Plik ustawień „Nie usypiaj” zmienił się na dysku, więc nic nie zapisano. Ustawienia pokazują teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie.</string>
+	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Plik z ustawieniami obciążenia Maca zmienił się na dysku, więc nic nie zachowano. Ustawienia pokazują teraz plik w obecnym stanie. Sprawdź go i spróbuj ponownie.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Moduł „Gładzik i Magic Mouse” nie działa, więc dotknięcia nie są odczytywane.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
