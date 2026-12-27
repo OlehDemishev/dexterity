@@ -855,6 +855,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   never run. The executor skips `adjustLevel`, `runRule` refuses edge rules: a level only follows a finger.
 - Sparkle's public key lives only in `SPARKLE_PUBLIC_ED_KEY` (project.yml). Empty = updates off, release.sh
   refuses. The private key is in the Mac Mini Keychain only; never run `generate_keys` without the owner.
+- CI compiles with an older Xcode (26.3) than the Mac mini, so a green check.sh does not prove that CI compiles: give a literal like
+  `.max - 9` its type, and no long chain of `+` or `??` in one expression (an array with a type and `compactMap`/`flatMap` instead).
 - The skeleton was written without a compiler. Expect a first round of compile fixes (issue #1).
 
 ## Definition of done
