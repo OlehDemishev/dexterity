@@ -232,6 +232,30 @@ final class MacroEngineTests: XCTestCase {
         assertStopped(.userInput)
     }
 
+    /// Such a click never reaches macOS's count: the engine has to say it itself.
+    func testAClickThatARuleKeepsBackStopsIt() throws {
+        let click = Rule(name: "Click", trigger: .trackpadClick(fingers: 3), actions: [.quitFrontApp], suppressClick: true)
+        try startSlow([.hideFrontApp], extra: [click])
+        let decision = engine.inputThread.performSync { [h] in
+            h!.trackpad.context?.clickDown(click.trigger, windows: ClickWindows(underPointer: 0, handling: 0), explain: false)
+        }
+        XCTAssertEqual(decision?.plan, .swallowed)
+        assertStopped(.userInput)
+    }
+
+    /// Its own click comes before the start, so it does not keep the macro from playing.
+    func testAMacroRunByAClickThatIsKeptBackPlays() throws {
+        let click = Rule(name: "Click", trigger: .trackpadClick(fingers: 3), actions: [.playMacro(macro: Macro(steps: [Self.key("c")]))],
+                         suppressClick: true)
+        try start(slow, extra: [click])
+        _ = engine.inputThread.performSync { [h] in
+            h!.trackpad.context?.clickDown(click.trigger, windows: ClickWindows(underPointer: 0, handling: 0), explain: false)
+        }
+        wait(until: "the macro of the click") { system.keys == ["c"] }
+        pump()
+        XCTAssertEqual(shown, [])
+    }
+
     func testPauseStopsIt() throws {
         try startSlow([.hideFrontApp])
         XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)

@@ -1508,6 +1508,9 @@ public final class Engine {
             // The click goes on; the rule fires at the up through `fire`, which checks everything again.
             return ClickDecision(plan: .passAndFireAtUp, outcome: .unexplained)
         }
+        // A click kept back never gets into macOS's count of clicks, which a macro that plays watches (ADR-0061). Before the
+        // rule runs: the rule's own macro is measured from after this click.
+        macros.userPressed()
         guard runIfApproved(rule, fingerprint: fingerprint) else {
             return ClickDecision(plan: .pass, outcome: .waitsForApproval(rule: rule.name))
         }
@@ -2917,7 +2920,7 @@ public final class Engine {
                 DispatchQueue.main.async { self?.refreshStatus() }
             }
         )
-        context.userPressedKey = { [weak self] in self?.macros.userPressedKey() }
+        context.userPressedKey = { [weak self] in self?.macros.userPressed() }
         context.keyTapFailed = { [weak self] in self?.macros.stop(.keyboardStopped) }
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }

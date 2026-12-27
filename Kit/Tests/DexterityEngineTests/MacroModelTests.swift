@@ -101,7 +101,7 @@ final class MacroModelTests: XCTestCase {
                 if Int.random(in: 0..<chance, using: &random) == 0 {
                     switch Int.random(in: 0..<7, using: &random) {
                     case 0: runner.stop(MacroStop.allCases.randomElement(using: &random)!)
-                    case 1: runner.userPressedKey()
+                    case 1: runner.userPressed()
                     case 2: world.blocked = [.paused, .secureInput, .asleep, .noPermission].randomElement(using: &random)!
                     case 3: world.userDowns += 1; world.lastClick = world.now
                     case 4: world.front = ["a", "b", nil].randomElement(using: &random)!

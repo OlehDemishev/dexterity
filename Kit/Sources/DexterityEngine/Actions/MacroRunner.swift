@@ -83,8 +83,8 @@ final class MacroRunner {
         locked { MacroTicket(stops: stops, presses: presses, decidedAt: environment.now()) }
     }
 
-    /// The user pressed a key (not a repeat, not an up). Input thread.
-    func userPressedKey() {
+    /// The user pressed a key (not a repeat, not an up), or a click that Dexterity keeps back. Input thread.
+    func userPressed() {
         locked {
             presses += 1
             stopCurrent(.userInput)

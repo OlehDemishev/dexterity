@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import DexterityCore
 import DexterityEngine
@@ -63,6 +64,16 @@ let macroChecks: [Check] = [
         h.expect(h.editor.macroPauseChoice(ruleID: rule, actionID: action) == .keep, "after an edit the steps are the new ones")
         h.editor.setMacroPauses(ruleID: rule, actionID: action, .keep)
         h.expect(now()?.count == 3, "an edit was undone by Keep")
+    },
+
+    Check(name: "macro: a choice of the pauses that changes no step still shows") { h in
+        let (rule, action) = macroDraft(h, steps: [key("a")])
+        var changes = 0
+        let watch = h.editor.objectWillChange.sink { changes += 1 }
+        defer { watch.cancel() }
+        h.expect(h.editor.setMacroPauses(ruleID: rule, actionID: action, .same(seconds: 1)), "refused")
+        h.expect(changes > 0, "the picker is not told")
+        h.expect(h.editor.macroPauseChoice(ruleID: rule, actionID: action) == .same(seconds: 1), "the choice is lost")
     },
 
     Check(name: "macro: a recorded key goes into its step, and a change of the steps ends the recording") { h in

@@ -47,9 +47,10 @@ final class RuleEditorModel: ObservableObject {
     @Published private(set) var recordingStarted = Date()
     /// The last recording's notice (cancelled, timed out, wrong kind), shown next to what it was for.
     @Published private(set) var notice: (target: RuleEditorSession.RecordingTarget, message: String)?
+    /// "Pauses" of a macro, by action: what was chosen and what the steps were before (MacroEditing). Published: a choice that
+    /// changes no step still shows in the picker.
+    @Published var macroPauseBases: [UUID: MacroPauseBase] = [:]
     /// A command that failed (save, delete, switch, duplicate), shown at the top of the Rules window.
-    /// "Pauses" of a macro, by action: what was chosen and what the steps were before (MacroEditing).
-    var macroPauseBases: [UUID: MacroPauseBase] = [:]
     @Published var failure: String?
     /// The macOS trackpad gestures that are on (#7). Read when the Rules window opens or becomes active,
     /// because that is when the user may come back from Trackpad settings. Never polled.
