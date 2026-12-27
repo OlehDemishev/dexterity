@@ -64,7 +64,7 @@ final class MacLoadTests: XCTestCase {
 
     func testInterfacesThatComeAndGoAndByteCountersThatWrapOrAreReset() {
         var sampler = MacSampler()
-        _ = sampler.take(reading(nil, ["en0": .init(received: .max - 99, sent: 500), "en5": .init(received: 7000, sent: 7000)]), at: 0)
+        _ = sampler.take(reading(nil, ["en0": .init(received: UInt32.max - 99, sent: 500), "en5": .init(received: 7000, sent: 7000)]), at: 0)
         // en5 went, en7 came with a large count: neither counts. en0 wrapped.
         let next = sampler.take(reading(nil, ["en0": .init(received: 100, sent: 700), "en7": .init(received: 900_000, sent: 900_000)]), at: 2)
         XCTAssertEqual(next.received, 100)
