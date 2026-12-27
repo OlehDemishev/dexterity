@@ -94,6 +94,7 @@ final class KeyboardWindowModel: ObservableObject {
         didSet {
             guard selection != oldValue else { return }
             editor.cancelRecording(silently: true)
+            editor.discardMacroRecording()
             // A draft with nothing to lose goes; one with something in it stays with its key.
             if let oldValue, !isUnsaved(oldValue) { dropDraft(oldValue) }
             pickingTarget = false
@@ -161,6 +162,7 @@ final class KeyboardWindowModel: ObservableObject {
         confirmation = nil
         showingRemaps = false
         editor.cancelRecording(silently: true)
+        editor.discardMacroRecording()
     }
 
     /// Reads the lists as they are now. Through the engine, not `run`: that would publish them again and ask from inside.

@@ -7,7 +7,6 @@ import DexterityEngine
 struct NowSection: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var updater: UpdaterModel
-    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(spacing: 0) {

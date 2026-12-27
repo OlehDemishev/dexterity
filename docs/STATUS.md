@@ -6,8 +6,9 @@
 
 **Now:**
 - v0.1.0-beta.451 waits for its hand check: ⌘Q and ⌘W, the cleaning lock (#112), what 425 and 409 brought
-- #114 (ADR-0061): mouse keys, playing and editing a macro are in main, to be tried with the next beta; next: the recorder
-- #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is ready for the owner's look; next: the Mac's load, then quick actions
+- #114 (ADR-0061): mouse keys, macros and their recorder are in main, to be tried with the next beta
+- #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is ready and comes into main with the new menu; next: the Mac's load, then quick actions
+- #175 (ADR-0063): the menu in sections is being built (branch `feat/menu-sections`)
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -20,7 +21,7 @@
 - #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
 - v0.1.0-beta.451: update through Check for Updates…; hold ⌘Q and ⌘W in a few apps; the cleaning lock with both ⌘ keys and with its clock (#112)
 - after the next beta: mouse keys on a real Mac: speed, a drag, a double click, two displays, the sign (#114)
-- after the next beta: a macro on a real Mac: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171)
+- after the next beta: a macro on a real Mac: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171); recording one and playing it back
 - since v0.1.0-beta.425: the layout per app and the label's place in a few apps (#110); the permission window where Dexterity has no access yet, the MacBook Air (#156)
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
@@ -41,6 +42,18 @@ Checked: `check.sh` on the Mac mini; Gemini's review in two parts and my own, th
 refusal, settings changed while the module is off, a change made before the settings were read).
 Left: never tried on a real Mac: the assertions, power, display and app notifications are tested only with fakes. Closing the lid still puts
 the Mac to sleep.
+
+## 2026-12-27 — Recording a macro (branch `feat/macro-recorder`)
+
+Done: #114, third part (ADR-0061). Record Macro under the steps of Play macro writes down keys, clicks and pauses while the user works in
+another app: at most 60 s or 200 steps, a sign with Stop on every screen, no rule runs meanwhile. A password field, Pause, sleep, the cleaning
+lock, a save and a lost permission end it. The steps are shown first, and only Use These Steps and Save keep them. All texts in seven languages.
+Checked: `check.sh` on the Mac mini; Gemini's review in three parts and my own, the findings fixed with tests (a late end of an older recording
+that stopped the new one's tap, steps handed over after a cancel or Quit, places counted from a drag that was left out, clicks that close
+Dexterity's menu, a double click that brings another app forward, a start after its window closed).
+Left: never tried on a real Mac, only with fakes: the tap for clicks, media keys, the sign over full screen apps, whether macOS asks for one more
+permission. A password typed where macOS does not hide it (Terminal) is recorded; the editor says so. The click that switches from Dexterity to
+the app is not a step; one that brings another app's window forward is stored for the app that was in front.
 
 ## 2026-12-27 — Playing and editing a macro (branch `feat/macros`)
 

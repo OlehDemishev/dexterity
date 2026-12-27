@@ -320,6 +320,14 @@ behind `System/KeepAwakeSystem.swift` (default asserts and reads nothing; `MacKe
 `keepAwake` (no approval: no code, no key, no input taken away). Commands `getKeepAwake` / `saveKeepAwake` (app only), `holdAwake` /
 `releaseAwake`. App: `App/Sources/System` (model, menu part, Settings → System, the menu bar mark).
 
+Recording a macro (#114, ADR-0061 part 2): `Macro/MacroRecorder.swift` (pure, events and times in, never a clock: what is a step, what
+is left out and counted, `MacroRecordingEnd`). `Input/MacroRecording.swift`: `MacroRecordingController` (the recorder under a lock, its own
+short timer for the time limit, Secure Input and the permission) behind `KeyTapping.recording` (the key tap) and `MacroPointerTapping` (a
+listen-only tap that exists only while recording; default makes none). Engine: `startMacroRecording` and the other three commands (app
+only), its own flag in the pause formula, `endMacroRecording(reason)`, `onMacroSign` (no sign, no recording) and `onMacroRecording`. App:
+`MacroSign.swift` (the panels; PanelCheck builds them), `RuleEditor/MacroRecordingModel.swift` (state and review; in memory only) and
+`MacroReviewView.swift`.
+
 Abbreviations (#109, ADR-0054): `DexterityCore/Snippets` (Abbreviation, `AbbreviationMatcher` = the automaton whose whole state
 is a position, `TypedTextReader` = what forgets, Snippet/SnippetFile = snippets.json like shapes.json, SnippetRendering = variables,
 SnippetTransfer = CSV/JSON, SnippetDisplay = approval), `Trigger.typedText`, `RuleFingerprint(snippet:)`. Engine:
@@ -647,6 +655,12 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   Dexterity posts for something else counts as the user's (the safe side). Steps, places, apps and pauses are never in `dexLog`, the
   status, `lastEvent` or a report (the title says the count only). `MacroModelTests` (random, `MODEL_SEED`) must stay green. Tests use
   `FakeMacroSystem`; no test posts a key or a click or asks for a window.
+- **Recording a macro (#114, ADR-0061) is the one place what the user types is written down.** It must not run unseen, run on after its
+  end, or leave anything behind that was not saved. **A new way the engine can stop, go blind or change what runs calls
+  `endMacroRecording(reason)`** (and a new command that saves goes into `Engine.isSave`), with a case in `MacroRecordingEngineTests`. Only
+  `MacroRecordingController` hears events, only while recording; it only listens (every event goes on unchanged). Steps, places, apps,
+  pauses and counts go only to the window that asked: never `dexLog`, status, `lastEvent`, a report or a recording. No rule runs meanwhile
+  (the pause formula and `runIfApproved`). The random tests (`MacroRecorderTests`, `MacroRecordingEngineTests`, `MODEL_SEED`) must stay green.
 - **Quit and close protection (#112, ADR-0060): an up follows its down.** A down that went on never has its up kept back
   (`passedDown`). An end (`QuitProtection.end`: module stop, settings, Pause, sleep, Secure Input, disabled tap, trigger recording,
   Quit) sends nothing and forgets everything but the repeats of a taken key (`repeatGuard`, carried over a module restart), or a
