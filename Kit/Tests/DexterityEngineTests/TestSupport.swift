@@ -311,8 +311,9 @@ final class EngineHarness {
         permissions = FakePermissions(trusted: accessibilityTrusted)
         let keyboardModule = keyboardModule ?? keyboard
         let modules: [DexterityModule] = withTouchModule ? [touchModule ?? trackpad, keyboardModule, windows] : [keyboardModule, windows]
-        let allModules = modules + (layoutsModule.map { [$0] } ?? []) + (keepAwakeModule.map { [$0] } ?? [])
-            + (macLoadModule.map { [$0] } ?? []) + (quickActionsModule.map { [$0] } ?? [])
+        // One type for all, or CI's older compiler gives up on the expression.
+        let optional: [DexterityModule?] = [layoutsModule, keepAwakeModule, macLoadModule, quickActionsModule]
+        let allModules: [DexterityModule] = modules + optional.compactMap { $0 }
         let handler = self.handler
         let permissions = self.permissions
         let systemPreferences = self.systemPreferences
