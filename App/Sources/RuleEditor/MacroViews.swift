@@ -31,6 +31,8 @@ struct MacroEditorView: View {
             )) {
                 ForEach(MacroOrigin.allCases, id: \.self) { Text($0.title).tag($0) }
             }
+            // The places being recorded are counted from the choice made before.
+            .disabled(editor.macroRecording?.actionID == actionID)
 
             pauses
 
@@ -67,6 +69,7 @@ struct MacroEditorView: View {
                 }
             }
             .disabled(macro.steps.count >= Macro.maxSteps)
+            MacroRecordRow(ruleID: ruleID, actionID: actionID, steps: macro.steps.count)
             Text("Steps: \(macro.steps.count) of \(Macro.maxSteps)", comment: "Rule editor, action Play macro: how many steps there are, and how many there may be.")
                 .font(.callout)
                 .foregroundStyle(.secondary)

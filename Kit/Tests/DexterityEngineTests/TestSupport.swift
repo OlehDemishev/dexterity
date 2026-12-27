@@ -294,7 +294,10 @@ final class EngineHarness {
         macroSystem: MacroSystem = NoMacroSystem(),
         macroTiming: MacroRunner.Timing = MacroRunner.Timing(),
         /// The module "Keep Awake" (ADR-0062), with a fake system: never a real power assertion.
-        keepAwakeModule: DexterityModule? = nil
+        keepAwakeModule: DexterityModule? = nil,
+        /// The listen-only tap of a macro recording (#114): never a real one.
+        macroPointer: MacroPointerTapping = NoMacroPointerTap(),
+        recordingWatchInterval: TimeInterval = 0.005
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -321,6 +324,8 @@ final class EngineHarness {
             bootSession: bootSession,
             ruleApprovals: ruleApprovals,
             levels: levels,
+            macroPointer: macroPointer,
+            recordingWatchInterval: recordingWatchInterval,
             cleaningPointer: cleaningPointer,
             cleaningWatchInterval: cleaningWatchInterval,
             pointer: pointer,

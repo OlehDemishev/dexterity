@@ -28,6 +28,9 @@ protocol KeyTapping: AnyObject {
     /// The user pressed a key or a modifier went down: a macro that plays stops (ADR-0061). Not for repeats, ups and
     /// Dexterity's own events. Nothing about the key is told. Input thread.
     var onUserPress: (() -> Void)? { get set }
+    /// While a macro is recorded (ADR-0061): the user's events are told to it and go on untouched, and nothing else looks
+    /// at them. nil (the default): there is no recording, and the tap does what it always did. Input thread only.
+    var recording: MacroKeySink? { get set }
     /// While set, the tap also sees modifier changes, so `onUserPress` hears of a modifier. Input thread only.
     var watchesModifiers: Bool { get set }
     /// The abbreviations (ADR-0054). nil (the default): no character is looked at and the tap does what it always did.
@@ -50,6 +53,12 @@ protocol KeyTapping: AnyObject {
 }
 
 extension KeyTapping {
+    /// A tap that records nothing: no recording starts with it.
+    var recording: MacroKeySink? {
+        get { nil }
+        set {}
+    }
+
     var onUserPress: (() -> Void)? {
         get { nil }
         set {}
@@ -97,6 +106,7 @@ final class KeyEventTap: KeyTapping {
     var onDisabled: (() -> Void)?
     var onDelayedKey: (() -> Void)?
     var onUserPress: (() -> Void)?
+    var recording: MacroKeySink?
     var watchesModifiers = false {
         didSet { reinstallIfMaskChanged() }
     }
@@ -249,6 +259,11 @@ final class KeyEventTap: KeyTapping {
             return Unmanaged.passUnretained(event)
         }
         if event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker {
+            return Unmanaged.passUnretained(event)
+        }
+        // A macro is recorded: the key only goes on (ADR-0061). Not while Command is held for the app switcher: the key
+        // would become a shortcut.
+        if let recording, swallowsKey?() != true, recording.heard(type, event) {
             return Unmanaged.passUnretained(event)
         }
         // A key an abandoned insertion gave back is the user's like any other, but it comes late: after it is decided, no

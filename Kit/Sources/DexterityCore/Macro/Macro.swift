@@ -5,7 +5,7 @@ import Foundation
 /// problem report (ADR-0015).
 
 /// Where the places of a macro's clicks are counted from.
-public enum MacroOrigin: String, CaseIterable, Hashable, Sendable {
+public enum MacroOrigin: String, CaseIterable, Codable, Hashable, Sendable {
     /// The top left corner of the front window, read as each click is made.
     case window
     /// The top left corner of the main display (the one with the menu bar).
