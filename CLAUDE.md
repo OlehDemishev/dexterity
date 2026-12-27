@@ -183,7 +183,8 @@ Kit/                        Swift package
   Sources/DexterityEngine/  the engine
     Core/Engine.swift       command door, config, modules, firing (ADR-0001)
     Core/Concurrency.swift  InputThread, Atomic (ADR-0006)
-    Core/ConfigFolderStore  config folder, backups, migrations, file watching (ADR-0004); files over
+    Core/ConfigFolderStore  config folder, backups (20 per file; over it the middle of a burst goes first, then the
+                            oldest, never the one just made, #159), migrations, file watching (ADR-0004); files over
                             10 MB are broken, unread (D6); state/ is not config and not watched
     Modules/                DexterityModule protocol; trackpad, keyboard, windows modules (ADR-0002)
     Input/                  MultitouchSource (hot-plug: settled refresh, FrameRouter) over a MultitouchBackend;
