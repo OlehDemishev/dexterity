@@ -44,7 +44,9 @@ private final class FakeQuickSystem: QuickActionSystem {
     }
 
     func eject(path: String) -> Bool {
-        locked {
+        let main = Thread.isMainThread
+        return locked {
+            onMain = onMain || main
             asked.append(path)
             guard !inUse.contains(path) else { return false }
             let gone = [path] + (together[path] ?? [])
@@ -67,6 +69,7 @@ final class QuickActionsEngineTests: XCTestCase {
         system = FakeQuickSystem()
         h = EngineHarness(quickActionsModule: QuickActionsModule(), quickActions: system)
         h.engine.onTrashQuestion = { [unowned self] state in
+            XCTAssertTrue(Thread.isMainThread)
             questions.append(state)
             return true
         }
@@ -161,6 +164,25 @@ final class QuickActionsEngineTests: XCTestCase {
         h.engine.onTrashQuestion = { _ in false }
         perform(.emptyTrash)
         XCTAssertNotEqual(h.engine.execute(.confirmEmptyTrash(question: 2), from: .ui), .ok)
+        XCTAssertEqual(system.ran, [])
+    }
+
+    func testNoQuestionOpensWhileTheMacSleeps() {
+        post(NSWorkspace.willSleepNotification)
+        perform(.emptyTrash)
+        XCTAssertEqual(questions, [])
+        post(NSWorkspace.didWakeNotification)
+        XCTAssertNotEqual(h.engine.execute(.confirmEmptyTrash(question: 1), from: .ui), .ok)
+        perform(.emptyTrash)
+        XCTAssertEqual(questions, [.ask(1)])
+    }
+
+    /// The window of an open question can no longer be shown: its yes is worth nothing, and the next one is asked anew.
+    func testAQuestionThatCannotBeShownAgainIsClosed() {
+        perform(.emptyTrash)
+        h.engine.onTrashQuestion = { _ in false }
+        perform(.emptyTrash)
+        XCTAssertNotEqual(h.engine.execute(.confirmEmptyTrash(question: 1), from: .ui), .ok)
         XCTAssertEqual(system.ran, [])
     }
 
@@ -304,6 +326,16 @@ final class QuickActionsEngineTests: XCTestCase {
         eject()
         XCTAssertEqual(state.notice, .nothingToEject)
         XCTAssertEqual(system.ejectCalls, [])
+    }
+
+    func testAnotherActionThatWentWellDoesNotTakeAFailureAway() {
+        system.set([volume("BusyDisk")], inUse: ["/Volumes/BusyDisk"])
+        perform(.darkMode)
+        perform(.ejectDisks)
+        wait("said") { state.notice == .notEjected(names: ["BusyDisk"]) }
+        system.answer(QuickScriptRun(status: 0))
+        wait("ended") { state.running.isEmpty }
+        XCTAssertEqual(state.notice, .notEjected(names: ["BusyDisk"]))
     }
 
     func testADeviceWithTwoVolumesIsEjectedOnce() {

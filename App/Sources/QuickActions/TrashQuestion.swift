@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import DexterityEngine
 
 /// Shows the question before the Trash is emptied (#172). `answer` comes at most once: true empties.
 protocol TrashQuestionPresenting: AnyObject {
@@ -10,18 +11,20 @@ protocol TrashQuestionPresenting: AnyObject {
 }
 
 /// Return and Enter do nothing, and neither does a key that repeats: a key still held down from the shortcut that asked cannot
-/// say yes. Escape says no. Neither button is the default one.
+/// say yes. Nor can keys that Dexterity presses itself (the next action of the same rule). Escape says no, whoever presses it.
+/// Neither button is the default one.
 final class TrashQuestionPanel: NSPanel {
     var onEscape: () -> Void = {}
 
-    static func ignores(keyCode: UInt16, isRepeat: Bool) -> Bool {
-        isRepeat || keyCode == 36 || keyCode == 76
+    static func ignores(keyCode: UInt16, isRepeat: Bool, isOwn: Bool = false) -> Bool {
+        isRepeat || isOwn || keyCode == 36 || keyCode == 76
     }
 
     override func sendEvent(_ event: NSEvent) {
         if event.type == .keyDown {
             if event.keyCode == 53 { return onEscape() }
-            if Self.ignores(keyCode: event.keyCode, isRepeat: event.isARepeat) { return }
+            let isOwn = event.cgEvent.map(isPostedByDexterity) ?? false
+            if Self.ignores(keyCode: event.keyCode, isRepeat: event.isARepeat, isOwn: isOwn) { return }
         }
         super.sendEvent(event)
     }

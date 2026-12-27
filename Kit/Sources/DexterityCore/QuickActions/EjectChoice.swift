@@ -57,7 +57,10 @@ public enum EjectChoice {
         return digits.isEmpty ? nil : "disk" + digits
     }
 
+    /// Upper and lower case are the same, as on most disks: where they are not, a disk too many stays, never one too few.
     private static func holds(_ mount: String, _ path: String) -> Bool {
-        mount == "/" || path == mount || path.hasPrefix(mount + "/")
+        let mount = mount.precomposedStringWithCanonicalMapping.lowercased()
+        let path = path.precomposedStringWithCanonicalMapping.lowercased()
+        return mount == "/" || path == mount || path.hasPrefix(mount + "/")
     }
 }

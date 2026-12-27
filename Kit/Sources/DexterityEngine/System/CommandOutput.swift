@@ -44,9 +44,11 @@ enum CommandOutput {
             let complaint = errors.flatMap { try? $0.fileHandleForReading.readToEnd() } ?? Data()
             process.waitUntilExit()
             kill.cancel()
-            done(CommandRun(status: process.terminationReason == .exit ? process.terminationStatus : nil,
+            let ended = process.terminationReason == .exit
+            done(CommandRun(status: ended ? process.terminationStatus : nil,
                             output: String(decoding: data, as: UTF8.self), errorOutput: String(decoding: complaint, as: UTF8.self),
-                            timedOut: timedOut.value, pid: pid))
+                            // It may have ended by itself just as its time was over.
+                            timedOut: !ended && timedOut.value, pid: pid))
         }
     }
 

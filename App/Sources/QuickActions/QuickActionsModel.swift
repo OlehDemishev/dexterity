@@ -10,7 +10,11 @@ final class QuickActionsModel: ObservableObject {
     /// Where the question about the Trash is shown; checks give their own.
     var presenter: TrashQuestionPresenting = TrashQuestionWindow()
 
+    /// How long a message that all went well stays. A failure stays until it is dismissed.
+    var doneStays: TimeInterval = 10
+
     private unowned let app: AppModel
+    private var leave: DispatchWorkItem?
     private var cancellables: Set<AnyCancellable> = []
 
     init(app: AppModel) {
@@ -28,7 +32,20 @@ final class QuickActionsModel: ObservableObject {
 
     func load() {
         guard case .quickActions(let next) = app.engine.execute(.getQuickActions, from: .ui) else { return }
-        if next != state { state = next }
+        guard next != state else { return }
+        if next.notice != state.notice { leaveLater(next.notice) }
+        state = next
+    }
+
+    private func leaveLater(_ notice: QuickNotice?) {
+        leave?.cancel()
+        guard let notice, !notice.isFailure else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.state.notice == notice else { return }
+            self.dismissNotice()
+        }
+        leave = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + doneStays, execute: work)
     }
 
     func setEnabled(_ enabled: Bool) {

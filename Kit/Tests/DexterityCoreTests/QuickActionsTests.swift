@@ -47,6 +47,8 @@ final class QuickActionsTests: XCTestCase {
         XCTAssertEqual(EjectChoice.choose(volumes, protected: ["/Volumes/Apps/Dexterity.app", "/Volumes/Apps/Home/Library/x"])
             .map(\.path), ["/Volumes/Free"])
         // A path on the startup volume protects only that.
+        XCTAssertEqual(EjectChoice.choose(volumes, protected: ["/volumes/apps/dexterity.app"]),
+                       EjectChoice.choose(volumes, protected: ["/Volumes/Apps/Dexterity.app"]), "written in another case")
         XCTAssertEqual(EjectChoice.choose(volumes, protected: ["/Applications/Dexterity.app"]).map(\.path),
                        ["/Volumes/Apps", "/Volumes/Apps partition", "/Volumes/Apps/Home", "/Volumes/Free"])
         // A name that only begins alike is another volume.

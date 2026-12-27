@@ -6,7 +6,7 @@
 
 **Now:**
 - v0.1.0-beta.495 waits for its hand check, with what 451, 425 and 409 brought
-- #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is out; the Mac's load is ready for the owner's look (branch `feat/mac-load`); then quick actions
+- #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is out; the Mac's load is approved (PR 178); quick actions are ready for the owner's look (branch `feat/quick-actions`)
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -30,6 +30,16 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — Quick actions (branch `feat/quick-actions`)
+
+Done: #172 (ADR-0062 point 6), adapted from AI Hub Bar: Dark Mode, lock screen, display off, eject disks, empty Trash, as buttons on a card in the menu's section Now
+(a module, off until switched on in Settings → System) and as actions for any gesture or key. Emptying the Trash asks every time and only the app can start it; a rule
+with it needs approval. Ejecting never touches the startup disk, network volumes or the disks Dexterity and its settings are on, and names a disk that is in use.
+All texts in seven languages.
+Checked: `check.sh` on the Mac mini; Gemini's review in three parts and my own, the findings fixed: a question that could open as the Mac falls asleep, a failure
+wiped by another action, a protected disk written in another case, a script that ended just at its time limit.
+Left: nothing of it ran on a real Mac: macOS's Automation question, a real Trash, USB disks, the question's focus.
 
 ## 2026-12-27 — The Mac's load (branch `feat/mac-load`)
 

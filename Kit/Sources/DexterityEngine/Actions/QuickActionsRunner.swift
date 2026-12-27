@@ -74,7 +74,7 @@ final class QuickActionsRunner {
         // One question at a time: asked again, the open one comes to the front.
         if let open = asked {
             asked = (open.number, open.fromRule || fromRule)
-            _ = question?(.ask(open.number))
+            if question?(.ask(open.number)) != true { asked = nil }
             return
         }
         questions += 1
@@ -90,7 +90,8 @@ final class QuickActionsRunner {
 
     private func end(_ action: QuickAction, _ notice: QuickNotice?, fromRule: Bool) {
         guard !closed.value, running.remove(action) != nil else { return }
-        message = notice
+        // `begin` cleared what was old: a run that ended well does not take away what another one had to say meanwhile.
+        if let notice { message = notice }
         changed()
         if fromRule, let notice { announce(notice) }
     }

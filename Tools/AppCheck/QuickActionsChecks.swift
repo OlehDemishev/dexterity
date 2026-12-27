@@ -50,6 +50,17 @@ let quickActionsChecks: [Check] = [
         for _ in 0..<50 where !model.state.running.isEmpty { h.pump(0.02) }
         h.pump(0.1)
         h.expect(model.state.notice == .notEjected(names: ["Stick"]), "\(String(describing: model.state.notice))")
+
+        // What went well leaves by itself; a failure does not.
+        model.doneStays = 0.1
+        h.pump(0.3)
+        h.expect(model.state.notice == .notEjected(names: ["Stick"]), "a failure left by itself")
+        h.fake.setVolumes([])
+        model.perform(.ejectDisks)
+        for _ in 0..<50 where model.state.notice != .nothingToEject { h.pump(0.02) }
+        h.expect(model.state.notice == .nothingToEject, "\(String(describing: model.state.notice))")
+        h.pump(0.4)
+        h.expect(model.state.notice == nil, "still there")
     },
     Check(name: "quick actions: one question about the Trash; a yes empties once and an old yes is refused") { h in
         let model = h.app.quickActions
@@ -85,6 +96,7 @@ let quickActionsChecks: [Check] = [
         h.expect(TrashQuestionPanel.ignores(keyCode: 36, isRepeat: false), "Return")
         h.expect(TrashQuestionPanel.ignores(keyCode: 76, isRepeat: false), "Enter")
         h.expect(TrashQuestionPanel.ignores(keyCode: 49, isRepeat: true), "a held Space")
+        h.expect(TrashQuestionPanel.ignores(keyCode: 49, isRepeat: false, isOwn: true), "a Space Dexterity presses itself")
         h.expect(!TrashQuestionPanel.ignores(keyCode: 49, isRepeat: false), "Space on a chosen button")
         // The view builds and takes room, and pressing nothing answers nothing.
         var answers = 0

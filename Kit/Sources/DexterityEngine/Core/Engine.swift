@@ -2691,6 +2691,8 @@ public final class Engine {
     private func performQuickAction(_ action: QuickAction) {
         guard !quitting.value else { return }
         switch action {
+        // Nobody sees a question that opens as the Mac goes to sleep, and it would still be open after it.
+        case .emptyTrash where asleep.value: return
         // What rules run already (ADR-0062 point 6), by the same handler.
         case .lockScreen, .displayOff: executor.run([.system(command: action.command)])
         case .darkMode, .ejectDisks, .emptyTrash: quickActions.perform(action, fromRule: false)

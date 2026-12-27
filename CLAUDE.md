@@ -725,7 +725,7 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   `FakeMacLoadSystem` and a fake notification sender; no test posts a notification or asks for the permission.
 - **Quick actions (#172, ADR-0062): the Trash cannot be brought back.** The engine never empties by itself: only
   `confirmEmptyTrash` with the number of the open question, sent by the app's own window, once. Pause, sleep and Quit answer no.
-  No default button, Return and repeating keys ignored (`TrashQuestionPanel`). A rule with `emptyTrash` needs approval and only the
+  No default button; Return, repeating keys and keys Dexterity presses itself are ignored (`TrashQuestionPanel`). A rule with `emptyTrash` needs approval and only the
   app starts it. Ejecting never by force, never on main; `EjectChoice` leaves the startup disk and the disks of the app and the
   config folder. Names of volumes go only into a `QuickNotice` (card, on screen). Tests use fakes: no test runs a script, ejects
   or empties.
