@@ -125,6 +125,8 @@ extension RuleEditorModel {
 
     /// Another rule was chosen.
     func endMacroRecording(unlessFor ruleID: UUID?) {
+        // Also one that was asked for and has not begun.
+        macroDiscards += 1
         if let target = macroRecording?.ruleID ?? macroReview?.ruleID, target != ruleID { discardMacroRecording() }
     }
 
