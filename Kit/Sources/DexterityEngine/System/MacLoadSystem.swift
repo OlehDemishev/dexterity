@@ -28,34 +28,6 @@ final class NoMacLoadSystem: MacLoadSystem {
     func setTimer(_ delay: TimeInterval?, on queue: DispatchQueue, _ fire: @escaping () -> Void) {}
 }
 
-/// Runs a program and hands over what it wrote, within a time limit: a program that does not end is killed.
-enum CommandOutput {
-    static func read(_ path: String, _ arguments: [String], limit: TimeInterval,
-                     done: @escaping (_ output: String?, _ pid: Int32?) -> Void) {
-        DispatchQueue.global(qos: .utility).async {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: path)
-            process.arguments = arguments
-            // Numbers with a point, names as UTF-8.
-            process.environment = ["LC_ALL": "en_US.UTF-8"]
-            let pipe = Pipe()
-            process.standardOutput = pipe
-            process.standardError = FileHandle.nullDevice
-            process.standardInput = FileHandle.nullDevice
-            guard (try? process.run()) != nil else { return done(nil, nil) }
-            let pid = process.processIdentifier
-            let kill = DispatchWorkItem { if process.isRunning { Darwin.kill(pid, SIGKILL) } }
-            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + limit, execute: kill)
-            // Read before waiting: a long list does not fit the pipe's buffer.
-            let data = (try? pipe.fileHandleForReading.readToEnd()) ?? Data()
-            process.waitUntilExit()
-            kill.cancel()
-            let ended = process.terminationReason == .exit && process.terminationStatus == 0
-            done(ended ? String(decoding: data, as: UTF8.self) : nil, pid)
-        }
-    }
-}
-
 /// The real Mac.
 final class LiveMacLoadSystem: MacLoadSystem {
     /// Asked once: every call gives a new right to this Mac's host port.

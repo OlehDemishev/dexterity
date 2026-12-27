@@ -76,6 +76,12 @@ public final class Engine {
     /// shown: the lock takes hold only after that, and without a handler it never starts.
     public var onCleaningScreen: ((CleaningScreenState) -> Bool)?
 
+    /// The question before the Trash is emptied (#172): show it (again: bring it to the front) or close it. Main thread.
+    /// Return whether it is shown: without a handler nothing happens. Only `confirmEmptyTrash` with its number empties.
+    public var onTrashQuestion: ((TrashQuestionState) -> Bool)?
+    /// What a quick action that a rule asked for has to say (#172). Main thread. It may name disks: on screen only.
+    public var onQuickNotice: ((QuickNotice) -> Void)?
+
     public private(set) var status = EngineStatus()
     public private(set) var settings = AppSettings()
     public private(set) var ruleFile = RuleFile(profile: "default", rules: [])
@@ -244,6 +250,10 @@ public final class Engine {
     private var macLoadModule: MacLoadModule? { modules.lazy.compactMap { $0 as? MacLoadModule }.first }
     /// Counts up whenever the settings of "Mac load" change (#172). Never a reading. Main thread.
     private var macLoadRevision = 0
+    private var quickActionsModule: QuickActionsModule? { modules.lazy.compactMap { $0 as? QuickActionsModule }.first }
+    /// Counts up whenever anything of "Quick actions" changes (#172). Main thread.
+    private var quickActionsRevision = 0
+    private let quickActions: QuickActionsRunner
     /// The menu's section "Mac" is on screen. Main thread.
     private var macSectionOnScreen = false
     /// A reading of "Mac load" (#172), newest only, and a notification it asks for. Main thread. Only while the module runs.
@@ -305,6 +315,9 @@ public final class Engine {
             isAccessibilityTrusted: dependencies.isAccessibilityTrusted, watchInterval: dependencies.cleaningWatchInterval))
         self.cleaningPointer = dependencies.cleaningPointer
         self.macroPointer = dependencies.macroPointer
+        self.quickActions = QuickActionsRunner(
+            system: dependencies.quickActions,
+            protected: [Bundle.main.bundleURL, store.root].map { $0.resolvingSymlinksInPath().path })
         // The key tap is what ends a switch of apps when the user types: no tap, no switch. Read on the input thread,
         // where the tap is started and stopped.
         let tapModules = modules.compactMap { $0 as? KeyTapModule }
@@ -355,6 +368,9 @@ public final class Engine {
         let ownUI = self.ownUI
         dependencies.ownUI.start { ownUI.set($0) }
         // Trackpad settings change in System Settings: read them again when it stops being in front (#56).
+        quickActions.changed = { [weak self] in self?.quickActionsDidChange() }
+        quickActions.announce = { [weak self] notice in self?.onQuickNotice?(notice) }
+        quickActions.question = { [weak self] state in self?.onTrashQuestion?(state) ?? false }
         frontApp.onChange = { [weak self] old, new in
             guard new != old else { return }
             // The panel inserts into the app it was opened over: another app ends it (ADR-0054 point 9).
@@ -400,6 +416,7 @@ public final class Engine {
                 self.macros.stop(.asleep)
                 self.endCleaning(condition.lockEnd)
                 self.slider.endAll()
+                self.quickActions.closeQuestion()
                 // A drawing being recorded is not carried over a sleep (ADR-0046).
                 self.endShapeRecording()
                 condition.set(self, true)
@@ -439,6 +456,7 @@ public final class Engine {
         endMacroRecording(.quit)
         macroToDeliver = nil
         endCleaning(.quit)
+        quickActions.close()
         closeSnippetMenu()
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
@@ -648,6 +666,30 @@ public final class Engine {
             macLoadModule?.setOnScreen(active)
             return .ok
 
+        case .getQuickActions:
+            return .quickActions(quickActionsState())
+
+        case .saveQuickActions(let settings):
+            return saveQuickActions(settings)
+
+        case .performQuickAction(let action):
+            performQuickAction(action)
+            return .ok
+
+        case .dismissQuickNotice:
+            quickActions.dismissMessage()
+            return .ok
+
+        case .confirmEmptyTrash(let question):
+            guard quickActions.confirm(question) else {
+                return .failed(message: Loc.string("The question about the Trash is no longer open, so nothing was emptied.", comment: "Error when the button that empties the Trash was pressed after the question had been closed. Use macOS's name for the Trash."))
+            }
+            return .ok
+
+        case .cancelEmptyTrash(let question):
+            quickActions.cancel(question)
+            return .ok
+
         case .listKeyboardLayouts:
             return .keyboardLayouts(layoutSwitcher.layouts())
 
@@ -682,7 +724,7 @@ public final class Engine {
             // Permission first; then, while paused or asleep, a rule that would press keys, change variables or only switch the
             // layout does nothing and does not say ok.
             if gate.value.allows(rule, fingerprint: rule.fingerprint), paused.value || asleep.value,
-               rule.actions.contains(where: { $0.isKeySequence || $0.changesVariable })
+               rule.actions.contains(where: { $0.isKeySequence || $0.changesVariable || $0.isQuickAction })
                 || !rule.actions.isEmpty && rule.actions.allSatisfy(\.isLayoutSwitch) {
                 return .failed(message: Self.pausedMessage)
             }
@@ -700,7 +742,7 @@ public final class Engine {
             guard actions.allSatisfy(\.canBeStored) else {
                 return .failed(message: Self.cannotBeStoredMessage(actions))
             }
-            if paused.value || asleep.value, actions.contains(where: { $0.isKeySequence || $0.changesVariable || $0.isLayoutSwitch }) {
+            if paused.value || asleep.value, actions.contains(where: { $0.isKeySequence || $0.changesVariable || $0.isLayoutSwitch || $0.isQuickAction }) {
                 return .failed(message: Self.pausedMessage)
             }
             runActions(actions)
@@ -971,6 +1013,7 @@ public final class Engine {
     private func applyPause(paused pausing: Bool) {
         paused.set(userPaused || gestureCheckHoldsRules || recordingShape || cleaningHoldsRules || recordingMacroNumber != nil)
         if pausing {
+            quickActions.closeQuestion()
             macros.stop(.paused)
             closeSnippetMenu()
             slider.endAll()
@@ -1130,7 +1173,7 @@ public final class Engine {
         switch command {
         case .upsertRule, .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings, .reloadConfig,
              .deleteUnreadableRule, .approveRules, .saveShape, .deleteShape, .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses,
-             .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveCleaningLock, .saveKeepAwake, .saveMacLoad, .saveSnippet, .deleteSnippet,
+             .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveCleaningLock, .saveKeepAwake, .saveMacLoad, .saveQuickActions, .saveSnippet, .deleteSnippet,
              .setSnippetEnabled, .approveSnippets, .importSnippets:
             return true
         default:
@@ -2630,6 +2673,57 @@ public final class Engine {
         return .ok
     }
 
+    // MARK: - Quick actions (#172, ADR-0062)
+
+    private func quickActionsState() -> QuickActionsState {
+        guard let module = quickActionsModule else { return QuickActionsState() }
+        return QuickActionsState(enabled: isEnabled(module),
+                                 settings: QuickActionsSettings(settings: moduleSettings[module.id] ?? ModuleSettings()),
+                                 running: quickActions.running, notice: quickActions.message)
+    }
+
+    private func quickActionsDidChange() {
+        quickActionsRevision += 1
+        refreshStatus()
+    }
+
+    /// A button of the menu: the user's own click, so it works while paused.
+    private func performQuickAction(_ action: QuickAction) {
+        guard !quitting.value else { return }
+        switch action {
+        // What rules run already (ADR-0062 point 6), by the same handler.
+        case .lockScreen, .displayOff: executor.run([.system(command: action.command)])
+        case .darkMode, .ejectDisks, .emptyTrash: quickActions.perform(action, fromRule: false)
+        }
+    }
+
+    /// An action of a rule. Main thread. It may have waited behind other actions: nothing happens once Dexterity is paused or
+    /// the Mac sleeps.
+    private func performQuickRule(_ command: SystemCommand) {
+        guard !quitting.value, !paused.value, !asleep.value, !recordingMacro.value,
+              let action = QuickAction.allCases.first(where: { $0.command == command }) else { return }
+        quickActions.perform(action, fromRule: true)
+    }
+
+    /// Writes the settings into the module's own file. Saving never switches the module on.
+    private func saveQuickActions(_ asked: QuickActionsSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the quick actions settings.", comment: "Error when saving the settings of the feature Quick actions."))
+        guard let module = quickActionsModule else {
+            return .failed(message: Loc.format("No module “%@”", QuickActionsModule.moduleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The quick actions settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.", comment: "Error when saving the settings of the feature Quick actions."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard QuickActionsSettings(settings: settings) == asked, store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        quickActionsDidChange()
+        return .ok
+    }
+
     // MARK: - Layers (#107)
 
     private func layerState() -> LayerState {
@@ -2783,6 +2877,7 @@ public final class Engine {
         // Also while the module is off: Settings shows them then too.
         if moduleSettings[KeepAwakeModule.moduleID] != settingsBefore[KeepAwakeModule.moduleID] { keepAwakeRevision += 1 }
         if moduleSettings[MacLoadModule.moduleID] != settingsBefore[MacLoadModule.moduleID] { macLoadRevision += 1 }
+        if moduleSettings[QuickActionsModule.moduleID] != settingsBefore[QuickActionsModule.moduleID] { quickActionsRevision += 1 }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
         forgetHoldIfSwitchedOff()
         unreadableRulesChanged(saved: false)
@@ -3343,6 +3438,11 @@ public final class Engine {
             // Waited for, so the actions that follow in the same rule see the new layout.
             onMain { self?.switchLayout(target) }
         })
+        // Before the built-in system commands: these three are done here.
+        handlers.append(QuickActionHandler { [weak self] command in
+            // Waited for, so the actions that follow in the same rule come after it has begun.
+            onMain { self?.performQuickRule(command) }
+        })
         handlers += dependencies.makeActionHandlers { [weak self] text in self?.onShowHUD?(text) }
         for module in modules where module.isRunning {
             handlers += module.actionHandlers
@@ -3469,6 +3569,7 @@ public final class Engine {
         status.keepAwake = keepAwakeModule.flatMap { $0.isRunning ? $0.status : nil }
         status.keepAwakeRevision = keepAwakeRevision
         status.macLoadRevision = macLoadRevision
+        status.quickActionsRevision = quickActionsRevision
         let access = dependencies.readAccessibility()
         status.accessibility = access
         status.accessibilityGranted = access == .all

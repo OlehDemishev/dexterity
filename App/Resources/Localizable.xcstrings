@@ -2387,6 +2387,47 @@
         }
       }
     },
+    "Adds buttons to Dexterity’s menu. The same actions work for gestures and keys without this. Switching Dark Mode and emptying the Trash need macOS’s permission under Automation, asked at the first use." : {
+      "comment" : "Settings → System → Quick actions: under the module's switch. Use macOS's names for Dark Mode, the Trash and Automation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt dem Menü von Dexterity Tasten hinzu. Für Gesten und Kurzbefehle funktionieren dieselben Aktionen auch ohne dies. Zum Umschalten des Dunkelmodus und zum Entleeren des Papierkorbs braucht es die Erlaubnis von macOS unter „Automation“, die beim ersten Mal erfragt wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade botones al menú de Dexterity. Las mismas acciones funcionan con gestos y teclas sin esto. Cambiar el modo oscuro y vaciar la papelera necesitan el permiso de macOS en Automatización, que se pide la primera vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute des boutons au menu de Dexterity. Les mêmes actions fonctionnent avec les gestes et les touches sans cela. Changer le mode sombre et vider la corbeille nécessitent l’autorisation de macOS sous « Automatisation », demandée à la première utilisation."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje przyciski do menu Dexterity. Te same czynności działają dla gestów i klawiszy także bez tego. Przełączanie trybu ciemnego i opróżnianie Kosza wymagają zgody macOS w sekcji „Automatyzacja”, o którą system prosi przy pierwszym użyciu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет кнопки в меню Dexterity. Для жестов и клавиш те же действия работают и без этого. Чтобы переключать тёмный режим и очищать Корзину, нужно разрешение macOS в разделе «Автоматизация»; его запрашивают при первом использовании."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додає кнопки в меню Dexterity. Для жестів і клавіш ті самі дії працюють і без цього. Щоб перемикати темний режим і очищати Смітник, потрібен дозвіл macOS у розділі «Автоматизація»; його запитують під час першого використання."
+          }
+        }
+      }
+    },
     "Adds “Keep Awake” to Dexterity’s menu, with 15 minutes, 1 hour, 2 hours or until you switch it off. Dexterity’s Pause does not end it, and closing the lid still puts the Mac to sleep." : {
       "comment" : "Settings → System → Keep Awake: under the module's switch. “Pause” is the switch in Dexterity's menu.",
       "localizations" : {
@@ -3013,6 +3054,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Схвалити кожне правило цього списку в показаному вигляді"
+          }
+        }
+      }
+    },
+    "Are you sure you want to permanently erase the items in the Trash?" : {
+      "comment" : "Question before the Trash is emptied. Use the sentence Finder asks.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du die Objekte im Papierkorb wirklich endgültig löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Seguro que quieres borrar definitivamente los ítems de la papelera?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voulez-vous vraiment effacer définitivement les éléments de la corbeille ?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy na pewno chcesz trwale wymazać rzeczy z Kosza?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы действительно хотите навсегда стереть все объекты в Корзине?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справді остаточно знищити елементи у Смітнику?"
           }
         }
       }
@@ -3684,6 +3766,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ранее"
+          }
+        }
+      }
+    },
+    "Buttons in the menu" : {
+      "comment" : "Settings → System → Quick actions: heading of the switches that choose the buttons.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasten im Menü"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botones del menú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boutons du menu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyciski w menu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки в меню"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки в меню"
           }
         }
       }
@@ -4672,6 +4795,47 @@
         }
       }
     },
+    "Dark" : {
+      "comment" : "Menu, quick actions: short name of the button that switches Dark Mode on or off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dunkel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscuro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombre"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciemny"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тема"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Темна"
+          }
+        }
+      }
+    },
     "Dexterity runs nothing on Caps Lock now." : {
       "comment" : "Keyboard window: warning when Caps Lock is changed but nothing runs on it.",
       "localizations" : {
@@ -4754,6 +4918,47 @@
         }
       }
     },
+    "Display" : {
+      "comment" : "Menu, quick actions: short name of the button that turns the display off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écran"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экран"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дисплей"
+          }
+        }
+      }
+    },
     "Does not switch or run anything in password fields." : {
       "comment" : "Keyboard window: note for a key that switches the language or runs an action.",
       "localizations" : {
@@ -4832,6 +5037,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не делает в полях пароля и пока Dexterity на паузе."
+          }
+        }
+      }
+    },
+    "Eject" : {
+      "comment" : "Menu, quick actions: short name of the button that ejects disks. Use Finder's word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswerfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expulsar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éjecter"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysuń"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Извлечь"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вийняти"
+          }
+        }
+      }
+    },
+    "Empty Trash" : {
+      "comment" : "Title of the window that asks before the Trash is emptied, and its button. Use Finder's words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb entleeren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaciar papelera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vider la corbeille"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opróżnij Kosz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить Корзину"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистити Смітник"
           }
         }
       }
@@ -5447,6 +5734,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слой из клавиш"
+          }
+        }
+      }
+    },
+    "Lock" : {
+      "comment" : "Menu, quick actions: short name of the button that locks the screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokuj"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замок"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замкнути"
           }
         }
       }
@@ -6353,6 +6681,88 @@
         }
       }
     },
+    "Quick actions" : {
+      "comment" : "Heading of the card in the menu with buttons for Dark Mode, locking the screen, turning the display off, ejecting disks and emptying the Trash.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellaktionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acciones rápidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions rapides"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkie czynności"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые действия"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидкі дії"
+          }
+        }
+      }
+    },
+    "Quick actions in the menu" : {
+      "comment" : "Settings → System: switch of the module “Quick actions”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellaktionen im Menü"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acciones rápidas en el menú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions rapides dans le menu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkie czynności w menu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые действия в меню"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидкі дії в меню"
+          }
+        }
+      }
+    },
     "Quit (⌘Q)" : {
       "comment" : "Settings → Keyboard → Quit and close protection: picker for what ⌘Q needs before it quits an app. Use macOS's own word for Quit.",
       "localizations" : {
@@ -6636,6 +7046,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверить в «Правилах»"
+          }
+        }
+      }
+    },
+    "Running…" : {
+      "comment" : "Menu, quick actions: the name of a button while what it does is still going on. Keep it short.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En curso…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trwa…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идёт…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Триває…"
           }
         }
       }
@@ -16879,6 +17330,47 @@
         }
       }
     },
+    "Trash" : {
+      "comment" : "Menu, quick actions: short name of the button that empties the Trash. Use macOS's name for the Trash.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papelera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corbeille"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kosz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Корзина"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смітник"
+          }
+        }
+      }
+    },
     "Try a gesture on the trackpad. Dexterity shows your fingers, the zones its gestures use, and what it recognized, or why not." : {
       "comment" : "Touch Visualizer: the sentence at the top of the window.",
       "localizations" : {
@@ -18351,6 +18843,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це також можна змінити в розділі «Системні параметри» → Загальні → Автозапуск."
+          }
+        }
+      }
+    },
+    "You can’t undo this action." : {
+      "comment" : "Under the question before the Trash is emptied. Use Finder's sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Aktion kann nicht widerrufen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta acción no se puede deshacer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’annuler cette opération."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tej czynności nie można cofnąć."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это действие нельзя отменить."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цю дію не можна відмінити."
           }
         }
       }

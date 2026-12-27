@@ -170,7 +170,25 @@ final class SystemActionHandler: ActionHandler {
         case .sleepDisplay:
             // The system tool itself, not through a login shell: the user's shell profile and PATH play no part.
             Shell.runTool("/usr/bin/pmset", arguments: ["displaysleepnow"])
+        case .toggleDarkMode, .ejectDisks, .emptyTrash:
+            // The engine's own handler (`QuickActionHandler`), which comes first.
+            break
         }
+    }
+}
+
+/// Dark Mode, ejecting and the Trash (#172): the engine's, which asks before it empties.
+final class QuickActionHandler: ActionHandler {
+    private let performCommand: (SystemCommand) -> Void
+
+    init(perform: @escaping (SystemCommand) -> Void) {
+        performCommand = perform
+    }
+
+    func handles(_ action: Action) -> Bool { action.isQuickAction }
+
+    func perform(_ action: Action) {
+        if case .system(let command) = action { performCommand(command) }
     }
 }
 

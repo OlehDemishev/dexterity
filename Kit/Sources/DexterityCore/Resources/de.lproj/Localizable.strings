@@ -336,6 +336,8 @@
 	<string>Die Einstellungen für die Ebenen konnten nicht gesichert werden.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Die Einstellungen des Moduls konnten nicht gesichert werden, daher wurde nichts geändert.</string>
+	<key>Could not save the quick actions settings.</key>
+	<string>Die Einstellungen der Schnellaktionen konnten nicht gesichert werden.</string>
 	<key>Could not save the quit and close protection settings.</key>
 	<string>Die Einstellungen für den Schutz beim Beenden und Schließen konnten nicht gesichert werden.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
@@ -356,6 +358,8 @@
 	<string>Die Textbausteindatei konnte nicht gesichert werden, daher wurde nichts geändert. Die Datei fasst höchstens 10 MB.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Die Einstellungen für Tippen-und-Halten konnten nicht gesichert werden.</string>
+	<key>Dark Mode could not be switched.</key>
+	<string>Der Dunkelmodus konnte nicht umgeschaltet werden.</string>
 	<key>Decrease contrast</key>
 	<string>Kontrast verringern</string>
 	<key>Decrease display brightness</key>
@@ -422,6 +426,10 @@
 	<string>Jede dieser Tasten wird für die andere zurückgehalten; der Kurzbefehl von „%@“ wird deshalb dort nicht ausgeführt, wo beide gelten.</string>
 	<key>Edge slide</key>
 	<string>Am Rand streichen</string>
+	<key>Eject disks</key>
+	<string>Volumes auswerfen</string>
+	<key>Empty Trash</key>
+	<string>Papierkorb entleeren</string>
 	<key>End</key>
 	<string>Ende</string>
 	<key>Enter a link to open</key>
@@ -446,6 +454,8 @@
 	<string>Jede Tastatur</string>
 	<key>Fill</key>
 	<string>Füllen</string>
+	<key>Finder did not answer in time. The Trash may still be emptying.</key>
+	<string>Der Finder hat nicht rechtzeitig geantwortet. Der Papierkorb wird vielleicht noch entleert.</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (Globus)</string>
 	<key>For 1 hour</key>
@@ -696,6 +706,8 @@
 	<string>Kein Trackpad und keine Magic Mouse verbunden.</string>
 	<key>No windows to switch to</key>
 	<string>Keine Fenster zum Wechseln</string>
+	<key>Not ejected, may still be in use: %@</key>
+	<string>Nicht ausgeworfen, eventuell noch in Verwendung: %@</string>
 	<key>Not shown: %lld.</key>
 	<string>Nicht angezeigt: %lld.</string>
 	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
@@ -776,6 +788,8 @@
 	<string>Zuerst gedrückt, startet der Leader diese Folge statt der gleichzeitig gedrückten Tasten von „%@“.</string>
 	<key>Quick Note</key>
 	<string>Schnellnotiz</string>
+	<key>Quick actions</key>
+	<string>Schnellaktionen</string>
 	<key>Quit app</key>
 	<string>App beenden</string>
 	<key>Recently Requested</key>
@@ -962,6 +976,8 @@
 	<string>Streiche zu dieser Ecke des Trackpads.</string>
 	<key>Swipes</key>
 	<string>Streichen</string>
+	<key>Switch Dark Mode on or off</key>
+	<string>Dunkelmodus ein- oder ausschalten</string>
 	<key>Switch Keep Awake off</key>
 	<string>„Wach halten“ ausschalten</string>
 	<key>Switch Keep Awake on or off</key>
@@ -1038,6 +1054,8 @@
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ läuft nicht, daher werden keine Berührungen gelesen.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten.</string>
+	<key>The Trash could not be emptied.</key>
+	<string>Der Papierkorb konnte nicht entleert werden.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Das Kürzel muss %1$lld bis %2$lld Zeichen ohne Leerzeichen haben oder leer sein.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
@@ -1228,6 +1246,10 @@
 	<string>Der nächste Finger setzte %1$.0f mm von einem Rand auf, den eine Regel nutzt; Streichen vom Rand beginnt höchstens %2$.0f mm davon entfernt.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Die anderen Finger hatten %1$.2f s geruht, als dieser Finger aufsetzte; Tippen neben ruhenden Fingern braucht zuerst %2$.2f s Ruhe.</string>
+	<key>The question about the Trash is no longer open, so nothing was emptied.</key>
+	<string>Die Frage zum Papierkorb ist nicht mehr offen, deshalb wurde nichts entleert.</string>
+	<key>The quick actions settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Die Einstellungsdatei der Schnellaktionen wurde auf der Festplatte geändert, deshalb wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
 	<key>The recording ended after 60 seconds.</key>
 	<string>Die Aufnahme endete nach 60 Sekunden.</string>
 	<key>The recording ended because Dexterity lost the permission to control the Mac.</key>
@@ -1326,6 +1348,8 @@
 	<string>Das Trackpad wurde geklickt, daher war es kein Streichen vom Rand.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Das Trackpad wurde geklickt, daher war es kein Tippen.</string>
+	<key>There are no disks to eject.</key>
+	<string>Es gibt keine Volumes zum Auswerfen.</string>
 	<key>There is no previous keyboard layout yet.</key>
 	<string>Es gibt noch keine vorherige Tastaturbelegung.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
@@ -1670,6 +1694,12 @@
 	<string>macOS kann die Lautstärke dieser Tonausgabe nicht ändern.</string>
 	<key>macOS clicks where the pointer is</key>
 	<string>macOS klickt dort, wo der Zeiger ist</string>
+	<key>macOS did not answer in time, so Dark Mode may not have changed.</key>
+	<string>macOS hat nicht rechtzeitig geantwortet; der Dunkelmodus wurde vielleicht nicht umgeschaltet.</string>
+	<key>macOS does not let Dexterity control Finder. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
+	<string>macOS lässt Dexterity nicht den Finder steuern. Erlaube es unter Systemeinstellungen → Datenschutz &amp; Sicherheit → Automation.</string>
+	<key>macOS does not let Dexterity control System Events. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
+	<string>macOS lässt Dexterity nicht „System Events“ steuern. Erlaube es unter Systemeinstellungen → Datenschutz &amp; Sicherheit → Automation.</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS schlägt das Wort unter dem Zeiger nach</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
@@ -1690,8 +1720,8 @@
 	<string>fehlt</string>
 	<key>missing value</key>
 	<string>Wert fehlt</string>
-	<key>mission control lock sleep display</key>
-	<string>mission control sperren ruhezustand bildschirm display</string>
+	<key>mission control lock sleep display dark mode appearance eject disk trash empty</key>
+	<string>mission control sperren ruhezustand display bildschirm dunkelmodus erscheinungsbild auswerfen festplatte papierkorb entleeren</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>sondertaste allein einzeln antippen links rechts befehlstaste wahltaste control umschalttaste</string>
 	<key>mouse button wheel third tab</key>

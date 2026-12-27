@@ -191,6 +191,17 @@ public enum Command: Codable, Hashable, Sendable {
     /// Asks macOS for the permission and watches for it. The app's windows and menu only: no other program makes macOS prompt.
     case requestAccessibility
 
+    // Quick actions (#172, ADR-0062 point 6). The app's windows and menu only.
+    /// The settings of the module "Quick actions", what runs and what there is to say, as `CommandResult.quickActions`.
+    case getQuickActions
+    case saveQuickActions(settings: QuickActionsSettings)
+    /// A button of the menu: works while paused, as the button is the user's own click. Emptying the Trash only asks.
+    case performQuickAction(action: QuickAction)
+    case dismissQuickNotice
+    /// The yes of the question `question`: empties the Trash, once. An answer to another question is refused.
+    case confirmEmptyTrash(question: Int)
+    case cancelEmptyTrash(question: Int)
+
     // Problem reports (#10, ADR-0015)
     /// The report "Report a Problem…" shows: this Mac, the modules that are on and the crash from the
     /// previous run if it was not shown yet. Answered with `CommandResult.problemReport`.
@@ -236,7 +247,8 @@ public enum Command: Codable, Hashable, Sendable {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
-             .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen:
+             .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
+             .getQuickActions:
             return .read
         case .requestAccessibility:
             return .modify
@@ -267,6 +279,7 @@ public enum Command: Codable, Hashable, Sendable {
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
              .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad,
+             .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
         }
@@ -334,6 +347,12 @@ public enum Command: Codable, Hashable, Sendable {
             return duration.seconds.map { "Keep the Mac awake for \(Int($0 / 60)) minutes" } ?? "Keep the Mac awake until switched off"
         case .releaseAwake: return "Stop keeping the Mac awake by hand"
         case .getMacLoad: return "Read the Mac load settings and readings"
+        case .getQuickActions: return "Read the quick actions"
+        case .saveQuickActions: return "Save the quick actions settings"
+        case .performQuickAction(let action): return "Quick action: \(action.rawValue)"
+        case .dismissQuickNotice: return "Dismiss the quick actions message"
+        case .confirmEmptyTrash: return "Empty the Trash"
+        case .cancelEmptyTrash: return "Do not empty the Trash"
         case .saveMacLoad: return "Save the Mac load settings"
         case .setMacSectionOnScreen(let active): return active ? "Read the Mac's load while it is shown" : "Stop reading the Mac's load for the menu"
         case .requestAccessibility: return "Ask macOS for the Accessibility permission"
@@ -421,7 +440,7 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand || isQuickActionsCommand }
 
     /// Recording a macro writes down what the user types (ADR-0061 part 2): never for a link, a script, a local program or
     /// an agent.
@@ -450,6 +469,15 @@ public enum Command: Codable, Hashable, Sendable {
     public var isKeepAwakeSettings: Bool {
         switch self {
         case .getKeepAwake, .saveKeepAwake: return true
+        default: return false
+        }
+    }
+
+    /// The quick actions of the menu and the answer to the question about the Trash (#172): the user's own clicks.
+    public var isQuickActionsCommand: Bool {
+        switch self {
+        case .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash:
+            return true
         default: return false
         }
     }
@@ -537,6 +565,8 @@ public enum Transport: String, Codable, Sendable {
         if case .runActions(let actions) = command, actions.contains(where: \.changesVariable) { return self == .ui ? .allow : .deny }
         // The same for the cleaning lock as an action (ADR-0060): only the app, or a rule of the user's that he triggers.
         if case .runActions(let actions) = command, actions.contains(.lockForCleaning) { return self == .ui ? .allow : .deny }
+        // Emptying the Trash cannot be undone (ADR-0062 point 6): only the app starts it.
+        if case .runActions(let actions) = command, actions.contains(.system(command: .emptyTrash)) { return self == .ui ? .allow : .deny }
         switch self {
         case .ui, .cli:
             // The user at the keyboard, or a socket readable only by the user.
@@ -571,6 +601,8 @@ public enum Transport: String, Codable, Sendable {
     public func mayRun(_ rule: Rule) -> Bool {
         // A rule that takes the keyboard away is run by the user's own keys, fingers or menu, never from outside (ADR-0060).
         if self != .ui, rule.actions.contains(.lockForCleaning) { return false }
+        // Nor one that empties the Trash, though the app asks before it does (ADR-0062 point 6).
+        if self != .ui, rule.actions.contains(.system(command: .emptyTrash)) { return false }
         switch self {
         case .ui, .cli:
             return true
@@ -674,6 +706,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var keepAwakeRevision: Int?
     /// Counts up whenever the settings of "Mac load" change. Never a reading (ADR-0015).
     public var macLoadRevision: Int?
+    /// Counts up whenever anything of "Quick actions" changes (#172); never what. Read it with `getQuickActions`.
+    public var quickActionsRevision: Int?
 
     public init(
         paused: Bool = false,
@@ -770,6 +804,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case keepAwake(KeepAwakeState)
     /// `getMacLoad`.
     case macLoad(MacLoadState)
+    /// `getQuickActions`.
+    case quickActions(QuickActionsState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
     case systemLevels([SystemLevelInfo])
     case recordingSaved(path: String)

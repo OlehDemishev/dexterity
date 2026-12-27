@@ -42,7 +42,7 @@
     <string>Dexterity is free software under the GNU GPL v3.</string>
     <!-- Translated in InfoPlist.xcstrings. -->
     <key>NSAppleEventsUsageDescription</key>
-    <string>Dexterity runs the AppleScript actions in your rules.</string>
+    <string>Dexterity runs the AppleScript actions in your rules, and switches Dark Mode and empties the Trash when you ask.</string>
     <!-- TODO (step 5): CFBundleURLTypes for dexterity:// once the URL transport exists (ADR-0016). -->
     <!-- Sparkle updates (ADR-0014, ADR-0032). The feed URL comes from DexterityCore's
          UpdateConfiguration.feedURL through the updater delegate, so there is no SUFeedURL here. -->

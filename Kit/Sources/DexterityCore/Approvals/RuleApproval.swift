@@ -26,8 +26,11 @@ extension Action {
             return true
         case .openURL:
             return executesCode
+        case .system(let command):
+            // Emptying the Trash cannot be undone (ADR-0062 point 6): a rules file from elsewhere must not ask for it by itself.
+            return command == .emptyTrash
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows,
+             .openApp, .snapWindow, .showHUD, .delay, .adjustLevel, .switchWindows,
              .setVariable, .toggleVariable, .showSnippets, .switchLayout, .keepAwake:
             // Keep awake runs no code, presses no key and takes no input away (ADR-0034's criterion): it only stops the Mac
             // from going to sleep by itself, as long as Dexterity runs, with a mark in the menu bar and a switch in the menu.

@@ -28,6 +28,7 @@ final class SecurityAuditTests: XCTestCase {
         case getLayoutSettings, saveLayoutSettings
         case getKeepAwake, saveKeepAwake, holdAwake, releaseAwake
         case getMacLoad, saveMacLoad, setMacSectionOnScreen
+        case getQuickActions, saveQuickActions, performQuickAction, dismissQuickNotice, confirmEmptyTrash, cancelEmptyTrash
         case startMacroRecording, stopMacroRecording, cancelMacroRecording, getMacroRecording
     }
 
@@ -102,6 +103,12 @@ final class SecurityAuditTests: XCTestCase {
         case .getMacLoad: return .getMacLoad
         case .saveMacLoad: return .saveMacLoad
         case .setMacSectionOnScreen: return .setMacSectionOnScreen
+        case .getQuickActions: return .getQuickActions
+        case .saveQuickActions: return .saveQuickActions
+        case .performQuickAction: return .performQuickAction
+        case .dismissQuickNotice: return .dismissQuickNotice
+        case .confirmEmptyTrash: return .confirmEmptyTrash
+        case .cancelEmptyTrash: return .cancelEmptyTrash
         case .getFunctionKeys: return .getFunctionKeys
         case .requestAccessibility: return .requestAccessibility
         case .startMacroRecording: return .startMacroRecording
@@ -164,6 +171,9 @@ final class SecurityAuditTests: XCTestCase {
             .releaseAwake, .runActions(actions: [.keepAwake(request: .untilOff)]),
             .getMacLoad, .saveMacLoad(settings: MacLoadSettings(notifications: true)), .setMacSectionOnScreen(active: true),
             .setMacSectionOnScreen(active: false),
+            .getQuickActions, .saveQuickActions(settings: QuickActionsSettings(hidden: [.emptyTrash])), .dismissQuickNotice,
+            .performQuickAction(action: .emptyTrash), .performQuickAction(action: .ejectDisks), .confirmEmptyTrash(question: 1),
+            .cancelEmptyTrash(question: 1), .runActions(actions: [.system(command: .emptyTrash)]),
             .runActions(actions: [.setVariable(name: "mode", value: "on")]), .runActions(actions: [.toggleVariable(name: "mode")]),
             .runActions(actions: [.pressKeys(combos: [KeyCombo(key: "a", modifiers: [])])])
         ]
@@ -190,7 +200,9 @@ final class SecurityAuditTests: XCTestCase {
                                          .getCleaningLock, .saveCleaningLock, .startCleaningLock, .endCleaningLock,
                                          .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording,
                                          .getKeepAwake, .saveKeepAwake,
-                                         .getMacLoad, .saveMacLoad, .setMacSectionOnScreen]
+                                         .getMacLoad, .saveMacLoad, .setMacSectionOnScreen,
+                                         .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice,
+                                         .confirmEmptyTrash, .cancelEmptyTrash]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).
@@ -199,6 +211,7 @@ final class SecurityAuditTests: XCTestCase {
         // Setting a variable from outside is refused, as the UI-only commands are (ADR-0053 point 9).
         if case .runActions(let actions) = command, actions.contains(where: \.changesVariable) { return true }
         if case .runActions(let actions) = command, actions.contains(.lockForCleaning) { return true }
+        if case .runActions(let actions) = command, actions.contains(.system(command: .emptyTrash)) { return true }
         return uiOnly.contains(caseName(command))
     }
 

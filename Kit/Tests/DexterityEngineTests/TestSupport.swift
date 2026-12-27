@@ -297,6 +297,10 @@ final class EngineHarness {
         keepAwakeModule: DexterityModule? = nil,
         /// The module "Mac load" (#172), with a fake system: never a reading of this Mac.
         macLoadModule: DexterityModule? = nil,
+        /// The module "Quick actions" (#172).
+        quickActionsModule: DexterityModule? = nil,
+        /// What the quick actions do to the Mac (#172): never a real script or eject.
+        quickActions: QuickActionSystem = NoQuickActionSystem(),
         /// The listen-only tap of a macro recording (#114): never a real one.
         macroPointer: MacroPointerTapping = NoMacroPointerTap(),
         recordingWatchInterval: TimeInterval = 0.005
@@ -308,7 +312,7 @@ final class EngineHarness {
         let keyboardModule = keyboardModule ?? keyboard
         let modules: [DexterityModule] = withTouchModule ? [touchModule ?? trackpad, keyboardModule, windows] : [keyboardModule, windows]
         let allModules = modules + (layoutsModule.map { [$0] } ?? []) + (keepAwakeModule.map { [$0] } ?? [])
-            + (macLoadModule.map { [$0] } ?? [])
+            + (macLoadModule.map { [$0] } ?? []) + (quickActionsModule.map { [$0] } ?? [])
         let handler = self.handler
         let permissions = self.permissions
         let systemPreferences = self.systemPreferences
@@ -345,6 +349,7 @@ final class EngineHarness {
             commandCharacter: commandCharacter,
             secureInputIsOn: secureInput,
             keyboardLayouts: keyboardLayouts,
+            quickActions: quickActions,
             snippetMenuDelay: 0.02,
             followsFrontApp: false
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)

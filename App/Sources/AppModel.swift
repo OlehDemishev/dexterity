@@ -120,6 +120,8 @@ final class AppModel: ObservableObject {
     /// Mac load (#172): the menu, the menu bar and Settings → System.
     private(set) lazy var macLoad = MacLoadModel(app: self, notifications: notifications)
     private let notifications: NotificationSending
+    /// Quick actions (#172): the menu, Settings → System and the question about the Trash.
+    private(set) lazy var quickActions = QuickActionsModel(app: self)
     /// The window under the menu bar icon: which section is chosen (#175).
     private(set) lazy var menu = MenuModel()
     /// The permission window of macOS 27.3 (#156).
@@ -153,6 +155,13 @@ final class AppModel: ObservableObject {
         }
         engine.onMacAlert = { [weak self] alert in
             self?.macLoad.alert(alert)
+        }
+        engine.onTrashQuestion = { [weak self] state in
+            self?.quickActions.question(state) ?? false
+        }
+        // What a quick action of a rule has to say: no card shows it (#172). On screen only, never kept.
+        engine.onQuickNotice = { notice in
+            HUD.showNotice(notice.text)
         }
         engine.onRuleFired = { rule in
             HUD.show(rule.name)

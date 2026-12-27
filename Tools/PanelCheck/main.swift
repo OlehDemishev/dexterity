@@ -266,6 +266,13 @@ func run() -> Int32 {
                 add(name, fit, blank: HUD.fitText(" "), minInk: 100, min: NSSize(width: w, height: 24), dark: dark,
                     arrange: { HUD.arrange(fit.host, size: fit.size, on: $0, visible: screens[0].1) })
             }
+            // What a quick action of a rule has to say (#172): one short sentence, and one that wraps.
+            for (name, text, height) in [("hud-notice-short", "2 disks ejected.", CGFloat(30)),
+                                         ("hud-notice-long", "macOS does not let Dexterity control System Events. Allow it in System Settings → Privacy & Security → Automation.", 50)] {
+                let fit = HUD.fitNotice(text)
+                add(name, fit, blank: HUD.fitNotice(" "), minInk: 100, min: NSSize(width: 100, height: height),
+                    max: NSSize(width: 440, height: 130), dark: dark, arrange: { HUD.arrange(fit.host, size: fit.size, on: $0, visible: screens[0].1) })
+            }
             // The label with the layout's short name (#110): the shortest and the widest.
             for (name, text) in [("layout-label", "DE"), ("layout-label-wide", "WWW")] {
                 let fit = LayoutLabelPanel.fit(text)
