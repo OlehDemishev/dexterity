@@ -1,14 +1,12 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.451 is out (new: protection from ⌘Q and ⌘W, the cleaning lock; 425: a layout per app, the permission window)
+**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.495 is out (new: the menu in sections, Keep Awake, mouse keys, macros with their recorder)
 **Updated:** 2026-12-27
 
 **Now:**
-- v0.1.0-beta.451 waits for its hand check: ⌘Q and ⌘W, the cleaning lock (#112), what 425 and 409 brought
-- #114 (ADR-0061): mouse keys, macros and their recorder are in main, to be tried with the next beta
-- #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is ready and comes into main with the new menu; next: the Mac's load, then quick actions
-- #175 (ADR-0063): the menu in sections is ready for the owner's look; Keep Awake comes into main with it
+- v0.1.0-beta.495 waits for its hand check, with what 451, 425 and 409 brought
+- #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is out; the Mac's load is being built (branch `feat/mac-load`); then quick actions
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -19,10 +17,10 @@
 
 **Needs Oleh:**
 - #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
-- v0.1.0-beta.451: update through Check for Updates…; hold ⌘Q and ⌘W in a few apps; the cleaning lock with both ⌘ keys and with its clock (#112)
-- after the next beta: mouse keys on a real Mac: speed, a drag, a double click, two displays, the sign (#114)
-- after the next beta: a macro on a real Mac: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171); recording one and playing it back
-- since v0.1.0-beta.425: the layout per app and the label's place in a few apps (#110); the permission window where Dexterity has no access yet, the MacBook Air (#156)
+- v0.1.0-beta.495: update through Check for Updates…; the menu in sections: every icon, ⌘Q, More (#175); Keep Awake: switch it on in Settings → System (#172)
+- 495: mouse keys: speed, a drag, a double click, two displays, the sign (#114)
+- 495: a macro: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171); recording one and playing it back
+- since 451: ⌘Q and ⌘W held in a few apps, the cleaning lock with both ⌘ keys and with its clock (#112); since 425: the layout per app and its label (#110), the permission window on the MacBook Air (#156)
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
 - #65: try brightness on the MacBook Air (its own display)
@@ -31,6 +29,14 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — v0.1.0-beta.495 (branch `docs/beta-495`)
+
+Done: the beta from main 60742bc, with the owner's yes: the menu in sections (#175), Keep Awake (#172), mouse keys and macros with their recorder
+(#114).
+Checked: CI green on 60742bc; `release.sh beta`; the downloaded zip: signature, notarization, stapled ticket, keychain group, build 495, both
+architectures, size as in the appcast; the appcast on GitHub Pages offers 495.
+Left: nothing of it was tried on a real Mac yet. PR 176 was merged on the full local check, because CI got no runner; CI passed on main afterwards.
 
 ## 2026-12-27 — The menu in sections (branch `feat/menu-sections`)
 
