@@ -243,7 +243,8 @@ final class KeyEventTap: KeyTapping {
         if let cleaning {
             // A key an insertion gives back was typed before the lock: it goes where it was meant to.
             if givenBack, cleaning.isLocked { return Unmanaged.passUnretained(event) }
-            let verdict = cleaning.judge(KeyEvent(type: type, event: event, time: clock()))
+            // Given back after the lock: it was judged when it was typed.
+            let verdict = givenBack ? .pass() : cleaning.judge(KeyEvent(type: type, event: event, time: clock()))
             if !cleaning.watches { onCleaningIdle?() }
             switch verdict {
             case .swallow:

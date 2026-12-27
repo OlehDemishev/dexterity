@@ -141,7 +141,11 @@ final class CleaningWindows {
                               origin: { NSPoint(x: floor(area.midX - $0.width / 2), y: floor(area.midY - $0.height / 2)) })
             panels.append(panel)
         }
-        return panels.allSatisfy(present)
+        guard panels.allSatisfy(present) else {
+            removePanels()
+            return false
+        }
+        return true
     }
 
     private func makePanel() -> NSPanel {
@@ -165,7 +169,7 @@ final class CleaningWindows {
     }
 
     private func close() {
-        let wasOpen = info != nil && !panels.isEmpty && timer != nil
+        let wasOpen = info != nil && timer != nil
         info = nil
         timer?.invalidate()
         timer = nil

@@ -90,7 +90,8 @@ final class AppModel: ObservableObject {
                 guard case .cleaningLock(let state) = self?.engine.execute(.getCleaningLock, from: .ui) else { return nil }
                 return state.running
             },
-            finish: { [weak self] in self?.run(.endCleaningLock, quiet: true) })
+            // After the click is over: ending takes the window with the button away.
+            finish: { [weak self] in DispatchQueue.main.async { self?.run(.endCleaningLock, quiet: true) } })
         cleaningWindowsMade = windows
         return windows
     }

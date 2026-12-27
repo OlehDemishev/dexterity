@@ -420,6 +420,50 @@ final class CleaningLockEngineTests: XCTestCase {
         XCTAssertFalse(down(0))
         XCTAssertFalse(h.engine.status.paused)
     }
+
+    // MARK: - Found in the review
+
+    func testAReleaseThatNeverComesIsForgottenAfterAWhile() {
+        start()
+        lock()
+        XCTAssertFalse(down(0))
+        XCTAssertEqual(h.engine.execute(.endCleaningLock, from: .ui), .ok)
+        pump()
+        XCTAssertTrue(h.engine.cleaning.watches)
+        advance(CleaningLockController.releaseWait + 1)
+        let limit = Date().addingTimeInterval(3)
+        while h.engine.cleaning.watches, Date() < limit { pump(0.02) }
+        XCTAssertFalse(h.engine.cleaning.watches)
+        XCTAssertTrue(up(0))
+        pump()
+        XCTAssertNil(tap.cleaning)
+    }
+
+    func testAPointerTapThatFailsBeforeTheLockTakesHoldEndsIt() {
+        start()
+        let shown = h.engine.onCleaningScreen
+        h.engine.onCleaningScreen = { [unowned self] state in
+            if case .open = state { h.engine.inputThread.performSync { [pointer] in pointer!.onDisabled?() } }
+            return shown?(state) ?? false
+        }
+        XCTAssertEqual(h.engine.execute(.saveCleaningLock(settings: CleaningLockSettings(locksPointer: true)), from: .ui), .ok)
+        _ = h.engine.execute(.startCleaningLock, from: .ui)
+        XCTAssertFalse(isLocked, "nobody could finish it with a click, and clicks would go on")
+        pump()
+        XCTAssertEqual(screens.last, .closed)
+        XCTAssertFalse(pointer.isRunning)
+        XCTAssertTrue(down(0))
+    }
+
+    func testAKeyGivenBackAfterTheLockIsNotJudgedAgain() {
+        start()
+        lock()
+        XCTAssertFalse(down(0))
+        XCTAssertEqual(h.engine.execute(.endCleaningLock, from: .ui), .ok)
+        XCTAssertNotNil(event(0, .keyDown, marker: typingGivenBackMarker))
+        XCTAssertNotNil(event(0, .keyUp, marker: typingGivenBackMarker))
+        XCTAssertFalse(up(0), "the release of the press the lock took is still its own")
+    }
 }
 
 /// The controller alone: its timer needs neither the tap nor main.

@@ -252,4 +252,32 @@ final class CleaningLockTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - Found in the review
+
+    func testAButtonHeldOverTheEndIsNotRememberedForTheNextLock() {
+        for reason in CleaningEnd.allCases {
+            var lock = CleaningLock()
+            lock.start(now: 0, duration: 60, locksPointer: true)
+            XCTAssertTrue(lock.pointer(.down(0), now: 1).swallow)
+            lock.end(reason)
+            // Its release came when no tap was there; the button is pressed again before the next lock, unseen.
+            lock.start(now: 10, duration: 60, locksPointer: true)
+            XCTAssertFalse(lock.pointer(.up(0), now: 11).swallow, "\(reason): the app has this press and needs its release")
+        }
+    }
+
+    func testAnArrowsOwnFnDoesNotStopTheThreeSeconds() {
+        let both: KeyFlags = [.command, KeyFlags(rawValue: 0x18)]
+        var lock = CleaningLock()
+        lock.start(now: 0, duration: 60, locksPointer: false)
+        var arrow = KeyEvent(code: 123, kind: .down, flags: both.union(KeyFlags.keyOwnFlags(of: 123)), time: 1)
+        XCTAssertTrue(arrow.flags.contains(.function))
+        _ = lock.key(arrow, now: 1)
+        XCTAssertNil(lock.timeUp(now: 5), "a key is down")
+        arrow.kind = .up
+        _ = lock.key(arrow, now: 6)
+        XCTAssertNil(lock.timeUp(now: 8.9))
+        XCTAssertEqual(lock.timeUp(now: 9), .commandKeys)
+    }
 }

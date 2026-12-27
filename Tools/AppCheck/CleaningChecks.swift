@@ -31,6 +31,7 @@ let cleaningChecks: [Check] = [
         h.expect(finished == 1, "with no screen left the lock must end")
         _ = windows.handle(.closed)
         h.expect(windows.panels.isEmpty, "the windows did not close")
+        h.expect(said.count == 2, "VoiceOver is told of the end also when the last screen went")
 
         h.expect(!windows.handle(.open(black)), "no screen, so nothing was shown")
         screens = [screen]

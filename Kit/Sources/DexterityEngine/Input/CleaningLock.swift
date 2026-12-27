@@ -18,6 +18,8 @@ protocol KeyCleaning: AnyObject {
 /// reported (ADR-0015).
 final class CleaningLockController: KeyCleaning, @unchecked Sendable {
     static let defaultWatchInterval: TimeInterval = 0.25
+    /// How long after the end the release of a swallowed key is waited for: a keyboard may have been switched off meanwhile.
+    static let releaseWait: TimeInterval = 60
 
     struct Environment {
         /// Seconds, monotonic.
@@ -32,6 +34,8 @@ final class CleaningLockController: KeyCleaning, @unchecked Sendable {
     private let lock = NSLock()
     private var machine = CleaningLock()
     private var session = 0
+    /// When the lock was first seen to be over with releases still owed.
+    private var overSince: TimeInterval?
     private var timer: DispatchSourceTimer?
     private let queue = DispatchQueue(label: "app.dexterity.cleaning", qos: .userInteractive)
 
@@ -100,8 +104,22 @@ final class CleaningLockController: KeyCleaning, @unchecked Sendable {
         // The time first: nothing that could be slow may stand before the deadline.
         let now = environment.now()
         change { ((), $0.timeUp(now: now)) }
+        if waitedLongEnough(now: now) { return end(.stopped) }
         if environment.secureInputIsOn() { return end(.secureInput) }
         if !environment.isAccessibilityTrusted() { end(.accessibility) }
+    }
+
+    /// Whether a release has been owed for so long after the end that it will not come any more.
+    private func waitedLongEnough(now: TimeInterval) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !machine.isLocked, machine.owesKeyUps else {
+            overSince = nil
+            return false
+        }
+        let since = overSince ?? now
+        overSince = since
+        return now - since >= Self.releaseWait
     }
 
     /// Runs `body` on the machine; says that the lock ended, and stops the timer once nothing is left to watch.

@@ -939,11 +939,16 @@ public final class Engine {
         let settings = cleaningSettings()
         finishTriggerRecording(.cancelled)
         endShapeRecording()
+        // Input thread. The pointer's tap may fail before the lock takes hold, when there is nothing to end yet.
+        let pointerFailed = Atomic(false)
         if settings.locksPointer {
             let tap = cleaningPointer, lock = cleaning
             let made = inputThread.performSync { () -> Bool in
                 tap.onEvent = { [weak lock] event in lock?.swallows(event) ?? false }
-                tap.onDisabled = { [weak lock] in lock?.tapFailed() }
+                tap.onDisabled = { [weak lock] in
+                    pointerFailed.set(true)
+                    lock?.tapFailed()
+                }
                 return tap.start(on: CFRunLoopGetCurrent())
             }
             guard made else {
@@ -964,6 +969,7 @@ public final class Engine {
         let lock = cleaning
         guard keyboard.beginCleaning(lock, begin: {
             lock.begin(duration: settings.duration, locksPointer: settings.locksPointer)
+            if pointerFailed.value { lock.tapFailed() }
         }) else {
             finishCleaning()
             return refuseCleaning(Loc.string("The keyboard module is not running, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because the keyboard module is off or lacks a permission."))
@@ -2842,7 +2848,8 @@ public final class Engine {
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
         handlers.append(CleaningActionHandler { [weak self] in
-            DispatchQueue.main.async { _ = self?.startCleaningLock() }
+            // Waited for, so the actions that follow in the same rule come after the lock has begun.
+            onMain { _ = self?.startCleaningLock() }
         })
         handlers.append(LayoutActionHandler { [weak self] target in
             // Waited for, so the actions that follow in the same rule see the new layout.

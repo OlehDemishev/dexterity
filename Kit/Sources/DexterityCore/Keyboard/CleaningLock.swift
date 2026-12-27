@@ -189,10 +189,9 @@ public struct CleaningLock: Sendable {
         commandsSince = nil
         keysDown = []
         locksPointer = false
-        if reason.mayBeBlind {
-            swallowedKeys = []
-            swallowedButtons = []
-        }
+        // The pointer's tap goes with the lock, so it never sees their release: kept here, it would be taken from a later lock's.
+        swallowedButtons = []
+        if reason.mayBeBlind { swallowedKeys = [] }
         return was
     }
 
@@ -220,7 +219,8 @@ public struct CleaningLock: Sendable {
         }
         if isLocked {
             // Any key or modifier starts the three seconds over; they run while both ⌘ keys and nothing else are held.
-            let flags = event.flags
+            // An arrow or F-key carries Fn by itself.
+            let flags = event.kind == .flagsChanged ? event.flags : event.flags.subtracting(KeyFlags.keyOwnFlags(of: code))
             let both = flags.rawValue & Self.bothCommands == Self.bothCommands
             commandsSince = both && flags.isDisjoint(with: Self.otherModifiers) && keysDown.isEmpty ? now : nil
         }
