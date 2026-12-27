@@ -13,7 +13,7 @@
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #159, #160: backups lost to a dragged slider, an unreadable option written over
+- #160: an unreadable option of a module file is written over
 - #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number); #114, in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
@@ -28,6 +28,15 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — Backups survive a dragged slider (branch `fix/backup-bursts`)
+
+Done: #159. A slider in Settings saves at every step, and one drag pushed out every older backup of that file. Every write is still preceded
+by a backup; over the limit of 20 the middle of a burst (backups less than 10 s apart) goes first, then the oldest. The backup just made is
+never the one removed, also after the clock went back.
+Checked: new tests for a drag, a long drag, saves far apart and a clock that went back (all but "far apart" fail with the old code);
+`check.sh` on the Mac mini; Gemini's review (it found the clock).
+Left: nothing known.
 
 ## 2026-12-27 — The cleaning lock (branch `feat/cleaning-lock`)
 
